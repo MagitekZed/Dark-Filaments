@@ -1,21 +1,20 @@
 // pullEvents.ts — Click → particle-pull event queue.
 //
-// T1UIChrome captures pointerup screen coordinates and calls firePull.
-// PullParticles (mounted inside the Canvas) drains the queue each frame,
-// converts the screen coords to a world-space spawn point via camera
-// raycasting, and emits a small burst of particles at that location.
-// Each particle then drifts in its own random direction while gravity
-// from the Sun bends its path inward.
+// CosmicCanvas (and the dev auto-tap) calls firePull with a tap's screen
+// coordinates. The scene that owns the taps (tapOwner.ts) drains the queue each
+// frame and draws a burst there: PullParticles in most tiers, the arm's own
+// wave in T4. The chrome listens too, to show the tap word at the same spot.
 //
-// Producer (T1UIChrome) lives outside the Canvas tree; consumer
-// (PullParticles) lives inside it. A module-level queue is the simplest
-// shared channel.
+// Producers live outside the Canvas tree and the burst inside it. A
+// module-level queue is the simplest shared channel.
 
 export interface PullEvent {
   /** Viewport-relative x in CSS pixels. */
   screenX: number
   /** Viewport-relative y in CSS pixels. */
   screenY: number
+  /** Made with a finger, which hides what is under it. */
+  touch: boolean
 }
 
 let queue: Array<PullEvent & { at: number }> = []
@@ -25,8 +24,18 @@ let queue: Array<PullEvent & { at: number }> = []
 // burst at once when the next scene mounts.
 const STALE_MS = 250
 
-export function firePull(screenX: number, screenY: number): void {
-  queue.push({ screenX, screenY, at: performance.now() })
+const listeners = new Set<(e: PullEvent) => void>()
+
+export function firePull(screenX: number, screenY: number, touch = false): void {
+  const e = { screenX, screenY, touch }
+  queue.push({ ...e, at: performance.now() })
+  for (const hear of listeners) hear(e)
+}
+
+/** Hears every tap as it is made. Returns how to stop. */
+export function onPull(hear: (e: PullEvent) => void): () => void {
+  listeners.add(hear)
+  return () => void listeners.delete(hear)
 }
 
 export function consumePulls(): PullEvent[] {

@@ -222,7 +222,7 @@ The game never says this is happening. The player just feels it.
 - Tier 8–9: the word *Hold*
 - Tier 10–11: the word *Reach*
 
-The verb is small (~12pt), serif, white with the same dark glow used for flavor text (see §7). It does not announce itself. It is just *there*, where the player's finger is.
+The verb is small (~13pt), serif, white with the same dark glow used for flavor text (see §7). It does not announce itself. It is just *there*, where the player's finger is: on a touch screen it starts just above the fingertip, which would hide it. Quick taps share a word about once a second, so it never smears or flickers. With reduced motion it fades without drifting.
 
 The verb's appearance at the post-Eridanus-pivot transition is its own quiet moment — the first time *Hold* appears under your finger, the player may pause. That pause is the descent introducing itself.
 
@@ -367,7 +367,7 @@ All flavor text in the game lives on one of six surfaces. Each surface gets exac
 
 ### First-purchase flavor lines
 
-Existing narrator-voice flavor text authored for each upgrade fires as a one-time ephemeral fade-in on the player's first purchase of that upgrade, in the drift-and-fade register (off-center, peripheral, 14-16pt, 6-8s hold, 3s fade). The line fires once per upgrade per game; repurchases of stackables (including additional levels of max-N completionists) do not fire it. Event-driven, not cadence-scheduled — the engine queue/dedups against idle interjection scheduling so the two surfaces never overlap. Sibling pattern to ambient interjections (same register, different trigger). Honors the Two-voice UI rule (narrator on a fading surface only) and CD-7 (each named purchase gets its own narrator moment).
+Existing narrator-voice flavor text authored for each upgrade fires as a one-time ephemeral fade-in on the player's first purchase of that upgrade, in the drift-and-fade register (off-center, peripheral, 16pt, 3s fade). The hold follows the length: 6s, or 0.3s a word when that is longer. The arrival lines hold by the same rule from 8s. On a phone the line waits for the upgrade sheet to close. The line fires once per upgrade per game; repurchases of stackables (including additional levels of max-N completionists) do not fire it. Event-driven, not cadence-scheduled — the engine queue/dedups against idle interjection scheduling so the two surfaces never overlap. Sibling pattern to ambient interjections (same register, different trigger). Honors the Two-voice UI rule (narrator on a fading surface only) and CD-7 (each named purchase gets its own narrator moment).
 
 ### Editorial principle — registers collapse with the curve
 

@@ -18,6 +18,12 @@
 
 @import './fonts.css';
 
+/* The dark glow of visual-design §7: nothing over black sky, and what keeps small
+   white letters whole over a bright arm or galaxy. */
+:root {
+  --df-glow: 0 0 0.3em rgba(0, 0, 0, 0.9), 0 0 0.8em rgba(0, 0, 0, 0.7), 0 0 1.5em rgba(0, 0, 0, 0.5);
+}
+
 /* ─── Running-game chrome root — the Edge-Vignette shell ─────────────── */
 
 .dfui-root {
@@ -104,6 +110,7 @@
   pointer-events: none;
   z-index: 3;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .dfui-stats .dfui-sep {
@@ -231,77 +238,84 @@
   border-radius: 50%;
 }
 
-/* ─── Bottom-center: click verb + upgrade affordance ───────────────── */
+/* ─── At each tap: the tap word ────────────────────────────────────── */
 
-.dfui-bottom {
+/* ClickVerb.tsx places the bottom center of the word. */
+.dfui-click-verb {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-family: var(--df-serif);
+  font-weight: 500;
+  font-size: 13pt;
+  line-height: 1.0;
+  color: #FFFFFF;
+  text-shadow: var(--df-glow);
+  opacity: 0;
+  animation: dfui-verb-fade 600ms linear, dfui-verb-drift 600ms ease-out;
+}
+
+@keyframes dfui-verb-fade {
+  0%   { opacity: 0; }
+  15%  { opacity: 0.95; }
+  45%  { opacity: 0.95; }
+  80%  { opacity: 0.15; }
+  100% { opacity: 0; }
+}
+
+@keyframes dfui-verb-drift {
+  to { transform: translate(-50%, calc(-100% - 20px)); }
+}
+
+/* ─── Bottom-center: the Upgrades label ────────────────────────────── */
+
+/* Wide enough to hit without looking, and no taller, so taps just above it stay
+   the scene's. */
+.dfui-upgrade-hit {
   position: absolute;
   left: 50%;
-  bottom: 18px;
+  bottom: env(safe-area-inset-bottom, 0px);
   transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 160px;
+  height: 44px;
+  padding: 0 0 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.dfui-click-verb {
+  justify-content: flex-end;
+  gap: 9px;
+  background: transparent;
+  border: 0;
   font-family: var(--df-sans);
   font-weight: 400;
-  font-size: 10pt;
-  color: rgba(255, 255, 255, 0.55);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 10.5pt;
+  letter-spacing: 0.04em;
   line-height: 1.0;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: var(--df-glow);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+}
+
+.dfui-upgrade-hit:focus-visible {
+  outline: 1px solid rgba(110, 192, 217, 0.8);
+  outline-offset: -3px;
 }
 
 .dfui-upgrade-hairline {
   width: 56px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.22);
-  transition: background 1800ms cubic-bezier(0.4, 0, 0.6, 1);
+  background: rgba(255, 255, 255, 0.30);
 }
 
-.dfui-bottom.dfui-breathing .dfui-upgrade-hairline {
+.dfui-breathing .dfui-upgrade-hairline {
   animation: dfui-hairline-breathe 1800ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 @keyframes dfui-hairline-breathe {
-  0%, 100% { background: rgba(255, 255, 255, 0.22); }
-  50%      { background: rgba(255, 255, 255, 0.48); }
-}
-
-.dfui-upgrade-hint {
-  font-family: var(--df-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 9pt;
-  color: rgba(255, 255, 255, 0.40);
-  letter-spacing: 0.02em;
-  line-height: 1.0;
-  opacity: 0;
-  transition: opacity 600ms ease-out;
-}
-
-.dfui-upgrade-hint.dfui-visible {
-  opacity: 1;
-}
-
-/* Invisible hit target that opens the upgrade sheet — sits over the
-   bottom-center cluster. */
-.dfui-upgrade-hit {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: 320px;
-  height: 88px;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  z-index: 5;
+  0%, 100% { background: rgba(255, 255, 255, 0.30); }
+  50%      { background: rgba(255, 255, 255, 0.80); }
 }
 
 /* ─── Consolidate affordance — appears when the gate is ready ───────── */
@@ -309,7 +323,9 @@
 .dfui-consolidate {
   position: absolute;
   left: 50%;
-  bottom: 120px;
+  /* Lower on a phone held sideways, where 120px would put it mid-screen, under taps
+     meant for the scene. */
+  bottom: clamp(56px, 18%, 120px);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -356,7 +372,7 @@
   outline-offset: 4px;
 }
 
-/* ─── First-tap onboarding cue — center point + click verb ─────────── */
+/* ─── First-tap onboarding cue — a point with a ring going out from it ── */
 
 .dfui-first-cue {
   position: absolute;
@@ -364,45 +380,30 @@
   /* Below screen-center: dead-center sat inside the T1 sun's bloom, which
      washed the cue out entirely. The lower-third reads against darker sky. */
   top: 64%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  pointer-events: none;
-  z-index: 3;
-  transition: opacity 800ms ease-out;
-}
-
-.dfui-first-cue.dfui-fading {
-  opacity: 0;
-}
-
-.dfui-first-cue-point {
   width: 6px;
   height: 6px;
+  margin: -3px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.70);
+  background: rgba(255, 255, 255, 0.80);
   /* dark halo so the point stays findable over a bright background */
   box-shadow: 0 0 8px 2px rgba(0, 0, 0, 0.55);
-  animation: dfui-cue-breathe 2400ms ease-in-out infinite;
+  pointer-events: none;
+  z-index: 3;
 }
 
-@keyframes dfui-cue-breathe {
-  0%, 100% { background: rgba(255, 255, 255, 0.70); }
-  50%      { background: rgba(255, 255, 255, 0.40); }
+.dfui-first-cue::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  animation: dfui-cue-ring 2400ms ease-out infinite;
 }
 
-.dfui-first-cue-verb {
-  font-family: var(--df-sans);
-  font-weight: 400;
-  font-size: 9pt;
-  color: rgba(255, 255, 255, 0.55);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1.0;
-  /* legible over bloom */
-  text-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+@keyframes dfui-cue-ring {
+  0%   { transform: scale(0.2); opacity: 0; }
+  20%  { opacity: 1; }
+  80%, 100% { transform: scale(1); opacity: 0; }
 }
 
 /* ─── Upgrade sheet — rises from bottom on open ────────────────────── */
@@ -421,7 +422,10 @@
   backdrop-filter: blur(16px) brightness(0.5);
   -webkit-backdrop-filter: blur(16px) brightness(0.5);
   transform: translateY(100%);
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Closed, it is hidden as well as moved away, so the keyboard cannot reach cards
+     nobody can see. */
+  visibility: hidden;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 360ms;
   pointer-events: none;
   z-index: 7;
   padding: 24px 32px;
@@ -433,7 +437,16 @@
 
 .dfui-sheet.dfui-open {
   transform: translateY(0);
+  visibility: visible;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
+  animation: dfui-sheet-settle 360ms;
+}
+
+/* Until the cards stop moving, a tap goes through them: a double tap on Upgrades
+   must not buy whatever slides under the finger. */
+@keyframes dfui-sheet-settle {
+  from, to { pointer-events: none; }
 }
 
 .dfui-sheet-grid {
@@ -591,7 +604,10 @@
   .dfui-stats {
     top: 58px;
     left: 18px;
-    font-size: 10pt;
+    padding: 4px 8px;
+    gap: 0.45em;
+    font-size: min(10pt, 3.4vw); /* three long rates fit one row at 360px */
+    letter-spacing: 0.02em;
   }
   .dfui-causal {
     bottom: 76px;
@@ -851,6 +867,11 @@
   white-space: nowrap;
 }
 
+.titleui-fact sub {
+  font-size: 0.75em;
+  line-height: 0; /* the subscript must not push the line up */
+}
+
 .titleui-fact.titleui-fact-visible {
   opacity: 1;
 }
@@ -1066,8 +1087,11 @@
 /* ─── Reduced motion ────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .dfui-bottom.dfui-breathing .dfui-upgrade-hairline,
-  .dfui-first-cue-point {
+  .dfui-click-verb {
+    animation: dfui-verb-fade 600ms linear;
+  }
+  .dfui-breathing .dfui-upgrade-hairline,
+  .dfui-first-cue::after {
     animation: none;
   }
   .dfui-consolidate {

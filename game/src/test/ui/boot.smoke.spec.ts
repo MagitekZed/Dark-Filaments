@@ -51,8 +51,8 @@ function freshLevels(): Record<string, number> {
 // mass for the buy step. Everything else is a vanilla fresh-universe shape.
 function seedGameState(): EngineState {
   return {
-    // Small mass on purpose: at the ~0.5 M☉ range fmtMass renders TWO decimals
-    // (0.50 M☉), so a tap (+baseMpc 0.0012) and a Solar Wind buy (−0.012) move
+    // Small mass on purpose: below 1 M☉ fmtMass renders THREE decimals
+    // (0.500 M☉), so a tap (+baseMpc 0.0012) and a Solar Wind buy (−0.012) move
     // the DISPLAYED value across rounding boundaries — at mass=50 the one-decimal
     // format would swallow those sub-unit deltas and the assertions would be
     // blind. 0.5 still affords every cheap T1 card (Solar Wind initCost 0.012).
@@ -105,12 +105,13 @@ function cardNamed(page: Page, name: string) {
     .filter({ has: page.locator('.dfui-card-name').getByText(name, { exact: true }) });
 }
 
-test('a fresh universe opens on the title, and Begin reveals the game', async ({ page }) => {
+test('a fresh universe opens on the title, where taps earn nothing, and Begin reveals the game', async ({ page }) => {
   await page.goto('/');
   const beginBtn = page.getByRole('button', { name: 'Begin' });
   await expect(beginBtn).toBeVisible({ timeout: 15_000 });
+  for (let i = 0; i < 3; i++) await page.mouse.click(40, 40);
   await beginBtn.click();
-  await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.dfui-mass-text').first()).toHaveText(/^0\.000 /, { timeout: 15_000 });
   await expect(beginBtn).toHaveCount(0);
 });
 
@@ -144,7 +145,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   const massBefore = await readMass(page);
   // Tap the scene (center of viewport, away from chrome corners). CosmicCanvas
   // owns the tap → optimistic reflect + CLICK; mass rises by mpc. 30 taps at
-  // baseMpc 0.0012 ≈ +0.036 M☉ — several display units (0.01 each) at the 0.5
+  // baseMpc 0.0012 ≈ +0.036 M☉ — many display units (0.001 each) at the 0.5
   // range, so the rise is unambiguous even if a tap or two miss.
   const vp = page.viewportSize() ?? { width: 1280, height: 720 };
   for (let i = 0; i < 30; i++) {
@@ -171,7 +172,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
 
   // Mass spend: the displayed counter must NOT rise after the buy. We do not tap
   // post-buy, and Solar Wind L1 passive income (mps 0.00013/s) is far below the
-  // 0.01 display precision over the wait, so the value holds or drops — never
+  // 0.001 display precision over the wait, so the value holds or drops — never
   // climbs. (Note the optimistic-mass design in selectors.ts: selectMass shows
   // max(optimistic, authoritative); the optimistic value, bumped by the taps,
   // holds the display steady at the pre-buy figure until authoritative income

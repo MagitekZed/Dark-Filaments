@@ -44,7 +44,8 @@ export function UpgradeSheet() {
         />
       )}
 
-      <div className={`dfui-sheet ${sheetOpen ? 'dfui-open' : ''}`} data-ui>
+      {/* Keyed by tier so a new tier's list opens at its top, not where the last one was left. */}
+      <div key={tier} className={`dfui-sheet ${sheetOpen ? 'dfui-open' : ''}`} data-ui>
         <div className="dfui-sheet-grid">
           {slate.map((u) => (
             <UpgradeCard

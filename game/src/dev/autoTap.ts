@@ -16,8 +16,10 @@ const MAX_CATCH_UP_SEC = 90;
 
 let lastBurst = 0;
 
-/** Tap somewhere around the middle of the screen. */
+/** Tap somewhere around the middle of the screen. Like a finger's, taps on the
+ *  title screen do nothing. */
 export function tapScene(count = 1): void {
+  if (storeApi.getState().appView === 'title') return;
   sendClick(count);
   const now = performance.now();
   if (now - lastBurst < BURST_MS) return;

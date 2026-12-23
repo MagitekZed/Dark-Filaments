@@ -8,7 +8,7 @@ The narrator never identifies themselves. They are durable enough to have watche
 
 ## Changelog
 
-- **0.7 (current)** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** No narrator line changed.
+- **0.7 (current)** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
 - **0.6** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
 - **0.5** — **2026-05-14 UX workstream closing pass.** New §Clinical register section added near the end of the doc as a TO-WRITE placeholder under the **Two-voice UI** load-bearing rule (CLAUDE.md); the section is the canonical reference for clinical-voice samples once written. New §Writing Backlog section added near the end of the doc, enumerating tracked writing TO-WRITE items in approximate dependency order (clinical card descriptions T1-T3 first, T4+ tier-by-tier; T3 Dwarf Spheroidal scene description for visual-design.md §3; T5-T11 tier-up flavor lines; named-connection break lines for T4+ named one-shots; CMB through-line ~15-20 lines; welcome-back narrator lines; endgame "I" passage lock; clinical card descriptions T5-T11). **No existing narrator-voice content modified.**
 - **0.4** — **2026-05-13 evening post-audit — T2 Stellar Neighborhood tier-up refreshed.** Writer-audit pass landed the one outstanding T1-T3 voice fix: *"Twelve solar masses, gathered"* → *"A thousand solar masses, gathered"* — Pleiades-class T2 end mass is ~10³ M☉, the original literal undersold the named scale by two orders of magnitude under the CD-1 M☉ unit lock. Three-sentence rhythm preserved; the "X solar masses, gathered" pattern parallels T4's "Ten billion suns" and T5's "Two hundred billion stars" across the tier-up spine. "A thousand" over "One thousand" keeps the soft vowel-opening and conversational register. Load-bearing third sentence "We are no longer just one sun" preserved verbatim. The REVISIT bracket from v0.2 is now resolved and removed.
@@ -43,9 +43,9 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 ## Act 1 — Tier-up flavor lines
 
 ### Tier 2 — Stellar Neighborhood *(stays at this name; gets the day-1-bridge calendar slot 2-8h)*
-> A scattering of stars finds us. A thousand solar masses, gathered. We are no longer just one sun.
+> There are others. A thousand solar masses of stars, within sixty light-years. We are no longer just one sun.
 
-*(Refreshed 2026-05-13 evening writer audit pass. "Twelve solar masses" replaced with "A thousand solar masses" — Pleiades-class T2 end mass is ~10³ M☉, the original literal undersold the named scale by two orders of magnitude under the CD-1 M☉ unit lock. Three-sentence rhythm preserved; the "X solar masses, gathered" pattern parallels T4's "Ten billion suns" and T5's "Two hundred billion stars" across the tier-up spine. "A thousand" over "One thousand" keeps the soft vowel-opening and conversational register. Load-bearing third sentence "We are no longer just one sun" preserved verbatim.)*
+*(A thousand solar masses is the scale of a cluster like the Pleiades, and about what the stars within sixty light-years of the Sun add up to. The third sentence is the one the rest leads to.)*
 
 ### Tier 3 — Dwarf Spheroidal *(NEW 2026-05-13 afternoon)*
 > We are inside something we cannot see. The stars we can count are the small part. The rest holds.
@@ -176,7 +176,7 @@ For when we scale this up to 100+ lines and need consistency:
 - **No metaphors that aren't physics.** The narrator describes things as they are. The grief is in the description, not in the figurative language.
 - **Real cosmological vocabulary only.** *Causal threshold. Gravitational reach. Solar masses. Cosmic horizon.* No invented terms.
 - **The narrator confesses, never accuses.** *"We had not been counting"* — the narrator is implicated, not the player. Player feels guilty by inclusion in the *we*, never by direct address.
-- **Verb-agency check.** When the narrator says *we*, the verb decides whether *we* reads as a structure (consequence of gravity) or as actors (a civilization with intent). If the sentence works with physics in the subject slot — *"the pull deepens"*, *"what was scattered keeps the same beat"* — prefer that. Reserve transitive acquisitive verbs (*pull, keep, catch, hold, take*) with *we* as subject for moments where the structural reading is intended (the late-tier collapse into *"we are the largest thing we have ever been"*). Brown Dwarf is the reference: *"We feel it in the orbits of the things we can see"* — the action is in the orbits; *we* is the consequence.
+- **Verb-agency check.** When the narrator says *we*, the verb decides whether *we* reads as a structure (consequence of gravity) or as actors (a civilization with intent). If the sentence works with physics in the subject slot — *"the pull deepens"*, *"what was scattered keeps the same beat"* — prefer that. Reserve transitive acquisitive verbs (*pull, keep, catch, hold, take*) with *we* as subject for moments where the structural reading is intended (the late-tier collapse into *"we are the largest thing we have ever been"*). Stellar Coupling is the reference: *"Every second, the Earth falls three millimeters toward us"* — the falling is the Earth's; *we* is only where it falls.
 
 ---
 
@@ -212,20 +212,20 @@ These lines are the persistent upgrade-card description (the card's clinical one
 
 **Tier 1 — Solar System**
 - **Solar Wind** — Charged particles streaming outward from the stellar corona at roughly four hundred kilometers per second.
-- **Asteroid Belt** — Rocky bodies orbiting between Mars and Jupiter, the largest a dwarf planet nine hundred kilometers across.
-- **Stellar Coupling** — Gravitational interaction binding orbiting bodies to the central mass.
-- **Magnetosphere** — The region where a body's magnetic field deflects the surrounding charged plasma.
+- **Asteroid Belt** — Rocky bodies orbiting between Mars and Jupiter, the largest a dwarf planet nine hundred and forty kilometers across.
+- **Stellar Coupling** — Gravitational interaction binding the planets to the Sun, which holds more than ninety-nine percent of the solar system's mass.
+- **Magnetosphere** — The region around a body where its own magnetic field dominates, turning the solar wind aside at its edge.
 - **Orbital Resonance** — Bodies whose orbital periods relate as a ratio of small integers, perturbing one another in step.
-- **Heliopause** — The boundary where the solar wind's pressure meets the interstellar medium, the edge of the Sun's reach.
-- **First Photons** — The first thermonuclear light, released as a core crosses the hydrogen-fusion threshold near ten million kelvin.
+- **Heliopause** — The boundary where the solar wind's pressure meets the interstellar medium, roughly a hundred and twenty times Earth's distance from the Sun.
+- **First Photons** — Light from hydrogen fusion, which begins as a star's core nears ten million kelvin.
 
 **Tier 2 — Stellar Neighborhood**
-- **Stellar Kinematics** — The three-dimensional motion of nearby stars: proper motion, radial velocity, and parallax distance.
-- **Local Bubble** — A cavity in the interstellar medium, hundreds of light-years across, filled with hot low-density plasma.
+- **Stellar Kinematics** — The three-dimensional motion of nearby stars, derived from proper motion, radial velocity, and parallax distance.
+- **Local Bubble** — A cavity in the interstellar medium, about a thousand light-years across, filled with thin, million-degree gas.
 - **Microlensing** — A foreground mass bending and briefly brightening the light of a star behind it.
 - **Roche Lobe Overflow** — Matter spilling from one star through the inner Lagrange point onto its close companion.
-- **Brown Dwarf** — A substellar body too light for sustained hydrogen fusion, gravitating in the infrared.
-- **Wolf-Rayet Star** — A massive evolved star whose stellar winds strip its outer hydrogen envelope into space.
+- **Brown Dwarf** — A substellar body too light for sustained hydrogen fusion, glowing faintly in the infrared as it cools.
+- **Wolf-Rayet Star** — A massive evolved star that has lost most or all of its hydrogen envelope, its winds reaching thousands of kilometers per second.
 - **Binary Partner** — A companion star sharing a gravitationally bound orbit about a common center of mass.
 - **Peculiar Velocity** — A star's motion that remains after subtracting the bulk rotation of the galactic disk.
 - **Open Cluster** — A few hundred to a few thousand stars, loosely bound, born from one molecular cloud.
@@ -236,12 +236,12 @@ These lines are the persistent upgrade-card description (the card's clinical one
 - **Subhalo** — A smaller dark-matter halo bound within a larger one, its mass inferred from gravity alone.
 - **RR Lyrae** — A pulsating horizontal-branch star, its period and brightness fixing distances across the halo.
 - **Velocity Dispersion** — The spread of stellar line-of-sight velocities, a measure of total gravitating mass.
-- **Orphan Stream** — A long, cold stellar stream a hundred and fifty kiloparsecs across, with no identified parent.
-- **Sculptor Dwarf** — A satellite galaxy eighty-six kiloparsecs out, holding two stellar populations of differing age.
-- **Draco Dwarf** — A satellite galaxy dominated by dark matter, with hundreds of solar masses bound per solar mass of starlight.
+- **Orphan Stream** — A thin, cold stream of stars about a hundred and fifty kiloparsecs long, from a dwarf galaxy not yet identified.
+- **Sculptor Dwarf** — A satellite galaxy eighty-six kiloparsecs out, holding two ancient stellar populations that differ in metal content and motion.
+- **Draco Dwarf** — A satellite galaxy dominated by dark matter, with hundreds of solar masses for each solar mass in stars.
 - **Sagittarius Stream** — Stars torn from a disrupting dwarf galaxy, wrapping more than once around the Milky Way.
 
-*(Draco Dwarf note: the clinical line says "hundreds of solar masses bound per solar mass of starlight" rather than the narrator's "four hundred forty." Deliberate — the science-glossary flags 440 as a high-end/non-consensus figure (Mateo 1998 gives ~60), so the conservative fact lives on the clinical card while the poetic license stays with the narrator. The two registers stay distinct on the same object.)*
+*(Draco Dwarf: the card says "hundreds" because published mass-to-light ratios run from about 60 to 440.)*
 
 ### T4 lines (in the game, 2026-12-23; awaiting the user's playtest)
 

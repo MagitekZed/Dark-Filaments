@@ -20,7 +20,7 @@
 // fade as the card crosses into affordability, never a loop.
 //
 // CLINICAL DESCRIPTION SOURCE: the engine's `desc` fields are narrator-voice
-// prose ("we are pulling more than we used to") — that is the FADING register
+// prose ("our wind ends here, our pull does not") — that is the FADING register
 // and relocates to the first-purchase NarratorSurface line, NOT the persistent
 // card. The persistent clinical one-liners live in ui/clinicalDescriptions.ts
 // (the CLINICAL register — no first/second person, no agency) and are rendered
@@ -72,8 +72,9 @@ export function UpgradeCard({ upgrade, level, affordable }: UpgradeCardProps) {
       data-ui
       className={`dfui-card ${affordable && !maxed ? 'dfui-affordable' : ''}`}
       onClick={onBuy}
-      disabled={!interactive}
-      aria-label={`${upgrade.name}, level ${level}, cost ${costText}`}
+      // Not `disabled`: that would drop keyboard focus when a purchase puts the
+      // next level out of reach.
+      aria-disabled={!interactive}
     >
       {/* 1. name */}
       <div className="dfui-card-name">{upgrade.name}</div>

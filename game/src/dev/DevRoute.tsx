@@ -71,6 +71,7 @@ export function DevRoute() {
   const setForcedTier = useStore((s) => s.setForcedTier);
   const setLiveSpeed = useStore((s) => s.setLiveSpeed);
   const setAppView = useStore((s) => s.setAppView);
+  const setSheetOpen = useStore((s) => s.setSheetOpen);
   const [confirmReset, setConfirmReset] = useState(false);
 
   // Both run whether or not the panel is open.
@@ -110,6 +111,7 @@ export function DevRoute() {
     clearParamPatch();
     setForcedTier(null);
     setLiveSpeed(1);
+    setSheetOpen(false);
     setConfirmReset(false);
   }
 

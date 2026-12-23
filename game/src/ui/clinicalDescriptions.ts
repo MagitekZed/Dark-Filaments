@@ -22,20 +22,20 @@
 export const CLINICAL_DESC: Record<string, string> = {
   // ── T1 Solar System ──
   'Solar Wind': 'Charged particles streaming outward from the stellar corona at roughly four hundred kilometers per second.',
-  'Asteroid Belt': 'Rocky bodies orbiting between Mars and Jupiter, the largest a dwarf planet nine hundred kilometers across.',
-  'Stellar Coupling': 'Gravitational interaction binding orbiting bodies to the central mass.',
-  'Magnetosphere': "The region where a body's magnetic field deflects the surrounding charged plasma.",
+  'Asteroid Belt': 'Rocky bodies orbiting between Mars and Jupiter, the largest a dwarf planet nine hundred and forty kilometers across.',
+  'Stellar Coupling': "Gravitational interaction binding the planets to the Sun, which holds more than ninety-nine percent of the solar system's mass.",
+  'Magnetosphere': 'The region around a body where its own magnetic field dominates, turning the solar wind aside at its edge.',
   'Orbital Resonance': 'Bodies whose orbital periods relate as a ratio of small integers, perturbing one another in step.',
-  'Heliopause': "The boundary where the solar wind's pressure meets the interstellar medium, the edge of the Sun's reach.",
-  'First Photons': 'The first thermonuclear light, released as a core crosses the hydrogen-fusion threshold near ten million kelvin.',
+  'Heliopause': "The boundary where the solar wind's pressure meets the interstellar medium, roughly a hundred and twenty times Earth's distance from the Sun.",
+  'First Photons': "Light from hydrogen fusion, which begins as a star's core nears ten million kelvin.",
 
   // ── T2 Stellar Neighborhood ──
-  'Stellar Kinematics': 'The three-dimensional motion of nearby stars: proper motion, radial velocity, and parallax distance.',
-  'Local Bubble': 'A cavity in the interstellar medium, hundreds of light-years across, filled with hot low-density plasma.',
+  'Stellar Kinematics': 'The three-dimensional motion of nearby stars, derived from proper motion, radial velocity, and parallax distance.',
+  'Local Bubble': 'A cavity in the interstellar medium, about a thousand light-years across, filled with thin, million-degree gas.',
   'Microlensing': 'A foreground mass bending and briefly brightening the light of a star behind it.',
   'Roche Lobe Overflow': 'Matter spilling from one star through the inner Lagrange point onto its close companion.',
-  'Brown Dwarf': 'A substellar body too light for sustained hydrogen fusion, gravitating in the infrared.',
-  'Wolf-Rayet Star': 'A massive evolved star whose stellar winds strip its outer hydrogen envelope into space.',
+  'Brown Dwarf': 'A substellar body too light for sustained hydrogen fusion, glowing faintly in the infrared as it cools.',
+  'Wolf-Rayet Star': 'A massive evolved star that has lost most or all of its hydrogen envelope, its winds reaching thousands of kilometers per second.',
   'Binary Partner': 'A companion star sharing a gravitationally bound orbit about a common center of mass.',
   'Peculiar Velocity': "A star's motion that remains after subtracting the bulk rotation of the galactic disk.",
   'Open Cluster': 'A few hundred to a few thousand stars, loosely bound, born from one molecular cloud.',
@@ -46,9 +46,9 @@ export const CLINICAL_DESC: Record<string, string> = {
   'Subhalo': 'A smaller dark-matter halo bound within a larger one, its mass inferred from gravity alone.',
   'RR Lyrae': 'A pulsating horizontal-branch star, its period and brightness fixing distances across the halo.',
   'Velocity Dispersion': 'The spread of stellar line-of-sight velocities, a measure of total gravitating mass.',
-  'Orphan Stream': 'A long, cold stellar stream a hundred and fifty kiloparsecs across, with no identified parent.',
-  'Sculptor Dwarf': 'A satellite galaxy eighty-six kiloparsecs out, holding two stellar populations of differing age.',
-  'Draco Dwarf': 'A satellite galaxy dominated by dark matter, with hundreds of solar masses bound per solar mass of starlight.',
+  'Orphan Stream': 'A thin, cold stream of stars about a hundred and fifty kiloparsecs long, from a dwarf galaxy not yet identified.',
+  'Sculptor Dwarf': 'A satellite galaxy eighty-six kiloparsecs out, holding two ancient stellar populations that differ in metal content and motion.',
+  'Draco Dwarf': 'A satellite galaxy dominated by dark matter, with hundreds of solar masses for each solar mass in stars.',
   'Sagittarius Stream': 'Stars torn from a disrupting dwarf galaxy, wrapping more than once around the Milky Way.',
 
   // ── T4 Galactic Arm ──

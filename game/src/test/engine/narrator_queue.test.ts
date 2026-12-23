@@ -1,7 +1,7 @@
 // Which purchases the narrator speaks for, and with which line.
 import { describe, it, expect } from 'vitest';
 import { UPGRADES } from '../../engine/data';
-import { addLine, lineForPurchase, type NarratorLine } from '../../ui/narratorQueue';
+import { addLine, holdFor, lineForPurchase, type NarratorLine } from '../../ui/narratorQueue';
 
 const get = (name: string) => UPGRADES.find((u) => u.name === name)!;
 const say = (name: string, level: number) => lineForPurchase(get(name), { name, tier: get(name).tier ?? 1, level });
@@ -30,6 +30,20 @@ describe('lineForPurchase', () => {
   it('never uses an exclamation point or addresses the player', () => {
     const all = UPGRADES.flatMap((u) => [u.desc, ...(u.descByLevel ?? []), ...(u.synergyVariants ?? []).map((v) => v.text)]);
     expect(all.filter((t) => /!|\b(you|your)\b/i.test(t ?? ''))).toEqual([]);
+  });
+});
+
+describe('holdFor', () => {
+  it('gives every line time to be read through at a calm 220 words a minute', () => {
+    for (const u of UPGRADES) {
+      for (const text of u.descByLevel ?? [say(u.name, 1)]) {
+        expect(holdFor(text, 6000)).toBeGreaterThanOrEqual((text.split(' ').length / 220) * 60_000);
+      }
+    }
+  });
+
+  it('never holds a short line for less than the shortest hold', () => {
+    expect(holdFor('We hold them both.', 6000)).toBe(6000);
   });
 });
 

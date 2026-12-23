@@ -9,16 +9,16 @@
 // These are real physical constants, not authored prose — they conform to the
 // clinical register as-is (the absorption preserves them; v0.1 authors nothing).
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-const FACTS: ReadonlyArray<string> = [
+const FACTS: ReadonlyArray<ReactNode> = [
   'c = 299,792.458 km · s⁻¹',
-  'H₀ = 67.4 km · s⁻¹ · Mpc⁻¹',
-  'T_CMB = 2.7255 K',
+  <>H<sub>0</sub> = 67.4 km · s⁻¹ · Mpc⁻¹</>,
+  <>T<sub>CMB</sub> = 2.7255 K</>,
   'age = 13.787 Gyr',
-  'z_recomb ≈ 1090',
-  'Ω_m = 0.3153',
-  'Ω_b = 0.0493',
+  <>z<sub>recomb</sub> ≈ 1090</>,
+  <>Ω<sub>m</sub> = 0.3153</>,
+  <>Ω<sub>b</sub> = 0.0493</>,
   'M☉ = 1.989 × 10³⁰ kg',
 ];
 

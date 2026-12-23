@@ -26,12 +26,14 @@ function large(v: number): string {
 function amount(n: number): string {
   if (!Number.isFinite(n)) return '—';
   const v = Math.max(0, n);
+  if (Number(v.toFixed(3)) < 1) return v.toFixed(3);
   if (Number(v.toFixed(2)) < 10) return v.toFixed(2);
   if (Number(v.toFixed(1)) < 1000) return v.toFixed(1);
   return large(v);
 }
 
-// Mass counter. Two decimals under 10 for the early T1 feel, one to 1000.
+// Mass counter. Three decimals under 1, where all of T1 happens and a tap is worth
+// 0.0012, so every tap shows and a cost never reads as reached before it is.
 export function fmtMass(n: number): string {
   return Number.isFinite(n) ? amount(n) + SUN : '—';
 }
@@ -39,13 +41,14 @@ export function fmtMass(n: number): string {
 // Upgrade-card cost: the same scale as the counter it is compared with.
 export const fmtCost = fmtMass;
 
-// First levels produce far less than 0.01 of anything, so small rates keep two
-// significant digits: a purchase that adds something never reads as 0.00.
+// Under 1, where first levels add very little, rates keep three significant digits,
+// so a purchase that adds something always shows.
 function rate(n: number): string {
   const v = Math.max(0, n);
   if (v === 0) return '0';
   if (v < 1e-6) return '<0.000001';
-  if (v < 0.01) return Number(v.toPrecision(2)).toFixed(6).replace(/0+$/, '');
+  const small = Number(v.toPrecision(3));
+  if (small < 1) return small.toFixed(8).replace(/0+$/, '');
   return Number(v.toFixed(2)) < 1000 ? v.toFixed(2) : large(v);
 }
 

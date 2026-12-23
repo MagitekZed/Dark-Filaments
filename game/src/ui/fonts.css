@@ -6,8 +6,8 @@
  * components reference one source of truth rather than repeating the long stack
  * strings inline.
  *
- *   --df-serif  — Cormorant Garamond. Narrator register + mass/causal readouts.
- *   --df-sans   — Inter. Clinical labels, stats line, click verb.
+ *   --df-serif  — Cormorant Garamond. Narrator register, mass/causal readouts, tap word.
+ *   --df-sans   — Inter. Clinical labels, card descriptions, stats line.
  *
  * Tokens are scoped to :root so every chrome surface inherits them.
  */
