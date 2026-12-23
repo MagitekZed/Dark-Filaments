@@ -18,10 +18,10 @@
 // Engine purity / §12.7: this module reads the STORE (useStore selector for
 // freeOrbit), never the Worker. No engineClient import.
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import type { PerspectiveCamera } from 'three';
+import { Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { prefersReducedMotion } from './stage/reducedMotion';
@@ -248,23 +248,6 @@ export function StaticCamera({ active, position, target, fov }: StaticCameraProp
   return null;
 }
 
-// ─── Camera reset watcher ───────────────────────────────────────────────
-//
-// Calls OrbitControls.reset() when `version` changes (the spike's cross-Canvas
-// reset mechanism). Lives inside the Canvas so it can hold the controls ref.
-export function CameraResetWatcher({
-  version,
-  controlsRef,
-}: {
-  version: number;
-  controlsRef: React.RefObject<OrbitControlsImpl | null>;
-}) {
-  useEffect(() => {
-    if (version > 0) controlsRef.current?.reset();
-  }, [version, controlsRef]);
-  return null;
-}
-
 // ─── Free-look camera reporter (dev capture) ──────────────────────────────
 //
 // While free-look is active, sample the live camera (position, the OrbitControls
@@ -309,16 +292,22 @@ function CameraReporter({
 // drei <OrbitControls> mounted ONLY when devSlice.freeOrbit is true (§6.4).
 // Shipped gameplay never mounts this — the curated camera is the experience.
 // The dev camera tools (G6) and the future Inventory artifact flip freeOrbit.
-//
-// resetVersion drives the reset watcher (snap camera back to default view).
-export function DevOrbitControls({ resetVersion = 0 }: { resetVersion?: number }) {
+export function DevOrbitControls() {
   const freeOrbit = useStore((s) => s.freeOrbit);
+  return freeOrbit ? <FreeLook /> : null;
+}
+
+function FreeLook() {
+  const { camera } = useThree();
   const controlsRef = useOrbitControlsRef();
-  if (!freeOrbit) return null;
+  // Turns about what the gameplay camera was looking at (the scenes sit around the
+  // origin, so about that far ahead). Switching over then leaves the view as it was.
+  const [target] = useState(() =>
+    camera.getWorldDirection(new Vector3()).multiplyScalar(camera.position.length()).add(camera.position),
+  );
   return (
     <>
-      <OrbitControls ref={controlsRef} enableDamping dampingFactor={0.08} enablePan />
-      <CameraResetWatcher version={resetVersion} controlsRef={controlsRef} />
+      <OrbitControls ref={controlsRef} target={target} enableDamping dampingFactor={0.08} enablePan />
       <CameraReporter controlsRef={controlsRef} />
     </>
   );

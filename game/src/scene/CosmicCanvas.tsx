@@ -92,6 +92,8 @@ export function CosmicCanvas() {
   // worker post). The visual is independent of authoritative income so tap feel
   // is instant.
   const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    // Dev free-look: the pointer is turning the camera, not tapping.
+    if (useStore.getState().freeOrbit) return;
     firePull(e.clientX, e.clientY);
     sendClick(1);
   }, []);

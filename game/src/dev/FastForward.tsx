@@ -124,7 +124,7 @@ export function FastForward() {
 
       <p style={note}>
         {autoBuy
-          ? 'With auto-buy: runs the buyer strategy over the window — purchases and tier transitions fire. cpm simulates active clicking (default 60 ≈ 1 click/s, so a fresh universe bootstraps from zero); set cpm 0 to buy off accrued passive mass only.'
+          ? 'With auto-buy: runs the buyer strategy over the window, purchases and tier-ups included. cpm is the tapping rate while playing; as in the calibration model, a player taps less of the time in each later tier. Set cpm 0 to buy off passive mass only.'
           : 'Pure-idle: mass accrues at current rates, no purchases (consolidation does not advance — the universe is patient).'}
       </p>
 

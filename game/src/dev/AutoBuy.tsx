@@ -8,6 +8,7 @@
 
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
+import { selectRates } from '../store/selectors';
 import { devSetAutoBuy } from './devActions';
 import { section, sectionTitle, btn, btnActive, row, note } from './devStyles';
 
@@ -17,7 +18,10 @@ export function AutoBuy() {
   const paramPatch = useStore(useShallow((s) => s.paramPatch));
   const recordParamPatch = useStore((s) => s.recordParamPatch);
 
+  const rates = useStore(useShallow(selectRates));
+
   const on = !!paramPatch.autoBuyOn;
+  const noIncome = on && !paramPatch.autoclickerOn && rates.mps + rates.aps * rates.mpc === 0;
   const mode = paramPatch.autoBuyMode === 'threshold' ? 'threshold' : 'completion';
 
   function apply(nextOn: boolean, nextMode: 'completion' | 'threshold') {
@@ -42,6 +46,9 @@ export function AutoBuy() {
           </button>
         ))}
       </div>
+      {noIncome && (
+        <p style={{ ...note, color: '#c96' }}>Nothing is coming in yet. Turn Auto-click on too.</p>
+      )}
       <p style={note}>
         Runs the buyer strategy live — one decision per tick. Pair with Auto-click
         (income) and a Live speed to watch the game play itself through the tiers.

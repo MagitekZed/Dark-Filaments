@@ -23,7 +23,7 @@
 // task report).
 
 import { DEFAULT_PARAMS } from '../engine';
-import type { EngineState, Params, SavePayloadV5 } from '../engine';
+import type { EngineState, SavePayloadV5 } from '../engine';
 import {
   readLocalSave,
   writeLocalSave,
@@ -68,9 +68,6 @@ let autosaveHandle: ReturnType<typeof setInterval> | null = null;
 let lastSeenTier = 1;
 let hiddenAtMs: number | null = null;
 let listenersBound = false;
-// Tracks the engine params currently in force (so re-INIT after a hidden
-// window reuses them rather than resetting to DEFAULT_PARAMS).
-let activeParams: Params = Object.assign({}, DEFAULT_PARAMS);
 
 // Read the raw save string from localStorage. Thin impure wrapper; the pure
 // decideBoot does the rest. Uses save.ts's readLocalSave (which already guards
@@ -106,8 +103,6 @@ export function boot(now: number = Date.now()): BootDecision {
     clearLocalSave();
   }
 
-  activeParams = Object.assign({}, DEFAULT_PARAMS);
-
   startEngine();
   // The worker hands back an authoritative SavePayloadV5 on REQUEST_SAVE; we are
   // the only writer to localStorage (§12.5).
@@ -116,7 +111,7 @@ export function boot(now: number = Date.now()): BootDecision {
   sendInit({
     type: 'INIT',
     state: decision.state,
-    params: activeParams,
+    params: DEFAULT_PARAMS,
     offlineSec: decision.offlineSec,
   });
 
@@ -188,10 +183,11 @@ function bindLifecycle(): void {
   // prepareReInit). Otherwise just restore the foreground tick cadence.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      if (devHoldsClock()) return;
       hiddenAtMs = Date.now();
       sendSetTickHz(BACKGROUND_CORE_HZ, BACKGROUND_SNAPSHOT_HZ);
-    } else if (document.visibilityState === 'visible') {
-      const hiddenFor = hiddenAtMs != null ? Date.now() - hiddenAtMs : 0;
+    } else if (document.visibilityState === 'visible' && hiddenAtMs != null) {
+      const hiddenFor = Date.now() - hiddenAtMs;
       hiddenAtMs = null;
       const hiddenSec = Math.floor(hiddenFor / 1000);
       if (hiddenSec >= VISIBLE_REINIT_THRESHOLD_SEC) {
@@ -203,6 +199,14 @@ function bindLifecycle(): void {
       }
     }
   });
+}
+
+// A dev tool is running the clock (auto-click, auto-buy, live speed, pause). The
+// universe is then left as it is while the tab is hidden, and nothing is reset on
+// return. Always false in the shipped game, where nothing sets these.
+function devHoldsClock(): boolean {
+  const s = storeApi.getState();
+  return s.liveSpeed !== 1 || !!s.paramPatch.autoclickerOn || !!s.paramPatch.autoBuyOn || !!s.snapshot?.paused;
 }
 
 // reInitAfterHidden — the long-hidden-window handoff (§4.3 highest-risk path).
@@ -223,7 +227,7 @@ function reInitAfterHidden(hiddenSec: number): void {
     sendInit({
       type: 'INIT',
       state: payload.game as EngineState,
-      params: activeParams,
+      params: { ...DEFAULT_PARAMS, ...storeApi.getState().paramPatch },
       offlineSec: cappedSec,
     });
     // Restore foreground cadence (INIT already resets timers, but be explicit).
@@ -243,11 +247,10 @@ function reInitAfterHidden(hiddenSec: number): void {
 export function resetUniverse(): void {
   clearLocalSave();
   lastSeenTier = 1;
-  activeParams = Object.assign({}, DEFAULT_PARAMS);
   sendInit({
     type: 'INIT',
     state: null,
-    params: activeParams,
+    params: DEFAULT_PARAMS,
     offlineSec: 0,
   });
 }

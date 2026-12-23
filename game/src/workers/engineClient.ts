@@ -13,9 +13,9 @@
 // The store is the ONLY thing the scene/UI read — they never touch this client
 // directly except through the thin send wrappers (sendClick, sendBuy, …).
 //
-// Optimistic click (§12.2): sendClick reflects mpc into the store IMMEDIATELY
-// (off the latest snapshot's mpc) so the counter rises with zero latency, then
-// posts CLICK to the worker for authoritative accrual.
+// Optimistic click (§12.2): sendClick counts the tap in the store IMMEDIATELY so
+// the counter rises with zero latency, then posts CLICK to the worker for
+// authoritative accrual.
 
 import { storeApi } from '../store';
 import type { Action } from '../engine';
@@ -93,14 +93,10 @@ export function sendInit(initAction: Extract<Action, { type: 'INIT' }>): void {
   send(initAction);
 }
 
-// sendClick — the optimistic tap path. Reflects mpc into the store first (zero
-// latency), then posts CLICK for authoritative accrual. mpc is read from the
-// latest snapshot; if no snapshot yet, reflect 0 (no visible change) but still
-// post the click so it is not lost.
+// sendClick — the optimistic tap path. Counted in the store first (zero latency),
+// then posted for authoritative accrual; see selectMass for how the two meet.
 export function sendClick(count = 1): void {
-  const store = storeApi.getState();
-  const mpc = store.snapshot?.mpc ?? 0;
-  if (mpc > 0) store.reflectClick(mpc * count);
+  storeApi.getState().reflectClick(count);
   send({ type: 'CLICK', count });
 }
 
@@ -133,6 +129,10 @@ export function sendSetTickHz(coreHz: number, snapshotHz: number): void {
 // Dev-only.
 export function sendSkipToTier(tier: number): void {
   send({ type: 'SKIP_TO_TIER', tier });
+}
+
+export function sendFinishTier(): void {
+  send({ type: 'FINISH_TIER' });
 }
 
 export function sendTimeSkip(seconds: number, profileParams: Extract<Action, { type: 'TIME_SKIP' }>['profileParams']): void {

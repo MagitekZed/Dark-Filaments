@@ -5,8 +5,7 @@
 // discrete Fast-forward jumps. The engine ticks the SAME applyTick more often,
 // so accrual stays exactly realistic, just sped up. Pair with Auto-click to
 // watch a tier fill up. The Elapsed readout shows the resulting accel ratio.
-// NOTE: tabbing away resets cadence to 1× (the visibilitychange handler) — pick
-// a speed again on return. Dev-only.
+// Dev-only.
 
 import { useStore } from '../store';
 import { devSetSpeed } from './devActions';
@@ -34,7 +33,7 @@ export function LiveSpeed() {
       </div>
       <p style={note}>
         Real-time runs the engine faster (1× = normal 1 Hz). For big jumps use
-        Fast-forward instead. Resets to 1× if you tab away.
+        Fast-forward instead. Keeps its speed while the tab is hidden.
       </p>
     </div>
   );

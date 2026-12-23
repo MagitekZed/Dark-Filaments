@@ -11,8 +11,8 @@
 // timers + the postMessage channel and routes Actions through these functions.
 //
 // Player-driven: applyBuy validates affordability via core.cost (NOT strategy).
-// strategy.decideAction is only used by reconstructFromOfflineWindow (the
-// offline path) and the harnesses — never on the live tick.
+// strategy.decideAction is used by reconstructFromOfflineWindow, the harnesses and
+// the dev tools (applyAutoStep, playToTier) — never for a player.
 
 import * as core from '../engine/core';
 import * as runner from '../engine/runner';
@@ -24,6 +24,7 @@ import type {
   EngineState,
   EngineSnapshot,
   Params,
+  ProfileParams,
   Upgrade,
   Carry,
 } from '../engine/types';
@@ -179,19 +180,10 @@ export function computeLiveRates(
   );
 }
 
-// effectiveEngagement — per-tier curve × global override (mirrors runner).
-function effectiveEngagement(tier: number, params: Params): number {
-  const curve = params.perTierEngagement;
-  const perTier = (curve && curve[tier] != null && Number.isFinite(curve[tier]))
-    ? curve[tier] : null;
-  return perTier != null ? perTier * params.engagement : params.engagement;
-}
-
 // applyTick — PURE one-second accrual. Mirrors the prototype playtest tick():
 //   mass += mps (passive) + aps × mpc (auto)
-// Click income is NOT accrued here — clicks arrive as discrete CLICK actions.
-// The dev autoclicker (worker-runtime param, off in the shipped game) feeds
-// click income through the same channel a tap would. Mutates `s`.
+// Click income is NOT accrued here — clicks arrive as discrete CLICK actions,
+// the dev auto-clicker's included. Mutates `s`.
 export function applyTick(
   s: EngineState,
   activeUpgrades: Upgrade[],
@@ -204,14 +196,6 @@ export function applyTick(
   s.massGainedPassive += passInc;
   s.massGainedAuto += autoInc;
   s.tickCount += 1;
-
-  if (params.autoclickerOn && params.autoCpm && params.autoCpm > 0) {
-    const eng = effectiveEngagement(s.currentTier, params);
-    const clickInc = rates.mpc * (params.autoCpm / 60) * eng;
-    s.mass += clickInc;
-    s.massGainedClicks += clickInc;
-    s.totalClicks += (params.autoCpm / 60) * eng;
-  }
   return s;
 }
 
@@ -314,25 +298,90 @@ export function applyTierUp(s: EngineState): TierUpOutcome {
   return { ok: true, fromTier, toTier };
 }
 
-// applySkipToTier — PURE dev jump to tier N. Reuses applyTierUp repeatedly so
-// the carry recompose path is identical to a real climb (no special-casing).
-// Forces the gate open at each step by setting consolidation to the threshold.
-// Refuses tiers <= current or > MAX_TIER.
-export function applySkipToTier(s: EngineState, targetTier: number): boolean {
-  const maxTier = maxTierFor(UPGRADES);
-  if (targetTier <= s.currentTier || targetTier > maxTier) return false;
-  while (s.currentTier < targetTier) {
-    s.consolidation = s.consolidationThreshold;
-    const out = applyTierUp(s);
-    if (!out.ok) return false;
+export interface TimeSkipResult {
+  state: EngineState;
+  /** Tier-ups inside the window, counted in seconds from its start. */
+  tierUps: Array<{ atSec: number; finished: number }>;
+  /** Whether anything was bought. */
+  bought: boolean;
+}
+
+// applyTimeSkip — PURE dev fast-forward, through the same accrual the offline path
+// uses. That code stamps tiers reached inside the window in seconds from the
+// window's own start; here they are put on the universe's clock, so "time in this
+// tier" stays right afterwards.
+export function applyTimeSkip(
+  s: EngineState,
+  seconds: number,
+  profileParams: ProfileParams,
+): TimeSkipResult {
+  const r = reconstructFromOfflineWindow(s, seconds, profileParams);
+  const state = r.newState as EngineState;
+  const startMs = s.tickCount * 1000;
+  state.tierSnapshots.forEach((snap, i) => {
+    const before = s.tierSnapshots[i];
+    if (!before && typeof snap.startMs === 'number') snap.startMs += startMs;
+    if (before?.endMs == null && typeof snap.endMs === 'number') snap.endMs += startMs;
+  });
+  return {
+    state,
+    tierUps: r.milestones
+      .filter((m) => m.kind === 'tier-up')
+      // At the last tier the engine reports the tier itself, not a next one.
+      .map((m) => ({ atSec: m.tick, finished: m.name === 'max-tier-reached' ? m.tier : m.tier - 1 })),
+    bought: r.buyLog.some((e) => e.action === 'buy'),
+  };
+}
+
+// The player the dev jumps play as: one tap a second while playing, buys everything.
+const JUMP_PLAYER: ProfileParams = { cpm: 60, allowPurchases: true, mode: 'completion', saveVpcThreshold: 1.5 };
+const JUMP_WINDOW_SEC = 6 * 3600;
+
+// playThrough — PURE. Plays on from `s` until every upgrade of `tier` is bought and
+// its gate is open, then stops there, or steps through the gate if `leave`. null when
+// that universe cannot get there: nothing it can afford in a whole window.
+function playThrough(s: EngineState, tier: number, leave: boolean): EngineState | null {
+  let at = s;
+  for (;;) {
+    const window = applyTimeSkip(at, JUMP_WINDOW_SEC, JUMP_PLAYER);
+    const done = window.tierUps.find((t) => t.finished === tier);
+    // The same seconds always play the same way, so replaying just enough of the
+    // window lands exactly on the moment.
+    if (done) return applyTimeSkip(at, done.atSec - (leave ? 0 : 1), JUMP_PLAYER).state;
+    if (!window.bought) return null;
+    at = window.state;
   }
-  return true;
+}
+
+// playToTier — PURE dev jump. Arrives in `tier` the way a player would, with the mass
+// and upgrades to go on from there. Plays on from `s` when it can; a tier already
+// reached (or a universe that is stuck) is played again from the beginning.
+export function playToTier(
+  s: EngineState,
+  tier: number,
+): { state: EngineState; continued: boolean } | null {
+  if (tier < 1 || tier > maxTierFor(UPGRADES)) return null;
+  const onward = tier > s.currentTier ? playThrough(s, tier - 1, true) : null;
+  if (onward) return { state: onward, continued: true };
+  const fresh = freshEngineState();
+  const state = tier === 1 ? fresh : playThrough(fresh, tier - 1, true);
+  return state && { state, continued: false };
+}
+
+// finishTier — PURE dev jump to the end of the current tier: everything bought, gate
+// open, the tier-up still to be made.
+export function finishTier(s: EngineState): EngineState | null {
+  const onward = playThrough(s, s.currentTier, false);
+  if (onward) return onward;
+  const again = playToTier(s, s.currentTier);
+  return again && playThrough(again.state, s.currentTier, false);
 }
 
 export interface AutoStepResult {
   transitioned: boolean;
   fromTier?: number;
   toTier?: number;
+  bought?: { name: string; level: number };
 }
 
 // applyAutoStep — PURE one strategy decision applied to the LIVE state (dev
@@ -341,8 +390,7 @@ export interface AutoStepResult {
 // helpers a player path uses (applyBuy / applyTierUp), so live auto-buy is
 // byte-consistent with manual play — realistic, just hands-free. One decision
 // per call (the worker calls it once per applied tick); 'save'/'none' are no-ops.
-// Click income is NOT added here — it comes from applyTick's autoclicker channel
-// (pair auto-buy with the autoclicker for income). Mutates s.
+// Click income is NOT added here (pair auto-buy with the auto-clicker). Mutates s.
 export function applyAutoStep(
   s: EngineState,
   activeUpgrades: Upgrade[],
@@ -350,8 +398,8 @@ export function applyAutoStep(
 ): AutoStepResult {
   const mode = params.autoBuyMode === 'threshold' ? 'threshold' : 'completion';
   const saveVpcThreshold = typeof params.autoBuySaveVpc === 'number' ? params.autoBuySaveVpc : 1.5;
-  // The strategy values click upgrades against an assumed click rate; feed it the
-  // live autoclicker rate so its view of click income matches what applyTick adds.
+  // The strategy values click upgrades against an assumed click rate: the
+  // auto-clicker's, when it is on.
   const cpm = params.autoclickerOn && params.autoCpm ? params.autoCpm : 0;
   const stratParams = {
     cpm,
@@ -368,7 +416,6 @@ export function applyAutoStep(
     mode,
     longSaveTimeThresholdSec: 90,
     longSaveTolerance: 1.05,
-    perTierEngagement: params.perTierEngagement,
   };
   const action = strategy.decideAction(s, stratParams, activeUpgrades);
   if (action.action === 'transition') {
@@ -377,7 +424,8 @@ export function applyAutoStep(
     return { transitioned: false };
   }
   if (action.action === 'buy') {
-    applyBuy(s, activeUpgrades, action.upgrade);
+    const out = applyBuy(s, activeUpgrades, action.upgrade);
+    if (out.ok) return { transitioned: false, bought: { name: out.upgrade, level: out.level } };
   }
   return { transitioned: false };
 }
@@ -392,6 +440,7 @@ export function deriveSnapshot(
   recentPurchase: { name: string; tier: number; level: number } | null,
   recentTierUp: { fromTier: number; toTier: number } | null,
   offlineReturn: { elapsedSec: number; massGained: number } | null,
+  tapsCounted: number,
 ): EngineSnapshot {
   const rates = computeLiveRates(s, activeUpgrades, params);
   const affordable: string[] = [];
@@ -407,6 +456,7 @@ export function deriveSnapshot(
   const tierStartSec = typeof startMsRaw === 'number' ? startMsRaw / 1000 : 0;
   return {
     seq,
+    tapsCounted,
     mass: s.mass,
     mps: rates.mps,
     mpc: rates.mpc,

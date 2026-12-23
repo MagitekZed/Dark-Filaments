@@ -1,23 +1,20 @@
-// dev/ElapsedClock.tsx — real vs simulated elapsed time + per-tier pacing.
+// dev/ElapsedClock.tsx — real vs game time + per-tier pacing.
 //
-// "Time-skip should track elapsed time, both real + simulated, to see how long
-// gameplay takes." This is that readout:
-//   real      — wall clock since this universe began (app load / last Restart).
-//   simulated — in-game seconds (snapshot.tickCount); 1 tick = 1 in-game second,
-//               advanced by live ticks AND time-skips, so it equals in-game
-//               calendar time. This is the number that maps to the design's
-//               per-tier calendar targets.
-//   accel     — simulated / real (how much faster than real-time the test ran).
-//   in tier   — simulated time since the current tier began, against that tier's
+//   real      — wall clock spent playing since the page opened or the universe
+//               started over (playClock.ts).
+//   game time — in-game seconds this universe has lived (snapshot.tickCount); live
+//               ticks and skips both count, so it maps to the design's per-tier
+//               calendar targets.
+//   accel     — how much game time passed per real second.
+//   in tier   — game time since the current tier began, against that tier's
 //               Completion calendar target band (the headline calibration goal).
 //
-// Self-ticks at 1 Hz to keep the real clock live; sim time comes from snapshots.
 // Dev-only (mounted under the import.meta.env.DEV-gated DevRoute).
 
-import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
-import { selectSimSeconds, selectTierStartSec, selectTier, selectPaused } from '../store/selectors';
+import { selectSimSeconds, selectTierStartSec, selectTier } from '../store/selectors';
 import { ENGAGED_TARGETS } from '../engine/profiles';
+import type { PlayClock } from './playClock';
 import { section, sectionTitle, note } from './devStyles';
 
 function fmtDur(sec: number): string {
@@ -32,50 +29,13 @@ function fmtDur(sec: number): string {
   return `${s}s`;
 }
 
-export function ElapsedClock() {
-  // universeStartMs changes on Restart — used purely as a reset signal here.
-  const universeStartMs = useStore((s) => s.universeStartMs);
+export function ElapsedClock({ clock }: { clock: PlayClock }) {
   const simSeconds = useStore(selectSimSeconds);
   const tierStartSec = useStore(selectTierStartSec);
   const tier = useStore(selectTier);
-  const paused = useStore(selectPaused);
-  const appView = useStore((s) => s.appView);
 
-  // Real elapsed counts ONLY active play — game view, not paused. Sitting on the
-  // main menu (or paused) does not count. Accumulated in refs so the 1 Hz tick
-  // and the active-boundary settle without re-render churn; displayed via state.
-  const active = appView === 'game' && !paused;
-  const accumRef = useRef(0);   // accumulated active ms
-  const lastRef = useRef(0);    // wall-clock of the last accounting
-  const activeRef = useRef(active);
-  const [realSec, setRealSec] = useState(0);
-
-  // Settle the boundary whenever active flips, so the inactive gap is not counted.
-  useEffect(() => {
-    activeRef.current = active;
-    lastRef.current = Date.now();
-  }, [active]);
-
-  // Reset on Restart (universeStartMs change). Refs only — no synchronous
-  // setState in an effect; the next tick reflects the reset (≤1 s later).
-  useEffect(() => {
-    accumRef.current = 0;
-    lastRef.current = Date.now();
-  }, [universeStartMs]);
-
-  // 1 Hz accounting. Date.now() lives in the interval callback (not render).
-  useEffect(() => {
-    lastRef.current = Date.now();
-    const id = setInterval(() => {
-      const now = Date.now();
-      if (activeRef.current) accumRef.current += now - lastRef.current;
-      lastRef.current = now;
-      setRealSec(accumRef.current / 1000);
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const accel = realSec > 0 ? simSeconds / realSec : 0;
+  const { realSec, gameSec } = clock;
+  const accel = realSec > 0 ? gameSec / realSec : 0;
   const inTierSec = Math.max(0, simSeconds - tierStartSec);
 
   const target = ENGAGED_TARGETS.completion?.[tier] ?? null;
@@ -92,7 +52,7 @@ export function ElapsedClock() {
       <table style={{ borderCollapse: 'collapse' }}>
         <tbody>
           <tr><td style={cellL}>real</td><td style={cellR}>{fmtDur(realSec)}</td></tr>
-          <tr><td style={cellL}>simulated</td><td style={cellR}>{fmtDur(simSeconds)}</td></tr>
+          <tr><td style={cellL}>game time</td><td style={cellR}>{fmtDur(simSeconds)}</td></tr>
           <tr><td style={cellL}>accel</td><td style={cellR}>{accel >= 1 ? `${accel.toFixed(1)}×` : accel > 0 ? `${accel.toFixed(2)}×` : '—'}</td></tr>
           <tr>
             <td style={cellL}>in tier</td>

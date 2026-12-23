@@ -3,30 +3,15 @@
 // Components subscribe with useStore(selectMass) etc. — narrow slices, no
 // whole-snapshot subscriptions, so an engine tick that changes mass does not
 // re-render the upgrade sheet.
-//
-// Optimistic-click reconciliation (§12.2): selectMass takes max(optimisticMass,
-// snapshot.mass). The optimistic value (bumped on each click) keeps the counter
-// instant; when the next authoritative snapshot's mass catches up or exceeds it,
-// selectMass falls back to authoritative — and because we take the MAX it never
-// jumps backward (a buy's mass spend lands in the authoritative snapshot, but
-// the displayed value only drops once the optimistic value has been overtaken
-// — see note below).
 
 import type { GameStore } from './index';
 
-// Mass: never jumps backward from a click. NOTE on buy interaction (§12.2):
-// optimisticMass is monotonic and reflects only clicks. After a BUY the
-// authoritative snapshot.mass drops by the cost; selectMass keeps showing the
-// (higher) optimisticMass until the authoritative value, growing via passive
-// income + further clicks reflected into optimisticMass, overtakes it. In
-// practice optimisticMass is reset to track the authoritative value on the next
-// reflectClick (it rebases off max(optimistic, authoritative)), so a buy
-// followed by a click reconciles immediately. Between a buy and the next click,
-// the counter holds steady rather than dropping — acceptable and on-theme (the
-// mass you spent is gone, but the counter does not flicker down mid-tap).
+// Mass: the engine's own figure plus any taps it has not counted yet (§12.2). A tap
+// shows at once, and a purchase brings the counter down as soon as it is made.
 export const selectMass = (s: GameStore): number => {
-  const authoritative = s.snapshot?.mass ?? 0;
-  return s.optimisticMass > authoritative ? s.optimisticMass : authoritative;
+  if (!s.snapshot) return 0;
+  const { mass, mpc, tapsCounted } = s.snapshot;
+  return mass + Math.max(0, s.tapsSent - tapsCounted) * mpc;
 };
 
 // ZUSTAND v5 GOTCHA (load-bearing for every consumer): selectors that BUILD a

@@ -20,7 +20,6 @@
 // second is never double-counted. prepareReInit lives in engineCore.ts and is
 // unit-tested directly (Workers do not exist in Node).
 
-import * as offline from '../engine/offline';
 import { serializeState } from '../engine/save';
 import { DEFAULT_PARAMS } from '../engine/data';
 import type { Action, EngineState, Params, Upgrade } from '../engine/types';
@@ -37,7 +36,9 @@ import {
   applyClick,
   applyBuy,
   applyTierUp,
-  applySkipToTier,
+  applyTimeSkip,
+  playToTier,
+  finishTier,
   deriveSnapshot,
   prepareReInit,
   mergeParams,
@@ -54,6 +55,8 @@ interface Runtime {
   activeUpgrades: Upgrade[];
   paused: boolean;
   seq: number;
+  // Taps received since the worker started. Survives INIT: the client's own count does.
+  tapsCounted: number;
   // One-shot snapshot riders, cleared after the next snapshot post.
   recentPurchase: { name: string; tier: number; level: number } | null;
   recentTierUp: { fromTier: number; toTier: number } | null;
@@ -75,6 +78,7 @@ const rt: Runtime = {
   activeUpgrades: activeUpgradesFor(1),
   paused: false,
   seq: 0,
+  tapsCounted: 0,
   recentPurchase: null,
   recentTierUp: null,
   offlineReturn: null,
@@ -100,13 +104,33 @@ function postSnapshot(): void {
   rt.seq += 1;
   const snap = deriveSnapshot(
     rt.state, rt.activeUpgrades, rt.params, rt.seq, rt.paused,
-    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn,
+    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted,
   );
   post({ type: 'SNAPSHOT', snapshot: snap });
   // Clear one-shot riders once they have ridden out on a snapshot.
   rt.recentPurchase = null;
   rt.recentTierUp = null;
   rt.offlineReturn = null;
+}
+
+function announcePurchase(name: string, level: number): void {
+  rt.recentPurchase = { name, tier: rt.state.currentTier, level };
+  post({ type: 'PURCHASE_OK', upgrade: name, level });
+  postSnapshot();
+}
+
+function announceTierUp(fromTier: number, toTier: number): void {
+  rt.activeUpgrades = activeUpgradesFor(toTier);
+  rt.recentTierUp = { fromTier, toTier };
+  post({ type: 'TRANSITION', fromTier, toTier });
+  postSnapshot();
+}
+
+// Put a universe the dev tools have played elsewhere in place of the live one.
+function adopt(state: EngineState): void {
+  rt.state = state;
+  rt.activeUpgrades = activeUpgradesFor(state.currentTier);
+  rt.nextTickAt = nowMs() + rt.coreIntervalMs;
 }
 
 // Core tick driver — self-correcting. A fired interval may catch up multiple
@@ -124,14 +148,13 @@ function coreLoop(): void {
     applyTick(rt.state, rt.activeUpgrades, rt.params);
     // Live auto-buy ("self-play"): one strategy decision per applied tick. At 1×
     // that is one decision/second; combined with Live speed it plays itself fast.
-    // A transition refreshes the active slice and starts the scene's tier-up move.
+    // What it does is announced exactly as if the player had done it.
     if (rt.params.autoBuyOn) {
       const step = applyAutoStep(rt.state, rt.activeUpgrades, rt.params);
       if (step.transitioned && step.fromTier != null && step.toTier != null) {
-        rt.activeUpgrades = activeUpgradesFor(rt.state.currentTier);
-        rt.recentTierUp = { fromTier: step.fromTier, toTier: step.toTier };
-        post({ type: 'TRANSITION', fromTier: step.fromTier, toTier: step.toTier });
-        postSnapshot();
+        announceTierUp(step.fromTier, step.toTier);
+      } else if (step.bought) {
+        announcePurchase(step.bought.name, step.bought.level);
       }
     }
     rt.nextTickAt += rt.coreIntervalMs;
@@ -191,13 +214,7 @@ function handleAction(action: Action): void {
     case 'BUY': {
       const outcome = applyBuy(rt.state, rt.activeUpgrades, action.upgrade);
       if (outcome.ok) {
-        rt.recentPurchase = {
-          name: outcome.upgrade,
-          tier: rt.state.currentTier,
-          level: outcome.level,
-        };
-        post({ type: 'PURCHASE_OK', upgrade: outcome.upgrade, level: outcome.level });
-        postSnapshot();
+        announcePurchase(outcome.upgrade, outcome.level);
       } else {
         post({ type: 'PURCHASE_REJECTED', upgrade: outcome.upgrade, reason: outcome.reason });
       }
@@ -206,6 +223,7 @@ function handleAction(action: Action): void {
     case 'CLICK': {
       const count = action.count != null && action.count > 0 ? action.count : 1;
       applyClick(rt.state, rt.activeUpgrades, rt.params, count);
+      rt.tapsCounted += count;
       // No immediate snapshot — clicks are reflected optimistically on the main
       // thread; the next ~4 Hz snapshot reconciles. Posting per-click would
       // flood the channel during fast tapping.
@@ -218,36 +236,32 @@ function handleAction(action: Action): void {
     }
     case 'TIER_UP': {
       const out = applyTierUp(rt.state);
-      if (out.ok) {
-        rt.activeUpgrades = activeUpgradesFor(rt.state.currentTier);
-        rt.recentTierUp = { fromTier: out.fromTier, toTier: out.toTier };
-        post({ type: 'TRANSITION', fromTier: out.fromTier, toTier: out.toTier });
-        postSnapshot();
-      }
+      if (out.ok) announceTierUp(out.fromTier, out.toTier);
       // gate-closed / max-tier are silent no-ops; the UI gates the affordance.
       break;
     }
     case 'SKIP_TO_TIER': {
       const fromTier = rt.state.currentTier;
-      const ok = applySkipToTier(rt.state, action.tier);
-      if (ok) {
-        rt.activeUpgrades = activeUpgradesFor(rt.state.currentTier);
-        rt.recentTierUp = { fromTier, toTier: rt.state.currentTier };
-        post({ type: 'TRANSITION', fromTier, toTier: rt.state.currentTier });
-        postSnapshot();
-      }
+      const jump = playToTier(rt.state, action.tier);
+      if (!jump) break;
+      adopt(jump.state);
+      // One tier on from here is a tier-up and plays as one. Anything else is a cut.
+      if (jump.continued && action.tier === fromTier + 1) announceTierUp(fromTier, action.tier);
+      else postSnapshot();
+      break;
+    }
+    case 'FINISH_TIER': {
+      const state = finishTier(rt.state);
+      if (!state) break;
+      adopt(state);
+      postSnapshot();
       break;
     }
     case 'TIME_SKIP': {
       // Dev fast-forward via the patient-universe accrual path — the same
       // reconstructFromOfflineWindow the boot/offline path uses, with the dev's
       // chosen profile params (allowPurchases per a buyer profile, etc.).
-      const result = offline.reconstructFromOfflineWindow(
-        rt.state, action.seconds, action.profileParams || {},
-      );
-      rt.state = result.newState as EngineState;
-      rt.activeUpgrades = activeUpgradesFor(rt.state.currentTier);
-      rt.nextTickAt = nowMs() + rt.coreIntervalMs;
+      adopt(applyTimeSkip(rt.state, action.seconds, action.profileParams || {}).state);
       postSnapshot();
       break;
     }

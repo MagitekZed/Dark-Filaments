@@ -89,6 +89,8 @@ export interface Params {
   scenario: 'completion' | 'threshold';
   perTierEngagement: Record<number, number>;
   // worker-runtime additions (not persisted):
+  // The dev auto-clicker taps from the main thread (dev/autoTap.ts). The engine is
+  // told its rate only so auto-buy can value click upgrades; it earns nothing here.
   autoCpm?: number;
   autoclickerOn?: boolean;
   // Live auto-buy ("self-play"): when on, the worker runs strategy.decideAction
@@ -110,6 +112,9 @@ export interface TierMeta {
 // The snapshot the Worker posts. Display-shaped — derived, not the raw state.
 export interface EngineSnapshot {
   seq: number; // monotonic; client drops stale snapshots
+  // Taps counted into `mass` since the worker started. The client adds the ones it
+  // has sent that are not in here yet, so a tap shows at once and is never counted twice.
+  tapsCounted: number;
   mass: number;
   mps: number;
   mpc: number;
@@ -156,6 +161,7 @@ export type Action =
   | { type: 'SET_PARAMS'; patch: Partial<Params> }
   | { type: 'TIER_UP' }
   | { type: 'SKIP_TO_TIER'; tier: number }
+  | { type: 'FINISH_TIER' }
   | { type: 'TIME_SKIP'; seconds: number; profileParams: ProfileParams }
   | { type: 'PAUSE'; paused: boolean }
   | { type: 'REQUEST_SAVE' }

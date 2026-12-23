@@ -41,9 +41,6 @@ export interface DevSlice {
   // Live-speed multiplier (1× = real-time 1 Hz; >1 accelerates the core tick via
   // SET_TICK_HZ so a tier can be watched unfolding). Tracked for button highlight.
   liveSpeed: number;
-  // Real wall-clock ms at which the current universe began (this dev session, or
-  // last Restart). Real elapsed = Date.now() - universeStartMs.
-  universeStartMs: number;
   // Free-look camera capture (see CameraReadout). null when not in free-look.
   cameraReadout: CameraReadout | null;
 
@@ -56,7 +53,6 @@ export interface DevSlice {
   recordParamPatch(patch: Partial<Params>): void;
   clearParamPatch(): void;
   setLiveSpeed(n: number): void;
-  markUniverseStart(): void;
   setCameraReadout(r: CameraReadout | null): void;
 }
 
@@ -72,9 +68,6 @@ export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set) =>
   timeSkipSeconds: 3600,
   paramPatch: {},
   liveSpeed: 1,
-  // Seeded at store-creation time (≈ app load). Restart re-stamps it so real
-  // elapsed reads "time in this universe", not "since the tab opened".
-  universeStartMs: Date.now(),
   cameraReadout: null,
 
   setPanelOpen(v) {
@@ -89,8 +82,9 @@ export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set) =>
   setFreeOrbit(v) {
     set({ freeOrbit: v });
   },
+  // Each scene starts from its own view, so free-look is switched on again from there.
   setForcedTier(t) {
-    set({ forcedTier: t });
+    set({ forcedTier: t, freeOrbit: false });
   },
   setTimeSkipSeconds(s) {
     set({ timeSkipSeconds: s });
@@ -103,9 +97,6 @@ export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set) =>
   },
   setLiveSpeed(n) {
     set({ liveSpeed: n });
-  },
-  markUniverseStart() {
-    set({ universeStartMs: Date.now() });
   },
   setCameraReadout(r) {
     set({ cameraReadout: r });

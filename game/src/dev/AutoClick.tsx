@@ -1,10 +1,9 @@
 // dev/AutoClick.tsx — hands-free auto-clicking (a core per-tier test tool).
 //
-// Drives the worker-runtime autoclicker at `cpm` clicks/minute through the SAME
-// mpc channel a real tap uses — so "turn it on and walk away" is realistic play,
-// just hands-free (pair with Live speed to watch a tier fill up). The toggle
-// state lives in devSlice.paramPatch (the engine snapshot does not echo params),
-// matching how ParamOverrides tracks applied patches. Dev-only.
+// Taps the scene `cpm` times a minute, exactly as a finger would (autoTap.ts) — so
+// "turn it on and walk away" is realistic play, just hands-free (pair with Live
+// speed to watch a tier fill up). The setting lives in devSlice.paramPatch, because
+// the engine snapshot does not echo params. Dev-only.
 
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -36,7 +35,7 @@ export function AutoClick() {
         >
           {autoclickerOn ? 'on — turn off' : 'off — turn on'}
         </button>
-        <span style={label}>cpm</span>
+        <span style={label}>taps per minute</span>
         <input
           style={{ ...input, width: 64 }}
           type="number"
@@ -50,8 +49,8 @@ export function AutoClick() {
         />
       </div>
       <p style={note}>
-        Clicks hands-free at cpm/60 per second (60 ≈ 1 click/s, the calibration
-        baseline). Real income path — no rules bent.
+        Taps the scene for you, in game time: at 5× live speed, five times as
+        often. Keeps going while this panel is closed or the tab is hidden.
       </p>
     </div>
   );

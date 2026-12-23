@@ -1,12 +1,10 @@
 // store/engineSlice.ts — snapshot hydration + optimistic click reflection (§4.5).
 //
-// engineClient calls applySnapshot on every SNAPSHOT message. The slice keeps
-// the latest snapshot plus an optimisticMass that the main thread bumps on each
-// click for zero-latency tap feel. selectors.ts's selectMass takes
-// max(optimisticMass, snapshot.mass) so the counter NEVER jumps backward when
-// an authoritative snapshot lands (§12.2). BUY does NOT optimistically decrement
-// mass — it waits for the authoritative snapshot, so a buy's spend always comes
-// from the worker.
+// engineClient calls applySnapshot on every SNAPSHOT message. For zero-latency tap
+// feel the slice also counts the taps it has sent; the snapshot says how many of
+// those its mass already includes, and selectMass adds the rest. So a tap shows at
+// once, no snapshot takes it back, and spending shows as soon as the worker has
+// spent (§12.2). BUY is never guessed at here: it waits for the snapshot.
 //
 // This slice imports only TYPES from the engine barrel (EngineSnapshot) —
 // type-only, so engine purity holds. It never imports engine runtime.
@@ -19,15 +17,14 @@ export interface EngineSlice {
   // Latest seq we have hydrated. Stale snapshots (lower seq) are dropped so an
   // out-of-order message never rolls the display back.
   lastSeq: number;
-  // Main-thread click reflection — monotonic; reconciled by selectMass taking
-  // the max against the authoritative snapshot.mass.
-  optimisticMass: number;
+  /** Taps sent to the worker since the page opened. */
+  tapsSent: number;
   // Discrete events surfaced for UI/scene (set by engineClient routing).
   lastTransition: { fromTier: number; toTier: number } | null;
   lastRejection: { upgrade: string; reason: string } | null;
 
   applySnapshot(s: EngineSnapshot): void;
-  reflectClick(mpc: number): void;
+  reflectClick(count: number): void;
   setTransition(t: { fromTier: number; toTier: number }): void;
   setRejection(r: { upgrade: string; reason: string }): void;
   clearRejection(): void;
@@ -36,7 +33,7 @@ export interface EngineSlice {
 export const createEngineSlice: StateCreator<EngineSlice, [], [], EngineSlice> = (set, get) => ({
   snapshot: null,
   lastSeq: -1,
-  optimisticMass: 0,
+  tapsSent: 0,
   lastTransition: null,
   lastRejection: null,
 
@@ -47,15 +44,8 @@ export const createEngineSlice: StateCreator<EngineSlice, [], [], EngineSlice> =
     set({ snapshot: s, lastSeq: s.seq });
   },
 
-  reflectClick(mpc) {
-    // Bump optimisticMass off the best current reading so a click always shows
-    // immediately, even between snapshots. We grow from max(optimistic,
-    // authoritative) so the optimistic value tracks (never falls behind) the
-    // authoritative one.
-    const st = get();
-    const authoritative = st.snapshot?.mass ?? 0;
-    const base = Math.max(st.optimisticMass, authoritative);
-    set({ optimisticMass: base + mpc });
+  reflectClick(count) {
+    set({ tapsSent: get().tapsSent + count });
   },
 
   setTransition(t) {

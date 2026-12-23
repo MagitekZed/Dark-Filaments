@@ -13,8 +13,8 @@
 // The panel is organised as a game-flow test harness, in three groups:
 //   State            — readout + elapsed (real vs simulated) + owned upgrades.
 //   Game flow        — drive the REAL game, accelerated but rule-respecting:
-//                      restart, tap/buy/tier-up/pause, auto-click, live speed,
-//                      fast-forward, tier-skip, param overrides. No mass/level
+//                      restart, tap/buy/tier-up/pause, auto-click, auto-buy, live
+//                      speed, fast-forward, jump to tier, tap value. No mass/level
 //                      cheats — all testing is realistic, just accelerated.
 //   Scene & inspect  — author/view scenes: camera (gameplay ↔ free-look +
 //                      orientation capture), view-any-tier, snapshot inspector.
@@ -30,8 +30,10 @@ import {
   selectAffordable, selectCausalConnections, selectPaused,
 } from '../store/selectors';
 import { TIERS } from '../engine';
-import { sendClick, sendBuy, sendTierUp } from '../workers/engineClient';
+import { sendBuy, sendTierUp } from '../workers/engineClient';
 import { devSetPause, devResetUniverse } from './devActions';
+import { tapScene, useAutoClicker } from './autoTap';
+import { usePlayClock } from './playClock';
 import { ElapsedClock } from './ElapsedClock';
 import { OwnedUpgrades } from './OwnedUpgrades';
 import { AutoClick } from './AutoClick';
@@ -65,14 +67,17 @@ export function DevRoute() {
 
   // Store-side resets that accompany a Restart (the engine/save reset lives in
   // devResetUniverse → persistence.resetUniverse).
-  const markUniverseStart = useStore((s) => s.markUniverseStart);
   const clearParamPatch = useStore((s) => s.clearParamPatch);
-  const setCameraReadout = useStore((s) => s.setCameraReadout);
+  const setForcedTier = useStore((s) => s.setForcedTier);
   const setLiveSpeed = useStore((s) => s.setLiveSpeed);
   const setAppView = useStore((s) => s.setAppView);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  // panelOpen defaults true (dev-gated). Backtick toggles. Ignored when typing
+  // Both run whether or not the panel is open.
+  useAutoClicker();
+  const clock = usePlayClock();
+
+  // Closed by default. Backtick toggles. Ignored when typing
   // into the panel's own inputs.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -101,10 +106,9 @@ export function DevRoute() {
     // Back to the home screen so the full flow (title → Begin → game) can be
     // re-run fresh, exactly as a brand-new player would see it.
     setAppView('title');
-    // Reset the store-side dev state so the readouts reflect the fresh universe.
-    markUniverseStart();
+    // Every dev setting goes back too, so what is seen is what a new player sees.
     clearParamPatch();
-    setCameraReadout(null);
+    setForcedTier(null);
     setLiveSpeed(1);
     setConfirmReset(false);
   }
@@ -161,7 +165,7 @@ export function DevRoute() {
           </p>
         )}
       </div>
-      <ElapsedClock />
+      <ElapsedClock clock={clock} />
       <OwnedUpgrades />
 
       {/* ── Game flow ─────────────────────────────────────────────────── */}
@@ -179,7 +183,7 @@ export function DevRoute() {
               Restart
             </button>
           )}
-          <button style={btn} onClick={() => sendClick(1)}>Tap</button>
+          <button style={btn} onClick={() => tapScene()}>Tap</button>
           <button style={btn} onClick={() => { if (affordable.length) sendBuy(affordable[0]); }} disabled={!affordable.length}>
             Buy
           </button>

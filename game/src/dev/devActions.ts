@@ -6,8 +6,8 @@
 // imported solely from dev/ components; it tree-shakes out of the production
 // bundle alongside the rest of dev/.
 //
-// All five dev tools map onto Worker actions per the §10 dev-tooling table:
-//   TierSkip       → SKIP_TO_TIER
+// The dev tools map onto Worker actions per the §10 dev-tooling table:
+//   TierSkip       → SKIP_TO_TIER, FINISH_TIER
 //   FastForward    → TIME_SKIP (via the engine's reconstructFromOfflineWindow)
 //   ParamOverrides → SET_PARAMS
 //   SnapshotInspector → none (reads the store)
@@ -21,6 +21,7 @@
 
 import {
   sendSkipToTier,
+  sendFinishTier,
   sendTimeSkip,
   sendSetParams,
   sendPause,
@@ -47,8 +48,15 @@ export const TIME_SKIP_PRESETS: ReadonlyArray<{ label: string; seconds: number }
 ];
 
 // ── TierSkip ────────────────────────────────────────────────────────────
+//
+// Both play the real game through in one go (engineCore.playToTier / finishTier), so
+// what you arrive with is what a player would have.
 export function devSkipToTier(tier: number): void {
   sendSkipToTier(tier);
+}
+
+export function devFinishTier(): void {
+  sendFinishTier();
 }
 
 // ── FastForward ───────────────────────────────────────────────────────────
@@ -105,8 +113,7 @@ export function devResetUniverse(): void {
 // 10 = ten in-game seconds per real second, etc. Honors the rules — the engine
 // ticks the SAME applyTick, just more often; income/consolidation accrue exactly
 // as in real play. Snapshot cadence stays at the default (UI updates ~4 Hz while
-// sim races). NOTE: tabbing away resets cadence to 1× via the visibilitychange
-// handler — re-select a speed on return.
+// sim races). Keeps running at this speed while the tab is hidden.
 export function devSetSpeed(multiplier: number): void {
   const m = Number.isFinite(multiplier) && multiplier > 0 ? multiplier : 1;
   sendSetTickHz(DEFAULT_CORE_HZ * m, DEFAULT_SNAPSHOT_HZ);
@@ -114,9 +121,8 @@ export function devSetSpeed(multiplier: number): void {
 
 // ── Auto-click (simulate a player tapping, hands-free) ────────────────────
 //
-// Drives the worker-runtime autoclicker (off in shipped play) at `cpm` clicks/
-// minute through the SAME mpc channel a real tap uses — realistic, just
-// hands-free. on=false stops it.
+// The taps themselves are made by autoTap.ts, which reads the same setting from
+// devSlice.paramPatch. The engine is told so auto-buy can value click upgrades.
 export function devSetAutoClick(on: boolean, cpm: number): void {
   sendSetParams({ autoclickerOn: on, autoCpm: cpm });
 }
