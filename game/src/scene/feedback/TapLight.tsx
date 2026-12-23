@@ -20,7 +20,8 @@ const FRAG = /* glsl */`
   uniform vec3 uColor;
   varying float vLight;
   void main() {
-    float r = length(gl_PointCoord - 0.5) * 2.0;
+    vec2 c = gl_PointCoord - 0.5;
+    float d = dot(c, c) * 4.0;
     gl_FragColor = vec4(uColor * vLight * ${GLOW_FALLOFF}, 1.0);
   }
 `

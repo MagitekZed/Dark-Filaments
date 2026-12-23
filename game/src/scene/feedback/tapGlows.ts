@@ -13,11 +13,14 @@ const { smoothstep } = MathUtils;
 export const GLOW_RISE = 0.08;
 export const GLOW_SECONDS = 0.6;
 
-/** Light across a glow, by distance r from its middle (1 at its edge). It thins out
- *  steeply at first and then ever more gently: a rounder curve shows as a ball. */
-export const GLOW_FALLOFF = 'pow(max(0.0, 1.0 - r), 5.0)';
-const falloff = (r: number) => Math.max(0, 1 - r) ** 5;
+/** Light across a glow, where d is the squared distance from its middle, 1 at its
+ *  edge. It thins out steeply at first and then ever more gently: a rounder curve
+ *  shows as a ball. */
+export const GLOW_FALLOFF = 'pow(max(0.0, 1.0 - sqrt(d)), 5.0)';
+const falloff = (away: number) => Math.max(0, 1 - away) ** 5;
 
+/** How a glow comes and goes, by its age in seconds. */
+export const GLOW_FADE = `smoothstep(0.0, ${GLOW_RISE}, age) * (1.0 - smoothstep(${GLOW_RISE}, ${GLOW_SECONDS}, age))`;
 const fall = (age: number) => 1 - smoothstep(age, GLOW_RISE, GLOW_SECONDS);
 
 export class TapGlows {

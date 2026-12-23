@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { ARM, armDensity } from './armMath';
-import { CLOUD_SLOTS, TAP_SLOTS } from './armShaders';
+import { CLOUD_SLOTS, TAP_GLOW, TAP_SLOTS } from './armShaders';
 import { noiseTexture, puffTexture } from './armTextures';
 import { COMPANIONS, companionStars, DSPH_RADIUS, dwarfStars, STREAMS, streamStars } from '../dwarfStars';
 import { gaussian, seeded } from '../seeded';
@@ -448,20 +448,20 @@ function fallingGas(perCloud: number): THREE.BufferGeometry {
   });
 }
 
-/** Per tap: one glow, then motes. */
-function tapLight(motes: number): THREE.BufferGeometry {
-  const rand = seeded(113), each = motes + 1;
-  return buildQuads(TAP_SLOTS * each, (i) => {
-    const glow = i % each === 0;
-    return {
-      at: [Math.floor(i / each), glow ? 1 : 0, rand()],
-      color: '#cfe0ff',
-      bright: glow ? 0.55 : 1.3 + rand() * 0.9,
-      size: glow ? 4.5 : 0.42 + rand() * 0.2,
-      a: rand(),
-      b: rand(),
-    };
-  });
+const TAP_COLOR = '#cfe0ff';
+
+const tapGlows = () => buildQuads(TAP_SLOTS, (i) => ({ at: [i, 0, 0], color: TAP_COLOR, bright: 0.9, size: TAP_GLOW }));
+
+function tapMotes(perTap: number): THREE.BufferGeometry {
+  const rand = seeded(113);
+  return buildQuads(TAP_SLOTS * perTap, (i) => ({
+    at: [Math.floor(i / perTap), 0, rand()],
+    color: TAP_COLOR,
+    bright: 1.3 + rand() * 0.9,
+    size: 0.42 + rand() * 0.2,
+    a: rand(),
+    b: rand(),
+  }));
 }
 
 /** A flat grid in (u, n), bent along the arm by the vertex shader. */
@@ -523,7 +523,8 @@ export const TABLES = {
   nucleusLight: once(nucleusLight),
   cloudGas: once(() => cloudGas(90, CLOUD_SIZES)),
   fallingGas: once(() => fallingGas(24)),
-  tapLight: once(() => tapLight(6)),
+  tapGlows: once(tapGlows),
+  tapMotes: once(() => tapMotes(6)),
   sheetGrid: once(sheetGrid),
 };
 

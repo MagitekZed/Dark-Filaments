@@ -38,7 +38,7 @@ describe('ArmWaves', () => {
       last = now;
     }
     expect(biggestDrop).toBeLessThan(0.06);
-    expect(highest).toBeLessThanOrEqual(1.3);
+    expect(highest).toBeLessThanOrEqual(1.05);
   });
 
   it('taps draw the arm in a little, and it relaxes', () => {

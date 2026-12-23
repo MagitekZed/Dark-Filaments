@@ -16,6 +16,7 @@ import { armLook, BULGE_STATES, type ArmLook } from './armLook';
 import { armPoint, globularAt, SGR_B2 } from './armMath';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
 import { noiseTexture, puffTexture } from './armTextures';
+import { TapGlows } from '../../feedback/tapGlows';
 import { nestingFor } from '../../transitions/nestings';
 import { BODY_NAME, NESTED_NAME, type NestedData } from '../../stage/nested';
 import { CLOUD_SIZES, cocoonEmbers, TABLES as T } from './armBuffers';
@@ -130,14 +131,14 @@ export function createArm(): Arm {
 
   // ── uniforms shared by many layers ──
   const halfHeight = val(1), density = val(1);
-  const tight = val(1);
+  const tight = val(1), answer = val(1);
   const ripple = val(Array.from({ length: RIPPLE_SLOTS }, () => new THREE.Vector4(0, 0, 1, 0)));
   const crest = val(Array.from({ length: CREST_SLOTS }, () => new THREE.Vector2()));
   const cross = val(0), disc = val(0), spin = val(0), breath = val(0), inflowPhase = val(0);
   const puff = val(puffTexture()), noise = val(noiseTexture());
 
   const onArm = (lag = 0, behind = 14): Uniforms => ({
-    uHalfH: halfHeight, uDensity: density, uTight: tight, uRipple: ripple, uCrest: crest, uLag: val(lag), uBehind: val(behind), uCross: cross, uBreath: breath,
+    uHalfH: halfHeight, uDensity: density, uTight: tight, uAnswer: answer, uRipple: ripple, uCrest: crest, uLag: val(lag), uBehind: val(behind), uCross: cross, uBreath: breath,
   });
   const inWorld = (): Uniforms => ({ uHalfH: halfHeight, uDensity: density, uReveal: val(2), uNear: near(3, 9) });
 
@@ -216,7 +217,8 @@ export function createArm(): Arm {
     ['Draco Dwarf', T.dracoDwarf()],
   ] as const).map(([upgrade, geometry]) => {
     const gain = val(1);
-    sprites(4, geometry, G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: val(new THREE.Vector3()), uGain: gain, uMinPx: val(2), uMaxPx: val(16) }, 'light', NEVER_LARGER_THAN_AT_REST);
+    // Over the dust, which would otherwise swallow it as the arm fills.
+    sprites(7.2, geometry, G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: val(new THREE.Vector3()), uGain: gain, uMinPx: val(2), uMaxPx: val(16) }, 'light', NEVER_LARGER_THAN_AT_REST);
     const drawn = group.children[group.children.length - 1];
     if (!upgrade) drawn.userData = { follows: BODY_NAME } satisfies NestedData;
     nested.add(drawn);
@@ -271,9 +273,12 @@ export function createArm(): Arm {
   sprites(8, T.fallingGas(), G.VS_FALL, G.FS_GLOW, { ...inWorld(), uFrom: fallFrom, uTo: fallTo, uGain: val(1), uMinPx: val(2), uMaxPx: val(36) });
 
   // ── taps ──
-  const tapFrom = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 9)));
-  const tapTo = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4()));
-  sprites(9, T.tapLight(), G.VS_TAP, G.FS_GLOW, { ...inWorld(), uTapFrom: tapFrom, uTapTo: tapTo, uGain: val(1), uMinPx: val(2), uMaxPx: val(200) });
+  const glows = new TapGlows(G.TAP_SLOTS, G.TAP_GLOW);
+  const tapFrom = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4()));
+  const tapTo = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 9)));
+  const tapLight = (): Uniforms => ({ ...inWorld(), uTapFrom: tapFrom, uTapTo: tapTo, uGain: val(1), uMinPx: val(2), uMaxPx: val(300) });
+  sprites(9, T.tapGlows(), G.VS_TAP_GLOW, G.FS_TAP_GLOW, tapLight());
+  sprites(9, T.tapMotes(), G.VS_TAP_MOTES, G.FS_GLOW, tapLight());
 
   // ── state that eases from frame to frame ──
   const now: ArmLook = { ...armLook({}), bulge: { ...BULGE_STATES[0] } };
@@ -282,7 +287,6 @@ export function createArm(): Arm {
   let sinceUncovered = Infinity;
   let sinceNucleus = 0;
   let clock = 0; // slow wavering only, kept on the CPU
-  let nextTap = 0;
   const cloudAge = CLOUDS.map(() => -1); // -1: not owned
   const untilFall = CLOUDS.map(() => 0);
   const falling = CLOUDS.map(() => -1); // seconds into a fall, or -1
@@ -406,16 +410,19 @@ export function createArm(): Arm {
       ripple.value.forEach((v, i) => v.fromArray(waves.ripple, i * 4));
       crest.value.forEach((v, i) => v.fromArray(waves.crest, i * 2));
       tight.value = 1 - waves.tight;
-      for (const t of tapFrom.value) t.w = Math.min(9, t.w + dt);
+      // A full arm is bright enough that the same wave would bleach it.
+      answer.value = 1 - 0.6 * h;
+      glows.update(dt);
+      tapTo.value.forEach((v, i) => { v.w = glows.at[i].w; });
       settled = true;
     },
 
     tap(from, s) {
       waves.tap(s);
-      tapFrom.value[nextTap].set(from.x, from.y, from.z, 0);
+      const slot = glows.tap(from);
+      tapFrom.value[slot].set(from.x, from.y, from.z, glows.strength[slot]);
       // Bound to the arm a little further in than where it was touched.
-      tapTo.value[nextTap].set(...armPoint(s + 4), 0);
-      nextTap = (nextTap + 1) % G.TAP_SLOTS;
+      tapTo.value[slot].set(...armPoint(s + 4), 0);
     },
 
     dispose() {

@@ -26,7 +26,7 @@ const TAP_AMPLITUDE = 0.9;
 // one instead.
 const TAP_GAP = 0.4;
 const TAP_BOOST = 0.15;
-const TAP_AMPLITUDE_MAX = 1.3;
+const TAP_AMPLITUDE_MAX = 1.05;
 
 const LAND_LIFE = 1.5;
 const LAND_REACH = 12;
