@@ -1,17 +1,14 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { seeded } from './seeded'
-import { discTexture } from './discTexture'
-import { recedingPoints } from './distantPoints'
+import { LIGHT_GLSL, POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solarShaders'
 
 interface ZodiacalLightProps {
-  innerRadius?: number
-  outerRadius?: number
-  count?: number
+  innerRadius: number
+  outerRadius: number
+  count: number
   /** Vertical thickness — keep small, real zodiacal dust is tightly in-plane. */
-  thickness?: number
-  /** World size of one unit of the scene it is drawn in. */
-  scale?: number
+  thickness: number
 }
 
 // Zodiacal light — interplanetary dust scattered along the ecliptic plane,
@@ -30,16 +27,22 @@ const PALETTE = [
   '#daa470',
 ]
 
-export function ZodiacalLight({
-  innerRadius = 1.5,
-  outerRadius = 9.5,
-  count = 1500,
-  thickness = 0.10,
-  scale = 1,
-}: ZodiacalLightProps) {
-  const texture = useMemo(() => discTexture(), [])
-  const receding = useMemo(() => recedingPoints(48 * scale), [scale])
+const VERT = /* glsl */`
+  attribute vec3 aColor;
+  varying vec3 vColor;
+  ${LIGHT_GLSL}
+  ${POINT_GLSL}
+  void main() {
+    vec4 seen = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * seen;
+    float r = length(position);
+    vColor = aColor * sunlight(r) * (1.0 + 12.0 * lightFront(r)) * speck(0.060, seen);
+  }
+`
 
+const MATERIAL = lightMaterial(VERT, SPECK_FRAG)
+
+export function ZodiacalLight({ innerRadius, outerRadius, count, thickness }: ZodiacalLightProps) {
   const { positions, colors } = useMemo(() => {
     const random = seeded(1004)
     const positions = new Float32Array(count * 3)
@@ -64,7 +67,7 @@ export function ZodiacalLight({
       // brightness falls off with distance from the sun
       const radialDim = Math.pow(1 - t, 1.3)
       const variance = 0.45 + random() * 0.55
-      const brightness = radialDim * variance * 0.65
+      const brightness = radialDim * variance * 0.16
 
       colors[i * 3]     = tmp.r * brightness
       colors[i * 3 + 1] = tmp.g * brightness
@@ -77,20 +80,9 @@ export function ZodiacalLight({
     <points>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-        <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
+        <bufferAttribute attach="attributes-aColor"   args={[colors, 3]} />
       </bufferGeometry>
-      <pointsMaterial
-        {...receding}
-        size={0.060 * scale}
-        sizeAttenuation
-        vertexColors
-        map={texture}
-        alphaMap={texture}
-        blending={THREE.AdditiveBlending}
-        depthWrite={false}
-        transparent
-        opacity={0.5}
-      />
+      <shaderMaterial args={[MATERIAL]} />
     </points>
   )
 }

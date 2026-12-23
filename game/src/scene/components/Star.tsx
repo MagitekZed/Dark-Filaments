@@ -45,6 +45,8 @@ interface StarProps {
    * scintillation + click-boost pipeline. null = use the prop normally.
    */
   brightnessOverrideRef?: React.MutableRefObject<number | null>
+  /** False for a star that brings its own. */
+  corona?: boolean
 }
 
 // Procedural star.
@@ -210,6 +212,7 @@ export function Star({
   boostId,
   tempOverrideRef,
   brightnessOverrideRef,
+  corona = true,
 }: StarProps) {
   useEffect(() => {
     if (!boostId) return
@@ -292,18 +295,20 @@ export function Star({
       </mesh>
 
       {/* corona — additive halo that fades at the surface and blooms outward */}
-      <mesh>
-        <sphereGeometry args={[radius * 1.35, 48, 48]} />
-        <shaderMaterial
-          vertexShader={VERTEX_SHADER}
-          fragmentShader={CORONA_FRAGMENT}
-          uniforms={coronaUniforms}
-          blending={THREE.AdditiveBlending}
-          transparent
-          depthWrite={false}
-          side={THREE.BackSide}
-        />
-      </mesh>
+      {corona && (
+        <mesh>
+          <sphereGeometry args={[radius * 1.35, 48, 48]} />
+          <shaderMaterial
+            vertexShader={VERTEX_SHADER}
+            fragmentShader={CORONA_FRAGMENT}
+            uniforms={coronaUniforms}
+            blending={THREE.AdditiveBlending}
+            transparent
+            depthWrite={false}
+            side={THREE.BackSide}
+          />
+        </mesh>
+      )}
     </group>
   )
 }
