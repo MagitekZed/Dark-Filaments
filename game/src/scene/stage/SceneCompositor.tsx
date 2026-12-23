@@ -1,5 +1,6 @@
 // scene/stage/SceneCompositor.tsx — draws the live layer(s) through one bloom
-// chain, and runs the pull-back when a new tier's layer arrives.
+// chain, and flies the camera from one to the other when a new tier's layer
+// arrives (the math is transitions/nestedMove.ts).
 //
 // Takes over rendering from R3F (useFrame priority 1), after every rig and
 // component in the layers has had its turn this frame.
@@ -10,11 +11,13 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { displacedCamera, LayerPass, type View } from './LayerPass';
-import type { LayerHandle, LayerHandles } from './TierLayer';
+import { LayerPass, type Draw } from './LayerPass';
+import { alignNested, BODY_NAME, NESTED_NAME, setPresence } from './nested';
+import { SKY_NAME } from './SkyBackdrop';
+import type { LayerHandles } from './TierLayer';
 import { sceneParamsForTier } from '../sceneParams';
-import { pullBackFrame, type PullBack } from '../transitions/pullBackMath';
-import { pullBackFor } from '../transitions/pullBacks';
+import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type Nesting, type Placement, type Pose } from '../transitions/nestedMove';
+import { nestingFor } from '../transitions/nestings';
 import { lerp } from '../transitions/transitionTimeline';
 import { prefersReducedMotion } from './reducedMotion';
 
@@ -35,26 +38,62 @@ interface SceneCompositorProps {
   onArrived: () => void;
 }
 
-const makeView = (h: LayerHandle): View => ({
-  scene: h.scene,
-  camera: h.camera,
-  weight: 1,
-  focus: new THREE.Vector3(),
-  distance: 1,
-  shiftX: 0,
-  shiftY: 0,
-});
+const poseOf = (camera: THREE.PerspectiveCamera): Pose => camera;
+const skyOf = (scene: THREE.Scene) => scene.children.find((child) => child.name === SKY_NAME);
+
+/** The sky's center as seen from the camera, for a tier at rest. */
+function skyOffset(sky: THREE.Object3D | undefined, camera: THREE.Camera, out: THREE.Vector3): THREE.Vector3 {
+  return sky?.userData.follow ? out.set(0, 0, 0) : out.copy(camera.position).negate();
+}
+
+const STILL = new THREE.Quaternion();
+
+/** How the part of a scene that turns on its own is turned right now. */
+function bodyTurn(scene: THREE.Scene, out: THREE.Quaternion): THREE.Quaternion {
+  const body = scene.getObjectByName(BODY_NAME);
+  return body ? body.getWorldQuaternion(out) : out.identity();
+}
+
+const offset = new THREE.Vector3();
+
+/** Put a scene's sky where it belongs when nothing is moving. */
+function restSky(scene: THREE.Scene, camera: THREE.Camera): void {
+  const sky = skyOf(scene);
+  if (sky) sky.position.copy(skyOffset(sky, camera, offset)).add(camera.position);
+}
+
+/** Point a camera along a pose. `rig` lends it everything the pose leaves out. */
+function aim(camera: THREE.PerspectiveCamera, pose: Pose, rig: THREE.PerspectiveCamera, far: number): void {
+  camera.position.copy(pose.position);
+  camera.quaternion.copy(pose.quaternion);
+  camera.fov = pose.fov;
+  camera.aspect = rig.aspect;
+  camera.near = rig.near;
+  camera.far = far;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+}
+
+// Seen from the new tier the old scene is dozens of times its own size away.
+const OLD_SCENE_FAR = 8000;
 
 interface Move {
   incomingId: number;
   compiled: boolean;
   frames: number;
   seconds: number;
+  total: number;
   done: boolean;
-  plan: PullBack;
-  out: View;
-  in: View;
-  tapView: THREE.PerspectiveCamera;
+  nesting: Nesting;
+  /** null with reduced motion: a dissolve in which nothing moves. */
+  placement: Placement | null;
+  /** The sky's turn so far, and what it is applied to. It follows a turning body
+   *  at first and comes to rest by the end, as the new tier's sky is. */
+  skyTurn: THREE.Quaternion;
+  skyAtStart: THREE.Quaternion;
+  lastTurn: THREE.Quaternion;
+  oldCamera: THREE.PerspectiveCamera;
+  newCamera: THREE.PerspectiveCamera;
 }
 
 export function SceneCompositor({ handles, currentId, incomingId, onArrived }: SceneCompositorProps) {
@@ -86,8 +125,13 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   );
 
   const moveRef = useRef<Move | null>(null);
-  const restRef = useRef<View | null>(null);
-  const tmp = useMemo(() => ({ home: new THREE.Vector3(), focus: new THREE.Vector3() }), []);
+  const tmp = useMemo(
+    () => ({
+      pose: makePose(), oldPose: makePose(),
+      a: new THREE.Vector3(), b: new THREE.Vector3(), back: new THREE.Quaternion(), body: new THREE.Quaternion(),
+    }),
+    [],
+  );
 
   useFrame((_state, delta) => {
     const current = handles.get(currentId);
@@ -106,9 +150,9 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
     if (!incoming || incomingId == null) {
       moveRef.current = null;
-      if (restRef.current?.scene !== current.scene) restRef.current = makeView(current);
-      layers.a = restRef.current;
-      layers.b = null;
+      restSky(current.scene, current.camera);
+      layers.draws.length = 0;
+      layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
       current.taps.owned = true;
       current.taps.view = null;
       bloom.strength = from.strength;
@@ -125,17 +169,25 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     } else {
       let move = moveRef.current;
       if (move?.incomingId !== incomingId) {
-        const plan = pullBackFor(current.tier, incoming.tier);
+        const nesting = nestingFor(current.tier, incoming.tier);
+        const still = prefersReducedMotion();
+        const placement = still
+          ? null
+          : place(nesting, poseOf(current.camera), poseOf(incoming.camera), bodyTurn(incoming.scene, tmp.body));
         const started: Move = {
           incomingId,
           compiled: false,
           frames: 0,
           seconds: 0,
+          total: still ? REDUCED_MOTION_SECONDS : nesting.seconds,
           done: false,
-          plan: prefersReducedMotion() ? { ...plan, zoom: 1, seconds: REDUCED_MOTION_SECONDS } : plan,
-          out: makeView(current),
-          in: makeView(incoming),
-          tapView: new THREE.PerspectiveCamera(),
+          nesting,
+          placement,
+          skyTurn: placement?.turn.clone() ?? new THREE.Quaternion(),
+          skyAtStart: skyOf(current.scene)?.quaternion.clone() ?? new THREE.Quaternion(),
+          lastTurn: placement?.turn.clone() ?? new THREE.Quaternion(),
+          oldCamera: new THREE.PerspectiveCamera(),
+          newCamera: new THREE.PerspectiveCamera(),
         };
         move = moveRef.current = started;
         // Shader variants depend on the bound target, so compile against the one
@@ -152,39 +204,82 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       if (warm) move.seconds += Math.min(delta, MAX_STEP_SECONDS);
       else if (move.compiled) move.frames++;
 
-      const p = Math.min(1, move.seconds / move.plan.seconds);
-      const f = pullBackFrame(p, move.plan.zoom);
-      move.out.focus.set(...move.plan.focusOut);
-      move.in.focus.set(...move.plan.home);
-      move.out.distance = f.outgoingDistance;
-      // Warm-up frames use the rig's own pose, where the whole scene is in view.
-      move.in.distance = warm ? f.incomingDistance : 1;
-      move.out.weight = f.outgoingWeight;
-      move.in.weight = f.incomingWeight;
-      if (move.plan.zoom !== 1) {
-        // Each focus holds still on its own screen while its camera recedes, so
-        // sliding one onto the other lines the scenes up for the whole move.
-        tmp.focus.copy(move.out.focus).project(current.camera);
-        tmp.home.copy(move.in.focus).project(incoming.camera);
-        move.out.shiftX = (tmp.home.x - tmp.focus.x) * f.align;
-        move.out.shiftY = (tmp.home.y - tmp.focus.y) * f.align;
+      const p = Math.min(1, move.seconds / move.total);
+      const { placement, oldCamera, newCamera } = move;
+      const oldScene = current.scene, newScene = incoming.scene;
+      const to = sceneParamsForTier(incoming.tier).bloom;
+      const draws: Draw[] = [];
+      let blend: number;
+
+      if (!placement) {
+        blend = smootherstep(p);
+        restSky(oldScene, current.camera);
+        restSky(newScene, incoming.camera);
+        draws.push({ scene: oldScene, camera: current.camera, part: 'all', weight: 1 - blend });
+        if (blend > 0 || move.compiled) {
+          draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: blend });
+        }
+        aim(oldCamera, poseOf(current.camera), current.camera, current.camera.far);
+        aim(newCamera, poseOf(incoming.camera), incoming.camera, incoming.camera.far);
+      } else {
+        const f = moveFrame(p, move.nesting.release);
+        blend = f.e;
+        if (move.nesting.onBody !== undefined) {
+          rideBody(placement, bodyTurn(newScene, tmp.body), move.nesting.onBody);
+          const step = tmp.back.copy(move.lastTurn).invert().premultiply(placement.turn);
+          move.skyTurn.premultiply(step.slerp(STILL, f.e));
+          move.lastTurn.copy(placement.turn);
+        }
+        const pose = travel(placement, poseOf(current.camera), poseOf(incoming.camera), f.e, tmp.pose);
+        aim(newCamera, pose, incoming.camera, incoming.camera.far);
+        aim(oldCamera, toOld(placement, pose, tmp.oldPose), current.camera, OLD_SCENE_FAR);
+
+        // One sky for both. It goes from where the old tier had it to where the
+        // new tier wants it, and the old one is shown turned the way it was.
+        const oldSky = skyOf(oldScene), newSky = skyOf(newScene);
+        const offset = skyOffset(oldSky, current.camera, tmp.a).applyQuaternion(placement.turn).lerp(skyOffset(newSky, incoming.camera, tmp.b), f.e);
+        if (newSky) {
+          newSky.position.copy(newCamera.position).add(offset);
+          newSky.quaternion.copy(move.skyTurn).multiply(move.skyAtStart);
+        }
+        if (oldSky) {
+          const back = tmp.back.copy(placement.turn).invert();
+          oldSky.position.copy(offset).applyQuaternion(back).add(oldCamera.position);
+          oldSky.quaternion.copy(back).multiply(move.skyTurn).multiply(move.skyAtStart);
+        }
+
+        const nested = newScene.getObjectByName(NESTED_NAME);
+        if (nested) {
+          alignNested(nested, placement.turn, oldScene);
+          setPresence(nested, f.nested, 1 - f.oldLight);
+        }
+
+        const warming = move.compiled && !warm;
+        if (warming) {
+          // Unseen, from the rig's own pose, where the whole scene is in view.
+          draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: 0 });
+        }
+        if (f.sky < 1) draws.push({ scene: oldScene, camera: oldCamera, part: 'sky', weight: 1 - f.sky });
+        if (f.sky > 0) draws.push({ scene: newScene, camera: newCamera, part: 'sky', weight: f.sky });
+        if (f.newLight > 0) draws.push({ scene: newScene, camera: newCamera, part: 'contents', weight: f.newLight });
+        if (f.oldLight > 0) draws.push({ scene: oldScene, camera: oldCamera, part: 'contents', weight: f.oldLight });
       }
-      layers.a = move.out;
-      // Until it adds light there is no reason to draw it, except to warm it up.
-      layers.b = f.incomingWeight > 0 || (move.compiled && !warm) ? move.in : null;
-      // A tap's burst belongs to the scene the player is looking at.
+      layers.draws.length = 0;
+      layers.draws.push(...draws);
+
+      // A tap's burst belongs to the scene the player is looking at, and is read
+      // through the camera that scene is drawn with.
       current.taps.owned = p < TAPS_CHANGE_HANDS_AT;
       incoming.taps.owned = !current.taps.owned;
-      const [looking, at] = current.taps.owned ? [current, move.out] : [incoming, move.in];
-      looking.taps.view = displacedCamera(at, move.tapView);
+      current.taps.view = oldCamera;
+      incoming.taps.view = newCamera;
 
-      const to = sceneParamsForTier(incoming.tier).bloom;
-      bloom.strength = lerp(from.strength, to.strength, f.incomingWeight);
-      bloom.radius = lerp(from.radius, to.radius, f.incomingWeight);
-      // The threshold is a hard cut applied after the scenes are dimmed, so it has
-      // to dim with them or every halo dies long before its star does.
-      bloom.threshold =
-        lerp(from.threshold, to.threshold, f.incomingWeight) * Math.max(f.outgoingWeight, f.incomingWeight);
+      bloom.strength = lerp(from.strength, to.strength, blend);
+      bloom.radius = lerp(from.radius, to.radius, blend);
+      bloom.threshold = lerp(from.threshold, to.threshold, blend);
+      // The threshold is a hard cut applied after a dissolve has dimmed both
+      // scenes, so there it has to dim with them or every halo dies early.
+      if (!placement) bloom.threshold *= Math.max(blend, 1 - blend);
 
       if (p >= 1 && !move.done) {
         move.done = true;

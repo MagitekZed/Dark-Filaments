@@ -72,6 +72,14 @@ function rndN(rng: () => number): number {
   return Math.max(-3, Math.min(3, g))
 }
 
+/** The pink nebula in the sky of T1 and T2. One definition, so it is the same cloud
+ *  in the same place when the one hands over to the other. */
+export const FAR_NEBULA = {
+  position: [-95, 25, -120] as [number, number, number],
+  scale: 24, particleCount: 4500, subBlobs: 8,
+  innerColor: '#ff6890', midColor: '#a850c0', outerColor: '#5878d8',
+}
+
 export function Nebula({
   position = [-90, 30, -130],
   scale = 22,

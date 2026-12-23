@@ -20,7 +20,8 @@ import { PlasmaArcs } from '../components/PlasmaArcs';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
 import { Heliopause } from '../components/Heliopause';
-import { Nebula } from '../components/Nebula';
+import { FAR_NEBULA, Nebula } from '../components/Nebula';
+import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 import { useStackableDensity } from '../hooks/useStackableDensity';
@@ -129,26 +130,20 @@ export function T1SolarSystem() {
 
   return (
     <>
-      <MilkyWayBand />
-      <Nebula
-        position={[-95, 25, -120]}
-        scale={24}
-        particleCount={4500}
-        subBlobs={8}
-        innerColor="#ff6890"
-        midColor="#a850c0"
-        outerColor="#5878d8"
-      />
-      <Nebula
-        position={[110, -20, -80]}
-        scale={14}
-        particleCount={2000}
-        subBlobs={5}
-        innerColor="#ffa860"
-        midColor="#c85040"
-        outerColor="#404088"
-      />
-      <DeepStarfield />
+      <SkyBackdrop>
+        <MilkyWayBand />
+        <Nebula {...FAR_NEBULA} />
+        <Nebula
+          position={[110, -20, -80]}
+          scale={14}
+          particleCount={2000}
+          subBlobs={5}
+          innerColor="#ffa860"
+          midColor="#c85040"
+          outerColor="#404088"
+        />
+        <DeepStarfield />
+      </SkyBackdrop>
       <Heliopause radius={18.5} asymmetry={0.30} count={1800} />
       <Star radius={STAR_RADIUS} temperature={0.42} />
 

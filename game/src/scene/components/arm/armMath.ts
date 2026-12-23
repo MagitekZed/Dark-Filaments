@@ -34,7 +34,28 @@ export const ARM = {
 } as const;
 
 /** Where the player is: a place on the arm, unlabelled. T3 closes to this point. */
-export const ARM_HOME: [number, number, number] = [13.4, 1.5, 51.3];
+export const ARM_HOME: [number, number, number] = [11, 1.5, 53.2];
+
+/** Where the arm meets the galaxy's bar, in T5's units (Galaxy.tsx). */
+const BAR_TIP = 1.6;
+const ARM_SCALE = 0.083;
+
+/** This arm as one of the T5 galaxy's two: how large it is there, and how far it is
+ *  turned about the disc's axis to grow out of the end of the bar. */
+export const ARM_IN_GALAXY = {
+  scale: ARM_SCALE,
+  angle: ARM.phi0 - Math.log((ARM.r0 * ARM_SCALE) / BAR_TIP) / Math.tan(ARM.pitch),
+} as const;
+
+/** How rich the arm is along its length, 0..1 (four dense stretches with real gaps
+ *  between them). u is the fraction of its length, from the outer end. */
+export function armDensity(u: number): number {
+  const along = (phase: number, cycles: number) =>
+    Math.sin(2 * Math.PI * cycles * u + phase) * 0.5 +
+    Math.sin(2 * Math.PI * (2 * cycles + 1) * u + phase * 2.1) * 0.3 +
+    Math.sin(2 * Math.PI * (5 * cycles + 2) * u + phase * 0.7) * 0.2;
+  return 0.55 + 0.38 * along(2.7, 4) + 0.22 * along(5.1, 11);
+}
 
 /** The arm is never a clean tube: its centerline strays by up to 0.6 widths. */
 const wander = (s: number) => 0.38 * Math.sin(s * 0.085 + 1.3) + 0.22 * Math.sin(s * 0.21 + 2.2);
@@ -49,4 +70,19 @@ export function armPoint(s: number, n = 0, y = 0): [number, number, number] {
   const ax = c * cp + k * sp, az = k * cp - c * sp;
   const across = (n + wander(s)) * halfWidth;
   return [c * r + ax * across, y * halfWidth, k * r + az * across];
+}
+
+/** A point on one of the T5 galaxy's two arms, in the disc's own frame. Arm 0 is
+ *  this arm: the same spiral, stray for stray, so when T4 closes into T5 the arm
+ *  the player built comes to rest on itself. Arm 1 is its counterpart across the
+ *  bar, with strays of its own.
+ *  @param r radius in T5 units  @param across half-widths, + on the outer side */
+export function galaxyArmPoint(arm: number, r: number, across: number, y: number): { x: number; y: number; z: number } {
+  const { scale, angle } = ARM_IN_GALAXY;
+  const s = (ARM.r0 - r / scale) / Math.sin(ARM.pitch);
+  const stray = arm === 0 ? 0 : 0.5 * Math.sin(r * 2.1 + 0.8) + 0.25 * Math.sin(r * 5.3);
+  const [ax, ay, az] = armPoint(s, across + stray, y);
+  const turn = angle + arm * Math.PI;
+  const c = Math.cos(turn), k = Math.sin(turn);
+  return { x: (ax * c + az * k) * scale, y: ay * scale, z: (az * c - ax * k) * scale };
 }

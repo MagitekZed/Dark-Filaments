@@ -125,7 +125,7 @@ export function FieldStarSystem({
   const tempOverrideRef = useRef<number | null>(null)
   const brightnessOverrideRef = useRef<number | null>(null)
   const [plumesVisible, setPlumesVisible] = useState(false)
-  const t = useRef(pseudoRandom(seed, 1) * 30)  // stagger initial offset so every star isn't at t=0
+  const t = useRef(0)
 
   const bobParams = useMemo(() => ({
     px: pseudoRandom(seed, 1) * Math.PI * 2,
@@ -143,10 +143,12 @@ export function FieldStarSystem({
     phase: pseudoRandom(seed, 9) * Math.PI * 2,
   }), [seed])
 
-  useFrame((_, delta) => {
-    t.current += delta
+  useFrame(({ clock }, delta) => {
+    t.current += delta // age, for the Wolf-Rayet phases below
     if (groupRef.current) {
-      const time = t.current
+      // From the shared clock, so a star is in the same place whichever scene is
+      // showing it. Offset per star, so they are not in step.
+      const time = clock.elapsedTime + pseudoRandom(seed, 1) * 30
       // three independent slow sine waves, irrational period ratios
       const dx = Math.sin((time / 45) * Math.PI * 2 + bobParams.px) * bobParams.ax
       const dy = Math.sin((time / 63) * Math.PI * 2 + bobParams.py) * bobParams.ay
@@ -297,7 +299,8 @@ export function FieldStarSystem({
             lifetimeMin={22}
             lifetimeMax={42}
             textureKind="soft"
-            opacity={0.85}
+            // Sprites do not shrink with the system, so they have to dim with it.
+            opacity={0.85 * revealScale * revealScale}
           />
 
           {/* Tight coronal loops */}
@@ -319,7 +322,7 @@ export function FieldStarSystem({
             wobbleFreq={3.5}
             lifetimeMin={10}
             lifetimeMax={22}
-            opacity={1.0}
+            opacity={revealScale * revealScale}
           />
         </>
       )}

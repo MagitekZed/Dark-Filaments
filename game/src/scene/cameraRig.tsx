@@ -26,7 +26,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { consumeDriftHandoff } from './transitions/cameraHandoff';
 import { prefersReducedMotion } from './stage/reducedMotion';
-import type { SwayFraming } from './sceneParams';
+import { NEIGHBOURHOOD_CENTER, type SwayFraming } from './sceneParams';
 
 // The one true OrbitControls ref type. drei's <OrbitControls> forwards its ref
 // to three-stdlib's OrbitControlsImpl (see drei core/OrbitControls.d.ts), so a
@@ -51,6 +51,7 @@ export function useOrbitControlsRef() {
 // not just position-continuous).
 export const DRIFT_RAD_PER_SEC = 0.0008;
 const DRIFT_DECAY_MS = 1400;
+const ORIGIN = [0, 0] as const;
 
 // Default starting azimuth for the curated drift. Shared so a transition
 // cinematic can compute the EXACT pose the live drift will hold on its first
@@ -74,6 +75,8 @@ export interface DriftFraming {
   verticalAmp?: number;
   /** Per-framing orbit speed (rad/s); falls back to DRIFT_RAD_PER_SEC. */
   radPerSec?: number;
+  /** Point on the ground plane (x, z) to orbit and look at. Default: the origin. */
+  center?: readonly [number, number];
 }
 
 // Viewport-aware framing (lifted from MainScene.pickTitleFraming): pull back to
@@ -85,12 +88,20 @@ export function pickDriftFraming(aspect: number): DriftFraming {
   return { fov: 52, baseDistance: 20.0, height: 5.5, lookAtY: -0.5 };
 }
 
+/** T2's framing. On a tall, narrow screen it circles the player's sun rather than
+ *  the origin: from the origin the sun, off to one side, is out of frame for more
+ *  than half of every orbit. T1→T2 flies to this same framing. */
+export function neighbourhoodFraming(aspect: number): DriftFraming {
+  const framing = pickDriftFraming(aspect);
+  return aspect < 1 ? { ...framing, center: [NEIGHBOURHOOD_CENTER[0], NEIGHBOURHOOD_CENTER[2]] } : framing;
+}
+
 interface CameraDriftProps {
   active: boolean;
   /** Wall-clock ms at which to begin decaying the drift to zero. null = no decay. */
   decayStartMs?: number | null;
-  /** Override framing; defaults to viewport-aware pickDriftFraming. */
-  framing?: DriftFraming;
+  /** Override framing, fixed or by aspect ratio; defaults to pickDriftFraming. */
+  framing?: DriftFraming | ((aspect: number) => DriftFraming);
   /** Initial azimuth (radians). */
   initialAzimuth?: number;
   /**
@@ -119,9 +130,9 @@ export function CameraDrift({
   const consumedHandoffRef = useRef(false);
 
   const framing = useMemo(() => {
-    if (framingOverride) return framingOverride;
     const aspect = size.width / Math.max(1, size.height);
-    return pickDriftFraming(aspect);
+    if (typeof framingOverride === 'function') return framingOverride(aspect);
+    return framingOverride ?? pickDriftFraming(aspect);
   }, [framingOverride, size.width, size.height]);
 
   // Layout effect, so the lens is right before the first frame is drawn; a
@@ -157,8 +168,9 @@ export function CameraDrift({
     // Inclined orbit: bob above/below the planetary plane as the azimuth advances
     // (verticalAmp 0/undefined → flat ring, the original behavior).
     const y = framing.height + (framing.verticalAmp ?? 0) * Math.sin(a);
-    camera.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
-    camera.lookAt(0, framing.lookAtY, 0);
+    const [cx, cz] = framing.center ?? ORIGIN;
+    camera.position.set(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r);
+    camera.lookAt(cx, framing.lookAtY, cz);
   });
 
   return null;

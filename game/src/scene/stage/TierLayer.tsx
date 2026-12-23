@@ -10,7 +10,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { createPortal } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CameraDrift, CameraSway, StaticCamera, DevOrbitControls } from '../cameraRig';
+import { CameraDrift, CameraSway, neighbourhoodFraming, StaticCamera, DevOrbitControls } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
 import { sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
@@ -82,7 +82,7 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
           fov={params.cameraFov}
         />
       ) : (
-        <CameraDrift active={!freeOrbit} consumeHandoff />
+        <CameraDrift active={!freeOrbit} framing={tier === 2 ? neighbourhoodFraming : undefined} consumeHandoff />
       )}
       {newest && <DevOrbitControls />}
     </TapOwnershipProvider>,

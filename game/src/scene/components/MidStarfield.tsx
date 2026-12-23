@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { sparkTexture } from './discTexture'
 
 interface MidStarfieldProps {
@@ -8,6 +9,7 @@ interface MidStarfieldProps {
   innerRadius?: number
   /** Outer radius. */
   outerRadius?: number
+  opacity?: number
 }
 
 // Middle-distance star sprinkle — fills the volume between the named
@@ -34,10 +36,12 @@ export function MidStarfield({
   count = 320,
   innerRadius = 55,
   outerRadius = 95,
+  opacity = 0.85,
 }: MidStarfieldProps) {
   const texture = useMemo(() => sparkTexture(), [])
 
   const { positions, colors } = useMemo(() => {
+    const random = seeded(1002)
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const c = new THREE.Color()
@@ -47,21 +51,21 @@ export function MidStarfield({
       // layer biases toward the galactic plane
       let x = 0, y = 0, z = 0, len = 0
       do {
-        x = Math.random() * 2 - 1
-        y = Math.random() * 2 - 1
-        z = Math.random() * 2 - 1
+        x = random() * 2 - 1
+        y = random() * 2 - 1
+        z = random() * 2 - 1
         len = Math.sqrt(x * x + y * y + z * z)
       } while (len === 0 || len > 1)
 
-      const r = innerRadius + Math.random() * (outerRadius - innerRadius)
+      const r = innerRadius + random() * (outerRadius - innerRadius)
       positions[i * 3]     = (x / len) * r
       positions[i * 3 + 1] = (y / len) * r * 0.6
       positions[i * 3 + 2] = (z / len) * r
 
-      c.set(PALETTE[Math.floor(Math.random() * PALETTE.length)])
+      c.set(PALETTE[Math.floor(random() * PALETTE.length)])
       // dim ramp — most very faint, a few brighter so the layer reads
       // as a population of unresolved stars, not a fog
-      const b = Math.pow(Math.random(), 2.2) * 0.35 + 0.05
+      const b = Math.pow(random(), 2.2) * 0.35 + 0.05
       colors[i * 3]     = c.r * b
       colors[i * 3 + 1] = c.g * b
       colors[i * 3 + 2] = c.b * b
@@ -84,7 +88,7 @@ export function MidStarfield({
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
-        opacity={0.85}
+        opacity={opacity}
         alphaTest={0.01}
       />
     </points>

@@ -19,7 +19,7 @@ import { DeepStarfield } from '../components/DeepStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
 import { MidStarfield } from '../components/MidStarfield';
 import { DustHaze } from '../components/DustHaze';
-import { Nebula } from '../components/Nebula';
+import { FAR_NEBULA, Nebula } from '../components/Nebula';
 import { PlasmaArcs } from '../components/PlasmaArcs';
 import { MiniPlanet, type MiniPlanetProps } from '../components/MiniPlanet';
 import { FieldStarSystem } from '../components/FieldStarSystem';
@@ -155,15 +155,7 @@ export function T2StellarNeighborhood() {
         <MilkyWayBand />
         <DeepStarfield />
         <MidStarfield />
-        <Nebula
-          position={[-100, 35, -125]}
-          scale={20}
-          particleCount={3500}
-          subBlobs={6}
-          innerColor="#ff7090"
-          midColor="#b860c0"
-          outerColor="#5878d8"
-        />
+        <Nebula {...FAR_NEBULA} />
       </SkyBackdrop>
       <DustHaze density={dustDensity} extent={42} thickness={9} count={2600} />
 

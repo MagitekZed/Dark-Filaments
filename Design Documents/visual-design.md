@@ -107,7 +107,13 @@ This tier is the first authored scene in the `game/` scaffold after the absorbed
 **Status (honest):** accepted as a strong **first cut** ("it looks good") and the work moved on; this is **not** a final aesthetic-direction lock for the tier (that remains out of v0.1 scope). The **Subhalo lensing ring is deliberately subtle** (it is the hidden channel) and its legibility-vs-subliminal balance remains an open call. The first patient-universe-return tier; the scene rewards returning calmly to find the structure quietly there.
 
 ### How one tier becomes the next
-Every tier-up is one idea: the camera pulls back until everything the player built is a point of light inside something larger. Both scenes are alive during the move and shrink together, and the old one closes onto a real place in the new one: the stellar neighbourhood among the dwarf's old stars, off to one side; the dwarf onto a knot of old amber stars just above the arm, which stays there. Nothing cuts, snaps or bursts outward. T1→T2 keeps its own authored cinematic. With reduced motion set, a tier-up is a short dissolve.
+Every tier-up is one idea: the camera pulls back until everything the player built is a small part of something larger. It is one camera moving through one space, never two pictures dissolved into each other. The old scene really sits inside the new one, at a fixed place, size and angle, and whatever the player owned there is still there afterwards:
+
+- **T2→T3:** the player's sun, its neighbours, and (if owned) its partner star and the open cluster with its blue cloud end up among the dwarf's old stars, off to one side.
+- **T3→T4:** the dwarf, with its streams and companions, becomes a knot of old amber stars just above the arm.
+- **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The second arm fills in across the disc. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
+
+Each of these moves takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. T1→T2 keeps its own authored cinematic (planets drawn into the sun, neighbour stars growing in place), and is the one tier-up not built this way. With reduced motion set, a tier-up is a short dissolve.
 
 ### Tier 4 — Galactic Arm
 *(As built 2026-12-23. A first cut awaiting the user's playtest, not a final aesthetic lock.)*

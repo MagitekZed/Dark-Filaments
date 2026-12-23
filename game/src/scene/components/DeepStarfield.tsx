@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 
 // A dense layer of very dim deep-background pinpoints — the soft
 // "everywhere a little bit of light" feeling of a Hubble deep field.
@@ -21,23 +22,24 @@ const TINTS: string[] = [
 
 export function DeepStarfield({ opacity = 0.85 }: { opacity?: number }) {
   const { positions, colors } = useMemo(() => {
+    const random = seeded(1001)
     const posArr = new Float32Array(COUNT * 3)
     const colArr = new Float32Array(COUNT * 3)
     const c = new THREE.Color()
     for (let i = 0; i < COUNT; i++) {
       let x = 0, y = 0, z = 0, len = 0
       do {
-        x = Math.random() * 2 - 1
-        y = Math.random() * 2 - 1
-        z = Math.random() * 2 - 1
+        x = random() * 2 - 1
+        y = random() * 2 - 1
+        z = random() * 2 - 1
         len = Math.sqrt(x * x + y * y + z * z)
       } while (len === 0 || len > 1)
-      const r = INNER + Math.random() * (OUTER - INNER)
+      const r = INNER + random() * (OUTER - INNER)
       posArr[i * 3]     = (x / len) * r
       posArr[i * 3 + 1] = (y / len) * r
       posArr[i * 3 + 2] = (z / len) * r
 
-      c.set(TINTS[Math.floor(Math.random() * TINTS.length)])
+      c.set(TINTS[Math.floor(random() * TINTS.length)])
 
       // directional density modulation — sample a wiggly function of the
       // direction vector to create patches where stars are brighter (suggests
@@ -52,7 +54,7 @@ export function DeepStarfield({ opacity = 0.85 }: { opacity?: number }) {
       const densityBoost = 1.0 + density * 0.55
 
       // per-pinpoint brightness variance — many faint, a few brighter
-      const b = (Math.pow(Math.random(), 1.8) * 0.65 + 0.15) * densityBoost
+      const b = (Math.pow(random(), 1.8) * 0.65 + 0.15) * densityBoost
       colArr[i * 3]     = c.r * Math.max(0, b)
       colArr[i * 3 + 1] = c.g * Math.max(0, b)
       colArr[i * 3 + 2] = c.b * Math.max(0, b)

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { sparkTexture } from './discTexture'
 
 interface AsteroidBeltProps {
@@ -56,6 +57,7 @@ export function AsteroidBelt({
   const texture = useMemo(() => sparkTexture(), [])
 
   const { state, positions, colors } = useMemo(() => {
+    const random = seeded(1006 + Math.round(innerRadius * 100))
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const state = {
@@ -73,15 +75,15 @@ export function AsteroidBelt({
 
     for (let i = 0; i < count; i++) {
       // bias slightly toward the middle of the belt — real belts are densest there
-      const u = Math.random() * 2 - 1
+      const u = random() * 2 - 1
       const t = Math.sign(u) * Math.pow(Math.abs(u), 1.6) * 0.5 + 0.5
       const r = innerRadius + t * (outerRadius - innerRadius)
 
-      const angle = Math.random() * Math.PI * 2
+      const angle = random() * Math.PI * 2
       // Keplerian — inner ones whip around faster than outer ones
       const omega = omegaMid * Math.pow(midR / r, 1.5)
       // thin disc, Gaussian-ish vertical distribution
-      const y = (Math.random() - 0.5) * thickness * Math.pow(Math.random(), 0.5)
+      const y = (random() - 0.5) * thickness * Math.pow(random(), 0.5)
 
       state.r[i]     = r
       state.angle[i] = angle
@@ -92,8 +94,8 @@ export function AsteroidBelt({
       positions[i * 3 + 1] = y
       positions[i * 3 + 2] = Math.sin(angle) * r
 
-      tmpC.copy(palette[Math.floor(Math.random() * palette.length)])
-      const b = 0.75 + Math.random() * 0.35 // per-asteroid brightness variation (brighter floor)
+      tmpC.copy(palette[Math.floor(random() * palette.length)])
+      const b = 0.75 + random() * 0.35 // per-asteroid brightness variation (brighter floor)
       colors[i * 3]     = tmpC.r * b
       colors[i * 3 + 1] = tmpC.g * b
       colors[i * 3 + 2] = tmpC.b * b
@@ -102,13 +104,12 @@ export function AsteroidBelt({
     return { state, positions, colors }
   }, [innerRadius, outerRadius, count, thickness, midOrbitPeriod, colorOverride])
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.1)
+  // From the shared clock, not a running total, so the belt is in the same place
+  // whichever scene is showing it.
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
     for (let i = 0; i < count; i++) {
-      let a = state.angle[i] + state.omega[i] * dt
-      if (a > Math.PI * 2) a -= Math.PI * 2
-      state.angle[i] = a
-
+      const a = state.angle[i] + state.omega[i] * t
       const r  = state.r[i]
       const i3 = i * 3
       positions[i3]     = Math.cos(a) * r

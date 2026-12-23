@@ -16,6 +16,8 @@ import { armLook, BULGE_STATES, type ArmLook } from './armLook';
 import { armPoint } from './armMath';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
 import { noiseTexture, puffTexture } from './armTextures';
+import { nestingFor } from '../../transitions/nestings';
+import { BODY_NAME, NESTED_NAME, type NestedData } from '../../stage/nested';
 import { CLOUD_SIZES, cocoonEmbers, TABLES as T } from './armBuffers';
 import * as G from './armShaders';
 
@@ -197,11 +199,37 @@ export function createArm(): Arm {
   const CROSSING = { CROSSING: '' };
   sprites(4, T.starsBelow(), G.VS_ARM, G.FS_STAR, starLight(), 'light', CROSSING);
   sprites(4, T.oldStars(), G.VS_ARM, G.FS_STAR, starLight({ uGain: val(1), uReveal: val(2), uFar: val(0.5) }));
-  sprites(4, T.homeStars(), G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: val(new THREE.Vector3()), uGain: val(1), uMinPx: val(2), uMaxPx: val(16) });
+  // The dwarf we were, still here, with what was gathered around it (see
+  // stage/nested.ts). Only the dwarf itself turned; the rest stood still.
+  const nesting = nestingFor(3, 4);
+  const nested = new THREE.Group();
+  nested.name = NESTED_NAME;
+  nested.position.set(...nesting.home);
+  nested.scale.setScalar(nesting.scale);
+  // They appear while the camera is still close, over the dwarf itself, whose own
+  // stars are far smaller. Allowed to grow, they would make it flare.
+  const NEVER_LARGER_THAN_AT_REST = { NEAREST: '52.0' };
+  const remnants = ([
+    [null, T.dwarfKnot()],
+    ['Orphan Stream', T.orphanStream()],
+    ['Sagittarius Stream', T.sagittariusStream()],
+    ['Sculptor Dwarf', T.sculptorDwarf()],
+    ['Draco Dwarf', T.dracoDwarf()],
+  ] as const).map(([upgrade, geometry]) => {
+    const gain = val(1);
+    sprites(4, geometry, G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: val(new THREE.Vector3()), uGain: gain, uMinPx: val(2), uMaxPx: val(16) }, 'light', NEVER_LARGER_THAN_AT_REST);
+    const drawn = group.children[group.children.length - 1];
+    if (!upgrade) drawn.userData = { follows: BODY_NAME } satisfies NestedData;
+    nested.add(drawn);
+    return { upgrade, gain };
+  });
+  let presence = 1;
+  nested.userData = { presence: (k) => { presence = k; } } satisfies NestedData;
+  group.add(nested);
 
   const hiiReveal = val(0), hiiGain = val(0);
   const hiiLight = (): Uniforms => ({
-    ...onArm(PINK_LAG), uPuff: puff, uGain: hiiGain, uReveal: hiiReveal, uMinPx: val(2.5), uMaxPx: val(120), uNear: near(8, 20),
+    ...onArm(PINK_LAG), uPuff: puff, uGain: hiiGain, uReveal: hiiReveal, uMinPx: val(2.5), uMaxPx: val(120), uNear: near(12, 30),
     // Barely answers a tap: any more and its cores burn through pink to white.
     uFar: val(0.2), uWaveGain: val(0.35), uSqueeze: val(0.1),
   });
@@ -372,6 +400,8 @@ export function createArm(): Arm {
       feeding.value = 0.012 * smooth((now.nucleus * ARRIVE.nucleus) / 2);
       const waver = 0.05 * Math.sin((clock / 7) * 6.283) + 0.04 * Math.sin((clock / 11) * 6.283 + 1) + 0.03 * Math.sin((clock / 17) * 6.283 + 2);
       nucleus.value = smooth((now.nucleus - 0.2) / 0.8) * (1 + waver);
+
+      for (const r of remnants) r.gain.value = !r.upgrade || (levels[r.upgrade] ?? 0) >= 1 ? presence : 0;
 
       moveClouds(target.clouds, dt);
       waves.update(dt, { wave: w > 0.001 ? w : 0, waveGap: target.waveGap, motion: m });

@@ -1,7 +1,7 @@
 // scene/transitions/transitionRegistry.ts — tier-ups with their own cinematic.
 //
-// Every tier-up plays the shared pull-back (stage/SceneCompositor.tsx, tuned per
-// pair in pullBacks.ts) unless it has an authored cinematic here. T1→T2 is the
+// Every tier-up plays the shared move (stage/SceneCompositor.tsx, placed per
+// pair in nestings.ts) unless it has an authored cinematic here. T1→T2 is the
 // only one: the 10-second pull-out from the solar system.
 //
 // A cinematic replaces the scene while it plays: it is INNER Canvas content that

@@ -77,7 +77,13 @@ attribute vec2 corner;
 varying vec2 vPC;
 #endif
 float shown(float rank) { return 1.0 - smoothstep(uReveal - 0.06, uReveal, rank); }
-float pixels(float size, float depth) { return size * projectionMatrix[1][1] * uHalfH / max(depth, 0.1); }
+// Nothing comes nearer than this at rest. Closer in, which happens only while the
+// camera is pulling out of the arm, a sprite stops growing: the stars around it
+// stay stars instead of swelling into blobs.
+#ifndef NEAREST
+#define NEAREST 30.0
+#endif
+float pixels(float size, float depth) { return size * projectionMatrix[1][1] * uHalfH / max(depth, NEAREST); }
 void emit(vec4 clip, float px, float vis) {
   #ifdef QUAD
   vPC = vec2(corner.x, -corner.y) + 0.5;

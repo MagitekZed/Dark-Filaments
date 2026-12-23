@@ -91,23 +91,15 @@ export const WINDOWS = {
 
   // Mount/unmount thresholds (boolean gates on render)
   cometUnmountAt:        0.35,            // unmount Comet when progress > this
-  midStarfieldMountAt:   0.15,            // mount MidStarfield when progress > this
+  midStarfieldMountAt:   0.15,            // MidStarfield starts to fade in
   miniPlanetsMountAt:    0.70,            // mount MiniPlanets group when progress > this
 
-  // Field stars — staggered batches (close/mid/far). Each batch mounts at
-  // mountAt and scale-fades over its own sub-window.
-  fieldStarsClose:       [0.50, 0.75],    // close batch scale 0 → 1, mount > 0.48
-  fieldStarsMid:         [0.65, 0.90],    // mid batch scale 0 → 1, mount > 0.63
-  fieldStarsFar:         [0.80, 0.95],    // far batch scale 0 → 1, mount > 0.78
+  // Field stars — staggered batches (close/mid/far), each growing in place over
+  // its own sub-window.
+  fieldStarsClose:       [0.50, 0.75],    // close batch scale 0 → 1
+  fieldStarsMid:         [0.65, 0.90],    // mid batch scale 0 → 1
+  fieldStarsFar:         [0.80, 0.95],    // far batch scale 0 → 1
 
   // Bloom tweens
   bloomTween:            [0.30, 0.95],    // linear; strength 0.75 → 0.55, threshold 0.40 → 0.42
-} as const
-
-// Mount thresholds (slightly earlier than scale-fade start so the ref
-// is mounted before its scale tween kicks in)
-export const MOUNT_THRESHOLDS = {
-  fieldStarsClose: 0.48,
-  fieldStarsMid:   0.63,
-  fieldStarsFar:   0.78,
 } as const

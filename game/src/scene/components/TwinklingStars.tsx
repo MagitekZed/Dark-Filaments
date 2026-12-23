@@ -29,7 +29,7 @@ interface Star {
 }
 
 const STARS: Star[] = [
-  // warm yellow, outer arm
+  // warm yellow
   {
     position: [3.5, 0.0, -2.0],
     baseColor: '#ffd690',
@@ -39,7 +39,7 @@ const STARS: Star[] = [
     amplitude: 0.55,
     phase: 0,
   },
-  // cool cyan, opposite arm
+  // cool cyan, across the disc from it
   {
     position: [-3.8, 0.0, 2.3],
     baseColor: '#b8e0ff',
@@ -95,7 +95,7 @@ export function TwinklingStars() {
     }
 
     // galactic spin — match Galaxy.tsx
-    if (spinRef.current) spinRef.current.rotation.y += delta * GALAXY_SPIN_RATE
+    if (spinRef.current) spinRef.current.rotation.y += Math.min(delta, 0.1) * GALAXY_SPIN_RATE
   })
 
   return (

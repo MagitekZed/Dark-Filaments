@@ -1,7 +1,8 @@
-// scene/tiers/T5Galaxy.tsx — the T5 Galaxy scene content (absorbed from the
-// spike's T5Scene, scaffold §6.1). Out-of-arc reference for v0.1 — the T1→T2
-// arc is what the engine drives; T5 mounts so the absorbed galaxy is reachable
-// (dev SceneSwitcher / forced tier) and the registry has a real T5 entry.
+// scene/tiers/T5Galaxy.tsx — the T5 Galaxy scene content.
+//
+// The whole barred spiral, seen from outside. One of its two arms is T4's (see
+// galaxyArmPoint in arm/armMath.ts). The rest is still the early version absorbed
+// from the galaxy-spike: it does not react to purchases yet.
 //
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera. The
 // galaxy view tilt is shared via sceneParams.GALAXY_VIEW_TILT (the same tilt

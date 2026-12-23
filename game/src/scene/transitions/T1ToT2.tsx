@@ -27,7 +27,7 @@ import { AsteroidBelt } from '../components/AsteroidBelt';
 import { ZodiacalLight } from '../components/ZodiacalLight';
 import { Comet } from '../components/Comet';
 import { Heliopause } from '../components/Heliopause';
-import { Nebula } from '../components/Nebula';
+import { FAR_NEBULA, Nebula } from '../components/Nebula';
 import { DustHaze } from '../components/DustHaze';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MidStarfield } from '../components/MidStarfield';
@@ -42,8 +42,7 @@ import {
   TRANSITION_HARD_TIMEOUT_MS,
   T1_SUN_POSITION, T1_SUN_RADIUS,
   T2_SUN_POSITION, T2_SUN_RADIUS,
-  WINDOWS, MOUNT_THRESHOLDS,
-  linear, easeIn, easeOut, cubicInOut,
+  WINDOWS, linear, easeIn, easeOut, cubicInOut,
   subWindow, lerp, lerpVec3,
 } from './transitionTimeline';
 // The camera path is computed against the LIVE rigs on both ends (no stale
@@ -52,7 +51,7 @@ import {
 // the pull (radius/height/fov). It stashes its end azimuth via setDriftHandoff
 // so T2's CameraDrift picks up from exactly there (consumeHandoff), giving a
 // position- AND velocity-continuous hand-off: no snap, no stop-then-pan.
-import { pickDriftFraming, DRIFT_RAD_PER_SEC } from '../cameraRig';
+import { neighbourhoodFraming, DRIFT_RAD_PER_SEC } from '../cameraRig';
 import { sceneParamsForTier } from '../sceneParams';
 import { setDriftHandoff } from './cameraHandoff';
 
@@ -64,12 +63,6 @@ const KUIPER_COLORS = [
 const FIELD_STARS_CLOSE = FIELD_STARS.slice(0, 4);
 const FIELD_STARS_MID = FIELD_STARS.slice(4, 8);
 const FIELD_STARS_FAR = FIELD_STARS.slice(8, 12);
-
-const FAR_NEBULA = {
-  position: [-95, 25, -120] as [number, number, number],
-  scale: 24, particleCount: 4500, subBlobs: 8,
-  innerColor: '#ff6890', midColor: '#a850c0', outerColor: '#5878d8',
-};
 
 const CLOSE_T1_NEBULA = {
   position: [110, -20, -80] as [number, number, number],
@@ -113,7 +106,7 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
   // dollying in a straight line, and so it can keep drifting in the orbit's
   // sense as it pulls back (no frozen-then-restart feel).
   const startPoseRef = useRef<{ az: number; r: number; y: number; fov: number; v0: number; v1: number } | null>(null);
-  const endPoseRef = useRef<{ az: number; r: number; y: number; fov: number; lookAtY: number } | null>(null);
+  const endPoseRef = useRef<{ az: number; r: number; y: number; fov: number; lookAtY: number; center: readonly [number, number] } | null>(null);
 
   const sunGroupRef = useRef<THREE.Group>(null);
   const innerPlanetsRef = useRef<THREE.Group>(null);
@@ -139,7 +132,7 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
       const fov0 = perspCam.isPerspectiveCamera ? perspCam.fov : 45;
 
       const aspect = size.width / Math.max(1, size.height);
-      const framing = pickDriftFraming(aspect);
+      const framing = neighbourhoodFraming(aspect);
 
       // Angular speeds (rad/s) of the drifts on each end — the camera pans at
       // T1's speed at the start and T2's at the end so it never stops. (A drift
@@ -160,6 +153,7 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
         y: framing.height,
         fov: framing.fov,
         lookAtY: framing.lookAtY,
+        center: framing.center ?? [0, 0],
       };
       setDriftHandoff(azEnd);
     }
@@ -181,8 +175,9 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
     const azP = sp.az + TRANSITION_DURATION * (sp.v0 * p + (sp.v1 - sp.v0) * (p * p * p - 0.5 * p * p * p * p));
     const r = lerp(sp.r, ep.r, camT);
     const y = lerp(sp.y, ep.y, camT);
-    camera.position.set(Math.sin(azP) * r, y, Math.cos(azP) * r);
-    camera.lookAt(0, lerp(0, ep.lookAtY, camT), 0);
+    const cx = ep.center[0] * camT, cz = ep.center[1] * camT;
+    camera.position.set(cx + Math.sin(azP) * r, y, cz + Math.cos(azP) * r);
+    camera.lookAt(cx, lerp(0, ep.lookAtY, camT), cz);
 
     const fov = lerp(sp.fov, ep.fov, camT);
     if (perspCam.isPerspectiveCamera && Math.abs(perspCam.fov - fov) > 0.001) {
@@ -271,15 +266,7 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
       <MilkyWayBand />
       <DeepStarfield />
 
-      <Nebula
-        position={FAR_NEBULA.position}
-        scale={FAR_NEBULA.scale}
-        particleCount={FAR_NEBULA.particleCount}
-        subBlobs={FAR_NEBULA.subBlobs}
-        innerColor={FAR_NEBULA.innerColor}
-        midColor={FAR_NEBULA.midColor}
-        outerColor={FAR_NEBULA.outerColor}
-      />
+      <Nebula {...FAR_NEBULA} />
       <Nebula
         position={CLOSE_T1_NEBULA.position}
         scale={CLOSE_T1_NEBULA.scale}
@@ -292,7 +279,9 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
         materialRef={closeNebulaMatRef}
       />
 
-      {progress > WINDOWS.midStarfieldMountAt && <MidStarfield />}
+      {/* Mounted from the start and faded up: switched on part-way, its stars all
+          appear in one frame. */}
+      <MidStarfield opacity={0.85 * cubicInOut(subWindow(progress, WINDOWS.midStarfieldMountAt, WINDOWS.midStarfieldMountAt + 0.3))} />
 
       <DustHaze density={dustDensity} extent={42} thickness={9} count={2600} />
 
@@ -394,18 +383,17 @@ function T1ToT2Content({ fireComplete }: { fireComplete: () => void }) {
         />
       )}
 
-      {progress > MOUNT_THRESHOLDS.fieldStarsClose &&
-        FIELD_STARS_CLOSE.map((s, i) => (
-          <FieldStarSystem key={`close-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 1} planets={s.planets} revealScale={fieldCloseReveal} />
-        ))}
-      {progress > MOUNT_THRESHOLDS.fieldStarsMid &&
-        FIELD_STARS_MID.map((s, i) => (
-          <FieldStarSystem key={`mid-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 4 + 1} planets={s.planets} revealScale={fieldMidReveal} />
-        ))}
-      {progress > MOUNT_THRESHOLDS.fieldStarsFar &&
-        FIELD_STARS_FAR.map((s, i) => (
-          <FieldStarSystem key={`far-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 8 + 1} planets={s.planets} revealScale={fieldFarReveal} />
-        ))}
+      {/* All built at the start, at zero size. Building a batch when its turn
+          comes stalls a frame in the middle of the move. */}
+      {FIELD_STARS_CLOSE.map((s, i) => (
+        <FieldStarSystem key={`close-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 1} planets={s.planets} revealScale={fieldCloseReveal} />
+      ))}
+      {FIELD_STARS_MID.map((s, i) => (
+        <FieldStarSystem key={`mid-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 4 + 1} planets={s.planets} revealScale={fieldMidReveal} />
+      ))}
+      {FIELD_STARS_FAR.map((s, i) => (
+        <FieldStarSystem key={`far-${i}`} position={s.position} radius={s.radius} temperature={s.temperature} seed={i + 8 + 1} planets={s.planets} revealScale={fieldFarReveal} />
+      ))}
 
       <Bloom strength={bloomStrength} radius={0.65} threshold={bloomThreshold} />
     </>

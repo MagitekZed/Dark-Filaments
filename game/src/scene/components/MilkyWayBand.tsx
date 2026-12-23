@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { discTexture } from './discTexture'
 
 // Distant Milky Way band — the galactic plane seen from inside our solar
@@ -51,8 +52,8 @@ function dustFactor(lonNorm: number, latFrac: number): number {
   return Math.max(0.20, 1.0 - Math.max(0, noise) * 0.65 + Math.max(0, -noise) * 0.12)
 }
 
-function pickPointOnBand(): Sample {
-  const u = Math.random() * 2 - 1
+function pickPointOnBand(random: () => number): Sample {
+  const u = random() * 2 - 1
   const lonNorm = Math.sign(u) * Math.pow(Math.abs(u), 0.65)
 
   // Wavy centerline — two sine waves at INTEGER multiples of 2π so the
@@ -66,8 +67,8 @@ function pickPointOnBand(): Sample {
   const widthMul = 0.30 + centerBoost * 1.20
 
   // Gaussian latitudinal scatter
-  const u1 = Math.max(Math.random(), 1e-6)
-  const u2 = Math.random()
+  const u1 = Math.max(random(), 1e-6)
+  const u2 = random()
   const g = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)
   const latFracRaw = Math.max(-1.4, Math.min(1.4, g * 0.5))
 
@@ -101,6 +102,7 @@ export function MilkyWayBand() {
 
   // Layer 1: dense pinpricks
   const stars = useMemo(() => {
+    const random = seeded(1010)
     const positions = new Float32Array(STAR_COUNT * 3)
     const colors = new Float32Array(STAR_COUNT * 3)
     const color = new THREE.Color()
@@ -112,7 +114,7 @@ export function MilkyWayBand() {
     const pink    = new THREE.Color('#c878a8')
 
     for (let i = 0; i < STAR_COUNT; i++) {
-      const s = pickPointOnBand()
+      const s = pickPointOnBand(random)
       positions[i * 3]     = s.x
       positions[i * 3 + 1] = s.y
       positions[i * 3 + 2] = s.z
@@ -122,13 +124,13 @@ export function MilkyWayBand() {
       else if (at < 0.60) color.copy(peach).lerp(neutral, (at - 0.35) / 0.25)
       else                color.copy(neutral).lerp(cool, (at - 0.60) / 0.40)
 
-      const accentRoll = Math.random()
+      const accentRoll = random()
       if (accentRoll < 0.06)      color.lerp(violet, 0.65)
       else if (accentRoll < 0.10) color.lerp(pink, 0.55)
 
       const centerBoost = Math.exp(-Math.pow(s.t * 1.2, 2))
       const dust = dustFactor(s.t, s.latFrac)
-      const variance = Math.pow(Math.random(), 1.5)
+      const variance = Math.pow(random(), 1.5)
       const brightness = (0.32 + centerBoost * 0.55) * dust * (0.45 + 0.55 * variance)
 
       colors[i * 3]     = color.r * brightness
@@ -140,6 +142,7 @@ export function MilkyWayBand() {
 
   // Layer 2: bright knots — sparser, larger, brighter spots (cluster regions)
   const knots = useMemo(() => {
+    const random = seeded(1011)
     const positions = new Float32Array(KNOT_COUNT * 3)
     const colors = new Float32Array(KNOT_COUNT * 3)
     const color = new THREE.Color()
@@ -152,16 +155,16 @@ export function MilkyWayBand() {
     ]
 
     for (let i = 0; i < KNOT_COUNT; i++) {
-      const s = pickPointOnBand()
+      const s = pickPointOnBand(random)
       positions[i * 3]     = s.x
       positions[i * 3 + 1] = s.y
       positions[i * 3 + 2] = s.z
 
-      color.copy(palette[Math.floor(Math.random() * palette.length)])
+      color.copy(palette[Math.floor(random() * palette.length)])
       const centerBoost = Math.exp(-Math.pow(s.t * 1.0, 2))
       const dust = dustFactor(s.t, s.latFrac)
       // knots brighter than regular stars but still dust-modulated
-      const brightness = (0.55 + centerBoost * 0.60) * dust * (0.6 + 0.4 * Math.random())
+      const brightness = (0.55 + centerBoost * 0.60) * dust * (0.6 + 0.4 * random())
 
       colors[i * 3]     = color.r * brightness
       colors[i * 3 + 1] = color.g * brightness
@@ -172,6 +175,7 @@ export function MilkyWayBand() {
 
   // Layer 3: diffuse glow underneath
   const glow = useMemo(() => {
+    const random = seeded(1012)
     const positions = new Float32Array(GLOW_COUNT * 3)
     const colors = new Float32Array(GLOW_COUNT * 3)
     const color = new THREE.Color()
@@ -181,7 +185,7 @@ export function MilkyWayBand() {
     const glowViolet = new THREE.Color('#604888')
 
     for (let i = 0; i < GLOW_COUNT; i++) {
-      const s = pickPointOnBand()
+      const s = pickPointOnBand(random)
       positions[i * 3]     = s.x
       positions[i * 3 + 1] = s.y
       positions[i * 3 + 2] = s.z
@@ -191,7 +195,7 @@ export function MilkyWayBand() {
       else if (at < 0.75) color.copy(glowMid).lerp(glowCool, (at - 0.40) / 0.35)
       else                color.copy(glowCool).lerp(glowViolet, (at - 0.75) / 0.25)
 
-      if (Math.random() < 0.15) color.lerp(glowViolet, 0.4)
+      if (random() < 0.15) color.lerp(glowViolet, 0.4)
 
       const centerBoost = Math.exp(-Math.pow(s.t * 1.2, 2))
       const dust = dustFactor(s.t, s.latFrac)

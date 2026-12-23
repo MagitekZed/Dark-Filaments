@@ -19,6 +19,10 @@
 // As tier scenes are authored (T3/T4/T6-T11), their shared constants land here
 // too. For now T1/T2/T5 are populated from the spike's proven values.
 
+/** Middle of the T2 neighbourhood: beside the player's sun, so that a narrow
+ *  screen circling it always has the sun in view. */
+export const NEIGHBOURHOOD_CENTER: [number, number, number] = [-4.6, 0, 3.1];
+
 export interface SwayPose {
   position: [number, number, number];
   target: [number, number, number];
@@ -93,11 +97,8 @@ export const BLACK_HOLE_AXIS_TILT: [number, number, number] = [Math.PI / 2.3, 0.
 
 // ─── Per-tier camera + bloom table ──────────────────────────────────────
 //
-// Values lifted verbatim from the spike's per-scene <Canvas> definitions so
-// the absorbed scenes frame identically to how they were authored:
-//   T1 — MainScene/T1Scene title framing (camera [0, 4.5, 28], fov 38)
-//   T2 — T2Scene (camera [0, 8, 52], fov 55)
-//   T5 — T5Scene (camera [3.0, 2.2, 4.8], fov 55)
+// cameraPosition and cameraFov only seed the camera; the tier's rig (cameraSway,
+// cameraDrift, a static hold, or the generic drift) sets it from the first frame.
 //
 // Tiers without an authored scene yet fall back to the T1 framing (the
 // registry mounts a quiet default scene for them — see tiers/registry.ts).
@@ -166,8 +167,17 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     bloom: { strength: 0.5, radius: 0.65, threshold: 0.5 },
   },
   5: {
-    cameraPosition: [3.0, 2.2, 4.8],
-    cameraFov: 55,
+    // Always from above the disc, on the side the T4 arm is left from, so the
+    // galaxy opens out of the arm without turning over. (First framing; T5's own
+    // pass is still to come.)
+    cameraPosition: [0, 4.5, -25.6],
+    cameraFov: 52,
+    cameraSway: {
+      tall: { position: [0, 4.6, -25.6], target: [0, 1.2, 0], fov: 52 },
+      wide: { position: [0, 3.6, -19.7], target: [0, 0.6, 0], fov: 38 },
+      azimuth: { degrees: 14, seconds: 190 },
+      elevation: { degrees: 3, seconds: 127 },
+    },
     bloom: { strength: 0.45, radius: 0.6, threshold: 0.45 },
   },
 };

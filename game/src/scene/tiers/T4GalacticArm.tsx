@@ -29,9 +29,8 @@ import { useStore } from '../../store';
 
 // A tap's glow and motes start within reach of the arm, even from open sky.
 const TAP_REACH = 12;
-// The sky turns because we ride with the arm. Centered on the camera, not the
+// The sky turns because we ride with the arm. It follows the camera, not the
 // galaxy: its shell is only 100-240 units wide and we sit 100 units out.
-const SKY_CENTER: [number, number, number] = [-3, 37, 92];
 const SKY_TURN = 0.0012;
 // A slow frame (tab switch, mount) should not fast-forward the scene.
 const MAX_DT = 0.1;
@@ -43,7 +42,6 @@ export function T4GalacticArm() {
   const hydrated = useStore((s) => s.snapshot !== null);
   const covered = useStore((s) => s.sheetOpen);
   const taps = useTapOwnership();
-  const sky = useRef<THREE.Group>(null);
   const { camera, size, gl } = useThree();
 
   const arm = useMemo(() => createArm(), []);
@@ -90,15 +88,12 @@ export function T4GalacticArm() {
 
     const dt = Math.min(delta, MAX_DT);
     arm.update({ dt, levels, covered, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
-    if (sky.current) sky.current.rotation.y -= SKY_TURN * dt;
   });
 
   return (
     <>
-      <SkyBackdrop>
-        <group ref={sky} position={SKY_CENTER}>
-          <DeepStarfield opacity={0.6} />
-        </group>
+      <SkyBackdrop follow turning={-SKY_TURN}>
+        <DeepStarfield opacity={0.6} />
       </SkyBackdrop>
       <primitive object={arm.group} />
     </>

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { discTexture } from './discTexture'
 
 interface HeliopauseProps {
@@ -39,6 +40,7 @@ export function Heliopause({
   const texture = useMemo(() => discTexture(), [])
 
   const { positions, colors } = useMemo(() => {
+    const random = seeded(1005)
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const palette = SHELL_COLORS.map(c => new THREE.Color(c))
@@ -54,9 +56,9 @@ export function Heliopause({
       let l = 0
       do {
         dir.set(
-          Math.random() * 2 - 1,
-          Math.random() * 2 - 1,
-          Math.random() * 2 - 1,
+          random() * 2 - 1,
+          random() * 2 - 1,
+          random() * 2 - 1,
         )
         l = dir.length()
       } while (l < 0.1 || l > 1)
@@ -69,7 +71,7 @@ export function Heliopause({
       const r = radius * radialMul
 
       // Gaussian thickness so the boundary feels like a layer, not a hard shell
-      const thicknessJitter = (Math.random() - 0.5) * 1.6
+      const thicknessJitter = (random() - 0.5) * 1.6
       const finalR = r + thicknessJitter
 
       positions[i * 3]     = dir.x * finalR
@@ -81,7 +83,7 @@ export function Heliopause({
       if (tailFrac < 0.5) color.copy(palette[0]).lerp(palette[2], tailFrac * 2)
       else                color.copy(palette[3]).lerp(palette[5], (tailFrac - 0.5) * 2)
 
-      const brightness = (0.45 + Math.random() * 0.55) *
+      const brightness = (0.45 + random() * 0.55) *
                          (0.55 + Math.abs(bowAlign) * 0.45) // bow + tail extremes brighter than sides
       colors[i * 3]     = color.r * brightness
       colors[i * 3 + 1] = color.g * brightness

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { discTexture } from './discTexture'
 
 interface ZodiacalLightProps {
@@ -38,6 +39,7 @@ export function ZodiacalLight({
   const texture = useMemo(() => discTexture(), [])
 
   const { positions, colors } = useMemo(() => {
+    const random = seeded(1004)
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const palette = PALETTE.map(c => new THREE.Color(c))
@@ -45,21 +47,21 @@ export function ZodiacalLight({
 
     for (let i = 0; i < count; i++) {
       // bias r toward inner — much more dust near the sun
-      const u = Math.random()
+      const u = random()
       const t = Math.pow(u, 2.0)
       const r = innerRadius + t * (outerRadius - innerRadius)
-      const angle = Math.random() * Math.PI * 2
+      const angle = random() * Math.PI * 2
       // Gaussian-ish vertical thinning
-      const y = (Math.random() - 0.5) * thickness * Math.pow(Math.random(), 0.5)
+      const y = (random() - 0.5) * thickness * Math.pow(random(), 0.5)
 
       positions[i * 3]     = Math.cos(angle) * r
       positions[i * 3 + 1] = y
       positions[i * 3 + 2] = Math.sin(angle) * r
 
-      tmp.copy(palette[Math.floor(Math.random() * palette.length)])
+      tmp.copy(palette[Math.floor(random() * palette.length)])
       // brightness falls off with distance from the sun
       const radialDim = Math.pow(1 - t, 1.3)
-      const variance = 0.45 + Math.random() * 0.55
+      const variance = 0.45 + random() * 0.55
       const brightness = radialDim * variance * 0.65
 
       colors[i * 3]     = tmp.r * brightness

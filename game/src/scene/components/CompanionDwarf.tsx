@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
+import { companionStars, type CompanionSpec } from './dwarfStars'
 
 // Companion Dwarf — a resolvable neighbouring dwarf spheroidal in the halo (T3
 // one-shots Sculptor Dwarf + Draco Dwarf).
@@ -19,78 +20,20 @@ import { sparkTexture } from './discTexture'
 // fresh-start fade-in. Distinct from the main body only by being smaller and
 // farther.
 
-export interface CompanionDwarfProps {
-  /** Center of the companion (offset from the main cloud). */
-  center: [number, number, number]
-  /** Spatial half-extent. */
-  radius?: number
-  /** Number of resolved stars. Lower for a dark-dominated dwarf. */
-  count?: number
-  /** Overall brightness. */
-  brightness?: number
-  /** Slightly tighter, more concentrated core when true. */
-  darkDominated?: boolean
+interface CompanionDwarfProps {
+  /** Which dwarf: its place and stars are in dwarfStars.ts. */
+  dwarf: CompanionSpec
   /** True on the purchase frame — fades the dwarf in. */
   freshStart?: boolean
-  /** Deterministic seed. */
-  seed?: number
 }
 
 const FADE_IN_SECONDS = 6
 
-function hash01(x: number): number {
-  const y = Math.sin(x) * 43758.5453
-  return y - Math.floor(y)
-}
-
-// Old metal-poor palette (warm reds → amber), same family as the main body.
-function oldStarColor(t: number, b: number): [number, number, number] {
-  if (t < 0.4) return [b * 1.0, b * 0.46, b * 0.26]
-  if (t < 0.72) return [b * 1.0, b * 0.62, b * 0.34]
-  return [b * 1.0, b * 0.82, b * 0.56]
-}
-
-export function CompanionDwarf({
-  center,
-  radius = 4.5,
-  count = 480,
-  brightness = 0.7,
-  darkDominated = false,
-  freshStart = false,
-  seed = 1,
-}: CompanionDwarfProps) {
+export function CompanionDwarf({ dwarf, freshStart = false }: CompanionDwarfProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const matRef = useRef<THREE.PointsMaterial>(null)
   const elapsed = useRef(0)
-
-  const cx = center[0], cy = center[1], cz = center[2]
-
-  const { positions, colors } = useMemo(() => {
-    const pos = new Float32Array(count * 3)
-    const col = new Float32Array(count * 3)
-    // Dark-dominated dwarfs are a touch more concentrated (deeper well).
-    const concentration = darkDominated ? 0.85 : 0.6
-    for (let i = 0; i < count; i++) {
-      const r = radius * Math.pow(hash01(seed * 7 + i * 1.9), concentration)
-      const phi = hash01(seed * 11 + i * 3.3) * Math.PI * 2
-      const cosTheta = hash01(seed * 13 + i * 5.1) * 2 - 1
-      const sinTheta = Math.sqrt(1 - cosTheta * cosTheta)
-      pos[i * 3 + 0] = cx + r * sinTheta * Math.cos(phi)
-      pos[i * 3 + 1] = cy + r * cosTheta * 0.78
-      pos[i * 3 + 2] = cz + r * sinTheta * Math.sin(phi) * 0.92
-
-      const t = hash01(seed * 17 + i * 2.7)
-      const baseB = 0.18 + hash01(seed * 19 + i * 1.3) * 0.26
-      const beacon = Math.pow(hash01(seed * 23 + i * 6.7), 5) * 0.8
-      const coreBoost = 1 + (1 - r / radius) * 0.35
-      const b = (baseB + beacon) * coreBoost * brightness
-      const c = oldStarColor(t, b)
-      col[i * 3 + 0] = c[0]
-      col[i * 3 + 1] = c[1]
-      col[i * 3 + 2] = c[2]
-    }
-    return { positions: pos, colors: col }
-  }, [cx, cy, cz, radius, count, brightness, darkDominated, seed])
+  const { pos: positions, col: colors } = useMemo(() => companionStars(dwarf), [dwarf])
 
   useFrame((_, delta) => {
     if (!matRef.current) return

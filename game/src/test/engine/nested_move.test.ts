@@ -1,0 +1,134 @@
+// The shared tier transition: one camera through one space, exact at both ends.
+import { describe, it, expect } from 'vitest';
+import { Euler, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { makePose, moveFrame, place, rideBody, toNew, toOld, travel, type Nesting, type Pose } from '../../scene/transitions/nestedMove';
+import { nestingFor } from '../../scene/transitions/nestings';
+import { ARM, ARM_IN_GALAXY, armPoint, galaxyArmPoint } from '../../scene/components/arm/armMath';
+import { GALAXY_VIEW_TILT, TIER_SCENE_PARAMS } from '../../scene/sceneParams';
+
+const lookingFrom = (x: number, y: number, z: number, at: [number, number, number], fov: number): Pose => {
+  const position = new Vector3(x, y, z);
+  const m = new Matrix4().lookAt(position, new Vector3(...at), new Vector3(0, 1, 0));
+  return { position, quaternion: new Quaternion().setFromRotationMatrix(m), fov };
+};
+// Each tier's rig at an arbitrary moment.
+const RIGS: Record<number, Pose> = {
+  2: lookingFrom(18, 4.5, 21, [0, 0, 0], 38),
+  3: lookingFrom(-30, 9, 44, [0, 0, 0], 46),
+  4: lookingFrom(-2, 38, 92, [12.5, -20.8, 23], 63),
+  5: lookingFrom(0, 4.6, -25.6, [0, 1.2, 0], 52),
+};
+const MOVES: Array<[string, Nesting, Pose, Pose]> = ([[2, 3], [3, 4], [4, 5]] as const).map(
+  ([f, t]) => [`${f}->${t}`, nestingFor(f, t), RIGS[f], RIGS[t]],
+);
+// T5's disc, tilted, and turned the way Galaxy.tsx turns it when it appears.
+const disc = (spin: number) =>
+  new Quaternion().setFromEuler(new Euler(...GALAXY_VIEW_TILT)).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), spin));
+const START = disc(Math.PI - ARM_IN_GALAXY.angle - 0.2);
+const steps = Array.from({ length: 501 }, (_, i) => i / 500);
+const screen = (pose: Pose, point: Vector3) => {
+  const c = new PerspectiveCamera(pose.fov, 0.45, 0.001, 1e6);
+  c.position.copy(pose.position);
+  c.quaternion.copy(pose.quaternion);
+  c.updateMatrixWorld();
+  return point.clone().project(c);
+};
+const close = (x: Pose, y: Pose) => {
+  expect(x.position.distanceTo(y.position)).toBeLessThan(1e-6 * Math.max(1, y.position.length()));
+  expect(Math.abs(x.quaternion.dot(y.quaternion))).toBeGreaterThan(1 - 1e-9);
+  expect(x.fov).toBeCloseTo(y.fov, 9);
+};
+
+describe.each(MOVES)('tier move %s', (_name, nesting, from, to) => {
+  const p = place(nesting, from, to, START);
+
+  it('starts as exactly the old view and ends as exactly the new one', () => {
+    close(toOld(p, travel(p, from, to, 0, makePose()), makePose()), from);
+    close(travel(p, from, to, 1, makePose()), to);
+  });
+
+  it('keeps every point of the old scene on its place in the new one, all the way', () => {
+    // The heart of it: a star of the old scene and the spot it stands on in the
+    // new scene are drawn at the same pixel in every frame.
+    const inOld = [new Vector3(0, 0, 0), new Vector3(9, -3, 5), new Vector3(-14, 6, -11)];
+    for (const e of steps) {
+      const now = travel(p, from, to, e, makePose());
+      const old = toOld(p, now, makePose());
+      for (const v of inOld) {
+        const there = toNew(p, { position: v, quaternion: new Quaternion(), fov: 1 }, makePose()).position;
+        const s = screen(old, v), n = screen(now, there);
+        expect(Math.hypot(s.x - n.x, s.y - n.y)).toBeLessThan(1e-5);
+      }
+    }
+  });
+
+  it('only ever pulls back, at a steady rate for the eye', () => {
+    const home = new Vector3(...nesting.home);
+    const d = steps.map((e) => Math.log(travel(p, from, to, e, makePose()).position.distanceTo(home)));
+    const moves = d.slice(1).map((x, i) => x - d[i]);
+    expect(Math.min(...moves)).toBeGreaterThan(0);
+    expect(Math.max(...moves) / Math.min(...moves)).toBeCloseTo(1, 4);
+  });
+
+  it('tilts but never swings around', () => {
+    let turned = 0, last: Quaternion | null = null;
+    for (const e of steps) {
+      const { quaternion } = travel(p, from, to, e, makePose());
+      if (last) turned += last.angleTo(quaternion);
+      last = quaternion.clone();
+    }
+    expect((turned * 180) / Math.PI).toBeLessThan(75);
+  });
+});
+
+describe('T4 into T5', () => {
+  const nesting = nestingFor(4, 5);
+
+  it('T4 has no arm of its own in the galaxy: it lies on T5\'s, however the disc turns', () => {
+    for (const spin of [0, 0.4, 2.6, 5.9]) {
+      const body = disc(spin);
+      const p = rideBody(place(nesting, RIGS[4], RIGS[5], body), body, nesting.onBody!);
+      for (let s = ARM.sOuter; s <= ARM.sInner; s += 7) {
+        for (const across of [-0.6, 0, 0.8]) {
+          const t4 = toNew(p, { position: new Vector3(...armPoint(s, across)), quaternion: new Quaternion(), fov: 1 }, makePose()).position;
+          const r = (ARM.r0 - s * Math.sin(ARM.pitch)) * ARM_IN_GALAXY.scale;
+          const g = galaxyArmPoint(0, r, across, 0);
+          expect(t4.distanceTo(new Vector3(g.x, g.y, g.z).applyQuaternion(body))).toBeLessThan(1e-9);
+        }
+      }
+    }
+  });
+
+  it('its arm grows out of the end of the bar', () => {
+    const tip = galaxyArmPoint(0, 1.6, 0, 0);
+    expect(Math.abs(Math.atan2(tip.z, tip.x))).toBeLessThan(0.15);
+  });
+
+  it('the camera stays above the disc the whole way, so the galaxy never turns over', () => {
+    const { cameraSway } = TIER_SCENE_PARAMS[5];
+    for (const framing of [cameraSway!.tall, cameraSway!.wide]) {
+      const to = lookingFrom(...framing.position, framing.target, framing.fov);
+      const p = place(nesting, RIGS[4], to, START);
+      const up = new Vector3(0, 1, 0).applyQuaternion(START);
+      for (const e of steps) {
+        const { position } = travel(p, RIGS[4], to, e, makePose());
+        expect(position.dot(up) / position.length()).toBeGreaterThan(Math.sin((15 * Math.PI) / 180));
+      }
+    }
+  });
+});
+
+describe('moveFrame', () => {
+  it('begins as the old scene alone and ends as the new one alone', () => {
+    expect(moveFrame(0)).toEqual({ e: 0, newLight: 0, oldLight: 1, nested: 0, sky: 0 });
+    expect(moveFrame(1)).toEqual({ e: 1, newLight: 1, oldLight: 0, nested: 1, sky: 1 });
+  });
+
+  it('lights the new stars before the old ones go, and lets those go while still shrinking', () => {
+    for (const p of steps) {
+      const f = moveFrame(p);
+      if (f.oldLight < 0.999) expect(f.nested).toBeGreaterThan(0.95);
+      if (f.oldLight > 0.01 && f.oldLight < 0.99) expect(f.e).toBeLessThan(0.997);
+    }
+  });
+});

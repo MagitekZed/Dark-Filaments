@@ -20,12 +20,14 @@
 import { Fragment, type ReactNode } from 'react'
 import { DeepStarfield } from '../components/DeepStarfield'
 import { MidStarfield } from '../components/MidStarfield'
-import { DwarfSpheroidalCloud } from '../components/DwarfSpheroidalCloud'
+import { DSPH_NEAREST, DSPH_STAR_SIZE, DwarfSpheroidalCloud } from '../components/DwarfSpheroidalCloud'
+import { NestedNeighbourhood } from '../components/NestedNeighbourhood'
 import { RRLyraePulsators } from '../components/RRLyraePulsators'
 import { VelocityDispersion } from '../components/VelocityDispersion'
 import { SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
+import { COMPANIONS, DSPH_RADIUS, STREAMS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { PullParticles } from '../feedback/PullParticles'
 import { useStackableDensity } from '../hooks/useStackableDensity'
@@ -33,7 +35,6 @@ import { useNamedOneShots } from '../hooks/useNamedOneShots'
 
 // The dwarf spheroidal sits at the origin; clicks pull toward its center.
 export const DSPH_CENTER: [number, number, number] = [0, 0, 0]
-export const DSPH_RADIUS = 16
 
 // ─── Named one-shot registry (CD-7, generalized) ────────────────────────────
 //
@@ -43,69 +44,13 @@ export const DSPH_RADIUS = 16
 // in this registry mounts its structure; freshStart drives the fade-in envelope.
 // (This generalizes the T2 scene's hand-coded owned() branches.)
 const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
-  // A long, thin, dim cold stream off to one side — a galaxy that died and left
-  // a shape, with no obvious progenitor.
-  'Orphan Stream': (fresh) => (
-    <StellarStream
-      center={DSPH_CENTER}
-      radius={22}
-      orientation={[0.5, 0.3, -0.4]}
-      arcStart={1.6}
-      arcSpan={2.0}
-      width={1.0}
-      count={700}
-      color="#c6d0ea"
-      brightness={0.55}
-      progenitorBias={0.7}
-      freshStart={fresh}
-      seed={11}
-    />
-  ),
-  // The grand sweeping stream that wraps the cloud — the T3→T4 gate. The brightest
-  // one-shot: the arm we are about to become, being made from what we are eating.
-  'Sagittarius Stream': (fresh) => (
-    <StellarStream
-      center={DSPH_CENTER}
-      radius={30}
-      orientation={[-0.35, 0.8, 0.5]}
-      arcStart={0.2}
-      arcSpan={4.7}
-      width={2.4}
-      count={1700}
-      color="#dfe2f0"
-      brightness={0.92}
-      progenitorBias={0.5}
-      freshStart={fresh}
-      seed={23}
-    />
-  ),
-  // A resolvable companion dwarf — the first time we look at another galaxy and
-  // see the people in it.
-  'Sculptor Dwarf': (fresh) => (
-    <CompanionDwarf
-      center={[11, 17, -9]}
-      radius={4.5}
-      count={540}
-      brightness={0.7}
-      freshStart={fresh}
-      seed={31}
-    />
-  ),
-  // The most dark-matter-dominated dwarf known: a sparse scatter of stars over a
-  // deep, mostly-invisible mass implied by a faint lensing halo (SD-2). The
-  // dark matter we have been embedded in this whole time has a name.
+  'Orphan Stream': (fresh) => <StellarStream stream={STREAMS['Orphan Stream']} freshStart={fresh} />,
+  'Sagittarius Stream': (fresh) => <StellarStream stream={STREAMS['Sagittarius Stream']} freshStart={fresh} />,
+  'Sculptor Dwarf': (fresh) => <CompanionDwarf dwarf={COMPANIONS['Sculptor Dwarf']} freshStart={fresh} />,
   'Draco Dwarf': (fresh) => (
     <Fragment>
-      <CompanionDwarf
-        center={[-10, -16, 12]}
-        radius={5.0}
-        count={240}
-        brightness={0.6}
-        darkDominated
-        freshStart={fresh}
-        seed={41}
-      />
-      <SubhaloSignature level={28} center={[-10, -16, 12]} radius={7} />
+      <CompanionDwarf dwarf={COMPANIONS['Draco Dwarf']} freshStart={fresh} />
+      <SubhaloSignature level={28} center={[...COMPANIONS['Draco Dwarf'].center]} radius={7} />
     </Fragment>
   ),
 }
@@ -149,6 +94,10 @@ export function T3DwarfSpheroidal() {
         center={DSPH_CENTER}
         radius={DSPH_RADIUS}
       />
+
+      {/* The stellar neighbourhood of T2, still here: a dozen of its stars, and
+          whatever was gathered there. */}
+      <NestedNeighbourhood size={DSPH_STAR_SIZE} nearest={DSPH_NEAREST} />
 
       {/* Subhalo — SD-2 inferred-not-rendered: a faint lensing ring of bent
           background light at the cloud's edge (its top/bottom arcs read against

@@ -2,7 +2,11 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { discTexture, sparkTexture } from './discTexture'
+import { distantPoints } from './distantPoints'
 import { GALAXY_SPIN_RATE } from '../sceneParams'
+import { ARM, ARM_IN_GALAXY, armDensity, galaxyArmPoint } from './arm/armMath'
+import { HII } from './arm/armBuffers'
+import { BODY_NAME } from '../stage/nested'
 
 // =============================================================
 // Shape generators — each population's spatial distribution.
@@ -79,105 +83,70 @@ function discGen(radiusMin: number, radiusMax: number, flatten: number): Gen {
   }
 }
 
-// Organic spiral-arm generator.
-// - particles distributed as a Gaussian-ish BAND around the spiral curve
-// - band width modulated along arm length (arm fattens and thins)
-// - particle density modulated along arm length (rejection sampling → clumps + gaps)
+const HALF_WIDTH = ARM.sigma // as a fraction of radius
+
+// The arms' curve is shared with T4: see galaxyArmPoint in arm/armMath.ts. On arm 0
+// the clumps, gaps and nebulae are T4's own too.
 function armGen(args: {
-  branchIdx: number
-  branchCount: number
+  arm: number
   rStart: number
   rMax: number
-  spin: number
-  spinBias: number
+  center: number          // where across the arm this population sits, half-widths
   baseWidth: number       // fraction of r used as 1σ cross-arm spread
   widthNoiseAmp: number   // 0..1 modulation of width along arm
-  densityNoiseAmp: number // 0..1 modulation of accept-probability
+  densityNoiseAmp: number // 0..1 modulation of accept-probability (arm 1)
   noiseFreq: number       // how fast modulations wiggle along r
   yScatter: number
-  phaseJitter: number
-  tBias: number           // pow exponent on tRaw; 1 = uniform along arm
-  widthSeed: number
-  densitySeed: number
+  seed: number
 }): Gen {
-  const {
-    branchIdx, branchCount, rStart, rMax,
-    spin, spinBias, baseWidth,
-    widthNoiseAmp, densityNoiseAmp, noiseFreq,
-    yScatter, phaseJitter, tBias,
-    widthSeed, densitySeed,
-  } = args
-  const baseAngle = (branchIdx / branchCount) * Math.PI * 2
+  const { arm, rStart, rMax, center, baseWidth, widthNoiseAmp, densityNoiseAmp, noiseFreq, yScatter, seed } = args
   return () => {
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const tRaw = pow(Math.random(), tBias)
-      const r = rStart + tRaw * (rMax - rStart)
-
-      // density mask — rejection sampling produces clumps and gaps
-      const dn = noise1(r * noiseFreq, densitySeed)
-      const accept = 0.55 + dn * densityNoiseAmp
-      if (Math.random() > accept) continue
-
-      // arm centerline angle
-      const spinAngle = (r - rStart) * (spin + spinBias)
-      const phase = baseAngle + spinAngle + (Math.random() - 0.5) * phaseJitter
-
-      // width modulation along arm
-      const wn = noise1(r * noiseFreq * 0.7, widthSeed)
-      const width = baseWidth * r * (1.0 + wn * widthNoiseAmp)
-
-      // perpendicular (cross-arm) Gaussian + small tangential jitter
-      const perp = gauss() * width * 0.5
-      const tang = (Math.random() - 0.5) * width * 0.25
-
-      const cosP = Math.cos(phase), sinP = Math.sin(phase)
-      // radial outward = (cosP, sinP); along-arm tangent = (-sinP, cosP)
-      const x = cosP * r + cosP * perp - sinP * tang
-      const z = sinP * r + sinP * perp + cosP * tang
-      const y = gauss() * width * yScatter * 0.4
-      return { x, y, z, t: tRaw }
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const t = Math.random()
+      const r = rStart + t * (rMax - rStart)
+      // Clumps and gaps: T4's own on its arm, noise on the other.
+      const along = (ARM.r0 - r / ARM_IN_GALAXY.scale) / Math.sin(ARM.pitch)
+      const accept = arm === 0
+        ? armDensity((along - ARM.sOuter) / (ARM.sInner - ARM.sOuter))
+        : 0.55 + noise1(r * noiseFreq, seed) * densityNoiseAmp
+      // Thins to nothing at the outer end rather than stopping.
+      if (Math.random() > accept * Math.min(1, (rMax - r) / (rMax * 0.18))) continue
+      const width = (baseWidth * (1 + noise1(r * noiseFreq * 0.7, seed + 31) * widthNoiseAmp)) / HALF_WIDTH
+      return { ...galaxyArmPoint(arm, r, center + gauss() * width * 0.5, gauss() * width * yScatter * 0.4), t }
     }
-    const r = (rStart + rMax) * 0.5
-    return { x: r, y: 0, z: 0, t: 0.5 }
+    return { ...galaxyArmPoint(arm, rStart, center, 0), t: 0 }
   }
 }
 
-// Discrete clusters placed at noise-modulated positions along an arm.
-// Each cluster scatters `perCluster` particles around its center.
-function armClustersGen(args: {
-  branchIdx: number
-  branchCount: number
+// Clusters strung along an arm, each a small scatter around its center. On T4's
+// arm the star-forming regions are T4's own.
+function armClusters(args: {
+  arm: number
   rStart: number
   rMax: number
-  spin: number
-  spinBias: number
+  center: number
   numClusters: number
   perCluster: number
   spread: number
   yScatter: number
-  phaseJitter: number
+  at?: ReadonlyArray<{ s: number; n: number }>
 }): Sample[] {
-  const {
-    branchIdx, branchCount, rStart, rMax,
-    spin, spinBias, numClusters, perCluster,
-    spread, yScatter, phaseJitter,
-  } = args
-  const baseAngle = (branchIdx / branchCount) * Math.PI * 2
+  const { arm, rStart, rMax, center, numClusters, perCluster, spread, yScatter, at } = args
   const out: Sample[] = []
-  for (let c = 0; c < numClusters; c++) {
-    // bias cluster placement toward mid-arm (where star formation peaks)
-    const tRaw = 0.15 + pow(Math.random(), 1.2) * 0.78
-    const r = rStart + tRaw * (rMax - rStart)
-    const spinAngle = (r - rStart) * (spin + spinBias)
-    const phase = baseAngle + spinAngle + (Math.random() - 0.5) * phaseJitter
-    const cx = Math.cos(phase) * r
-    const cz = Math.sin(phase) * r
-    const csz = spread * (0.6 + Math.random() * 0.6) // per-cluster size variation
-    for (let p = 0; p < perCluster; p++) {
-      const dx = (Math.random() - 0.5) * csz * 2
-      const dz = (Math.random() - 0.5) * csz * 2
-      const dy = (Math.random() - 0.5) * csz * yScatter * 2
-      out.push({ x: cx + dx, y: dy, z: cz + dz, t: tRaw })
+  for (let c = 0; c < (at?.length ?? numClusters); c++) {
+    const r = at
+      ? (ARM.r0 - at[c].s * Math.sin(ARM.pitch)) * ARM_IN_GALAXY.scale
+      // bias placement toward mid-arm (where star formation peaks)
+      : rStart + (0.15 + pow(Math.random(), 1.2) * 0.78) * (rMax - rStart)
+    const p = galaxyArmPoint(arm, r, at ? at[c].n : center + gauss() * 0.35, 0)
+    const size = spread * (0.6 + Math.random() * 0.6) // per-cluster size variation
+    for (let k = 0; k < perCluster; k++) {
+      out.push({
+        x: p.x + (Math.random() - 0.5) * size * 2,
+        y: (Math.random() - 0.5) * size * yScatter * 2,
+        z: p.z + (Math.random() - 0.5) * size * 2,
+        t: (r - rStart) / (rMax - rStart),
+      })
     }
   }
   return out
@@ -237,14 +206,16 @@ function buildFromSamples(
 
 const R_BAR = 1.6
 const R_DISC = 5.5
-const ARM_SPIN = 0.85
+// The arms run a little past the disc's own light, as T4's does.
+const R_ARMS = 6.3
+const ARMS = [0, 1]
 
-// Two arms emerging from the bar tips. Per-arm tweaks break symmetry —
-// different spin, different clump/gap noise phase.
-const ARM_PARAMS = [
-  { branchIdx: 0, spinBias:  0.08, phaseJitter: 0.14, widthSeed: 1.3, densitySeed: 2.7 },
-  { branchIdx: 1, spinBias: -0.05, phaseJitter: 0.10, widthSeed: 4.1, densitySeed: 5.6 },
-]
+// Turned so that T4's camera, riding on arm 0, comes out on the side of the disc
+// this tier is seen from. The disc looks the same from any other angle.
+const START_SPIN = Math.PI - ARM_IN_GALAXY.angle - 0.2
+
+// Nothing in the disc is nearer than this at rest (see distantPoints).
+const fromAfar = distantPoints(13)
 
 export function Galaxy() {
   const spinRef = useRef<THREE.Group>(null)
@@ -274,151 +245,59 @@ export function Galaxy() {
 
   const armGas = useMemo(() => {
     const samples: Sample[] = []
-    for (const ap of ARM_PARAMS) {
-      const gen = armGen({
-        branchIdx: ap.branchIdx,
-        branchCount: 2,
-        rStart: R_BAR * 0.85,
-        rMax: R_DISC,
-        spin: ARM_SPIN,
-        spinBias: ap.spinBias,
-        baseWidth: 0.40,          // much wider band than arm stars
-        widthNoiseAmp: 0.70,      // dramatic width variation
-        densityNoiseAmp: 0.45,
-        noiseFreq: 1.7,
-        yScatter: 0.22,           // some vertical puffiness
-        phaseJitter: ap.phaseJitter * 1.5,
-        tBias: 1.0,
-        widthSeed: ap.widthSeed + 100,
-        densitySeed: ap.densitySeed + 100,
-      })
-      const perArm = 3500
-      for (let i = 0; i < perArm; i++) samples.push(gen())
+    for (const arm of ARMS) {
+      const gen = armGen({ arm, rStart: R_BAR * 0.95, rMax: R_ARMS, center: 0.1, baseWidth: 0.2, widthNoiseAmp: 0.6, densityNoiseAmp: 0.45, noiseFreq: 1.7, yScatter: 0.22, seed: 101.3 + arm * 2.9 })
+      for (let i = 0; i < 9000; i++) samples.push(gen())
     }
-    return buildFromSamples(samples,
-      new THREE.Color('#7a8aa8'),
-      new THREE.Color('#22203a'))
+    return buildFromSamples(samples, new THREE.Color('#90a4dc'), new THREE.Color('#5a68b0'))
   }, [])
 
   const armStars = useMemo(() => {
     const samples: Sample[] = []
-    for (const ap of ARM_PARAMS) {
-      const gen = armGen({
-        branchIdx: ap.branchIdx,
-        branchCount: 2,
-        rStart: R_BAR * 0.9,
-        rMax: R_DISC,
-        spin: ARM_SPIN,
-        spinBias: ap.spinBias,
-        baseWidth: 0.18,
-        widthNoiseAmp: 0.55,
-        densityNoiseAmp: 0.40,
-        noiseFreq: 2.2,
-        yScatter: 0.10,
-        phaseJitter: ap.phaseJitter,
-        tBias: 1.0,
-        widthSeed: ap.widthSeed,
-        densitySeed: ap.densitySeed,
-      })
-      const perArm = 6000
-      for (let i = 0; i < perArm; i++) samples.push(gen())
+    for (const arm of ARMS) {
+      const gen = armGen({ arm, rStart: R_BAR * 0.95, rMax: R_ARMS, center: 0.22, baseWidth: 0.16, widthNoiseAmp: 0.5, densityNoiseAmp: 0.4, noiseFreq: 2.2, yScatter: 0.1, seed: 1.3 + arm * 2.9 })
+      for (let i = 0; i < 6000; i++) samples.push(gen())
     }
-    return buildFromSamples(samples,
-      new THREE.Color('#ffffff'),
-      new THREE.Color('#b8d0ff'))
+    return buildFromSamples(samples, new THREE.Color('#ffffff'), new THREE.Color('#bcd2ff'))
   }, [])
 
-  const armClusters = useMemo(() => {
-    const samples: Sample[] = []
-    for (const ap of ARM_PARAMS) {
-      samples.push(...armClustersGen({
-        branchIdx: ap.branchIdx,
-        branchCount: 2,
-        rStart: R_BAR * 0.95,
-        rMax: R_DISC * 0.95,
-        spin: ARM_SPIN,
-        spinBias: ap.spinBias,
-        numClusters: 70,
-        perCluster: 13,
-        spread: 0.12,
-        yScatter: 0.18,
-        phaseJitter: ap.phaseJitter,
-      }))
-    }
-    return buildFromSamples(samples,
-      new THREE.Color('#d8e4ff'),
-      new THREE.Color('#5080ff'))
+  const clusters = useMemo(() => {
+    const samples = ARMS.flatMap((arm) => armClusters({
+      arm, rStart: R_BAR * 0.95, rMax: R_DISC * 1.05, center: 0.3,
+      numClusters: 70, perCluster: 13, spread: 0.1, yScatter: 0.18,
+    }))
+    return buildFromSamples(samples, new THREE.Color('#d8e4ff'), new THREE.Color('#5080ff'))
   }, [])
 
+  // Dust lies along the arms' inner, concave edge, where gas runs into them.
   const armDust = useMemo(() => {
     const samples: Sample[] = []
-    for (const ap of ARM_PARAMS) {
-      const gen = armGen({
-        branchIdx: ap.branchIdx,
-        branchCount: 2,
-        rStart: R_BAR * 0.95,
-        rMax: R_DISC * 0.95,
-        spin: ARM_SPIN,
-        spinBias: ap.spinBias,
-        baseWidth: 0.10,           // thin band
-        widthNoiseAmp: 0.45,
-        densityNoiseAmp: 0.50,     // somewhat continuous with some gaps
-        noiseFreq: 2.8,            // finer-grained variation than gas
-        yScatter: 0.05,            // very thin vertically
-        phaseJitter: ap.phaseJitter * 0.4,
-        tBias: 0.95,
-        widthSeed: ap.widthSeed + 200,
-        densitySeed: ap.densitySeed + 200,
-      })
-      const perArm = 3200
-      for (let i = 0; i < perArm; i++) samples.push(gen())
+    for (const arm of ARMS) {
+      const gen = armGen({ arm, rStart: R_BAR * 0.95, rMax: R_ARMS, center: -0.24, baseWidth: 0.07, widthNoiseAmp: 0.45, densityNoiseAmp: 0.5, noiseFreq: 2.8, yScatter: 0.05, seed: 202.7 + arm * 2.9 })
+      for (let i = 0; i < 3200; i++) samples.push(gen())
     }
-    // shift dust samples slightly inward — dust lanes sit on the inner
-    // (leading) edge of spiral arms, not on the centerline
-    const inwardShift = 0.12
-    for (const s of samples) {
-      const r = Math.sqrt(s.x * s.x + s.z * s.z)
-      if (r > inwardShift) {
-        const f = (r - inwardShift) / r
-        s.x *= f
-        s.z *= f
-      }
-    }
-    return buildFromSamples(samples,
-      new THREE.Color('#070406'),
-      new THREE.Color('#0e0a08'))
+    return buildFromSamples(samples, new THREE.Color('#070406'), new THREE.Color('#0e0a08'))
   }, [])
 
   const hiiRegions = useMemo(() => {
-    const samples: Sample[] = []
-    for (const ap of ARM_PARAMS) {
-      samples.push(...armClustersGen({
-        branchIdx: ap.branchIdx,
-        branchCount: 2,
-        rStart: R_BAR * 1.05,
-        rMax: R_DISC * 0.95,
-        spin: ARM_SPIN,
-        spinBias: ap.spinBias,
-        numClusters: 32,
-        perCluster: 4,
-        spread: 0.22,
-        yScatter: 0.30,
-        phaseJitter: ap.phaseJitter,
-      }))
-    }
-    return buildFromSamples(samples,
-      new THREE.Color('#ff9bbf'),
-      new THREE.Color('#ff4f8e'))
+    const samples = ARMS.flatMap((arm) => armClusters({
+      arm, rStart: R_BAR * 1.05, rMax: R_ARMS, center: 0.08,
+      numClusters: 36, perCluster: 4, spread: 0.14, yScatter: 0.3,
+      at: arm === 0 ? HII.filter((h) => h.s < ARM.sFade && h.s > ARM.sOuter + 9) : undefined,
+    }))
+    return buildFromSamples(samples, new THREE.Color('#ff9bbf'), new THREE.Color('#ff4f8e'))
   }, [])
 
   useFrame((_, delta) => {
+    // A long frame (a hidden tab) must not swing the disc: during T4→T5 the camera
+    // is riding on it.
     // Disc spin — shared with TwinklingStars via sceneParams.GALAXY_SPIN_RATE
     // (NOTES.md coupling #1) so the embedded named stars track the disc.
-    if (spinRef.current) spinRef.current.rotation.y += delta * GALAXY_SPIN_RATE
+    if (spinRef.current) spinRef.current.rotation.y += Math.min(delta, 0.1) * GALAXY_SPIN_RATE
   })
 
   return (
-    <group ref={spinRef}>
+    <group ref={spinRef} name={BODY_NAME} rotation-y={START_SPIN}>
       {/* dim background disc — fills the bar-to-arm gap with faint stars */}
       <points>
         <bufferGeometry>
@@ -426,6 +305,7 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[disc.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          {...fromAfar}
           size={0.055}
           sizeAttenuation
           vertexColors
@@ -445,6 +325,7 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[bulge.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          {...fromAfar}
           size={0.13}
           sizeAttenuation
           vertexColors
@@ -464,6 +345,7 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[bar.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          {...fromAfar}
           size={0.07}
           sizeAttenuation
           vertexColors
@@ -483,7 +365,8 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[armGas.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.16}
+          {...fromAfar}
+          size={0.42}
           sizeAttenuation
           vertexColors
           map={soft}
@@ -491,7 +374,7 @@ export function Galaxy() {
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           transparent
-          opacity={0.28}
+          opacity={0.075}
         />
       </points>
 
@@ -502,7 +385,8 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[armStars.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.035}
+          {...fromAfar}
+          size={0.055}
           sizeAttenuation
           vertexColors
           map={spark}
@@ -516,11 +400,12 @@ export function Galaxy() {
       {/* blue O/B clusters — bright knots strung along arms */}
       <points>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[armClusters.positions, 3]} />
-          <bufferAttribute attach="attributes-color"    args={[armClusters.colors, 3]} />
+          <bufferAttribute attach="attributes-position" args={[clusters.positions, 3]} />
+          <bufferAttribute attach="attributes-color"    args={[clusters.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.05}
+          {...fromAfar}
+          size={0.075}
           sizeAttenuation
           vertexColors
           map={spark}
@@ -538,7 +423,8 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[hiiRegions.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.12}
+          {...fromAfar}
+          size={0.26}
           sizeAttenuation
           vertexColors
           map={soft}
@@ -546,7 +432,7 @@ export function Galaxy() {
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           transparent
-          opacity={0.6}
+          opacity={0.85}
         />
       </points>
 
@@ -558,6 +444,7 @@ export function Galaxy() {
           <bufferAttribute attach="attributes-color"    args={[armDust.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          {...fromAfar}
           size={0.10}
           sizeAttenuation
           vertexColors

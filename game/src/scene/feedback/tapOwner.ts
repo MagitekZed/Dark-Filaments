@@ -11,7 +11,7 @@ import type { PerspectiveCamera } from 'three';
 export interface TapOwnership {
   owned: boolean;
   /** The camera the layer is being DRAWN with while a tier-up displaces it (see
-   *  LayerPass), or null when that is simply the layer's own camera. A tap must be
+   *  SceneCompositor), or null when that is simply the layer's own camera. A tap must be
    *  read through this one, or its answer lands away from the finger. */
   view: PerspectiveCamera | null;
 }

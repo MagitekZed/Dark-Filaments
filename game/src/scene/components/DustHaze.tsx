@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { seeded } from './seeded'
 import { discTexture } from './discTexture'
 
 interface DustHazeProps {
@@ -32,6 +33,7 @@ export function DustHaze({
   const texture = useMemo(() => discTexture(), [])
 
   const { positions, colors } = useMemo(() => {
+    const random = seeded(1003)
     const posArr = new Float32Array(count * 3)
     const colArr = new Float32Array(count * 3)
     const palette = [
@@ -42,9 +44,9 @@ export function DustHaze({
       new THREE.Color('#2a2438'),
     ]
     for (let i = 0; i < count; i++) {
-      const x = (Math.random() * 2 - 1) * extent
-      const z = (Math.random() * 2 - 1) * extent
-      const y = (Math.random() * 2 - 1) * thickness
+      const x = (random() * 2 - 1) * extent
+      const z = (random() * 2 - 1) * extent
+      const y = (random() * 2 - 1) * thickness
       posArr[i * 3]     = x
       posArr[i * 3 + 1] = y
       posArr[i * 3 + 2] = z
@@ -54,9 +56,9 @@ export function DustHaze({
         Math.sin(x * 0.08 + z * 0.05) * Math.cos(z * 0.07 - y * 0.10) +
         Math.sin(z * 0.12 - x * 0.04) * Math.cos(y * 0.18 + x * 0.06)
       ) / 2.0
-      const brightness = Math.pow(Math.random(), 1.6) * (0.5 + d * 0.35)
+      const brightness = Math.pow(random(), 1.6) * (0.5 + d * 0.35)
 
-      const c = palette[Math.floor(Math.random() * palette.length)]
+      const c = palette[Math.floor(random() * palette.length)]
       colArr[i * 3]     = c.r * Math.max(0, brightness)
       colArr[i * 3 + 1] = c.g * Math.max(0, brightness)
       colArr[i * 3 + 2] = c.b * Math.max(0, brightness)

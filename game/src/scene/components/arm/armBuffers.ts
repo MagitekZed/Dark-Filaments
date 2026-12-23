@@ -2,9 +2,11 @@
 // from fixed seeds: the arm is the same arm in every universe.
 
 import * as THREE from 'three';
-import { ARM, ARM_HOME } from './armMath';
+import { ARM, armDensity } from './armMath';
 import { CLOUD_SLOTS, TAP_SLOTS } from './armShaders';
-import { gaussian, noiseTexture, puffTexture, seeded } from './armTextures';
+import { noiseTexture, puffTexture } from './armTextures';
+import { COMPANIONS, companionStars, DSPH_RADIUS, dwarfStars, STREAMS, streamStars } from '../dwarfStars';
+import { gaussian, seeded } from '../seeded';
 
 const TAU = Math.PI * 2;
 
@@ -85,15 +87,11 @@ const along = (u: number, phase: number, cycles: number) =>
   Math.sin(TAU * (2 * cycles + 1) * u + phase * 2.1) * 0.3 +
   Math.sin(TAU * (5 * cycles + 2) * u + phase * 0.7) * 0.2;
 
-// Where the arm is dense and where it thins: about four rich stretches with
-// real gaps between them.
-const density = (u: number) => 0.55 + 0.38 * along(u, 2.7, 4) + 0.22 * along(u, 5.1, 11);
-
 function armPlacer(rand: () => number): () => number {
   return () => {
     for (let k = 0; k < 12; k++) {
       const u = rand();
-      if (rand() < density(u)) return u;
+      if (rand() < armDensity(u)) return u;
     }
     return rand();
   };
@@ -131,22 +129,29 @@ function oldStars(count: number): THREE.BufferGeometry {
   }));
 }
 
-/** Old stars around home: what is left of the dwarf we were. T3 closes to this
- *  spot. A real dwarf's stars mostly end up scattered through the halo, a few in
- *  the thick disc; kept together here so that what we were is still in the
- *  picture. */
-function homeStars(count: number): THREE.BufferGeometry {
-  const rand = seeded(127), pick = picker(rand);
-  return buildPoints(count, () => ({
-    at: [
-      ARM_HOME[0] + gaussian(rand) * 1.7,
-      ARM_HOME[1] + gaussian(rand) * 1.2,
-      ARM_HOME[2] + gaussian(rand) * 1.7,
-    ],
-    color: pick([[0.6, '#ffcf9a'], [0.4, '#ff9a5c']]),
-    bright: 0.35 + Math.pow(rand(), 3) * 1.1,
-    size: 0.25 + rand() * 0.2,
-  }));
+/** The dwarf we were: its own stars, in their own places, at the size it has here
+ *  (see transitions/nestings.ts). Positions are the T3 scene's; the layer is
+ *  scaled and set down by createArm. A real dwarf's stars mostly end up scattered
+ *  through the halo, a few in the thick disc; kept together here so that what we
+ *  were is still in the picture. */
+function dwarfKnot(count: number): THREE.BufferGeometry {
+  // Dim: a dwarf galaxy is the faintest thing here, not another cluster.
+  return smallStars(dwarfStars(count, DSPH_RADIUS), 0.7);
+}
+
+function smallStars({ pos, col }: { pos: Float32Array; col: Float32Array }, bright: number, size = 0.2): THREE.BufferGeometry {
+  const count = pos.length / 3;
+  const aD = new Float32Array(count * 4);
+  const aCol = new Float32Array(col.length);
+  for (let i = 0; i < count; i++) {
+    aD[i * 4] = size + 0.16 * Math.min(1, col[i * 3]); // brighter stars a little larger
+    for (let k = 0; k < 3; k++) aCol[i * 3 + k] = col[i * 3 + k] * bright;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(aCol, 3));
+  g.setAttribute('aD', new THREE.BufferAttribute(aD, 4));
+  return g;
 }
 
 function gasPuffs(count: number): THREE.BufferGeometry {
@@ -194,7 +199,7 @@ function clusterStars(count: number): THREE.BufferGeometry {
 const HII_SITES = 40;
 const PUFFS_PER_SITE = 27;
 const hiiRand = seeded(53);
-const HII = Array.from({ length: HII_SITES }, (_, i) => ({
+export const HII = Array.from({ length: HII_SITES }, (_, i) => ({
   s: toS(0.06 + 0.84 * ((0.13 + 0.61803 * i) % 1)),
   n: 0.08 + gaussian(hiiRand) * 0.1,
   size: i < 8 ? 0.9 + hiiRand() * 0.2 : 0.45 + hiiRand() * 0.4,
@@ -500,7 +505,12 @@ export const TABLES = {
   starsBelow: once(() => armStars(16000, false)),
   starsAbove: once(() => armStars(9000, true)),
   oldStars: once(() => oldStars(4500)),
-  homeStars: once(() => homeStars(160)),
+  dwarfKnot: once(() => dwarfKnot(300)),
+  // What was gathered around the dwarf, thinned to what can be seen from here.
+  orphanStream: once(() => smallStars(streamStars({ ...STREAMS['Orphan Stream'], count: 130 }), 0.4, 0.14)),
+  sagittariusStream: once(() => smallStars(streamStars({ ...STREAMS['Sagittarius Stream'], count: 330 }), 0.4, 0.14)),
+  sculptorDwarf: once(() => smallStars(companionStars({ ...COMPANIONS['Sculptor Dwarf'], count: 60 }), 0.8, 0.16)),
+  dracoDwarf: once(() => smallStars(companionStars({ ...COMPANIONS['Draco Dwarf'], count: 34 }), 0.8, 0.16)),
   hiiBehind: once(() => hiiGas(true)),
   hiiInFront: once(() => hiiGas(false)),
   hiiStars: once(() => hiiStars(300)),
