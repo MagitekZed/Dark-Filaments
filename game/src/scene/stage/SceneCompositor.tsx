@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { LayerPass, type View } from './LayerPass';
+import { displacedCamera, LayerPass, type View } from './LayerPass';
 import type { LayerHandle, LayerHandles } from './TierLayer';
 import { sceneParamsForTier } from '../sceneParams';
 import { pullBackFrame, type PullBack } from '../transitions/pullBackMath';
@@ -54,6 +54,7 @@ interface Move {
   plan: PullBack;
   out: View;
   in: View;
+  tapView: THREE.PerspectiveCamera;
 }
 
 export function SceneCompositor({ handles, currentId, incomingId, onArrived }: SceneCompositorProps) {
@@ -109,6 +110,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       layers.a = restRef.current;
       layers.b = null;
       current.taps.owned = true;
+      current.taps.view = null;
       bloom.strength = from.strength;
       bloom.radius = from.radius;
       bloom.threshold = from.threshold;
@@ -133,6 +135,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           plan: prefersReducedMotion() ? { ...plan, zoom: 1, seconds: REDUCED_MOTION_SECONDS } : plan,
           out: makeView(current),
           in: makeView(incoming),
+          tapView: new THREE.PerspectiveCamera(),
         };
         move = moveRef.current = started;
         // Shader variants depend on the bound target, so compile against the one
@@ -172,6 +175,8 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       // A tap's burst belongs to the scene the player is looking at.
       current.taps.owned = p < TAPS_CHANGE_HANDS_AT;
       incoming.taps.owned = !current.taps.owned;
+      const [looking, at] = current.taps.owned ? [current, move.out] : [incoming, move.in];
+      looking.taps.view = displacedCamera(at, move.tapView);
 
       const to = sceneParamsForTier(incoming.tier).bloom;
       bloom.strength = lerp(from.strength, to.strength, f.incomingWeight);

@@ -4,11 +4,12 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.6 · Last updated 2026-06-02**
+**Version 0.7 · Last updated 2026-12-23**
 
 ## Changelog
 
-- **0.6 (current)** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
+- **0.7 (current)** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** No narrator line changed.
+- **0.6** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
 - **0.5** — **2026-05-14 UX workstream closing pass.** New §Clinical register section added near the end of the doc as a TO-WRITE placeholder under the **Two-voice UI** load-bearing rule (CLAUDE.md); the section is the canonical reference for clinical-voice samples once written. New §Writing Backlog section added near the end of the doc, enumerating tracked writing TO-WRITE items in approximate dependency order (clinical card descriptions T1-T3 first, T4+ tier-by-tier; T3 Dwarf Spheroidal scene description for visual-design.md §3; T5-T11 tier-up flavor lines; named-connection break lines for T4+ named one-shots; CMB through-line ~15-20 lines; welcome-back narrator lines; endgame "I" passage lock; clinical card descriptions T5-T11). **No existing narrator-voice content modified.**
 - **0.4** — **2026-05-13 evening post-audit — T2 Stellar Neighborhood tier-up refreshed.** Writer-audit pass landed the one outstanding T1-T3 voice fix: *"Twelve solar masses, gathered"* → *"A thousand solar masses, gathered"* — Pleiades-class T2 end mass is ~10³ M☉, the original literal undersold the named scale by two orders of magnitude under the CD-1 M☉ unit lock. Three-sentence rhythm preserved; the "X solar masses, gathered" pattern parallels T4's "Ten billion suns" and T5's "Two hundred billion stars" across the tier-up spine. "A thousand" over "One thousand" keeps the soft vowel-opening and conversational register. Load-bearing third sentence "We are no longer just one sun" preserved verbatim. The REVISIT bracket from v0.2 is now resolved and removed.
 - **0.3 (previous)** — **2026-05-13 evening — T3 Dwarf Spheroidal tier-up line LOCKED.** User selected Candidate 1 of three from the writer pass — "embedding" register. *We are inside something we cannot see. The stars we can count are the small part. The rest holds.* Three short sentences; verb-agency clean (physics-as-actor in sentences 2-3); stays clear of Draco Dwarf's "name" beat (the locked one-shot inside the tier carries that). Honors SD-2 (*dark matter is inferred, not rendered*) — the line gestures at gravitational embedding, not at luminosity. Bridge T2 → T4 works: T2 *"no longer just one sun"* (recognition of being-among) → T3 (recognition of being-embedded-in-something-invisible) → T4 *"part of a larger turning"* (recognition of being-part-of-a-structure). First patient-universe-return tier — sentence terseness lets the line land on a calendar return without overwhelming. Replaces the afternoon's TO-WRITE stub.
@@ -195,11 +196,11 @@ Write in this order. Voice consistency is much easier when the most important li
 
 ---
 
-## Clinical register *(LOCKED for T1-T3 — 2026-06-02)*
+## Clinical register *(LOCKED for T1-T3 2026-06-02; T4 written and wired 2026-12-23)*
 
 Under the **Two-voice UI** load-bearing rule (CLAUDE.md), persistent UI prose lives in a **clinical register** — real-cosmology terminology, no first or second person, no editorializing, no agency. The narrator's "we" does not appear here. The two registers (fading narrator prose vs persistent clinical prose) do not cross.
 
-This section is the canonical reference for clinical-voice samples. **T1-T3 (25 lines) are locked below**; T4+ batches follow tier calibration cadence (see §Writing Backlog).
+This section is the canonical reference for clinical-voice samples. **T1-T3 (25 lines) are locked below**, followed by T4 (9 lines, in the game) and T5 (10 lines, drafted and fact-checked, not in the game yet). T6+ batches follow as each tier is built (see §Writing Backlog).
 
 ### Locked calibration note (writer agent, 2026-06-02)
 
@@ -242,7 +243,38 @@ These lines are the persistent upgrade-card description (the card's clinical one
 
 *(Draco Dwarf note: the clinical line says "hundreds of solar masses bound per solar mass of starlight" rather than the narrator's "four hundred forty." Deliberate — the science-glossary flags 440 as a high-end/non-consensus figure (Mateo 1998 gives ~60), so the conservative fact lives on the clinical card while the poetic license stays with the narrator. The two registers stay distinct on the same object.)*
 
-T4+ clinical card descriptions remain TO-WRITE (see §Writing Backlog).
+### T4 lines (in the game, 2026-12-23; awaiting the user's playtest)
+
+Written by the writer agent, then checked line by line by the science-director agent against current sources.
+
+**Tier 4 — Galactic Arm**
+- **Dust Lane Density** — Interstellar grains mixed with molecular gas along a spiral arm, dense enough to block visible light.
+- **HII Region** — A cloud of interstellar hydrogen ionized by the ultraviolet light of massive stars, as in the Orion Nebula.
+- **Proper Motion** — The transverse part of a star's motion, measured as an angular rate in arcseconds per year.
+- **Spiral Density Wave** — A spiral pattern of higher density rotating at one angular speed, while disk stars and gas orbit through it.
+- **High-Velocity Cloud** — A neutral gas cloud in the galactic halo whose velocity departs from disk rotation, as in Complex C.
+- **Galactic Bulge** — The dense central concentration of stars in a disk galaxy, extending well out of the disk plane.
+- **Sagittarius B2** — A star-forming molecular cloud near the Milky Way's center, with more than fifty distinct molecules identified, many organic.
+- **Globular Cluster** — Tens of thousands to millions of Population II stars, gravitationally bound, densest at the core, with almost no gas.
+- **Active Nucleus** — A galactic center emitting strong non-stellar radiation, powered by accretion onto a compact mass.
+
+*(Galactic Bulge is bought in seven levels, so its line has to be true at every one of them.)*
+
+### T5 lines (drafted and fact-checked 2026-12-23; wire in with the T5 pass)
+
+**Tier 5 — Galaxy**
+- **Galactic Rotation** — The differential orbital motion of a galactic disk, inner stars completing each circuit sooner than outer ones.
+- **Stellar Halo** — A sparse, extended distribution of stars surrounding the galactic disk, much of it accreted from smaller galaxies.
+- **Galactic Coupling** — Gravitational interaction binding a galaxy's disk, bar, and halo, with angular momentum exchanged between them.
+- **Galactic Fountain** — Circulation of interstellar gas between the disk and the lower halo, driven by clustered supernovae.
+- **Satellite Galaxies** — Dwarf galaxies bound to a more massive host, dozens of them known around the Milky Way.
+- **Bar Structure** — An elongated stellar structure through a galaxy's inner disk, found in roughly two-thirds of nearby spiral galaxies.
+- **Fermi Bubbles** — Paired lobes of gamma-ray emission extending perpendicular to the disk, attributed to an outflow from the galactic center.
+- **Sagittarius A*** — The Milky Way's central supermassive black hole, its mass measured from the orbits of individual stars.
+- **Hot Coronal Halo** — The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic disk.
+- **Dark Matter Halo** — The extended gravitating mass that encloses a galaxy, inferred from orbital speeds its visible matter cannot account for.
+
+T6+ clinical card descriptions remain TO-WRITE (see §Writing Backlog).
 
 ---
 
@@ -251,11 +283,11 @@ T4+ clinical card descriptions remain TO-WRITE (see §Writing Backlog).
 Tracked writing tasks. Each item lands in its appropriate target doc once authored. Priority is ordered roughly by build/calibration dependency.
 
 - **Clinical card descriptions for T1-T3 upgrades** (~25 lines; clinical register per §Clinical register above) — **DONE 2026-06-02.** All 25 lines locked verbatim in §Clinical register above; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` and rendering on the prose-first upgrade card. Calibration note locked.
-- **Clinical card descriptions for T4 upgrades** (~10 lines; post T4 retune close — T4 numerical slate locked 2026-05-14, card descriptions pending writer pass).
+- **Clinical card descriptions for T4 upgrades** — **DONE 2026-12-23.** Nine lines, above and in `game/src/ui/clinicalDescriptions.ts`. The T5 ten are drafted and fact-checked above, ready to wire in.
 - **T3 Dwarf Spheroidal scene description for visual-design.md §3** (real authoring gap surfaced during 2026-05-14 doc-keeper renumber verification; needs creative-director + writer pass; specifically how the inferred-dark-matter signature SD-2 manifests in a dwarf spheroidal scene given Draco/Sculptor are textbook DM-dominated cases — the player sees the bound stars and infers the mass that holds them).
 - **T5-T11 tier-up flavor lines** (one per tier; T1-T3 locked, T4 retune-locked with its line in place, T5-T11 pending tier calibration).
 - **Named-connection break lines for all T4+ named one-shots** (T1-T3 break-lines either locked or N/A; T4+ pending tier calibration). Anchored-to-loss register per visual-design.md §7.4.
 - **CMB through-line** (~15-20 short lines spread across all 11 stages; needs focused authoring session — see design-notes.md §6; drift-and-fade register with all-at-once fade-in signature per visual-design.md §7 "CMB through-line register").
 - **Welcome-back narrator lines** (the quieter held lines for returning players per CD-5 "the universe is patient" — the narrator does not perform to an empty room; a player returning after a long absence is greeted by a quieter line, never the loudest).
 - **Endgame "I" passage lock** (the four-line sketch *"I remain. I do not know for whom I am still recording this. If you are reading these words, then somewhere, against everything, a connection has held. Goodnight."* needs deliberate locking as the most important four lines in the game; currently in draft above under §Endgame).
-- **Additional clinical card descriptions for T5-T11** (~50-70 lines total across the post-peak tiers; lands tier-by-tier with each tier's calibration).
+- **Additional clinical card descriptions for T6-T11** (~40-60 lines total across the post-peak tiers; lands tier-by-tier with each tier's calibration).

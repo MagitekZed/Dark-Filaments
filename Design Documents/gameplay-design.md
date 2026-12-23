@@ -661,7 +661,7 @@ Several upgrades function as autoclickers — periodic automatic pulls. Each mus
   - *Synergy C variant* (Brown Dwarf buff active): *Unseen mass disturbs the pair. Each perturbation tightens the orbit a little. The Roche lobe is filled, then filled again.*
   - *Pending science check:* the Synergy B variant's claim that overflow mass "enters the bubble" is a soft physics claim — real overflow typically forms an accretion disk or expels via L2. Flagged for a future science-director verify pass; the line is locked for the current working draft.
 - **Spiral Density Wave**: a wave traveling along the visible spiral arm; the rhythm is the wave's passage through the arm
-- **High-Velocity Cloud** (T3): occasional bright streaks of fast neutral hydrogen falling inward onto the disk; discrete infall events, distinct from Spiral Density Wave's wave-along-arm rhythm — a second, sharper pulse layered against the first
+- **High-Velocity Cloud** (T4): faint knots of neutral hydrogen falling onto the disk from clouds that hang above it (faint because real ones are; built 2026-12-23); discrete infall events, distinct from Spiral Density Wave's wave-along-arm rhythm — a second, sharper pulse layered against the first
 - **Satellite Galaxies**: each satellite emits a small pulse on its own rhythm
 - **Dwarf Galaxy Cascade**: stacked satellite pulses
 - **Galaxy Mergers**: occasional bright collision events between visible galaxies

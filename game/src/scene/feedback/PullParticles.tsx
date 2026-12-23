@@ -270,7 +270,7 @@ export function PullParticles({
   function spawnPointForRay(sx: number, sy: number): THREE.Vector3 {
     ndcVec.x = (sx / size.width) * 2 - 1
     ndcVec.y = -(sy / size.height) * 2 + 1
-    raycaster.setFromCamera(ndcVec, camera)
+    raycaster.setFromCamera(ndcVec, taps.view ?? camera)
     const ray = raycaster.ray
     const planeHit = TMP_HIT
     const planeHitOK = ray.intersectPlane(ORBITAL_PLANE, planeHit)

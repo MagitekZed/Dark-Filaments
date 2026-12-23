@@ -31,8 +31,6 @@ const COPY_VERT = /* glsl */ `
   void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
-const eye = new THREE.Vector3();
-
 export class LayerPass extends Pass {
   /** The one layer at rest, or the outgoing layer of a tier-up. */
   a: View | null = null;
@@ -93,36 +91,39 @@ export class LayerPass extends Pass {
   }
 }
 
-// Draw a layer from its rig's pose, displaced for this frame only. The rig owns
-// the camera: it is put back exactly as it was, so the rig, tap raycasts and
-// anything else reading the camera never see the displacement.
-function drawView(renderer: THREE.WebGLRenderer, view: View, target: THREE.WebGLRenderTarget): void {
-  const { scene, camera, focus, distance, shiftX, shiftY } = view;
-  const moved = distance !== 1 || shiftX !== 0 || shiftY !== 0;
-  const sky = moved ? scene.getObjectByName(SKY_NAME) : undefined;
-  const { far } = camera;
+/** Where a view's layer is drawn from: its rig's pose, moved away from (or toward)
+ *  the focus and slid across the screen. */
+export function displacedCamera(view: View, out: THREE.PerspectiveCamera): THREE.PerspectiveCamera {
+  const { camera, focus, distance, shiftX, shiftY } = view;
+  out.position.copy(camera.position).sub(focus).multiplyScalar(distance).add(focus);
+  out.quaternion.copy(camera.quaternion);
+  out.fov = camera.fov;
+  out.aspect = camera.aspect;
+  out.near = camera.near;
+  // Room for a scene seen from many times its own distance.
+  out.far = camera.far * Math.max(1, distance);
+  out.updateProjectionMatrix();
+  out.projectionMatrix.elements[8] -= shiftX;
+  out.projectionMatrix.elements[9] -= shiftY;
+  out.projectionMatrixInverse.copy(out.projectionMatrix).invert();
+  out.updateMatrixWorld();
+  return out;
+}
 
-  if (moved) {
-    eye.copy(camera.position);
-    camera.position.sub(focus).multiplyScalar(distance).add(focus);
-    sky?.position.subVectors(camera.position, eye);
-    // Room for a scene seen from many times its own distance.
-    camera.far = far * Math.max(1, distance);
-    camera.updateProjectionMatrix();
-    camera.projectionMatrix.elements[8] -= shiftX;
-    camera.projectionMatrix.elements[9] -= shiftY;
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  }
+const scratch = new THREE.PerspectiveCamera();
+
+// The rig's own camera is never touched, so the rig and everything that follows
+// it carry on undisturbed; the layer is drawn through a displaced copy.
+function drawView(renderer: THREE.WebGLRenderer, view: View, target: THREE.WebGLRenderTarget): void {
+  const { scene, camera } = view;
+  const moved = view.distance !== 1 || view.shiftX !== 0 || view.shiftY !== 0;
+  const eye = moved ? displacedCamera(view, scratch) : camera;
+  const sky = moved ? scene.getObjectByName(SKY_NAME) : undefined;
+  sky?.position.subVectors(eye.position, camera.position);
 
   renderer.setRenderTarget(target);
   renderer.clear();
-  renderer.render(scene, camera);
+  renderer.render(scene, eye);
 
-  if (moved) {
-    camera.position.copy(eye);
-    sky?.position.set(0, 0, 0);
-    camera.far = far;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-  }
+  sky?.position.set(0, 0, 0);
 }

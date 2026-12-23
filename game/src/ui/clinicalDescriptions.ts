@@ -16,7 +16,7 @@
 // accurate specifics, never by sentiment.
 //
 // Drafted by the writer agent, grounded in Design Documents/science-glossary.md.
-// T1–T3 (25 lines); T4+ attach as their tiers are surfaced. A missing entry
+// T1–T4 (34 lines); T5+ attach as their tiers are built. A missing entry
 // renders an empty line (the card holds its layout height), never invented prose.
 
 export const CLINICAL_DESC: Record<string, string> = {
@@ -50,6 +50,18 @@ export const CLINICAL_DESC: Record<string, string> = {
   'Sculptor Dwarf': 'A satellite galaxy eighty-six kiloparsecs out, holding two stellar populations of differing age.',
   'Draco Dwarf': 'A satellite galaxy dominated by dark matter, with hundreds of solar masses bound per solar mass of starlight.',
   'Sagittarius Stream': 'Stars torn from a disrupting dwarf galaxy, wrapping more than once around the Milky Way.',
+
+  // ── T4 Galactic Arm ──
+  'Dust Lane Density': 'Interstellar grains mixed with molecular gas along a spiral arm, dense enough to block visible light.',
+  'HII Region': 'A cloud of interstellar hydrogen ionized by the ultraviolet light of massive stars, as in the Orion Nebula.',
+  'Proper Motion': "The transverse part of a star's motion, measured as an angular rate in arcseconds per year.",
+  'Spiral Density Wave': 'A spiral pattern of higher density rotating at one angular speed, while disk stars and gas orbit through it.',
+  'High-Velocity Cloud': 'A neutral gas cloud in the galactic halo whose velocity departs from disk rotation, as in Complex\u00a0C.',
+  // Bought in seven levels, so it has to be true at every one of them.
+  'Galactic Bulge': 'The dense central concentration of stars in a disk galaxy, extending well out of the disk plane.',
+  'Sagittarius B2': "A star-forming molecular cloud near the Milky Way's center, with more than fifty distinct molecules identified, many organic.",
+  'Globular Cluster': 'Tens of thousands to millions of Population II stars, gravitationally bound, densest at the core, with almost no gas.',
+  'Active Nucleus': 'A galactic center emitting strong non-stellar radiation, powered by accretion onto a compact mass.',
 };
 
 export function clinicalDescFor(name: string): string {

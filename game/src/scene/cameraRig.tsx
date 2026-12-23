@@ -25,6 +25,8 @@ import type { PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { consumeDriftHandoff } from './transitions/cameraHandoff';
+import { prefersReducedMotion } from './stage/reducedMotion';
+import type { SwayFraming } from './sceneParams';
 
 // The one true OrbitControls ref type. drei's <OrbitControls> forwards its ref
 // to three-stdlib's OrbitControlsImpl (see drei core/OrbitControls.d.ts), so a
@@ -157,6 +159,66 @@ export function CameraDrift({
     const y = framing.height + (framing.verticalAmp ?? 0) * Math.sin(a);
     camera.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
     camera.lookAt(0, framing.lookAtY, 0);
+  });
+
+  return null;
+}
+
+// ─── Bounded sway ────────────────────────────────────────────────────────
+//
+// Swings the camera a few degrees about its target and back, never around it.
+// For a tier composed from one side (sceneParams cameraSway).
+interface CameraSwayProps {
+  active: boolean;
+  framing: SwayFraming;
+}
+
+const DEG = Math.PI / 180;
+
+export function CameraSway({ active, framing }: CameraSwayProps) {
+  const { camera, size } = useThree();
+  const elapsedRef = useRef(0);
+
+  const calm = useMemo(() => (prefersReducedMotion() ? 0.25 : 1), []);
+
+  // The pose for this screen shape, as an offset from its target.
+  const pose = useMemo(() => {
+    const aspect = size.width / Math.max(1, size.height);
+    const x = Math.min(1, Math.max(0, aspect - 0.5)); // tall at 0.5, wide at 1.5
+    const t = x * x * (3 - 2 * x);
+    const mix = (a: number, b: number) => a + (b - a) * t;
+    const { tall, wide } = framing;
+    const at = (k: 0 | 1 | 2) => mix(tall.position[k], wide.position[k]);
+    const to = (k: 0 | 1 | 2) => mix(tall.target[k], wide.target[k]);
+    const dx = at(0) - to(0), dy = at(1) - to(1), dz = at(2) - to(2);
+    const flat = Math.hypot(dx, dz);
+    return {
+      target: [to(0), to(1), to(2)] as const,
+      fov: mix(tall.fov, wide.fov),
+      distance: Math.hypot(flat, dy),
+      azimuth: Math.atan2(dx, dz),
+      elevation: Math.atan2(dy, flat),
+    };
+  }, [framing, size.width, size.height]);
+
+  useLayoutEffect(() => {
+    const persp = camera as PerspectiveCamera;
+    if (!persp.isPerspectiveCamera) return;
+    persp.fov = pose.fov;
+    persp.updateProjectionMatrix();
+  }, [camera, pose, active]);
+
+  useFrame((_state, delta) => {
+    if (!active) return;
+    elapsedRef.current += delta;
+    const swing = (o: { degrees: number; seconds: number }) =>
+      o.degrees * DEG * calm * Math.sin((elapsedRef.current / o.seconds) * Math.PI * 2);
+    const az = pose.azimuth + swing(framing.azimuth);
+    const el = pose.elevation + swing(framing.elevation);
+    const [tx, ty, tz] = pose.target;
+    const flat = pose.distance * Math.cos(el);
+    camera.position.set(tx + flat * Math.sin(az), ty + pose.distance * Math.sin(el), tz + flat * Math.cos(az));
+    camera.lookAt(tx, ty, tz);
   });
 
   return null;

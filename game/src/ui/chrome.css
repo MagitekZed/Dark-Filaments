@@ -412,6 +412,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  box-sizing: border-box; /* the height is the height, padding included */
   height: 55%;
   /* Stronger scrim: a bright scene (e.g. the T1 sun's bloom) was washing the
      middle cards through the old 0.40/blur-12 panel. The darker fill + brightness
@@ -446,7 +447,7 @@
 
 @media (max-width: 768px) {
   .dfui-sheet {
-    height: 70%;
+    height: 64%; /* leaves T4's galactic center in view while its upgrades are bought */
     padding: 20px 16px;
   }
   .dfui-sheet-grid {
@@ -471,7 +472,7 @@
 
 @media (max-width: 768px) {
   .dfui-sheet-close-zone {
-    bottom: 70%;
+    bottom: 64%;
   }
 }
 

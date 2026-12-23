@@ -4,50 +4,57 @@
 // through ~5×10²² M☉ at the final tier, so formatting must adapt across many
 // orders of magnitude. These are PURE display helpers — no engine knowledge,
 // no rounding that affects the engine math. The unit symbol is M☉ throughout
-// (the locked solar-mass denomination).
+// (the locked solar-mass denomination). Tested in src/test/engine/format.test.ts.
 
 const SUN = ' M☉';
 
-// Mass counter. Two-decimal under 10 for the early T1 feel; one-decimal to
-// 1000; compact k below a million; exponential past a million so the counter
-// stays legible at galactic scale.
+const STEPS: ReadonlyArray<readonly [number, string]> = [[1e3, 'k'], [1e6, 'M'], [1e9, 'B'], [1e12, 'T']];
+const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+// Thousands to trillions by letter, so the counter reads in the same billions the
+// narrator speaks in; past that, powers of ten as they are written in print.
+function large(v: number): string {
+  // Compare what will be SHOWN, so 999,999 rolls over to 1.00M and not 1000.00k.
+  for (const [unit, letter] of STEPS) {
+    const shown = (v / unit).toFixed(2);
+    if (Number(shown) < 1000) return shown + letter;
+  }
+  const [digits, exponent] = v.toExponential(2).split('e+');
+  return `${digits}×10${[...exponent].map((d) => SUPERSCRIPT[Number(d)]).join('')}`;
+}
+
+function amount(n: number): string {
+  if (!Number.isFinite(n)) return '—';
+  const v = Math.max(0, n);
+  if (Number(v.toFixed(2)) < 10) return v.toFixed(2);
+  if (Number(v.toFixed(1)) < 1000) return v.toFixed(1);
+  return large(v);
+}
+
+// Mass counter. Two decimals under 10 for the early T1 feel, one to 1000.
 export function fmtMass(n: number): string {
-  if (!Number.isFinite(n)) return '—';
-  const v = n < 0 ? 0 : n;
-  if (v < 10) return v.toFixed(2) + SUN;
-  if (v < 1000) return v.toFixed(1) + SUN;
-  if (v < 1e6) return (v / 1e3).toFixed(2) + 'k' + SUN;
-  return v.toExponential(2) + SUN;
+  return Number.isFinite(n) ? amount(n) + SUN : '—';
 }
 
-// Rate readout for the stats line (MPS / MPC). Compact, adaptive precision.
+// Upgrade-card cost: the same scale as the counter it is compared with.
+export const fmtCost = fmtMass;
+
+// First levels produce far less than 0.01 of anything, so small rates keep two
+// significant digits: a purchase that adds something never reads as 0.00.
+function rate(n: number): string {
+  const v = Math.max(0, n);
+  if (v === 0) return '0';
+  if (v < 1e-6) return '<0.000001';
+  if (v < 0.01) return Number(v.toPrecision(2)).toFixed(6).replace(/0+$/, '');
+  return Number(v.toFixed(2)) < 1000 ? v.toFixed(2) : large(v);
+}
+
+// Rate readout for the stats line (MPS / MPC).
 export function fmtRate(n: number, suffix: string): string {
-  if (!Number.isFinite(n)) return '—';
-  const v = n < 0 ? 0 : n;
-  let num: string;
-  if (v === 0) num = '0';
-  else if (v < 0.01) num = v.toExponential(2);
-  else if (v < 1000) num = v.toFixed(2);
-  else if (v < 1e6) num = (v / 1e3).toFixed(2) + 'k';
-  else num = v.toExponential(2);
-  return num + SUN + suffix;
+  return Number.isFinite(n) ? rate(n) + SUN + suffix : '—';
 }
 
-// AC/s line (autoclickers per second) — plain decimal, only shown when > 0.
+// AC/s line (autoclickers per second), only shown when > 0.
 export function fmtAps(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return '0';
-  if (n < 1000) return n.toFixed(2);
-  return n.toExponential(2);
-}
-
-// Upgrade-card cost. Same scale-adaptive formatting as mass so a 6M M☉ cost
-// reads cleanly. Tabular-nums in CSS keeps the column aligned.
-export function fmtCost(c: number): string {
-  if (!Number.isFinite(c)) return '—';
-  const v = c < 0 ? 0 : c;
-  if (v < 10) return v.toFixed(2) + SUN;
-  if (v < 1000) return v.toFixed(1) + SUN;
-  if (v < 1e6) return (v / 1e3).toFixed(2) + 'k' + SUN;
-  if (v < 1e9) return (v / 1e6).toFixed(2) + 'M' + SUN;
-  return v.toExponential(2) + SUN;
+  return Number.isFinite(n) ? rate(n) : '0';
 }

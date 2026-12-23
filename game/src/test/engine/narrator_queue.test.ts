@@ -1,11 +1,10 @@
 // Which purchases the narrator speaks for, and with which line.
 import { describe, it, expect } from 'vitest';
 import { UPGRADES } from '../../engine/data';
-import { lineForPurchase } from '../../ui/narratorQueue';
+import { addLine, lineForPurchase, type NarratorLine } from '../../ui/narratorQueue';
 
 const get = (name: string) => UPGRADES.find((u) => u.name === name)!;
-const say = (name: string, level: number, levels: Record<string, number> = {}) =>
-  lineForPurchase(get(name), { name, tier: get(name).tier ?? 1, level }, { [name]: level, ...levels });
+const say = (name: string, level: number) => lineForPurchase(get(name), { name, tier: get(name).tier ?? 1, level });
 
 describe('lineForPurchase', () => {
   it('speaks on the first purchase and stays silent after it', () => {
@@ -19,10 +18,8 @@ describe('lineForPurchase', () => {
     expect(new Set(lines).size).toBe(7);
   });
 
-  it('uses the variant line once its provider is owned', () => {
-    const [variant] = get('HII Region').synergyVariants!;
-    expect(say('HII Region', 1)).toBe(get('HII Region').desc);
-    expect(say('HII Region', 1, { [variant.provider]: 3 })).toBe(variant.text);
+  it('speaks the base line, never a synergy variant', () => {
+    for (const u of UPGRADES.filter((x) => x.synergyVariants?.length)) expect(say(u.name, 1)).toBe(u.desc);
   });
 
   it('has a line for every upgrade in T1-T5', () => {
@@ -33,5 +30,24 @@ describe('lineForPurchase', () => {
   it('never uses an exclamation point or addresses the player', () => {
     const all = UPGRADES.flatMap((u) => [u.desc, ...(u.descByLevel ?? []), ...(u.synergyVariants ?? []).map((v) => v.text)]);
     expect(all.filter((t) => /!|\b(you|your)\b/i.test(t ?? ''))).toEqual([]);
+  });
+});
+
+describe('addLine', () => {
+  const line = (source: string, kind: NarratorLine['kind'], text = source): NarratorLine => ({ source, kind, text });
+  const order = (...lines: NarratorLine[]) => lines.reduce<NarratorLine[]>(addLine, []).map((l) => l.text);
+
+  it('lets named structures speak before stackables, each in the order bought', () => {
+    expect(order(line('Dust', 'stackable'), line('Sgr B2', 'named'), line('HII', 'stackable'), line('Nucleus', 'named'))).toEqual([
+      'Sgr B2', 'Nucleus', 'Dust', 'HII',
+    ]);
+  });
+
+  it('keeps only the newest waiting line of an upgrade', () => {
+    expect(order(line('Bulge', 'stackable', 'L2'), line('Dust', 'stackable'), line('Bulge', 'stackable', 'L7'))).toEqual(['Dust', 'L7']);
+  });
+
+  it('puts an arrival first, dropping stackables but not named structures', () => {
+    expect(order(line('Dust', 'stackable'), line('Nucleus', 'named'), line('T5', 'arrival'))).toEqual(['T5', 'Nucleus']);
   });
 });

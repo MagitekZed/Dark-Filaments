@@ -19,6 +19,22 @@
 // As tier scenes are authored (T3/T4/T6-T11), their shared constants land here
 // too. For now T1/T2/T5 are populated from the spike's proven values.
 
+export interface SwayPose {
+  position: [number, number, number];
+  target: [number, number, number];
+  fov: number;
+}
+
+export interface SwayFraming {
+  /** Used at aspect 0.5 and narrower. */
+  tall: SwayPose;
+  /** Used at aspect 1.5 and wider. */
+  wide: SwayPose;
+  /** Half-width of the swing, degrees, and seconds for one full swing. */
+  azimuth: { degrees: number; seconds: number };
+  elevation: { degrees: number; seconds: number };
+}
+
 export interface TierSceneParams {
   /** Initial camera position the CosmicCanvas seeds for this tier. */
   cameraPosition: [number, number, number];
@@ -49,6 +65,13 @@ export interface TierSceneParams {
     radPerSec?: number;
     initialAzimuth?: number;
   };
+  /**
+   * Optional bounded sway, for a composition that only works from one side (T4:
+   * the arm must enter from below with the center beyond it). The camera swings
+   * a few degrees about its target instead of orbiting. Takes precedence over
+   * cameraDrift. Two poses, blended by aspect ratio between tall and wide.
+   */
+  cameraSway?: SwayFraming;
   /** Bloom rig parameters for this tier (the spike tuned these per scene). */
   bloom: { strength: number; radius: number; threshold: number };
 }
@@ -125,6 +148,22 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       initialAzimuth: 0.6,
     },
     bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
+  },
+  4: {
+    // Just above the arm, looking along it toward the galactic center (origin).
+    // Seeded pose only: cameraSway takes over on the first frame.
+    cameraPosition: [-2, 38, 92],
+    cameraFov: 63,
+    cameraSway: {
+      // Tall is tilted so the center stays above the open upgrade sheet: the
+      // bulge and the named structures are bought from it, and all sit there.
+      tall: { position: [-2, 38, 92], target: [12.5, -20.8, 23], fov: 63 },
+      wide: { position: [-4, 36, 92], target: [9, -7, 16], fov: 46 },
+      // At 10° the center starts to leave a phone's frame; 6° is the cap.
+      azimuth: { degrees: 6, seconds: 170 },
+      elevation: { degrees: 1.5, seconds: 113 },
+    },
+    bloom: { strength: 0.5, radius: 0.65, threshold: 0.5 },
   },
   5: {
     cameraPosition: [3.0, 2.2, 4.8],

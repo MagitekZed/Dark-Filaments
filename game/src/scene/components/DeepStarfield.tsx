@@ -19,7 +19,7 @@ const TINTS: string[] = [
   '#c4b8d6',             // slight cool-violet
 ]
 
-export function DeepStarfield() {
+export function DeepStarfield({ opacity = 0.85 }: { opacity?: number }) {
   const { positions, colors } = useMemo(() => {
     const posArr = new Float32Array(COUNT * 3)
     const colArr = new Float32Array(COUNT * 3)
@@ -73,7 +73,7 @@ export function DeepStarfield() {
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
-        opacity={0.85}
+        opacity={opacity}
       />
     </points>
   )

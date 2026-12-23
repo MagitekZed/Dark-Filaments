@@ -36,6 +36,7 @@ import { Canvas } from '@react-three/fiber';
 import { TierLayer, type LayerHandles } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
 import { prefersReducedMotion } from './stage/reducedMotion';
+import { prewarmForTier } from './tiers/registry';
 import { initialLayers, settle, syncLayers, type TierUp } from './layerState';
 import { cinematicFor } from './transitions/transitionRegistry';
 import { sceneParamsForTier } from './sceneParams';
@@ -45,6 +46,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selectors';
 // THE single sanctioned engineClient import in the scene layer (§6.2 tap wiring).
 import { sendClick } from '../workers/engineClient';
+
+const PREWARM_DELAY_MS = 3000;
 
 const hasCinematic = (up: TierUp) =>
   cinematicFor(up.fromTier, up.toTier) !== null && !prefersReducedMotion();
@@ -68,6 +71,26 @@ export function CosmicCanvas() {
   useEffect(() => {
     setStage((s) => syncLayers(s, { tier, forced, tierUp: recentTierUp, hasCinematic }));
   }, [tier, forced, recentTierUp]);
+
+  // Build the next tier's scene ahead of time, between frames, once this one has
+  // settled in.
+  const resting = !stage.incoming && !stage.cinematic ? stage.current.tier : null;
+  useEffect(() => {
+    if (resting === null) return;
+    const steps = [...prewarmForTier(resting + 1)];
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 60));
+    let stopped = false;
+    const next = () => {
+      if (stopped) return;
+      steps.shift()?.();
+      if (steps.length > 0) idle(next);
+    };
+    const start = window.setTimeout(() => idle(next), PREWARM_DELAY_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(start);
+    };
+  }, [resting]);
 
   const handleArrived = useCallback(() => setStage(settle), []);
 

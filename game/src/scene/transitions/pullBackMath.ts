@@ -50,8 +50,10 @@ const between = (x: number, a: number, b: number) => smootherstep((x - a) / (b -
 
 // The dissolve sits in the middle of the pull: by then the old scene has shrunk
 // enough to be a thing rather than a place, and the new one has not yet arrived.
+// It ends early enough that no star of the old scene is still a disc when it is
+// dim enough to look grey.
 const DISSOLVE_START = 0.28;
-const DISSOLVE_END = 0.74;
+const DISSOLVE_END = 0.66;
 
 /** Everything that depends on time, at progress p in 0..1. */
 export function pullBackFrame(p: number, zoom: number): PullBackFrame {

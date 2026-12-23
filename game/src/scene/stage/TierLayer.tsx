@@ -10,7 +10,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { createPortal } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CameraDrift, StaticCamera, DevOrbitControls } from '../cameraRig';
+import { CameraDrift, CameraSway, StaticCamera, DevOrbitControls } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
 import { sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
@@ -46,7 +46,7 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
     const camera = new THREE.PerspectiveCamera(params.cameraFov, 1, 0.1, 1000);
     camera.position.set(...params.cameraPosition);
     camera.lookAt(0, 0, 0);
-    return { tier, scene, camera, taps: { owned: false } };
+    return { tier, scene, camera, taps: { owned: false, view: null } };
   }, [tier, params]);
 
   useLayoutEffect(() => {
@@ -61,10 +61,13 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
   return createPortal(
     <TapOwnershipProvider value={handle.taps}>
       <SceneComponent />
-      {/* Per-tier camera: a captured inclined orbit (cameraDrift) > a static
-          hold (cameraTarget) > the generic viewport-aware drift. All stand down
-          while dev free-orbit has the camera. */}
-      {params.cameraDrift ? (
+      {/* Per-tier camera: a bounded sway (cameraSway) > a captured inclined
+          orbit (cameraDrift) > a static hold (cameraTarget) > the generic
+          viewport-aware drift. All stand down while dev free-orbit has the
+          camera. */}
+      {params.cameraSway ? (
+        <CameraSway active={!freeOrbit} framing={params.cameraSway} />
+      ) : params.cameraDrift ? (
         <CameraDrift
           active={!freeOrbit}
           framing={params.cameraDrift}
