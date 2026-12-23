@@ -23,7 +23,7 @@ import { useStore } from '../../store'
 // and re-orients as the camera drifts.
 
 interface SubhaloSignatureProps {
-  /** Subhalo upgrade level (0..99). Higher → a stronger, fuller lensing ring. */
+  /** Subhalo upgrade level (0..10). Higher → a stronger, fuller lensing ring. */
   level: number
   /** Lens center (the cloud's dark matter well). */
   center?: [number, number, number]
@@ -88,7 +88,7 @@ export function SubhaloSignature({
   )
 
   // Low and saturating — never a bright object, but perceptible as bent light.
-  const targetIntensity = level <= 0 ? 0 : 0.024 + 0.13 * Math.sqrt(Math.min(1, level / 99))
+  const targetIntensity = level <= 0 ? 0 : 0.024 + 0.13 * Math.sqrt(Math.min(1, level / 10))
 
   useFrame(({ clock }, delta) => {
     // The live material's own uniforms: React Three Fiber copies the prop, so

@@ -40,6 +40,17 @@ describe('the mass counter', () => {
     expect(shown(s, 500, 500)).toBe(s.mass);
     expect(s.mass).toBeCloseTo(500 * DEFAULT_PARAMS.baseMpc - 0.4, 12);
   });
+
+  it('affords Solar Wind on the tenth tap, not the eleventh, and never goes below nothing', () => {
+    const s = freshEngineState(0);
+    const lit = () => deriveSnapshot(s, t1, DEFAULT_PARAMS, 1, false, null, null, null, 0).affordable;
+    for (let i = 0; i < 9; i++) applyClick(s, t1, DEFAULT_PARAMS, 1);
+    expect(lit()).toEqual([]);
+    applyClick(s, t1, DEFAULT_PARAMS, 1);
+    expect(lit()).toEqual(['Solar Wind']);
+    expect(applyBuy(s, t1, 'Solar Wind').ok).toBe(true);
+    expect(s.mass).toBe(0);
+  });
 });
 
 describe('dev jumps', () => {

@@ -3,7 +3,7 @@
 // Ported from Prototype/src/test/validate_offline.js (scaffold plan §5.2),
 // byte-identical assertion values. require('../sim/X.js') side-effect loads
 // replaced with engine imports. The check() accumulator collects every original
-// check; a final test asserts the count == 38 (locked spec count, unchanged).
+// check; a final test asserts the count (the 38 locked ones plus the re-INIT handoff's).
 //
 // Asserts numerical parity between:
 //   runner.runSimulation(params, { tier: 1, mode: "completion" })
@@ -311,6 +311,20 @@ function freshT1SavedState(): Any {
     Math.abs(zero.state.mass - 1000) <= 1e-9 && zero.offlineReturn === null,
     'mass=' + zero.state.mass);
 
+  // Time away is counted in one step; a week of it must equal the engine's own
+  // second-by-second window (T3, with every channel that earns).
+  const away = Object.assign(seedWithMps(), {
+    currentTier: 3,
+    carry: { allMps: 1.75, allMpc: 1.56, allAps: 1, carryMps: 1.4, carryMpc: 0.98, carryAps: 0.0064 },
+  });
+  Object.assign(away.levels, { 'Brown Dwarf': 5, 'Population II': 9, Subhalo: 6, 'RR Lyrae': 4, 'Velocity Dispersion': 2, 'Draco Dwarf': 1 });
+  const WEEK = 7 * 24 * 3600;
+  const oneStep = prepareReInit(away, WEEK).state;
+  const bySecond = offline.reconstructFromOfflineWindow(away, WEEK, { cpm: 0, allowPurchases: false }).newState;
+  check('re-INIT handoff: a week in one step == a week second by second',
+    Math.abs(oneStep.mass / bySecond.mass - 1) < 1e-8 && oneStep.tickCount === bySecond.tickCount,
+    'oneStep=' + oneStep.mass + ' bySecond=' + bySecond.mass);
+
   // Purity: prepareReInit does not mutate its input state.
   const seedForPurity = seedWithMps();
   const seedSnapshot = JSON.stringify(seedForPurity);
@@ -322,9 +336,9 @@ function freshT1SavedState(): Any {
 // -----------------------------------------------------------------------
 // Surface every collected check as a Vitest test + assert the locked count.
 // -----------------------------------------------------------------------
-describe('validate_offline (ported, locked count 38 + 7 re-INIT handoff = 45)', () => {
-  it('runs exactly 45 checks (38 ported + 7 G2 re-INIT handoff parity, §4.3/§12.1)', () => {
-    expect(RESULTS.length).toBe(45);
+describe('validate_offline (ported, locked count 38 + 8 re-INIT handoff = 46)', () => {
+  it('runs exactly 46 checks (38 ported + 8 G2 re-INIT handoff parity, §4.3/§12.1)', () => {
+    expect(RESULTS.length).toBe(46);
   });
   it.each(RESULTS.map((r, i) => [i, r] as const))('%i: %o', (_i, r) => {
     expect(r.ok, r.name + (r.detail ? '  — ' + r.detail : '')).toBe(true);
