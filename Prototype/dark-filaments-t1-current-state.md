@@ -97,14 +97,14 @@ Iter #24 sweep at bot-100cpm (flat costGrowth=1.00, addMpc=0.025; T1 handoff mat
 - **Structural-completion peak (Threshold path, OC purchase) ≈ 949 M☉** → Reading B preserved.
 - **Post-structural-completion peak (Completion path, WR clean-up) ≈ 1748 M☉** → ~1.84× the named scale during completionist clean-up. The "you gathered every scrap" identity stays felt without straying as far from the named scale as iter #23's 4.5× did. Honors Reading B(a) more comfortably.
 
-### Tier 3 — Dwarf Spheroidal (Step D iter #10 locked 2026-05-13 evening)
+### Tier 3 — Dwarf Spheroidal (Step D iter #10, 2026-05-13; caps and synergy B 2026-12-23)
 
-NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numerical values landed by sim-tuner Step D iter #10. Calendar target: 24-48h Engaged Comp / 18-36h Engaged Thr. Reading B mass anchor: Threshold peak at Sagittarius Stream gate-cross ≈ 2.5M M☉ (-21% from 3.16M target, within ±0.5 dex). Comp peak at Draco purchase ≈ 8M M☉ (+2.5× over named scale, mirrors T2 iter #24 Comp-overshoot under Reading B(a)). All four engaged primary pairings within ±15% drift band: p1 -12.1%, p2 -7.1%, p3 +8.5%, p4 +14.7%.
+NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numerical values landed by sim-tuner Step D iter #10. Calendar target: 24-48h Engaged Comp / 18-36h Engaged Thr. On 2026-12-23 Subhalo's `maxLevels` went from 99 to 10, Population II's from 99 to 20 and synergy B from +0.03 to +0.015 per level, because a player who buys whatever is lit took T3 past 10⁴⁰ M☉. Median T3 of the four engaged pairings (100 runs): p1 30.8 h, p2 36.5 h, p3 32.6 h, p4 30.7 h. Peak mass ≈ 5×10⁶ M☉ on the Threshold path, ≈ 4×10⁷ on the Completion path. Full results: gameplay-design.md §3, Tier 3, "Calibration outcomes".
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec ×self | M/click +/lvl | AC/sec +/lvl | carryMpsMult | × all M/sec | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Population II      |    25,000 | 1.135 | 99 | 0.00 | **8.000** | **1.120** | 0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | **Subhalo**        |    40,000 | 1.16  | 99 | 0.00 | 0.000 | 1.000 | 0.000 | 0.000 | **1.080** | 1.000 | No |
+| 1 | Population II      |    25,000 | 1.135 | **20** | 0.00 | **8.000** | **1.120** | 0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | **Subhalo**        |    40,000 | 1.16  | **10** | 0.00 | 0.000 | 1.000 | 0.000 | 0.000 | **1.080** | 1.000 | No |
 | 3 | RR Lyrae           |    60,000 | 1.34  | 99 | 0.00 | 0.000 | 1.000 | **12.000** | 0.000 | 1.000 | 1.000 | No |
 | 4 | Velocity Dispersion |   400,000 | 2.05  |  5 | 0.00 | 0.000 | 1.000 | 0.000 | **0.200** | 1.000 | 1.000 | **Yes** |
 | 5 | Orphan Stream      |   100,000 | 1.00  |  1 | **0.90** | 0.000 | 1.000 | 0.000 | 0.000 | 1.000 | 1.000 | No |
@@ -112,24 +112,19 @@ NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numeric
 | 7 | Draco Dwarf        | 8,000,000 | 1.00  |  1 | 0.00 | 0.000 | 1.000 | 0.000 | 0.000 | 1.000 | **1.420** | **Yes** |
 | 8 | Sagittarius Stream | 2,500,000 | 1.00  |  1 | **3.85** | 0.000 | 1.000 | 0.000 | 0.000 | 1.000 | 1.000 | No |
 
-**Subhalo is the first hidden-channel upgrade in the game.** `carryMpsMult: 1.08` (α=1.08 user-ratified, Visible band lower edge per creative-director recommendation) multiplies prior-tier MPS carry only via the dedicated `carryMpsMult` engine field added in Step C (2026-05-13). Subhalo contributes 0 to its own MPS/MPC/APS row — the mass counter rises faster than the visible stats line predicts, which is the design's hidden-channel UX signal. Synergies B (Population II → Subhalo, additive `1 + 0.03 × N`) and C (T2 Brown Dwarf → Subhalo, additive `1 + 0.03 × BD_level`, cross-tier) compound the per-level coefficient BEFORE exponentiation: `α_eff_per_level = α × (1 + β_B × N_PopII) × (1 + β_C × N_BD)`, total hidden factor = `α_eff_per_level^N_Subhalo`. β_B = β_C = 0.03 user-ratified (tight β preserves "inferred, not rendered" feel per creative-director rationale). Honors SD-2 (*dark matter is inferred, not rendered*) at the tier whose defining physics most demands it.
+**Subhalo is the first hidden-channel upgrade in the game.** `carryMpsMult: 1.08` (α=1.08 user-ratified, Visible band lower edge per creative-director recommendation) multiplies prior-tier MPS carry only via the dedicated `carryMpsMult` engine field added in Step C (2026-05-13). Subhalo contributes 0 to its own MPS/MPC/APS row — the mass counter rises faster than the visible stats line predicts, which is the design's hidden-channel UX signal. Synergies B (Population II → Subhalo, additive `1 + 0.015 × N`) and C (T2 Brown Dwarf → Subhalo, additive `1 + 0.03 × BD_level`, cross-tier) compound the per-level coefficient BEFORE exponentiation: `α_eff_per_level = α × (1 + β_B × N_PopII) × (1 + β_C × N_BD)`, total hidden factor = `α_eff_per_level^N_Subhalo`. β_B = 0.015, β_C = 0.03, both inside the user-ratified band (tight β preserves "inferred, not rendered" feel per creative-director rationale). Honors SD-2 (*dark matter is inferred, not rendered*) at the tier whose defining physics most demands it.
 
 **Synergies (3 total, including the second cross-tier synergy in the game):**
 
 | Provider | Target | Multiplier | Kind | Notes |
 |---|---|---|---|---|
 | Orphan Stream (T3) | RR Lyrae (T3) | **1.5×** | flat one-shot | Within-tier; mirrors T2 BP → Microlensing pattern. |
-| Population II (T3) | Subhalo (T3) | **+0.03/lvl** | additive | Within-tier stackable per-level; β_B = 0.03 user-ratified. |
+| Population II (T3) | Subhalo (T3) | **+0.015/lvl** | additive | Within-tier stackable per-level; β_B = 0.015. |
 | **Brown Dwarf (T2)** | **Subhalo (T3)** | **+0.03/lvl** | **additive — cross-tier** | **Second cross-tier synergy in the game** (the first, T2 Local Bubble → T4 HII Region, is in the renumbered T4 slate). β_C = 0.03 user-ratified. Voice-coherent: BD is T2's unlit-mass upgrade, Subhalo is its named follow-on at the next mass scale. Attached via IIFE in `data.js` alongside the renumbered T4-targeted cross-tier. |
 
 **Consolidation math:** Orphan Stream (+0.9) + Sculptor Dwarf (+1.5) + Draco Dwarf (0.0) + Sagittarius Stream (+3.85) = **6.25** — matches engine `consolidationThreshold × consolidationGrowth^2 = 1.0 × 2.5² = 6.25`.
 
-**Felt-investment shape (Subhalo levels at T3 exit, seeds 1-3 × N=5):**
-- Comp p1 path: median 15 Subhalos (range 5-31) — within the ~10-15 felt-investment target.
-- Threshold p3 path: median 7 Subhalos (range 0-20) — within the ~5-8 felt-investment target.
-- High variance reflects RNG-driven patient-universe idle-gap sequencing; not a calibration failure.
-
-**Comp-vs-Threshold gap:** +6.9% (p1 31h vs p3 29h on T3 calendar). Informational only under the CD-2/NEW-1 reframe (pre-peak gap is felt opportunity cost on a single playthrough, not a tight calibration target).
+**Felt investment (Subhalo levels at T3 exit, 100 runs):** both paths end at the maximum of 10 in the median; the Threshold path between 5 and 10. The cap is reached 18 to 24 h into the tier.
 
 **Verification (post-Step-D):** save_migration_test 56/56 (up from 53/53; added v1/v2/v3 refused-load checks across SAVE_VERSION 2→3→4 bumps); validate_offline 38/38; validate_subhalo 28/28 NEW (identity, L1/L2/L3 parity, B/C synergy compounding, T3→T4 transition persistence, stat-display contract, offline integration, edge cases, purity, strategy VPC parity); profiles_smoke 396/396. T1/T2 byte-identical preserved (T1 11m 40s, T2 1h 8m at p17 bot-60cpm × comp-hoarder seed=1). T3 bot baseline: 9h 36m. T4 / T5 chains reachable with placeholder T4 / T5 numbers (bot T4 9h 47m, bot T5 9h 48m — both still need their own retune workstreams).
 
@@ -234,7 +229,7 @@ A new effect type at T1 — owned upgrades can multiply the *self-contribution* 
 | Roche Lobe Overflow (T2) | Local Bubble (T2) | **1.05/lvl** | stackable per-level (multiplicative) | Within-tier same-stat-family. |
 | Brown Dwarf (T2) | Roche Lobe Overflow (T2) | **1.10/lvl** | stackable cross-stat (multiplicative) | Within-tier passive→APS. |
 | Orphan Stream (T3) | RR Lyrae (T3) | **1.5×** | flat one-shot | Mirrors BP→Microlensing pattern. T3 Dwarf Spheroidal within-tier flat. |
-| Population II (T3) | Subhalo (T3) | **+0.03/lvl** | stackable per-level (additive) | T3 within-tier same-stat-family; β_B = 0.03 user-ratified. |
+| Population II (T3) | Subhalo (T3) | **+0.015/lvl** | stackable per-level (additive) | T3 within-tier same-stat-family; β_B = 0.015. |
 | Velocity Dispersion (T3) | Population II (T3) | **1.10/lvl** | stackable cross-stat (multiplicative) | T3 completionist APS provider → passive target. |
 | **Brown Dwarf (T2)** | **Subhalo (T3)** | **+0.03/lvl** | **stackable per-level (additive — `kind: "additive"`)** | **Second cross-tier synergy in the game** (locked Step D iter #10, 2026-05-13). β_C = 0.03 user-ratified. Voice-coherent: BD is T2's unlit-mass upgrade, Subhalo is its named follow-on at the next mass scale. |
 | Sagittarius B2 (T4) | Proper Motion (T4) | **1.5×** | flat one-shot | Mirrors BP→Microlensing pattern. *(Was T3 pre-renumber.)* |

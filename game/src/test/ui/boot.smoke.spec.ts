@@ -1,7 +1,7 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Two tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
-// `vite preview` over dist/), one per way into the game:
+// Three tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
 //
@@ -13,6 +13,8 @@
 //      level (L0 → L1) and drops mass
 //   4. reload restores the owned level (exercises G3 persistence)
 //   5. the Consolidate gate fires a T1 → T2 tier transition
+//
+// A purchase outlives a page that is thrown away, and an older tab goes on from it.
 //
 // DETERMINISM: the prod build has NO dev tools (tree-shaken), so we cannot use
 // TIME_SKIP / tier-skip to reach the consolidation gate. Instead we SEED a v5
@@ -26,10 +28,10 @@
 //
 // The seed is written via addInitScript (runs before page scripts on every
 // navigation, including reload) but GUARDED: it only writes when no save exists
-// yet. So the first navigation seeds; the in-test purchase autosaves over it;
+// yet. So the first navigation seeds; the in-test purchase saves over it;
 // the reload then restores the REAL purchased state rather than re-seeding.
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { computeSchemaSig, UPGRADES } from '../../engine';
 import type { SavePayloadV5, EngineState } from '../../engine';
 
@@ -89,6 +91,27 @@ function seedPayload(savedAt: number): SavePayloadV5 {
   };
 }
 
+// Seed the save before any page script runs — but only if none exists, so what the
+// game saves survives a reload (re-seeding would wipe it).
+async function seedSave(target: Page | BrowserContext): Promise<void> {
+  await target.addInitScript(
+    ({ key, value }) => {
+      if (!window.localStorage.getItem(key)) {
+        window.localStorage.setItem(key, value);
+      }
+    },
+    { key: LOCAL_KEY, value: JSON.stringify(seedPayload(Date.now())) },
+  );
+}
+
+// A headless browser never hides a tab by itself.
+async function setVisibility(page: Page, state: 'hidden' | 'visible'): Promise<void> {
+  await page.evaluate((v) => {
+    Object.defineProperty(document, 'visibilityState', { get: () => v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+}
+
 // Read the mass readout text (the large serif counter) as a comparable number.
 async function readMass(page: Page): Promise<number> {
   const txt = (await page.locator('.dfui-mass-text').first().textContent()) ?? '';
@@ -115,20 +138,7 @@ test('a fresh universe opens on the title, and Begin reveals the game', async ({
 });
 
 test('a saved universe: boot → tap → buy → reload → consolidate (T1 → T2)', async ({ page }) => {
-  const savedAt = Date.now();
-  const payload = seedPayload(savedAt);
-  const serialized = JSON.stringify(payload);
-
-  // Seed the save before any page script runs — but only if none exists, so the
-  // post-purchase autosave survives the reload (re-seeding would wipe the buy).
-  await page.addInitScript(
-    ({ key, value }) => {
-      if (!window.localStorage.getItem(key)) {
-        window.localStorage.setItem(key, value);
-      }
-    },
-    { key: LOCAL_KEY, value: serialized },
-  );
+  await seedSave(page);
 
   // ---- 1. boot → straight into T1 chrome ----------------------------------
   await page.goto('/');
@@ -184,12 +194,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   await page.locator('.dfui-sheet-close-zone').click();
 
   // ---- 4. reload restores the owned level --------------------------------
-  // Persistence is the gate here, not real time: the autosave interval is 10 s
-  // and beforeunload's save is async (may not round-trip before navigation), so
-  // we must wait for an autosave tick to flush the purchase to localStorage
-  // BEFORE reloading — otherwise the buy is lost and the restore check is moot.
-  // Poll the localStorage save until it reflects Solar Wind L1 (deterministic:
-  // gated on the persisted payload, not on a fixed sleep).
+  // A purchase is saved at once, not at the next autosave (10 s).
   await expect
     .poll(
       async () =>
@@ -203,7 +208,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
             return -1;
           }
         }, LOCAL_KEY),
-      { timeout: 20_000, message: 'autosave should flush the purchase (Solar Wind L1) to localStorage' },
+      { timeout: 2_000, message: 'the purchase (Solar Wind L1) should be saved already' },
     )
     .toBe(1);
 
@@ -240,4 +245,26 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
       { timeout: 15_000, message: 'T2 slate (Stellar Kinematics) should appear after consolidation' },
     )
     .toBeGreaterThan(0);
+});
+
+test('a purchase outlives a page thrown away, and an older tab goes on from it', async ({ context }) => {
+  await seedSave(context);
+  const level = (page: Page) => cardNamed(page, BUY_UPGRADE).locator('.dfui-card-level');
+
+  const older = await context.newPage();
+  await older.goto('/');
+  await expect(older.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
+  await setVisibility(older, 'hidden');
+
+  const newer = await context.newPage();
+  await newer.goto('/');
+  await newer.locator('.dfui-upgrade-hit').click();
+  await cardNamed(newer, BUY_UPGRADE).click();
+  await expect(level(newer)).toHaveText('L1', { timeout: 10_000 });
+  // Closes without an unload event, as a phone does.
+  await newer.close();
+
+  await setVisibility(older, 'visible');
+  await older.locator('.dfui-upgrade-hit').click();
+  await expect(level(older)).toHaveText('L1', { timeout: 10_000 });
 });

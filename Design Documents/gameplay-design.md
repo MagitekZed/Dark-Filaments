@@ -39,6 +39,7 @@ Verified solar mass targets per tier — **science-director name-grounded valida
 ## Changelog
 
 - **0.6 (current, rolling)**
+  - **2026-12-23 — T3 bounded for every way of buying (in-version edit).** Subhalo `maxLevels` 99 → 10, Population II `maxLevels` 99 → 20, synergy B +0.03 → +0.015 per level. A player who simply bought the first lit card took T3 past 10⁴⁰ M☉. Results and the levers compared: §3 Tier 3, "Calibration outcomes".
   - **2026-05-14 — UX workstream closing pass — T1-T3 upgrade slates flavor field split (structural, no prose changes).** Under the new **Two-voice UI** and **Upgrade cards are prose-first** load-bearing rules in CLAUDE.md, every T1-T3 upgrade now carries two text fields explicitly: the existing narrator-voice prose is the **first-purchase line** (fires once per upgrade per game as an ephemeral fade-in in drift-and-fade register per visual-design.md §7); the persistent **card description** is a clinical one-liner (TO-WRITE on the writing backlog — see voice-samples.md §Writing Backlog). T1 table extended with a new "Card description (TO-WRITE)" column; T2 and T3 sections gained a "Flavor field split" note at the top of each tier (numbered-list / structured-table format makes a per-row column expansion invasive — the note enumerates all upgrades whose card descriptions are TO-WRITE). No existing prose modified.
   - **2026-05-14 — T4 Galactic Arm numerical retune LANDED (Step D iter #9).** §3 Tier 4 numerical columns replaced — old pre-renumber pre-M☉ values (e.g., DLD initCost 5,000, HII 8,000, GC 150M) swapped for iter #9 locked values from `data.js`: stackables DLD 150K / HII 240K / PM 450K (addMpc 160) / SDW 600K (addAps 2.0) / HVC 3B (addAps 4.0, completionist max-5); one-shots Galactic Bulge 6M with `addMps: 60, selfMps: 1.20` (7 × 0.75 = 5.25 consolidation, tiered) / Sgr B2 18M (consolidation 2.25) / Globular Cluster 100B (consolidation 0, completionist `allMps: 1.42`) / Active Nucleus 20B (consolidation 8.125, T4→T5 gate). Consolidation budget 15.625 = 1.0 × 2.5³. Five synergies preserved verbatim (A within Sgr B2 → PM ×1.5 flat; B within DLD → HII ×1.06/lvl; C within HVC → DLD ×1.10/lvl cross-stat; **D cross-tier Local Bubble T2 → HII Region T4** ×(1 + 0.04 × LB_level) additive — first cross-tier synergy in the game, physics verified per Zucker 2022; **E cross-tier outbound AN T4 → Sagittarius A* T5** ×1.5 flat). New "Calibration outcomes" sub-section landed under the consolidation math: 4 primary engaged pairings within ±15% drift band (p1 -24.2% / p2 +2.8% / p3 -3.3% / p4 +16.2%); Reading B Threshold peak ~4.4-4.5×10¹⁰ M☉ (~2× named scale, within ±0.5 dex acceptable); Comp peak ~2.4-3.4×10¹¹ M☉ (~30× named scale during completionist clean-up — acceptable under CD-2/NEW-1 loose pre-peak); 0% DNF rate; mass-band ratios 2.2-3.4× above bot reference — **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). Comp-vs-Threshold cumulative gap +1.5% (informational only under CD-2/NEW-1). T1/T2/T3 byte-identical preserved at p17 bot-60cpm × comp-hoarder seed=1 (T1 11m 40s / T2 1h 8m / T3 9h 36m). Iteration history (9 iterations): key levers were AN initCost (1B → 30B → 20B), HVC initCost (1B → 2B → 3B), GC initCost (15B → 50B → 100B); HVC was the biggest Comp-vs-Thr lever; AN was the most load-bearing single value (sized to land Threshold peak at gate-cross near 10¹⁰ named scale). All locked harnesses pass: save_migration 56/56, validate_offline 38/38, validate_subhalo 28/28, profiles_smoke 396/396. **Stale PHASE-2-CONSOLIDATION-RESCALE interim scaffolding from the 2026-05-13 ladder renumber retired** — T4 numerical content is now first-class current. Tier 4 intro paragraph updated to reflect the retune-locked state. The +65–75% Comp-vs-Threshold band target previously flagged in this section is retired under the CD-2/NEW-1 reframe; pre-peak gap is informational only going forward.
 - **0.5**
@@ -289,8 +290,8 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | **Population II** | passive +Mass/sec | 25,000 | 1.135 | 99 | `baseMps: 8.0, selfMps: 1.12` | Synergy provider B: × Subhalo `1 + 0.03 × level` (additive). *Old stars, metal-poor, made before the universe had much else to make them from. They have been here since before we knew to look. Their light is the light of survivors.* |
-| 2 | **Subhalo** *(DM-signal — hidden-channel mechanic)* | hidden multiplier on prior-tier MPS carry | 40,000 | 1.16 | 99 | `carryMpsMult: 1.08` (α=1.08 per level, Visible band lower edge, user-ratified). No contribution to its own MPS/MPC/APS row. | Receives synergies B (Population II) and C (T2 Brown Dwarf), both additive `1 + 0.03 × level`. Synergies compound the per-level coefficient BEFORE exponentiation. Costs sized so the felt-investment cap (Subhalo cost approaches Sagittarius Stream gate) lands around level 14-15. *We are riding the tide of what was delivered before us. We cannot see the carrier. We can feel its keel.* |
+| 1 | **Population II** | passive +Mass/sec | 25,000 | 1.135 | 20 | `baseMps: 8.0, selfMps: 1.12` | Synergy provider B: × Subhalo `1 + 0.015 × level` (additive). *Old stars, metal-poor, made before the universe had much else to make them from. They have been here since before we knew to look. Their light is the light of survivors.* |
+| 2 | **Subhalo** *(DM-signal — hidden-channel mechanic)* | hidden multiplier on prior-tier MPS carry | 40,000 | 1.16 | 10 | `carryMpsMult: 1.08` (α=1.08 per level, Visible band lower edge, user-ratified). No contribution to its own MPS/MPC/APS row. | Receives synergies B (Population II, additive `1 + 0.015 × level`) and C (T2 Brown Dwarf, additive `1 + 0.03 × level`). Synergies compound the per-level coefficient BEFORE exponentiation, so every level pays back more than its price grows: `maxLevels` is what bounds it. *We are riding the tide of what was delivered before us. We cannot see the carrier. We can feel its keel.* |
 | 3 | **RR Lyrae** | click +Mass/click | 60,000 | 1.34 | 99 | `addMpc: 12.0` | Receives synergy A (Orphan Stream ×1.5 flat). Magnitude tuned for steep witness-phase engagement curve (`perTierEngagement[3] = 0.15`); click income share stays small (~1.5 M/s vs ~1000+ M/s passive carry) — clicking is decorative at T3 by design. *Horizontal-branch stars, pulsing on a clock older than the disk. Each beat is a measurement we did not have to take. The universe is blinking at the same rate we are counting.* |
 | 4 | **Velocity Dispersion** *(DM-signal, completionist)* | APS (autoclicker), **completionist max-5** | 400,000 | 2.05 | 5 | `addAps: 0.20` | Synergy provider: × Population II 1.10/lvl (cross-stat completionist-extension, mirrors T4 HVC → DLD shape). Five serial saves post-Consolidation for the Comp-path completionist arc. *The stars move faster than their visible companions should hold them. The number that does not fit is the number we have been looking for. The missing mass made measurable, one transit at a time.* |
 
@@ -308,7 +309,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 | | Provider | → Target | Math | Kind |
 |---|---|---|---|---|
 | A | Orphan Stream (T3 one-shot) | RR Lyrae (T3 stackable) | × 1.5 (flat) | Within-tier flat one-shot → click stackable (mirrors T2 BP → Microlensing) |
-| B | Population II (T3 stackable) | Subhalo (T3 stackable) | × (1 + 0.03 × level_Pop_II) | Within-tier stackable per-level, additive (β_B = 0.03 user-ratified) |
+| B | Population II (T3 stackable) | Subhalo (T3 stackable) | × (1 + 0.015 × level_Pop_II) | Within-tier stackable per-level, additive (β_B = 0.015, lower edge of the user-ratified band) |
 | C | **T2 Brown Dwarf** (T2 stackable) | Subhalo (T3 stackable) | × (1 + 0.03 × level_BD) | **Cross-tier stackable → stackable, additive (β_C = 0.03 user-ratified).** Voice-coherent: BD was T2's unlit-mass upgrade; Subhalo is its named follow-on at the next mass scale. The second cross-tier synergy in the game (the first, T2 Local Bubble → HII Region, lives in the renumbered T4 slate). Attached via IIFE in `data.js` alongside the existing T4-targeted cross-tier. |
 
 **Consolidation math:** 0.9 + 1.5 + 0.0 + 3.85 = **6.25** — matches engine `consolidationGrowth: 2.50`, T3→T4 budget = 1.0 × 2.5² = 6.25.
@@ -318,35 +319,52 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 The first upgrade in the game whose mechanical effect does NOT match its visible footprint. Subhalo declares a dedicated `carryMpsMult` engine field: the per-level coefficient multiplies **prior-tier MPS carry only** (`carryMps`), and contributes nothing to its own per-upgrade MPS/MPC/APS row. The mass counter rises faster than the visible stats line predicts; nothing in the scene names the source. Player perception: a quiet asymmetry between the counter and the stats line that the design never points at. Honors SD-2 (*dark matter is inferred, not rendered*) at the tier whose defining physics most demands it.
 
 - **α = 1.08 (carryMpsMult per level) — user-ratified 2026-05-13 (Visible band, lower edge per creative-director recommendation).** Iteration band ±20% (1.064 to 1.096); Step D landed at the anchor.
-- **β_B = β_C = 0.03 (additive synergy coefficient per provider level) — user-ratified.** Creative-director rationale: tight β preserves the "inferred, not rendered" feel; loose β would make synergy-stacking the optimal strategy and bury the dark-matter beat under spreadsheet optimization. Iteration band ±50% (0.015 to 0.045); Step D landed at the anchor.
+- **β_B = 0.015, β_C = 0.03 (additive synergy coefficient per provider level).** Creative-director rationale: tight β preserves the "inferred, not rendered" feel; loose β would make synergy-stacking the optimal strategy and bury the dark-matter beat under spreadsheet optimization. User-ratified band ±50% around 0.03 (0.015 to 0.045); β_B sits at its lower edge since 2026-12-23.
 - **Compounding rule (Step C engine extension):** per-level coefficient compounds incoming synergies BEFORE exponentiation. `α_eff_per_level = α × (1 + β_B × N_Pop_II) × (1 + β_C × N_BD)`, then total hidden factor = `α_eff_per_level^N_Subhalo`. The factor multiplies `carryMps` only; `sumMps` (active-tier self·syn sum) is untouched. The provider walk reaches across tiers, so Subhalo continues to amplify carry after the player advances into T4+.
 - **Cross-tier synergy C** (T2 Brown Dwarf → T3 Subhalo) is the second cross-tier synergy in the game. The first was T2 Local Bubble → T4 HII Region (this synergy lives in the renumbered T4 slate; pre-2026-05-13 ladder reshape, HII Region was T3 and the synergy was the original T3 cross-tier introduction).
 - **Reusable pattern.** The hidden-channel shape is reusable for later hidden mechanics (dark matter at galaxy scales, dark-energy pressure at causal-horizon scales). See design-notes.md §9 for the broader hidden-mechanics design pattern.
 - **Subhalo UX surfacing — named parallel workstream alongside T4 retune (promoted from "Phase 2 deferred" 2026-05-13 evening per CD T1-T3 holistic review).** Becoming structurally load-bearing for T3: the mechanic only lands creatively if the player can perceive the asymmetry, and at T3 the raw mass-vs-stats delta is small enough that a player on their natural 24-48h calendar return may register the surge as just "mass grew offline, like always." Engineering-director + creative-director scoping pass to land in parallel with T4 numerical retune; ideally locked before T5-T6 hidden-channel candidates are designed. Open affordance options: a "Dark contribution: estimated +X%" readout, a separately-tracked dark-channel total, a periodic narrator beat that names the discrepancy. Pattern solved once, reused across all hidden-mechanic instances.
 
-#### Calibration outcomes (Step D iter #10, 2026-05-13 evening)
+#### Calibration outcomes (2026-12-23: bounded for every way of buying)
 
-**Calendar targets — all 4 engaged primary pairings within ±15% drift band** (N=50, seed=1, max-days=14):
+The Step D numbers (iter #10, 2026-05-13) were tested only against the four calibrated buyers, who hardly buy Population II. A player who buys whatever is lit does, and each Subhalo then multiplied earlier income by 2 to 5 for a price that grows 16%.
 
-| Pairing | T3 calendar p50 | Target | Drift |
-|---|---|---|---|
-| p1 engaged × comp-hoarder | 1d 7h (31h) | 24-48h Engaged Comp | -12.1% within |
-| p2 engaged × comp-rusher  | 1d 9h (33h) | 24-48h Engaged Comp |  -7.1% within |
-| p3 engaged × thr-hoarder  | 1d 5h (29h) | 18-36h Engaged Thr  |  +8.5% within |
-| p4 engaged × thr-rusher   | 1d 6h (30h) | 18-36h Engaged Thr  | +14.7% within |
+| | Step D | 2026-12-23 |
+|---|---|---|
+| Subhalo `maxLevels` | 99 | **10** |
+| Population II `maxLevels` | 99 | **20** |
+| Synergy B, Population II → Subhalo | +0.03 per level | **+0.015 per level** |
 
-**Reading B mass anchors:**
-- **Threshold-path peak** (at Sagittarius Stream gate-cross moment) ≈ **2.5M M☉** — -21% from the 3.16M M☉ Reading B target; within the ±0.5 dex acceptable band. The T3 named scale is ~10⁶·⁵; the Threshold peak lands at ~10⁶·⁴.
-- **Completion-path peak** (at Draco Dwarf purchase moment) ≈ **8M M☉** — +2.5× over the named scale during the completionist clean-up phase. Mirrors T2 iter #24's 1.84× Comp-peak overshoot pattern under Reading B(a). Within the ±0.5 dex acceptable band.
+Everything else stands: both prices, α = 1.08, synergy C.
 
-**Felt-investment shape** (Subhalo levels at T3 exit, seeds 1-3 × N=5):
-- **Comp p1 path:** median 15 Subhalos (range 5-31). Within the ~10-15 felt-investment target.
-- **Threshold p3 path:** median 7 Subhalos (range 0-20). Within the ~5-8 felt-investment target.
-- High variance across seeds reflects RNG-driven patient-universe idle-gap sequencing, not a calibration failure.
+**Calibrated buyers** (engaged schedule, median of 100 runs, hours). Target 24-48 h for each tier.
 
-**Comp-vs-Threshold gap: +6.9%** (p1 31h vs p3 29h on T3 calendar). **Informational only** under the CD-2/NEW-1 reframe (pre-peak gap is felt opportunity cost on a single playthrough, not a tight calibration target). Sim-tuner did not chase a tight gap band at T3.
+| Buyer | T3 before | T3 | T4 before | T4 |
+|---|---|---|---|---|
+| comp-hoarder | 30.7 | **30.8** | 27.0 | **28.8** |
+| comp-rusher | 33.2 | **36.5** | 36.8 | **33.9** |
+| thr-hoarder | 30.3 | **32.6** | 28.6 | **29.9** |
+| thr-rusher | 30.3 | **30.7** | 34.6 | **33.2** |
 
-**T1/T2 byte-identical preserved** at canonical seed (p17 bot-60cpm × comp-hoarder seed=1): T1 11m 40s, T2 1h 8m. T3 bot baseline: 9h 36m.
+On the moderate schedule the two completion buyers become slower: T3 51 → 65 h and 53 → 66 h, T4 25 → 43 h and 32 → 51 h. The two threshold buyers go from 47 → 51 h and 44 → 50 h in T3.
+
+**Free spenders** (same schedule, one tap and at most one purchase a second, on to the next tier as soon as the gate opens; median of 100 runs).
+
+| Buys | T3 peak before | T3 peak | T4 before | T4 |
+|---|---|---|---|---|
+| always the first lit card | past 10⁴⁰, run stopped | **2.9×10⁷ M☉** | – | **13.6 h** |
+| always the cheapest | 1×10¹³ | **3.3×10⁷** | 0.1 h | **14.2 h** |
+| always the dearest | 5×10⁶ | **4.6×10⁶** | 23.7 h | **26.0 h** |
+| at random | 1×10⁷ | **8.7×10⁶** | 13.3 h | **19.7 h** |
+| Subhalo and Population II above all | past 10⁴⁰, run stopped | **3.7×10⁷** | – | **13.5 h** |
+
+- One in ten of the first and last kind still passes 2.5×10⁸, after a long night with everything bought. A player who computes the best purchase every second needs 10.6 h for T4. Staying four days in T3 with every card bought gives 2×10⁹ and a T4 of 8 h: more, but no runaway.
+- **The two cards last through most of the tier.** The calibrated buyers reach Subhalo 10 after 18 to 24 h and Population II 20 after 23 to 27 h; the first-lit-card player after 7 to 8 h of a 10 h tier.
+- **Mass:** Threshold peak ≈ 5×10⁶ M☉, Completion ≈ 4×10⁷ during the clean-up. Bot baseline (p17, seed 1): T1 11m 40s, T2 1h 8m unchanged, T3 done at 11h 41m (was 9h 36m).
+
+**Levers compared.** Subhalo's price growth alone (1.3, 1.4, 1.5): still runs away. Price growth 1.5 with dearer Population II and a smaller bonus: holds for a player who moves on, 10³³ for one who stays four days. A limit on how many Population II levels the bonus counts: a new engine rule, and still needs a cap on Subhalo. Caps alone (Subhalo 15, Population II 10, bonus unchanged): the calibrated buyers hold, but the first-lit-card player has both cards at their end after 5.5 h. The two caps with the bonus halved change three numbers and no formula.
+
+`game/src/test/engine/free_spender.test.ts` plays these players through the game's own engine on every test run.
 
 **Locked harnesses (post-Step-D verification):**
 - `save_migration_test`: 56/56 PASS (up from 53/53 — added v1/v2/v3 refused-load checks across the SAVE_VERSION 2→3 renumber and 3→4 rename bumps).
@@ -355,9 +373,8 @@ The first upgrade in the game whose mechanical effect does NOT match its visible
 - `profiles_smoke`: 396/396 PASS.
 
 **Surfaced design tensions** (informational, not blocking):
-1. Subhalo level variance is high (5-30 range) under patient-universe RNG. Median lands in band but the upper tail is well over the felt-investment target. Acceptable under the model; surfaced for future review if it causes player friction.
-2. T1 mass band ratio 0.60-0.71× is under the 0.7 floor — pre-existing T1 retune outcome at cpm-60 vs the cpm-100 bot reference; not introduced by Step D.
-3. Click income share at T3 is small (~1.5 M/sec from clicks vs ~1000+ M/sec passive carry). Clicking is decorative at T3, consistent with the steep witness-phase engagement curve.
+1. T1 mass band ratio 0.60-0.71× is under the 0.7 floor — pre-existing T1 retune outcome at cpm-60 vs the cpm-100 bot reference; not introduced by Step D.
+2. Click income share at T3 is small (~1.5 M/sec from clicks vs ~1000+ M/sec passive carry). Clicking is decorative at T3, consistent with the steep witness-phase engagement curve.
 
 **Report path:** `Simulator/reports/2026-05-13T20-44-37-276Z/` (raw.csv + report.md + step-d-landing.md).
 
