@@ -37,15 +37,15 @@ export function useOrbitControlsRef() {
   return useRef<OrbitControlsImpl | null>(null);
 }
 
+/** 0 for a tall window (aspect 0.5 and narrower), 1 for a wide one (1.5 and wider). */
+const wideness = (aspect: number) => MathUtils.smoothstep(aspect, 0.5, 1.5);
+
 // ─── Curated drift ──────────────────────────────────────────────────────
 //
 // Slow azimuthal rotation around the system center, no translation. Folded
 // from MainScene's CameraDrift. `decayStartMs` (wall-clock) optionally decays
 // the drift rate to zero over DRIFT_DECAY_MS so a hand-off into OrbitControls
 // (free-orbit) or a transition tween doesn't jolt the camera.
-
-/** 0 for a tall window (aspect 0.5 and narrower), 1 for a wide one (1.5 and wider). */
-const wideness = (aspect: number) => MathUtils.smoothstep(aspect, 0.5, 1.5);
 
 // Per-frame the drift advances azimuth by `radPerSec * delta * 60`, so the
 // steady angular velocity is `radPerSec * 60` rad/s.

@@ -91,7 +91,7 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 ### Tier 3 — Dwarf Spheroidal *(implemented v0.1 scene — first cut, not a final aesthetic lock)*
 **Scene:** A diffuse, gas-poor swarm of old, metal-poor Population II stars — warm reds and ambers, no nebula glow (an ancient population), low surface brightness. The cloud is **pressure-supported, not rotating**: it does not spin like a disc or galaxy, it is *held*, breathing almost imperceptibly. At this scale the structure IS the player (the T3 "embedding" tier-up line — *the stars we can count are the small part; the rest holds*). The dark-matter well sits at the origin; the visible swarm is the small luminous part of a much larger inferred mass.
 
-**Tap reactivity:** A tap pulls matter toward the cloud's gravitational center — the dark-matter well at the origin — via the pull-particle feedback. The visible response is gravitational, not a brightening of the dark mass itself.
+**Tap reactivity:** A soft glow under the finger, and a few pale motes that fall from there into the cloud's gravitational center, the dark-matter well at the origin. They are blue-white because a gold one would be lost among the old stars. The light is the falling matter's; the dark mass itself never brightens.
 
 **SD-2 in this tier (load-bearing decision):** the visible cloud density is driven by the **luminous old population (Population II) only.** Buying **Subhalo** — the dark-matter stackable — never adds visible stars; the dominant Subhalo investment surfaces only as a strengthening **lensing signature** (a faint, non-luminous Einstein-ring distortion). This makes the tier thesis literal: the stars you can count stay the small part, and the rest is inferred, not rendered.
 
@@ -134,7 +134,7 @@ Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With r
 - *Globular Cluster* — a tight old ball of stars above the disc.
 - *Active Nucleus* — one steady point of warm white light, the only thing at the center allowed to glare. Seconds later its light crosses Sagittarius B2.
 
-**Tap reactivity:** A soft glow under the finger, a few motes drawn into the arm, and a brightening that runs both ways along it. The arm draws in slightly across its width. *(The earlier spec had its curve tighten; winding tighter is the thing real spiral arms do not do.)*
+**Tap reactivity:** A soft glow under the finger, a few motes drawn into the arm, and a brightening that runs both ways along it, gentler as the arm fills so its colors survive. The arm draws in slightly across its width. *(The earlier spec had its curve tighten; winding tighter is the thing real spiral arms do not do.)*
 
 ### Tier 5 — Galaxy *(anchor visual)*
 *(Shape as built 2026-12-23. Bar Structure and Sagittarius A* are drawn; the other upgrades, taps and the new numbers are still to come.)*
