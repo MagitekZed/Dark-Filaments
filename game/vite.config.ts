@@ -17,6 +17,11 @@ export default defineConfig({
   // local dev/preview servers — not the deployed build.
   server: {
     allowedHosts: ['.trycloudflare.com'],
+    // The preview launcher hands out a free port through PORT when 5173 is taken
+    // by another project. Without a fixed port Vite can bind [::1]:5173 beside a
+    // server on 127.0.0.1:5173, and localhost then means either one. Saves are
+    // per origin, so 5173 stays the default.
+    ...(process.env.PORT ? { port: Number(process.env.PORT), strictPort: true } : {}),
   },
   preview: {
     allowedHosts: ['.trycloudflare.com'],

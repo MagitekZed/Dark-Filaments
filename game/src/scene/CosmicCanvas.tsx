@@ -73,7 +73,12 @@ export function CosmicCanvas() {
   // is force-mounted (authoring view should not play game cinematics).
   useEffect(() => {
     if (forcedTier != null) return;
-    if (!recentTierUp) return;
+    if (!recentTierUp) {
+      // The rider rides one snapshot and then clears, so a later tier-up with
+      // the same tiers (a new universe reaching T2) is a new event.
+      lastHandledTierUpRef.current = null;
+      return;
+    }
     const key = `${recentTierUp.fromTier}->${recentTierUp.toTier}`;
     if (lastHandledTierUpRef.current === key) return;
     lastHandledTierUpRef.current = key;

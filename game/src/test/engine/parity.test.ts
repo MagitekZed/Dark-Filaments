@@ -8,20 +8,15 @@
 // proceeds. A red parity test means the TS port has a bug to find — not a
 // tolerance to widen.
 //
-// The prototype JS engine is loaded once via createRequire (the prototype's UMD
-// shims populate globalThis.DF.sim.* AND module.exports, so a CommonJS require
-// resolves the whole dependency chain — data → core → strategy → runner →
-// offline). Path from game/src/test/engine/ to Prototype/src/sim/ is four levels
-// up: engine → test → src → game → repo-root.
+// This file holds the T1/T2 runs and the targeted scenarios. The slow full-tier
+// runs live in parity.t3 / parity.t4.* so they run in parallel; the loader and
+// the comparison are shared in parityHarness.ts.
 //
 // Tolerance (§5.3): EXACT toEqual first. The IIFE-strip did not reorder any
 // operations — the TS bodies are line-for-line copies of the JS — so exact
 // byte-equality is expected. No toBeCloseTo fallback was needed (see report).
 
-import { describe, it, expect, beforeAll } from 'vitest';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
-import * as path from 'node:path';
+import { describe, it, expect } from 'vitest';
 
 // TS engine under test.
 import * as tsRunner from '../../engine/runner';
@@ -30,36 +25,7 @@ import { reconstructFromOfflineWindow as tsOffline } from '../../engine/offline'
 import { UPGRADES as TS_UPGRADES } from '../../engine/data';
 import type { Upgrade } from '../../engine/types';
 
-// ---- Prototype JS engine fixture loader -------------------------------
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
-interface ProtoEngine {
-  runner: Any;
-  core: Any;
-  offline: Any;
-  data: Any;
-}
-
-let proto: ProtoEngine;
-
-beforeAll(() => {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const simDir = path.resolve(here, '..', '..', '..', '..', 'Prototype', 'src', 'sim');
-  const require = createRequire(import.meta.url);
-  // Load in dependency order; each UMD file attaches to globalThis.DF.sim.*
-  // and returns its module.exports. data must load before save/runner/offline.
-  require(path.join(simDir, 'data.js'));
-  require(path.join(simDir, 'core.js'));
-  require(path.join(simDir, 'strategy.js'));
-  const runner = require(path.join(simDir, 'runner.js'));
-  const offline = require(path.join(simDir, 'offline.js'));
-  const core = require(path.join(simDir, 'core.js'));
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const data = (globalThis as any).DF.sim.data;
-  proto = { runner, core, offline, data };
-});
+import { itMatchesPrototype, proto, PARAMS, runBoth, yieldBetweenTests, type Any } from './parityHarness';
 
 // A fresh canonical saved-state for the offline window scenario.
 function freshT3SubhaloState(): Any {
@@ -87,49 +53,22 @@ function freshT3SubhaloState(): Any {
   };
 }
 
-const PARAMS = { cpm: 100, engagement: 1.0, saveVpcThreshold: 1.5 };
+yieldBetweenTests();
 
 describe('engine parity — TS port vs prototype JS, byte-for-byte', () => {
-  // --- runSimulation across the tier battery (T1..T4, both modes) -------
-  // Generous timeout: T3/T4 full runs span tens of thousands of 1 Hz ticks and
-  // we run BOTH engines per scenario, so each can take several seconds. These
-  // are deterministic, not flaky — the timeout just needs headroom.
-  const HEAVY_RUN_TIMEOUT_MS = 60000;
-
-  for (const tier of [1, 2, 3, 4]) {
-    for (const mode of ['completion', 'threshold']) {
-      it(`runSimulation T${tier} ${mode}: headline + finalState identical`, () => {
-        const ts = tsRunner.runSimulation(PARAMS, { tier, mode });
-        const js = proto.runner.runSimulation(PARAMS, { tier, mode });
-        // Full headline object: mass, peak, levels, consolidation, exitReason,
-        // transitioned, clickShare, mass-by-source, threshold tick.
-        expect(ts.headline).toEqual(js.headline);
-        // finalState: mass, levels, consolidation, counters, threshold tick.
-        expect(ts.finalState).toEqual(js.finalState);
-      }, HEAVY_RUN_TIMEOUT_MS);
-    }
+  // --- runSimulation for the quick tiers, both modes --------------------
+  for (const tier of [1, 2]) {
+    for (const mode of ['completion', 'threshold'] as const) itMatchesPrototype(tier, mode);
   }
 
   // --- T2 with explicit carry-from a completed T1 -----------------------
-  it('runSimulation T2 with carryFrom a completed T1: identical', () => {
-    const tsT1 = tsRunner.runSimulation(PARAMS, { tier: 1, mode: 'completion' });
-    const jsT1 = proto.runner.runSimulation(PARAMS, { tier: 1, mode: 'completion' });
-    const ts = tsRunner.runSimulation(PARAMS, { tier: 2, mode: 'completion', carryFrom: tsT1.finalState });
-    const js = proto.runner.runSimulation(PARAMS, { tier: 2, mode: 'completion', carryFrom: jsT1.finalState });
+  it('runSimulation T2 with carryFrom a completed T1: identical', async () => {
+    const t1 = await runBoth(1, 'completion');
+    const ts = tsRunner.runSimulation(PARAMS, { tier: 2, mode: 'completion', carryFrom: structuredClone(t1.ts.finalState) });
+    const js = proto.runner.runSimulation(PARAMS, { tier: 2, mode: 'completion', carryFrom: structuredClone(t1.js.finalState) });
     expect(ts.headline).toEqual(js.headline);
     expect(ts.finalState).toEqual(js.finalState);
   });
-
-  // --- T3 hidden-channel (Subhalo carryMpsMult) full run ----------------
-  it('runSimulation T3 completion exercises Subhalo carryMpsMult: identical', () => {
-    const ts = tsRunner.runSimulation(PARAMS, { tier: 3, mode: 'completion' });
-    const js = proto.runner.runSimulation(PARAMS, { tier: 3, mode: 'completion' });
-    // Subhalo must be owned for the hidden channel to have fired.
-    expect(ts.finalState.levels['Subhalo']).toBeGreaterThan(0);
-    expect(ts.finalState.levels['Subhalo']).toBe(js.finalState.levels['Subhalo']);
-    expect(ts.headline).toEqual(js.headline);
-    expect(ts.finalState).toEqual(js.finalState);
-  }, HEAVY_RUN_TIMEOUT_MS);
 
   // --- computeRates direct: T3 state with Subhalo + synergy providers ---
   it('computeRates T3 with Subhalo + Pop II + Brown Dwarf: identical mps/mpc/aps', () => {
@@ -184,11 +123,10 @@ describe('engine parity — TS port vs prototype JS, byte-for-byte', () => {
   });
 
   // --- composeCarryChain identical across a T1->T3 chain ----------------
-  it('composeCarryChain at T3 from a completed T2: identical', () => {
-    const tsT2 = tsRunner.runSimulation(PARAMS, { tier: 2, mode: 'completion' });
-    const jsT2 = proto.runner.runSimulation(PARAMS, { tier: 2, mode: 'completion' });
-    const tsCarry = tsRunner.composeCarryChain(tsT2.finalState, 3, TS_UPGRADES, { baseMpc: 1.0 }, tsCore);
-    const jsCarry = proto.runner.composeCarryChain(jsT2.finalState, 3, proto.data.UPGRADES, { baseMpc: 1.0 }, proto.core);
+  it('composeCarryChain at T3 from a completed T2: identical', async () => {
+    const t2 = await runBoth(2, 'completion');
+    const tsCarry = tsRunner.composeCarryChain(structuredClone(t2.ts.finalState), 3, TS_UPGRADES, { baseMpc: 1.0 }, tsCore);
+    const jsCarry = proto.runner.composeCarryChain(structuredClone(t2.js.finalState), 3, proto.data.UPGRADES, { baseMpc: 1.0 }, proto.core);
     expect(tsCarry).toEqual(jsCarry);
   });
 

@@ -7,8 +7,9 @@
 //      top-third, large serif italic. Uses the LOCKED authored lines in
 //      narratorLines.ts; tiers without a locked line show nothing.
 //   2. First-purchase fade-in — fires the first time an upgrade is purchased
-//      (off selectRecentPurchase). Smaller, offset slot. Uses the engine's
-//      authored `desc` / `descByLevel` flavor via getUpgradeFlavor (this is the
+//      (off selectRecentPurchase), or at every level for upgrades with a line
+//      per level (rule in narratorQueue.ts). Smaller, offset slot. Uses the
+//      engine's authored flavor via getUpgradeFlavor (this is the
 //      relocation the flavor-relocation rule calls for — the narrator-voice
 //      flavor moves off the persistent card to a one-time fade-in).
 //
@@ -16,8 +17,8 @@
 // interjection scheduling"): both fire from one-shot snapshot riders that the
 // worker clears after the next snapshot, but a rider can appear on more than one
 // snapshot before clearing, so we dedup by a stable key (from->to for tier-up;
-// name@tier:level for first purchase) and queue lines so two rapid events do not
-// overlap. v0.1 has no idle-interjection scheduler yet; when one lands it shares
+// name@tier:level for purchases) and queue lines so two rapid events do not
+// overlap. Arrival lines go ahead of queued purchase lines. v0.1 has no idle-interjection scheduler yet; when one lands it shares
 // this queue.
 //
 // NO new authoring (§11): tier-up lines come from narratorLines.ts (locked),
@@ -25,11 +26,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { UPGRADES, getUpgradeFlavor } from '../engine';
+import { UPGRADES } from '../engine';
 import type { Upgrade } from '../engine';
 import { useStore } from '../store';
 import { selectRecentPurchase, selectRecentTierUp } from '../store/selectors';
 import { tierUpLineFor } from './narratorLines';
+import { lineForPurchase, purchaseKey } from './narratorQueue';
 
 // ─── Timing (absorbed from spike T2NarratorSurface) ──────────────────────
 const TIER_UP_FADE_IN_MS = 1500;
@@ -42,6 +44,8 @@ const FP_HOLD_MS = 6000;
 const FP_FADE_OUT_MS = 3000;
 const FP_TOTAL_MS = FP_FADE_IN_MS + FP_HOLD_MS + FP_FADE_OUT_MS;
 const FP_QUEUE_GAP_MS = 500;
+// How fast a purchase line leaves when a tier arrival needs the surface.
+const YIELD_FADE_MS = 500;
 
 // First-purchase slots — all in the top 38% so they never overlap the upgrade
 // sheet. Each upgrade hashes deterministically to one slot. Slots are EDGE-PINNED
@@ -69,7 +73,7 @@ function slotForKey(key: string): number {
 
 const UPGRADE_BY_NAME = new Map<string, Upgrade>(UPGRADES.map((u) => [u.name, u]));
 
-type Phase = 'fading-in' | 'hold' | 'fading-out' | 'idle';
+type Phase = 'fading-in' | 'hold' | 'fading-out' | 'yielding' | 'idle';
 
 interface QueuedLine {
   text: string;
@@ -88,6 +92,7 @@ export function NarratorSurface() {
 
   const [active, setActive] = useState<QueuedLine | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  const activeRef = useRef<QueuedLine | null>(null);
 
   const clearTimers = useCallback(() => {
     for (const t of timersRef.current) window.clearTimeout(t);
@@ -103,11 +108,13 @@ export function NarratorSurface() {
     const next = queueRef.current.shift();
     if (!next) {
       playingRef.current = false;
+      activeRef.current = null;
       setActive(null);
       setPhase('idle');
       return;
     }
     playingRef.current = true;
+    activeRef.current = next;
     setActive(next);
     setPhase('fading-in');
     const tierUp = next.slot === -1;
@@ -136,27 +143,46 @@ export function NarratorSurface() {
     [playNext],
   );
 
-  // Tier-up → enqueue the locked authored line (if one exists for that tier).
+  // An arrival line belongs to the transition playing right now, so it does not
+  // wait behind purchase lines from the tier being left (seven Galactic Bulge
+  // lines alone would hold it for over a minute). Those are dropped, like any
+  // line the player misses; one mid-screen bows out quickly.
+  const announceArrival = useCallback(
+    (text: string) => {
+      const line: QueuedLine = { text, slot: -1 };
+      queueRef.current = [...queueRef.current.filter((l) => l.slot === -1), line];
+      if (!playingRef.current) {
+        playNext();
+      } else if (activeRef.current?.slot !== -1) {
+        clearTimers();
+        setPhase('yielding');
+        timersRef.current.push(window.setTimeout(() => playNextRef.current(), YIELD_FADE_MS));
+      }
+    },
+    [playNext, clearTimers],
+  );
+
+  // Tier-up → the locked authored line (if one exists for that tier).
   useEffect(() => {
     if (!recentTierUp) return;
     const key = `${recentTierUp.fromTier}->${recentTierUp.toTier}`;
     if (seenTierUpRef.current.has(key)) return;
     seenTierUpRef.current.add(key);
     const text = tierUpLineFor(recentTierUp.toTier);
-    if (text) enqueue({ text, slot: -1 });
-  }, [recentTierUp, enqueue]);
+    if (text) announceArrival(text);
+  }, [recentTierUp, announceArrival]);
 
-  // First purchase → enqueue the engine's authored flavor line (if any).
+  // Purchase → the engine's authored flavor line (if this purchase speaks).
   useEffect(() => {
     if (!recentPurchase) return;
-    const key = `${recentPurchase.name}@${recentPurchase.tier}:${recentPurchase.level}`;
-    // Dedup per upgrade per game by NAME — only the first purchase fires a line.
-    const nameKey = `${recentPurchase.name}@${recentPurchase.tier}`;
-    if (seenPurchaseRef.current.has(nameKey)) return;
-    void key;
-    seenPurchaseRef.current.add(nameKey);
-    const upgrade = UPGRADE_BY_NAME.get(recentPurchase.name);
-    const text = getUpgradeFlavor(upgrade, recentPurchase.level, null);
+    const key = purchaseKey(recentPurchase);
+    if (seenPurchaseRef.current.has(key)) return;
+    seenPurchaseRef.current.add(key);
+    const text = lineForPurchase(
+      UPGRADE_BY_NAME.get(recentPurchase.name),
+      recentPurchase,
+      useStore.getState().snapshot?.levels ?? {},
+    );
     if (text) enqueue({ text, slot: slotForKey(recentPurchase.name) });
   }, [recentPurchase, enqueue]);
 
@@ -171,13 +197,15 @@ export function NarratorSurface() {
   const pos = tierUp ? null : FP_POSITIONS[active.slot];
 
   const opacity =
-    phase === 'fading-in' ? 0 : phase === 'fading-out' ? 0 : 1;
+    phase === 'fading-in' || phase === 'fading-out' || phase === 'yielding' ? 0 : 1;
   const transition =
     phase === 'fading-in'
       ? `opacity ${fadeInMs}ms ease-out`
       : phase === 'fading-out'
         ? `opacity ${fadeOutMs}ms ease-in`
-        : 'none';
+        : phase === 'yielding'
+          ? `opacity ${YIELD_FADE_MS}ms ease-out`
+          : 'none';
 
   return (
     <div

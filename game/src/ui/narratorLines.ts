@@ -21,8 +21,19 @@ export const TIER_UP_LINES: Record<number, string> = {
     'We are inside something we cannot see. ' +
     'The stars we can count are the small part. ' +
     'The rest holds.',
-  // T4+ tier-up lines are TO-WRITE (writing backlog) — intentionally absent so
-  // the surface renders nothing rather than inventing a line.
+  // T4 Galactic Arm — voice-samples.md §T4.
+  4:
+    'The arm turns. ' +
+    'We are part of a larger turning now. ' +
+    'Ten billion suns, quietly held.',
+  // T5 Galaxy — voice-samples.md §T5 (fourth sentence added 2026-05-11).
+  5:
+    'The pinwheel takes shape. ' +
+    'Two hundred billion stars and the dust between them. ' +
+    'From the inside, a galaxy looks like home. ' +
+    'We can feel the next gravity already.',
+  // T6+ lines are drafted in voice-samples.md and attach as each tier is built.
+  // Until then the surface renders nothing rather than an unreviewed line.
 };
 
 export function tierUpLineFor(toTier: number): string | null {

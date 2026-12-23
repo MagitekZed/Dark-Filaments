@@ -1,9 +1,13 @@
-// src/test/ui/boot.smoke.spec.ts — the single end-to-end UI smoke (scaffold §7 G7).
+// src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// ONE test (not a suite). It exercises the whole player loop against the REAL
-// PRODUCTION BUNDLE (Playwright's webServer runs `vite preview` over dist/):
+// Two tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// `vite preview` over dist/), one per way into the game:
 //
-//   1. boot → title screen → click Begin → T1 game chrome is visible
+// A fresh universe shows the title; Begin reveals the game.
+//
+// A saved universe skips the title and lands straight in the game (the
+// return-straight-in rule), then the whole player loop runs:
+//   1. boot → T1 game chrome is visible, no title
 //   2. a tap on the scene raises the mass readout
 //   3. opening the upgrade sheet and buying an affordable card increments its
 //      level (L0 → L1) and drops mass
@@ -14,7 +18,7 @@
 // TIME_SKIP / tier-skip to reach the consolidation gate. Instead we SEED a v5
 // localStorage save (test-only) whose engine state is at T1 with consolidation
 // ALREADY at threshold (so the Consolidate affordance is present right after
-// Begin) and ample mass (so several upgrade cards are affordable for the buy
+// boot) and ample mass (so several upgrade cards are affordable for the buy
 // step). The schemaSig is computed with the engine's real computeSchemaSig over
 // the real UPGRADES, so deserializeState accepts the save. savedAt is stamped at
 // injection time so the boot offline-accrual window is ~0 — no dependence on
@@ -53,7 +57,7 @@ function seedGameState(): EngineState {
     // format would swallow those sub-unit deltas and the assertions would be
     // blind. 0.5 still affords every cheap T1 card (Solar Wind initCost 0.012).
     mass: 0.5,
-    consolidation: 1.0,            // == T1 threshold → Consolidate ready on Begin
+    consolidation: 1.0,            // == T1 threshold → Consolidate ready on boot
     currentTier: 1,
     levels: freshLevels(),
     carry: { allMps: 1.0, allMpc: 1.0, allAps: 1.0, carryMps: 0, carryMpc: 0, carryAps: 0 },
@@ -93,7 +97,24 @@ async function readMass(page: Page): Promise<number> {
   return cleaned ? parseFloat(cleaned) : 0;
 }
 
-test('boot → tap → buy → reload → consolidate (T1 → T2)', async ({ page }) => {
+// The upgrade card with exactly this name. Matching the whole card's text is not
+// enough: other cards' descriptions mention "the solar wind" too.
+function cardNamed(page: Page, name: string) {
+  return page
+    .locator('.dfui-card')
+    .filter({ has: page.locator('.dfui-card-name').getByText(name, { exact: true }) });
+}
+
+test('a fresh universe opens on the title, and Begin reveals the game', async ({ page }) => {
+  await page.goto('/');
+  const beginBtn = page.getByRole('button', { name: 'Begin' });
+  await expect(beginBtn).toBeVisible({ timeout: 15_000 });
+  await beginBtn.click();
+  await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
+  await expect(beginBtn).toHaveCount(0);
+});
+
+test('a saved universe: boot → tap → buy → reload → consolidate (T1 → T2)', async ({ page }) => {
   const savedAt = Date.now();
   const payload = seedPayload(savedAt);
   const serialized = JSON.stringify(payload);
@@ -109,16 +130,13 @@ test('boot → tap → buy → reload → consolidate (T1 → T2)', async ({ pag
     { key: LOCAL_KEY, value: serialized },
   );
 
-  // ---- 1. boot → title → Begin → T1 chrome -------------------------------
+  // ---- 1. boot → straight into T1 chrome ----------------------------------
   await page.goto('/');
-
-  const beginBtn = page.getByRole('button', { name: 'Begin' });
-  await expect(beginBtn).toBeVisible({ timeout: 15_000 });
-  await beginBtn.click();
 
   // The game chrome surfaces (mass readout + the unlabeled causal number).
   const massText = page.locator('.dfui-mass-text').first();
   await expect(massText).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Begin' })).toHaveCount(0);
   // The unlabeled static 13-digit number is present (Act-1 literal constant).
   await expect(page.locator('.dfui-causal-text')).toContainText('8,419,302,776,043');
 
@@ -138,7 +156,7 @@ test('boot → tap → buy → reload → consolidate (T1 → T2)', async ({ pag
 
   // ---- 3. a purchase increments a level (L0 → L1) and spends mass --------
   await page.locator('.dfui-upgrade-hit').click();
-  const card = page.locator('.dfui-card', { hasText: BUY_UPGRADE });
+  const card = cardNamed(page, BUY_UPGRADE);
   await expect(card).toBeVisible({ timeout: 10_000 });
   // Pre-buy: level reads L0.
   await expect(card.locator('.dfui-card-level')).toHaveText('L0');
@@ -190,15 +208,11 @@ test('boot → tap → buy → reload → consolidate (T1 → T2)', async ({ pag
     .toBe(1);
 
   await page.reload();
-  // Begin again (title shows on every load; the engine is already restored).
-  const beginAgain = page.getByRole('button', { name: 'Begin' });
-  await expect(beginAgain).toBeVisible({ timeout: 15_000 });
-  await beginAgain.click();
   await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
 
   // Re-open the sheet → the owned level persisted (L1, not reset to L0).
   await page.locator('.dfui-upgrade-hit').click();
-  const cardAfter = page.locator('.dfui-card', { hasText: BUY_UPGRADE });
+  const cardAfter = cardNamed(page, BUY_UPGRADE);
   await expect(cardAfter.locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });
   await page.locator('.dfui-sheet-close-zone').click();
 
@@ -221,7 +235,7 @@ test('boot → tap → buy → reload → consolidate (T1 → T2)', async ({ pag
         // sheet may have been left closed); the hit target is idempotent.
         const hit = page.locator('.dfui-upgrade-hit');
         if (await hit.isVisible()) await hit.click();
-        return page.locator('.dfui-card', { hasText: 'Stellar Kinematics' }).count();
+        return cardNamed(page, 'Stellar Kinematics').count();
       },
       { timeout: 15_000, message: 'T2 slate (Stellar Kinematics) should appear after consolidation' },
     )
