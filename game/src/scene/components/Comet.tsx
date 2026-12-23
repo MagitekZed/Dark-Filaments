@@ -193,7 +193,8 @@ export function Comet({
       </group>
 
       {/* tail particles — world-space, computed each frame from comet pos + sun-away */}
-      <points>
+      {/* Never culled: its bounds are measured once, and it does not stay there. */}
+      <points frustumCulled={false}>
         <bufferGeometry ref={tailGeomRef}>
           <bufferAttribute attach="attributes-position" args={[tail.positions, 3]} />
           <bufferAttribute attach="attributes-color"    args={[tail.colors, 3]} />

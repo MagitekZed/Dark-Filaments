@@ -13,8 +13,6 @@ interface HeliopauseProps {
   asymmetry?: number
   /** Particle count on the shell. */
   count?: number
-  /** Live-tweenable opacity on the points material. */
-  opacity?: number
   /** World size of one unit of the scene it is drawn in. */
   scale?: number
 }
@@ -38,7 +36,6 @@ export function Heliopause({
   radius = 18.5,
   asymmetry = 0.25,
   count = 1600,
-  opacity = 0.55,
   scale = 1,
 }: HeliopauseProps) {
   const texture = useMemo(() => discTexture(), [])
@@ -113,7 +110,7 @@ export function Heliopause({
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
-        opacity={opacity}
+        opacity={0.55}
       />
     </points>
   )

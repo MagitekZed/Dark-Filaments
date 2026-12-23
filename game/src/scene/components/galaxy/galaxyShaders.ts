@@ -11,12 +11,12 @@
 
 import { ARM, ARM_IN_GALAXY } from '../arm/armMath';
 import { EXTINCTION, SPIRAL_NOISE } from '../arm/armShaders';
-import { ARM_ENDS, ARM_THINS, BAR_ANGLE, BAR_TIP, DISC, FAR, LANE_POINTS, MINOR, MINOR_SIGMA, SPUR } from './galaxyMath';
+import { ARM_ENDS, ARM_THINS, BAR_ANGLE, BAR_TIP, BLOBS, DISC, FAR, LANE_POINTS, MINOR, MINOR_SIGMA, SPUR } from './galaxyMath';
 
 const f = (x: number) => x.toFixed(6);
 const SP = Math.sin(ARM.pitch), CP = Math.cos(ARM.pitch);
 
-export const CORE_BLOBS = 11;
+const CORE_BLOBS = BLOBS.length;
 
 export const VS_PLANE = /* glsl */ `
 varying vec2 vX;
@@ -162,11 +162,6 @@ void main() {
   float lift = mix(1.0, 0.55, clamp((r - 2.6) / 3.4, 0.0, 1.0));
   c += ${color(0xd8d4d6)} * arms.x * 0.62 * lift;
   c += ${color(0x9db8ee)} * arms.y * 0.8 * lift;
-
-  // Spurs of young stars off their outer edges.
-  float spurs = (feathers(near.x - 0.6, nearCount(near) + 0.5, cloud.r) + feathers(far.x - 0.6, farCount(far) + 0.5, cloud.r))
-    * smoothstep(2.3, 3.0, r) * (1.0 - smoothstep(4.8, 6.2, r));
-  c += ${color(0xa9c0f0)} * spurs * 0.65 * lift;
 
   // ── the broken arms between them, and stray patches of young light ──
   float m = minorArm(L, a, 0.0), m2 = minorArm(L, a, ${f(Math.PI)});

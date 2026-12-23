@@ -55,28 +55,16 @@ const BUBBLE_FRAGMENT = /* glsl */`
   }
 `
 
-/** World-space radius + rim-glow intensity at a given upgrade level.
-    L25 is the calibrated baseline (radius engulfs the 1–2 nearest
-    neighbour stars; intensity reads clearly without dominating).
-    L10 stays faint and small ("a hint of cavity"). L99 plateaus —
-    the bubble keeps growing in opacity, but the radius saturates so
-    the rim stays on-screen at default zoom.
-    Stylized down from the real Local Bubble's ~300 ly scale (which
-    at our scene's parsec-scale interpretation would be larger than
-    the entire visible field). */
+/** World-space radius + rim-glow intensity at a given upgrade level. Even the first
+    level encloses the whole solar system and the partner star, as the real bubble
+    does; L25 is the calibrated baseline (it engulfs the 1-2 nearest neighbours); then
+    it grows slowly so the rim stays on screen. Stylized down from the real Local
+    Bubble's ~300 ly, which at this scale would be larger than the visible field. */
 export function localBubbleVisuals(level: number): { radius: number; intensity: number } {
   if (level <= 0) return { radius: 0, intensity: 0 }
-  // Piecewise growth: linear 0→16 across L0-25 (calibrated baseline
-  // at L25 engulfs the nearest 1–2 neighbours), then slower 16→22
-  // across L25-99 so the rim stays mostly on-screen at default zoom
-  // and the bubble keeps reading as a discrete object rather than an
-  // ambient blue-shift across the whole view.
-  const radius = level <= 25
-    ? 16 * (level / 25)               // L10≈6.4, L25=16
-    : 16 + 6 * (level - 25) / 74      // L50≈18, L99=22
-  // Intensity scales sqrt(level/25) so L10 is subtle and L99 maxes
-  // out at 0.55 (capped — never blinding).
-  const intensity = Math.min(0.55, 0.35 * Math.sqrt(level / 25))
+  const early = Math.min(1, level / 25)
+  const radius = level <= 25 ? 5 + 11 * early : 16 + 6 * (level - 25) / 74
+  const intensity = level <= 25 ? 0.2 + 0.15 * Math.sqrt(early) : Math.min(0.55, 0.35 * Math.sqrt(level / 25))
   return { radius, intensity }
 }
 

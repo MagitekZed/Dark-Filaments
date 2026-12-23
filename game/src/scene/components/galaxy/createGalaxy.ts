@@ -9,8 +9,11 @@
 //            true in-between, for the purchase to play through.
 //   ring     the small ring of new stars that a bar feeds
 //   sgrA     stars circling something that cannot be seen
-//   bulge    the round old center
-// The disc and both arms are not among them: the galaxy is whole without any.
+// The disc, both arms and the round old center are not among them: the galaxy is
+// whole without any.
+//
+// What was built in T4 is still here, small and in its place: the globular cluster
+// and Sagittarius B2 if they were bought, and the dwarf that T3 was.
 //
 // Depth testing is off and the order explicit, as in T4's arm: the camera is always
 // above the disc, so "light below, dust, light above" is right from everywhere.
@@ -19,7 +22,8 @@ import * as THREE from 'three';
 import { noiseTexture } from '../arm/armTextures';
 import { seeded } from '../seeded';
 import { coreStars, TABLES } from './galaxyBuffers';
-import { BAR_ANGLE, barLane, DISC } from './galaxyMath';
+import { globularAt, inGalaxy, SGR_B2, ARM_HOME } from '../arm/armMath';
+import { BAR_ANGLE, barLane, BLOBS, DISC } from './galaxyMath';
 import * as G from './galaxyShaders';
 
 type Uniforms = Record<string, THREE.IUniform>;
@@ -30,32 +34,13 @@ const { lerp } = THREE.MathUtils;
 const EXPOSURE = 0.78;
 
 export interface GalaxyLook {
-  bulge: number;
   bar: number;
   ring: number;
   sgrA: number;
+  /** From T4, owned or not. */
+  globular: number;
+  sgrB2: number;
 }
-
-// ── the old center, as blobs of light ─────────────────────────────────────────
-//
-// Each is [distance along the bar, sizes along / up / across, light, color], first
-// as part of the round bulge and then as part of the bar. Its total light is the
-// same in both: a bar is made of stars that were already there.
-interface Blob { round: readonly [number, number, number]; at: number; barred: readonly [number, number, number]; light: number; color: string }
-const BULGE: readonly Blob[] = [
-  { round: [0.085, 0.07, 0.085], at: 0, barred: [0.085, 0.07, 0.085], light: 0.00016, color: '#fff0d8' },
-  { round: [0.28, 0.2, 0.28], at: 0, barred: [0.25, 0.16, 0.2], light: 0.001, color: '#ffe0b4' },
-  { round: [0.52, 0.35, 0.52], at: 0, barred: [0.58, 0.27, 0.4], light: 0.0084, color: '#f8c88c' },
-];
-const BAR: readonly Blob[] = [
-  [0.24, 0.2, 0.36, 0.0064, '#f3c48e'],
-  [0.73, 0.18, 0.34, 0.0076, '#f3c48e'],
-  [1.22, 0.13, 0.28, 0.0072, '#e8b684'],
-  [1.76, 0.09, 0.21, 0.0062, '#d9a878'],
-].flatMap(([x, up, across, light, color]) => [-1, 1].map((side): Blob => ({
-  round: [0.84, 0.36, 0.84], at: side * (x as number), barred: [0.32, up as number, across as number], light: light as number, color: color as string,
-})));
-const BLOBS = [...BULGE, ...BAR];
 
 function material(vertexShader: string, fragmentShader: string, uniforms: Uniforms, kind: 'light' | 'dust', defines: Record<string, number> = {}): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
@@ -92,7 +77,7 @@ function makeOrbits() {
 
 export interface Galaxy {
   group: THREE.Group;
-  update(frame: { dt: number; look: GalaxyLook; bufferHeight: number }): void;
+  update(frame: { dt: number; sceneClock: number; look: GalaxyLook; bufferHeight: number }): void;
   dispose(): void;
 }
 
@@ -100,7 +85,7 @@ export function createGalaxy(): Galaxy {
   const group = new THREE.Group();
   const disposables = new Set<{ dispose(): void }>();
   const halfHeight = val(1), noise = val(noiseTexture());
-  const bar = val(1), ring = val(1), bulge = val(1), tips = val(1), beads = val(1), sgrA = val(1);
+  const bar = val(1), ring = val(1), tips = val(1), beads = val(1), sgrA = val(1);
 
   function add(name: string, order: number, object: THREE.Mesh | THREE.Points): void {
     object.name = name;
@@ -108,8 +93,8 @@ export function createGalaxy(): Galaxy {
     object.frustumCulled = false;
     group.add(object);
   }
-  function points(name: string, order: number, g: THREE.BufferGeometry, gain: THREE.IUniform, fragment = G.FS_STAR, vertex = G.VS_POINT, own: Uniforms = {}): void {
-    const m = material(vertex, fragment, { uHalfH: halfHeight, uGain: gain, uMinPx: val(2), ...own }, 'light');
+  function points(name: string, order: number, g: THREE.BufferGeometry, gain: THREE.IUniform, fragment = G.FS_STAR, vertex = G.VS_POINT, own: Uniforms = {}, kind: 'light' | 'dust' = 'light'): void {
+    const m = material(vertex, fragment, { uHalfH: halfHeight, uGain: gain, uMinPx: val(2), ...own }, kind);
     disposables.add(g).add(m);
     add(name, order, new THREE.Points(g, m));
   }
@@ -147,7 +132,7 @@ export function createGalaxy(): Galaxy {
   const share = BLOBS.map((b) => b.light / total);
   const frame = val(new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(-BAR_ANGLE)));
   for (const above of [false, true]) {
-    points(above ? 'old-stars-above' : 'old-stars-below', above ? 5.1 : 2.1, coreStars(3000, above, share), bulge, G.FS_STAR, G.VS_CORE_POINT, { ...blobs, uFrame: frame });
+    points(above ? 'old-stars-above' : 'old-stars-below', above ? 5.1 : 2.1, coreStars(3000, above, share), val(0.28), G.FS_STAR, G.VS_CORE_POINT, { ...blobs, uFrame: frame });
   }
 
   // ── stars and nebulae ──
@@ -164,12 +149,27 @@ export function createGalaxy(): Galaxy {
   // ── the center ──
   const orbits = makeOrbits();
   const near = new THREE.BufferGeometry();
-  const at = new THREE.BufferAttribute(new Float32Array((ORBITS + 1) * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const at = new THREE.BufferAttribute(new Float32Array(ORBITS * 3), 3).setUsage(THREE.DynamicDrawUsage);
   near.setAttribute('position', at);
-  near.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array([5, 4.4, 3.4, ...orbits.flatMap(() => [2.2, 3.6, 7])]), 3));
-  near.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array([0.04, ...orbits.map(() => 0.08)]), 1));
+  near.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(orbits.flatMap(() => [2.2, 3.6, 7])), 3));
+  near.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(orbits.map(() => 0.08)), 1));
   points('sagittarius-a-star', 7, near, sgrA);
   let clock = 0;
+
+  // ── what was built in T4, still in its place ──
+  const spot = (p: { x: number; y: number; z: number }, color: readonly number[], size: number) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([p.x, p.y, p.z]), 3));
+    g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(color), 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array([size]), 1));
+    return g;
+  };
+  const globular = val(0), sgrB2 = val(0), globularPlace = spot(inGalaxy(globularAt(0)), [2.2, 1.8, 1.2], 0.17);
+  points('dwarf-galaxy', 6.5, spot(inGalaxy(ARM_HOME), [0.9, 0.62, 0.36], 0.16), val(1), G.FS_GLOW);
+  points('globular-cluster', 7.1, globularPlace, globular);
+  // Dark first, then the fires inside it, or it would be lost against the bulge.
+  points('sagittarius-b2-cloud', 5.2, spot(inGalaxy(SGR_B2), [0.5, 0.72, 0.9], 0.3), sgrB2, G.FS_GLOW, G.VS_POINT, {}, 'dust');
+  points('sagittarius-b2', 5.3, spot(inGalaxy(SGR_B2), [1.5, 0.3, 0.42], 0.12), sgrB2, G.FS_GLOW);
 
   let drawn: GalaxyLook | null = null;
   function apply(look: GalaxyLook): void {
@@ -179,23 +179,27 @@ export function createGalaxy(): Galaxy {
     ring.value = look.ring * 0.15;
     beads.value = look.ring;
     tips.value = look.bar ** 2;
-    bulge.value = 0.28 * look.bulge;
     sgrA.value = look.sgrA;
+    globular.value = look.globular;
+    sgrB2.value = look.sgrB2;
     BLOBS.forEach((b, i) => {
       const size = blobs.uSize.value[i].set(
         lerp(b.round[0], b.barred[0], look.bar), lerp(b.round[1], b.barred[1], look.bar), lerp(b.round[2], b.barred[2], look.bar));
       blobs.uAt.value[i].set(b.at * look.bar, 0, 0);
       // The innermost light steps back a little, so the circling stars stand out.
-      const bright = (b.light * look.bulge * (i < 2 ? 1 - 0.35 * look.sgrA : 1)) / (size.x * size.y * size.z);
+      const bright = (b.light * (i < 2 ? 1 - 0.35 * look.sgrA : 1)) / (size.x * size.y * size.z);
       blobs.uCol.value[i].set(tint[i].r * bright, tint[i].g * bright, tint[i].b * bright);
     });
   }
 
   return {
     group,
-    update({ dt, look, bufferHeight }) {
+    update({ dt, sceneClock, look, bufferHeight }) {
       halfHeight.value = bufferHeight / 2;
       apply(look);
+      const g = inGalaxy(globularAt(sceneClock)), place = globularPlace.getAttribute('position') as THREE.BufferAttribute;
+      place.setXYZ(0, g.x, g.y, g.z);
+      place.needsUpdate = true;
       if (look.sgrA <= 0) return;
       clock += dt;
       orbits.forEach((o, i) => {
@@ -204,7 +208,7 @@ export function createGalaxy(): Galaxy {
         let e = mean + o.out * Math.sin(mean);
         for (let k = 0; k < 3; k++) e -= (e - o.out * Math.sin(e) - mean) / (1 - o.out * Math.cos(e));
         const x = Math.cos(e) - o.out, z = Math.sin(e);
-        at.setXYZ(i + 1, o.long.x * x + o.wide.x * z, o.long.y * x + o.wide.y * z, o.long.z * x + o.wide.z * z);
+        at.setXYZ(i, o.long.x * x + o.wide.x * z, o.long.y * x + o.wide.y * z, o.long.z * x + o.wide.z * z);
       });
       at.needsUpdate = true;
     },

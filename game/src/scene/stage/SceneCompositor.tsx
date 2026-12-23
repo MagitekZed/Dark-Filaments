@@ -149,7 +149,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
     if (!incoming || incomingId == null) {
       moveRef.current = null;
-      current.scene.userData.starSwell = undefined;
+      current.scene.userData.starSwell = current.scene.userData.leavingBy = undefined;
       restSky(current.scene, current.camera);
       layers.draws.length = 0;
       layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
@@ -251,13 +251,18 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           // Unseen, from the rig's own pose, where the whole scene is in view.
           draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: 0 });
         }
-        if (f.sky < 1) draws.push({ scene: oldScene, camera: oldCamera, part: 'sky', weight: 1 - f.sky });
+        oldScene.userData.leavingBy = oldCamera;
+        // The old sky and what stands before it are drawn as one for as long as both
+        // are lit, so that a planet still hides the stars behind it.
+        const together = Math.min(1 - f.sky, f.oldLight);
+        if (together > 0) draws.push({ scene: oldScene, camera: oldCamera, part: 'all', weight: together });
+        if (1 - f.sky > together) draws.push({ scene: oldScene, camera: oldCamera, part: 'sky', weight: 1 - f.sky - together });
         if (f.sky > 0) draws.push({ scene: newScene, camera: newCamera, part: 'sky', weight: f.sky });
         const { sameThing, starSwell } = move.nesting;
         oldScene.userData.starSwell = newScene.userData.starSwell = starSwell && starSwell ** f.e;
         if (f.newLight > 0) draws.push({ scene: newScene, camera: newCamera, part: sameThing ? 'around' : 'contents', weight: f.newLight });
         if (sameThing && f.oldLight < 1) draws.push({ scene: newScene, camera: newCamera, part: 'nested', weight: 1 - f.oldLight });
-        if (f.oldLight > 0) draws.push({ scene: oldScene, camera: oldCamera, part: 'contents', weight: f.oldLight });
+        if (f.oldLight > together) draws.push({ scene: oldScene, camera: oldCamera, part: 'contents', weight: f.oldLight - together });
       }
       layers.draws.length = 0;
       layers.draws.push(...draws);

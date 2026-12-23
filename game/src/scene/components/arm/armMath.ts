@@ -73,14 +73,26 @@ export function armPoint(s: number, n = 0, y = 0): [number, number, number] {
   return [c * r + ax * across, y * halfWidth, k * r + az * across];
 }
 
+/** Named structures bought in T4, where they stand. T5 keeps them. */
+export const SGR_B2: readonly [number, number, number] = [4.4, 0.4, 6.4];
+/** The globular cluster, about thirty times too large. Its slow drift stands in for an
+ *  orbit far too long to see. From the shared clock, so T4 and T5 agree on it. */
+export function globularAt(clock: number): [number, number, number] {
+  const orbit = (clock / 240) * Math.PI * 2;
+  return [13 + Math.sin(orbit) * 2, 8 + Math.sin(orbit) * 0.4, 30 + Math.cos(orbit) * 0.8];
+}
+
+/** A place in T4, in the T5 disc's own frame. */
+export function inGalaxy([x, y, z]: readonly [number, number, number]): { x: number; y: number; z: number } {
+  const { scale, angle } = ARM_IN_GALAXY;
+  const c = Math.cos(angle), k = Math.sin(angle);
+  return { x: (x * c + z * k) * scale, y: y * scale, z: (z * c - x * k) * scale };
+}
+
 /** A point on this arm as one of the T5 galaxy's two, in the disc's own frame: the
  *  same spiral, stray for stray, so when T4 closes into T5 the arm the player built
  *  comes to rest on itself. (The other arm is in galaxy/galaxyMath.ts.)
  *  @param r radius in T5 units  @param across half-widths, + on the outer side */
 export function galaxyArmPoint(r: number, across: number, y: number): { x: number; y: number; z: number } {
-  const { scale, angle } = ARM_IN_GALAXY;
-  const s = (ARM.r0 - r / scale) / Math.sin(ARM.pitch);
-  const [ax, ay, az] = armPoint(s, across, y);
-  const c = Math.cos(angle), k = Math.sin(angle);
-  return { x: (ax * c + az * k) * scale, y: ay * scale, z: (az * c - ax * k) * scale };
+  return inGalaxy(armPoint((ARM.r0 - r / ARM_IN_GALAXY.scale) / Math.sin(ARM.pitch), across, y));
 }

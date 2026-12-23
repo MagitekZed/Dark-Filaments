@@ -287,7 +287,7 @@ void main() {
   float len = length(d);
   d /= max(len, 0.001);
   float life = smoothstep(0.0, 0.2, q) * (1.0 - smoothstep(0.8, 1.0, q));
-  float vis = shown(aD.y) * ends(s) * life * smoothstep(12.0, 24.0, a.w) * (1.0 - smoothstep(62.0, 78.0, a.w));
+  float vis = shown(aD.y) * ends(s) * life * smoothstep(12.0, 24.0, a.w) * (1.0 - smoothstep(105.0, 130.0, a.w));
   float px = clamp(len * 1.1, uMinPx, uMaxPx * uDensity);
   vR = vec4(d.x, -d.y, max(1.4, uHalfH * 0.0024) / px, 0.0);
   vC = aCol * uGain * vis * (1.0 + 4.0 * waveAt(s));
@@ -437,13 +437,17 @@ ${SPIRAL_NOISE}
 void main() {
   float r = length(vX), a = atan(vX.y, vX.x), L = log(max(r, 0.5));
   float t = texture2D(uNoise, vX * 0.011).r * 0.6 + texture2D(uNoise, vX * 0.031).r * 0.4;
-  vec4 streak = spiralNoise(L, a, 2.4, 3.0, 1.1, vec2(0.13, 0.4));
-  vec4 fine = spiralNoise(L, a, 2.2, 7.0, 3.4, vec2(0.6, 0.1));
-  vec4 swirl = spiralNoise(L + (streak.b - 0.5) * 0.1, a, 2.4, 5.0, 1.6, vec2(0.31, 0.77));
+  // Round lumps bend, break up and roughen the spiral dust. Left to itself it is
+  // all long smooth strokes, like water going down a drain.
+  vec4 lump = texture2D(uNoise, vX * 0.04 + 0.3), grit = texture2D(uNoise, vX * 0.13 + 0.6);
+  float bent = L + (lump.b - 0.5) * 0.10 + (grit.b - 0.5) * 0.035;
+  vec4 streak = spiralNoise(bent, a, 2.4, 3.0, 1.1, vec2(0.13, 0.4));
+  vec4 fine = spiralNoise(bent, a, 2.2, 14.0, 3.4, vec2(0.6, 0.1));
+  vec4 swirl = spiralNoise(bent, a, 2.4, 10.0, 1.6, vec2(0.31, 0.77));
   vec3 c = mix(vec3(0.36, 0.17, 0.072), vec3(0.40, 0.36, 0.50), smoothstep(6.0, 44.0, r));
   float outside = smoothstep(14.0, 30.0, r);
   c *= mix(0.45 + 0.9 * t, 0.62 + 0.6 * t + 0.5 * (streak.r - 0.5) + 0.4 * (fine.b - 0.5), outside);
-  float tau = (smoothstep(0.5, 1.0, swirl.g) * (0.25 + 1.0 * t) + smoothstep(0.55, 1.0, fine.a) * 0.35) * outside;
+  float tau = (smoothstep(0.5, 1.0, swirl.g) * 1.1 * smoothstep(0.25, 0.8, lump.r) + smoothstep(0.55, 1.0, fine.a) * 0.35) * (0.4 + 0.9 * grit.g) * outside;
   c *= exp(-tau * ${EXTINCTION});
   gl_FragColor = vec4(c * uGain * exp(-r / 26.0) * mix(0.45, 1.0, smoothstep(0.0, 14.0, r)) * smoothstep(88.0, 60.0, r), 1.0);
 }`;

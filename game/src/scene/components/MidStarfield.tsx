@@ -9,7 +9,6 @@ interface MidStarfieldProps {
   innerRadius?: number
   /** Outer radius. */
   outerRadius?: number
-  opacity?: number
 }
 
 // Middle-distance star sprinkle — fills the volume between the named
@@ -36,7 +35,6 @@ export function MidStarfield({
   count = 320,
   innerRadius = 55,
   outerRadius = 95,
-  opacity = 0.85,
 }: MidStarfieldProps) {
   const texture = useMemo(() => sparkTexture(), [])
 
@@ -88,7 +86,7 @@ export function MidStarfield({
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
-        opacity={opacity}
+        opacity={0.85}
         alphaTest={0.01}
       />
     </points>

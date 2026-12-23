@@ -26,12 +26,17 @@ const MAX_DT = 0.1;
 // Seconds for each to arrive once bought.
 const ARRIVE = { bar: 10, ring: 4, sgrA: 6 };
 const RING_AT = 0.9;
+// The open upgrade sheet hides the center, where all of this happens, so it waits
+// until a moment after the sheet has closed.
+const AFTER_SHEET = 0.25;
 
 export function Galaxy() {
   const levels = useSceneLevels();
   // Until the first engine snapshot nothing is known to be owned, which is not the
   // same as owning nothing: easing from there would replay every purchase.
   const hydrated = useStore((s) => s.snapshot !== null);
+  const covered = useStore((s) => s.sheetOpen);
+  const uncovered = useRef(Infinity); // seconds since the sheet closed
   const here = useRef<{ bar: number; ring: number; sgrA: number } | null>(null);
   const body = useRef<THREE.Group>(null);
   const gl = useThree((s) => s.gl);
@@ -46,19 +51,26 @@ export function Galaxy() {
     };
   }, [galaxy]);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, MAX_DT);
     if (body.current) body.current.rotation.y += dt * GALAXY_SPIN_RATE;
     if (!hydrated) return;
     const bar = levels['Bar Structure'] ? 1 : 0, sgrA = levels['Sagittarius A*'] ? 1 : 0;
     // Restored from a save, they are simply there.
     const now = (here.current ??= { bar, ring: bar, sgrA });
-    now.bar = Math.min(bar, now.bar + dt / ARRIVE.bar);
-    now.ring = Math.min(bar, now.ring + (now.bar >= RING_AT ? dt / ARRIVE.ring : 0));
-    now.sgrA = Math.min(sgrA, now.sgrA + dt / ARRIVE.sgrA);
+    uncovered.current = covered ? 0 : uncovered.current + dt;
+    const step = uncovered.current >= AFTER_SHEET ? dt : 0;
+    now.bar = Math.min(bar, now.bar + step / ARRIVE.bar);
+    now.ring = Math.min(bar, now.ring + (now.bar >= RING_AT ? step / ARRIVE.ring : 0));
+    now.sgrA = Math.min(sgrA, now.sgrA + step / ARRIVE.sgrA);
     galaxy.update({
       dt,
-      look: { bulge: 1, bar: smootherstep(now.bar), ring: smootherstep(now.ring), sgrA: smootherstep(now.sgrA) },
+      sceneClock: clock.elapsedTime,
+      look: {
+        globular: levels['Globular Cluster'] ? 1 : 0,
+        sgrB2: levels['Sagittarius B2'] ? 1 : 0,
+        bar: smootherstep(now.bar), ring: smootherstep(now.ring), sgrA: smootherstep(now.sgrA),
+      },
       bufferHeight: gl.domElement.height,
     });
   });

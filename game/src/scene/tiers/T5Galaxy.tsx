@@ -13,7 +13,6 @@ import { Galaxy } from '../components/Galaxy';
 import { Starfield } from '../components/Starfield';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { BackgroundGalaxies } from '../components/BackgroundGalaxies';
-import { ForegroundStars } from '../components/ForegroundStars';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { GALAXY_VIEW_TILT } from '../sceneParams';
 
@@ -24,7 +23,6 @@ export function T5Galaxy() {
         <DeepStarfield />
         <BackgroundGalaxies />
         <Starfield />
-        <ForegroundStars />
       </SkyBackdrop>
       {/* tilted, so we view it three-quarters from above */}
       <group rotation={GALAXY_VIEW_TILT}>

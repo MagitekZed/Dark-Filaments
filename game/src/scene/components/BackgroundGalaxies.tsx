@@ -249,7 +249,7 @@ export function BackgroundGalaxies() {
     return { positions, colors }
   }, [])
 
-  // slow drift in the opposite sense from ForegroundStars — parallax cue
+  // slow drift, against the way the disc turns
   useFrame((_, delta) => {
     if (groupRef.current) groupRef.current.rotation.y += delta * 0.0018
   })

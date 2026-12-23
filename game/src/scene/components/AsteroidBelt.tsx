@@ -20,8 +20,6 @@ interface AsteroidBeltProps {
   colors?: string[]
   /** Particle size override. */
   particleSize?: number
-  /** Live-tweenable opacity on the points material. */
-  opacity?: number
   /** World size of one unit of the scene it is drawn in. */
   scale?: number
 }
@@ -54,7 +52,6 @@ export function AsteroidBelt({
   midOrbitPeriod = 195,
   colors: colorOverride,
   particleSize = 0.048,
-  opacity = 1.0,
   scale = 1,
 }: AsteroidBeltProps) {
   const geomRef = useRef<THREE.BufferGeometry>(null)
@@ -141,7 +138,6 @@ export function AsteroidBelt({
         alphaMap={texture}
         depthWrite={false}
         transparent
-        opacity={opacity}
       />
     </points>
   )

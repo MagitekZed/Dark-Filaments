@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useStore } from '../../store'
 
 // Subhalo — the T3 hidden-channel visual (SD-2: dark matter is inferred, not
 // rendered).
@@ -28,33 +29,34 @@ interface SubhaloSignatureProps {
   center?: [number, number, number]
   /** Einstein radius — sits just beyond the visible stellar population. */
   radius?: number
+  /** False when it was already owned: then it is simply there. */
+  freshStart?: boolean
 }
 
 const RING_VERTEX = /* glsl */ `
-  varying float vAngle;
+  varying vec2 vAt;
   void main() {
-    // Angle around the ring's main circle (torus lies in local xy plane).
-    vAngle = atan(position.y, position.x);
+    vAt = position.xy;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
 
-// Alpha brightens into a few arcs around the ring (where a background source
-// aligns) and shimmers slowly — a lens flickering as the line of sight wanders,
-// never a solid object.
+// A few arcs where a background source lines up, thinning to nothing between them,
+// that wander and shimmer slowly as the line of sight does. Never a closed circle:
+// that would be an object.
 const RING_FRAGMENT = /* glsl */ `
   uniform vec3 uColor;
-  uniform float uIntensity;
-  uniform float uTime;
-  varying float vAngle;
+  uniform float uIntensity, uTime, uRadius;
+  varying vec2 vAt;
   void main() {
-    float arcs =
-      0.68 + 0.32 * sin(vAngle * 2.0 + uTime * 0.18) *
-                    cos(vAngle * 3.0 - uTime * 0.11);
-    arcs = clamp(arcs, 0.0, 1.0);
-    float shimmer = 0.82 + 0.18 * sin(uTime * 0.9 + vAngle * 5.0);
-    float alpha = uIntensity * arcs * shimmer;
-    gl_FragColor = vec4(uColor * alpha, alpha);
+    float a = atan(vAt.y, vAt.x);
+    float arcs = smoothstep(0.42, 0.95, 0.5 + 0.34 * sin(a * 2.0 + uTime * 0.05 + 0.6) + 0.24 * sin(a * 3.0 - uTime * 0.04 + 2.1));
+    float width = uRadius * (0.004 + 0.011 * arcs);
+    float d = (length(vAt) - uRadius) / width;
+    // Sharp outside, softer toward the mass that bends it.
+    float line = exp(-d * d * (d > 0.0 ? 1.6 : 0.7));
+    float shimmer = 0.85 + 0.15 * sin(uTime * 0.9 + a * 5.0);
+    gl_FragColor = vec4(uColor * uIntensity * arcs * line * shimmer, 1.0);
   }
 `
 
@@ -64,32 +66,42 @@ export function SubhaloSignature({
   level,
   center = [0, 0, 0],
   radius = 18,
+  freshStart = true,
 }: SubhaloSignatureProps) {
   const { camera } = useThree()
   const groupRef = useRef<THREE.Group>(null)
-  const timeRef = useRef(0)
+  const materialRef = useRef<THREE.ShaderMaterial>(null)
+  // Before the first engine snapshot nothing is known to be owned; what appears with
+  // it was not just bought.
+  const hydrated = useStore((s) => s.snapshot !== null)
+  const settled = useRef(false)
   const tmpCenter = useRef(new THREE.Vector3())
 
-  // Peak intensity is low and saturating — never a bright object. L1≈0.03,
-  // L25≈0.10, L99≈0.16.
   const uniforms = useMemo(
     () => ({
       uColor: { value: RING_COLOR },
       uIntensity: { value: 0 },
       uTime: { value: 0 },
+      uRadius: { value: radius },
     }),
-    [],
+    [radius],
   )
 
   // Low and saturating — never a bright object, but perceptible as bent light.
-  // L1≈0.06, L25≈0.16, L99≈0.24.
-  const targetIntensity = level <= 0 ? 0 : Math.min(0.24, 0.22 * Math.sqrt(level / 99) + 0.04)
+  const targetIntensity = level <= 0 ? 0 : 0.024 + 0.13 * Math.sqrt(Math.min(1, level / 99))
 
-  useFrame((_, delta) => {
-    timeRef.current += delta
-    uniforms.uTime.value = timeRef.current
-    // Ease intensity toward target so a fresh purchase fades the ring in.
-    uniforms.uIntensity.value += (targetIntensity - uniforms.uIntensity.value) * Math.min(1, delta * 1.5)
+  useFrame(({ clock }, delta) => {
+    // The live material's own uniforms: React Three Fiber copies the prop, so
+    // writing to `uniforms` here would change nothing on screen.
+    const live = materialRef.current?.uniforms
+    if (live) {
+      live.uTime.value = clock.elapsedTime
+      const jump = !settled.current && (!freshStart || !hydrated)
+      live.uIntensity.value = jump
+        ? targetIntensity
+        : live.uIntensity.value + (targetIntensity - live.uIntensity.value) * Math.min(1, delta * 1.5)
+    }
+    if (hydrated) settled.current = true
     // Face the camera so the arcs stay tangential to the line of sight.
     if (groupRef.current) {
       tmpCenter.current.fromArray(center)
@@ -102,10 +114,11 @@ export function SubhaloSignature({
   return (
     <group ref={groupRef} position={center}>
       <mesh>
-        <torusGeometry args={[radius, 0.22, 10, 200]} />
+        <ringGeometry args={[radius * 0.9, radius * 1.06, 160, 1]} />
         <shaderMaterial
           vertexShader={RING_VERTEX}
           fragmentShader={RING_FRAGMENT}
+          ref={materialRef}
           uniforms={uniforms}
           transparent
           depthWrite={false}

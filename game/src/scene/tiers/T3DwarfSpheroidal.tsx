@@ -50,7 +50,7 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   'Draco Dwarf': (fresh) => (
     <Fragment>
       <CompanionDwarf dwarf={COMPANIONS['Draco Dwarf']} freshStart={fresh} />
-      <SubhaloSignature level={28} center={[...COMPANIONS['Draco Dwarf'].center]} radius={7} />
+      <SubhaloSignature level={28} center={[...COMPANIONS['Draco Dwarf'].center]} radius={7} freshStart={fresh} />
     </Fragment>
   ),
 }

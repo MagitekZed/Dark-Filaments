@@ -34,7 +34,6 @@ import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
 import { useSceneLevels } from '../hooks/useEngineScene';
-import { useNamedOneShots } from '../hooks/useNamedOneShots';
 
 // ─── Authoring constants (lifted verbatim from the spike's T2Scene) ──────
 
@@ -110,9 +109,6 @@ export const WOLF_RAYET_HOST_INDICES = [11, 10, 9];
 export function T2StellarNeighborhood() {
   // Engine-driven: owned upgrade levels replace the spike's mock T2Controls.
   const levels = useSceneLevels();
-  // STUB plumbing exercised (named one-shots; see useNamedOneShots).
-  const oneShots = useNamedOneShots(2);
-  void oneShots;
 
   const lvl = (name: string): number => levels[name] ?? 0;
   const owned = (name: string): boolean => lvl(name) >= 1;

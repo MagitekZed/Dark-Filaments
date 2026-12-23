@@ -185,7 +185,6 @@ const FRAGMENT_SHADER = /* glsl */`
 `
 
 const CORONA_FRAGMENT = /* glsl */`
-  uniform float uTime;
   uniform vec3  uColor;
   varying vec3 vPosition;
   varying vec3 vNormal;
@@ -226,14 +225,14 @@ export function Star({
   }), [temperature, brightness])
 
   const coronaUniforms = useMemo(() => ({
-    uTime:  { value: 0 },
     uColor: { value: new THREE.Color('#ffd28a') },
   }), [])
 
   useFrame(({ clock }) => {
     // From the shared clock, so the same star drawn by two scenes looks the same.
+    const t = clock.elapsedTime
     if (surfaceMatRef.current) {
-      surfaceUniforms.uTime.value = clock.elapsedTime
+      surfaceMatRef.current.uniforms.uTime.value = t
       // The "current" brightness baseline. When a parent has supplied an
       // override ref (e.g. Wolf-Rayet activation lerping baseline → WR
       // brightness over time), use that as the base; otherwise the prop.
@@ -244,7 +243,6 @@ export function Star({
       // always recomputed from the base brightness — no drift across resets.
       let modulated = baseBrightness
       if (scintillation && scintillation.amplitude > 0) {
-        const t = surfaceUniforms.uTime.value
         const wobble = Math.sin(
           (t / scintillation.period) * Math.PI * 2 + scintillation.phase,
         )
@@ -276,7 +274,7 @@ export function Star({
     // surface boil. The Sun actually rotates at ~25 days; visible cycle here
     // is a few minutes per spin.
     if (surfaceMeshRef.current) {
-      surfaceMeshRef.current.rotation.y = clock.elapsedTime * 0.05
+      surfaceMeshRef.current.rotation.y = t * 0.05
     }
   })
 

@@ -112,7 +112,7 @@ Every tier-up is one idea: the camera pulls back until everything the player bui
 - **T1→T2:** the whole solar system, planets, belts, comet and all, ends up small beside its neighbours. It is the same thing drawn in both tiers, so the planets are on the same orbits before and after. The neighbours begin as points in T1's sky. Every star is drawn larger than true scale from out here (from far away a star is its glare), so the sun shrinks less than its planets do.
 - **T2→T3:** the player's sun, its neighbours, and (if owned) its partner star and the open cluster with its blue cloud end up among the dwarf's old stars, off to one side.
 - **T3→T4:** the dwarf, with its streams and companions, becomes a knot of old amber stars just above the arm.
-- **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The second arm fills in across the disc. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
+- **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The globular cluster and Sagittarius B2 stay where they were, small. The second arm fills in across the disc. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
 
 Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With reduced motion set, a tier-up is a short dissolve.
 
@@ -159,7 +159,7 @@ Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With r
 
 The peak palette: full chromatic range, maximum bloom, maximum particle counts the device can handle.
 
-**Tier transition:** when the player advances *into* this tier, the camera does the longest, most dramatic pull-out of the entire game. The Galaxy-tier galaxy they were managing becomes one of the bright points in this new scene. The transition takes ~2 seconds. Audio swells to its peak track. The peak flavor line fades in.
+**Tier transition:** when the player advances *into* this tier, the camera does the longest, most dramatic pull-out of the entire game. The Galaxy-tier galaxy they were managing becomes one of the bright points in this new scene. *(Every tier-up is now one 9-second move, see "How one tier becomes the next"; this one should be the longest.)* Audio swells to its peak track. The peak flavor line fades in.
 
 **Tap reactivity:** Entire galaxies drift slightly toward each other on each tap. The reaction is *scale-changing*. This is the tier where every tap feels enormous. The intergalactic filaments pulse with light.
 
@@ -250,7 +250,7 @@ Bottom sheet pattern. Drag up from the bottom edge or tap the upgrades icon. The
 
 Sheet contents:
 - Available upgrades, named with real cosmological terminology (*Orbital Resonance*, *Tidal Streams*, *Gravitational Lensing*)
-- Each upgrade shows: name, brief description (one line, in narrator voice), cost, current level
+- Each upgrade shows: name, brief description (one line, clinical register per the Two-voice UI rule), cost, current level
 - Tap an upgrade to purchase. No confirmation dialog — speed of interaction matters in idle games
 - Drag the sheet down or tap outside to dismiss
 
@@ -259,7 +259,7 @@ Card surface composition is governed by the **Upgrade cards are prose-first** lo
 The game does not pause when the menu is open. Passive accumulation continues. Time still passes. The universe doesn't pause for shopping. Pausing would be the universe granting a mercy it doesn't grant.
 
 ### Tier transition
-Not a UI screen. A 3D camera pull-out (~2 seconds). The play area transforms continuously. Audio crossfades to the next track. The peak flavor line fades in *during* the camera move, not after.
+Not a UI screen. A 3D camera pull-out (9 seconds; §3). The play area transforms continuously. Audio crossfades to the next track. The peak flavor line fades in *during* the camera move, not after.
 
 The Galaxy → Local Group transition (T5→T6, the PEAK) is given the longest and most dramatic camera move in the game.
 

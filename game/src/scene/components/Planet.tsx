@@ -497,7 +497,6 @@ export function Planet({
     const t = state.clock.elapsedTime
     const angle = initialOrbitAngle + (Math.PI * 2 / orbitPeriod) * t
     const spin = (Math.PI * 2 / rotationPeriod) * t
-    planetUniforms.uTime.value = t
 
     if (orbitRef.current) {
       orbitRef.current.position.x = Math.cos(angle) * orbitRadius
@@ -526,6 +525,7 @@ export function Planet({
     planetUniforms.uBoost.value = boostValue
     const liveMat = planetRef.current?.material as THREE.ShaderMaterial | undefined
     if (liveMat?.uniforms?.uBoost) liveMat.uniforms.uBoost.value = boostValue
+    if (liveMat?.uniforms?.uTime) liveMat.uniforms.uTime.value = t
   })
 
   return (

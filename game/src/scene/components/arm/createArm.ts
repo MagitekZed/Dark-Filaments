@@ -13,7 +13,7 @@
 
 import * as THREE from 'three';
 import { armLook, BULGE_STATES, type ArmLook } from './armLook';
-import { armPoint } from './armMath';
+import { armPoint, globularAt, SGR_B2 } from './armMath';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
 import { noiseTexture, puffTexture } from './armTextures';
 import { nestingFor } from '../../transitions/nestings';
@@ -57,10 +57,6 @@ function material(vertexShader: string, fragmentShader: string, uniforms: Unifor
 // ── where the named structures sit ──
 // Drawn about nine times too large and nine times too far out, so its size and
 // its distance from the center stay in true proportion to each other.
-const SGR_B2: Vec3 = [4.4, 0.4, 6.4];
-// About thirty times too large. Its drift stands in for an orbit far too slow to
-// see.
-const GLOBULAR: Vec3 = [13, 8, 30];
 
 // Seconds for each to arrive once bought.
 const ARRIVE = { sgrB2: 6, globular: 7, nucleus: 7.5 };
@@ -109,6 +105,8 @@ const NAMED = ['sgrB2', 'globular', 'nucleus'] as const;
 
 export interface ArmFrame {
   dt: number;
+  /** The clock every scene shares, for what T5 shows too. */
+  sceneClock: number;
   levels: Record<string, number>;
   /** The upgrade sheet is open over the scene. */
   covered: boolean;
@@ -248,7 +246,7 @@ export function createArm(): Arm {
   sprites(8, T.hiiStars(), G.VS_ARM, G.FS_STAR, { ...starLight({ uGain: val(1), uReveal: hiiReveal }), ...onArm(PINK_LAG) });
 
   const motionReveal = val(0), motionLength = val(1);
-  sprites(8, T.motionStars(), G.VS_STREAK, G.FS_STREAK, { ...onArm(), uGain: val(0.22), uReveal: motionReveal, uLen: motionLength, uMinPx: val(8), uMaxPx: val(80), uNear: near(3, 9) });
+  sprites(8, T.motionStars(), G.VS_STREAK, G.FS_STREAK, { ...onArm(), uGain: val(0.5), uReveal: motionReveal, uLen: motionLength, uMinPx: val(8), uMaxPx: val(80), uNear: near(3, 9) });
 
   // ── named structures ──
   const cocoonGain = val(0), emberGain = val(0), echo = val(0);
@@ -256,8 +254,8 @@ export function createArm(): Arm {
   sprites(6.5, T.cocoonDust(), G.VS_FREE_DUST, G.FS_PUFF, { ...inWorld(), uOffset: atB2, uPuff: puff, uGain: cocoonGain, uMinPx: val(2), uMaxPx: val(80) }, 'dust');
   sprites(6.6, cocoonEmbers(46, [-SGR_B2[0], -SGR_B2[1], -SGR_B2[2]]), G.VS_EMBERS, G.FS_GLOW, { ...inWorld(), uOffset: atB2, uGain: emberGain, uEcho: echo, uMinPx: val(2), uMaxPx: val(40) });
 
-  const globularReveal = val(0), globularAt = val(new THREE.Vector3(...GLOBULAR));
-  sprites(8, T.globularStars(), G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: globularAt, uGain: val(0.75), uReveal: globularReveal, uMinPx: val(2), uMaxPx: val(9) });
+  const globularReveal = val(0), globularPlace = val(new THREE.Vector3());
+  sprites(8, T.globularStars(), G.VS_FREE, G.FS_STAR, { ...inWorld(), uOffset: globularPlace, uGain: val(0.75), uReveal: globularReveal, uMinPx: val(2), uMaxPx: val(9) });
 
   const nucleus = val(0);
   sprites(7.5, T.nucleusLight(), G.VS_FREE, G.FS_GLOW, { ...inWorld(), uOffset: val(new THREE.Vector3()), uGain: nucleus, uMinPx: val(2), uMaxPx: val(700) });
@@ -353,7 +351,7 @@ export function createArm(): Arm {
   return {
     group,
 
-    update({ dt, levels, covered, bufferHeight, pixelRatio }) {
+    update({ dt, sceneClock, levels, covered, bufferHeight, pixelRatio }) {
       const target = armLook(levels);
       ease(target, covered, dt);
       halfHeight.value = bufferHeight / 2;
@@ -377,8 +375,8 @@ export function createArm(): Arm {
       youngLow.value = 0.5 * h;
       youngHigh.value = 0.3 + 0.6 * h;
       starReveal.value = 0.55 + 0.255 * (d + h);
-      motionReveal.value = m > 0.001 ? 0.15 + 0.9 * m : 0;
-      motionLength.value = (1.3 + 1.5 * m) * (1 + 0.3 * smooth(now.sgrB2));
+      motionReveal.value = m > 0.001 ? 0.3 + 0.76 * m : 0;
+      motionLength.value = (2.0 + 1.4 * m) * (1 + 0.3 * smooth(now.sgrB2));
 
       bulgeStars.value = b.stars;
       bulge.uRad.value = b.radius;
@@ -394,8 +392,7 @@ export function createArm(): Arm {
       emberGain.value = smooth((now.sgrB2 - 0.42) / 0.58);
       echo.value = now.sgrB2 > 0 ? Math.min(1, Math.max(0, (sinceNucleus - ECHO_DELAY) / ECHO_SECONDS)) : 0;
       globularReveal.value = now.globular * 1.07;
-      const orbit = (clock / 240) * Math.PI * 2;
-      globularAt.value.set(GLOBULAR[0] + Math.sin(orbit) * 2, GLOBULAR[1] + Math.sin(orbit) * 0.4, GLOBULAR[2] + Math.cos(orbit) * 0.8);
+      globularPlace.value.set(...globularAt(sceneClock));
 
       // Gas first, then the point of light, then a slow uneven waver.
       feeding.value = 0.012 * smooth((now.nucleus * ARRIVE.nucleus) / 2);

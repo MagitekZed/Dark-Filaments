@@ -10,8 +10,6 @@ interface ZodiacalLightProps {
   count?: number
   /** Vertical thickness — keep small, real zodiacal dust is tightly in-plane. */
   thickness?: number
-  /** Live-tweenable opacity on the points material. */
-  opacity?: number
   /** World size of one unit of the scene it is drawn in. */
   scale?: number
 }
@@ -37,7 +35,6 @@ export function ZodiacalLight({
   outerRadius = 9.5,
   count = 1500,
   thickness = 0.10,
-  opacity = 0.50,
   scale = 1,
 }: ZodiacalLightProps) {
   const texture = useMemo(() => discTexture(), [])
@@ -92,7 +89,7 @@ export function ZodiacalLight({
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
-        opacity={opacity}
+        opacity={0.5}
       />
     </points>
   )

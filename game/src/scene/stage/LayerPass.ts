@@ -2,9 +2,9 @@
 // live layer(s) into the buffer bloom reads from.
 //
 // At rest that is one scene drawn once, exactly what three's RenderPass does.
-// During a tier-up each scene's sky and contents are drawn separately and added
-// together, each with its own weight: the contents of both stay whole while only
-// the difference between the two skies is blended.
+// During a tier-up the two scenes are added together. A scene's sky and contents can
+// be drawn apart, each with its own weight: the contents of both stay whole while
+// only the difference between the two skies is blended.
 
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';

@@ -96,8 +96,7 @@ export const GALAXY_VIEW_TILT: [number, number, number] = [-0.45, 0, 0.18];
 // cameraPosition and cameraFov only seed the camera; the tier's rig (cameraSway,
 // cameraDrift, a static hold, or the generic drift) sets it from the first frame.
 //
-// Tiers without an authored scene yet fall back to the T1 framing (the
-// registry mounts a quiet default scene for them — see tiers/registry.ts).
+// Tiers without a scene yet use DEFAULT_SCENE_PARAMS below.
 export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
   1: {
     // Captured framing (2026-05-23, composed in dev free-look) used as the ANCHOR

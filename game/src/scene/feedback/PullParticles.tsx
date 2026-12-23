@@ -217,11 +217,10 @@ export function PullParticles({
   // at the same pixel size as a non-custom point. Updated on resize.
   const flashUniforms = useMemo(
     () => ({ uScale: { value: size.height / 2 } }),
-    // size.height is captured initially; the resize effect below keeps it live.
+    // size.height is captured initially; the uniforms-uScale-value prop keeps it live.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
-  flashUniforms.uScale.value = size.height / 2
 
   // Spawn helper. Finds a dead slot (or recycles the oldest) and seeds
   // it with a random direction + speed. Speed is sampled from a range
@@ -254,8 +253,7 @@ export function PullParticles({
     )
     // Scintillation: each particle gets its own phase and frequency so
     // the burst shimmers without all particles flickering in lockstep.
-    // Frequency range ~3-7 Hz gives a fast-twinkle (matches the existing
-    // TwinklingStars / Star scintillation pattern, scaled faster).
+    // Frequency range ~3-7 Hz gives a fast twinkle.
     slot.twinklePhase = Math.random() * Math.PI * 2
     slot.twinkleFreq  = (3.0 + Math.random() * 4.0) * Math.PI * 2  // rad/sec
   }
@@ -505,6 +503,7 @@ export function PullParticles({
           vertexShader={FLASH_VERT}
           fragmentShader={FLASH_FRAG}
           uniforms={flashUniforms}
+          uniforms-uScale-value={size.height / 2}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           transparent

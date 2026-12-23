@@ -31,10 +31,10 @@ interface RocheLobeOverflowProps {
 // companion doesn't appear. (Once Binary Partner is wired in, the
 // companion will live there and RLO just adds the stream on top.)
 
-const BASE_PARTICLE_COUNT = 150  // particles at L25 baseline (more for vortex density)
+const BASE_PARTICLE_COUNT = 900  // particles at L25 baseline (more for vortex density)
 const STREAM_FLOW_PERIOD  = 1.4  // seconds per particle traversal
 const STREAM_BOW          = 0.35 // perpendicular curve amount (× binary distance)
-const PARTICLE_SIZE       = 0.10
+const PARTICLE_SIZE       = [0.12, 0.2] // at level 1 and from level 25
 // Vortex shape: particles disperse around the donor and funnel toward
 // the accretor. Radius starts wide and tapers via (1-t)^TAPER_POWER.
 const VORTEX_RADIUS_MULT  = 1.10 // initial spread radius (× donorRadius)
@@ -204,7 +204,7 @@ export function RocheLobeOverflow({
       // Warm orange palette. Brightness rises toward the accretor end
       // (gas heating up as Kepler velocities increase / shock-impact),
       // and per-particle jitter adds bright sparkles in the mix.
-      const brightness = (0.45 + 0.55 * t) * peakAlpha * brightnessJitter[i]
+      const brightness = 2.2 * (0.45 + 0.55 * t) * peakAlpha * brightnessJitter[i]
       colArr[i * 3 + 0] = 1.00 * brightness
       colArr[i * 3 + 1] = 0.70 * brightness
       colArr[i * 3 + 2] = 0.32 * brightness
@@ -230,7 +230,7 @@ export function RocheLobeOverflow({
         />
       </bufferGeometry>
       <pointsMaterial
-        size={PARTICLE_SIZE}
+        size={PARTICLE_SIZE[0] + (PARTICLE_SIZE[1] - PARTICLE_SIZE[0]) * Math.min(1, Math.sqrt(level / 25))}
         sizeAttenuation
         map={texture}
         vertexColors

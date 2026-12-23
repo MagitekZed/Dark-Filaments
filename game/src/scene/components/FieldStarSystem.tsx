@@ -63,6 +63,7 @@ function pseudoRandom(seed: number, salt: number): number {
 const WR_COLOR_END_S = 1.5
 const WR_GROWTH_END_S = 3.5
 const WR_PLUME_DELAY_S = WR_GROWTH_END_S
+const COMES_IN_S = 0.9
 
 // Pick hot/cool prominence palette per spectral class.
 // 0 = deep red M dwarf, 1 = blue-white B/O.
@@ -117,6 +118,8 @@ export function FieldStarSystem({
   const brightnessOverrideRef = useRef<number | null>(null)
   const [plumesVisible, setPlumesVisible] = useState(false)
   const t = useRef(0)
+  const inFrame = useRef<number | null>(null) // seconds in view, during a move
+  const framed = useMemo(() => new THREE.Vector3(), [])
 
   const bobParams = useMemo(() => ({
     px: pseudoRandom(seed, 1) * Math.PI * 2,
@@ -151,7 +154,21 @@ export function FieldStarSystem({
       )
       // During T1→T2 every star starts as the point it was in T1's sky and swells
       // to the size it is drawn at here, as the player's own sun does.
-      groupRef.current.scale.setScalar((scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL)
+      let size = (scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL
+      // When the camera pulls out of T2, stars from behind it come into frame close
+      // by. Bloom only sees what is on screen, so a whole halo would light at once.
+      // One that was not in or near the frame at the start swells from a point.
+      const eye: THREE.Camera | undefined = scene.userData.leavingBy
+      if (eye) {
+        const at = framed.copy(groupRef.current.position).project(eye)
+        const within = (k: number) => at.z < 1 && Math.abs(at.x) < k && Math.abs(at.y) < k
+        inFrame.current ??= within(1.6) ? COMES_IN_S : 0
+        if (inFrame.current > 0 || within(1.03)) inFrame.current += Math.min(delta, 0.05)
+        size *= Math.max(0.02, THREE.MathUtils.smoothstep(inFrame.current, 0, COMES_IN_S))
+      } else {
+        inFrame.current = null
+      }
+      groupRef.current.scale.setScalar(size)
     }
     // WR three-phase activation. Star renders at WR-target values (radius,
     // temperature, brightness) from the moment of activation, but each

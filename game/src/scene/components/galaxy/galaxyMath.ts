@@ -121,6 +121,27 @@ export function spurRadius(arm: number, i: number, m: number): number {
 export const alongT4 = (r: number): number => (ARM.r0 - r / ARM_IN_GALAXY.scale) / Math.sin(ARM.pitch);
 export const radiusFromT4 = (s: number): number => (ARM.r0 - s * Math.sin(ARM.pitch)) * ARM_IN_GALAXY.scale;
 
+// ── the old center, as blobs of light ─────────────────────────────────────────
+//
+// Each is [distance along the bar, sizes along / up / across, light, color], first
+// as part of the round bulge and then as part of the bar. Its total light is the
+// same in both: a bar is made of stars that were already there.
+export interface Blob { round: readonly [number, number, number]; at: number; barred: readonly [number, number, number]; light: number; color: string }
+const BULGE: readonly Blob[] = [
+  { round: [0.085, 0.07, 0.085], at: 0, barred: [0.085, 0.07, 0.085], light: 0.00016, color: '#fff0d8' },
+  { round: [0.28, 0.2, 0.28], at: 0, barred: [0.25, 0.16, 0.2], light: 0.001, color: '#ffe0b4' },
+  { round: [0.52, 0.35, 0.52], at: 0, barred: [0.58, 0.27, 0.4], light: 0.0084, color: '#f8c88c' },
+];
+const BAR: readonly Blob[] = [
+  [0.24, 0.2, 0.36, 0.0064, '#f3c48e'],
+  [0.73, 0.18, 0.34, 0.0076, '#f3c48e'],
+  [1.22, 0.13, 0.28, 0.0072, '#e8b684'],
+  [1.76, 0.09, 0.21, 0.0062, '#d9a878'],
+].flatMap(([x, up, across, light, color]) => [-1, 1].map((side): Blob => ({
+  round: [1.05, 0.45, 1.05], at: side * (x as number), barred: [0.32, up as number, across as number], light: light as number, color: color as string,
+})));
+export const BLOBS: readonly Blob[] = [...BULGE, ...BAR];
+
 // ── the bar's two dust lanes ──────────────────────────────────────────────────
 //
 // Gas on the bar piles up along its leading side and slides in to the nuclear

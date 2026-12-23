@@ -60,7 +60,7 @@ export function T4GalacticArm() {
     [],
   );
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!hydrated) return;
 
     if (taps.owned) {
@@ -87,7 +87,7 @@ export function T4GalacticArm() {
     }
 
     const dt = Math.min(delta, MAX_DT);
-    arm.update({ dt, levels, covered, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
+    arm.update({ dt, sceneClock: clock.elapsedTime, levels, covered, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
   });
 
   return (

@@ -105,9 +105,11 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 - After any code change to the prototype: update the relevant section of current-state.md so the doc stays canonical. The `doc-keeper` agent enforces this.
 - The older [dark-filaments-t1-barebones-spec.md](Prototype/historical/dark-filaments-t1-barebones-spec.md) is kept for lineage; do not treat it as canonical.
 
-### Game — `game/` (future scaffold, not yet created)
+### Game — `game/` (the real build)
 
-- Conventions to be filled in when the React + TS + Three.js (WebGL2/R3F) scaffold begins.
+- Architecture and conventions: [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md); what a new tier's scene has to supply is in its §11.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test` (the same steps CI runs).
+- React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
 - Tech stack is locked (see below).
 
 ---
@@ -210,7 +212,6 @@ Domains: **darkfilaments.io** (primary), **darkfilaments.com** (defensive).
 - **Simulator architecture**: migration from Python+xlsx to JS-in-prototype complete through Phase 6 (vanilla JS, three tabs: Parameters / Simulator / Playtest).
 - **CMB through-line**: workshop deferred (~15-20 lines spread across all 11 tiers under the 2026-05-13 ladder reshape); needs focused authoring session before writing-in-volume phase.
 - **Voice & presentation**: T1/T2 narrator lines passed a verb-agency-creep audit and 7 surgical rewrites landed (physics into subject slot, "we" stays). Six-surface flavor-text taxonomy adopted (drift-and-fade reserved for ambient interjections; tier-ups hold; named-connection breaks anchor in place). CMB through-line lands as Option B (same as ambient, content-distinguished) with an all-at-once fade-in as a near-invisible signature that rhymes with the Eridanus Reach pivot. Click-accelerated fade-out captured as an open design idea, rate TBD.
-- **React scaffold**: not started.
 - **Open questions** — `Inventory` upgrade visibility from start vs. final-tier reveal (T11 Causal Horizon under the 2026-05-13 ladder reshape); *The End* button keep/remove; CMB placement strategy; per-tier engagement parameters for sim; final font choice.
 
 ---
@@ -228,7 +229,7 @@ A player on the **Threshold path** buys only the upgrades needed to hit the cons
 - [Design Documents/](Design%20Documents/) — design corpus
 - [Simulator/](Simulator/) — `legacy/` (archived spreadsheet artifacts: Python build script, recalc.py, sim_validate.py, .xlsx files) + `playtests/` (active calibration data). Simulator development has moved into [Prototype/](Prototype/) as a JS-in-prototype tool.
 - [Prototype/](Prototype/) — T1 HTML + current-state doc + (older) barebones spec; new home for the JS simulator
-- `game/` — future home for the React scaffold (not yet created)
+- `game/` — the real build (React + Three.js)
 
 ### Maintaining this file
 
