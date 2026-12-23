@@ -137,7 +137,7 @@ function genEdgeOnDisc(
   for (let i = 0; i < n; i++) {
     // distribute along x (the long axis) with central density bias
     const xSign = Math.random() < 0.5 ? -1 : 1
-    const xT = Math.pow(Math.random(), 0.65)
+    const xT = Math.pow(Math.random(), 2.2)
     const x = xSign * xT * length
     // thin in y, slightly less thin in z (disc edge-on)
     const y = (Math.random() * 2 - 1) * length * 0.05 * Math.pow(Math.random(), 0.5)
@@ -185,7 +185,7 @@ export function BackgroundGalaxies() {
     inner.set('#ffe6d4'); outer.set('#c08070')
     euler.set(0.08, 1.1, -0.25)
     quat.setFromEuler(euler)
-    samples.push(...genEdgeOnDisc(8, -22, 30, 3.4, quat, inner, outer, 0.65))
+    samples.push(...genEdgeOnDisc(8, -22, 30, 1.6, quat, inner, outer, 0.65))
 
     // --- distant field of tiny galaxies ---
     for (let g = 0; g < NUM_FIELD; g++) {

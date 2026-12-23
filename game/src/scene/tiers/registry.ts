@@ -17,6 +17,7 @@ import { T4GalacticArm } from './T4GalacticArm';
 import { T5Galaxy } from './T5Galaxy';
 import { DefaultTierScene } from './DefaultTierScene';
 import { armPrewarm } from '../components/arm/armBuffers';
+import { galaxyPrewarm } from '../components/galaxy/galaxyBuffers';
 
 // A tier scene is a component that returns INNER Canvas content (no Canvas of
 // its own). It takes no props in v0.1 — it reads engine state via the scene
@@ -37,6 +38,7 @@ export const TIER_SCENES: Record<number, TierScene> = {
 // the tier-up itself has nothing left to build.
 const PREWARM: Record<number, ReadonlyArray<() => unknown>> = {
   4: armPrewarm,
+  5: galaxyPrewarm,
 };
 
 export function prewarmForTier(tier: number): ReadonlyArray<() => unknown> {

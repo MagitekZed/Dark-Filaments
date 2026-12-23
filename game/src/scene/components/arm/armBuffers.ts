@@ -494,7 +494,7 @@ const once = <T>(build: () => T): (() => T) => {
 };
 
 /** Relative sizes of the five high-velocity clouds. */
-export const CLOUD_SIZES = [0.7, 1, 0.7, 1, 1] as const;
+export const CLOUD_SIZES = [1, 1, 0.7, 1, 0.7] as const;
 
 export const TABLES = {
   discStars: once(() => discStars(7000)),

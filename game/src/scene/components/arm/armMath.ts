@@ -36,7 +36,8 @@ export const ARM = {
 /** Where the player is: a place on the arm, unlabelled. T3 closes to this point. */
 export const ARM_HOME: [number, number, number] = [11, 1.5, 53.2];
 
-/** Where the arm meets the galaxy's bar, in T5's units (Galaxy.tsx). */
+/** Where the arm's curve crosses the disc's zero angle, in T5's units. This only sets
+ *  how the arm is turned there; the bar it leaves really ends at 2.2 (galaxyMath). */
 const BAR_TIP = 1.6;
 const ARM_SCALE = 0.083;
 
@@ -72,17 +73,14 @@ export function armPoint(s: number, n = 0, y = 0): [number, number, number] {
   return [c * r + ax * across, y * halfWidth, k * r + az * across];
 }
 
-/** A point on one of the T5 galaxy's two arms, in the disc's own frame. Arm 0 is
- *  this arm: the same spiral, stray for stray, so when T4 closes into T5 the arm
- *  the player built comes to rest on itself. Arm 1 is its counterpart across the
- *  bar, with strays of its own.
+/** A point on this arm as one of the T5 galaxy's two, in the disc's own frame: the
+ *  same spiral, stray for stray, so when T4 closes into T5 the arm the player built
+ *  comes to rest on itself. (The other arm is in galaxy/galaxyMath.ts.)
  *  @param r radius in T5 units  @param across half-widths, + on the outer side */
-export function galaxyArmPoint(arm: number, r: number, across: number, y: number): { x: number; y: number; z: number } {
+export function galaxyArmPoint(r: number, across: number, y: number): { x: number; y: number; z: number } {
   const { scale, angle } = ARM_IN_GALAXY;
   const s = (ARM.r0 - r / scale) / Math.sin(ARM.pitch);
-  const stray = arm === 0 ? 0 : 0.5 * Math.sin(r * 2.1 + 0.8) + 0.25 * Math.sin(r * 5.3);
-  const [ax, ay, az] = armPoint(s, across + stray, y);
-  const turn = angle + arm * Math.PI;
-  const c = Math.cos(turn), k = Math.sin(turn);
+  const [ax, ay, az] = armPoint(s, across, y);
+  const c = Math.cos(angle), k = Math.sin(angle);
   return { x: (ax * c + az * k) * scale, y: ay * scale, z: (az * c - ax * k) * scale };
 }

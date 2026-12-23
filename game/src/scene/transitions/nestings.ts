@@ -18,8 +18,8 @@ const NESTINGS: Record<string, Nesting> = {
   '3->4': { focusOut: [0, 0, 0], home: ARM_HOME, scale: 0.13, seconds: 9 },
   // The arm is one of the galaxy's two: T5 draws them from the same spiral, so it
   // comes to rest on itself and turns with the disc. Its light goes slowly, since
-  // the arm underneath is the same arm.
-  '4->5': { focusOut: [0, 0, 0], home: [0, 0, 0], scale: ARM_IN_GALAXY.scale, onBody: ARM_IN_GALAXY.angle, release: [0.4, 0.95], seconds: 9 },
+  // the arm underneath is the same arm, but is gone while the camera still moves.
+  '4->5': { focusOut: [0, 0, 0], home: [0, 0, 0], scale: ARM_IN_GALAXY.scale, onBody: ARM_IN_GALAXY.angle, release: [0.25, 0.66], seconds: 9 },
 };
 
 const DEFAULT_NESTING: Nesting = { focusOut: [0, 0, 0], home: [0, 0, 0], scale: 0.1, seconds: 8 };

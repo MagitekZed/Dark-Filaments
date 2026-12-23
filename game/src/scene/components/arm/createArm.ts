@@ -60,7 +60,7 @@ function material(vertexShader: string, fragmentShader: string, uniforms: Unifor
 const SGR_B2: Vec3 = [4.4, 0.4, 6.4];
 // About thirty times too large. Its drift stands in for an orbit far too slow to
 // see.
-const GLOBULAR: Vec3 = [18, 15.5, 11];
+const GLOBULAR: Vec3 = [13, 8, 30];
 
 // Seconds for each to arrive once bought.
 const ARRIVE = { sgrB2: 6, globular: 7, nucleus: 7.5 };
@@ -92,11 +92,12 @@ const BLUE_LAG = 18;
 // distance s along it, on its own clock. The periods share no factors, so five
 // clouds never fall into a rhythm.
 const CLOUDS: ReadonlyArray<{ at: Vec3; s: number; every: number }> = [
-  { at: [-0.3, 13, 56.2], s: 15, every: 19 },
-  { at: [34.2, 13, 2.8], s: 85, every: 23 },
-  { at: [12.0, 13, 49.2], s: 30, every: 29 },
-  { at: [9.1, 8, -3.9], s: 100, every: 31 },
-  { at: [20.0, 13, 30.0], s: 50, every: 37 },
+  // All in frame at every window shape, the first above a phone's open sheet.
+  { at: [22, 6.5, 31], s: 50, every: 19 },
+  { at: [26, 6, 13], s: 85, every: 23 },
+  { at: [12, 6.5, 46], s: 30, every: 29 },
+  { at: [13.5, 6, 10], s: 100, every: 31 },
+  { at: [0.5, 9.5, 51], s: 15, every: 37 },
 ];
 const LANDINGS = CLOUDS.map((c) => armPoint(c.s, 0.2));
 const CLOUD_ARRIVE = 5;

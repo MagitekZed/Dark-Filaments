@@ -1,23 +1,8 @@
-// scene/sceneParams.ts — per-tier "must-match-across-components" constants
-// (scaffold §3 / §6.1 step 2).
+// scene/sceneParams.ts — numbers that more than one part of the scene has to agree
+// on: where things sit across a tier-up, and each tier's camera and bloom.
 //
-// NOTES.md "Couplings to fix in the real scaffold" flags two magic-number
-// duplications that are silent bugs waiting to happen:
-//   1. The galaxy disc spin rate (delta * 0.04 rad/s) is written in both
-//      Galaxy.tsx and TwinklingStars.tsx so the embedded twinkling stars stay
-//      locked to the rotating disc. If one changes the other drifts.
-//   2. The black-hole axis tilt tuple [Math.PI / 2.3, 0.18, 0] is repeated
-//      across BlackHoleAccretionDisc / BlackHoleInfall / BlackHoleJets /
-//      BlackHoleLensing — all the BH-axis-aligned features share it and would
-//      drift apart if any one changed independently.
-//
-// This module is the single source of truth for those couplings, keyed by
-// tier. Components that need a shared constant import it from here rather than
-// redefine it inline. Pure data — no JSX, no Three import — so it is safe for
-// any scene module to read.
-//
-// As tier scenes are authored (T3/T4/T6-T11), their shared constants land here
-// too. For now T1/T2/T5 are populated from the spike's proven values.
+// Pure data — no JSX, no Three import — so any scene module, and the tests, can
+// read it.
 
 /** Middle of the T2 neighbourhood: beside the player's sun, so that a narrow
  *  screen circling it always has the sun in view. */
@@ -49,6 +34,9 @@ export interface SwayFraming {
   tall: SwayPose;
   /** Used at aspect 1.5 and wider. */
   wide: SwayPose;
+  /** A window wider than this aspect ratio shows no more of the scene to the sides;
+   *  it gives up the bottom of the picture instead. */
+  widest?: number;
   /** Half-width of the swing, degrees, and seconds for one full swing. */
   azimuth: { degrees: number; seconds: number };
   elevation: { degrees: number; seconds: number };
@@ -95,20 +83,13 @@ export interface TierSceneParams {
   bloom: { strength: number; radius: number; threshold: number };
 }
 
-// ─── T5 Galaxy couplings ────────────────────────────────────────────────
-//
-// The disc spin rate shared by Galaxy.tsx (spinRef) and TwinklingStars.tsx
-// (the embedded named stars track the disc). Both import GALAXY_SPIN_RATE so
-// they can never drift apart again.
+// ─── T5 Galaxy ──────────────────────────────────────────────────────────
+
+// How fast the disc turns.
 export const GALAXY_SPIN_RATE = 0.04; // rad/s, applied as delta * rate
 
-// The galaxy's overall view tilt (T5Scene wrapped the disc + BH group in this).
+// The galaxy's overall view tilt.
 export const GALAXY_VIEW_TILT: [number, number, number] = [-0.45, 0, 0.18];
-
-// The black-hole axis-aligned feature tilt, shared by every BH accessory
-// (accretion disc, infall, jets, lensing). Pulled out of the per-component
-// inline literals so the BH axis is defined once.
-export const BLACK_HOLE_AXIS_TILT: [number, number, number] = [Math.PI / 2.3, 0.18, 0];
 
 // ─── Per-tier camera + bloom table ──────────────────────────────────────
 //
@@ -166,16 +147,20 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
   },
   4: {
-    // Just above the arm, looking along it toward the galactic center (origin).
+    // Above the arm, looking along it past the galactic center (origin), which sits
+    // in the upper left corner. The galaxy's second arm starts in front of the center
+    // and curls around its left and far sides, so nothing on those sides is in frame:
+    // it would be a stretch of disc with an arm missing.
     // Seeded pose only: cameraSway takes over on the first frame.
-    cameraPosition: [-2, 38, 92],
-    cameraFov: 63,
+    cameraPosition: [-0.5, 48, 72],
+    cameraFov: 64.5,
     cameraSway: {
-      // Tall is tilted so the center stays above the open upgrade sheet: the
-      // bulge and the named structures are bought from it, and all sit there.
-      tall: { position: [-2, 38, 92], target: [12.5, -20.8, 23], fov: 63 },
-      wide: { position: [-4, 36, 92], target: [9, -7, 16], fov: 46 },
-      // At 10° the center starts to leave a phone's frame; 6° is the cap.
+      // Tall keeps the center above the open upgrade sheet: the bulge and the named
+      // structures are bought from it. Wide keeps it below the mass readout.
+      tall: { position: [-0.5, 48, 72], target: [10.5, -21.5, 27.5], fov: 64.5 },
+      wide: { position: [-13, 32, 91], target: [23.5, -12, 16], fov: 26.5 },
+      widest: 1.9,
+      // 6° is the cap: the center comes within 6% of a phone's left edge there.
       azimuth: { degrees: 6, seconds: 170 },
       elevation: { degrees: 1.5, seconds: 113 },
     },
@@ -183,12 +168,12 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
   },
   5: {
     // Always from above the disc, on the side the T4 arm is left from, so the
-    // galaxy opens out of the arm without turning over. (First framing; T5's own
-    // pass is still to come.)
-    cameraPosition: [0, 4.5, -25.6],
+    // galaxy opens out of the arm without turning over. Far enough back on a phone
+    // for the whole disc to fit.
+    cameraPosition: [0, 5.3, -29.6],
     cameraFov: 52,
     cameraSway: {
-      tall: { position: [0, 4.6, -25.6], target: [0, 1.2, 0], fov: 52 },
+      tall: { position: [0, 5.3, -29.6], target: [0, 1.4, 0], fov: 52 },
       wide: { position: [0, 3.6, -19.7], target: [0, 0.6, 0], fov: 38 },
       azimuth: { degrees: 14, seconds: 190 },
       elevation: { degrees: 3, seconds: 127 },

@@ -176,9 +176,14 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
     const to = (k: 0 | 1 | 2) => mix(tall.target[k], wide.target[k]);
     const dx = at(0) - to(0), dy = at(1) - to(1), dz = at(2) - to(2);
     const flat = Math.hypot(dx, dz);
+    const full = mix(tall.fov, wide.fov);
+    const across = Math.tan((full * DEG) / 2) * (framing.widest ?? Infinity);
+    const fov = Math.min(full, (2 * Math.atan(across / aspect)) / DEG);
     return {
       target: [to(0), to(1), to(2)] as const,
-      fov: mix(tall.fov, wide.fov),
+      fov,
+      // Tips the view up by what the lens lost, so the top edge stays where it was.
+      tip: ((full - fov) / 2) * DEG,
       distance: Math.hypot(flat, dy),
       azimuth: Math.atan2(dx, dz),
       elevation: Math.atan2(dy, flat),
@@ -203,6 +208,7 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
     const flat = pose.distance * Math.cos(el);
     camera.position.set(tx + flat * Math.sin(az), ty + pose.distance * Math.sin(el), tz + flat * Math.cos(az));
     camera.lookAt(tx, ty, tz);
+    camera.rotateX(pose.tip);
   });
 
   return null;

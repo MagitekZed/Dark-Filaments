@@ -26,7 +26,7 @@ export const TAP_SLOTS = 16;
 
 // Interstellar dust removes blue before red, so thin edges turn brown and only
 // the thick middle goes black.
-const EXTINCTION = 'vec3(0.62, 0.86, 1.12)';
+export const EXTINCTION = 'vec3(0.62, 0.86, 1.12)';
 
 // armPos mirrors armPoint() in armMath.ts. waveAt is whatever is passing through;
 // uLag is how far behind a density-wave crest this layer answers, uBehind how
@@ -411,7 +411,21 @@ void main() {
   gl_FragColor = vec4(1.0 - exp(-tau * ${EXTINCTION}), 1.0);
 }`;
 
-// The old disc between the arms: dim, not empty.
+/** Noise drawn out along trailing spirals: L is ln radius, a the angle about the
+ *  center. The angle jumps by a whole turn at one place; that jump is hidden from the
+ *  mipmaps, or it would draw a line there. `turns` must be whole. */
+export const SPIRAL_NOISE = /* glsl */ `
+vec4 spiralNoise(float L, float a, float cot, float turns, float along, vec2 shift) {
+  float e = (a - L * cot) / 6.283185;
+  vec2 dx = vec2(dFdx(e), dFdx(L)), dy = vec2(dFdy(e), dFdy(L));
+  dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5);
+  vec2 k = vec2(turns, along);
+  return textureGrad(uNoise, vec2(e, L) * k + shift, dx * k, dy * k);
+}`;
+
+// The old disc between the arms, lit and threaded with dust as it is in T5 (galaxy/
+// galaxyShaders.ts), which this view opens out into. A real one is about a third as
+// bright as the arms beside it: dim, never empty.
 export const VS_DISC = /* glsl */ `
 varying vec2 vX;
 void main() { vX = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -419,9 +433,17 @@ export const FS_DISC = /* glsl */ `
 uniform sampler2D uNoise;
 uniform float uGain;
 varying vec2 vX;
+${SPIRAL_NOISE}
 void main() {
-  float r = length(vX);
+  float r = length(vX), a = atan(vX.y, vX.x), L = log(max(r, 0.5));
   float t = texture2D(uNoise, vX * 0.011).r * 0.6 + texture2D(uNoise, vX * 0.031).r * 0.4;
-  vec3 c = mix(vec3(0.42, 0.20, 0.085), vec3(0.075, 0.06, 0.13), smoothstep(6.0, 46.0, r));
-  gl_FragColor = vec4(c * uGain * exp(-r / 19.0) * mix(0.45, 1.0, smoothstep(0.0, 14.0, r)) * (0.45 + 0.9 * t) * smoothstep(88.0, 60.0, r), 1.0);
+  vec4 streak = spiralNoise(L, a, 2.4, 3.0, 1.1, vec2(0.13, 0.4));
+  vec4 fine = spiralNoise(L, a, 2.2, 7.0, 3.4, vec2(0.6, 0.1));
+  vec4 swirl = spiralNoise(L + (streak.b - 0.5) * 0.1, a, 2.4, 5.0, 1.6, vec2(0.31, 0.77));
+  vec3 c = mix(vec3(0.36, 0.17, 0.072), vec3(0.40, 0.36, 0.50), smoothstep(6.0, 44.0, r));
+  float outside = smoothstep(14.0, 30.0, r);
+  c *= mix(0.45 + 0.9 * t, 0.62 + 0.6 * t + 0.5 * (streak.r - 0.5) + 0.4 * (fine.b - 0.5), outside);
+  float tau = (smoothstep(0.5, 1.0, swirl.g) * (0.25 + 1.0 * t) + smoothstep(0.55, 1.0, fine.a) * 0.35) * outside;
+  c *= exp(-tau * ${EXTINCTION});
+  gl_FragColor = vec4(c * uGain * exp(-r / 26.0) * mix(0.45, 1.0, smoothstep(0.0, 14.0, r)) * smoothstep(88.0, 60.0, r), 1.0);
 }`;

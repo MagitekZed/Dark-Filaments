@@ -4,6 +4,7 @@ import { Euler, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { makePose, moveFrame, place, rideBody, toNew, toOld, travel, type Nesting, type Pose } from '../../scene/transitions/nestedMove';
 import { nestingFor } from '../../scene/transitions/nestings';
 import { ARM, ARM_IN_GALAXY, armPoint, galaxyArmPoint } from '../../scene/components/arm/armMath';
+import { BAR_ANGLE, BAR_TIP, mainArmPoint } from '../../scene/components/galaxy/galaxyMath';
 import { GALAXY_VIEW_TILT, STAR_SWELL, SUN_IN_NEIGHBOURHOOD, TIER_SCENE_PARAMS } from '../../scene/sceneParams';
 
 const lookingFrom = (x: number, y: number, z: number, at: [number, number, number], fov: number): Pose => {
@@ -16,8 +17,8 @@ const RIGS: Record<number, Pose> = {
   1: lookingFrom(8.3, 3.3, -27.8, [0, 0, 0], 40),
   2: lookingFrom(18, 4.5, 21, [0, 0, 0], 38),
   3: lookingFrom(-30, 9, 44, [0, 0, 0], 46),
-  4: lookingFrom(-2, 38, 92, [12.5, -20.8, 23], 63),
-  5: lookingFrom(0, 4.6, -25.6, [0, 1.2, 0], 52),
+  4: lookingFrom(-0.5, 48, 72, [10.5, -21.5, 27.5], 64.5),
+  5: lookingFrom(0, 5.3, -29.6, [0, 1.4, 0], 52),
 };
 const MOVES: Array<[string, Nesting, Pose, Pose]> = ([[1, 2], [2, 3], [3, 4], [4, 5]] as const).map(
   ([f, t]) => [`${f}->${t}`, nestingFor(f, t), RIGS[f], RIGS[t]],
@@ -114,26 +115,32 @@ describe('T4 into T5', () => {
         for (const across of [-0.6, 0, 0.8]) {
           const t4 = toNew(p, { position: new Vector3(...armPoint(s, across)), quaternion: new Quaternion(), fov: 1 }, makePose()).position;
           const r = (ARM.r0 - s * Math.sin(ARM.pitch)) * ARM_IN_GALAXY.scale;
-          const g = galaxyArmPoint(0, r, across, 0);
+          const g = galaxyArmPoint(r, across, 0);
           expect(t4.distanceTo(new Vector3(g.x, g.y, g.z).applyQuaternion(body))).toBeLessThan(1e-9);
         }
       }
     }
   });
 
-  it('its arm grows out of the end of the bar', () => {
-    const tip = galaxyArmPoint(0, 1.6, 0, 0);
-    expect(Math.abs(Math.atan2(tip.z, tip.x))).toBeLessThan(0.15);
+  it('both arms grow out of the ends of the bar', () => {
+    const near = mainArmPoint(0, BAR_TIP, 0, 0), far = mainArmPoint(1, BAR_TIP, 0, 0);
+    expect(Math.atan2(near.z, near.x)).toBeCloseTo(BAR_ANGLE, 9);
+    // Not exactly: the arm strays a little everywhere.
+    expect(Math.abs(Math.hypot(near.x, near.z) - BAR_TIP)).toBeLessThan(0.08);
+    expect(Math.abs(Math.sin(Math.atan2(far.z, far.x) - BAR_ANGLE))).toBeLessThan(1e-4);
+    expect(far.x * near.x + far.z * near.z).toBeLessThan(0);
   });
 
   it('the camera stays above the disc the whole way, so the galaxy never turns over', () => {
-    const { cameraSway } = TIER_SCENE_PARAMS[5];
-    for (const framing of [cameraSway!.tall, cameraSway!.wide]) {
-      const to = lookingFrom(...framing.position, framing.target, framing.fov);
-      const p = place(nesting, RIGS[4], to, START);
+    for (const shape of ['tall', 'wide'] as const) {
+      const [from, to] = [4, 5].map((tier) => {
+        const { position, target, fov } = TIER_SCENE_PARAMS[tier].cameraSway![shape];
+        return lookingFrom(...position, target, fov);
+      });
+      const p = place(nesting, from, to, START);
       const up = new Vector3(0, 1, 0).applyQuaternion(START);
       for (const e of steps) {
-        const { position } = travel(p, RIGS[4], to, e, makePose());
+        const { position } = travel(p, from, to, e, makePose());
         expect(position.dot(up) / position.length()).toBeGreaterThan(Math.sin((15 * Math.PI) / 180));
       }
     }
