@@ -3,8 +3,12 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { consumePulls } from './pullEvents'
 import { useTapOwnership } from './tapOwner'
+import { TapGlows } from './tapGlows'
+import { TapLight } from './TapLight'
 import { discTexture } from '../components/discTexture'
 import { nowSeconds } from './clock'
+
+type Rgb = readonly [number, number, number]
 
 interface PullParticlesProps {
   /** World-space gravity target. T1 = the Sun at origin. */
@@ -40,8 +44,20 @@ interface PullParticlesProps {
   /** Per-particle depth variance along the camera ray, in world units.
    *  Spreads spawn points "into" the scene around the screen tap point so
    *  the burst reads as occupying 3D space, not a single 2D screen point.
-   *  ±depthSpread around the orbital-plane intersection. */
+   *  ±depthSpread around where the burst starts. */
   depthSpread?: number
+  /** For a scene laid out on the orbital plane (y = 0): a burst starts where the
+   *  finger's line of sight meets that plane, but never nearer to the camera or
+   *  farther from it than this. Near the horizon the plane is hundreds of units
+   *  away, and when the camera itself is close to it, right at the lens. Without
+   *  this a burst starts level with the target, whichever way the camera looks. */
+  depthRange?: readonly [number, number]
+  /** Colour of a particle far from the target, and as it arrives. */
+  tint?: { far: Rgb; near: Rgb }
+  /** Size and light of the flash a particle ends in, as a share of the full one. */
+  flash?: number
+  /** A soft light under the finger: how wide, in world units, and its colour. */
+  glow?: { width: number; color: Rgb }
   /** Soft cap on alive particles. Above this count, the oldest alive
    *  particle starts a fade-out. Prevents pile-up without imposing a
    *  hard lifetime on every particle. */
@@ -131,6 +147,11 @@ const TMP_GRAV = new THREE.Vector3()
 const TMP_HIT  = new THREE.Vector3()
 const TMP_DIR  = new THREE.Vector3()
 
+// Warm gold, heated to white as it falls in.
+const GOLD = { far: [0.98, 0.78, 0.40], near: [1.00, 0.98, 0.90] } as const
+// Enough that the fastest tapping never cuts a glow short.
+const GLOW_SLOTS = 16
+
 export function PullParticles({
   sunPosition = [0, 0, 0],
   particlesPerTap = 9,
@@ -143,6 +164,10 @@ export function PullParticles({
   drag = 0.30,
   particleSize = 0.11,
   depthSpread = 3.5,
+  depthRange,
+  tint = GOLD,
+  flash = 1,
+  glow,
   softCapAlive = 110,
   fadeDuration = 0.7,
 }: PullParticlesProps) {
@@ -155,6 +180,7 @@ export function PullParticles({
     () => new THREE.Vector3(sunPosition[0], sunPosition[1], sunPosition[2]),
     [sunPosition],
   )
+  const glows = useMemo(() => (glow ? new TapGlows(GLOW_SLOTS, glow.width) : null), [glow])
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
   const ndcVec = useMemo(() => new THREE.Vector2(), [])
 
@@ -258,32 +284,33 @@ export function PullParticles({
     slot.twinkleFreq  = (3.0 + Math.random() * 4.0) * Math.PI * 2  // rad/sec
   }
 
-  // Project a tap's screen coords into a per-particle world-space spawn
-  // point. Casts a ray from the camera through the tap, intersects with
-  // the orbital plane (y=0) for a "center" depth, then samples a random
-  // distance along the ray within ±depthSpread of that center. Result:
-  // particles in a single burst occupy a small line in 3D space along
-  // the line of sight, all appearing at the same screen XY but at
-  // varied depths — the burst reads as "in" the scene, not pasted flat.
-  function spawnPointForRay(sx: number, sy: number): THREE.Vector3 {
+  // Points the raycaster through the finger and returns how far along it a burst
+  // starts.
+  function aim(sx: number, sy: number): number {
+    const eye = taps.view ?? camera
     ndcVec.x = (sx / size.width) * 2 - 1
     ndcVec.y = -(sy / size.height) * 2 + 1
-    raycaster.setFromCamera(ndcVec, taps.view ?? camera)
-    const ray = raycaster.ray
-    const planeHit = TMP_HIT
-    const planeHitOK = ray.intersectPlane(ORBITAL_PLANE, planeHit)
-    let tCenter: number
-    if (planeHitOK) {
-      tCenter = planeHit.distanceTo(ray.origin)
-    } else {
-      tCenter = 15
+    raycaster.setFromCamera(ndcVec, eye)
+    const { ray } = raycaster
+    if (depthRange) {
+      const hit = ray.intersectPlane(ORBITAL_PLANE, TMP_HIT)
+      return THREE.MathUtils.clamp(hit ? hit.distanceTo(ray.origin) : 15, ...depthRange)
     }
-    const t = Math.max(0.5, tCenter + (Math.random() * 2 - 1) * depthSpread)
-    const hit = TMP_HIT
-    hit.copy(ray.origin).add(ray.direction.clone().multiplyScalar(t))
+    eye.getWorldDirection(TMP_DIR)
+    const level = TMP_GRAV.copy(sunPos).sub(ray.origin).dot(TMP_DIR) / ray.direction.dot(TMP_DIR)
+    // On the target itself, start in front of it: still under the finger, and with
+    // somewhere to fall from.
+    const miss = ray.at(level, TMP_HIT).distanceTo(sunPos)
+    return level - Math.sqrt(Math.max(0, minSpawnRadius ** 2 - miss ** 2))
+  }
 
-    const dist = hit.distanceTo(sunPos)
-    if (dist < minSpawnRadius) {
+  // One particle's starting point on that ray. Each gets a depth of its own, so
+  // the burst leaves from one spot on screen but reads as "in" the scene, not
+  // pasted flat.
+  function spawnPoint(start: number): THREE.Vector3 {
+    const t = Math.max(0.5, start + (Math.random() * 2 - 1) * depthSpread)
+    const hit = raycaster.ray.at(t, TMP_HIT)
+    if (depthRange && hit.distanceTo(sunPos) < minSpawnRadius) {
       TMP_DIR.copy(hit).sub(sunPos)
       if (TMP_DIR.lengthSq() < 1e-4) {
         TMP_DIR.setFromMatrixColumn(camera.matrixWorld, 0)
@@ -297,39 +324,29 @@ export function PullParticles({
   useFrame((_, delta) => {
     const now = nowSeconds()
 
-    // 1. Drain pending pull events, spawn a burst per event. Each
-    //    particle gets its own random depth along the camera ray so
-    //    the burst reads as a 3D spread, not a flat 2D point.
+    // 1. Drain pending pull events, spawn a burst per event.
     const events = taps.owned ? consumePulls() : []
     for (const ev of events) {
-      for (let i = 0; i < particlesPerTap; i++) {
-        const origin = spawnPointForRay(ev.screenX, ev.screenY)
-        spawn(origin, now)
-      }
+      const start = aim(ev.screenX, ev.screenY)
+      glows?.tap(raycaster.ray.at(start, TMP_HIT))
+      for (let i = 0; i < particlesPerTap; i++) spawn(spawnPoint(start), now)
     }
 
     // 2. Soft-cap fade trigger: when too many particles are alive, mark
-    //    the oldest non-fading one as fading. Repeats until the count
-    //    is back under the cap. Particles fade out over fadeDuration
-    //    while continuing their physics — graceful, not a hard cut.
-    let aliveCount = 0
-    for (let i = 0; i < particles.length; i++) {
-      if (particles[i].alive) aliveCount++
-    }
-    while (aliveCount > softCapAlive) {
+    //    the oldest as fading until the count is back under the cap. They
+    //    fade out over fadeDuration while continuing their physics —
+    //    graceful, not a hard cut. Those already on their way out do not
+    //    count, or fast tapping would put out every particle at once.
+    let count = 0
+    for (const p of particles) if (p.alive && p.fadeStart === 0) count++
+    while (count > softCapAlive) {
       let oldest: Particle | null = null
-      let oldestTime = Infinity
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i]
-        if (p.alive && p.fadeStart === 0 && p.spawnTime < oldestTime) {
-          oldestTime = p.spawnTime
-          oldest = p
-        }
+      for (const p of particles) {
+        if (p.alive && p.fadeStart === 0 && (!oldest || p.spawnTime < oldest.spawnTime)) oldest = p
       }
-      if (!oldest) break  // everything alive is already fading
+      if (!oldest) break
       oldest.fadeStart = now
-      aliveCount--  // it will still consume a slot until fully faded, but
-                    // counting it as out-of-cap for the loop ends iteration
+      count--
     }
 
     // 3. Step every live particle: gravity toward Sun, integrate position,
@@ -356,7 +373,7 @@ export function PullParticles({
         // Ease-in quadratic — slow start, snap to peak. Reads as a
         // sharp "spark" rather than a uniform ramp.
         const flashCurve = ft * ft
-        const b = flashCurve * FLASH_PEAK_BRIGHTNESS
+        const b = flashCurve * FLASH_PEAK_BRIGHTNESS * flash
         positionsFlash[i * 3]     = p.pos.x
         positionsFlash[i * 3 + 1] = p.pos.y
         positionsFlash[i * 3 + 2] = p.pos.z
@@ -389,7 +406,7 @@ export function PullParticles({
         // glow at a stable size — varying it per-frame would jitter.
         const sizeMul = FLASH_SIZE_MIN_MUL +
           Math.random() * (FLASH_SIZE_MAX_MUL - FLASH_SIZE_MIN_MUL)
-        sizesFlash[i] = particleSize * sizeMul
+        sizesFlash[i] = particleSize * sizeMul * flash
         continue
       }
       TMP_GRAV.divideScalar(distToSun)
@@ -428,8 +445,8 @@ export function PullParticles({
       positions[i * 3 + 1] = p.pos.y
       positions[i * 3 + 2] = p.pos.z
 
-      // Colour: warm gold at distance, shifting toward white-hot as the
-      // particle falls inward (radiation heating the infalling matter).
+      // Colour: the tint's far end at distance, shifting toward its near end as
+      // the particle falls inward (radiation heating the infalling matter).
       // closeFactor = 1 at the photosphere edge, 0 at distance ≥ 9.
       // Brightness ramps the same way + brief attack + soft-cap fade.
       // Per-particle scintillation multiplies on top so the burst shimmers
@@ -439,15 +456,9 @@ export function PullParticles({
       const attack = Math.min(1, age / 0.18)
       const twinkle = 1 + Math.sin(now * p.twinkleFreq + p.twinklePhase) * 0.22
       const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle
-      // Lerp the tint from warm gold (0.98, 0.78, 0.40) toward white-hot
-      // (1.00, 0.98, 0.90) as closeFactor → 1. The blue channel makes
-      // the biggest visual jump since the warm baseline is so blue-deficient.
-      const tintR = 0.98 + (1.00 - 0.98) * closeFactor
-      const tintG = 0.78 + (0.98 - 0.78) * closeFactor
-      const tintB = 0.40 + (0.90 - 0.40) * closeFactor
-      colors[i * 3]     = brightness * tintR
-      colors[i * 3 + 1] = brightness * tintG
-      colors[i * 3 + 2] = brightness * tintB
+      for (let c = 0; c < 3; c++) {
+        colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(tint.far[c], tint.near[c], closeFactor)
+      }
     }
 
     if (geomRef.current) {
@@ -470,7 +481,8 @@ export function PullParticles({
     // positions. We're updating positions every frame anyway, so the
     // frustum cull saves nothing — just disable it.
     <>
-      {/* In-fall particles — small, warm-gold additive points. */}
+      {glow && glows && <TapLight glows={glows} {...glow} />}
+      {/* In-fall particles — small additive points. */}
       <points frustumCulled={false}>
         <bufferGeometry ref={geomRef}>
           <bufferAttribute attach="attributes-position" args={[positions, 3]} />
