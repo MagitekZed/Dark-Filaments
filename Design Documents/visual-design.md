@@ -218,7 +218,7 @@ The game never says this is happening. The player just feels it.
 
 - Tier 1–3: the word *Pull* fades up at the contact point, drifts upward by ~20px, fades out over ~600ms
 - Tier 4–5: the word *Bind*
-- Tier 6–7: the word *Consolidate*
+- Tier 6–7: the word *Gather*
 - Tier 8–9: the word *Hold*
 - Tier 10–11: the word *Reach*
 
@@ -227,6 +227,8 @@ The verb is small (~12pt), serif, white with the same dark glow used for flavor 
 The verb's appearance at the post-Eridanus-pivot transition is its own quiet moment — the first time *Hold* appears under your finger, the player may pause. That pause is the descent introducing itself.
 
 There is no other UI label for the verb. The button does not exist. The play area is the click target.
+
+**One word per action, never shared.** *Consolidate* belongs to the tier-up button alone, in every tier, and shows only when the tier is ready. *Upgrades* is a small fixed label at the bottom edge that opens the sheet. (User, 2026-12-23; whether the word at every tap is too much is to be judged in play.)
 
 ---
 
@@ -241,7 +243,7 @@ A small, low-weight set of elements overlaying the cosmos:
 - **Mass counter** — top-left, small serif numeral with current value. No label. The player figures out what it is from context. Updates with subtle particle-pulse on increase.
 - **Consolidation counter** — beside Mass when it exists. Slightly different typographic weight to distinguish. Same no-label treatment. (See §11 for the expanding-progress-bar that lives alongside this counter and visualizes consolidation toward each tier transition.)
 - **The hidden number** — opposite corner from the resource counters. Bottom-right or top-right. Small. Never labeled until the reveal moment, when *Causal Connections* fades in beside it.
-- **Upgrades icon** — single small icon, bottom edge or corner. Low visual weight. Tappable to expand the upgrade menu. Persistent gesture: swipe-up from bottom edge also opens the menu (mobile-native pattern).
+- **Upgrades label** — the word *Upgrades*, small, at the bottom edge, always there. Low visual weight. Tap it to open the upgrade menu. Persistent gesture: swipe-up from bottom edge also opens the menu (mobile-native pattern).
 
 That's the entire persistent UI. Five elements. No HUD. No status bars. No notifications.
 
