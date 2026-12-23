@@ -18,9 +18,9 @@ interface LocalBubbleProps {
 // middle, glowing X-ray-cyan at the silhouette where the sight line is
 // tangent to the cavity wall. Additive blending makes the rim read as
 // emission rather than a solid surface. The bubble is centered on the
-// player star and grows with upgrade level — at L99 it engulfs the
-// nearest neighbour stars, mirroring the real-world geometry where the
-// Local Bubble contains many nearby stars beyond the Sun.
+// player star and grows with upgrade level, around the stars closest to
+// the sun, mirroring the real-world geometry where the Local Bubble
+// contains many nearby stars beyond the Sun.
 
 const BUBBLE_VERTEX = /* glsl */`
   varying vec3 vWorldPos;
@@ -42,13 +42,15 @@ const BUBBLE_FRAGMENT = /* glsl */`
   void main() {
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     // Fresnel — strong at silhouette (rim), weak facing the camera.
-    float fresnel = 1.0 - max(0.0, dot(vNormal, viewDir));
-    float rim = pow(fresnel, 1.6);
+    float facing = max(0.0, dot(vNormal, viewDir));
+    float fresnel = 1.0 - facing;
+    // The wall is gas: it thins out at the very edge instead of ending there.
+    float thins = smoothstep(0.0, 0.25, facing);
+    float rim = 1.2 * pow(fresnel, 1.6) * thins;
     // A faint core haze so the bubble isn't just an edge halo — gives
     // the interior a sense of being a hot, dim volume rather than
-    // empty space. Bumped enough that the bubble stays visible when
-    // its rim drifts past the viewport edge at high level.
-    float core = 0.18 * (1.0 - rim);
+    // empty space.
+    float core = 0.18 * (1.0 - min(rim, 1.0)) * thins;
     vec3 col = uColorRim * rim * uIntensity + uColorCore * core * uIntensity;
     float alpha = rim * uIntensity + core * 0.5;
     gl_FragColor = vec4(col, alpha);
@@ -57,13 +59,14 @@ const BUBBLE_FRAGMENT = /* glsl */`
 
 /** World-space radius + rim-glow intensity at a given upgrade level. Even the first
     level encloses the whole solar system and the partner star, as the real bubble
-    does; L25 is the calibrated baseline (it engulfs the 1-2 nearest neighbours); then
-    it grows slowly so the rim stays on screen. Stylized down from the real Local
-    Bubble's ~300 ly, which at this scale would be larger than the visible field. */
+    does; L25 is the calibrated baseline. It never grows past what a phone can show:
+    only the rim is bright, so a bubble larger than the picture is no bubble at all.
+    Stylized down from the real Local Bubble's ~300 ly, which at this scale would be
+    larger than the visible field. */
 export function localBubbleVisuals(level: number): { radius: number; intensity: number } {
   if (level <= 0) return { radius: 0, intensity: 0 }
   const early = Math.min(1, level / 25)
-  const radius = level <= 25 ? 5 + 11 * early : 16 + 6 * (level - 25) / 74
+  const radius = level <= 25 ? 5 + 2.6 * early : 7.6 + (level - 25) / 74
   const intensity = level <= 25 ? 0.2 + 0.15 * Math.sqrt(early) : Math.min(0.55, 0.35 * Math.sqrt(level / 25))
   return { radius, intensity }
 }

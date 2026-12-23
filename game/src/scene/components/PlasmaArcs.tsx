@@ -211,7 +211,13 @@ export function PlasmaArcs({
   const tmpV = useMemo(() => new THREE.Vector3(), [])
   const tmpC = useMemo(() => new THREE.Color(), [])
 
+  // Every star has these, most of them out of view. All of it follows from the
+  // clock, so frames can be left out while nobody sees them.
+  const drawn = useRef(true)
+
   useFrame(({ clock }) => {
+    if (!drawn.current) return
+    drawn.current = false
     const now = clock.elapsedTime
 
     // update each arc's lifecycle (alpha envelope + respawn when expired)
@@ -296,7 +302,7 @@ export function PlasmaArcs({
   })
 
   return (
-    <points>
+    <points onBeforeRender={() => { drawn.current = true }}>
       <bufferGeometry ref={geomRef}>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />

@@ -1,37 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-
-export interface MiniPlanetProps {
-  /** Distance from the local origin (the parent star). */
-  orbitRadius: number
-  /** Seconds for one full revolution. */
-  orbitPeriod: number
-  /** Sphere radius. Keep small (0.020 – 0.090). */
-  radius?: number
-  /** Starting angle in radians. */
-  initialAngle?: number
-  /** Orbit-plane tilt (radians) about x-axis. */
-  inclination?: number
-  /** Dark surface color (sunspots / low ground / shadowed bands). */
-  colorA?: string
-  /** Mid surface color. */
-  colorB?: string
-  /** Bright surface color (peaks / highlights). */
-  colorC?: string
-  /** 0 = rocky terrain noise, 1 = full latitudinal banding (gas giant). */
-  banded?: number
-  /** Noise scale on the surface; higher = finer terrain. */
-  noiseScale?: number
-  /** Surface brightness multiplier. Default 0.7 — planets do not bloom. */
-  brightness?: number
-  /** If true, render a thin ring along the orbit path. */
-  showOrbitRing?: boolean
-  /** Ring color (defaults to a dim near-white). */
-  ringColor?: string
-  /** Ring opacity (0-1). */
-  ringOpacity?: number
-}
+import type { MiniPlanetProps } from './neighbours'
 
 // Lightweight textured planet for tens-of-parsec scale.
 //

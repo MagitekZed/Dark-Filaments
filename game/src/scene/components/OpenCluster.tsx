@@ -6,14 +6,8 @@ import { CLUSTER_CLOUD_OPACITY, clusterClouds, clusterStars, hash01, OPEN_CLUSTE
 import { Nebula } from './Nebula'
 
 interface OpenClusterProps {
-  /** Cluster center in world space. */
-  center?: [number, number, number]
-  /** Approximate spatial radius (half-extent) of the cluster cloud. */
-  radius?: number
-  /** Number of cluster member stars to render. */
-  starCount?: number
-  /** Seed for deterministic star positions/colors. */
-  seed?: number
+  /** True when it was just bought: its stars come out one by one. */
+  freshStart: boolean
 }
 
 // Open Cluster — a loosely bound group of stars formed together from
@@ -33,32 +27,20 @@ interface OpenClusterProps {
 // blue-white end of the palette, plus a small Nebula instance for the
 // gas. Slow coherent rotation suggests shared cluster kinematics.
 
-export function OpenCluster({
-  center = OPEN_CLUSTER.center,
-  radius = OPEN_CLUSTER.radius,
-  starCount = OPEN_CLUSTER.starCount,
-  seed = OPEN_CLUSTER.seed,
-}: OpenClusterProps) {
+const { center, starCount, seed, radius } = OPEN_CLUSTER
+const MEMBER_LIGHT = new THREE.Color(2.2, 2.2, 2.2)
+const ALL_OUT_S = 15 // the slowest star or cloud has come up by then
+
+export function OpenCluster({ freshStart }: OpenClusterProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const groupRef = useRef<THREE.Group>(null)
 
-  // Primitive useMemo deps so an inline-array `center` prop default
-  // doesn't churn the buffers on each parent re-render. (The math is
-  // already seeded via `hash01`, so even an invalidated re-compute
-  // would produce identical buffers — but the wasted work is real.)
-  const cx0 = center[0], cy0 = center[1], cz0 = center[2]
-
-  // Generate deterministic cluster star positions, target colors, and
-  // per-particle fade durations.
-  const { positions, targetColors, fadeDurations } = useMemo(
-    () => clusterStars({ center: [cx0, cy0, cz0], radius, starCount, seed }),
-    [cx0, cy0, cz0, radius, starCount, seed],
-  )
-
-  const clouds = useMemo(() => clusterClouds([cx0, cy0, cz0], radius), [cx0, cy0, cz0, radius])
+  // Deterministic star positions, target colors, and per-particle fade durations.
+  const { positions, targetColors, fadeDurations } = useMemo(() => clusterStars(OPEN_CLUSTER), [])
+  const clouds = useMemo(() => clusterClouds(radius), [])
 
   // Live (mutated each frame) color buffer for fade-in animation.
-  const colors = useMemo(() => new Float32Array(starCount * 3), [starCount])
+  const colors = useMemo(() => new Float32Array(starCount * 3), [])
 
   // Per-nebula fade durations — randomised so they brighten on
   // different schedules. Stored as refs so we don't recompute.
@@ -66,7 +48,7 @@ export function OpenCluster({
     main:    3 + hash01(seed * 53) * 12,    // 3–15s
     pocket1: 3 + hash01(seed * 59) * 12,
     pocket2: 3 + hash01(seed * 61) * 12,
-  }), [seed])
+  }), [])
 
   // Nebula material refs so we can drive opacity each frame.
   const mainNebMat    = useRef<THREE.PointsMaterial>(null)
@@ -76,8 +58,7 @@ export function OpenCluster({
   // Ref to the cluster Points so we can write into its color buffer.
   const clusterPointsRef = useRef<THREE.Points>(null)
 
-  // Elapsed time since mount (when OpenCluster was first enabled).
-  const elapsed = useRef(0)
+  const elapsed = useRef(freshStart ? 0 : ALL_OUT_S)
 
   // Slow coherent rotation + fade-in animation.
   useFrame((_, delta) => {
@@ -116,7 +97,7 @@ export function OpenCluster({
   })
 
   return (
-    <group ref={groupRef} name={OPEN_CLUSTER_NAME}>
+    <group ref={groupRef} name={OPEN_CLUSTER_NAME} position={center}>
       {/* The gas it formed from, each cloud brightening on its own schedule. */}
       <Nebula {...clouds.main} opacity={0} materialRef={mainNebMat} />
       <Nebula {...clouds.pocket1} opacity={0} materialRef={pocket1NebMat} />
@@ -142,7 +123,8 @@ export function OpenCluster({
           />
         </bufferGeometry>
         <pointsMaterial
-          size={0.9}
+          size={0.4}
+          color={MEMBER_LIGHT}
           sizeAttenuation
           map={texture}
           vertexColors

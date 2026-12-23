@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { sparkTexture } from './discTexture'
+import { distantPoints } from './distantPoints'
 
 interface MidStarfieldProps {
   count?: number
@@ -21,6 +22,10 @@ interface MidStarfieldProps {
 // with sizeAttenuation so they fade naturally with distance. ~80%
 // neutral-cool, with a smattering of warmer reds and pinks (older
 // population II + foreground reddening through the dust).
+//
+// T3's camera travels among them, so none may swell up when it comes close.
+
+const NEVER_NEARER = distantPoints(36)
 
 const PALETTE = [
   '#c8d0e0', '#c8d0e0', '#c8d0e0', '#c8d0e0',
@@ -88,6 +93,7 @@ export function MidStarfield({
         transparent
         opacity={0.85}
         alphaTest={0.01}
+        {...NEVER_NEARER}
       />
     </points>
   )

@@ -13,17 +13,16 @@ interface BrownDwarfsProps {
 // "the mass that never lit." Gravitationally significant, visually
 // almost invisible.
 //
-// Each level reveals one dwarf at a fixed peripheral position. All
-// five are placed within the default-view frustum so the player can
-// see the progression without orbiting the camera. They render as
+// Each level reveals one dwarf at a fixed position: the first beside the
+// player star, where every screen shape always looks, the others further
+// out, so a narrow screen meets them as it circles. They render as
 // dim red points via sparkTexture — no bloom, no halo, no prominence
 // arcs. (SD-2 hint: "inferred, not rendered.")
 //
-// Positions chosen to spread across the four quadrants around the
-// player star with each level, so progression L1 → L5 fills the
-// scene with growing infrared presence.
+// Positions chosen to spread around the player star with each level, so
+// progression L1 → L5 fills the scene with growing infrared presence.
 const BROWN_DWARF_POSITIONS: [number, number, number][] = [
-  [-3,  -8, 18],   // L1: bottom-center, close to camera
+  [-1.9, 3.4, 5.2], // L1: just above the sun
   [11,   7,  4],   // L2: upper-right
   [-15, -3,  6],   // L3: bottom-left
   [-10,  6, 10],   // L4: upper-left

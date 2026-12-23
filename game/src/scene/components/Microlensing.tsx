@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { discTexture } from './discTexture'
+import { sparkTexture } from './discTexture'
+import { useStore } from '../../store'
 
 export interface MicrolensTarget {
   /** World-space position of a potential lens star. */
@@ -11,8 +12,8 @@ export interface MicrolensTarget {
 }
 
 interface MicrolensingProps {
-  /** Stars that can act as lenses (player + field stars). */
-  lensStars: MicrolensTarget[]
+  /** Stars that can act as lenses. */
+  lensStars: readonly MicrolensTarget[]
   /** Current upgrade level, 0..99. Higher = events fire more often. */
   level: number
 }
@@ -27,13 +28,17 @@ interface MicrolensingProps {
 // of events per year.
 //
 // In the scene, events fire on a Poisson schedule (exponentially
-// distributed gaps), pick a random lens star, and render a thin
-// camera-facing ring that fades in, holds, and fades out over ~2.5s.
-// Idle time between events scales with level: L25 → ~18s average,
-// L10 → ~28s (rare), L99 → ~9s (fairly busy).
+// distributed gaps), pick a random lens star in view, and send a mote of
+// light around it that swells and fades over ~2.5s. Idle time between
+// events shrinks with level: 45s average at first, L14 → ~24s, L25 → 18s,
+// L99 → ~9s. One always plays soon after a level is bought, once the
+// upgrade sheet is out of the way.
 
 const EVENT_DURATION = 2.5  // seconds
 const BASELINE_IDLE = 18.0  // seconds between events at L25
+const LONGEST_IDLE = 45.0
+const AFTER_PURCHASE_S = 1.5 // time for the sheet to slide away
+const IN_VIEW = 0.85        // of the half-width and half-height of the picture
 
 interface MicrolensEvent {
   id: number
@@ -48,34 +53,32 @@ interface MicrolensEvent {
   arcAngle: number
 }
 
-/** Peak opacity for an event spawned at the given level.
-    L10 stays very faint (a hint of a ring); L99 clearly visible.
-    Power 0.8 keeps the lower range dim and the upper range close
-    to max. */
+/** Peak opacity for an event spawned at the given level: plain to see from the
+    first, twice as strong by L50. */
 function peakOpacityForLevel(level: number): number {
-  return Math.min(0.85, Math.pow(level / 99, 0.8))
-  // L10≈0.16, L25≈0.33, L50≈0.58, L99=0.85 (capped from 1.0)
+  return Math.min(0.85, 0.4 + 0.45 * Math.sqrt(level / 50))
 }
 
 export function Microlensing({ lensStars, level }: MicrolensingProps) {
+  const { camera } = useThree()
+  const sheetOpen = useStore((s) => s.sheetOpen)
   const [events, setEvents] = useState<MicrolensEvent[]>([])
   const nextIdRef = useRef(0)
-  const spawnTimeoutRef = useRef<number | null>(null)
+  const shownLevelRef = useRef(0)
 
   useEffect(() => {
-    if (level <= 0 || lensStars.length === 0) return
+    if (level <= 0 || sheetOpen) return
+    let next = 0
 
-    // Average idle time between events shrinks with level.
-    // L10 ≈ 28s, L25 = 18s (calibrated baseline), L50 ≈ 13s, L99 ≈ 9s.
-    const avgIdle = BASELINE_IDLE / Math.sqrt(level / 25)
-
-    const scheduleNext = () => {
-      // Exponential distribution — natural "Poisson process" gap.
-      const u = Math.max(1e-6, Math.random())
-      const delay = -Math.log(u) * avgIdle * 1000
-
-      spawnTimeoutRef.current = window.setTimeout(() => {
-        const lens = lensStars[Math.floor(Math.random() * lensStars.length)]
+    const play = () => {
+      const inView = lensStars
+        .map((lens) => ({ lens, at: new THREE.Vector3().fromArray(lens.position).project(camera) }))
+        .filter(({ at }) => at.z < 1 && Math.abs(at.x) < IN_VIEW && Math.abs(at.y) < IN_VIEW)
+        .sort((a, b) => Math.hypot(a.at.x, a.at.y) - Math.hypot(b.at.x, b.at.y))
+      if (inView.length > 0) {
+        // The first after a purchase plays in the middle of the picture, clear of
+        // the narrator's line.
+        const { lens } = inView[shownLevelRef.current !== level ? 0 : Math.floor(Math.random() * inView.length)]
         const id = nextIdRef.current++
         const event: MicrolensEvent = {
           id,
@@ -90,25 +93,22 @@ export function Microlensing({ lensStars, level }: MicrolensingProps) {
           arcAngle: Math.random() * Math.PI * 2,
         }
         setEvents(prev => [...prev, event])
-
-        // Auto-remove when the event finishes its animation.
-        window.setTimeout(() => {
-          setEvents(prev => prev.filter(e => e.id !== id))
-        }, EVENT_DURATION * 1000)
-
-        scheduleNext()
-      }, delay)
-    }
-
-    scheduleNext()
-
-    return () => {
-      if (spawnTimeoutRef.current !== null) {
-        clearTimeout(spawnTimeoutRef.current)
-        spawnTimeoutRef.current = null
+        window.setTimeout(() => setEvents(prev => prev.filter(e => e.id !== id)), EVENT_DURATION * 1000)
       }
+      shownLevelRef.current = level
+      schedule()
     }
-  }, [level, lensStars])
+
+    const schedule = () => {
+      const avgIdle = Math.min(LONGEST_IDLE, BASELINE_IDLE / Math.sqrt(level / 25))
+      // Exponential distribution — natural "Poisson process" gap.
+      const wait = shownLevelRef.current !== level ? AFTER_PURCHASE_S : -Math.log(Math.max(1e-6, Math.random())) * avgIdle
+      next = window.setTimeout(play, wait * 1000)
+    }
+
+    schedule()
+    return () => window.clearTimeout(next)
+  }, [level, lensStars, sheetOpen, camera])
 
   if (level <= 0 || events.length === 0) return null
 
@@ -153,10 +153,9 @@ interface MicrolensFlashProps {
 // Visual: one Sprite with sparkTexture — bright tight core + small
 // soft halo. No ring geometry. No layered bands. Just the moving mote.
 
-// Peak perpendicular offset: 1.5 × lensRadius = 0.5R past the star's
-// surface (assumes the star has radius lensRadius, so surface sits at
-// 1.0R from center). Keeps the motion tight against the star.
-const PERP_OFFSET_PEAK   = 1.5
+// Peak perpendicular offset (× lensRadius): far enough out for the mote to
+// stand clear of the star, near enough to belong to it.
+const PERP_OFFSET_PEAK   = 2.2
 // Linear depth swing from +R behind the star at t=0 to -R in front at t=1.
 const DEPTH_OFFSET_RANGE = 1.0
 // Additional forward bow toward the camera at the midpoint. depth(t) gets
@@ -164,8 +163,9 @@ const DEPTH_OFFSET_RANGE = 1.0
 // FORWARD_ARC × R closer to the camera than the linear interpolation
 // alone would put it. Makes the path a clear arc toward the viewer.
 const FORWARD_ARC        = 2.5
-const MOTE_BASE_SIZE     = 0.6    // mesh scale at edges (× lensRadius)
-const MOTE_PEAK_SIZE     = 1.8    // mesh scale at peak (× lensRadius)
+const MOTE_LIGHT         = new THREE.Color(2.4, 2.5, 2.7) // past white, so that it glows
+const MOTE_BASE_SIZE     = 1.2    // mesh scale at edges (× lensRadius)
+const MOTE_PEAK_SIZE     = 3.6    // mesh scale at peak (× lensRadius)
 // Twinkle: fast modulation overlaid on the bell-curve lifecycle so the
 // mote feels alive rather than smoothly fading.
 const TWINKLE_FREQ_HZ    = 7.5    // base frequency; modulated per event
@@ -246,8 +246,8 @@ function MicrolensFlash({ position, lensRadius, peakOpacity, arcAngle }: Microle
       <planeGeometry args={[1, 1]} />
       <meshBasicMaterial
         ref={matRef}
-        map={discTexture()}
-        color="#ffffff"
+        map={sparkTexture()}
+        color={MOTE_LIGHT}
         transparent
         opacity={0}
         depthWrite={false}

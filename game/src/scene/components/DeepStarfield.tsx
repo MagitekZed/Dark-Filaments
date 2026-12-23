@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { seeded } from './seeded'
+import { softStars } from './softPoints'
 
 // A dense layer of very dim deep-background pinpoints — the soft
 // "everywhere a little bit of light" feeling of a Hubble deep field.
@@ -10,6 +11,7 @@ import { seeded } from './seeded'
 const COUNT = 6000
 const INNER = 100
 const OUTER = 240
+const PINPOINT = softStars(1)
 
 // Slight tint variation — most neutral-cool, a few warmer
 const TINTS: string[] = [
@@ -69,8 +71,7 @@ export function DeepStarfield({ opacity = 0.85 }: { opacity?: number }) {
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={1.0}
-        sizeAttenuation={false}
+        {...PINPOINT}
         vertexColors
         blending={THREE.AdditiveBlending}
         depthWrite={false}
