@@ -72,7 +72,6 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
           active={!freeOrbit}
           framing={params.cameraDrift}
           initialAzimuth={params.cameraDrift.initialAzimuth}
-          consumeHandoff
         />
       ) : params.cameraTarget ? (
         <StaticCamera
@@ -82,7 +81,7 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
           fov={params.cameraFov}
         />
       ) : (
-        <CameraDrift active={!freeOrbit} framing={tier === 2 ? neighbourhoodFraming : undefined} consumeHandoff />
+        <CameraDrift active={!freeOrbit} framing={tier === 2 ? neighbourhoodFraming : undefined} />
       )}
       {newest && <DevOrbitControls />}
     </TapOwnershipProvider>,

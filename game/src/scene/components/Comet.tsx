@@ -2,6 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture, discTexture } from './discTexture'
+import { recedingPoints } from './distantPoints'
+import { seeded } from './seeded'
 
 interface CometProps {
   /** Semi-major axis of the orbital ellipse. */
@@ -20,6 +22,8 @@ interface CometProps {
   /** Max trailing length of the dust tail. */
   tailLength?: number
   tailParticles?: number
+  /** World size of one unit of the scene it is drawn in. */
+  scale?: number
 }
 
 // A passing comet — nucleus + coma glow + animated dust tail.
@@ -44,6 +48,7 @@ export function Comet({
   nucleusRadius = 0.08,
   tailLength = 5.0,
   tailParticles = 700,
+  scale = 1,
 }: CometProps) {
   const nucleusRef = useRef<THREE.Group>(null)
   const comaSpriteRef = useRef<THREE.Sprite>(null)
@@ -52,8 +57,7 @@ export function Comet({
   const sparkTex = useMemo(() => sparkTexture(), [])
   const softTex = useMemo(() => discTexture(), [])
 
-  const anomalyRef = useRef(initialAnomaly)
-  const timeRef = useRef(0)
+  const receding = useMemo(() => recedingPoints(48 * scale), [scale])
   const cometPos = useMemo(() => new THREE.Vector3(), [])
   const sunAway = useMemo(() => new THREE.Vector3(), [])
 
@@ -68,27 +72,26 @@ export function Comet({
 
   // tail particle state
   const tail = useMemo(() => {
+    const random = seeded(1007)
     const positions = new Float32Array(tailParticles * 3)
     const colors = new Float32Array(tailParticles * 3)
     const life = new Float32Array(tailParticles)
     const speed = new Float32Array(tailParticles)
     const perp = new Float32Array(tailParticles * 3)
     for (let i = 0; i < tailParticles; i++) {
-      life[i] = Math.random()
-      speed[i] = 0.45 + Math.random() * 0.55
-      perp[i * 3]     = (Math.random() - 0.5) * 0.06
-      perp[i * 3 + 1] = (Math.random() - 0.5) * 0.06
-      perp[i * 3 + 2] = (Math.random() - 0.5) * 0.06
+      life[i] = random()
+      speed[i] = 0.45 + random() * 0.55
+      perp[i * 3]     = (random() - 0.5) * 0.06
+      perp[i * 3 + 1] = (random() - 0.5) * 0.06
+      perp[i * 3 + 2] = (random() - 0.5) * 0.06
     }
     return { positions, colors, life, speed, perp }
   }, [tailParticles])
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.1)
-    timeRef.current += dt
-    anomalyRef.current += (Math.PI * 2 / orbitPeriod) * dt
-    const E = anomalyRef.current
-    const t = timeRef.current
+  // From the shared clock, so it is in the same place whichever scene shows it.
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    const E = initialAnomaly + (Math.PI * 2 / orbitPeriod) * t
 
     // ellipse position with focus at origin
     const px = a * (Math.cos(E) - e)
@@ -140,15 +143,7 @@ export function Comet({
     const positions = tail.positions
     const colors = tail.colors
     for (let i = 0; i < tailParticles; i++) {
-      let l = tail.life[i] + tail.speed[i] * dt * 0.35
-      if (l >= 1) {
-        l = 0
-        tail.speed[i] = 0.45 + Math.random() * 0.55
-        tail.perp[i * 3]     = (Math.random() - 0.5) * 0.06
-        tail.perp[i * 3 + 1] = (Math.random() - 0.5) * 0.06
-        tail.perp[i * 3 + 2] = (Math.random() - 0.5) * 0.06
-      }
-      tail.life[i] = l
+      const l = (tail.life[i] + tail.speed[i] * 0.35 * t) % 1
 
       // perpendicular jitter grows as the particle drifts (tail fans out)
       const fanOut = 1 + l * 1.4
@@ -204,7 +199,8 @@ export function Comet({
           <bufferAttribute attach="attributes-color"    args={[tail.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          size={0.05}
+          {...receding}
+          size={0.05 * scale}
           sizeAttenuation
           vertexColors
           map={sparkTex}

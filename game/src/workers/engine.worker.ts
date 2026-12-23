@@ -124,7 +124,7 @@ function coreLoop(): void {
     applyTick(rt.state, rt.activeUpgrades, rt.params);
     // Live auto-buy ("self-play"): one strategy decision per applied tick. At 1×
     // that is one decision/second; combined with Live speed it plays itself fast.
-    // A transition refreshes the active slice and fires the scene cinematic.
+    // A transition refreshes the active slice and starts the scene's tier-up move.
     if (rt.params.autoBuyOn) {
       const step = applyAutoStep(rt.state, rt.activeUpgrades, rt.params);
       if (step.transitioned && step.fromTier != null && step.toTier != null) {

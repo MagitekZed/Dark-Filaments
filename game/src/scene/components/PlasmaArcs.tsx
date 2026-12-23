@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { discTexture, sparkTexture } from './discTexture'
+import { seeded } from './seeded'
 
 interface PlasmaArcsProps {
   starRadius?: number
@@ -50,6 +51,10 @@ interface PlasmaArcsProps {
    */
   textureKind?: 'spark' | 'soft'
   opacity: number
+  /** Arcs follow the shared clock from this seed, so two scenes drawing the same star
+   *  show the same arcs. Fewer particlesPerArc is the same picture, thinned. */
+  seed: number
+  materialRef?: React.Ref<THREE.PointsMaterial>
 }
 
 // An arc IS its path: two foot points on the star surface plus a peak
@@ -60,21 +65,25 @@ interface Arc {
   peak: THREE.Vector3
   B: THREE.Vector3
   seed: number
-  birthTime: number   // useFrame-time accumulator value at this arc's birth
   lifetime: number    // seconds before this arc respawns somewhere else
+  offset: number      // how far into its life it is when the clock starts
+  life: number        // which of its lives it is on
   alpha: number       // current envelope value, 0..1, updated each frame
 }
 
 const FADE_IN_SEC = 3.5
 const FADE_OUT_SEC = 4.5
 
-function randomDir(out: THREE.Vector3): void {
+/** A different random stream for each arc, and for each of its lives. */
+const arcSeed = (seed: number, arc: number, stream: number) => seed * 8191 + arc * 131 + stream * 7907
+
+function randomDir(out: THREE.Vector3, random: () => number): void {
   let l = 0
   do {
     out.set(
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1,
-      Math.random() * 2 - 1,
+      random() * 2 - 1,
+      random() * 2 - 1,
+      random() * 2 - 1,
     )
     l = out.length()
   } while (l < 0.1 || l > 1.0)
@@ -90,24 +99,25 @@ function regenerateArc(
   heightMax: number,
   spanMin: number,
   spanMax: number,
+  random: () => number,
 ): void {
   const aDir = new THREE.Vector3()
-  randomDir(aDir)
+  randomDir(aDir, random)
   const fallback = new THREE.Vector3(0, 1, 0)
   if (Math.abs(aDir.dot(fallback)) > 0.9) fallback.set(1, 0, 0)
   const tangent = fallback.clone().cross(aDir).normalize()
   const bitangent = aDir.clone().cross(tangent).normalize()
-  const span = spanMin + Math.random() * (spanMax - spanMin)
-  const azimuth = Math.random() * Math.PI * 2
+  const span = spanMin + random() * (spanMax - spanMin)
+  const azimuth = random() * Math.PI * 2
   const bDir = aDir.clone().multiplyScalar(Math.cos(span))
     .addScaledVector(tangent, Math.cos(azimuth) * Math.sin(span))
     .addScaledVector(bitangent, Math.sin(azimuth) * Math.sin(span))
   arc.A.copy(aDir).multiplyScalar(starRadius)
   arc.B.copy(bDir).multiplyScalar(starRadius)
   const peakDir = aDir.clone().add(bDir).normalize()
-  const height = heightMin + Math.random() * (heightMax - heightMin)
+  const height = heightMin + random() * (heightMax - heightMin)
   arc.peak.copy(peakDir).multiplyScalar(starRadius * height)
-  arc.seed = Math.random() * 100
+  arc.seed = random() * 100
 }
 
 // Quadratic Bezier: P(t) = (1-t)²·A + 2(1-t)t·peak + t²·B
@@ -143,6 +153,8 @@ export function PlasmaArcs({
   lifetimeMax,
   textureKind = 'spark',
   opacity,
+  seed,
+  materialRef,
 }: PlasmaArcsProps) {
   const geomRef = useRef<THREE.BufferGeometry>(null)
   const texture = useMemo(
@@ -153,24 +165,17 @@ export function PlasmaArcs({
   const arcs = useMemo<Arc[]>(() => {
     const arr: Arc[] = []
     for (let i = 0; i < arcCount; i++) {
-      const arc: Arc = {
-        A: new THREE.Vector3(),
-        peak: new THREE.Vector3(),
-        B: new THREE.Vector3(),
-        seed: 0,
-        birthTime: 0,
-        lifetime: lifetimeMin + Math.random() * (lifetimeMax - lifetimeMin),
-        alpha: 0,
-      }
-      regenerateArc(arc, starRadius, heightMin, heightMax, angularSpanMin, angularSpanMax)
-      // stagger initial birth times so the arcs aren't synchronized.
-      // negative birthTime → at t=0 the age is positive, placing each arc
-      // randomly along its lifecycle (some emerging, some at peak, some fading).
-      arc.birthTime = -Math.random() * arc.lifetime
-      arr.push(arc)
+      const random = seeded(arcSeed(seed, i, 0))
+      const lifetime = lifetimeMin + random() * (lifetimeMax - lifetimeMin)
+      // Staggered, so the arcs aren't synchronized: some emerging, some at peak,
+      // some fading.
+      arr.push({
+        A: new THREE.Vector3(), peak: new THREE.Vector3(), B: new THREE.Vector3(),
+        seed: 0, lifetime, offset: random() * lifetime, life: -1, alpha: 0,
+      })
     }
     return arr
-  }, [arcCount, starRadius, heightMin, heightMax, angularSpanMin, angularSpanMax, lifetimeMin, lifetimeMax])
+  }, [arcCount, lifetimeMin, lifetimeMax, seed])
 
   const total = arcCount * particlesPerArc
   const hot = useMemo(() => new THREE.Color(hotColor), [hotColor])
@@ -188,40 +193,38 @@ export function PlasmaArcs({
       offZ:   new Float32Array(total),
     }
     for (let a = 0; a < arcCount; a++) {
+      const random = seeded(arcSeed(seed, a, 1))
       for (let p = 0; p < particlesPerArc; p++) {
         const i = a * particlesPerArc + p
         state.arcIdx[i] = a
-        state.t[i]      = Math.random()
-        state.speed[i]  = speedMin + Math.random() * (speedMax - speedMin)
-        state.offX[i]   = (Math.random() - 0.5) * perpJitter * starRadius * 2
-        state.offY[i]   = (Math.random() - 0.5) * perpJitter * starRadius * 2
-        state.offZ[i]   = (Math.random() - 0.5) * perpJitter * starRadius * 2
+        state.t[i]      = random()
+        state.speed[i]  = speedMin + random() * (speedMax - speedMin)
+        state.offX[i]   = (random() - 0.5) * perpJitter * starRadius * 2
+        state.offY[i]   = (random() - 0.5) * perpJitter * starRadius * 2
+        state.offZ[i]   = (random() - 0.5) * perpJitter * starRadius * 2
       }
     }
     // useFrame will compute real values on first frame — leave buffers as zeros
     return { state, positions, colors }
-  }, [total, arcCount, particlesPerArc, speedMin, speedMax, perpJitter, starRadius])
+  }, [total, arcCount, particlesPerArc, speedMin, speedMax, perpJitter, starRadius, seed])
 
   const tmpV = useMemo(() => new THREE.Vector3(), [])
   const tmpC = useMemo(() => new THREE.Color(), [])
-  const timeRef = useRef(0)
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.1)
-    timeRef.current += dt
-    const now = timeRef.current
+  useFrame(({ clock }) => {
+    const now = clock.elapsedTime
 
     // update each arc's lifecycle (alpha envelope + respawn when expired)
     for (let a = 0; a < arcCount; a++) {
       const arc = arcs[a]
-      let age = now - arc.birthTime
-      if (age >= arc.lifetime) {
-        // respawn somewhere else with new geometry, new seed, new lifetime
-        regenerateArc(arc, starRadius, heightMin, heightMax, angularSpanMin, angularSpanMax)
-        arc.birthTime = now
-        arc.lifetime = lifetimeMin + Math.random() * (lifetimeMax - lifetimeMin)
-        age = 0
+      const lived = now + arc.offset
+      const life = Math.floor(lived / arc.lifetime)
+      if (life !== arc.life) {
+        // a new life somewhere else on the star
+        arc.life = life
+        regenerateArc(arc, starRadius, heightMin, heightMax, angularSpanMin, angularSpanMax, seeded(arcSeed(seed, a, life + 2)))
       }
+      const age = lived - life * arc.lifetime
       const hold = Math.max(0, arc.lifetime - FADE_IN_SEC - FADE_OUT_SEC)
       if (age < FADE_IN_SEC) {
         arc.alpha = age / FADE_IN_SEC
@@ -234,15 +237,7 @@ export function PlasmaArcs({
 
     // per-particle update
     for (let i = 0; i < total; i++) {
-      let t = state.t[i] + state.speed[i] * dt
-      if (t >= 1) {
-        t = 0
-        state.speed[i] = speedMin + Math.random() * (speedMax - speedMin)
-        state.offX[i]  = (Math.random() - 0.5) * perpJitter * starRadius * 2
-        state.offY[i]  = (Math.random() - 0.5) * perpJitter * starRadius * 2
-        state.offZ[i]  = (Math.random() - 0.5) * perpJitter * starRadius * 2
-      }
-      state.t[i] = t
+      const t = (state.t[i] + state.speed[i] * now) % 1
 
       const arc = arcs[state.arcIdx[i]]
       bezier(tmpV, arc.A, arc.peak, arc.B, t)
@@ -307,6 +302,7 @@ export function PlasmaArcs({
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
+        ref={materialRef}
         size={particleSize}
         sizeAttenuation
         vertexColors

@@ -18,12 +18,12 @@ import type { LayerHandles } from './TierLayer';
 import { sceneParamsForTier } from '../sceneParams';
 import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type Nesting, type Placement, type Pose } from '../transitions/nestedMove';
 import { nestingFor } from '../transitions/nestings';
-import { lerp } from '../transitions/transitionTimeline';
 import { prefersReducedMotion } from './reducedMotion';
 
 // Before the move starts the incoming scene's shaders are compiled off the main
 // thread, then it is drawn unseen for a couple of frames to upload its buffers.
 // Otherwise the first visit to a tier opens with a freeze.
+const { lerp } = THREE.MathUtils;
 const WARMUP_FRAMES = 2;
 const COMPILE_TIMEOUT_MS = 3000;
 // A slow frame advances the move by at most this much: it slows, never skips.
@@ -98,7 +98,6 @@ interface Move {
 
 export function SceneCompositor({ handles, currentId, incomingId, onArrived }: SceneCompositorProps) {
   const { gl, size, viewport } = useThree();
-  const rootCamera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
 
   const chain = useMemo(() => {
     const composer = new EffectComposer(gl);
@@ -150,6 +149,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
     if (!incoming || incomingId == null) {
       moveRef.current = null;
+      current.scene.userData.starSwell = undefined;
       restSky(current.scene, current.camera);
       layers.draws.length = 0;
       layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
@@ -158,14 +158,6 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       bloom.strength = from.strength;
       bloom.radius = from.radius;
       bloom.threshold = from.threshold;
-      // The canvas's own camera follows, for whoever takes the stage next: the
-      // T1→T2 cinematic opens from the live pose.
-      rootCamera.position.copy(current.camera.position);
-      rootCamera.quaternion.copy(current.camera.quaternion);
-      if (rootCamera.fov !== current.camera.fov) {
-        rootCamera.fov = current.camera.fov;
-        rootCamera.updateProjectionMatrix();
-      }
     } else {
       let move = moveRef.current;
       if (move?.incomingId !== incomingId) {
@@ -261,7 +253,10 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
         }
         if (f.sky < 1) draws.push({ scene: oldScene, camera: oldCamera, part: 'sky', weight: 1 - f.sky });
         if (f.sky > 0) draws.push({ scene: newScene, camera: newCamera, part: 'sky', weight: f.sky });
-        if (f.newLight > 0) draws.push({ scene: newScene, camera: newCamera, part: 'contents', weight: f.newLight });
+        const { sameThing, starSwell } = move.nesting;
+        oldScene.userData.starSwell = newScene.userData.starSwell = starSwell && starSwell ** f.e;
+        if (f.newLight > 0) draws.push({ scene: newScene, camera: newCamera, part: sameThing ? 'around' : 'contents', weight: f.newLight });
+        if (sameThing && f.oldLight < 1) draws.push({ scene: newScene, camera: newCamera, part: 'nested', weight: 1 - f.oldLight });
         if (f.oldLight > 0) draws.push({ scene: oldScene, camera: oldCamera, part: 'contents', weight: f.oldLight });
       }
       layers.draws.length = 0;

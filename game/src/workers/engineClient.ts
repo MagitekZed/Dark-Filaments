@@ -3,7 +3,7 @@
 // Spawns the engine Worker (Vite ES-worker pattern), forwards Action commands,
 // and routes WorkerMessages into the Zustand store:
 //   SNAPSHOT            → store.applySnapshot (drops stale seq)
-//   TRANSITION          → store.setTransition (scene cinematic hook)
+//   TRANSITION          → store.setTransition (starts the scene's tier-up move)
 //   PURCHASE_OK         → no-op for state (the SNAPSHOT that follows reconciles
 //                         the authoritative mass/level); kept for scene markers
 //   PURCHASE_REJECTED   → store.setRejection (UI feedback)

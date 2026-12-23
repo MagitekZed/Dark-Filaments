@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { sparkTexture } from './discTexture'
+import { recedingPoints } from './distantPoints'
 
 interface AsteroidBeltProps {
   /** Inner radius of the belt (world units). */
@@ -21,6 +22,8 @@ interface AsteroidBeltProps {
   particleSize?: number
   /** Live-tweenable opacity on the points material. */
   opacity?: number
+  /** World size of one unit of the scene it is drawn in. */
+  scale?: number
 }
 
 // Asteroid belt — a thin ring of small rocky particles between Mars and
@@ -52,9 +55,11 @@ export function AsteroidBelt({
   colors: colorOverride,
   particleSize = 0.048,
   opacity = 1.0,
+  scale = 1,
 }: AsteroidBeltProps) {
   const geomRef = useRef<THREE.BufferGeometry>(null)
   const texture = useMemo(() => sparkTexture(), [])
+  const receding = useMemo(() => recedingPoints(48 * scale), [scale])
 
   const { state, positions, colors } = useMemo(() => {
     const random = seeded(1006 + Math.round(innerRadius * 100))
@@ -128,7 +133,8 @@ export function AsteroidBelt({
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={particleSize}
+        {...receding}
+        size={particleSize * scale}
         sizeAttenuation
         vertexColors
         map={texture}

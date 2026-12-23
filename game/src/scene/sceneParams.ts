@@ -23,6 +23,21 @@
  *  screen circling it always has the sun in view. */
 export const NEIGHBOURHOOD_CENTER: [number, number, number] = [-4.6, 0, 3.1];
 
+/** The player's solar system as it sits in the T2 neighbourhood: the same planets on
+ *  the same orbits, `scale` new units to one of T1's. Its sun is drawn larger than
+ *  that, like every star there, or none of them would show: from far away a star is
+ *  its glare, not its disc. */
+export const SUN_IN_NEIGHBOURHOOD = {
+  position: [-6, 1, 4] as [number, number, number],
+  scale: 0.18,
+  sunRadius: 0.55,
+};
+
+/** So while the camera leaves the solar system, its planets shrink with distance and
+ *  its sun shrinks less: by the end it is this many times too large for them. (T1
+ *  draws the sun with radius 1.) The other suns swell the same way, from points. */
+export const STAR_SWELL = SUN_IN_NEIGHBOURHOOD.sunRadius / SUN_IN_NEIGHBOURHOOD.scale;
+
 export interface SwayPose {
   position: [number, number, number];
   target: [number, number, number];

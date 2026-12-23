@@ -8,8 +8,6 @@
 //     SceneCompositor pull back from one into the other. The new layer is the
 //     one that stays, so nothing remounts when the move ends. Which layers exist
 //     is decided by the pure reducer in layerState.ts,
-//   - or, for a tier-up with an authored cinematic (T1→T2), hands the stage to
-//     the cinematic and mounts the new tier when it completes,
 //   - hosts the tap surface: a pointer-up on the canvas wrapper fires the
 //     click-feedback pull burst AND the engine CLICK.
 //
@@ -35,10 +33,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { TierLayer, type LayerHandles } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
-import { prefersReducedMotion } from './stage/reducedMotion';
 import { prewarmForTier } from './tiers/registry';
-import { initialLayers, settle, syncLayers, type TierUp } from './layerState';
-import { cinematicFor } from './transitions/transitionRegistry';
+import { initialLayers, settle, syncLayers } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
 import { firePull } from './feedback/pullEvents';
 import { useStore } from '../store';
@@ -48,9 +44,6 @@ import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selec
 import { sendClick } from '../workers/engineClient';
 
 const PREWARM_DELAY_MS = 3000;
-
-const hasCinematic = (up: TierUp) =>
-  cinematicFor(up.fromTier, up.toTier) !== null && !prefersReducedMotion();
 
 export function CosmicCanvas() {
   const engineTier = useStore(selectTier);
@@ -69,12 +62,12 @@ export function CosmicCanvas() {
   // The tier-up and the new tier arrive in the same snapshot, so one reducer
   // sees both; two effects would each act on half of it.
   useEffect(() => {
-    setStage((s) => syncLayers(s, { tier, forced, tierUp: recentTierUp, hasCinematic }));
+    setStage((s) => syncLayers(s, { tier, forced, tierUp: recentTierUp }));
   }, [tier, forced, recentTierUp]);
 
   // Build the next tier's scene ahead of time, between frames, once this one has
   // settled in.
-  const resting = !stage.incoming && !stage.cinematic ? stage.current.tier : null;
+  const resting = stage.incoming ? null : stage.current.tier;
   useEffect(() => {
     if (resting === null) return;
     const steps = [...prewarmForTier(resting + 1)];
@@ -103,8 +96,7 @@ export function CosmicCanvas() {
     sendClick(1);
   }, []);
 
-  const { current, incoming, cinematic } = stage;
-  const Cinematic = cinematic ? cinematicFor(cinematic.fromTier, cinematic.toTier) : null;
+  const { current, incoming } = stage;
   const params = sceneParamsForTier(current.tier);
   const layers = incoming ? [current, incoming] : [current];
 
@@ -122,23 +114,15 @@ export function CosmicCanvas() {
       >
         <color attach="background" args={['#000']} />
 
-        {Cinematic ? (
-          // It carries its own Bloom and drives the canvas camera, which the
-          // compositor has kept at the live pose.
-          <Cinematic onComplete={handleArrived} />
-        ) : (
-          <>
-            {layers.map((l) => (
-              <TierLayer key={l.id} id={l.id} tier={l.tier} handles={handles} newest={l === layers.at(-1)} />
-            ))}
-            <SceneCompositor
-              handles={handles}
-              currentId={current.id}
-              incomingId={incoming?.id ?? null}
-              onArrived={handleArrived}
-            />
-          </>
-        )}
+        {layers.map((l) => (
+          <TierLayer key={l.id} id={l.id} tier={l.tier} handles={handles} newest={l === layers.at(-1)} />
+        ))}
+        <SceneCompositor
+          handles={handles}
+          currentId={current.id}
+          incomingId={incoming?.id ?? null}
+          onArrived={handleArrived}
+        />
       </Canvas>
     </div>
   );

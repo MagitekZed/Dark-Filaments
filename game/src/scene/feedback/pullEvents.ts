@@ -21,7 +21,7 @@ export interface PullEvent {
 let queue: Array<PullEvent & { at: number }> = []
 
 // A tap nobody drew promptly is dropped. Without this, taps made while no scene
-// is listening (the T1→T2 cinematic, a tier with no tap effect) pile up and all
+// is listening (a tier with no tap effect) pile up and all
 // burst at once when the next scene mounts.
 const STALE_MS = 250
 

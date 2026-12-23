@@ -10,7 +10,7 @@
 // It returns the slices the scene cares about: current tier (which scene to
 // mount), owned upgrade levels (named-one-shot mounts + stackable density),
 // and the most recent purchase / tier-up (event hooks for fresh-start markers
-// and cinematics).
+// and tier-ups).
 
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../../store';

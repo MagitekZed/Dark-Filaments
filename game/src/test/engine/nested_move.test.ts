@@ -4,7 +4,7 @@ import { Euler, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { makePose, moveFrame, place, rideBody, toNew, toOld, travel, type Nesting, type Pose } from '../../scene/transitions/nestedMove';
 import { nestingFor } from '../../scene/transitions/nestings';
 import { ARM, ARM_IN_GALAXY, armPoint, galaxyArmPoint } from '../../scene/components/arm/armMath';
-import { GALAXY_VIEW_TILT, TIER_SCENE_PARAMS } from '../../scene/sceneParams';
+import { GALAXY_VIEW_TILT, STAR_SWELL, SUN_IN_NEIGHBOURHOOD, TIER_SCENE_PARAMS } from '../../scene/sceneParams';
 
 const lookingFrom = (x: number, y: number, z: number, at: [number, number, number], fov: number): Pose => {
   const position = new Vector3(x, y, z);
@@ -13,12 +13,13 @@ const lookingFrom = (x: number, y: number, z: number, at: [number, number, numbe
 };
 // Each tier's rig at an arbitrary moment.
 const RIGS: Record<number, Pose> = {
+  1: lookingFrom(8.3, 3.3, -27.8, [0, 0, 0], 40),
   2: lookingFrom(18, 4.5, 21, [0, 0, 0], 38),
   3: lookingFrom(-30, 9, 44, [0, 0, 0], 46),
   4: lookingFrom(-2, 38, 92, [12.5, -20.8, 23], 63),
   5: lookingFrom(0, 4.6, -25.6, [0, 1.2, 0], 52),
 };
-const MOVES: Array<[string, Nesting, Pose, Pose]> = ([[2, 3], [3, 4], [4, 5]] as const).map(
+const MOVES: Array<[string, Nesting, Pose, Pose]> = ([[1, 2], [2, 3], [3, 4], [4, 5]] as const).map(
   ([f, t]) => [`${f}->${t}`, nestingFor(f, t), RIGS[f], RIGS[t]],
 );
 // T5's disc, tilted, and turned the way Galaxy.tsx turns it when it appears.
@@ -78,6 +79,27 @@ describe.each(MOVES)('tier move %s', (_name, nesting, from, to) => {
       last = quaternion.clone();
     }
     expect((turned * 180) / Math.PI).toBeLessThan(75);
+  });
+});
+
+describe('T1 into T2', () => {
+  const nesting = nestingFor(1, 2);
+
+  it('the sun ends the move at the size T2 draws it, and never grows on screen', () => {
+    // T1's sun has radius 1. Its size over its distance is how large it looks.
+    expect(nesting.scale * STAR_SWELL).toBeCloseTo(SUN_IN_NEIGHBOURHOOD.sunRadius, 12);
+    const p = place(nesting, RIGS[1], RIGS[2]);
+    const home = new Vector3(...nesting.home);
+    const looks = steps.map((e) => nesting.starSwell! ** e / travel(p, RIGS[1], RIGS[2], e, makePose()).position.distanceTo(home));
+    for (let i = 1; i < looks.length; i++) expect(looks[i]).toBeLessThan(looks[i - 1]);
+  });
+
+  it('the sun never swallows Mercury, and Saturn stays clear of the companion star', () => {
+    const MERCURY = 3.4, SATURN = 13.5 + 0.48 * 2.3;
+    expect(STAR_SWELL).toBeLessThan(MERCURY - 0.1);
+    // Binary Partner stands at (-3, 1.4, 3) in T2, with radius 0.28.
+    const companion = new Vector3(-3, 1.4, 3).distanceTo(new Vector3(...nesting.home)) - 0.28;
+    expect(SATURN * nesting.scale).toBeLessThan(companion);
   });
 });
 

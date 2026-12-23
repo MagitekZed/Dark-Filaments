@@ -5,6 +5,7 @@ import { Star } from './Star'
 import { PlasmaArcs } from './PlasmaArcs'
 import { WolfRayetPlumes } from './WolfRayetPlumes'
 import { MiniPlanet, type MiniPlanetProps } from './MiniPlanet'
+import { STAR_SWELL } from '../sceneParams'
 import {
   KinematicsTracer,
   hashKinematicsDirection,
@@ -30,15 +31,6 @@ interface FieldStarSystemProps {
    *  pushes the temperature toward hot blue, and triples the size +
    *  density of the prominence/wind plumes. */
   wolfRayetActive?: boolean
-  /**
-   * Reveal scale, 0..1 (default 1). Scales the whole system around its OWN
-   * anchor position (local), so a transition can fade a star into view by
-   * having it resolve in place — NOT grow outward from the world origin.
-   * (The T1→T2 cinematic uses this to reveal the neighborhood as the camera
-   * pulls back, instead of the old origin-anchored group scale that made the
-   * stars appear to erupt from the central sun.)
-   */
-  revealScale?: number
 }
 
 // Wraps a Star + its planets in a group whose position oscillates around
@@ -93,7 +85,6 @@ export function FieldStarSystem({
   planets = [],
   kinematicsLevel = 0,
   wolfRayetActive = false,
-  revealScale = 1,
 }: FieldStarSystemProps) {
   // Wolf-Rayet modifiers — applied to the star + prominences. The
   // star itself is bumped substantially larger, pushed all the way
@@ -143,7 +134,7 @@ export function FieldStarSystem({
     phase: pseudoRandom(seed, 9) * Math.PI * 2,
   }), [seed])
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, scene }, delta) => {
     t.current += delta // age, for the Wolf-Rayet phases below
     if (groupRef.current) {
       // From the shared clock, so a star is in the same place whichever scene is
@@ -158,10 +149,9 @@ export function FieldStarSystem({
         position[1] + dy,
         position[2] + dz,
       )
-      // Reveal scale — applied to THIS group (anchored at `position`), so the
-      // system resolves in place rather than erupting from the world origin.
-      // Default 1 → no-op for steady-state tier scenes.
-      groupRef.current.scale.setScalar(revealScale)
+      // During T1→T2 every star starts as the point it was in T1's sky and swells
+      // to the size it is drawn at here, as the player's own sun does.
+      groupRef.current.scale.setScalar((scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL)
     }
     // WR three-phase activation. Star renders at WR-target values (radius,
     // temperature, brightness) from the moment of activation, but each
@@ -299,8 +289,8 @@ export function FieldStarSystem({
             lifetimeMin={22}
             lifetimeMax={42}
             textureKind="soft"
-            // Sprites do not shrink with the system, so they have to dim with it.
-            opacity={0.85 * revealScale * revealScale}
+            opacity={0.85}
+            seed={seed * 2}
           />
 
           {/* Tight coronal loops */}
@@ -322,7 +312,8 @@ export function FieldStarSystem({
             wobbleFreq={3.5}
             lifetimeMin={10}
             lifetimeMax={22}
-            opacity={revealScale * revealScale}
+            opacity={1.0}
+            seed={seed * 2 + 1}
           />
         </>
       )}

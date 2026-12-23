@@ -9,11 +9,16 @@
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { SKY_NAME } from './SkyBackdrop';
+import { NESTED_NAME } from './nested';
+
+/** 'contents' is all but the sky; it splits into 'nested' (what the previous tier has
+ *  become) and 'around' (the rest) when those need weights of their own. */
+export type Part = 'all' | 'sky' | 'contents' | 'nested' | 'around';
 
 export interface Draw {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
-  part: 'all' | 'sky' | 'contents';
+  part: Part;
   weight: number;
 }
 
@@ -90,13 +95,19 @@ export class LayerPass extends Pass {
   }
 }
 
+function belongs(child: THREE.Object3D, part: Part): boolean {
+  if (child.name === SKY_NAME) return part === 'sky';
+  if (part === 'nested' || part === 'around') return (child.name === NESTED_NAME) === (part === 'nested');
+  return part === 'contents';
+}
+
 const hidden: THREE.Object3D[] = [];
 
 function drawPart(renderer: THREE.WebGLRenderer, draw: Draw, target: THREE.WebGLRenderTarget): void {
   const { scene, camera, part } = draw;
   if (part !== 'all') {
     for (const child of scene.children) {
-      if (child.visible && (child.name === SKY_NAME) !== (part === 'sky')) {
+      if (child.visible && !belongs(child, part)) {
         child.visible = false;
         hidden.push(child);
       }

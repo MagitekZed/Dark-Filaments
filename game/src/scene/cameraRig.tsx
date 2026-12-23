@@ -24,7 +24,6 @@ import { OrbitControls } from '@react-three/drei';
 import type { PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
-import { consumeDriftHandoff } from './transitions/cameraHandoff';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { NEIGHBOURHOOD_CENTER, type SwayFraming } from './sceneParams';
 
@@ -46,19 +45,13 @@ export function useOrbitControlsRef() {
 // (free-orbit) or a transition tween doesn't jolt the camera.
 
 // Per-frame the drift advances azimuth by `radPerSec * delta * 60`, so the
-// steady angular velocity is `radPerSec * 60` rad/s. Exported so a transition
-// cinematic can match the drift's pan speed at the hand-off (velocity-continuous,
-// not just position-continuous).
-export const DRIFT_RAD_PER_SEC = 0.0008;
+// steady angular velocity is `radPerSec * 60` rad/s.
+const DRIFT_RAD_PER_SEC = 0.0008;
 const DRIFT_DECAY_MS = 1400;
 const ORIGIN = [0, 0] as const;
 
-// Default starting azimuth for the curated drift. Shared so a transition
-// cinematic can compute the EXACT pose the live drift will hold on its first
-// frame and end there — a seamless hand-off, no snap. (T1→T2 reads this to
-// match its exit pose to T2's CameraDrift frame 1.) If a tier overrides
-// initialAzimuth, that tier's transition must match it the same way.
-export const DEFAULT_DRIFT_AZIMUTH = 0.7;
+// Default starting azimuth for the curated drift.
+const DEFAULT_DRIFT_AZIMUTH = 0.7;
 
 export interface DriftFraming {
   fov: number;
@@ -90,7 +83,7 @@ export function pickDriftFraming(aspect: number): DriftFraming {
 
 /** T2's framing. On a tall, narrow screen it circles the player's sun rather than
  *  the origin: from the origin the sun, off to one side, is out of frame for more
- *  than half of every orbit. T1→T2 flies to this same framing. */
+ *  than half of every orbit. */
 export function neighbourhoodFraming(aspect: number): DriftFraming {
   const framing = pickDriftFraming(aspect);
   return aspect < 1 ? { ...framing, center: [NEIGHBOURHOOD_CENTER[0], NEIGHBOURHOOD_CENTER[2]] } : framing;
@@ -104,16 +97,6 @@ interface CameraDriftProps {
   framing?: DriftFraming | ((aspect: number) => DriftFraming);
   /** Initial azimuth (radians). */
   initialAzimuth?: number;
-  /**
-   * When true, on mount this drift consumes a pending transition hand-off
-   * azimuth (set by the cinematic that just played) and starts its pan from
-   * there instead of `initialAzimuth` — so the camera flows continuously out of
-   * the transition into the drift, no snap and no stop-then-start. If no
-   * hand-off is pending (a normal scene-start mount) it falls back to
-   * `initialAzimuth`. Set this only on the drift for a tier reached via a
-   * transition (CosmicCanvas sets it on the generic post-transition drift).
-   */
-  consumeHandoff?: boolean;
 }
 
 export function CameraDrift({
@@ -121,13 +104,9 @@ export function CameraDrift({
   decayStartMs = null,
   framing: framingOverride,
   initialAzimuth = DEFAULT_DRIFT_AZIMUTH,
-  consumeHandoff = false,
 }: CameraDriftProps) {
   const { camera, size } = useThree();
   const azimuthRef = useRef(initialAzimuth);
-  // Consume the transition hand-off azimuth ONCE, on the first active frame (not
-  // in render — a side effect in the useRef initializer is not StrictMode-safe).
-  const consumedHandoffRef = useRef(false);
 
   const framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
@@ -147,13 +126,6 @@ export function CameraDrift({
 
   useFrame((_state, delta) => {
     if (!active) return;
-    // First active frame: if a transition cinematic stashed an end azimuth, pick
-    // up from there (read-and-clear) so the pan continues seamlessly out of it.
-    if (consumeHandoff && !consumedHandoffRef.current) {
-      consumedHandoffRef.current = true;
-      const h = consumeDriftHandoff();
-      if (h != null) azimuthRef.current = h;
-    }
     let rateScale = 1.0;
     if (decayStartMs != null) {
       const elapsed = performance.now() - decayStartMs;

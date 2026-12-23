@@ -171,11 +171,7 @@ export function MiniPlanet({
   useFrame((state) => {
     // Orbit + spin are computed ABSOLUTELY from the shared canvas clock (which
     // runs continuously across mount/unmount), NOT a per-instance accumulator —
-    // so a fresh instance that mounts mid-session (the T1→T2 cinematic and the
-    // T2 scene both render their own MiniPlanets) lands on the SAME ongoing
-    // phase instead of snapping back to initialAngle at the hand-off. The
-    // initialAngle phase offset is folded in directly; at t=0 the angle equals
-    // initialAngle, so steady-state motion is unchanged.
+    // so a planet is in the same place whenever its scene is mounted.
     const t = state.clock.elapsedTime
     const angle = initialAngle + (t / orbitPeriod) * Math.PI * 2
     if (groupRef.current) {

@@ -1,7 +1,7 @@
 // scene/transitions/nestedMove.ts — the math of the shared tier transition.
 // No React; unit-tested in src/test/engine/nested_move.test.ts.
 //
-// Every tier-up after T1→T2 is one idea: what the player built turns out to be a
+// Every tier-up is one idea: what the player built turns out to be a
 // small part of something larger. So the old scene is PLACED inside the new one,
 // at a real spot, size and orientation, and one camera travels from the old
 // scene's view to the new scene's view through that single space. Each scene is
@@ -33,6 +33,12 @@ export interface Nesting {
   onBody?: number;
   /** When the old scene's own light goes out, as progress from..to. */
   release?: readonly [number, number];
+  /** Set when the new scene's nested copy is not a stand-in but the very same
+   *  picture (T1's solar system in T2). It then comes up exactly as the old scene
+   *  goes, so that together they are always lit once. */
+  sameThing?: boolean;
+  /** How many times larger than their surroundings stars end up being drawn. */
+  starSwell?: number;
   seconds: number;
 }
 

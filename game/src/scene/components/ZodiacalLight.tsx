@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { discTexture } from './discTexture'
+import { recedingPoints } from './distantPoints'
 
 interface ZodiacalLightProps {
   innerRadius?: number
@@ -11,6 +12,8 @@ interface ZodiacalLightProps {
   thickness?: number
   /** Live-tweenable opacity on the points material. */
   opacity?: number
+  /** World size of one unit of the scene it is drawn in. */
+  scale?: number
 }
 
 // Zodiacal light — interplanetary dust scattered along the ecliptic plane,
@@ -35,8 +38,10 @@ export function ZodiacalLight({
   count = 1500,
   thickness = 0.10,
   opacity = 0.50,
+  scale = 1,
 }: ZodiacalLightProps) {
   const texture = useMemo(() => discTexture(), [])
+  const receding = useMemo(() => recedingPoints(48 * scale), [scale])
 
   const { positions, colors } = useMemo(() => {
     const random = seeded(1004)
@@ -78,7 +83,8 @@ export function ZodiacalLight({
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={0.060}
+        {...receding}
+        size={0.060 * scale}
         sizeAttenuation
         vertexColors
         map={texture}

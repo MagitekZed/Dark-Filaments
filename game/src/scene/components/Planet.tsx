@@ -51,7 +51,7 @@ export interface PlanetProps {
   /**
    * Moons orbit *this* planet. They use the same Planet component recursively
    * — their `orbitRadius` is interpreted relative to the parent planet, not
-   * the star. Lighting still comes from the world origin (the star), so they
+   * the star. Lighting still comes from the star itself, so they
    * receive correct day/night shading regardless of where the parent is.
    */
   moons?: PlanetProps[]
@@ -61,6 +61,12 @@ export interface PlanetProps {
    * brief (~1.5s) luminosity bump.
    */
   boostId?: string
+  /** Where its star is, in world space, and the world size of one unit of the scene
+   *  it is drawn in. */
+  sunAt?: readonly [number, number, number]
+  scale?: number
+  /** Sphere detail. Low is enough when it is a few pixels wide. */
+  segments?: number
 }
 
 const PLANET_VERT = /* glsl */`
@@ -274,14 +280,14 @@ const PLANET_FRAG = /* glsl */`
 
     vec3 nightTint = vec3(0.018, 0.022, 0.040);
     // Ring shadow (Saturn) — ray-plane intersection in world space.
-    // Cast a ray from the surface point toward the sun (at origin); if it
+    // Cast a ray from the surface point toward the sun; if it
     // crosses the equatorial plane within the ring radii, this point is
     // shadowed by the rings. ONLY apply on the day side (diffuseRaw > 0)
     // — on the night side the planet's own body blocks the sun, so the
     // ring shadow is moot and applying it just causes wrong-looking
     // darkening on back-facing surface points.
     if (uHasRingShadow > 0.5 && diffuseRaw > 0.0) {
-      vec3 toSunDir = normalize(-vWorldPosition);  // sun is at world origin
+      vec3 toSunDir = lightDir;
       float denom = dot(toSunDir, uPlanetAxis);
       if (abs(denom) > 0.0015) {
         float t = -dot(vWorldPosition - uPlanetCenter, uPlanetAxis) / denom;
@@ -397,6 +403,8 @@ const RING_FRAG = /* glsl */`
   }
 `
 
+const ORIGIN = [0, 0, 0] as const
+
 export function Planet({
   orbitRadius = 4.5,
   orbitPeriod = 90,
@@ -420,16 +428,21 @@ export function Planet({
   rings,
   moons,
   boostId,
+  sunAt = ORIGIN,
+  scale = 1,
+  segments = 64,
 }: PlanetProps) {
   const orbitRef = useRef<THREE.Group>(null)
   const planetRef = useRef<THREE.Mesh>(null)
+  const worldTurn = useMemo(() => new THREE.Quaternion(), [])
 
   useEffect(() => {
     if (!boostId) return
     return registerBoostable(boostId)
   }, [boostId])
 
-  const starPos = useMemo(() => new THREE.Vector3(0, 0, 0), [])
+  const [sunX, sunY, sunZ] = sunAt
+  const starPos = useMemo(() => new THREE.Vector3(sunX, sunY, sunZ), [sunX, sunY, sunZ])
 
   // Pre-compute the planet's world-space rotation axis from the axial tilt.
   // The tilt rotates the (0,1,0) axis around X, so the axis points in the
@@ -455,11 +468,11 @@ export function Planet({
     uBandContrast:      { value: bandContrast },
     uHasRingShadow:     { value: rings ? 1 : 0 },
     uPlanetCenter:      { value: new THREE.Vector3(0, 0, 0) },  // updated each frame
-    uPlanetAxis:        { value: planetAxis },
-    uRingInnerWorld:    { value: rings ? rings.innerRadius * planetRadius : 0 },
-    uRingOuterWorld:    { value: rings ? rings.outerRadius * planetRadius : 0 },
+    uPlanetAxis:        { value: planetAxis.clone() },          // updated each frame
+    uRingInnerWorld:    { value: rings ? rings.innerRadius * planetRadius * scale : 0 },
+    uRingOuterWorld:    { value: rings ? rings.outerRadius * planetRadius * scale : 0 },
     uBoost:             { value: 0 },
-  }), [starPos, planetType, colorA, colorB, colorC, colorD, noiseScale, showIce, cloudCoverage, craters, hasRedSpot, bandContrast, rings, planetRadius, planetAxis])
+  }), [starPos, planetType, colorA, colorB, colorC, colorD, noiseScale, showIce, cloudCoverage, craters, hasRedSpot, bandContrast, rings, planetRadius, planetAxis, scale])
 
   const atmoUniforms = useMemo(() => ({
     uStarPos:   { value: starPos },
@@ -476,18 +489,15 @@ export function Planet({
     uOpacity:   { value: rings.opacity ?? 0.85 },
   } : null, [rings, starPos, planetRadius])
 
-  useFrame((state, delta) => {
+  useFrame((state) => {
     // Orbit + spin are computed ABSOLUTELY from the shared canvas clock (which
     // runs continuously across component mount/unmount), NOT from a per-instance
-    // accumulator. So if this Planet is unmounted and a fresh instance remounts
-    // mid-session (e.g. the T1→T2 transition swaps the scene for the cinematic
-    // and back), the new instance lands on the SAME ongoing orbital phase
-    // instead of snapping back to initialOrbitAngle. Steady-state motion is
-    // identical to the old accumulator (at t=0, angle = initialOrbitAngle).
+    // accumulator. T1 and T2 each draw this planet, and both must have it in the
+    // same place at the same moment.
     const t = state.clock.elapsedTime
     const angle = initialOrbitAngle + (Math.PI * 2 / orbitPeriod) * t
     const spin = (Math.PI * 2 / rotationPeriod) * t
-    planetUniforms.uTime.value += delta
+    planetUniforms.uTime.value = t
 
     if (orbitRef.current) {
       orbitRef.current.position.x = Math.cos(angle) * orbitRadius
@@ -495,7 +505,8 @@ export function Planet({
       // Push the planet's world position into the shader so the ring shadow
       // can do its world-space ray-plane intersection. (Skipped if no rings.)
       if (rings) {
-        planetUniforms.uPlanetCenter.value.copy(orbitRef.current.position)
+        orbitRef.current.getWorldPosition(planetUniforms.uPlanetCenter.value)
+        planetUniforms.uPlanetAxis.value.copy(planetAxis).applyQuaternion(orbitRef.current.getWorldQuaternion(worldTurn))
       }
     }
     if (planetRef.current) {
@@ -522,7 +533,7 @@ export function Planet({
       <group rotation={[axialTilt, 0, 0]}>
         {/* planet surface */}
         <mesh ref={planetRef}>
-          <sphereGeometry args={[planetRadius, 64, 64]} />
+          <sphereGeometry args={[planetRadius, segments, segments]} />
           <shaderMaterial
             vertexShader={PLANET_VERT}
             fragmentShader={PLANET_FRAG}
@@ -533,7 +544,7 @@ export function Planet({
         {/* atmosphere */}
         {atmosphereStrength > 0 && (
           <mesh>
-            <sphereGeometry args={[planetRadius * 1.12, 48, 48]} />
+            <sphereGeometry args={[planetRadius * 1.12, Math.min(segments, 48), Math.min(segments, 48)]} />
             <shaderMaterial
               vertexShader={PLANET_VERT}
               fragmentShader={ATMO_FRAG}
@@ -572,7 +583,7 @@ export function Planet({
       {/* Moons — rendered OUTSIDE the planet's tilt group so they orbit in
           the planet's local orbital plane rather than its tilted equatorial
           plane. Each is a recursive Planet with its own params. */}
-      {moons?.map((m, i) => <Planet key={`moon-${i}`} {...m} />)}
+      {moons?.map((m, i) => <Planet key={`moon-${i}`} {...m} sunAt={sunAt} scale={scale} segments={segments} />)}
     </group>
   )
 }

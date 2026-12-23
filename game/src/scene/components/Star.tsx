@@ -230,9 +230,10 @@ export function Star({
     uColor: { value: new THREE.Color('#ffd28a') },
   }), [])
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }) => {
+    // From the shared clock, so the same star drawn by two scenes looks the same.
     if (surfaceMatRef.current) {
-      surfaceUniforms.uTime.value += delta
+      surfaceUniforms.uTime.value = clock.elapsedTime
       // The "current" brightness baseline. When a parent has supplied an
       // override ref (e.g. Wolf-Rayet activation lerping baseline → WR
       // brightness over time), use that as the base; otherwise the prop.
@@ -275,7 +276,7 @@ export function Star({
     // surface boil. The Sun actually rotates at ~25 days; visible cycle here
     // is a few minutes per spin.
     if (surfaceMeshRef.current) {
-      surfaceMeshRef.current.rotation.y += delta * 0.05
+      surfaceMeshRef.current.rotation.y = clock.elapsedTime * 0.05
     }
   })
 

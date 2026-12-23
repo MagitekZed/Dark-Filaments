@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { discTexture } from './discTexture'
+import { recedingPoints } from './distantPoints'
 
 interface HeliopauseProps {
   /** Mean radius of the heliopause shell (sun-centered). */
@@ -14,6 +15,8 @@ interface HeliopauseProps {
   count?: number
   /** Live-tweenable opacity on the points material. */
   opacity?: number
+  /** World size of one unit of the scene it is drawn in. */
+  scale?: number
 }
 
 // Heliopause — the boundary where solar wind transitions to interstellar
@@ -36,8 +39,10 @@ export function Heliopause({
   asymmetry = 0.25,
   count = 1600,
   opacity = 0.55,
+  scale = 1,
 }: HeliopauseProps) {
   const texture = useMemo(() => discTexture(), [])
+  const receding = useMemo(() => recedingPoints(48 * scale), [scale])
 
   const { positions, colors } = useMemo(() => {
     const random = seeded(1005)
@@ -99,7 +104,8 @@ export function Heliopause({
         <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        size={0.14}
+        {...receding}
+        size={0.14 * scale}
         sizeAttenuation
         vertexColors
         map={texture}

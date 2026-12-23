@@ -14,14 +14,13 @@
 // Reads the STORE only (§12.7) — no engineClient import.
 
 import * as THREE from 'three';
-import { Star } from '../components/Star';
+import { SolarSystem } from '../components/SolarSystem';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
 import { MidStarfield } from '../components/MidStarfield';
 import { DustHaze } from '../components/DustHaze';
 import { FAR_NEBULA, Nebula } from '../components/Nebula';
-import { PlasmaArcs } from '../components/PlasmaArcs';
-import { MiniPlanet, type MiniPlanetProps } from '../components/MiniPlanet';
+import type { MiniPlanetProps } from '../components/MiniPlanet';
 import { FieldStarSystem } from '../components/FieldStarSystem';
 import { LocalBubble } from '../components/LocalBubble';
 import { Microlensing, type MicrolensTarget } from '../components/Microlensing';
@@ -31,15 +30,16 @@ import { KinematicsTracer } from '../components/StellarKinematics';
 import { OpenCluster } from '../components/OpenCluster';
 import { MovingGroup, type MovingGroupMember } from '../components/MovingGroup';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
+import { NESTED_NAME } from '../stage/nested';
+import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 
 // ─── Authoring constants (lifted verbatim from the spike's T2Scene) ──────
 
-export const PLAYER_STAR_POSITION: [number, number, number] = [-6, 1.0, 4];
-export const PLAYER_STAR_RADIUS = 0.55;
-export const PLAYER_STAR_TEMPERATURE = 0.42;
+export const PLAYER_STAR_POSITION = SUN_IN_NEIGHBOURHOOD.position;
+export const PLAYER_STAR_RADIUS = SUN_IN_NEIGHBOURHOOD.sunRadius;
 
 export const COMPANION_STAR_POSITION: [number, number, number] = [-3.0, 1.4, 3.0];
 export const COMPANION_STAR_RADIUS = 0.28;
@@ -56,24 +56,6 @@ export interface FieldStar {
   temperature: number;
   planets: MiniPlanetProps[];
 }
-
-export const PLAYER_PLANETS: MiniPlanetProps[] = [
-  {
-    orbitRadius: 1.05, orbitPeriod: 9, radius: 0.055, initialAngle: 0.4, inclination: 0.05,
-    colorA: '#3a1808', colorB: '#a85838', colorC: '#e0a060', banded: 0, noiseScale: 4.6, brightness: 1.0,
-    showOrbitRing: true, ringColor: '#5a4a36', ringOpacity: 0.16,
-  },
-  {
-    orbitRadius: 1.55, orbitPeriod: 18, radius: 0.065, initialAngle: 2.1, inclination: 0.02,
-    colorA: '#0c2848', colorB: '#3878a8', colorC: '#d8e8f0', banded: 0.25, noiseScale: 3.6, brightness: 1.0,
-    showOrbitRing: true, ringColor: '#3a4858', ringOpacity: 0.16,
-  },
-  {
-    orbitRadius: 2.25, orbitPeriod: 38, radius: 0.090, initialAngle: 4.8, inclination: -0.08,
-    colorA: '#5a3a20', colorB: '#c89868', colorC: '#f0d8a8', banded: 1.0, noiseScale: 3.0, brightness: 0.95,
-    showOrbitRing: true, ringColor: '#4a4030', ringOpacity: 0.18,
-  },
-];
 
 export const FIELD_STARS: FieldStar[] = [
   { position: [-18, 2, -8], radius: 0.18, temperature: 0.10, planets: [
@@ -159,57 +141,12 @@ export function T2StellarNeighborhood() {
       </SkyBackdrop>
       <DustHaze density={dustDensity} extent={42} thickness={9} count={2600} />
 
-      {/* Player star — off-center, sun-like, carried from T1. */}
-      <group position={PLAYER_STAR_POSITION}>
-        <Star radius={PLAYER_STAR_RADIUS} temperature={PLAYER_STAR_TEMPERATURE} />
-        <PlasmaArcs
-          starRadius={PLAYER_STAR_RADIUS}
-          arcs={6}
-          particlesPerArc={600}
-          heightMin={1.60}
-          heightMax={2.50}
-          angularSpanMin={0.20}
-          angularSpanMax={1.10}
-          speedMin={0.030}
-          speedMax={0.060}
-          particleSize={0.042 * PLAYER_STAR_RADIUS}
-          hotColor="#ffe060"
-          coolColor="#a01806"
-          perpJitter={0.032}
-          wobbleAmp={0.06}
-          wobbleFreq={2.5}
-          widthFluxAmp={0.55}
-          widthFluxFreq={2.8}
-          widthFluxSpeed={0.18}
-          fireSpeed={0.35}
-          fireBands={2.2}
-          lifetimeMin={22}
-          lifetimeMax={42}
-          textureKind="soft"
-          opacity={0.85}
-        />
-        <PlasmaArcs
-          starRadius={PLAYER_STAR_RADIUS}
-          arcs={16}
-          particlesPerArc={160}
-          heightMin={1.22}
-          heightMax={1.55}
-          angularSpanMin={0.10}
-          angularSpanMax={0.40}
-          speedMin={0.10}
-          speedMax={0.18}
-          particleSize={0.020 * PLAYER_STAR_RADIUS}
-          hotColor="#fff5d6"
-          coolColor="#ffb858"
-          perpJitter={0.005}
-          wobbleAmp={0.018}
-          wobbleFreq={3.5}
-          lifetimeMin={10}
-          lifetimeMax={22}
-          opacity={1.0}
-        />
-        {PLAYER_PLANETS.map((p, i) => <MiniPlanet key={i} {...p} />)}
-        {peculiarVelocity && (
+      {/* The player's solar system, whole, at its place among the neighbours. */}
+      <group name={NESTED_NAME} position={SUN_IN_NEIGHBOURHOOD.position} scale={SUN_IN_NEIGHBOURHOOD.scale}>
+        <SolarSystem scale={SUN_IN_NEIGHBOURHOOD.scale} sunAt={SUN_IN_NEIGHBOURHOOD.position} sunRadius={STAR_SWELL} detail={0.55} />
+      </group>
+      {peculiarVelocity && (
+        <group position={PLAYER_STAR_POSITION}>
           <KinematicsTracer
             direction={PECULIAR_VELOCITY_DIRECTION}
             length={PECULIAR_VELOCITY_LENGTH}
@@ -217,8 +154,8 @@ export function T2StellarNeighborhood() {
             startOffset={PLAYER_STAR_RADIUS}
             color={PECULIAR_VELOCITY_COLOR}
           />
-        )}
-      </group>
+        </group>
+      )}
 
       {/* Sparse field — Wolf-Rayet promotes the hottest hosts as it stacks. */}
       {FIELD_STARS.map((s, i) => {

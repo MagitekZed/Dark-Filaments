@@ -1,12 +1,15 @@
 // scene/transitions/nestings.ts — where each tier sits inside the next.
-//
-// T1→T2 is not here: it has its own authored cinematic (T1ToT2.tsx).
 
 import type { Nesting } from './nestedMove';
 import { ARM_HOME, ARM_IN_GALAXY } from '../components/arm/armMath';
-import { NEIGHBOURHOOD_CENTER } from '../sceneParams';
+import { NEIGHBOURHOOD_CENTER, STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 
 const NESTINGS: Record<string, Nesting> = {
+  // The solar system among the neighbouring stars.
+  '1->2': {
+    focusOut: [0, 0, 0], home: SUN_IN_NEIGHBOURHOOD.position, scale: SUN_IN_NEIGHBOURHOOD.scale,
+    sameThing: true, starSwell: STAR_SWELL, release: [0.45, 0.8], seconds: 9,
+  },
   // The stellar neighbourhood among the old stars of the dwarf. Off to one side on
   // purpose: we are among its stars, not the middle of it. At this size the
   // dwarf's stars are spread through what was the neighbourhood's night sky.
