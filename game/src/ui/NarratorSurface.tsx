@@ -44,6 +44,9 @@ const FP_HOLD_MS = 6000;
 const FP_FADE_OUT_MS = 3000;
 const FP_TOTAL_MS = FP_FADE_IN_MS + FP_HOLD_MS + FP_FADE_OUT_MS;
 const FP_QUEUE_GAP_MS = 500;
+// Arrival lines hang from just under the mass and rate readouts, so a longer
+// line grows down the sky rather than up into the numbers.
+const ARRIVAL_TOP = 'clamp(112px, 15%, 160px)';
 // How fast a purchase line leaves when a tier arrival needs the surface.
 const YIELD_FADE_MS = 500;
 
@@ -84,8 +87,10 @@ export function NarratorSurface() {
   const recentTierUp = useStore(useShallow(selectRecentTierUp));
   const recentPurchase = useStore(useShallow(selectRecentPurchase));
 
-  const seenTierUpRef = useRef<Set<string>>(new Set());
-  const seenPurchaseRef = useRef<Set<string>>(new Set());
+  // The last event heard. The riders can repeat while they ride, then go null,
+  // so forgetting on null lets a new universe speak its lines again.
+  const heardTierUpRef = useRef<string | null>(null);
+  const heardPurchaseRef = useRef<string | null>(null);
   const queueRef = useRef<QueuedLine[]>([]);
   const playingRef = useRef(false);
   const timersRef = useRef<number[]>([]);
@@ -164,20 +169,26 @@ export function NarratorSurface() {
 
   // Tier-up → the locked authored line (if one exists for that tier).
   useEffect(() => {
-    if (!recentTierUp) return;
+    if (!recentTierUp) {
+      heardTierUpRef.current = null;
+      return;
+    }
     const key = `${recentTierUp.fromTier}->${recentTierUp.toTier}`;
-    if (seenTierUpRef.current.has(key)) return;
-    seenTierUpRef.current.add(key);
+    if (heardTierUpRef.current === key) return;
+    heardTierUpRef.current = key;
     const text = tierUpLineFor(recentTierUp.toTier);
     if (text) announceArrival(text);
   }, [recentTierUp, announceArrival]);
 
   // Purchase → the engine's authored flavor line (if this purchase speaks).
   useEffect(() => {
-    if (!recentPurchase) return;
+    if (!recentPurchase) {
+      heardPurchaseRef.current = null;
+      return;
+    }
     const key = purchaseKey(recentPurchase);
-    if (seenPurchaseRef.current.has(key)) return;
-    seenPurchaseRef.current.add(key);
+    if (heardPurchaseRef.current === key) return;
+    heardPurchaseRef.current = key;
     const text = lineForPurchase(
       UPGRADE_BY_NAME.get(recentPurchase.name),
       recentPurchase,
@@ -222,10 +233,10 @@ export function NarratorSurface() {
       <div
         style={{
           position: 'absolute',
-          top: tierUp ? '22%' : pos!.top,
+          top: tierUp ? ARRIVAL_TOP : pos!.top,
           left: tierUp ? '50%' : pos!.side === 'left' ? '6%' : undefined,
           right: tierUp ? undefined : pos!.side === 'right' ? '6%' : undefined,
-          transform: tierUp ? 'translate(-50%, -50%)' : 'translateY(-50%)',
+          transform: tierUp ? 'translateX(-50%)' : 'translateY(-50%)',
           maxWidth: tierUp ? '720px' : 'min(340px, 62vw)',
           width: tierUp ? '88%' : undefined,
           textAlign: tierUp ? 'center' : pos!.side,

@@ -26,6 +26,7 @@ import { VelocityDispersion } from '../components/VelocityDispersion'
 import { SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
+import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { PullParticles } from '../feedback/PullParticles'
 import { useStackableDensity } from '../hooks/useStackableDensity'
 import { useNamedOneShots } from '../hooks/useNamedOneShots'
@@ -136,8 +137,10 @@ export function T3DwarfSpheroidal() {
 
   return (
     <>
-      <DeepStarfield />
-      <MidStarfield />
+      <SkyBackdrop>
+        <DeepStarfield />
+        <MidStarfield />
+      </SkyBackdrop>
 
       {/* The tier body — the diffuse old-star swarm, luminous-density-driven. */}
       <DwarfSpheroidalCloud

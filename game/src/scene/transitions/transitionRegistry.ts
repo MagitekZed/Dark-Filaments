@@ -1,18 +1,14 @@
-// scene/transitions/transitionRegistry.ts — (fromTier, toTier) → cinematic
-// (scaffold §3 / §6.1 step 5).
+// scene/transitions/transitionRegistry.ts — tier-ups with their own cinematic.
 //
-// Maps a tier transition to its authored cinematic. The only authored cinematic
-// in v0.1 is T1→T2 (the spike's 10-second pull-out). Every other (from, to)
-// pair falls back to a default crossfade until authored — so the engine can
-// fire any tier transition and the scene reacts without a missing-cinematic
-// crash.
+// Every tier-up plays the shared pull-back (stage/SceneCompositor.tsx, tuned per
+// pair in pullBacks.ts) unless it has an authored cinematic here. T1→T2 is the
+// only one: the 10-second pull-out from the solar system.
 //
-// Cinematic components take an onComplete callback and return INNER Canvas
-// content (CosmicCanvas hosts them). Pure mapping — no engine import.
+// A cinematic replaces the scene while it plays: it is INNER Canvas content that
+// carries its own Bloom, drives the canvas camera, and calls onComplete.
 
 import type { ComponentType } from 'react';
 import { T1ToT2 } from './T1ToT2';
-import { DefaultCrossfade } from './DefaultCrossfade';
 
 export interface TransitionProps {
   onComplete: () => void;
@@ -20,20 +16,10 @@ export interface TransitionProps {
 
 export type TransitionCinematic = ComponentType<TransitionProps>;
 
-// Keyed "from->to". Add authored cinematics here as they land.
-const TRANSITIONS: Record<string, TransitionCinematic> = {
+const CINEMATICS: Record<string, TransitionCinematic> = {
   '1->2': T1ToT2,
 };
 
-function key(fromTier: number, toTier: number): string {
-  return `${fromTier}->${toTier}`;
-}
-
-// Returns the authored cinematic for a transition, or the default crossfade.
-export function cinematicForTransition(fromTier: number, toTier: number): TransitionCinematic {
-  return TRANSITIONS[key(fromTier, toTier)] ?? DefaultCrossfade;
-}
-
-export function hasAuthoredCinematic(fromTier: number, toTier: number): boolean {
-  return key(fromTier, toTier) in TRANSITIONS;
+export function cinematicFor(fromTier: number, toTier: number): TransitionCinematic | null {
+  return CINEMATICS[`${fromTier}->${toTier}`] ?? null;
 }

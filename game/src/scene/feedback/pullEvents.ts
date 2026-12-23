@@ -18,15 +18,21 @@ export interface PullEvent {
   screenY: number
 }
 
-let queue: PullEvent[] = []
+let queue: Array<PullEvent & { at: number }> = []
+
+// A tap nobody drew promptly is dropped. Without this, taps made while no scene
+// is listening (the T1→T2 cinematic, a tier with no tap effect) pile up and all
+// burst at once when the next scene mounts.
+const STALE_MS = 250
 
 export function firePull(screenX: number, screenY: number): void {
-  queue.push({ screenX, screenY })
+  queue.push({ screenX, screenY, at: performance.now() })
 }
 
 export function consumePulls(): PullEvent[] {
   if (queue.length === 0) return []
-  const out = queue
+  const now = performance.now()
+  const out = queue.filter((e) => now - e.at < STALE_MS)
   queue = []
   return out
 }

@@ -30,6 +30,7 @@ import { BrownDwarfs } from '../components/BrownDwarfs';
 import { KinematicsTracer } from '../components/StellarKinematics';
 import { OpenCluster } from '../components/OpenCluster';
 import { MovingGroup, type MovingGroupMember } from '../components/MovingGroup';
+import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
@@ -150,18 +151,20 @@ export function T2StellarNeighborhood() {
 
   return (
     <>
-      <MilkyWayBand />
-      <DeepStarfield />
-      <MidStarfield />
-      <Nebula
-        position={[-100, 35, -125]}
-        scale={20}
-        particleCount={3500}
-        subBlobs={6}
-        innerColor="#ff7090"
-        midColor="#b860c0"
-        outerColor="#5878d8"
-      />
+      <SkyBackdrop>
+        <MilkyWayBand />
+        <DeepStarfield />
+        <MidStarfield />
+        <Nebula
+          position={[-100, 35, -125]}
+          scale={20}
+          particleCount={3500}
+          subBlobs={6}
+          innerColor="#ff7090"
+          midColor="#b860c0"
+          outerColor="#5878d8"
+        />
+      </SkyBackdrop>
       <DustHaze density={dustDensity} extent={42} thickness={9} count={2600} />
 
       {/* Player star — off-center, sun-like, carried from T1. */}

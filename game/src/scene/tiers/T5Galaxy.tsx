@@ -18,15 +18,18 @@ import { BlackHoleAccretionDisc } from '../components/BlackHoleAccretionDisc';
 import { BlackHoleJets } from '../components/BlackHoleJets';
 import { BlackHoleLensing } from '../components/BlackHoleLensing';
 import { BlackHoleInfall } from '../components/BlackHoleInfall';
+import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { GALAXY_VIEW_TILT } from '../sceneParams';
 
 export function T5Galaxy() {
   return (
     <>
-      <DeepStarfield />
-      <BackgroundGalaxies />
-      <Starfield />
-      <ForegroundStars />
+      <SkyBackdrop>
+        <DeepStarfield />
+        <BackgroundGalaxies />
+        <Starfield />
+        <ForegroundStars />
+      </SkyBackdrop>
       <TwinklingStars />
       {/* tilt the galaxy so we view it 3/4 from above (shared via sceneParams) */}
       <group rotation={GALAXY_VIEW_TILT}>

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { consumePulls } from './pullEvents'
+import { useTapOwnership } from './tapOwner'
 import { discTexture } from '../components/discTexture'
 import { nowSeconds } from './clock'
 
@@ -146,6 +147,7 @@ export function PullParticles({
   fadeDuration = 0.7,
 }: PullParticlesProps) {
   const { camera, size } = useThree()
+  const taps = useTapOwnership()
   const geomRef = useRef<THREE.BufferGeometry>(null)
   const flashGeomRef = useRef<THREE.BufferGeometry>(null)
   const texture = useMemo(() => discTexture(), [])
@@ -300,7 +302,7 @@ export function PullParticles({
     // 1. Drain pending pull events, spawn a burst per event. Each
     //    particle gets its own random depth along the camera ray so
     //    the burst reads as a 3D spread, not a flat 2D point.
-    const events = consumePulls()
+    const events = taps.owned ? consumePulls() : []
     for (const ev of events) {
       for (let i = 0; i < particlesPerTap; i++) {
         const origin = spawnPointForRay(ev.screenX, ev.screenY)

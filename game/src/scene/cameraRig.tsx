@@ -18,7 +18,7 @@
 // Engine purity / §12.7: this module reads the STORE (useStore selector for
 // freeOrbit), never the Worker. No engineClient import.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { PerspectiveCamera } from 'three';
@@ -115,7 +115,6 @@ export function CameraDrift({
   // Consume the transition hand-off azimuth ONCE, on the first active frame (not
   // in render — a side effect in the useRef initializer is not StrictMode-safe).
   const consumedHandoffRef = useRef(false);
-  const startedRef = useRef(false);
 
   const framing = useMemo(() => {
     if (framingOverride) return framingOverride;
@@ -123,15 +122,14 @@ export function CameraDrift({
     return pickDriftFraming(aspect);
   }, [framingOverride, size.width, size.height]);
 
-  useEffect(() => {
-    if (!startedRef.current) {
-      const persp = camera as PerspectiveCamera;
-      if (persp.isPerspectiveCamera) {
-        persp.fov = framing.fov;
-        persp.updateProjectionMatrix();
-      }
-      startedRef.current = true;
-    }
+  // Layout effect, so the lens is right before the first frame is drawn; a
+  // passive effect can land one frame late, which shows as a blink. Follows the
+  // framing, so turning a phone re-frames the lens along with the distance.
+  useLayoutEffect(() => {
+    const persp = camera as PerspectiveCamera;
+    if (!persp.isPerspectiveCamera) return;
+    persp.fov = framing.fov;
+    persp.updateProjectionMatrix();
   }, [camera, framing]);
 
   useFrame((_state, delta) => {
@@ -185,7 +183,7 @@ export function StaticCamera({ active, position, target, fov }: StaticCameraProp
   const { camera } = useThree();
   const [px, py, pz] = position;
   const [tx, ty, tz] = target;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active) return;
     const persp = camera as PerspectiveCamera;
     camera.position.set(px, py, pz);

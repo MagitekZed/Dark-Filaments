@@ -9,14 +9,17 @@
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MidStarfield } from '../components/MidStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
+import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
 
 export function DefaultTierScene() {
   return (
     <>
-      <MilkyWayBand />
-      <DeepStarfield />
-      <MidStarfield />
+      <SkyBackdrop>
+        <MilkyWayBand />
+        <DeepStarfield />
+        <MidStarfield />
+      </SkyBackdrop>
       <PullParticles sunPosition={[0, 0, 0]} />
     </>
   );
