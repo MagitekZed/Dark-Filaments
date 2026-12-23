@@ -375,31 +375,23 @@ export const UPGRADES: Upgrade[] = [
   //
   // Synergies (3 total, locked shape per §3; user-ratified coefficients):
   //   A) Orphan Stream → RR Lyrae          × 1.5 (flat one-shot → click stackable)
-  //   B) Population II → Subhalo           × (1 + 0.03 × N) — additive same-stat-family
+  //   B) Population II → Subhalo           × (1 + 0.015 × N) — additive same-stat-family
   //   C) T2 Brown Dwarf → Subhalo          × (1 + 0.03 × BD_level) — cross-tier additive (attached below via IIFE)
   //
   // Subhalo felt-magnitude (user-ratified 2026-05-13):
   //   α = carryMpsMult = 1.08 per level (Visible band, lower edge).
-  //   β_B = β_C = 0.03 additive per provider level.
+  //   β_B = 0.015, β_C = 0.03 additive per provider level.
   //   Iteration bands: ±20% on α (1.064 to 1.096); ±50% on β (0.015 to 0.045).
-  //   Final values landed at α=1.08, β_B=β_C=0.03 (anchor values, no drift).
   //
-  // === Calibrated numerical values (Step D iter #10) ===
-  // N=50 verified at seed=1 across all 4 primary pairings (engaged × all
-  // four buyer profiles); per-pairing T3 calendar drift within ±15% of
-  // target midpoint:
-  //   p1 engaged × comp-hoarder (Comp): T3 p50 1d 7h (31h)  → drift -12.1% within band 24-48h
-  //   p2 engaged × comp-rusher  (Comp): T3 p50 1d 9h (33h)  → drift  -7.1% within band 24-48h
-  //   p3 engaged × thr-hoarder  (Thr):  T3 p50 1d 5h (29h)  → drift  +8.5% within band 18-36h
-  //   p4 engaged × thr-rusher   (Thr):  T3 p50 1d 6h (30h)  → drift +14.7% within band 18-36h
-  // T1/T2 byte-identical preserved (p17 bot-60cpm T1 11m 40s, T2 1h 8m).
-  // Locked harnesses pass: save_migration 56/56, validate_offline 38/38,
-  // validate_subhalo 28/28, profiles_smoke 396/396.
+  // === Calibrated numerical values ===
+  // Tested against the four calibrated buyers AND against players who simply buy
+  // what is lit (first card, cheapest, dearest, at random). Results and the levers
+  // compared: gameplay-design.md §3, Tier 3, "Calibration outcomes".
   //
   // Stackables (4):
-  { name: "Population II",         tier: 3, initCost: 25000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+  { name: "Population II",         tier: 3, initCost: 25000, costGrowth: 1.135, maxLevels: 20, consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). Provider for Subhalo
-    // synergy B (β_B = 0.03 additive per level, user-locked). Cost scale
+    // synergy B (β_B = 0.015 additive per level). Cost scale
     // sized so the Threshold-path peak mass at Sagittarius Stream gate-
     // cross lands close to the Reading B target (~3.16M M☉). T3 first
     // stackable in the catalog; baseMps=8.0 makes Pop II a meaningful
@@ -408,24 +400,20 @@ export const UPGRADES: Upgrade[] = [
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
-    synergies: [{ target: "Subhalo", multiplier: 1.03, kind: "additive" }],
+    synergies: [{ target: "Subhalo", multiplier: 1.015, kind: "additive" }],
     completionist: false,
     desc: "Old stars, metal-poor, made before the universe had much else to make them from. They have been here since before we knew to look. Their light is the light of survivors." },
-  { name: "Subhalo",               tier: 3, initCost: 40000, costGrowth: 1.16, maxLevels: 99, consolidation: 0.0,
+  { name: "Subhalo",               tier: 3, initCost: 40000, costGrowth: 1.16, maxLevels: 10, consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). DM-signal / hidden-channel
     // mechanic. Subhalo declares a dedicated `carryMpsMult` — multiplies
     // prior-tier MPS carry only, contributes 0 to its own per-upgrade
-    // MPS/MPC/APS row. Synergies B (Population II, β_B=0.03 additive) and
+    // MPS/MPC/APS row. Synergies B (Population II, β_B=0.015 additive) and
     // C (Brown Dwarf, β_C=0.03 additive) compound the per-level coefficient
     // before exponentiation: total hidden factor =
-    //   (α × (1 + 0.03×N_PopII) × (1 + 0.03×N_BD))^N_Subhalo
+    //   (α × (1 + 0.015×N_PopII) × (1 + 0.03×N_BD))^N_Subhalo
     // α = 1.08 LOCKED (user-ratified 2026-05-13, Visible band lower edge).
-    // costGrowth 1.16 chosen so the Subhalo cost crosses Sagittarius
-    // Stream's 2.5M gate at level ~14-15, naturally capping Comp-path
-    // Subhalo investment around the felt-investment target (~10-15).
-    // Felt-investment target shape (N=50 p1 engaged comp-hoarder verified):
-    //   Comp T3 exit: ~10-15 Subhalos (median ~15; wide variance 5-30).
-    //   Threshold T3 exit: ~5-8 Subhalos (median 7; wide variance 0-20).
+    // Each level multiplies income by more than its price grows, so only the
+    // maxLevels of the two cards keep T3 bounded: 10 here, 20 on Population II.
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -939,8 +927,8 @@ export const UPGRADES: Upgrade[] = [
 //      upgrade, Subhalo is its named follow-on at the next mass scale (still
 //      unlit, but now named). β_C = 0.03 locked Step D iter #10
 //      (2026-05-13, user-ratified); the per-BD-level Subhalo coefficient
-//      kick parallels Synergy B (Pop II → Subhalo) — same magnitude, same
-//      kind, different provider tier.
+//      kick parallels Synergy B (Pop II → Subhalo) — same kind, different
+//      provider tier.
 (function attachCrossTierSynergies() {
   const lb = UPGRADES.find(u => u.name === "Local Bubble" && u.tier === 2);
   if (lb) {

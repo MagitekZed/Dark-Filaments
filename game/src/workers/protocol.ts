@@ -34,11 +34,10 @@ export type WorkerMessage =
   | { type: 'PURCHASE_REJECTED'; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' }
   | { type: 'ERROR'; message: string };
 
-// Cadence defaults (§4.3). Foreground: core 1 Hz, snapshot ~4 Hz. Background
-// throttle (set via SET_TICK_HZ on visibilitychange) drops snapshot to 0.2 Hz.
+// Cadence defaults (§4.3): core 1 Hz, snapshot ~4 Hz. A hidden page (set via
+// SET_TICK_HZ on visibilitychange) is told only every 5 s; time runs on as ever.
 export const DEFAULT_CORE_HZ = 1;
 export const DEFAULT_SNAPSHOT_HZ = 4;
-export const BACKGROUND_CORE_HZ = 1;
 export const BACKGROUND_SNAPSHOT_HZ = 0.2;
 
 // The static Act-1 Causal Connections placeholder. Held constant per the

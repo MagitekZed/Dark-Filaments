@@ -8,16 +8,15 @@
 // alone; persistence.ts (which DOES touch DOM + the worker client) is never
 // pulled into the test build graph.
 //
-// The impure lifecycle (localStorage I/O, the worker INIT, visibilitychange,
-// autosave) lives in persistence.ts and consumes decideBoot's verdict.
+// The impure lifecycle (localStorage I/O, the worker INIT, page events, autosave)
+// lives in persistence.ts and consumes decideBoot's verdict.
 
 import { deserializeState } from '../engine/save';
 import type { EngineState } from '../engine';
 
-// Boot offline cap: a player away for a month should not get a month of accrual
-// on the boot path (the prototype caps boot offline at 24 h). This bounds the
-// pure-idle window the worker reconstructs before the first live tick.
-export const MAX_OFFLINE_SEC = 24 * 60 * 60; // 24 h
+// The universe is patient: all the time away counts. The limit is only there for a
+// device whose clock is wrong by years.
+export const MAX_OFFLINE_SEC = 30 * 24 * 60 * 60; // 30 days
 
 export interface BootDecision {
   mode: 'restore' | 'fresh';
