@@ -109,7 +109,10 @@ export function T3DwarfSpheroidal() {
         glowBoost={cloudGlow}
         center={DSPH_CENTER}
         radius={DSPH_RADIUS}
-      />
+      >
+        {/* Velocity Dispersion — the dark-matter smoking gun: isotropic motion. */}
+        <VelocityDispersion level={density.byName['Velocity Dispersion'] ?? 0} />
+      </DwarfSpheroidalCloud>
 
       {/* The stellar neighbourhood of T2, still here: a dozen of its stars, and
           whatever was gathered there. */}
@@ -126,9 +129,6 @@ export function T3DwarfSpheroidal() {
 
       {/* RR Lyrae — pulsating standard-candle variables embedded in the cloud. */}
       <RRLyraePulsators level={density.byName['RR Lyrae'] ?? 0} radius={DSPH_RADIUS * 0.78} />
-
-      {/* Velocity Dispersion — the dark-matter smoking gun: isotropic motion. */}
-      <VelocityDispersion level={density.byName['Velocity Dispersion'] ?? 0} radius={DSPH_RADIUS * 0.82} />
 
       {/* Named one-shots — tidal streams + companion dwarfs (CD-7), mounted off
           the owned-one-shot list with per-structure fresh-start fade-ins. */}

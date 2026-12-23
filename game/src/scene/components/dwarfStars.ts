@@ -4,7 +4,7 @@
 // Shared by the tier's own scene and by the small copy of it in T4, so everything
 // shrinks onto its own stars.
 
-import { Color, Euler, Quaternion, Vector3 } from 'three';
+import { Color, Euler, MathUtils, Quaternion, Vector3 } from 'three';
 
 /** Half-extent of the dwarf's long axis, in its own scene. */
 export const DSPH_RADIUS = 16;
@@ -112,7 +112,9 @@ export function streamStars(p: StreamSpec): { pos: Float32Array; col: Float32Arr
 
     // Brightness: mostly faint, a few knots; brighter near the progenitor.
     const knot = Math.pow(hash01(seed * 37 + i * 8.3), 4) * 1.6;
-    const b = p.brightness * (0.35 + (1 - u) * 0.5 + knot);
+    // Thinning out at both ends: seen lengthwise, a full-strength end is a torch.
+    const ends = MathUtils.smoothstep(u, -0.01, 0.2) * MathUtils.smoothstep(1 - u, -0.01, 0.14);
+    const b = p.brightness * (0.35 + (1 - u) * 0.5 + knot) * ends;
     col.set([base.r * b, base.g * b, base.b * b], i * 3);
   }
   return { pos, col };

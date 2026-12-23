@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
@@ -40,6 +40,8 @@ interface DwarfSpheroidalCloudProps {
   center?: [number, number, number]
   /** Half-extent of the spheroid's long axis. */
   radius?: number
+  /** Anything that belongs to the cloud's stars, and so moves with them. */
+  children?: ReactNode
 }
 
 /** World-space size of a star sprite. */
@@ -50,13 +52,14 @@ export const DSPH_NEAREST = 36
 const MAX_STARS = 5200
 // Base visible count at zero T3 stackables — the dwarf spheroidal already
 // exists as the tier body the moment the player arrives.
-const MIN_VISIBLE = 1500
+export const MIN_VISIBLE = 1500
 
 export function DwarfSpheroidalCloud({
   densityScale = 1.0,
   glowBoost = 0,
   center = [0, 0, 0],
   radius = 16,
+  children,
 }: DwarfSpheroidalCloudProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const groupRef = useRef<THREE.Group>(null)
@@ -119,6 +122,7 @@ export function DwarfSpheroidalCloud({
           {...patch}
         />
       </points>
+      {children}
     </group>
   )
 }
