@@ -30,8 +30,8 @@ import { BODY_NAME } from '../stage/nested'
 // cloud sits at its base size; as Population II stacks, more of the old population comes
 // up out of the dark, and the whole of it brightens faintly.
 //
-// Where it is touched its stars lean toward the finger, light up, and swing back past their
-// places before they settle (dwarf/lean.ts).
+// Where it is touched its stars light up, lean a little toward the finger, and swing back
+// before they settle (dwarf/lean.ts). The cloud itself keeps its shape, however fast the taps.
 
 interface DwarfSpheroidalCloudProps {
   /** Population II's level, 0..20. */

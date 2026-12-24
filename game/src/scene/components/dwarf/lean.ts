@@ -23,10 +23,10 @@ const LEANS = 8;
 const SWINGS = [1.25, 1.6, 2.1];
 /** Taps closer together than this share of their reach are one place. */
 const SAME_PLACE = 0.55;
-/** How far a star goes, as a share of its distance to the finger. */
-const FAR = 0.8;
+/** How far a star goes, as a share of its distance to the finger. The cloud keeps its shape. */
+const FAR = 0.22;
 /** How far it strays to the side of that, for a star on a slow orbit. */
-const ASIDE = 0.55;
+const ASIDE = 0.7;
 /** The pull reaches this many times farther along the line of sight than across it. */
 const DEEP = 2;
 
@@ -52,12 +52,16 @@ export function leanTo(at: Vector3, reach: number): void {
 
 /** @param moves 1, or less to keep everything nearer its place */
 export function stepLeans(dt: number, moves: number): void {
-  leans.forEach((l, i) => {
+  const swings = leans.map((l) => {
     stepSpot(l, SWINGS, dt);
+    return l.swings.map(({ x }) => x / (1 + 0.35 * Math.abs(x)));
+  });
+  // However many there are, together they pull no harder than one.
+  const share = (moves * FAR) / Math.max(1, swings.reduce((sum, s) => sum + Math.max(...s.map(Math.abs)), 0));
+  leans.forEach((l, i) => {
     l.at.lerp(l.aim, 1 - Math.exp(-dt * 7));
     UNIFORMS.uLeanAt.value[i].set(l.at.x, l.at.y, l.at.z, l.reach);
-    const [a, b, c] = l.swings.map((s) => (moves * s.x) / (1 + 0.35 * Math.abs(s.x)));
-    const how = UNIFORMS.uLeanHow.value[i].set(a, b, c, l.light.value);
+    const [a, b, c] = swings[i], how = UNIFORMS.uLeanHow.value[i].set(share * a, share * b, share * c, l.light.value);
     if (how.dot(how) < 1e-7) how.setScalar(0);
   });
 }
@@ -67,12 +71,10 @@ const OWN = [7.31, 3.17, 5.73];
 
 const LEANING = /* glsl */ `
 uniform vec4 uLeanAt[${LEANS}], uLeanHow[${LEANS}];
-// Of a star as the camera sees it: how far it leans, and in w the light on it. closer: how
-// much smaller the gaps between the stars around it have become, as a share.
-vec4 leaning(vec3 star, vec3 place, out float closer) {
+// Of a star as the camera sees it: how far it leans, and in w the light on it.
+vec4 leaning(vec3 star, vec3 place) {
   float own = fract(dot(place, vec3(${OWN.map(num).join(', ')})));
   vec4 all = vec4(0.0);
-  closer = 0.0;
   for (int i = 0; i < ${LEANS}; i++) {
     vec4 how = uLeanHow[i];
     if (dot(how, how) == 0.0) continue;
@@ -82,10 +84,9 @@ vec4 leaning(vec3 star, vec3 place, out float closer) {
     float deep = dot(to, sight), reach = uLeanAt[i].w;
     vec3 across = to - sight * deep;
     float near = exp(-(dot(across, across) + deep * deep / ${num(DEEP * DEEP)}) / (reach * reach));
-    float swing = ${num(FAR)} * (own < 0.5 ? mix(how.x, how.y, own * 2.0) : mix(how.y, how.z, own * 2.0 - 1.0));
+    float swing = own < 0.5 ? mix(how.x, how.y, own * 2.0) : mix(how.y, how.z, own * 2.0 - 1.0);
     all.xyz += (across * swing + cross(sight, across) * (how.x - how.z) * (own - 0.5) * ${num(ASIDE)}) * near;
     all.w += near * how.w;
-    closer += near * swing;
   }
   return all;
 }
@@ -106,7 +107,7 @@ export function leanOf(star: Vector3, place: Vector3, eye: Vector3, out: Vector3
     const deep = to.dot(sight), across = to.addScaledVector(sight, -deep);
     const near = Math.exp(-(across.lengthSq() + (deep / DEEP) ** 2) / reach ** 2);
     const swing = own < 0.5 ? how.x + (how.y - how.x) * own * 2 : how.y + (how.z - how.y) * (own * 2 - 1);
-    out.addScaledVector(side.crossVectors(sight, across), (how.x - how.z) * (own - 0.5) * ASIDE * near).addScaledVector(across, swing * FAR * near);
+    out.addScaledVector(side.crossVectors(sight, across), (how.x - how.z) * (own - 0.5) * ASIDE * near).addScaledVector(across, swing * near);
   });
   return out;
 }
@@ -131,20 +132,18 @@ export function leanAlong(thing: Object3D, rest: Vector3, eye: Vector3, share = 
 
 /** Points that lean, and light up as they do: the faint ones most, so that where many are
  *  close together they stay stars.
- *  @param light x: how much brighter the nearest get. y: 0..1, how far those around the
- *  origin dim again as they crowd together  @param share of it all, 0..1 */
+ *  @param light x: how much brighter the nearest get. y: 0..1, how much less of that there is
+ *  around the origin, where they are crowded and bright already  @param share of it all, 0..1 */
 export const leaningPoints = (light: { value: Vector2 }, share = { value: 1 }): PointsPatch => ({
   onBeforeCompile(shader) {
     Object.assign(shader.uniforms, UNIFORMS, { uLeans: share, uLeanLight: light });
     shader.vertexShader = `${LEANING}uniform float uLeans;\nuniform vec2 uLeanLight;\n${shader.vertexShader}`
       .replace('#include <project_vertex>', `#include <project_vertex>
-        float closer;
-        vec4 lean = leaning(mvPosition.xyz, position, closer) * uLeans;
-        lean.w = min(lean.w, 1.0);
+        vec4 lean = leaning(mvPosition.xyz, position) * uLeans;
+        lean.w = min(lean.w, 1.0) * (1.0 - uLeanLight.y * exp(-dot(position, position) / 64.0));
         mvPosition.xyz += lean.xyz;
         gl_Position = projectionMatrix * mvPosition;
-        float gaps = 1.0 - clamp(closer, 0.0, 0.9), core = uLeanLight.y * exp(-dot(position, position) / 64.0);
-        vColor.rgb *= (1.0 + uLeanLight.x * lean.w / (1.0 + dot(vColor.rgb, vColor.rgb))) * mix(1.0, gaps * gaps, core);`)
+        vColor.rgb *= 1.0 + uLeanLight.x * lean.w / (1.0 + dot(vColor.rgb, vColor.rgb));`)
       .replace('gl_PointSize = size;', 'gl_PointSize = size * (1.0 + 0.3 * lean.w);');
   },
   customProgramCacheKey: () => 'leaning',

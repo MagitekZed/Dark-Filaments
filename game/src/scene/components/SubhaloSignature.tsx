@@ -23,7 +23,7 @@ import { ANSWERS, SHOWN, type CompanionName } from './dwarf/touches'
 // OBSERVER sees them, so the ring lies in the plane perpendicular to the view
 // and re-orients as the camera drifts.
 //
-// Where the arcs are touched they bulge outward and gather more light, then spring back:
+// Where the arcs are touched they bulge outward a little and gather more light, then spring back:
 // just what a dark clump beside a lensed arc does to it, and how real ones are found. The
 // clump itself is never drawn. All of the arcs gain a little from every mote that falls
 // into the well.
@@ -66,7 +66,7 @@ const RING_FRAGMENT = /* glsl */ `
       bulge += uFlex[i].y * near;
       gathered += uFlex[i].z * near * 3.0;
     }
-    float radius = uRadius * (1.0 + 0.11 * bulge);
+    float radius = uRadius * (1.0 + 0.035 * bulge);
     float arcs = smoothstep(0.42, 0.95, 0.5 + 0.34 * sin(a * 2.0 + uTime * 0.05 + 0.6) + 0.24 * sin(a * 3.0 - uTime * 0.04 + 2.1));
     float width = uRadius * (0.004 + 0.011 * arcs) * (1.0 + 0.3 * gathered);
     float d = (length(vAt) - radius) / width;

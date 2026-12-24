@@ -25,7 +25,7 @@ import { SHOWN, type StreamName } from './dwarf/touches'
 // fades in (freshStart) rather than popping into existence.
 //
 // Touched, it carries a ripple both ways along itself, as a stream does that something
-// massive has brushed past: where the ripple is, the stream is drawn aside, and its stars
+// massive has brushed past: where the ripple is, the stream is drawn aside a little, and its stars
 // are brighter and blue.
 
 interface StellarStreamProps {

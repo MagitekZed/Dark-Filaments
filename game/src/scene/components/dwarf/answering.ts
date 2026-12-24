@@ -6,8 +6,8 @@ import { COMPANIONS, STREAMS } from '../dwarfStars';
 import type { PointsPatch } from '../pointsPatch';
 import { ANSWERS, type CompanionName, type StreamName } from './touches';
 
-/** A companion's stars: lit, and drawn out toward the well (which is at the origin) and away
- *  from it on the far side. */
+/** A companion's stars: lit, and drawn out a little toward the well (which is at the origin)
+ *  and away from it on the far side. */
 export const tidal = (name: CompanionName): PointsPatch => ({
   onBeforeCompile(shader) {
     const center = new Vector3(...COMPANIONS[name].center);
@@ -15,16 +15,15 @@ export const tidal = (name: CompanionName): PointsPatch => ({
     shader.vertexShader = `uniform vec2 uHow;\nuniform vec3 uCenter, uToWell;\n${shader.vertexShader}`
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 axis = uToWell * dot(transformed - uCenter, uToWell);
-        transformed += uHow.y * (0.6 * axis - 0.26 * (transformed - uCenter - axis));
+        transformed += uHow.y * (0.18 * axis - 0.08 * (transformed - uCenter - axis));
         vColor.rgb *= 1.0 + 1.2 * uHow.x;`)
       .replace('gl_PointSize = size;', 'gl_PointSize = size * (1.0 + 0.25 * uHow.x);');
   },
   customProgramCacheKey: () => 'tidal',
 });
 
-/** A stream's stars, each at its cell in aAlong. A ripple shows as it would on a string that
- *  was plucked: where it is, the stream stands out to one side, as the camera sees it. Its
- *  stars are brighter there, the faint ones above all, and turn the blue of the motes, since
+/** A stream's stars, each at its cell in aAlong. Where a ripple is, the stream stands out to
+ *  one side, a little, as the camera sees it. Its stars are brighter there, the faint ones above all, and turn the blue of the motes, since
  *  the brightest are white already. The head of a stream comes far closer to the camera than
  *  the rest, where more light would be a glare. */
 export const rippling = (name: StreamName): PointsPatch => {
@@ -41,7 +40,7 @@ uniform float uMoves;
           float ripple = mix(cell(int(aAlong)), cell(int(aAlong) + 1), fract(aAlong));
           vec3 along = (modelViewMatrix * vec4(cross(uAxis, normalize(position - uCenter)), 0.0)).xyz;
           float near = 55.0 / max(-mvPosition.z, 1.0), shown = ripple / max(1.0, near * near);
-          mvPosition.xyz += cross(normalize(mvPosition.xyz), along) * 1.1 * uMoves * ripple;
+          mvPosition.xyz += cross(normalize(mvPosition.xyz), along) * 0.3 * uMoves * ripple;
           gl_Position = projectionMatrix * mvPosition;
           vColor.rgb *= (1.0 + 5.0 * shown / (1.0 + 2.0 * dot(vColor.rgb, vColor.rgb))) * mix(vec3(1.0), vec3(0.4, 0.8, 1.5), ripple);`)
         .replace('gl_PointSize = size;', 'gl_PointSize = size * (1.0 + 0.3 * shown);');

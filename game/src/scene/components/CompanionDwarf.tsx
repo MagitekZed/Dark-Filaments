@@ -23,7 +23,7 @@ import { SHOWN, type CompanionName } from './dwarf/touches'
 // fresh-start fade-in. Distinct from the main body only by being smaller and
 // farther.
 //
-// Touched, it lights up, and the tides of our own well show: it is drawn out toward the
+// Touched, it lights up, and the tides of our own well show: it is drawn out a little toward the
 // well and away from it on the far side, narrows in between, and swings back.
 
 interface CompanionDwarfProps {

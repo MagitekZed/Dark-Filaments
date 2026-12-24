@@ -114,15 +114,15 @@ describe('the old stars', () => {
       way.push(-leanOf(star, star, eye.position, new Vector3()).y);
     }
     const nearest = Math.max(...way), past = Math.min(...way);
-    expect(nearest).toBeGreaterThan(0.8);
-    expect(nearest).toBeLessThan(3);
+    expect(nearest).toBeGreaterThan(0.2);
+    expect(nearest).toBeLessThan(0.6);
     expect(way.indexOf(nearest)).toBeLessThan(60);
-    expect(past).toBeLessThan(-0.15);
+    expect(past).toBeLessThan(-0.03);
     settle();
     for (const l of lean()) expect(l.length()).toBe(0);
   });
 
-  it('never jump, wherever a fast finger goes', () => {
+  it('never jump, and never go far, wherever a fast finger goes', () => {
     let before = lean(), farthest = 0;
     const at = new Vector3();
     for (let frame = 0; frame < 900; frame++) {
@@ -130,13 +130,13 @@ describe('the old stars', () => {
       stepAnswers(1 / 60);
       const now = lean();
       now.forEach((l, i) => {
-        expect(l.distanceTo(before[i])).toBeLessThan(0.45);
+        expect(l.distanceTo(before[i])).toBeLessThan(0.1);
         farthest = Math.max(farthest, l.length());
       });
       before = now;
     }
-    expect(farthest).toBeGreaterThan(1);
-    expect(farthest).toBeLessThan(6);
+    expect(farthest).toBeGreaterThan(0.2);
+    expect(farthest).toBeLessThan(0.7);
   });
 
   it('come toward each of two fingers that land at the same moment', () => {
@@ -144,7 +144,7 @@ describe('the old stars', () => {
     leanTo(left, 5);
     leanTo(right, 5);
     for (let i = 0; i < 20; i++) stepAnswers(1 / 60);
-    for (const s of stars) expect(leanOf(s, s, eye.position, new Vector3()).y).toBeLessThan(-0.3);
+    for (const s of stars) expect(leanOf(s, s, eye.position, new Vector3()).y).toBeLessThan(-0.08);
   });
 
   it('move less for someone who has asked for that', () => {
@@ -156,7 +156,7 @@ describe('the old stars', () => {
       most = Math.max(most, leanOf(star, star, eye.position, new Vector3()).length());
     }
     expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThan(0.5);
+    expect(most).toBeLessThan(0.12);
   });
 });
 
