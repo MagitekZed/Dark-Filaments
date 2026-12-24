@@ -27,7 +27,7 @@ export type Touch =
 /** Where along a stream it can be touched, and how thick it is there. */
 const GAS_FROM = 0.3, GAS_TO = 0.92, GAS_SAMPLES = 9, GAS_REACH = 0.1;
 /** Pixels a tap may be from a star of the cluster, on top of what is forgiven anyway; how
- *  many of its stars answer, and how far from the finger they can be. */
+ *  many of its stars answer, and how far from the finger all but the nearest can be. */
 const CLUSTER_SLACK = 10, CLUSTER_ANSWERS = 9, CLUSTER_NEAR = 2.2;
 /** A tap on nothing starts a burst where the line of sight meets the plane of the orbits,
  *  kept to these shares of the distance to the sun. */
@@ -73,7 +73,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     const { cluster } = places;
     const near = Array.from({ length: MEMBER_COUNT }, (_, member) => ({ member, ...under.see(memberAt(member, cluster, v)) })).sort((a, b) => a.away - b.away);
     if (near[0].away < under.slack + CLUSTER_SLACK) {
-      return { what: 'cluster', members: near.slice(0, CLUSTER_ANSWERS).filter((s) => s.away < CLUSTER_NEAR * s.unit).map((s) => s.member) };
+      return { what: 'cluster', members: near.slice(0, CLUSTER_ANSWERS).filter((s, i) => i === 0 || s.away < CLUSTER_NEAR * s.unit).map((s) => s.member) };
     }
   }
   // Only the edge of the bubble can be seen, where the line of sight runs along its wall.

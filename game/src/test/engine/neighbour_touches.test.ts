@@ -139,6 +139,21 @@ describe('whatIsTouched', () => {
     expect(tap(member, NOTHING_OWNED, 0, NO_BUBBLE).what).toBe('nothing');
   });
 
+  it('still finds a star of the cluster from so far away that a finger covers all of it', () => {
+    const eye = new PerspectiveCamera(38, 16 / 9, 0.1, 1000), middle = new Vector3(...OPEN_CLUSTER.center);
+    eye.position.copy(middle).add(new Vector3(0, 40, 150));
+    eye.lookAt(middle);
+    eye.updateMatrixWorld();
+    let found = 0;
+    for (let x = 580; x < 700; x += 4) {
+      const touch = whatIsTouched(eye, 1280, 720, x, 360, true, { ...NOTHING_OWNED, cluster: true }, NO_BUBBLE, STAR_SWELL, null, 0);
+      if (touch.what !== 'cluster') continue;
+      expect(touch.members.length).toBeGreaterThan(0);
+      found++;
+    }
+    expect(found).toBeGreaterThan(5);
+  });
+
   it('finds the bubble at its edge only, as far out as that has got', () => {
     const { eye, tap } = view(0);
     const toEye = eye.position.clone().sub(SUN), far = toEye.length(), side = new Vector3(0, 1, 0).cross(toEye).normalize();
