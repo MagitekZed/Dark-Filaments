@@ -51,6 +51,15 @@ export interface DriftFraming {
   stillFrom?: number;
 }
 
+/** Radians a second. */
+export const orbitSpeed = ({ radPerSec = DRIFT_RAD_PER_SEC }: DriftFraming): number => radPerSec * 60;
+
+/** Where a circling camera stands at an azimuth. The rig moves it by this, and the narrator's
+ *  lines look ahead by it. */
+export function orbitPlace({ center: [x, z] = [0, 0], baseDistance, height, verticalAmp = 0 }: DriftFraming, azimuth: number): [number, number, number] {
+  return [x + Math.sin(azimuth) * baseDistance, height + verticalAmp * Math.sin(azimuth), z + Math.cos(azimuth) * baseDistance];
+}
+
 // Viewport-aware framing (lifted from MainScene.pickTitleFraming): pull back to
 // show more deep field on desktop; pull in and lift for portrait framing on
 // mobile. Used for the title/T1 contemplative drift.
@@ -94,31 +103,13 @@ export interface TierSceneParams {
   /** Initial camera field of view (degrees). */
   cameraFov: number;
   /**
-   * Optional look-at point. When present, the tier uses a STATIC curated camera
-   * (no drift) holding exactly cameraPosition → cameraTarget at cameraFov — the
-   * "captured default view" workflow: compose a framing in dev free-look, read
-   * off the position/target/fov, and paste them here. Tiers WITHOUT a
-   * cameraTarget keep the slow azimuthal CameraDrift.
-   */
-  cameraTarget?: [number, number, number];
-  /**
    * Optional inclined-orbit framing. When present, the tier uses CameraDrift
    * with this framing (a slow azimuthal orbit anchored at baseDistance/fov,
    * looking at the origin, with an optional verticalAmp bob above/below the
-   * plane). Takes precedence over cameraTarget. Tiers with neither use the
-   * generic viewport-aware CameraDrift. Mirrors DriftFraming plus an
-   * initial azimuth so the orbit starts at a chosen composition.
+   * plane), from an azimuth on that opens on a chosen composition. Tiers with
+   * neither this nor a sway use the generic viewport-aware CameraDrift.
    */
-  cameraDrift?: {
-    fov: number;
-    tallFov?: number;
-    baseDistance: number;
-    height: number;
-    lookAtY: number;
-    verticalAmp?: number;
-    radPerSec?: number;
-    initialAzimuth?: number;
-  };
+  cameraDrift?: DriftFraming & { initialAzimuth?: number };
   /**
    * Optional bounded sway, for a composition that only works from one side (T4:
    * the arm must enter from below with the center beyond it). The camera swings
@@ -230,9 +221,8 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
   },
 };
 
-// Default framing for tiers whose scene is not yet authored. Standalone (NOT an
-// alias of T1) and intentionally WITHOUT a cameraTarget, so unauthored tiers
-// keep the slow CameraDrift rather than inheriting T1's static composition.
+// Default framing for tiers whose scene is not yet authored. Standalone, NOT an
+// alias of T1: they keep the generic CameraDrift.
 export const DEFAULT_SCENE_PARAMS: TierSceneParams = {
   cameraPosition: [0, 4.5, 28.0],
   cameraFov: 38,
