@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { getBoost, nowSeconds, registerBoostable } from './clickBoost'
 import * as THREE from 'three'
+import { FRAME } from './solar/solarNow'
+import { LIGHT_GLSL } from './solar/solarShaders'
 
 export interface PlanetRingsConfig {
   /** Inner ring radius as a multiplier on planetRadius. */
@@ -84,6 +86,16 @@ const PLANET_VERT = /* glsl */`
   }
 `
 
+// Sunlight where this is, tinted by whether First Photons' light has reached it.
+const SUN_GLSL = /* glsl */`
+  uniform float uUnit; // world size of one unit of the solar system
+  ${LIGHT_GLSL}
+  vec3 sunlightHere(vec3 fromStar) {
+    float r = length(fromStar) / uUnit;
+    return sunlight(r) * (1.0 + 0.5 * lightFront(r));
+  }
+`
+
 const NOISE_GLSL = /* glsl */`
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
@@ -136,6 +148,7 @@ const PLANET_FRAG = /* glsl */`
   varying vec3 vWorldPosition;
   varying vec3 vViewDir;
 
+  ${SUN_GLSL}
   ${NOISE_GLSL}
 
   void main() {
@@ -278,7 +291,7 @@ const PLANET_FRAG = /* glsl */`
     float diffuseRaw = dot(vWorldNormal, lightDir);
     float lightFactor = smoothstep(-0.15, 0.30, diffuseRaw);
 
-    vec3 nightTint = vec3(0.018, 0.022, 0.040);
+    vec3 nightTint = vec3(0.007, 0.009, 0.016);
     // Ring shadow (Saturn) — ray-plane intersection in world space.
     // Cast a ray from the surface point toward the sun; if it
     // crosses the equatorial plane within the ring radii, this point is
@@ -304,7 +317,7 @@ const PLANET_FRAG = /* glsl */`
       }
     }
 
-    vec3 finalColor = surface * (lightFactor * 0.95 + 0.10)
+    vec3 finalColor = surface * (lightFactor * 0.95 + 0.05) * sunlightHere(vWorldPosition - uStarPos)
                     + nightTint * (1.0 - lightFactor);
 
     // Click-boost: brief multiplicative bump to luminosity. 0 when idle.
@@ -319,20 +332,24 @@ const PLANET_FRAG = /* glsl */`
 const ATMO_FRAG = /* glsl */`
   uniform vec3 uStarPos;
   uniform vec3 uColor;
-  uniform float uStrength;
+  uniform float uStrength, uFalloff;
+  uniform float uLimb; // how squarely the shell is seen just beside the planet, 0..1
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
   varying vec3 vViewDir;
+  ${SUN_GLSL}
 
   void main() {
-    float fresnel = 1.0 - max(0.0, dot(vWorldNormal, vViewDir));
-    // wider falloff (pow 1.8 vs 2.4) → atmosphere extends further from the limb
-    fresnel = pow(fresnel, 1.8);
-    vec3 lightDir = normalize(uStarPos - vWorldPosition);
-    float dayFactor = smoothstep(-0.25, 0.45, dot(vWorldNormal, lightDir));
-    float alpha = fresnel * dayFactor * 0.95 * uStrength;
-    vec3 col = uColor * alpha * 2.4;  // brighter color contribution
-    gl_FragColor = vec4(col, alpha);
+    // The far half of the shell is drawn, so it faces away: most at the planet's limb,
+    // where the air is thickest, and not at all at its own edge.
+    vec3 normal = normalize(vWorldNormal), toEye = normalize(vViewDir);
+    float away = -dot(normal, toEye);
+    float air = pow(clamp(away / uLimb, 0.0, 1.0), uFalloff);
+    // A crescent on the side the star is on, dying away around the limb.
+    vec3 outward = normalize(normal + toEye * away);
+    float day = smoothstep(-0.15, 0.6, dot(outward, normalize(uStarPos - vWorldPosition)));
+    float alpha = air * day * 0.95 * uStrength;
+    gl_FragColor = vec4(uColor * alpha * 2.4 * sunlightHere(vWorldPosition - uStarPos), alpha);
   }
 `
 
@@ -360,7 +377,7 @@ const RING_FRAG = /* glsl */`
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
 
-  ${NOISE_GLSL}
+  ${SUN_GLSL}
 
   void main() {
     float r = length(vLocalXY);
@@ -377,7 +394,7 @@ const RING_FRAG = /* glsl */`
     float bandPeriod = 1.0 / uBandCount;
     float aaFade = smoothstep(bandPeriod * 1.5, bandPeriod * 6.0, ringTDeriv);
 
-    float bands = sin(ringT * uBandCount * 3.14159 * 2.0) * 0.5 + 0.5;
+    float bands = sin(ringT * uBandCount * 3.14159 * 2.0) * 0.25 + 0.75;
     bands *= sin(ringT * uBandCount * 0.43 * 3.14159 * 2.0 + 0.5) * 0.4 + 0.6;
     bands = mix(bands, 1.0, aaFade);
 
@@ -398,12 +415,16 @@ const RING_FRAG = /* glsl */`
     float diffuse = abs(dot(vWorldNormal, lightDir));
     diffuse = 0.55 + diffuse * 0.55;
 
-    vec3 col = uColor * diffuse * 1.4;
+    vec3 col = uColor * diffuse * 1.4 * sunlightHere(vWorldPosition - uStarPos);
     gl_FragColor = vec4(col, alpha);
   }
 `
 
 const ORIGIN = [0, 0, 0] as const
+
+/** The shell of air around a planet: how far out it goes, in planet radii, and how fast
+ *  it thins. A giant's is a thin line. */
+const AIR = { rocky: { reach: 1.12, falloff: 1.8 }, gas: { reach: 1.05, falloff: 3 } }
 
 export function Planet({
   orbitRadius = 4.5,
@@ -454,6 +475,8 @@ export function Planet({
 
   const planetUniforms = useMemo(() => ({
     uStarPos:           { value: starPos },
+    uLight:             FRAME.uLight,
+    uUnit:              { value: scale },
     uTime:              { value: 0 },
     uPlanetType:        { value: planetType === 'gas' ? 1 : 0 },
     uColorA:            { value: new THREE.Color(colorA) },
@@ -476,18 +499,24 @@ export function Planet({
 
   const atmoUniforms = useMemo(() => ({
     uStarPos:   { value: starPos },
+    uLight:     FRAME.uLight,
+    uUnit:      { value: scale },
     uColor:     { value: new THREE.Color(atmosphereColor) },
     uStrength:  { value: atmosphereStrength },
-  }), [starPos, atmosphereColor, atmosphereStrength])
+    uFalloff:   { value: AIR[planetType].falloff },
+    uLimb:      { value: Math.sqrt(1 - AIR[planetType].reach ** -2) },
+  }), [starPos, scale, atmosphereColor, atmosphereStrength, planetType])
 
   const ringUniforms = useMemo(() => rings ? {
     uColor:     { value: new THREE.Color(rings.color) },
     uStarPos:   { value: starPos },
+    uLight:     FRAME.uLight,
+    uUnit:      { value: scale },
     uInner:     { value: rings.innerRadius * planetRadius },
     uOuter:     { value: rings.outerRadius * planetRadius },
     uBandCount: { value: rings.bandCount ?? 18 },
     uOpacity:   { value: rings.opacity ?? 0.85 },
-  } : null, [rings, starPos, planetRadius])
+  } : null, [rings, starPos, planetRadius, scale])
 
   useFrame((state) => {
     // Orbit + spin are computed ABSOLUTELY from the shared canvas clock (which
@@ -544,7 +573,7 @@ export function Planet({
         {/* atmosphere */}
         {atmosphereStrength > 0 && (
           <mesh>
-            <sphereGeometry args={[planetRadius * 1.12, Math.min(segments, 48), Math.min(segments, 48)]} />
+            <sphereGeometry args={[planetRadius * AIR[planetType].reach, Math.min(segments, 48), Math.min(segments, 48)]} />
             <shaderMaterial
               vertexShader={PLANET_VERT}
               fragmentShader={ATMO_FRAG}

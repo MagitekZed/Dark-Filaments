@@ -30,6 +30,7 @@ import { UPGRADES } from '../engine';
 import type { Upgrade } from '../engine';
 import { storeApi, useStore } from '../store';
 import { selectRecentPurchase, selectRecentTierUp } from '../store/selectors';
+import { shellAwaited } from '../scene/components/solar/solarNow';
 import { tierUpLineFor } from './narratorLines';
 import { addLine, holdFor, lineForPurchase, purchaseKey, type NarratorLine } from './narratorQueue';
 
@@ -53,6 +54,11 @@ const YIELD_FADE_MS = 500;
 const SHEET_COVERS_TO_WIDTH_PX = 768;
 const SHEET_COVERS_TO_HEIGHT_PX = 600;
 const AFTER_SHEET_MS = 250;
+// Magnetosphere speaks of a shell around the Earth, which rises once the Earth comes
+// into the picture. Its line waits for that, but not for ever.
+const WAITS_FOR_THE_EARTH = 'Magnetosphere';
+const LOOK_AGAIN_MS = 250;
+const WAIT_AT_MOST_MS = 12000;
 
 // First-purchase slots — all in the top third, above the open sheet on a wide
 // screen. The top row hangs from under the readouts, like the arrival lines; the
@@ -116,6 +122,7 @@ export function NarratorSurface() {
   const queueRef = useRef<NarratorLine[]>([]);
   const playingRef = useRef(false);
   const timersRef = useRef<number[]>([]);
+  const waitingSinceRef = useRef<number | null>(null);
 
   const [active, setActive] = useState<NarratorLine | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -132,15 +139,29 @@ export function NarratorSurface() {
   const playNextRef = useRef<() => void>(() => {});
 
   const playNext = useCallback(() => {
-    const waits = queueRef.current[0]?.kind !== 'arrival' && sheetCovers();
-    const next = waits ? undefined : queueRef.current.shift();
+    const covered = sheetCovers();
+    const waits = (line: NarratorLine) => {
+      if (line.kind === 'arrival') return false;
+      if (covered) return true;
+      if (line.source !== WAITS_FOR_THE_EARTH || !shellAwaited()) return false;
+      waitingSinceRef.current ??= Date.now();
+      return Date.now() - waitingSinceRef.current < WAIT_AT_MOST_MS;
+    };
+    const next = queueRef.current.find((line) => !waits(line));
     if (!next) {
       playingRef.current = false;
       activeRef.current = null;
       setActive(null);
       setPhase('idle');
+      clearTimers();
+      if (!covered && queueRef.current.length > 0) {
+        timersRef.current.push(window.setTimeout(() => playNextRef.current(), LOOK_AGAIN_MS));
+      }
       return;
     }
+    queueRef.current = queueRef.current.filter((line) => line !== next);
+    if (next.source === WAITS_FOR_THE_EARTH) waitingSinceRef.current = null;
+    clearTimers();
     playingRef.current = true;
     activeRef.current = next;
     setActive(next);
@@ -154,7 +175,7 @@ export function NarratorSurface() {
     timersRef.current.push(
       window.setTimeout(() => playNextRef.current(), fadeIn + hold + fadeOut + FP_QUEUE_GAP_MS),
     );
-  }, []);
+  }, [clearTimers]);
 
   // Keep the recursion target current (set in an effect, not during render).
   useEffect(() => {
