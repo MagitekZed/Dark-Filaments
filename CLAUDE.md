@@ -171,7 +171,6 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - May Andromeda, Triangulum and the Magellanic Clouds stand on the far side of the disc in T5? Really they are behind the viewer. The other way is to leave them out until T6.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code. None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.
 

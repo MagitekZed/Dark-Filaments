@@ -201,7 +201,7 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 
 **Calm on purpose.** T5 keeps its pale gold, its soft blue and its wide black sky even when everything is bought. The missing upgrades must not fill that sky. The Fermi Bubbles and the Hot Coronal Halo shine only in light no eye can see, so they are drawn thin and pale.
 
-**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here they are only faint smudges: Andromeda, Triangulum, the two Magellanic Clouds, and the small galaxies Leo I, Leo A and Sextans. All distances are true. The three small ones are in their true directions, drawn larger than life. The other four are really behind the viewer, because T5 looks at our galaxy from the south. They stand on the far side of the disc instead, each pair as far apart as it is. Whether they may is a question to the owner; the other way is to leave them out until T6, which can show them where they are.
+**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here there are only three faint smudges: the small galaxies Leo I, Leo A and Sextans, at their true distances and in their true directions, drawn larger than life. Andromeda, Triangulum and the two Magellanic Clouds are not in the picture. T5 looks at our galaxy from the south, and they are on that side too. They come in T6 (the owner, 2026-12-24).
 
 **The physics it follows** (checked against measurements of real barred spirals, 26 sources):
 - The gaps between the arms are about a third as bright as the arms, not black. The arms hold only about a fifth of a galaxy's light; the rest is disc, bulge and bar.
@@ -215,7 +215,7 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 - *Bar Structure* — over ten seconds the bulge's own stars draw out into a bar, its two dust lanes straighten and run on into the arms, and then a small ring of new stars lights at the center, fed by the bar.
 - *Sagittarius A** — the bright point of the Active Nucleus goes quiet over about six seconds. What is left is a handful of stars circling a point where nothing can be seen, fastest when closest: how the real one was found. They are drawn far larger than life.
 
-**Still to be drawn:** Galactic Rotation, Stellar Halo, Galactic Coupling, Galactic Fountain, Satellite Galaxies, Fermi Bubbles, Hot Coronal Halo, Dark Matter Halo. Satellite Galaxies can brighten the Magellanic Clouds, which are in the sky already, and add the Sagittarius Dwarf, which is not.
+**Still to be drawn:** Galactic Rotation, Stellar Halo, Galactic Coupling, Galactic Fountain, Satellite Galaxies, Fermi Bubbles, Hot Coronal Halo, Dark Matter Halo. Satellite Galaxies cannot show the Magellanic Clouds its card names, which are out of the picture. Really in view are the Sagittarius Dwarf, at the lower right edge, and Sextans, Leo I, Ursa Major I, Willman 1 and Segue 1.
 
 **The black hole, being tried** (the owner agreed on 2026-12-24; built on the branch `trial/flight`). When Sagittarius A* is bought, the view goes in to it once: about 4 seconds in, 4 there, 4 back. It is seen as it really is, dark and quiet with a faint, uneven ring, and its line comes while the view is there. A tap on the center goes there again, and these later visits can be cut short. It must feel right, not be missed, and be neither too long nor too short. It is a trial and stays only if it convinces the owner in play. Until then T5 keeps its circling stars. M87*, the great blazing one, would come in T7, and the way back after the end (§9) would be the third move of this kind.
 
@@ -554,10 +554,9 @@ The line does not know that it also describes the end. It never comments and nev
 ## 13. Open Visual Questions
 
 1. **The black hole.** Whether the trial in T5 convinces (§3, Tier 5).
-2. **Four galaxies in T5's sky.** Whether Andromeda, Triangulum and the Magellanic Clouds may stand on the far side of the disc, though they are really behind the viewer (§3, Tier 5).
-3. **The move into T6** is the most important camera move. Sketch it step by step before building it.
-4. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
-5. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
+2. **The move into T6** is the most important camera move. Sketch it step by step before building it.
+3. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
+4. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
 
 Everything else that is open belongs to T6 to T11: [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
