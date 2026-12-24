@@ -2,8 +2,8 @@
 //
 // Who speaks and when is narrator.ts. Here a line is broken into rows, given its place
 // (linePlace.ts), lit by one wave of light (narrator.css) and faded out. It stands still. It
-// moves only if the menu opens or closes, or the window changes, while it is there, and not
-// any more once it fades.
+// moves only while it is there and not yet fading: with the picture, if the window changes or
+// a phone's list opens or closes, and otherwise only out of the way of the column.
 //
 // The narrator's voice is serif and italic, fades, and is never kept on the screen (Two-voice
 // UI rule).
@@ -12,7 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useStore } from '../store';
 import { selectConsolidation, selectTier } from '../store/selectors';
 import { whereabouts } from '../scene/whereabouts';
-import { placeLine, type Box, type Place } from './linePlace';
+import { mayStay, placeLine, type Box, type Place } from './linePlace';
 import { Narrator, type Said } from './narrator';
 import { ARRIVAL, waveMs } from './narratorQueue';
 import './narrator.css';
@@ -32,6 +32,8 @@ interface Row {
 }
 interface Block {
   rows: Row[];
+  /** The width it was given. */
+  given: number;
   width: number;
   height: number;
   /** Pixels of an em. */
@@ -55,21 +57,27 @@ function setIn(ruler: HTMLElement, text: string, widest: number): Block {
     row.text += (row.text && ' ') + word.textContent;
     row.width = box.right - left;
   }
-  return { rows, width: Math.max(...rows.map((r) => r.width)), height: ruler.offsetHeight, em: parseFloat(getComputedStyle(ruler).fontSize) };
+  return { rows, given: widest, width: Math.max(...rows.map((r) => r.width)), height: ruler.offsetHeight, em: parseFloat(getComputedStyle(ruler).fontSize) };
 }
 
 const MARGIN = 24;
 /** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
  *  on its way there. The settings wheel, the long number, "Upgrades", and above that
- *  Consolidate, which may come at any time, in T1 with a line under it. */
-const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UPGRADES = { width: 160, height: 56 };
+ *  Consolidate, which may come at any time, in T1 with a line under it. Beside the column of a
+ *  phone held sideways the number is under the wheel. */
+const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UNDER_WHEEL = { y: WHEEL, width: 150, height: 40 };
+const UPGRADES = { width: 160, height: 56 };
 const CONSOLIDATE = { width: 300, height: 52, line: 24 };
+/** What stands in the middle, with the line under Consolidate, and its distance from the column. */
+const WIDEST = 230, BESIDE_COLUMN = 8, NARROW = 1200;
 
 function around(of: string): Parameters<typeof placeLine>[1] {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
-  const arriving = of === ARRIVAL, numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
-  const under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const arriving = of === ARRIVAL, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
+  const number = cover.right && innerHeight <= LOW && innerWidth < NARROW ? UNDER_WHEEL : { y: height - numberHigh, width: NUMBER.width, height: numberHigh };
+  const middle = Math.min(innerWidth / 2, width - BESIDE_COLUMN - WIDEST / 2);
   const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
     const { x, y, width, height } = el.getBoundingClientRect();
@@ -77,13 +85,14 @@ function around(of: string): Parameters<typeof placeLine>[1] {
   });
   return {
     free: { x: MARGIN, y: MARGIN, width: width - 2 * MARGIN, height: height - 2 * MARGIN },
+    seen: { x: MARGIN, y: MARGIN, width: innerWidth - 2 * MARGIN, height: height - 2 * MARGIN },
     taken: [
       ...readouts,
       { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
-      { x: width - NUMBER.width, y: height - numberHigh, width: NUMBER.width, height: numberHigh },
-      { x: (width - UPGRADES.width) / 2, y: height - UPGRADES.height, ...UPGRADES },
+      { x: width - number.width, ...number },
+      { x: middle - UPGRADES.width / 2, y: height - UPGRADES.height, ...UPGRADES },
       // It has just been pressed when a tier begins, and is not back so soon.
-      ...(arriving ? [] : [{ x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
+      ...(arriving ? [] : [{ x: middle - CONSOLIDATE.width / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
     ],
     ...whereabouts(of, innerWidth, innerHeight, arriving),
   };
@@ -123,17 +132,25 @@ function Line({ text, of, leaves }: Said) {
   const cover = useStore((s) => s.menuCover);
   const ruler = useRef<HTMLDivElement>(null);
   const [block, setBlock] = useState<(Block & Omit<Place<Block>, 'shape'>) | null>(null);
-  const placed = useRef<Place<Block>>(null);
+  const placed = useRef<Place<Block> & { picture: string }>(null);
   const leaving = leaves !== undefined;
 
   useLayoutEffect(() => {
     if (leaving) return;
     const place = () => {
       const room = around(of), before = placed.current;
-      // Once it is there it keeps its rows, as long as they fit, and the side they are set to.
-      const shapes = before && before.shape.width <= room.free.width ? [before.shape]
-        : (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : WIDTHS).map((w) => setIn(ruler.current!, text, Math.min(w, room.free.width)));
-      const { shape, ...where } = (placed.current = { ...placeLine(shapes, { ...room, from: before }), ...(before && { lean: before.lean }) });
+      // The picture moves only with these. If it did not, a line in nobody's way stays too.
+      const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
+      if (before?.picture === picture && mayStay({ ...before.shape, x: before.x, y: before.y }, room)) return;
+      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : WIDTHS).map((w) => Math.min(w, room.free.width));
+      // Once it is there it keeps the side its rows are set to, and the rows as long as they fit.
+      // But not those it was squeezed into: a phone just turned upright has the column in it
+      // for one moment more, and next to no room beside it.
+      const keeps = before && before.shape.width <= room.free.width && before.shape.given >= Math.min(...widths);
+      const shapes = keeps ? [before.shape] : widths.map((w) => setIn(ruler.current!, text, w));
+      const { shape, ...where } = placeLine(shapes, { ...room, from: before });
+      if (before) where.lean = before.lean;
+      placed.current = { shape, ...where, picture };
       setBlock({ ...shape, ...where });
     };
     place();
