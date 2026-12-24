@@ -12,16 +12,17 @@
 //
 // This text stays on the screen: factual, no "we", no "you".
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { TIERS } from '../engine';
 import type { SavePayloadV5 } from '../engine';
 import { storeApi, useStore } from '../store';
 import { untouched } from '../store/bootDecision';
-import { chooseLessMovement, newUniverse, presentSave, replaceUniverse, universeAside } from '../store/persistence';
+import { chooseLessMovement, newUniverse, presentSave, replaceUniverse, saveRefused, universeAside } from '../store/persistence';
 import { readSaveCode, writeSaveCode, type CodeProblem } from '../store/saveCode';
 import type { LessMovement, UiSlice } from '../store/uiSlice';
 import { fmtMass } from './format';
+import { stopHeldKeys } from './heldKeys';
 import './settings.css';
 
 /** For so long after the question, and after any tap anywhere in the panel, the button that
@@ -37,6 +38,7 @@ const together = (text: string) => text.replaceAll(' ', '\u00A0');
 const nameOf = ({ game }: SavePayloadV5) => `${TIERS[game.currentTier].name}, ${together(fmtMass(game.mass))}`;
 const dateOf = ({ savedAt }: SavePayloadV5) => together(new Date(savedAt).toLocaleDateString('en-US', { dateStyle: 'long' }));
 
+const NOT_SAVED = 'This browser does not let the game save, so this universe is lost when the page closes. A save code can keep it.';
 const NOT_REPLACED = {
   newer: 'This browser holds a universe from a newer version of the game, and it stays as it is. Reloading the page brings the newer version.',
   blocked: 'Nothing was changed: this browser does not let the game save. Its settings for this site can allow it.',
@@ -127,6 +129,7 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
         <Ask question={question} lastTap={lastTap} onYes={() => replaceBy(question.next)} onNo={keep} />
       ) : (
         <>
+          {present && !nothingHere && saveRefused() && <p className="dfui-panel-says dfui-panel-problem">{NOT_SAVED}</p>}
           {kind === 'settings' && <LessMovementPart />}
           <SaveCodePart present={nothingHere ? null : present} pasting={kind === 'return'} onCode={bringBack} />
           {aside && (
@@ -186,10 +189,6 @@ function Panel({ heading, leaving, lastTap, onTap, children }: PanelProps) {
     const hurried = e.timeStamp - lastTap < DOUBLE_TAP_MS;
     onTap(e.timeStamp);
     if (e.target === e.currentTarget && pressedBeside.current && !hurried) close();
-  };
-  // One press, one answer: a key held down does not go on to the next question.
-  const stopHeldKeys = (e: KeyboardEvent) => {
-    if (e.repeat && e.key === 'Enter') e.preventDefault();
   };
 
   return (

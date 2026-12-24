@@ -4,8 +4,8 @@
 // live engine state via selectors. The chrome root is pointer-events:none so
 // taps fall through to the scene (CosmicCanvas owns the tap → firePull +
 // sendClick); only the interactive children (gear, menu, cards, upgrade-hit,
-// consolidate button) re-enable pointer events and stopPropagation so a chrome
-// tap never also fires scene income.
+// consolidate button) re-enable pointer events. The scene listens on an element of
+// its own beside this one, so a tap on them earns nothing there.
 //
 // Surfaces (z-order low → high inside the root):
 //   ClickVerb (at a tap) · ConsolidationBar (top edge) · MassReadout
@@ -41,6 +41,7 @@ import { ClickVerb } from './ClickVerb';
 import { Consolidate } from './Consolidate';
 import { SettingsGear } from './SettingsGear';
 import { UpgradeMenu } from './UpgradeMenu';
+import { stopHeldKeys } from './heldKeys';
 import { NarratorSurface } from './NarratorSurface';
 import { useAtRest } from './useAtRest';
 import './chrome.css';
@@ -49,7 +50,8 @@ const ONBOARDING_TAP_BREATHE = 3;
 // The menu opens and closes in less (chrome.css).
 const MENU_MOVES_MS = 500;
 
-export function GameChrome() {
+/** `begins`: the title has just made way for it. */
+export function GameChrome({ begins }: { begins: boolean }) {
   const menuOpen = useStore((s) => s.menuOpen);
   const cover = useStore((s) => s.menuCover);
   const somethingNew = useStore(selectSomethingNew);
@@ -101,8 +103,9 @@ export function GameChrome() {
   return (
     <>
       <div
-        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''}`}
+        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''}`}
         style={{ inset: `0 ${cover.right}px ${cover.bottom}px 0` }}
+        onKeyDown={stopHeldKeys}
         data-ui-root
       >
         <ClickVerb />
@@ -124,7 +127,7 @@ export function GameChrome() {
           Upgrades
         </button>
 
-        {ready && <Consolidate onConsolidate={onConsolidate} />}
+        {ready && <Consolidate atRest={atRest} onConsolidate={onConsolidate} />}
 
         {/* Where to tap, for a player who never has. No word: the first tap says it. */}
         {notBegun && <div className="dfui-first-cue" />}

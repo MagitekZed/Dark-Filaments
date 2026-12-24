@@ -145,6 +145,10 @@
   color: #E8B878;
 }
 
+.dfui-panel-head + .dfui-panel-problem {
+  margin: 4px 0 18px;
+}
+
 /* No room for it, but a screen reader knows the place before something is said there. */
 .dfui-panel-says:empty {
   position: absolute;

@@ -2,11 +2,12 @@
 //
 // It cannot be undone, so a hurried tap does not reach it: in a run of quick taps, and
 // until it has been in its place for a moment, a tap goes through it to the scene, which
-// answers as anywhere else. After a short pause it takes the first tap, at once.
+// answers as anywhere else. After a short pause it takes the first tap, at once. The tap
+// that wakes a resting screen only wakes it: the button and the line under it were dim.
 //
 // In T1, where it is met for the first time, one line under it says what it costs.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useStore } from '../store';
 import { selectLeavesSomethingInT1 } from '../store/selectors';
 
@@ -15,7 +16,7 @@ const HURRIED_MS = 500;
 // It has just appeared, or moves with the menu's edge (chrome.css).
 const SETTLES_MS = 600;
 
-export function Consolidate({ onConsolidate }: { onConsolidate: () => void }) {
+export function Consolidate({ atRest, onConsolidate }: { atRest: boolean; onConsolidate: () => void }) {
   const menuOpen = useStore((s) => s.menuOpen);
   const leavesSomething = useStore(selectLeavesSomethingInT1);
   const button = useRef<HTMLButtonElement>(null);
@@ -28,7 +29,10 @@ export function Consolidate({ onConsolidate }: { onConsolidate: () => void }) {
     timer.current = window.setTimeout(() => setTakesTaps(true), ms);
   }, []);
 
-  useEffect(() => letTapsThrough(SETTLES_MS), [menuOpen, letTapsThrough]);
+  useEffect(() => {
+    letTapsThrough(SETTLES_MS);
+    if (atRest) window.clearTimeout(timer.current); // until it is woken
+  }, [menuOpen, atRest, letTapsThrough]);
 
   // Fingers and mice only; the dev auto-clicker is neither.
   useEffect(() => {
@@ -44,6 +48,11 @@ export function Consolidate({ onConsolidate }: { onConsolidate: () => void }) {
     };
   }, [letTapsThrough]);
 
+  // The keyboard reaches it all the same.
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!takesTaps && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+  };
+
   return (
     <div className="dfui-consolidate">
       <button
@@ -51,6 +60,7 @@ export function Consolidate({ onConsolidate }: { onConsolidate: () => void }) {
         type="button"
         className={`dfui-consolidate-btn ${takesTaps ? 'dfui-takes-taps' : ''}`}
         data-ui
+        onKeyDown={onKeyDown}
         onClick={onConsolidate}
       >
         Consolidate

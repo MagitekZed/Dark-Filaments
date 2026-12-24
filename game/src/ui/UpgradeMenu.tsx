@@ -12,7 +12,7 @@
 //
 // Object/array selectors via useShallow (Zustand v5 guard).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { TIERS, UPGRADES, upgradesForTier } from '../engine';
 import { useStore } from '../store';
@@ -27,6 +27,8 @@ const RESTED_MS = 1200;
 // The cards below it take this long to move up (chrome.css), and a tap on its way
 // meanwhile, or right after, was aimed at what was there before.
 const MOVES_MS = 450 + 300;
+// After this the closed menu is out of sight (chrome.css: 360 ms).
+const GONE_MS = 400;
 
 /** Tells the scene and the chrome how much of the window the open menu takes. */
 function useMenuCover(menuOpen: boolean) {
@@ -52,11 +54,19 @@ function useMenuCover(menuOpen: boolean) {
 
 export function UpgradeMenu() {
   const menuOpen = useStore((s) => s.menuOpen);
-  const tier = useStore(selectTier);
+  const tierNow = useStore(selectTier);
   const levels = useStore(useShallow(selectLevels));
   const affordable = useStore(useShallow(selectAffordable));
   const menu = useMenuCover(menuOpen);
   const cards = useRef<HTMLDivElement>(null);
+
+  // Consolidate closes it, and the list it leaves with is still the old tier's.
+  const [listed, setListed] = useState(tierNow);
+  useEffect(() => {
+    const wait = window.setTimeout(() => setListed(tierNow), menuOpen ? 0 : GONE_MS);
+    return () => window.clearTimeout(wait);
+  }, [tierNow, menuOpen]);
+  const tier = menuOpen ? tierNow : listed;
 
   // Current-tier slate, in UPGRADES order. upgradesForTier preserves array
   // order, so the curated narrative ordering is intact.
@@ -98,11 +108,6 @@ export function UpgradeMenu() {
     if (stillOpening || slidUnder) e.stopPropagation();
   };
 
-  // One press, one level: a key held down does not go on buying.
-  const stopHeldKeys = (e: KeyboardEvent) => {
-    if (e.repeat && e.key === 'Enter') e.preventDefault();
-  };
-
   return (
     <section
       id="upgrade-menu"
@@ -112,7 +117,6 @@ export function UpgradeMenu() {
       data-ui
       onPointerDownCapture={() => setTaps((n) => n + 1)}
       onClickCapture={stopStrayTaps}
-      onKeyDown={stopHeldKeys}
     >
       {/* Keyed by tier so a new tier's list opens at its top, not where the last one was left. */}
       <div key={tier} ref={cards} className="dfui-menu-cards">
