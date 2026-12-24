@@ -29,8 +29,7 @@ export interface Around {
   thing: readonly Circle[];
   later: readonly Circle[];
   heart: readonly Circle[];
-  /** Where it stands already. It moves only for a place that is so much better, and not at
-   *  all for a little. */
+  /** Where it stands already. It moves only for a place that is so much better. */
   from?: { x: number; y: number } | null;
 }
 
@@ -57,6 +56,11 @@ function inTheWay(line: Box, t: Taken): number {
   return wide > 0 && high > 0 ? (t.maybe ? 1 : 3) * (5e3 + (1e4 * wide * high) / (line.width * line.height)) : 0;
 }
 
+/** Whether a line may go on standing where it is: all of it in the free part, touching nothing. */
+export const mayStay = (line: Box, { free, taken }: Pick<Around, 'free' | 'taken'>): boolean =>
+  line.x >= free.x && line.y >= free.y && line.x + line.width <= free.x + free.width && line.y + line.height <= free.y + free.height
+  && taken.every((t) => inTheWay(line, t) === 0);
+
 export interface Place<Shape> {
   shape: Shape;
   x: number;
@@ -81,7 +85,7 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
         const box = { x, y, width, height };
         const down = (y + height / 2 - free.y) / free.height, aside = Math.abs(x + width / 2 - middle) / free.width;
         const beside = near.length ? (90 * Math.max(0, nearest(box, near) - GAP)) / diagonal : 5 * Math.abs(down - UPPER);
-        const moved = from && (x !== from.x || y !== from.y) ? 1 + (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
+        const moved = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
         const wish = beside + aside + 0.6 * down + height / free.height + moved;
         if (wish >= least) continue; // what it covers only makes it worse
         const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 0.1 * reaches(box, heart, 0);

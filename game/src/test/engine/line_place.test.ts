@@ -1,6 +1,6 @@
 // Where a narrator line stands (ui/linePlace.ts).
 import { describe, expect, it } from 'vitest';
-import { placeLine, type Around, type Box } from '../../ui/linePlace';
+import { mayStay, placeLine, type Around, type Box } from '../../ui/linePlace';
 
 const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
@@ -81,6 +81,16 @@ describe('placeLine', () => {
     const line = place({ free, taken: [READOUTS, label, { ...button, maybe: true }] }, [size]);
     expect(line.y).toBeGreaterThanOrEqual(READOUTS.height);
     expect(line.y + line.height).toBeLessThanOrEqual(label.y);
+  });
+
+  it('may stay as long as all of it is in the free part and it touches nothing', () => {
+    const line = { x: 600, y: 300, ...WIDE }, wheel = { x: 1204, y: 0, width: 76, height: 76 }, number = { x: 1050, y: 570, width: 230, height: 150 };
+    const free = { x: 24, y: 24, width: 1232, height: 672 }, besideColumn = { ...free, width: 852 };
+    const aside = (t: Box) => ({ ...t, x: t.x - 380 });
+    expect(mayStay(line, { free, taken: [wheel, number] })).toBe(true);
+    expect(mayStay(line, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
+    expect(mayStay({ ...line, x: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(true);
+    expect(mayStay({ ...line, x: 500, y: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
   });
 
   it('leans toward its thing', () => {
