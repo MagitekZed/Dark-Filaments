@@ -55,16 +55,13 @@ You commit autonomously — no confirmation needed for these steps. The push at 
   - Concise summary line (under ~70 chars).
   - Paragraph if the change warrants explanation; mention what changed and why, not just what.
   - Match the project's existing `git log` voice — terse, real-cosmology when relevant, no exclamation points (load-bearing rule).
-  - Co-author trailer at the end:
-    ```
-    Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
-    ```
+  - Co-author trailer at the end: the line this session gives for its model.
 - Commit using a HEREDOC for multiline messages so formatting survives:
     ```
     git commit -m "$(cat <<'EOF'
     <message body here>
 
-    Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+    <co-author line>
     EOF
     )"
     ```

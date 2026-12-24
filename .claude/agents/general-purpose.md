@@ -29,8 +29,8 @@ If the task is genuinely cross-cutting or doesn't fit any specialist, proceed yo
 
 ## Light project context
 
-- Three workstreams: simulator (Python), prototype (T1 HTML), game (React — future).
-- Three directors: `creative-director` (writing/aesthetics), `engineering-director` (sim/prototype/scaffold), `science-director` (cosmology).
+- Three workstreams: the game (`game/`, React and Three.js), the prototype (`Prototype/`, HTML), the numbers (the simulator inside the prototype).
+- Three directors: `creative-director` (writing/aesthetics), `engineering-director` (game/prototype/numbers), `science-director` (cosmology).
 - Specialists: `writer`, `sim-tuner`, `doc-keeper`, `rules-guardian`.
 - Load-bearing rules and tech stack are in CLAUDE.md — current commitments, revisable via `rules-guardian`.
 

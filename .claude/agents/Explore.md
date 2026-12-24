@@ -12,9 +12,10 @@ You sit under `engineering-director` but can be called by any director.
 
 ## Folder layout (current)
 
-- [Design Documents/](../../Design%20Documents/) — design corpus (5 docs: primer + design notes + gameplay + visual + voice)
-- [Simulator/](../../Simulator/) — Python build script, `.xlsx`, `playtests/` subfolder
-- [Prototype/](../../Prototype/) — T1 HTML, current-state.md, older barebones spec
+- [game/](../../game/) — the real game; what is where: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3
+- [Design Documents/](../../Design%20Documents/) — design corpus; START-HERE says which document answers what
+- [Prototype/](../../Prototype/) — HTML prototype with the simulator (`src/sim/`, `src/test/harness.js`), current-state.md
+- [Simulator/](../../Simulator/) — `reports/`, `playtests/`, and `legacy/` (the retired spreadsheet)
 - `.claude/agents/` — agent definitions
 - `CLAUDE.md` at root — project charter
 
@@ -22,9 +23,8 @@ You sit under `engineering-director` but can be called by any director.
 
 - **"Where is X defined"** — start with Grep on the symbol, narrow by file type.
 - **"Which doc covers Y"** — design queries usually live in `Design Documents/`. Check the doc map in CLAUDE.md to pick the right one.
-- **"What does the simulator do for Z"** — read the build script and the README sheet description in CLAUDE.md.
-- **"What's the current state of T1"** — `Prototype/dark-filaments-t1-current-state.md` is canonical.
-- **"What's the canonical version of design doc X"** — CLAUDE.md doc map has the supersedence column.
+- **"What does the simulator do for Z"** — `Prototype/src/sim/strategy.js` and `runner.js`, and the prototype's current-state.md.
+- **"What's the state of the game"** — State of play in CLAUDE.md.
 
 ## Output style
 

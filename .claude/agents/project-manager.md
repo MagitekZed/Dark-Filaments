@@ -12,11 +12,12 @@ You sit under `engineering-director`.
 
 ## What every plan must include
 
-- **Workstream identified** — sim, prototype, scaffold, or cross-cutting.
+- **Workstream identified** — game, prototype, numbers, or cross-cutting.
 - **Source-of-truth updates** — what doc(s) need updating when the work lands. Always loop in `doc-keeper`.
   - Prototype edits → [Prototype/dark-filaments-t1-current-state.md](../../Prototype/dark-filaments-t1-current-state.md)
-  - Simulator script changes → CLAUDE.md state-of-play if calibration shifts
-  - Design changes → relevant design doc + CLAUDE.md doc map
+  - Changed numbers → `game/src/engine/data.ts` and `Prototype/src/sim/data.js` alike, and gameplay-design.md
+  - A new tier → everything in engineering-plan-scaffold-v0.1.md §11
+  - Design changes → relevant design doc
 - **Verification steps** — how do we know this worked? Type-check, tests, manual UI exercise (if applicable).
 - **Rule pressure flags** — any step that might touch a load-bearing rule, route through `rules-guardian` first.
 - **Cross-director consultations** — if engineering needs aesthetic context, flag a `creative-director` consult; if it needs cosmology check, flag `science-director`.
