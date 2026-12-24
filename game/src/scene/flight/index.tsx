@@ -1,9 +1,5 @@
-// flight/index.tsx — a TRIAL: when Sagittarius A* is bought, the view goes in to it once
-// (visual-design §3, Tier 5). To take it out again, revert the commits whose title begins
-// with "Trial:". By hand: delete this folder, dev/FlightTool.tsx, dev/flightSeconds.ts, the
-// tests flight_* and light_paths, and what then no longer compiles. Four things still would:
-// circling and skipAhead in components/galaxy/createGalaxy.ts, `level` in ui/linePlace.ts,
-// .dfui-flying in ui/chrome.css, and the passage "On trial" in visual-design.
+// flight/index.tsx — when Sagittarius A* is bought, the view goes in to it once, and later
+// whenever its place is tapped (visual-design §3, Tier 5).
 //
 // Lives in T5's scene, so that nothing of it exists in any other tier.
 

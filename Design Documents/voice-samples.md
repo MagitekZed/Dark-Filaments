@@ -348,7 +348,7 @@ These lines are the persistent upgrade-card description (the card's clinical one
 In the order in which they are needed:
 
 **With T5**
-- The purchase line of Sagittarius A*, before the others: it is spoken while the view is at the black hole, if that trial convinces (visual-design.md §3).
+- The purchase line of Sagittarius A*, before the others: it is spoken while the view is at the black hole (visual-design.md §3).
 - The arrival line of T5 and its other purchase lines (new; the old drafts use figures of speech). One quiet shadow among them, as Sagittarius Stream is for T3 and Active Nucleus for T4.
 - The ten card texts of T5: drafted above, to be put into the game.
 - The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for weeks. So either they bear that, or there have to be more of them, or they come more rarely.

@@ -468,7 +468,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 *Drafted, and next to be built. The upgrades stand. **The numbers below are a first pass from May 2026, from before the current scale of mass:** simulated players finish the tier in minutes instead of 2 to 4 days, so all of them get new values. The lines are old drafts too. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
 
-After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once; that is being tried (visual-design.md §3).
+After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once (visual-design.md §3).
 
 **Stackables (5):**
 

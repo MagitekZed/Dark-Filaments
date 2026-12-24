@@ -18,7 +18,7 @@ The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [
 
 **Few separate lights on a phone in T11.** The old plan lets the player drag sideways to see the others. The view belongs to the game, so this needs another answer. *Proposal:* one small light alone on a phone, with the rest out of sight, may be stronger than being able to visit them all.
 
-**Black holes.** The owner agreed to a trial in T5 (visual-design.md §3): when Sagittarius A* is bought, the view goes in to it once and shows it as it really is, dark and quiet. If the trial convinces, two moves of the same kind would follow. In T7 it would go to M87*, the great blazing one. That depends on what becomes of M87 there (see Virgo, below). The third would be the way back in after the end. A black hole can only be seen while something near it still shines, so it has to come before the last lights go out.
+**Black holes.** In T5 the view goes in to Sagittarius A* once when it is bought, and shows it as it really is, dark and quiet (visual-design.md §3). The owner kept it after playing it, as long as it does not stay the only moment of its kind. So two more moves like it are wanted, and other moments that happen only once are welcome. In T7 it would go to M87*, the great blazing one. That depends on what becomes of M87 there (see Virgo, below). The third would be the way back in after the end. A black hole can only be seen while something near it still shines, so it has to come before the last lights go out.
 
 ## Taps
 

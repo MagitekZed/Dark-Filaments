@@ -648,7 +648,6 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 - The numbers of T5 to T11 (`sim-tuner`, with the tool in `Prototype/`)
 - The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
-- The trial of the black hole in T5 (visual-design.md §3)
 - Sound: `store/audioSlice.ts` holds mute and volume, and nothing plays yet
 - The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it
 - The losses of Act 2, the way back, the list of what was lost, more than one universe

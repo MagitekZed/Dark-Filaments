@@ -78,7 +78,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
-- **BEING TRIED: a black hole** (the owner agreed on 2026-12-24). When Sagittarius A* is bought in T5, the view goes in to it once, slowly enough that nothing rushes (now 13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. It is a trial and stays only if it convinces the owner in play. M87*, the blazing one, would come in T7, and the way back after the end would be the third move of this kind. Until then T5 shows stars circling an empty point.
+- **The flight to a black hole.** When Sagittarius A* is bought in T5, the view goes in to it once, evenly and without rushing (13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. The owner kept it after playing it (2026-12-24), as long as it does not stay the only moment of its kind: M87*, the blazing one, is meant for T7, and the way back after the end is the third move of this kind.
 
 ### Tapping and buying
 
@@ -163,7 +163,7 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 ## State of play (2026-12-24)
 
 - **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. Then comes the rest of T5.
-- **The trial of the black hole** is built, on the branch `trial/flight` only: 13 seconds in, 5 there, 9 back, with a shorter and a longer set to compare in the dev panel. The owner found 5 seconds much too fast and 10 still fast, so the pace is even now. That branch is `main` plus the trial, and the game folder stays on it until the owner has decided. If the trial convinces, merge it; if not, go back to `main` and delete the branch.
+- **The flight to the black hole** in T5 stays: the owner has played it and likes it. The dev panel can start it at any time.
 - **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is next. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.

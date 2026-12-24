@@ -8,7 +8,7 @@ The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two 
 
 ## Changelog
 
-- **0.16 (current)** — 2026-12-24: the black hole of T5 is being tried; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
+- **0.16 (current)** — 2026-12-24: the black hole of T5 was tried and stays; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
 - **0.15** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
 - **0.14** — **2026-05-25 menu/start music audio note (creative-director audio consultation).** §12 Tone & Atmosphere gained a new "Menu / start music" subsection directly beneath the Audio chain block: the title/menu track is the warm head of the slow-crossfading ambient chain — the CMB hum at its warmest and most present, before the descent; the title is the ceremonial first-entry threshold for a new universe (returning players land straight in the game, per the 2026-05-22 return-straight-in decision); instrumental space-ambient drone, no beat/melody/resolution, loopable under the ~2-min crossfade; must hold warmth + patient awe only, never telegraph cooling/sadness/resolution/peak-swell. Includes a "Generation prompt (Suno)" block (working title *The Oldest Light* + alternates + the exact style prompt, so the artifact is reproducible) and a forward-pointer proposing the recurring CMB-hum sonic motif as a deliberate authoring constraint across the Suno chain (to scope with engineering-director when the audio chain is built). Noted lightly as the seed for a future consolidated "Audio" section. No prose or slate changes elsewhere.
 - **0.13** — **2026-05-21 React 19 lock (rules-guardian-vetted tech-stack revision; same-day sibling to the WebGL2 renderer lock).** §13 Tech Stack UI line changed from "React 18 + TypeScript" to "React 19 + TypeScript". React 19 matches the proven scene experiment (`experiments/galaxy-spike/` running React 19 + React Three Fiber 9 + drei 10 + three 0.184, hardware-verified on a Samsung S22 Ultra) and supersedes the original React-18 pin; React Three Fiber 9 targets React 19. rules-guardian confirmed no load-bearing rule depends on React 18 — renderer/version-only revision, no design intent changed. (Captured scaffold gotcha unaffected: `@react-three/postprocessing` 3.0.4 is incompatible with R3F 9 + React 19; the spike ships a hand-rolled bloom workaround instead — see engineering-plan-scaffold-v0.1.md.)
@@ -468,7 +468,6 @@ The "Causal Horizon" of the final tier refers specifically to the cosmological *
 
 ## 17. Open Questions
 
-- **The black hole.** The owner agreed to a trial in T5: when Sagittarius A* is bought, the view goes in to it once and shows it as it really is (visual-design.md §3). Whether it stays is decided by playing it.
 - **Everything about T6 to T11:** [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---

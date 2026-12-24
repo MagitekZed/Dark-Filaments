@@ -1,19 +1,16 @@
 // dev/FlightTool.tsx — the flight to the black hole in the middle of T5 (scene/flight): start
-// it, owned or not, and try how long it should take. The times stay until the tab is closed.
+// it, owned or not, and change how long it takes. The times stay until the tab is closed.
 // Dev-only.
 
-import { useState } from 'react';
 import { useStore, storeApi } from '../store';
 import { selectTier } from '../store/selectors';
 import { addLine } from '../ui/narratorQueue';
 import { CENTER, flyToCenter, useFlight } from '../scene/flight/flightState';
-import type { Seconds } from '../scene/flight/flightPath';
 import { Button } from './Button';
 import { setFlightSeconds } from './flightSeconds';
 import { section, sectionTitle, row, input, label, note } from './devStyles';
 
 const PARTS = [['in', 'in'], ['there', 'there'], ['out', 'back']] as const;
-const TO_COMPARE: Seconds[] = [{ in: 10, there: 5, out: 8 }, { in: 13, there: 5, out: 9 }, { in: 16, there: 5, out: 11 }];
 const LONGEST = 30;
 
 function flyNow() {
@@ -26,20 +23,10 @@ function flyNow() {
 export function FlightTool() {
   const { stage, seconds } = useFlight();
   const inT5 = useStore((s) => (s.forcedTier ?? selectTier(s)) === 5);
-  const chosen = Object.values(seconds).join(' ');
-  // Changes when a set is chosen, so that the fields show it.
-  const [sets, setSets] = useState(0);
   return (
     <div style={section}>
       <p style={sectionTitle}>Flight to Sagittarius A*, T5</p>
       <div style={row}>
-        {TO_COMPARE.map((these) => {
-          const name = Object.values(these).join(' ');
-          return <Button key={name} active={name === chosen} onClick={() => { setFlightSeconds(these); setSets(sets + 1); }}>{name}</Button>;
-        })}
-        <span style={label}>seconds in, there, back</span>
-      </div>
-      <div style={row} key={sets}>
         {PARTS.map(([part, name]) => (
           <label key={part} style={label}>
             {name}{' '}
