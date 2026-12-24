@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gaussian, seeded } from './seeded'
 import { FRAME, solarNow } from './solar/solarNow'
-import { LIGHT_GLSL, POINT_GLSL } from './solar/solarShaders'
+import { LIGHT_GLSL, POINT_GLSL, SUN_FACE_GLSL } from './solar/solarShaders'
 import type { SolarProgress } from './solar/progress'
 
 interface AsteroidBeltProps {
@@ -17,6 +17,8 @@ interface AsteroidBeltProps {
   /** How many were there before the sweep of light that brings in the rest. Left out for
    *  a belt that has none. */
   settled?: (now: SolarProgress) => number
+  /** How many times its own size the sun is drawn. */
+  swell: THREE.IUniform<number>
   /** How far a typical orbit is tilted out of the plane, in radians. */
   tilt: number
   /** Orbital period at the middle of the belt, in seconds. */
@@ -56,6 +58,7 @@ const VERT = /* glsl */`
   varying vec4 vColor;
   ${LIGHT_GLSL}
   ${POINT_GLSL}
+  ${SUN_FACE_GLSL}
   void main() {
     // position: radius, angle at the start, angular speed
     float r = position.x, a = position.y + position.z * uTime;
@@ -67,6 +70,8 @@ const VERT = /* glsl */`
     float glow = swept * uSweep.z;
     gl_PointSize *= 1.0 + 0.6 * glow;
     left *= max(swept, step(float(gl_VertexID), uSettled - 0.5));
+    // Dozens at once would be dark dots on the face of the sun.
+    left *= offSunFace(seen.xyz, 0.12, 1.25);
     // Seen from the side the sun lights, or from behind.
     vec3 toSun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz - seen.xyz;
     float day = 0.5 - 0.5 * dot(normalize(toSun), normalize(seen.xyz));
@@ -93,6 +98,7 @@ export function AsteroidBelt({
   count,
   shown,
   settled,
+  swell,
   tilt,
   midOrbitPeriod,
   colors = ASTEROID_COLORS,
@@ -129,12 +135,12 @@ export function AsteroidBelt({
     const material: THREE.ShaderMaterialParameters = {
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
+      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSwell: swell, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
       transparent: true,
       depthWrite: false,
     }
     return { before, material }
-  }, [particleSize, sweeps])
+  }, [particleSize, sweeps, swell])
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl)

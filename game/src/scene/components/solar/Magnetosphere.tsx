@@ -57,7 +57,7 @@ void main() {
   gl_Position = line(at, along(when + 0.004, row, turn), position.y, 0.012, thin);
   // Nor does any streak past the camera.
   lit *= uWind * smoothstep(15.0, 25.0, gl_Position.w / length(modelMatrix[0].xyz));
-  vColor = mix(vec3(0.62, 0.66, 0.80) * 0.45, vec3(0.42, 0.44, 1.0) * 2.2, close) * lit * uLit * thin;
+  vColor = mix(vec3(0.62, 0.66, 0.80) * 0.35, vec3(0.42, 0.44, 1.0) * 1.65, close) * lit * uLit * thin;
   if (lit * uLit <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
@@ -80,7 +80,7 @@ varying vec3 vNormal, vToEye;
 varying float vX;
 void main() {
   // Faintest looked straight through, and gone again before the very edge.
-  float flat_on = abs(dot(normalize(vNormal), normalize(vToEye)));
+  float flat_on = min(1.0, abs(dot(normalize(vNormal), normalize(vToEye))));
   float lit = pow(1.0 - flat_on, 3.0) * smoothstep(0.0, 0.5, flat_on) * 0.5 * (1.0 - smoothstep(-0.6, 2.4, vX));
   gl_FragColor = vec4(mix(vec3(0.34, 0.40, 1.0), vec3(0.52, 0.26, 0.95), smoothstep(-1.0, 2.0, vX)) * lit * uLit, 1.0);
 }
@@ -95,6 +95,7 @@ function edgeGeometry(): THREE.BufferGeometry {
   // A lathe turns about y, with the nose up; laid over, the nose points at -x.
   return new THREE.LatheGeometry(profile, 56).rotateZ(Math.PI / 2);
 }
+const EDGE = edgeGeometry();
 
 export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[number]) {
   const { orbitRadius } = planet;
@@ -111,7 +112,6 @@ export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[
       rim: lightMaterial(RIM_VERT, RIM_FRAG, { uLit: lit }),
     };
   }, [orbitRadius, size]);
-  const edge = useMemo(() => edgeGeometry(), []);
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl);
@@ -137,7 +137,7 @@ export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[
         <shaderMaterial args={[parts.threads]} side={THREE.DoubleSide} />
       </mesh>
       <mesh scale={size}>
-        <primitive object={edge} attach="geometry" />
+        <primitive object={EDGE} attach="geometry" />
         <shaderMaterial args={[parts.rim]} side={THREE.DoubleSide} />
       </mesh>
     </group>

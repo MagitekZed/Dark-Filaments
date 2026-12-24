@@ -23,16 +23,33 @@ float lightFront(float r) {
 // small copy is exactly T1's picture, farther off.
 const FINEST = '2.0';
 // Nor, close to the camera, wider than this share of the picture's height.
-const WIDEST_POINT = '0.0034', WIDEST_LINE = '0.0022';
+const WIDEST_GRAIN = '0.0034', WIDEST_LINE = '0.0022';
 
 export const POINT_GLSL = /* glsl */ `
 uniform vec2 uHalf;
-/** Sets gl_PointSize for a speck \`size\` across; returns how much of its light is left. */
-float speck(float size, vec4 seen) {
+/** Sets gl_PointSize for a soft spot \`size\` across, never wider than a share of the
+ *  picture's height; returns how much of its light is left. */
+float spot(float size, float widest, vec4 seen) {
   float px = size * length(modelMatrix[0].xyz) * projectionMatrix[1][1] * uHalf.y / max(-seen.z, 0.1);
-  px = min(px, uHalf.y * 2.0 * ${WIDEST_POINT});
+  px = min(px, uHalf.y * 2.0 * widest);
   gl_PointSize = max(px, ${FINEST});
   return min(1.0, px * px / (${FINEST} * ${FINEST}));
+}
+/** The same for one hard grain among many. */
+float speck(float size, vec4 seen) { return spot(size, ${WIDEST_GRAIN}, seen); }
+`;
+
+/** For what passes between the camera and the sun. uSwell: how many times its own size
+ *  the sun is drawn. */
+export const SUN_FACE_GLSL = /* glsl */ `
+uniform float uSwell;
+/** How much of its light is left to something at \`seen\`: \`least\` in front of the sun's
+ *  face, all of it from \`clear\` radii out. */
+float offSunFace(vec3 seen, float least, float clear) {
+  vec3 sun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float unit = length(modelMatrix[0].xyz);
+  float fromSun = length(seen.xy * sun.z / seen.z - sun.xy) / (unit * uSwell);
+  return mix(1.0, mix(least, 1.0, smoothstep(1.0, clear, fromSun)), smoothstep(0.0, unit, seen.z - sun.z));
 }
 `;
 

@@ -39,6 +39,15 @@ describe('stepProgress', () => {
     expect(run(away, OWNED, 1).magnetosphere).toBeGreaterThan(0);
   });
 
+  it('has the arcs stand out while they grow, and settle after', () => {
+    const grown = run(NOTHING, { 'Stellar Coupling': 1 }, 2.2);
+    expect(grown.couplingNew).toBe(1);
+    const settled = run(grown, { 'Stellar Coupling': 1 }, 6);
+    expect(settled).toMatchObject({ coupling: 1, couplingNew: 0 });
+    expect(run(settled, { 'Stellar Coupling': 2 }, 1).couplingNew).toBe(1);
+    expect(startProgress({ 'Stellar Coupling': 7 }).couplingNew).toBe(0);
+  });
+
   it('sends a gust with every level of the wind', () => {
     const settled = run(NOTHING, { 'Solar Wind': 1 }, 20);
     expect(settled.gust).toBe(WIND_END);

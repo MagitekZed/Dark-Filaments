@@ -26,6 +26,7 @@ import { pointOn, roundPath } from './solar/orbits';
 import { SHELLS } from './solar/shells';
 import { solarNow, view } from './solar/solarNow';
 import { RESONANCE_SECONDS, type SolarProgress } from './solar/progress';
+import { smootherstep } from '../transitions/nestedMove';
 
 const KUIPER_COLORS = ['#b8c8d8', '#c8d4e0', '#a8b4c4', '#9ca0b4', '#b0bcc8', '#9a9aae'];
 
@@ -39,9 +40,13 @@ const farRocks = (now: SolarProgress) => 420 + 1080 * Math.min(1, (now.resonance
 /** How far round Stellar Coupling's arcs reach: a seventh of a turn, then ever nearer to
  *  the whole of it. */
 const arcReach = ({ coupling }: SolarProgress) => Math.PI * 2 * (0.97 * coupling) / (coupling + 5.8);
-/** They step back for the two far paths, furthest while those are being drawn. */
+/** A new level stands out before it settles in among everything else. */
+const arcLift = (now: SolarProgress) => smootherstep(now.couplingNew);
+/** Short arcs add up to little edge-on; long ones would be a beam. */
+const arcEdgeOn = (now: SolarProgress) => lerp(0.45, 0.12, Math.min(1, now.coupling / 6)) * (1 + arcLift(now));
+/** The arcs step back for the two far paths, furthest while those are being drawn. */
 const arcBrightness = (now: SolarProgress) =>
-  Math.min(1, now.coupling) * (0.75 + (0.15 * now.coupling) / (now.coupling + 8)) * lerp(1 - 0.4 * Math.min(1, now.resonance * RESONANCE_SECONDS), 0.3, standsOut(now));
+  Math.min(1, now.coupling) * (0.75 + (0.15 * now.coupling) / (now.coupling + 8)) * (1 + 0.6 * arcLift(now)) * lerp(1 - 0.4 * Math.min(1, now.resonance * RESONANCE_SECONDS), 0.3, standsOut(now));
 const reaching = (now: SolarProgress) => 0.5 * now.reaching;
 /** Pale light, each arc with a little of its planet in it. */
 const ARCS = [['#c8b8a8', 0.024], ['#ffe2a8', 0.028], ['#a8ccff', 0.028], ['#ff9c78', 0.026], ['#f2cc9c', 0.032], ['#f0dcb4', 0.032]] as const;
@@ -49,6 +54,9 @@ const ARCS = [['#c8b8a8', 0.024], ['#ffe2a8', 0.028], ['#a8ccff', 0.028], ['#ff9
 const { lerp } = MathUtils;
 const EARTH_PATH = roundPath(EARTH.orbitRadius);
 const at = new Vector3();
+/** Half of the picture's width, less a margin; and the seconds the Earth has to stay
+ *  within it for the shell around it to be worth starting. */
+const IN_PICTURE = 0.9, LONG_ENOUGH = 5;
 
 interface SolarSystemProps {
   /** World size of one unit of it, and where its sun is in the world: sprites and
@@ -63,6 +71,7 @@ interface SolarSystemProps {
 
 export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: SolarSystemProps) {
   const all = useRef<Group>(null);
+  const earthWas = useRef(0);
   const segments = Math.round(20 + 44 * detail);
   // A uniform of this system's own: while T1 dissolves into T2 the two differ.
   const swell = useMemo(() => ({ value: sunRadius }), [sunRadius]);
@@ -70,17 +79,19 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
     () => PLANETS.map((p, i) => (
       <group key={i}>
         <Planet {...p} sunAt={sunAt} scale={scale} segments={segments} />
-        <OrbitLight path={roundPath(p.orbitRadius)} color={ARCS[i][0]} width={ARCS[i][1]} swell={swell} head={(t) => orbitAngle(p, t)} reach={arcReach} brightness={arcBrightness} tip={reaching} />
+        <OrbitLight path={roundPath(p.orbitRadius)} color={ARCS[i][0]} width={ARCS[i][1]} swell={swell} lift={arcLift} edgeOn={arcEdgeOn} head={(t) => orbitAngle(p, t)} reach={arcReach} brightness={arcBrightness} tip={reaching} />
       </group>
     )),
     [sunAt, scale, segments, swell],
   );
 
-  useFrame(({ scene, clock, gl, camera }) => {
+  useFrame(({ scene, clock, gl, camera }, dt) => {
     if (!all.current) return;
     swell.value = scene.userData.starSwell ?? sunRadius;
     all.current.localToWorld(pointOn(EARTH_PATH, orbitAngle(EARTH, clock.elapsedTime), at)).project(camera);
-    view.earth = Math.abs(at.x) < 0.9;
+    const soon = at.x + ((at.x - earthWas.current) / Math.max(dt, 1e-3)) * LONG_ENOUGH;
+    view.earth = Math.max(Math.abs(at.x), Math.abs(soon)) < IN_PICTURE;
+    earthWas.current = at.x;
     all.current.worldToLocal(at.copy(camera.position));
     view.behindSun = Math.atan2(-at.z, -at.x);
     // Not drawn until it is known what is owned, or a sun that has been lit would show
@@ -98,8 +109,8 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
       <FarPair sunAt={sunAt} scale={scale} segments={segments} swell={swell} />
 
       {/* Between Mars and Jupiter; then the Kuiper belt, icy. */}
-      <AsteroidBelt radius={8.55} spread={0.33} count={MOST_ROCKS} settled={(now) => beltRocks(now.belt)} shown={(now) => beltRocks(now.beltNext)} tilt={0.045} midOrbitPeriod={160} particleSize={0.05} />
-      <AsteroidBelt radius={15.8} spread={0.55} count={MOST_FAR_ROCKS} shown={farRocks} tilt={0.05} midOrbitPeriod={680} particleSize={0.05} colors={KUIPER_COLORS} />
+      <AsteroidBelt radius={8.55} spread={0.33} count={MOST_ROCKS} settled={(now) => beltRocks(now.belt)} shown={(now) => beltRocks(now.beltNext)} swell={swell} tilt={0.045} midOrbitPeriod={160} particleSize={0.05} />
+      <AsteroidBelt radius={15.8} spread={0.55} count={MOST_FAR_ROCKS} shown={farRocks} swell={swell} tilt={0.05} midOrbitPeriod={680} particleSize={0.05} colors={KUIPER_COLORS} />
 
       <ZodiacalLight innerRadius={1.5} outerRadius={9.5} count={1500} thickness={0.10} />
       <Comet />

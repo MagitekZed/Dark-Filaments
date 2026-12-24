@@ -1,10 +1,12 @@
 // scene/stage/LayerPass.ts — the first pass of the shared render chain: draws the
 // live layer(s) into the buffer bloom reads from.
 //
-// At rest that is one scene drawn once, exactly what three's RenderPass does.
-// During a tier-up the two scenes are added together. A scene's sky and contents can
-// be drawn apart, each with its own weight: the contents of both stay whole while
-// only the difference between the two skies is blended.
+// At rest that is one scene. During a tier-up the two scenes are added together. A
+// scene's sky and contents can be drawn apart, each with its own weight: the contents of
+// both stay whole while only the difference between the two skies is blended.
+//
+// Each is drawn into a buffer with several samples to a pixel, or the planets would have
+// stairs for edges. It is the only such buffer: everything after works on the result.
 
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
@@ -26,7 +28,12 @@ const COPY_FRAG = /* glsl */ `
   uniform sampler2D tDiffuse;
   uniform float uWeight;
   varying vec2 vUv;
-  void main() { gl_FragColor = vec4(texture2D(tDiffuse, vUv).rgb * uWeight, 1.0); }
+  void main() {
+    // The limits turn a pixel that is not a number into black: bloom would blank out half
+    // the picture with it. (isnan() does not survive every shader compiler.)
+    vec3 light = min(max(texture2D(tDiffuse, vUv).rgb, 0.0), 6.0e4);
+    gl_FragColor = vec4(light * uWeight, 1.0);
+  }
 `;
 const COPY_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -35,8 +42,12 @@ const COPY_VERT = /* glsl */ `
 
 const BLACK = new THREE.Color(0x000000);
 
+const EDGE_SAMPLES = 4;
+
 export class LayerPass extends Pass {
   readonly draws: Draw[] = [];
+  /** Where a scene is drawn before it is added to the picture. */
+  readonly target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: EDGE_SAMPLES, resolveDepthBuffer: false });
 
   private readonly add = new THREE.ShaderMaterial({
     uniforms: { tDiffuse: { value: null }, uWeight: { value: 1 } },
@@ -61,35 +72,34 @@ export class LayerPass extends Pass {
     this.needsSwap = false; // result goes in readBuffer, like RenderPass
   }
 
-  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget): void {
+  override setSize(width: number, height: number): void {
+    this.target.setSize(width, height);
+  }
+
+  override render(renderer: THREE.WebGLRenderer, _writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget): void {
     if (this.draws.length === 0) return;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
 
-    const [first] = this.draws;
-    if (this.draws.length === 1 && first.weight === 1) {
-      drawPart(renderer, first, readBuffer);
-    } else {
-      renderer.getClearColor(this.clearColor);
-      const clearAlpha = renderer.getClearAlpha();
-      renderer.setClearColor(BLACK, 1);
+    renderer.getClearColor(this.clearColor);
+    const clearAlpha = renderer.getClearAlpha();
+    renderer.setClearColor(BLACK, 1);
+    renderer.setRenderTarget(readBuffer);
+    renderer.clear();
+    renderer.setClearColor(this.clearColor, clearAlpha);
+    for (const draw of this.draws) {
+      drawPart(renderer, draw, this.target);
+      if (draw.weight <= 0) continue; // drawn only to warm it up
+      this.add.uniforms.tDiffuse.value = this.target.texture;
+      this.add.uniforms.uWeight.value = draw.weight;
       renderer.setRenderTarget(readBuffer);
-      renderer.clear();
-      renderer.setClearColor(this.clearColor, clearAlpha);
-      // writeBuffer is idle until the next pass, so no extra buffer is needed.
-      for (const draw of this.draws) {
-        drawPart(renderer, draw, writeBuffer);
-        if (draw.weight <= 0) continue; // drawn only to warm it up
-        this.add.uniforms.tDiffuse.value = writeBuffer.texture;
-        this.add.uniforms.uWeight.value = draw.weight;
-        renderer.setRenderTarget(readBuffer);
-        this.quad.render(renderer);
-      }
+      this.quad.render(renderer);
     }
     renderer.autoClear = autoClear;
   }
 
   override dispose(): void {
+    this.target.dispose();
     this.add.dispose();
     this.quad.dispose();
   }

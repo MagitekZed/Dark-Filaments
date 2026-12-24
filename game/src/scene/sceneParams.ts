@@ -158,7 +158,8 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       radPerSec: 0.0011,
       initialAzimuth: 2.85,
     },
-    bloom: { strength: 0.75, radius: 0.65, threshold: 0.4 },
+    // Lower, and the sun's glow washes over the planets that cross in front of it.
+    bloom: { strength: 0.75, radius: 0.65, threshold: 0.5 },
   },
   2: {
     cameraPosition: [0, 8, 52],
