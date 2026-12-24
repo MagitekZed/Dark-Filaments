@@ -80,6 +80,12 @@ const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; transform?: str
 // Their lines keep to the right so they never cover what they describe.
 const SPEAKS_FROM_THE_RIGHT = new Set(['Galactic Bulge', 'Sagittarius B2', 'Active Nucleus']);
 
+// T2's first Wolf-Rayet star shines in the top quarter of a phone's sky, on any side.
+// Its line hangs below it.
+const HAS_ITS_OWN_PLACE: Record<string, (typeof FP_POSITIONS)[number]> = {
+  'Wolf-Rayet Star': { top: '27%', side: 'right' },
+};
+
 function slotForKey(key: string): number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < key.length; i++) {
@@ -251,7 +257,7 @@ export function NarratorSurface() {
   if (!active) return null;
 
   const tierUp = active.kind === 'arrival';
-  const pos = tierUp ? null : FP_POSITIONS[slotForKey(active.source)];
+  const pos = tierUp ? null : (HAS_ITS_OWN_PLACE[active.source] ?? FP_POSITIONS[slotForKey(active.source)]);
   // A long arrival at full size would cover the scene it announces on a phone.
   const arrivalSize = active.text.length > 120 ? 'clamp(20pt, 5.6vw, 26pt)' : '26pt';
 
