@@ -5,6 +5,7 @@ import type { EngineSnapshot } from '../../engine';
 import { storeApi } from '../../store';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, heardMs, wordsOf } from '../../ui/narratorQueue';
+import { QUIET_LINES } from '../../ui/quietLines';
 
 const first = (of: string) => ({ of, level: 1 });
 const MINUTE = 60_000;
@@ -15,8 +16,8 @@ const show = (said: Said | null) => {
   if (said && said.text !== onScreen?.text) heard.push(said.text);
   onScreen = said;
 };
-function start(...args: [quietLines?: Record<number, string[]>]) {
-  narrator = new Narrator(show, ...args);
+function start(quietLines: Record<number, readonly string[]> = {}) {
+  narrator = new Narrator(show, quietLines);
   return narrator;
 }
 /** What the engine tells the page. */
@@ -175,5 +176,12 @@ describe('a quiet minute', () => {
     start();
     wait(30 * MINUTE);
     expect(heard).toEqual([]);
+  });
+
+  it('has lines of its own in every tier that is built, each written once', () => {
+    const all = Object.values(QUIET_LINES).flat();
+    expect(Object.keys(QUIET_LINES)).toEqual(['1', '2', '3', '4', '5']);
+    expect(new Set(all).size).toBe(all.length);
+    for (const line of all) expect(line).not.toMatch(/!|\b[Yy]ou(rs?)?\b|\bI\b/);
   });
 });
