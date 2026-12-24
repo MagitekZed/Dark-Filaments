@@ -27,8 +27,11 @@ import { useTapOwnership } from '../feedback/tapOwner';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { useStore } from '../../store';
 
-// A tap's glow and motes start within reach of the arm, even from open sky.
-const TAP_REACH = 12;
+// The disc the arm lies in, and how near to the camera and how far from it a tap can
+// glow: during a tier-up the camera is close, or looks past the disc.
+const DISC = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+const NEAREST_TAP = 12;
+const FARTHEST_TAP = 130;
 // The sky turns because we ride with the arm. It follows the camera, not the
 // galaxy: its shell is only 100-240 units wide and we sit 100 units out.
 const SKY_TURN = 0.0012;
@@ -77,12 +80,9 @@ export function T4GalacticArm() {
           const d = ((tmp.p.x - tmp.ndc.x) * aspect) ** 2 + (tmp.p.y - tmp.ndc.y) ** 2;
           if (d < bestD) { bestD = d; best = sample; }
         }
-        // Under the finger, at the arm's own depth, but never far from it.
-        const depth = tmp.p.copy(best.at).sub(eye.position).dot(tmp.ray.ray.direction);
-        tmp.ray.ray.at(Math.max(12, depth), tmp.hit);
-        const away = tmp.hit.sub(best.at).length();
-        tmp.hit.setLength(Math.min(away, TAP_REACH)).add(best.at);
-        arm.tap(tmp.hit, best.s);
+        // The glow is where the finger points at the disc; its motes go to the arm.
+        const depth = tmp.ray.ray.distanceToPlane(DISC) ?? Infinity;
+        arm.tap(tmp.ray.ray.at(THREE.MathUtils.clamp(depth, NEAREST_TAP, FARTHEST_TAP), tmp.hit), best.s);
       }
     }
 
