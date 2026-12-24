@@ -18,7 +18,7 @@ The owner is not a programmer and decides everything about the design: every rul
 | [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T4, with sources |
 | [open-points-t6-to-t11.md](Design%20Documents/open-points-t6-to-t11.md) | Everything to settle when T6 to T11 are planned |
 | [visual-capability-scoping.md](Design%20Documents/visual-capability-scoping.md) | What the game can draw, and with what |
-| [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md) | How `game/` is built (carried out in May 2026). §11: what a new tier's scene has to supply |
+| [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md) | How `game/` is built. §11: what a new tier has to supply |
 | [engineering-plan-long-burn-v1.md](Design%20Documents/engineering-plan-long-burn-v1.md) | The tuning tools in `Prototype/` (carried out as far as needed) |
 | [Prototype/dark-filaments-t1-current-state.md](Prototype/dark-filaments-t1-current-state.md) | The prototype's numbers, formulas and tools. Canonical for `Prototype/` |
 | [historical/](Design%20Documents/historical/) | Old versions, and the [progress notes of May to December 2026](Design%20Documents/historical/state-of-play-2026-05-to-12.md). Not valid any more |
@@ -37,7 +37,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **Real names, real facts.** Nothing is invented. Only the tap upgrades may join a plain word to a real place (Stellar Coupling). Before a tier is finished, its facts are checked against the newest measurements.
 - **Mass is the only thing one spends.** It is counted in real solar masses (M☉), and each tier ends near the real mass of its place. The progress line fills only through certain named upgrades and cannot be spent.
 - **Everything bought keeps working.** Older upgrades go on giving mass, and later bonuses on everything raise them too; nothing is reset or frozen at a tier-up. Playing well brings the end closer.
-- **What was not bought is gone for good.** The game says so once: "What is not bought here stays behind." stands under Consolidate the first time it appears. After that it is never mentioned, and no gap in the scene points to it.
+- **What was not bought is gone for good.** The game says so once, in T1, where Consolidate is first met: "What is not bought here stays behind." stands under it. After that it is never mentioned, and no gap in the scene points to it.
 - **Two ways to play, both right.** Buying everything is slower at first and has become the faster way by T10. That turn is meant, not a mistake to tune away. Numbers are tuned tightly at T6 (about even), T10 and T11; before T6 the extras must only feel like a real cost. The game never says so.
 - **No way out.** Nothing one can buy slows the loss or changes the long number. After T6 there are no new kinds of upgrades and no extras.
 - **The number without a name.** A long number stands on the screen from the first minute. It has no name, nothing points at it, and it never moves before the first great loss (T7). Then it falls by one, and its name appears: *Causal Connections*. Its value today is a stand-in.
@@ -78,7 +78,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
-- **OPEN: a black hole.** The owner likes seeing one once, late in the game, but our galaxy has one in its center, and T5 shows that center. Discuss it with them before building anything. T5 today shows stars circling a point where nothing can be seen.
+- **BEING TRIED: a black hole** (the owner agreed on 2026-12-24). When Sagittarius A* is bought in T5, the view goes in to it once, about 4 seconds in, 4 there, 4 back, and shows it as it really is, with its line. A tap on the center goes there again; later visits can be cut short. It is a trial and stays only if it convinces the owner in play. M87*, the blazing one, would come in T7, and the way back after the end would be the third move of this kind. Until then T5 shows stars circling an empty point.
 
 ### Tapping and buying
 
@@ -107,8 +107,8 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 
 - **The upright phone comes first.** A wide screen gets its own view where it needs one.
 - **Every phone shows the same things.** If one is too slow, the picture becomes less sharp. Nothing is left out, because in this game fewer stars means loss.
-- **Less movement,** if the device asks for it: the view stands still, a tier-up is a short blend, new things fade in where they are, taps are answered with light alone.
-- **A universe is never lost by accident.** The game saves after every purchase and never overwrites a save it does not understand. A save code protects a universe from browsers that delete old saves.
+- **Less movement,** if the device asks for it or the player chooses it in the settings: the view stands still, a tier-up is a short blend, new things fade in where they are, taps are answered with light alone.
+- **A universe is never lost by accident.** The game saves after every purchase and never overwrites a save it does not understand. A save code protects a universe from browsers that delete old saves. Before another universe takes its place the game asks, and it keeps the old one for one step back.
 - **Tools for building** are realistic, only faster: they go through the real engine, never grant mass or levels, and are not in the finished game.
 
 Older texts use codes for some of these: CD-2 two ways to play, CD-4 no log, CD-5 patient universe, CD-6 no choice after T6, CD-7 every purchase shows, SD-2 dark matter, SD-3 edge of reach, SD-4 oldest light, SD-5 end never reached, NEW-1 the turn at T10, NEW-2 weeks.
@@ -131,10 +131,12 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Game — `game/`
 
-- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 416.
 - The parity tests compare the engine with the prototype's. A changed number goes into both `game/src/engine/data.ts` and `Prototype/src/sim/data.js`.
 - React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
 - Scenes are drawn with 4 samples per pixel. At the edge of a thin triangle a shader can receive its varyings far outside their range: clamp them before raising them to a power, or bloom spreads one pixel over the whole picture.
+- Less movement: a scene asks `prefersReducedMotion()`, a stylesheet `@media (prefers-reduced-motion: reduce)`. Both follow the device and the player's own choice.
+- In stylesheets write `backdrop-filter` and `mask` without a `-webkit-` twin. The build adds it; if both are written out it keeps only that one, and Chrome shows no blur.
 
 ### Numbers — `Prototype/` and `Simulator/`
 
@@ -148,24 +150,27 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 - **React 19 + TypeScript**, **Zustand** (state), **Vite**
 - **Three.js (WebGL2) via React Three Fiber.** Standard depth buffer, no logarithmic one: the scenes' own shaders do not support it. WebGPU only if something proves impossible without it; no second renderer beside it.
-- Styling is plain CSS (`game/src/ui/chrome.css`). Tailwind was in the plan and is not used.
+- Styling is plain CSS (`game/src/ui/*.css`), without Tailwind.
 - **localStorage** for the save, written only by `game/src/store/persistence.ts`
 - Planned with sound: **Web Audio API** for slow blends of about two minutes between tracks, **Tone.js + Howler.js** for short sounds
 - Planned: static hosting (Netlify or Cloudflare Pages) at **darkfilaments.io**, with darkfilaments.com as a spare
 
-Everything lives in text files that Claude Code can read and edit; that is why there is no game engine such as Unity. The stack can change like a rule: with a strong reason, and by asking.
+Everything lives in text files that Claude Code can edit; hence no game engine such as Unity. The stack can change like a rule: with a strong reason, and by asking.
 
 ---
 
 ## State of play (2026-12-24)
 
-- **Now:** the design rules are reviewed and decided, and the decisions are being built: the menu, the word at the finger, the wave of light, the dimming screen, the progress line, the streaks in T2 and T3, less movement, the save code and settings, and a list of faults. Check the code before you rely on any of these.
+- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has not played it yet. Next comes the trial of the black hole, then the rest of T5.
 - **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is next. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
-- **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3. The owner liked T1's taps; T3's and T4's were made calmer at their word. Nothing has been tried on a real phone since these tiers were rebuilt.
-- **Pace of T3 and T4** stays. The four simulated engaged buyers need 30.8, 36.5, 32.6 and 30.7 hours for T3 and 28.8, 33.9, 29.9 and 33.2 for T4. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.
-- **T5:** the shape stands (`game/src/scene/components/galaxy/*`), and Bar Structure and Sagittarius A* appear when bought. To do: the other 8 upgrades, a tap that answers with light, the card texts (drafted), purchase lines, quiet-minute and return lines, and new numbers (simulated players finish it in minutes; the goal is 2 to 4 days).
+- **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
+- **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.
+- **T5:** the shape and the sky stand (`game/src/scene/components/galaxy/*`, `Neighbors.tsx`), and Bar Structure and Sagittarius A* appear when bought. To do: the other 8 upgrades, a tap that answers with light, the card texts (drafted), the arrival line and purchase lines, and new numbers (simulated players finish it in minutes; the goal is 2 to 4 days).
+- **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
-- **Waiting on the owner:** the black hole; a test on a real phone.
+- **Waiting on the owner:**
+  - May Andromeda, Triangulum and the Magellanic Clouds stand on the far side of the disc in T5? Really they are behind the viewer. The other way is to leave them out until T6.
+  - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code. None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.
 
 ---

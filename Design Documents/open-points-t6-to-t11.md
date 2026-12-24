@@ -1,6 +1,6 @@
 # Open Points for T6 to T11
 
-> Everything the rules review of 2026-12-24 left for the step in which T6 to T11 are planned together on paper. Nothing here is decided. A **proposal** is what the review suggested; the owner decides. What does hold is in [CLAUDE.md](../CLAUDE.md).
+> Everything the rules review of 2026-12-24 left for the step in which T6 to T11 are planned together on paper. Nothing here is decided, except where it says so. A **proposal** is what the review suggested; the owner decides. What does hold is in [CLAUDE.md](../CLAUDE.md).
 
 The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [visual-design.md](visual-design.md) §3 and §9 and [voice-samples.md](voice-samples.md) are notes to start from, not plans.
 
@@ -18,7 +18,7 @@ The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [
 
 **Few separate lights on a phone in T11.** The old plan lets the player drag sideways to see the others. The view belongs to the game, so this needs another answer. *Proposal:* one small light alone on a phone, with the rest out of sight, may be stronger than being able to visit them all.
 
-**A black hole.** Still open, and to be discussed with the owner before T5 is finished. They like the idea of one black hole seen from close up, once, late in the game, when black holes are among the last large things left. But our galaxy has one in its center, and T5 shows that center. At the size of T5 the real one would be millions of times too small to see; the game shows six stars circling a point where nothing can be seen, which is how the real one was found. A black hole can only be seen while something near it still shines, so it has to come before the last lights go out.
+**Black holes.** The owner agreed to a trial in T5 (visual-design.md §3): when Sagittarius A* is bought, the view goes in to it once and shows it as it really is, dark and quiet. If the trial convinces, two moves of the same kind would follow. In T7 it would go to M87*, the great blazing one. That depends on what becomes of M87 there (see Virgo, below). The third would be the way back in after the end. A black hole can only be seen while something near it still shines, so it has to come before the last lights go out.
 
 ## Taps
 
@@ -72,11 +72,11 @@ The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [
 
 **The list of what was lost** (called the Inventory in older texts). The plan from May puts faint points into a made-up spiral. Since then all places sit inside each other in one space, and it is decided that the way back through them opens after the end. *Proposal:* every lost place is a faint point where it really stood. The player moves back in through them, down to the first sun, and each tells its line again. A plain list can stand beside it. It is there by itself after the end, not bought, and holds only what was lost. How many that are follows from what gets built; T1 to T4 have 15 named things that are bought once.
 
-**A second universe.** A finished universe should be kept, and starting again should bring no bonus and never wipe a finished one. Today the game keeps only one. This belongs to the ending and the settings page. *Proposal:* no hours and no dates in a list of universes, because they invite players to beat their own time.
+**A second universe.** A finished universe should be kept, and starting again should bring no bonus and never wipe a finished one. Today the game keeps one, and the last one that was replaced for one step back. This belongs to the ending and the settings. *Proposal:* no hours and no dates in a list of universes, because they invite players to beat their own time.
 
 ## Science that has to be corrected
 
-- **Virgo.** Our group of galaxies is not falling into the Virgo Cluster; it is moving away from it ([Nagamine and Loeb 2003](https://arxiv.org/pdf/astro-ph/0204249)). T7 is modeled on that cluster, and M87, which a draft line loses, is the galaxy at its center. Either we are not that cluster, or the line needs another galaxy.
+- **Virgo.** Our group of galaxies is not falling into the Virgo Cluster; it is moving away from it ([Nagamine and Loeb 2003](https://arxiv.org/pdf/astro-ph/0204249)). T7 is modeled on that cluster, and M87, which a draft line loses, is the galaxy at its center. Either we are not that cluster, or the line needs another galaxy. A visit to its black hole M87* in T7 has to fit the answer.
 - **Laniakea** is not held together and will come apart ([On the definition of superclusters, 2015](https://arxiv.org/pdf/1502.04584)). The T8 line calls it "bound". The true fact suits the game better: the largest things we have named are already coming apart.
 - **Andromeda.** That we merge with it is no longer certain; a study from 2025 gives about even odds within ten billion years ([Nature Astronomy](https://www.nature.com/articles/s41550-025-02563-1)). *Proposal:* no date in T6. "Andromeda answers" can stay.
 - **The oldest light** is expected to be too weak to detect within about three trillion years ([Krauss and Scherrer 2007](https://arxiv.org/pdf/0704.0221)). By the time table that is T8, not T11.
