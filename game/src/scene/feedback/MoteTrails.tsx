@@ -46,6 +46,7 @@ void main() {
 const QUAD = new Float32Array([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0])
 const CORNERS = new Uint16Array([0, 2, 1, 1, 2, 3])
 
+/** @param nearest a trail grows no wider on screen than it is this far from the camera */
 export function MoteTrails({ trails, width, nearest }: { trails: Trails; width: number; nearest: number }) {
   const gl = useThree((s) => s.gl)
   const geometry = useRef<THREE.InstancedBufferGeometry>(null)

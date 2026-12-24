@@ -28,6 +28,8 @@ export interface TapPower {
   /** As many flashes as may be at full light at once. More of them share it, or fast
    *  tapping would burn the target out. */
   flashes: number
+  /** How the light of a mote goes with its age in seconds, if it is not steady. */
+  beat?: (age: number) => number
   /** 0..1, from every mote going its own way to all of a burst side by side. */
   together: number
 }

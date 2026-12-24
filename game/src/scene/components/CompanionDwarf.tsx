@@ -1,9 +1,11 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useStore } from '../../store'
 import { sparkTexture } from './discTexture'
-import { companionStars, type CompanionSpec } from './dwarfStars'
+import { COMPANIONS, companionStars } from './dwarfStars'
+import { tidal } from './dwarf/answering'
+import { SHOWN, type CompanionName } from './dwarf/touches'
 
 // Companion Dwarf — a resolvable neighbouring dwarf spheroidal in the halo (T3
 // one-shots Sculptor Dwarf + Draco Dwarf).
@@ -20,33 +22,35 @@ import { companionStars, type CompanionSpec } from './dwarfStars'
 // Visual: a small, diffuse, warm old-star spheroid at an offset position, with a
 // fresh-start fade-in. Distinct from the main body only by being smaller and
 // farther.
+//
+// Touched, it lights up, and the tides of our own well show: it is drawn out toward the
+// well and away from it on the far side, narrows in between, and swings back.
 
 interface CompanionDwarfProps {
   /** Which dwarf: its place and stars are in dwarfStars.ts. */
-  dwarf: CompanionSpec
+  name: CompanionName
   /** True on the purchase frame — fades the dwarf in. */
   freshStart?: boolean
 }
 
 const FADE_IN_SECONDS = 6
 
-export function CompanionDwarf({ dwarf, freshStart = false }: CompanionDwarfProps) {
+export function CompanionDwarf({ name, freshStart = false }: CompanionDwarfProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const matRef = useRef<THREE.PointsMaterial>(null)
   // Behind the open upgrade sheet it waits: arriving there it would go unseen.
   const covered = useStore((s) => s.sheetOpen)
   const elapsed = useRef(0)
-  const { pos: positions, col: colors } = useMemo(() => companionStars(dwarf), [dwarf])
+  const { pos: positions, col: colors } = useMemo(() => companionStars(COMPANIONS[name]), [name])
+  const patch = useMemo(() => tidal(name), [name])
+  useEffect(() => () => void (SHOWN.companions[name] = 0), [name])
 
   useFrame((_, delta) => {
     if (!matRef.current) return
-    if (!freshStart) {
-      matRef.current.opacity = 0.9
-      return
-    }
     if (!covered) elapsed.current += delta
-    const t = Math.min(1, elapsed.current / FADE_IN_SECONDS)
-    matRef.current.opacity = 0.9 * (t * t * (3 - 2 * t))
+    const t = freshStart ? Math.min(1, elapsed.current / FADE_IN_SECONDS) : 1
+    SHOWN.companions[name] = t * t * (3 - 2 * t)
+    matRef.current.opacity = 0.9 * SHOWN.companions[name]
   })
 
   return (
@@ -67,6 +71,7 @@ export function CompanionDwarf({ dwarf, freshStart = false }: CompanionDwarfProp
         blending={THREE.AdditiveBlending}
         alphaTest={0.01}
         toneMapped={false}
+        {...patch}
       />
     </points>
   )

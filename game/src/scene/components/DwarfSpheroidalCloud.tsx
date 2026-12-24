@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
 import { dwarfStars } from './dwarfStars'
 import { distantPoints } from './distantPoints'
+import { patches } from './dwarf/answering'
+import { leaningPoints } from './dwarf/lean'
 import { BODY_NAME } from '../stage/nested'
 
 // Dwarf Spheroidal Cloud — the T3 tier body. The player is no longer a star;
@@ -27,6 +29,9 @@ import { BODY_NAME } from '../stage/nested'
 // Population II alone thickens it (T3DwarfSpheroidal.tsx says why). At zero levels the
 // cloud sits at its base size; as Population II stacks, more of the old population comes
 // up out of the dark, and the whole of it brightens faintly.
+//
+// Where it is touched its stars lean toward the finger, light up, and swing back past their
+// places before they settle (dwarf/lean.ts).
 
 interface DwarfSpheroidalCloudProps {
   /** Population II's level, 0..20. */
@@ -55,6 +60,10 @@ export const MIN_VISIBLE = 1500
 const COMES_UP_S = 2
 const START_WITHIN_S = 1
 
+/** What a tap does to the light of the stars around it (see leaningPoints), in a sparse
+ *  cloud and in a rich one, where so many more of them come together. */
+const TOUCHED = { sparse: new THREE.Vector2(3.4, 0.5), rich: new THREE.Vector2(1.3, 1) }
+
 /** Share of the rest that is there at a level: it accumulates, but the cloud never blows
  *  out. 0 to 0.65 over the 20 levels. */
 const richness = (level: number) => level / (level + 11)
@@ -81,11 +90,10 @@ export function DwarfSpheroidalCloud({
   // once, when it is bought; from then on only the clock moves.
   const began = useMemo(() => new Float32Array(MAX_STARS), [])
   const shown = useRef(0)
-  const { clock, patch } = useMemo(() => {
-    const clock = { value: 0 }, near = distantPoints(DSPH_NEAREST)
-    const patch = {
-      onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
-        near.onBeforeCompile(shader)
+  const { clock, touched, patch } = useMemo(() => {
+    const clock = { value: 0 }, touched = { value: new THREE.Vector2() }
+    const patch = patches(distantPoints(DSPH_NEAREST), leaningPoints(touched), {
+      onBeforeCompile(shader) {
         shader.uniforms.uClock = clock
         shader.vertexShader = `attribute float aBegan;\nuniform float uClock;\n${shader.vertexShader}`.replace(
           '#include <color_vertex>',
@@ -93,8 +101,8 @@ export function DwarfSpheroidalCloud({
         )
       },
       customProgramCacheKey: () => 'dwarf-spheroidal-stars',
-    }
-    return { clock, patch }
+    })
+    return { clock, touched, patch }
   }, [])
 
   // Pressure-supported equilibrium: a near-imperceptible breathing (the swarm
@@ -119,6 +127,7 @@ export function DwarfSpheroidalCloud({
       geometry.setDrawRange(0, stars)
       geometry.attributes.aBegan.needsUpdate = true
     }
+    touched.value.lerpVectors(TOUCHED.sparse, TOUCHED.rich, richness(level) / richness(20))
     const light = 0.82 + 0.14 * richness(level)
     material.opacity = level > first ? THREE.MathUtils.damp(material.opacity, light, 1.5, dt) : light
   })

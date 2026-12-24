@@ -128,7 +128,17 @@ Nothing pops in. What is bought waits for the upgrade sheet to close, then arriv
 ### Tier 3 — Dwarf Spheroidal *(implemented v0.1 scene — first cut, not a final aesthetic lock)*
 **Scene:** A diffuse, gas-poor swarm of old, metal-poor Population II stars — warm reds and ambers, no nebula glow (an ancient population), low surface brightness. The cloud is **pressure-supported, not rotating**: it does not spin like a disc or galaxy, it is *held*, breathing almost imperceptibly. At this scale the structure IS the player (the T3 "embedding" tier-up line — *the stars we can count are the small part; the rest holds*). The dark-matter well sits at the origin; the visible swarm is the small luminous part of a much larger inferred mass.
 
-**Tap reactivity:** A soft glow under the finger, and a few pale motes that fall from there into the cloud's gravitational center, the dark-matter well at the origin. They are blue-white because a gold one would be lost among the old stars. The light is the falling matter's; the dark mass itself never brightens.
+**Tap reactivity:** Clear blue motes start under the finger and fall into the cloud's gravitational center, the dark-matter well at the origin, each ending in a small flash. They are blue because a gold one would be lost among the old stars. The light is the falling matter's; the dark mass itself never brightens. Quiet, but plain to see from the first tap.
+
+What is touched answers (user, 2026-12-23):
+- *The old stars* — those near the finger light up and lean in toward it, swing back past their places and settle, each in its own time, as stars held by gravity alone would. The neighbors of T2, among them now, go with them.
+- *An RR Lyrae star* — it pulses at once, higher than by itself, with its fast rise and slow fall, and the stars around it lean in.
+- *Sculptor or Draco* — the dwarf brightens, is drawn out toward the well and away from it by the tides, and loses a few stars to us. Draco's own arcs of bent light widen with it.
+- *Either stream* — it is plucked like a string: drawn aside under the finger, it lets a ripple of blue light run off along it both ways, and motes run with that before they fall in. Real streams carry kinks like this, probably where a dark clump has passed close by. A stream behind the cloud can be touched too, except where the bright core drowns it.
+- *Subhalo's arcs* — they bulge outward where they were touched, gather more of the light behind them and spring back, as a lensed arc does beside a dark clump. That is how real subhalos are found. The clump is never drawn. The arcs also gain a little from every mote that reaches the well.
+- *Nothing in particular* — the motes alone.
+
+What strengthens a tap shows in it: each level of RR Lyrae adds motes and lengthens the trails behind them, and gives their light the variables' own beat, a fast rise and a slow fall about once a second; Orphan Stream sends them down one path, as one thin stream that goes past the well once, turns back and ends in it. The faster the taps, the fewer motes each one gets, so that all of them reach the well and the crowded center stays a crowd of stars. A tap's mass is the same whatever it touches.
 
 **SD-2 in this tier (load-bearing decision):** the visible cloud density is driven by the **luminous old population (Population II) only.** Buying **Subhalo** — the dark-matter stackable — never adds visible stars; the dominant Subhalo investment surfaces only as a strengthening **lensing signature** (a faint, non-luminous Einstein-ring distortion). This makes the tier thesis literal: the stars you can count stay the small part, and the rest is inferred, not rendered.
 

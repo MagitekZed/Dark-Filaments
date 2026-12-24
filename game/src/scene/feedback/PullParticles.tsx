@@ -499,7 +499,7 @@ export function PullParticles({
       const closeFactor = Math.max(0, 1 - distToSun / 9)
       const attack = Math.min(1, age / 0.18)
       const twinkle = 1 + Math.sin(now * p.twinkleFreq + p.twinklePhase) * 0.22
-      const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle
+      const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle * (strength.beat?.(age) ?? 1)
       for (let c = 0; c < 3; c++) {
         colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(p.tint ? p.tint[c] * TINT_LIGHT : far[c], near[c], closeFactor)
       }
