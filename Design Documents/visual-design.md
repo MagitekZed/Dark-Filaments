@@ -165,7 +165,7 @@ What is touched answers (built 2026-12-23, awaiting the user's playtest):
 - *A pink region* — it deepens in color, a blue-white star lights in it, and a ragged shell of glowing gas spreads from there, as real ones do around a new hot star. Both fade back over a few seconds.
 - *The dust lane* — it is drawn together, narrower and darker, and a few new stars light along it: red at first, the way dust reddens them, then blue-white.
 - *Anywhere else on the arm* — the wave and the motes alone.
-- *The old disc* — a soft swell of light in its gas and stars, which the disc's turning draws out into a short trailing arc, the way spiral arms begin. The arm ripples when the motes reach it.
+- *The old disc* — a soft swell of light in its gas and stars, which the disc's turning draws out into a short trailing arc, the way spiral arms begin; it never winds into a whole spiral, which is T5's to show. The arm ripples when the motes reach it.
 - *The center* — it swells with light, its stars go round faster for a moment, and the motes circle with them.
 - *Sagittarius B2* — it flickers from inside, and new stars leave it to go round the center.
 - *The Globular Cluster* — light runs outward from its core, its stars swing out a little and fall back, and a few escape toward the arm, as they do from real ones.
@@ -173,7 +173,7 @@ What is touched answers (built 2026-12-23, awaiting the user's playtest):
 - *A High-Velocity Cloud* — it glows, and lets gas fall onto the arm at once.
 - *The dwarf we were* — it brightens, and some of its old stars are drawn off into the arm.
 
-What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns them from gold to the deep pink of newborn stars' gas, and each ends as a blue-white star. Fast tapping shares out the light, so it never burns the picture out. A tap's mass is the same whatever it touches.
+What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns them from gold to the deep pink of newborn stars' gas, and each ends as a blue-white star. Fast tapping shares out the light, so it never burns the picture out or fogs the dark disc. A tap's mass is the same whatever it touches.
 
 ### Tier 5 — Galaxy *(anchor visual)*
 *(Shape as built 2026-12-23. Bar Structure and Sagittarius A* are drawn; the other upgrades, taps and the new numbers are still to come.)*

@@ -120,14 +120,20 @@ float pinchAt(float s) {
   return min(sum, 1.0);
 }`;
 
+/** How tightly a swell of light in the disc is wound at most: radians round the center to
+ *  each time the radius grows by a factor e. */
+const SWELL_WOUND = 1.2;
 /** Light a tap raises in the disc. The disc turns faster the farther in, which draws a
  *  round swell out into a short trailing arc, the way spiral arms begin. It is drawn out so
- *  far and no farther, or one that is tapped again and again would leave the finger. */
+ *  far and no farther: one that is tapped again and again would leave the finger, and one
+ *  near the center would wind into a whole spiral, which is T5's to show. */
 export const SWELL_GLSL = /* glsl */ `
 float swellAt(vec2 x, vec4 swell) {
   float r = max(length(x), 4.0), r0 = max(length(swell.xy), 4.0);
   float age = 1.9 * (1.0 - exp(-swell.w / 1.5));
-  float back = 34.0 * age * (1.0 / r - 1.0 / r0), c = cos(back), k = sin(back);
+  float wound = 34.0 * age / r0;
+  wound /= sqrt(1.0 + wound * wound / ${f(SWELL_WOUND ** 2)});
+  float back = wound * log(r0 / r), c = cos(back), k = sin(back);
   vec2 d = (vec2(x.x * c - x.y * k, x.y * c + x.x * k) - swell.xy) / (4.5 + 2.2 * age);
   return swell.z * exp(-dot(d, d));
 }`;

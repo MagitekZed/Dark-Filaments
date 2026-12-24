@@ -128,6 +128,9 @@ export class ArmAnswers {
   private readonly regionLit = HII.map(aged);
   private readonly pinchLit = Array.from({ length: PINCH_SLOTS }, lit);
   private readonly swellLit = Array.from({ length: SWELL_SLOTS }, aged);
+  /** Of its full light, what each swell has. Together they shine as brightly as one, or
+   *  fast tapping would turn the dark disc into fog. */
+  private swellShare = 1;
   private sinceRing = Infinity;
 
   /** @param hit where the finger points at the disc */
@@ -178,9 +181,11 @@ export class ArmAnswers {
       stepLit(l, dt, FADES.dust);
       this.pinches[i].y = l.value;
     });
+    for (const l of this.swellLit) stepAged(l, dt, FADES.swell);
+    const light = this.swellLit.reduce((sum, l) => sum + l.value, 0);
+    this.swellShare += (1 / Math.max(1, light) - this.swellShare) * Math.min(1, dt * 4);
     this.swellLit.forEach((l, i) => {
-      stepAged(l, dt, FADES.swell);
-      this.swells[i].z = l.value;
+      this.swells[i].z = l.value * this.swellShare;
       this.swells[i].w = l.age;
     });
     this.sinceRing += dt;

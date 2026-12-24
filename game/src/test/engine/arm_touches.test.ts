@@ -151,6 +151,22 @@ describe('the answers', () => {
     expect(moved).toBeGreaterThan(20);
   });
 
+  it('share the light of one swell in the disc, however many there are', () => {
+    const a = new ArmAnswers();
+    const together = () => a.swells.reduce((sum, s) => sum + s.z, 0);
+    for (let i = 0; i < 480; i++) {
+      if (i % 6 === 0) a.answer({ what: 'disc' }, new Vector3((i % 48) * 1.5, 0, 30));
+      a.step(DT);
+      if (i > 60) expect(together()).toBeLessThan(1.3);
+    }
+    expect(a.swells.filter((s) => s.z > SPENT).length).toBeGreaterThan(5);
+    expect(together()).toBeGreaterThan(0.8);
+    run(a, 5);
+    a.answer({ what: 'disc' }, HERE);
+    run(a, 0.1);
+    expect(together()).toBeGreaterThan(0.8);
+  });
+
   it('send the light of the nucleus outward, front after front, each to its end', () => {
     const a = new ArmAnswers();
     let before = a.rings.map((r) => r.x), left = 0, shone = 0;
