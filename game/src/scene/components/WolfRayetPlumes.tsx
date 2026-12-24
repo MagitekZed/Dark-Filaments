@@ -33,6 +33,8 @@ interface WolfRayetPlumesProps {
    * Subsequent recycled plumes always start fresh by construction.
    */
   freshStart?: boolean
+  /** Asked every frame: how much brighter a tap has made it, 1 for not at all. */
+  gust?: () => number
 }
 
 // Wolf-Rayet plumes — dramatic, slowly evolving stellar-wind shells
@@ -141,6 +143,7 @@ export function WolfRayetPlumes({
   widthJitter = 0.15,
   particleSize = 0.10,
   freshStart = false,
+  gust,
 }: WolfRayetPlumesProps) {
   const pointsRef = useRef<THREE.Points>(null)
   const texture = useMemo(() => discTexture(), [])
@@ -229,6 +232,7 @@ export function WolfRayetPlumes({
     const RETRACT_END     = 0.97   // tail front reaches 1.0 at 97 % of lifetime
     const FADE_IN_END     = 0.06   // initial appearance softness
 
+    const lifted = gust?.() ?? 1
     for (let p = 0; p < activePlumes; p++) {
       const plume = plumes.current[p]
       const ageFrac = plume.age / plume.lifetime
@@ -312,7 +316,7 @@ export function WolfRayetPlumes({
         tmpColor.copy(coolCol).lerp(hotCol, colorT)
         const headProximity = Math.exp(-Math.pow((headFront - phase) * 5, 2))
         // Trail glows at ~0.95, head glows at ~2.4 (overdriven for bloom).
-        const brightness = (0.95 + 1.45 * headProximity) * finalAlpha
+        const brightness = (0.95 + 1.45 * headProximity) * finalAlpha * lifted
         colArr[slot * 3 + 0] = tmpColor.r * brightness
         colArr[slot * 3 + 1] = tmpColor.g * brightness
         colArr[slot * 3 + 2] = tmpColor.b * brightness

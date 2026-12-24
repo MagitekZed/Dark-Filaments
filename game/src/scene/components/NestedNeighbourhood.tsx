@@ -11,10 +11,8 @@ import { clusterClouds, clusterStars, OPEN_CLUSTER, OPEN_CLUSTER_NAME } from './
 import { nestingFor } from '../transitions/nestings';
 import { NESTED_NAME, type NestedData } from '../stage/nested';
 import { useSceneLevels } from '../hooks/useEngineScene';
-import { FIELD_STARS } from './neighbours';
-import {
-  COMPANION_STAR_POSITION, COMPANION_STAR_RADIUS, COMPANION_STAR_TEMP, PLAYER_STAR_POSITION,
-} from '../tiers/T2StellarNeighborhood';
+import { FIELD_STARS, PARTNER } from './neighbours';
+import { SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 
 // Star.tsx's surface colors, seen from far enough away to be one point.
 const COOL = new THREE.Color('#ff9a50'), SUN = new THREE.Color('#ffd790'), HOT = new THREE.Color('#cfe0ff');
@@ -61,11 +59,11 @@ export function NestedNeighbourhood({ size, nearest }: { size: number; nearest: 
   );
 
   // The sun carried from T1 keeps a small halo: the one star here to find again.
-  const ours = useMemo<Dot[]>(() => [{ at: PLAYER_STAR_POSITION, color: new THREE.Color('#ffd080'), bright: 6 }], []);
+  const ours = useMemo<Dot[]>(() => [{ at: SUN_IN_NEIGHBOURHOOD.position, color: new THREE.Color('#ffd080'), bright: 6 }], []);
   const suns = useMemo<Dot[]>(
     () => [
       ...FIELD_STARS.map((s) => sunDot(s.position, s.radius, s.temperature)),
-      ...(binary ? [sunDot(COMPANION_STAR_POSITION, COMPANION_STAR_RADIUS, COMPANION_STAR_TEMP)] : []),
+      ...(binary ? [sunDot(PARTNER.position, PARTNER.radius, PARTNER.temperature)] : []),
     ],
     [binary],
   );

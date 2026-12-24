@@ -2,7 +2,9 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
-import { FIRST_BROWN_DWARF } from './neighbours'
+import { BROWN_DWARFS } from './neighbours'
+import { ANSWERS } from './neighbourhood/answers'
+import { FIRST_DWARF_LIGHT } from './neighbourhood/things'
 
 interface BrownDwarfsProps {
   /** Number of brown dwarfs visible. Max 5 — clamped automatically. */
@@ -17,24 +19,12 @@ interface BrownDwarfsProps {
 // "the mass that never lit." Gravitationally significant, visually
 // almost invisible.
 //
-// Each level reveals one dwarf at a fixed position: the first beside the
-// player star, where every screen shape always looks, the others further
-// out, so a narrow screen meets them as it circles. They render as
+// Each level reveals one dwarf at a fixed position (neighbours.ts). They render as
 // dim red points via sparkTexture — no bloom, no halo, no prominence
 // arcs. (SD-2 hint: "inferred, not rendered.")
-//
-// Positions chosen to spread around the player star with each level, so
-// progression L1 → L5 fills the scene with growing infrared presence.
-const BROWN_DWARF_POSITIONS: [number, number, number][] = [
-  FIRST_BROWN_DWARF, // L1: just above the sun
-  [11,   7,  4],   // L2: upper-right
-  [-15, -3,  6],   // L3: bottom-left
-  [-10,  6, 10],   // L4: upper-left
-  [12,  -4, 14],   // L5: bottom-right
-]
 
-const MAX_DWARFS = BROWN_DWARF_POSITIONS.length
-const POSITIONS = new Float32Array(BROWN_DWARF_POSITIONS.flat())
+const MAX_DWARFS = BROWN_DWARFS.length
+const POSITIONS = new Float32Array(BROWN_DWARFS.flat())
 const COMES_OUT_S = 3
 
 // Deep IR-red palette. Slightly varied per-dwarf so they don't all
@@ -47,6 +37,10 @@ const DWARF_COLORS: [number, number, number][] = [
   [0.75, 0.22, 0.11],   // dim red
 ]
 
+/** What a tap adds. They never burn hydrogen, yet now and then they do flare: this one
+ *  glows up like an ember that is blown on. */
+const EMBER = [2.0, 0.85, 0.22]
+
 export function BrownDwarfs({ level, first }: BrownDwarfsProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const lit = useRef<number[]>(DWARF_COLORS.map((_, i) => (i < first ? 1 : 0))).current
@@ -58,7 +52,8 @@ export function BrownDwarfs({ level, first }: BrownDwarfsProps) {
     DWARF_COLORS.forEach((color, i) => {
       if (i < level) lit[i] = Math.min(1, lit[i] + Math.min(delta, 0.1) / COMES_OUT_S)
       const light = THREE.MathUtils.smoothstep(lit[i], 0, 1)
-      color.forEach((c, k) => { colors[i * 3 + k] = c * light })
+      const flare = ANSWERS.lights[FIRST_DWARF_LIGHT + i].value
+      color.forEach((c, k) => { colors[i * 3 + k] = (c + EMBER[k] * flare) * light })
     })
     attribute.current.needsUpdate = true
   })

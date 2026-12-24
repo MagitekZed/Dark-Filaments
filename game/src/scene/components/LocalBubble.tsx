@@ -2,6 +2,8 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlide } from '../hooks/useGlide'
+import { prefersReducedMotion } from '../stage/reducedMotion'
+import { ANSWERS, WAVE_SECONDS, WAVES } from './neighbourhood/answers'
 
 interface LocalBubbleProps {
   /** Current Local Bubble upgrade level, 0..99. */
@@ -44,6 +46,10 @@ const BUBBLE_FRAGMENT = /* glsl */`
   uniform vec3 uColorRim;
   uniform vec3 uColorCore;
   uniform float uIntensity;
+  uniform vec4 uRings[${WAVES + 1}]; // which way out from the middle it started, and its light;
+                                      // the first is the place touched
+  uniform float uReached[${WAVES + 1}]; // radians from there that it has got
+  uniform bool uRinging;
   varying vec3 vWorldPos;
   varying vec3 vNormal;
   void main() {
@@ -59,6 +65,16 @@ const BUBBLE_FRAGMENT = /* glsl */`
     // empty space.
     float core = 0.18 * (1.0 - min(rim, 1.0)) * thins;
     vec3 col = uColorRim * rim * uIntensity + uColorCore * core * uIntensity;
+    if (uRinging) {
+      float ring = 0.0;
+      vec3 way = normalize(vNormal);
+      for (int i = 0; i < ${WAVES + 1}; i++) {
+        if (uRings[i].w <= 0.0) continue;
+        float off = (acos(clamp(dot(way, uRings[i].xyz), -1.0, 1.0)) - uReached[i]) / (i == 0 ? 0.3 : 0.12);
+        ring += uRings[i].w * exp(-off * off);
+      }
+      col += vec3(0.42, 0.72, 1.3) * min(ring, 1.3) * (0.14 + 0.95 * rim);
+    }
     float alpha = rim * uIntensity + core * 0.5;
     gl_FragColor = vec4(col, alpha);
   }
@@ -78,6 +94,19 @@ export function localBubbleVisuals(level: number): { radius: number; intensity: 
   return { radius, intensity }
 }
 
+/** The place a tap touched, and the waves that run around the wall from it: gas swept up
+ *  by a blast wave still carries one. Returns whether there are any. */
+function ring(rings: THREE.Vector4[], reached: number[]): boolean {
+  const { wall, waves } = ANSWERS, still = prefersReducedMotion()
+  rings[0].set(wall.at.x, wall.at.y, wall.at.z, wall.value > 0.005 ? 0.9 * wall.value : 0)
+  waves.forEach(({ at, age }, i) => {
+    const k = Math.min(1, age / WAVE_SECONDS)
+    rings[i + 1].set(at.x, at.y, at.z, still ? 0 : 1 - k)
+    reached[i + 1] = Math.PI * (1 - (1 - k) ** 1.6)
+  })
+  return rings.some((r) => r.w > 0)
+}
+
 export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
   const { radius, intensity } = localBubbleVisuals(level)
   const mesh = useRef<THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>>(null)
@@ -88,12 +117,17 @@ export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
     uColorRim:  { value: new THREE.Color('#5a90d8') },  // soft X-ray cyan-blue
     uColorCore: { value: new THREE.Color('#284878') },  // dim violet-blue interior
     uIntensity: { value: 0 },
+    uRings:     { value: Array.from({ length: WAVES + 1 }, () => new THREE.Vector4()) },
+    uReached:   { value: new Array<number>(WAVES + 1).fill(0) },
+    uRinging:   { value: false },
   }), [])
 
   useFrame((_, delta) => {
     if (!mesh.current) return
     mesh.current.scale.setScalar(Math.max(1e-3, radiusNow(delta)))
-    mesh.current.material.uniforms.uIntensity.value = intensityNow(delta)
+    const { uIntensity, uRings, uReached, uRinging } = mesh.current.material.uniforms
+    uIntensity.value = intensityNow(delta)
+    uRinging.value = ring(uRings.value, uReached.value)
   })
 
   if (level <= 0) return null

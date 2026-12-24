@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
 import { CLUSTER_CLOUD_OPACITY, clusterClouds, clusterStars, hash01, OPEN_CLUSTER, OPEN_CLUSTER_NAME } from './openClusterStars'
 import { Nebula } from './Nebula'
+import { ANSWERS } from './neighbourhood/answers'
 
 interface OpenClusterProps {
   /** True when it was just bought: its stars come out one by one. */
@@ -29,6 +30,15 @@ interface OpenClusterProps {
 
 const { center, starCount, seed, radius } = OPEN_CLUSTER
 const MEMBER_LIGHT = new THREE.Color(2.2, 2.2, 2.2)
+/** How much brighter and larger a member gets at the height of its answer to a tap. */
+const SPARKLE = 2.4, GROWS = 1.2
+/** Lets each point have a size of its own. */
+const ownSizes = {
+  onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'attribute float aGrown;\nvoid main() {').replace('gl_PointSize = size;', 'gl_PointSize = size * aGrown;')
+  },
+  customProgramCacheKey: () => 'open-cluster',
+}
 const ALL_OUT_S = 15 // the slowest star or cloud has come up by then
 
 export function OpenCluster({ freshStart }: OpenClusterProps) {
@@ -41,6 +51,7 @@ export function OpenCluster({ freshStart }: OpenClusterProps) {
 
   // Live (mutated each frame) color buffer for fade-in animation.
   const colors = useMemo(() => new Float32Array(starCount * 3), [])
+  const grown = useMemo(() => new Float32Array(starCount).fill(1), [])
 
   // Per-nebula fade durations — randomised so they brighten on
   // different schedules. Stored as refs so we don't recompute.
@@ -76,12 +87,15 @@ export function OpenCluster({ freshStart }: OpenClusterProps) {
       for (let i = 0; i < starCount; i++) {
         const tt = Math.min(1, elapsed.current / fadeDurations[i])
         // smoothstep for an ease-in feel
-        const fade = tt * tt * (3 - 2 * tt)
+        const { value } = ANSWERS.members[i]
+        const fade = tt * tt * (3 - 2 * tt) * (1 + SPARKLE * value)
+        grown[i] = 1 + GROWS * value
         colArr[i * 3 + 0] = targetColors[i * 3 + 0] * fade
         colArr[i * 3 + 1] = targetColors[i * 3 + 1] * fade
         colArr[i * 3 + 2] = targetColors[i * 3 + 2] * fade
       }
       colAttr.needsUpdate = true
+      geom.attributes.aGrown.needsUpdate = true
     }
 
     // Nebula fade-ins, each on its own random duration.
@@ -121,6 +135,7 @@ export function OpenCluster({ freshStart }: OpenClusterProps) {
             args={[colors, 3]}
             count={starCount}
           />
+          <bufferAttribute attach="attributes-aGrown" args={[grown, 1]} />
         </bufferGeometry>
         <pointsMaterial
           size={0.4}
@@ -134,6 +149,7 @@ export function OpenCluster({ freshStart }: OpenClusterProps) {
           blending={THREE.AdditiveBlending}
           alphaTest={0.01}
           toneMapped={false}
+          {...ownSizes}
         />
       </points>
     </group>

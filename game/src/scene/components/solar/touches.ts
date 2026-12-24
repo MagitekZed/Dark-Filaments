@@ -185,8 +185,9 @@ const BODY_TINTS: Rgb[] = [
 const between = (a: number, b: number) => a + (b - a) * Math.random();
 
 /** Lets what was touched answer, `t` on the shared clock. Returns how each mote of the tap
- *  sets out from it. `swell`: how many times its own size the sun is drawn. */
-export function touched(touch: Touch, turned: number, swell: number, t: number): (mote: Mote) => void {
+ *  sets out from it. `swell`: how many times its own size the sun is drawn. `room`: how
+ *  many times as wide as in T1 motes circle a planet. */
+export function touched(touch: Touch, turned: number, swell: number, t: number, room = 1): (mote: Mote) => void {
   answer(touch, turned);
   switch (touch.what) {
     case 'sun': {
@@ -201,7 +202,7 @@ export function touched(touch: Touch, turned: number, swell: number, t: number):
       // Once or so around the planet, then away, with the speed that leaves it with.
       const { path, angle, radius } = BODIES[touch.body], tint = BODY_TINTS[touch.body];
       return (m) => {
-        const from = Math.random() * TURN, wide = radius * between(1.5, 2.3) + 0.12, tilt = between(-0.5, 0.5), turns = between(3.6, 5.4);
+        const from = Math.random() * TURN, wide = (radius * between(1.5, 2.3) + 0.12) * room, tilt = between(-0.5, 0.5), turns = between(3.6, 5.4);
         m.tint = tint;
         m.carriedFor = between(0.7, 1.5);
         m.carry = (time, age, out) => {
