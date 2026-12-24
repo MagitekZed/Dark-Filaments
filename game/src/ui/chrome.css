@@ -18,10 +18,12 @@
 
 @import './fonts.css';
 
-/* The dark glow of visual-design §7: nothing over black sky, and what keeps small
-   white letters whole over a bright arm or galaxy. */
 :root {
+  /* The dark glow of visual-design §7: nothing over black sky, and what keeps small
+     white letters whole over a bright arm or galaxy. */
   --df-glow: 0 0 0.3em rgba(0, 0, 0, 0.9), 0 0 0.8em rgba(0, 0, 0, 0.7), 0 0 1.5em rgba(0, 0, 0, 0.5);
+  /* The mass and rate readouts end above this height. */
+  --df-under-readouts: 120px;
 }
 
 /* ─── Running-game chrome root — the Edge-Vignette shell ─────────────── */
@@ -643,6 +645,35 @@
     gap: 0.45em;
     font-size: 10pt;
     letter-spacing: 0.02em;
+  }
+}
+/* Wide enough for them to need only the one row. */
+@media (max-height: 500px) and (min-width: 640px) {
+  :root {
+    --df-under-readouts: 62px;
+  }
+}
+
+/* ─── Arrival lines: the size of NarratorSurface's tier-up lines ───── */
+/* They hang in the sky above what they announce. On a phone that sky is as high as the
+   window allows, so the letters follow the height, and more so in a long line. */
+
+.dfui-arrival {
+  font-size: 26pt;
+}
+
+@media (max-width: 620px) {
+  .dfui-arrival {
+    font-size: clamp(18pt, 3.8dvh, 26pt);
+  }
+  .dfui-arrival-long {
+    font-size: clamp(18pt, 3dvh, 26pt);
+  }
+}
+
+@media (max-height: 500px) {
+  .dfui-arrival {
+    font-size: 18pt;
   }
 }
 
