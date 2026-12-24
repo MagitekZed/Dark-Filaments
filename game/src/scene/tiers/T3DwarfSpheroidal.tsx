@@ -25,11 +25,11 @@ import { DSPH_NEAREST, DSPH_STAR_SIZE, DwarfSpheroidalCloud } from '../component
 import { NestedNeighbourhood } from '../components/NestedNeighbourhood'
 import { RRLyraePulsators } from '../components/RRLyraePulsators'
 import { VelocityDispersion } from '../components/VelocityDispersion'
-import { SubhaloSignature } from '../components/SubhaloSignature'
+import { DracoLens, SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
 import { lightCurve } from '../components/dwarf/pulsators'
-import { ANSWERS, DRACO_LENS_RADIUS, FALL, feedWell, LENS_RADIUS, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
+import { ANSWERS, FALL, feedWell, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
 import { COMPANIONS, DSPH_RADIUS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { prefersReducedMotion } from '../stage/reducedMotion'
@@ -121,7 +121,7 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   'Draco Dwarf': (fresh) => (
     <Fragment>
       <CompanionDwarf name="Draco Dwarf" freshStart={fresh} />
-      <SubhaloSignature of="Draco Dwarf" level={2.8} center={[...COMPANIONS['Draco Dwarf'].center]} radius={DRACO_LENS_RADIUS} freshStart={fresh} />
+      <group position={[...COMPANIONS['Draco Dwarf'].center]}><DracoLens freshStart={fresh} /></group>
     </Fragment>
   ),
 }
@@ -168,7 +168,7 @@ export function T3DwarfSpheroidal() {
       {/* Subhalo — SD-2 inferred-not-rendered: a faint lensing ring of bent
           background light at the cloud's edge (its top/bottom arcs read against
           the dark margins; the unseen mass itself is never drawn). */}
-      {subhalo > 0 && <SubhaloSignature level={subhalo} freshStart={had('Subhalo') < 1} center={DSPH_CENTER} radius={LENS_RADIUS} />}
+      {subhalo > 0 && <SubhaloSignature level={subhalo} freshStart={had('Subhalo') < 1} />}
 
       {/* RR Lyrae — pulsating standard-candle variables embedded in the cloud. */}
       {pulsators > 0 && <RRLyraePulsators level={pulsators} first={had('RR Lyrae')} />}

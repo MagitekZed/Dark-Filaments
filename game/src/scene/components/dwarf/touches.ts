@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { anyWay, between, type Mote, type Rgb } from '../../feedback/mote';
 import { angleBetween, behind, HELD, lit, slotFor, stepLit, UnderFinger, type Seen } from '../../feedback/touch';
+import { arcsAt } from './arcs';
 import { press, spot, stepSpot, stirs, type Spot } from './bound';
 import { leanTo, stepLeans } from './lean';
 import { MAX_PULSATORS, pulsatorStars } from './pulsators';
@@ -21,6 +22,8 @@ const each = <K extends string, V>(names: readonly K[], make: (name: K) => V) =>
 export const PULSATORS = pulsatorStars(DSPH_RADIUS * 0.78);
 /** Einstein radius of the halo that holds the cloud, and of Draco's own. */
 export const LENS_RADIUS = DSPH_RADIUS + 1, DRACO_LENS_RADIUS = 7;
+/** Draco's arcs reach as far around as ours do at this level. */
+export const DRACO_BENDS = 3;
 
 /** How the motes of a tap fall, here and in PullParticles. */
 export const FALL = { gravity: 13, drag: 0.3 };
@@ -32,6 +35,7 @@ export const SHOWN = {
   pulsators: new Float32Array(MAX_PULSATORS),
   companions: each(COMPANION_NAMES, () => 0),
   streams: each(STREAM_NAMES, () => 0),
+  /** The level of Subhalo, on its way there. */
   lens: 0,
   /** The plane the arcs lie in, square to the line of sight. */
   lensFacing: new THREE.Quaternion(),
@@ -55,10 +59,6 @@ export type Touch = {
   | { what: 'cloud' }
   | { what: 'space' }
 );
-
-/** Where the bent light shows, 0..1, by the angle around the ring: a few arcs where a
- *  background source lines up. As in SubhaloSignature.tsx. */
-export const arcsAt = (a: number, t: number) => THREE.MathUtils.smoothstep(0.5 + 0.34 * Math.sin(a * 2 + t * 0.05 + 0.6) + 0.24 * Math.sin(a * 3 - t * 0.04 + 2.1), 0.42, 0.95);
 
 /** The cloud's own shape, and how far its stars are drawn to a finger at the distance the
  *  tier is seen from. */
@@ -87,7 +87,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     if (SHOWN.companions[name] <= ENOUGH) continue;
     const { center, radius } = COMPANIONS[name], s = under.see(p.set(...center));
     // A tap on the light that Draco's halo bends is a tap on Draco.
-    const onArcs = name === 'Draco Dwarf' && Math.abs(s.away - DRACO_LENS_RADIUS * s.unit) < under.slack && arcsAt(Math.atan2(s.sy - y, x - s.sx), t) > ENOUGH;
+    const onArcs = name === 'Draco Dwarf' && Math.abs(s.away - DRACO_LENS_RADIUS * s.unit) < under.slack && arcsAt(Math.atan2(s.sy - y, x - s.sx), t, DRACO_BENDS) > ENOUGH;
     if (onArcs) s.away = 0;
     under.consider({ what: 'companion', name, ...here }, s, 0.8 * radius);
   }
@@ -107,7 +107,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   if (SHOWN.lens > ENOUGH && ray.intersectPlane(ring.setFromNormalAndCoplanarPoint(q.set(0, 0, 1).applyQuaternion(SHOWN.lensFacing), WELL), p)) {
     p.applyQuaternion(turnedBack.copy(SHOWN.lensFacing).invert());
     const angle = Math.atan2(p.y, p.x);
-    if (arcsAt(angle, t) > ENOUGH) under.consider({ what: 'lens', angle, ...here }, under.see(onRing(angle, SHOWN.lensFacing, q)), 0.3);
+    if (arcsAt(angle, t, SHOWN.lens) > ENOUGH) under.consider({ what: 'lens', angle, ...here }, under.see(onRing(angle, SHOWN.lensFacing, q)), 0.3);
   }
 
   return under.best() ?? { what: here.inCloud ? 'cloud' : 'space', ...here };
