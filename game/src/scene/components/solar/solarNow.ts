@@ -55,6 +55,10 @@ let progress: SolarProgress | null = null;
 let time = -Infinity;
 let sinceCovered = Infinity;
 
+/** True while the shell around the Earth is owned but has yet to begin, because the Earth
+ *  is out of the picture. The narrator's line about it waits as well. */
+export const shellAwaited = () => progress?.magnetosphere === 0 && !!useStore.getState().snapshot?.levels.Magnetosphere;
+
 /** null until the engine has said what is owned. */
 export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProgress | null {
   const now = clock.elapsedTime;
