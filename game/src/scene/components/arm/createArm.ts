@@ -277,8 +277,11 @@ export function createArm(): Arm {
   const tapFrom = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4()));
   const tapTo = val(Array.from({ length: G.TAP_SLOTS }, () => new THREE.Vector4(0, 0, 0, 9)));
   const tapLight = (): Uniforms => ({ ...inWorld(), uTapFrom: tapFrom, uTapTo: tapTo, uGain: val(1), uMinPx: val(2), uMaxPx: val(300) });
-  sprites(9, T.tapGlows(), G.VS_TAP_GLOW, G.FS_TAP_GLOW, tapLight());
-  sprites(9, T.tapMotes(), G.VS_TAP_MOTES, G.FS_GLOW, tapLight());
+  // As near as a tap can be at rest. While T3 is being left the camera is closer, and a
+  // mote allowed to grow would be a white ball.
+  const TAP_NEAREST = { NEAREST: '40.0' };
+  sprites(9, T.tapGlows(), G.VS_TAP_GLOW, G.FS_TAP_GLOW, tapLight(), 'light', TAP_NEAREST);
+  sprites(9, T.tapMotes(), G.VS_TAP_MOTES, G.FS_GLOW, tapLight(), 'light', TAP_NEAREST);
 
   // ── state that eases from frame to frame ──
   const now: ArmLook = { ...armLook({}), bulge: { ...BULGE_STATES[0] } };

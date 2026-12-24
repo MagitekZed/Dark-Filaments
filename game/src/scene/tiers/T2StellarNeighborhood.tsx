@@ -149,7 +149,7 @@ export function T2StellarNeighborhood() {
       {openCluster && <OpenCluster freshStart={openCluster.freshStart} />}
 
       {/* Click feedback — matter pulled toward the off-center player star. */}
-      <PullParticles sunPosition={PLAYER_STAR_POSITION} depthRange={[13, 20]} />
+      <PullParticles sunPosition={PLAYER_STAR_POSITION} sunSwell={STAR_SWELL} depthRange={[13, 20]} />
     </>
   );
 }

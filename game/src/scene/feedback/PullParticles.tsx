@@ -22,6 +22,9 @@ interface PullParticlesProps {
   gravity?: number
   /** Particles inside this radius around the Sun are absorbed (despawn). */
   absorbRadius?: number
+  /** How many times its own size the sun here is drawn at rest. While a tier-up draws it
+   *  another size, particles land and flash in the same proportion to it. */
+  sunSwell?: number
   /** Minimum spawn distance from the target, so that a tap on it leaves the
    *  particles somewhere to fall from: with depthRange they are pushed outward to
    *  it, otherwise the burst starts nearer the camera on the same line of sight. */
@@ -163,6 +166,7 @@ export function PullParticles({
   maxParticles = 240,
   gravity = 9.5,
   absorbRadius = 1.15,
+  sunSwell = 1,
   minSpawnRadius = 2.2,
   speedMin = 1.75,
   speedMax = 4.75,
@@ -328,8 +332,10 @@ export function PullParticles({
     return hit
   }
 
-  useFrame((_, delta) => {
+  useFrame(({ scene }, delta) => {
     const now = nowSeconds()
+    const sunSize = (scene.userData.starSwell ?? sunSwell) / sunSwell // 1 at rest
+    const absorbAt = absorbRadius * sunSize
 
     // 1. Drain pending pull events, spawn a burst per event.
     const events = taps.owned ? consumePulls() : []
@@ -398,14 +404,14 @@ export function PullParticles({
 
       TMP_GRAV.copy(sunPos).sub(p.pos)
       const distToSun = TMP_GRAV.length()
-      if (distToSun <= absorbRadius) {
+      if (distToSun <= absorbAt) {
         // Trigger the absorption flash. Lock position at the photosphere
         // boundary so the flash sits where the particle hit, not at the
         // center of the Sun.
         TMP_GRAV.divideScalar(distToSun)
-        p.pos.x = sunPos.x - TMP_GRAV.x * absorbRadius
-        p.pos.y = sunPos.y - TMP_GRAV.y * absorbRadius
-        p.pos.z = sunPos.z - TMP_GRAV.z * absorbRadius
+        p.pos.x = sunPos.x - TMP_GRAV.x * absorbAt
+        p.pos.y = sunPos.y - TMP_GRAV.y * absorbAt
+        p.pos.z = sunPos.z - TMP_GRAV.z * absorbAt
         p.vel.set(0, 0, 0)
         p.flashStart = now
         // Roll this flash's size once, here. Used unchanged for the
@@ -413,7 +419,7 @@ export function PullParticles({
         // glow at a stable size — varying it per-frame would jitter.
         const sizeMul = FLASH_SIZE_MIN_MUL +
           Math.random() * (FLASH_SIZE_MAX_MUL - FLASH_SIZE_MIN_MUL)
-        sizesFlash[i] = particleSize * sizeMul * flash
+        sizesFlash[i] = particleSize * sizeMul * flash * sunSize
         continue
       }
       TMP_GRAV.divideScalar(distToSun)
