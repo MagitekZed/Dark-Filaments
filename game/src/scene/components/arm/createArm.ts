@@ -118,13 +118,13 @@ const CLOUDS: ReadonlyArray<{ at: Vec3; s: number; every: number }> = [
 const LANDINGS = CLOUDS.map((c) => armPoint(c.s, 0.2));
 const CLOUD_ARRIVE = 5;
 const FIRST_FALL = CLOUD_ARRIVE + 3;
-const FALL_SECONDS = 4, TAPPED_FALL_SECONDS = 2.2;
+const FALL_SECONDS = 4, TAPPED_FALL_SECONDS = 3;
 
 // ── what a tap adds to what it touches ──
 /** Color and light of the glow under the finger, as a share of the plain tap's. Whatever
  *  lights up by itself needs less of it, or none. */
 const GLOW: Record<Touched, Rgb> = {
-  disc: [0.6, 0.6, 0.6], arm: [0.45, 0.55, 0.8], dust: [0.5, 0.2, 0.1], region: [0.2, 0.01, 0.06], center: [0.9, 0.6, 0.28],
+  disc: [0.4, 0.4, 0.42], arm: [0.45, 0.55, 0.8], dust: [0.5, 0.2, 0.1], region: [0.2, 0.01, 0.06], center: [0.9, 0.6, 0.28],
   nucleus: [0, 0, 0], sgrB2: [0.4, 0.1, 0.08], globular: [0, 0, 0], cloud: [0.1, 0.16, 0.26], dwarf: [0.5, 0.34, 0.16],
 };
 /** How strongly the arm ripples where it is touched. Where the arm is not touched, it
@@ -452,7 +452,7 @@ export function createArm(): Arm {
       const calm = prefersReducedMotion() ? 0.3 : 1;
       answers.step(dt, calm);
       const swelling = answers.center.value;
-      spin.value = wrap(spin.value + (dt * (b.pace + 22 * calm * swelling)) / SPIN_SECONDS);
+      spin.value = wrap(spin.value + (dt * (b.pace + 4 * calm * swelling)) / SPIN_SECONDS);
 
       dust.value = d;
       dustReveal.value = 0.34 + 0.72 * d;
@@ -468,7 +468,7 @@ export function createArm(): Arm {
       motionLength.value = (2.0 + 1.4 * m) * (1 + 0.3 * smooth(now.sgrB2));
 
       bulgeStars.value = b.stars;
-      bulge.uRad.value = b.radius * (1 + 0.05 * swelling);
+      bulge.uRad.value = b.radius * (1 + 0.015 * swelling);
       bulgeLight.value = 0.26 * (1 + 0.9 * swelling);
       bulge.uFlat.value = b.flat;
       bulge.uYoung.value = b.young;

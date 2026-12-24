@@ -14,7 +14,7 @@ import { armPoint } from './armMath';
 import { laneAt, type Touch } from './armTouches';
 
 /** Enough for the fastest tapping with everything owned. */
-export const MOTES = 460;
+export const MOTES = 540;
 /** As many as shine at their full light together. */
 const FULLY_LIT = 90;
 /** Seconds between one birth of stars and the next, however fast the tapping. */
@@ -69,7 +69,7 @@ export class ArmMotes {
 
   /** Everything one tap sends out from `hit`. `s`: the stretch of arm that takes it in. */
   tap(touch: Touch, hit: Vector3, s: number, power: ArmPower): void {
-    const count = 9 + Math.round(9 * power.motion);
+    const count = 9 + Math.round(6 * power.motion);
     const tint = blend(EMBER, NEWBORN, power.born);
     const births = this.untilStars <= 0 && (touch.what === 'region' || touch.what === 'dust');
     if (births) this.untilStars = BIRTH_GAP;
@@ -112,7 +112,7 @@ export class ArmMotes {
       const slot = this.free();
       if (slot < 0) return;
       const far = between(4, 15) * (1 + 1.3 * motion) * reach * (Math.random() < 0.68 ? 1 : -1);
-      this.write(slot, from, tint, between(0.34, 0.54), between(1.7, 2.7), born, INTO_ARM, reach);
+      this.write(slot, from, tint, between(0.34, 0.54), between(2.1, 3.2), born, INTO_ARM, reach);
       this.path.set([s + between(-1.5, 1.5), far, 0.2 + gaussian(Math.random) * 0.42, between(0.1, 0.5)], slot * 4);
     }
   }
@@ -124,8 +124,8 @@ export class ArmMotes {
       const slot = this.free();
       if (slot < 0) return;
       const r = Math.hypot(from.x, from.z) + between(-0.6, 0.6);
-      this.write(slot, from, tint, between(0.28, 0.42), between(1.7, 2.6), born, ROUND_CENTER, reach);
-      this.path.set([r, r * inward * between(0.75, 1), Math.atan2(from.z, from.x), between(1.3, 2.6) * reach], slot * 4);
+      this.write(slot, from, tint, between(0.28, 0.42), between(2.2, 3.2), born, ROUND_CENTER, reach);
+      this.path.set([r, r * inward * between(0.75, 1), Math.atan2(from.z, from.x), between(1.1, 2.1) * reach], slot * 4);
     }
   }
 

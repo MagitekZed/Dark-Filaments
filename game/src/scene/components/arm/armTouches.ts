@@ -100,6 +100,9 @@ const aged = (): Aged => ({ ...lit(), age: 0 });
 
 /** Seconds in which each dies down to a third. */
 const FADES = { region: 1.1, dust: 1.1, swell: 0.8, center: 0.9, sgrB2: 1.0, globular: 0.9, nucleus: 0.8, cloud: 1.3, dwarf: 0.9 };
+/** How fast they come up: softer than elsewhere, since here an answer is a whole stretch of
+ *  the picture, and at once it would be a flash. */
+const RISES = 11;
 /** Taps closer together than this, along the arm or in the disc, are one place, whose
  *  answer goes on. In units. */
 const SAME_DUST = 4, SAME_SWELL = 5;
@@ -108,7 +111,7 @@ const AGED = 10;
 
 /** The light the nucleus sends out: how fast its front crosses the disc, in units a
  *  second, how far it is seen, and how long after one the next can leave. */
-const RING_SPEED = 21, RING_REACH = 62, RING_GAP = 0.85;
+const RING_SPEED = 14, RING_REACH = 62, RING_GAP = 1.25;
 /** How deep a front is, in units, for what it lights as it passes. */
 const FRONT = 3.5;
 
@@ -164,15 +167,15 @@ export class ArmAnswers {
 
   /** @param reach 1, or less to keep the nucleus's light nearer to it */
   step(dt: number, reach = 1): void {
-    for (const key of ['center', 'sgrB2', 'dwarf', 'nucleus'] as const) stepLit(this[key], dt, FADES[key]);
+    for (const key of ['center', 'sgrB2', 'dwarf', 'nucleus'] as const) stepLit(this[key], dt, FADES[key], RISES);
     stepAged(this.globular, dt, FADES.globular);
-    for (const c of this.clouds) stepLit(c, dt, FADES.cloud);
+    for (const c of this.clouds) stepLit(c, dt, FADES.cloud, RISES);
     this.regionLit.forEach((l, i) => {
       stepAged(l, dt, FADES.region);
       this.regions[i].set(l.value, l.age);
     });
     this.pinchLit.forEach((l, i) => {
-      stepLit(l, dt, FADES.dust);
+      stepLit(l, dt, FADES.dust, RISES);
       this.pinches[i].y = l.value;
     });
     for (const l of this.swellLit) stepAged(l, dt, FADES.swell);
@@ -203,5 +206,5 @@ const hold = (l: Lit): void => { l.held = HELD; };
 function stepAged(l: Aged, dt: number, fades: number): void {
   // Lit again from dark, it starts over.
   l.age = l.held > 0 && l.value <= SPENT ? 0 : Math.min(AGED, l.age + dt);
-  stepLit(l, dt, fades);
+  stepLit(l, dt, fades, RISES);
 }

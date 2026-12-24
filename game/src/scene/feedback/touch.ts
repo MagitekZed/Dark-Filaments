@@ -98,9 +98,9 @@ const RISES = 22;
 export const lit = (): Lit => ({ value: 0, held: 0 });
 
 /** Comes up fast while it is held, then dies down to a third in every `fades` seconds. */
-export function stepLit(l: Lit, dt: number, fades: number): void {
+export function stepLit(l: Lit, dt: number, fades: number, rises = RISES): void {
   l.held -= dt;
-  l.value = l.held > -dt ? l.value + (1 - l.value) * Math.min(1, dt * RISES) : l.value * Math.exp(-dt / fades);
+  l.value = l.held > -dt ? l.value + (1 - l.value) * Math.min(1, dt * rises) : l.value * Math.exp(-dt / fades);
 }
 
 /** An answer this weak can be given up for another without anyone seeing it go. A stronger

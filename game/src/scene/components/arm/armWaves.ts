@@ -17,9 +17,9 @@ export const TAP_RIPPLES = 6;
 export const RIPPLE_SLOTS = TAP_RIPPLES + 2; // + two landings
 export const CREST_SLOTS = 2;
 
-const TAP_SPEED = 34;
+const TAP_SPEED = 24;
 const TAP_LIFE = 2.4;
-const TAP_ATTACK = 0.12;
+const TAP_ATTACK = 0.25;
 const TAP_AMPLITUDE = 0.9;
 // At most one new ripple per gap. Six slots x 0.4 s = one ripple's life, so fast
 // tapping never cuts a ripple off mid-flight; extra taps strengthen the newest
@@ -75,7 +75,7 @@ export class ArmWaves {
 
   /** @param strength 1, or less where what was touched has an answer of its own */
   tap(s: number, strength = 1): void {
-    this.tightGoal = Math.min(0.04, this.tightGoal + 0.008);
+    this.tightGoal = Math.min(0.01, this.tightGoal + 0.002);
     const latest = this.ripples[this.newest];
     if (latest && this.sinceTap < TAP_GAP) {
       latest.peak = Math.max(latest.peak, Math.min(TAP_AMPLITUDE_MAX * strength, latest.peak + TAP_BOOST));
@@ -149,6 +149,6 @@ export class ArmWaves {
     }
 
     this.tightGoal *= Math.exp(-dt / 1.2);
-    this.tight += (this.tightGoal - this.tight) * (1 - Math.exp(-dt / 0.12));
+    this.tight += (this.tightGoal - this.tight) * (1 - Math.exp(-dt / 0.35));
   }
 }

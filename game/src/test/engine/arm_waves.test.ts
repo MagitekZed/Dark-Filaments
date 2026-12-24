@@ -44,8 +44,8 @@ describe('ArmWaves', () => {
   it('taps draw the arm in a little, and it relaxes', () => {
     const w = new ArmWaves();
     for (let i = 0; i < 40; i++) { w.tap(0); w.update(DT, QUIET); }
-    expect(w.tight).toBeGreaterThan(0.02);
-    expect(w.tight).toBeLessThanOrEqual(0.04);
+    expect(w.tight).toBeGreaterThan(0.004);
+    expect(w.tight).toBeLessThanOrEqual(0.01);
     run(w, 10);
     expect(w.tight).toBeLessThan(0.0005);
   });

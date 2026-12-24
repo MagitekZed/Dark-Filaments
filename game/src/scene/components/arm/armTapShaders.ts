@@ -101,7 +101,7 @@ uniform vec2 uRegion[${REGIONS}];
 void main() {
   vec2 region = uRegion[int(aD.y * ${REGIONS}.0 + 0.5)];
   vec4 mv = modelViewMatrix * vec4(armPos(position.x, position.y, position.z), 1.0);
-  float px = pixels(aD.x * (0.3 + 0.7 * (1.0 - exp(-region.y / 0.7))), -mv.z);
+  float px = pixels(aD.x * (0.3 + 0.7 * (1.0 - exp(-region.y / 1.2))), -mv.z);
   float vis = shown(aD.y) * ends(position.x) * smoothstep(uNear.x, uNear.y, -mv.z) * region.x;
   vC = aCol * uGain * vis;
   vR = vec4(cos(aD.z * 6.283), sin(aD.z * 6.283), 0.0, 0.0);
@@ -140,7 +140,7 @@ varying vec2 vX;
 varying vec4 vSwell;
 void main() {
   float depth = -(modelViewMatrix * vec4(aSwell.x, 0.0, aSwell.y, 1.0)).z;
-  vSwell = aSwell * vec4(1.0, 1.0, 0.95 * smoothstep(8.0, 40.0, depth), 1.0);
+  vSwell = aSwell * vec4(1.0, 1.0, 0.8 * smoothstep(8.0, 40.0, depth), 1.0);
   vX = aSwell.xy + position.xz * (11.0 + 9.0 * min(aSwell.w, 1.6));
   gl_Position = aSwell.z < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * modelViewMatrix * vec4(vX.x, 0.0, vX.y, 1.0);
 }`;

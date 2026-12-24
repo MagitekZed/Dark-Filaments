@@ -106,10 +106,10 @@ describe('the answers', () => {
     a.answer({ what: 'dust', s: 40 }, HERE);
     a.answer({ what: 'disc' }, HERE);
     run(a, 0.1);
-    expect(a.regions[3].x).toBeGreaterThan(0.8);
+    expect(a.regions[3].x).toBeGreaterThan(0.7);
     expect(a.regions[4].x).toBe(0);
-    expect(a.pinches.filter((p) => p.x === 40 && p.y > 0.8)).toHaveLength(1);
-    expect(a.swells.filter((s) => s.x === HERE.x && s.y === HERE.z && s.z > 0.8)).toHaveLength(1);
+    expect(a.pinches.filter((p) => p.x === 40 && p.y > 0.7)).toHaveLength(1);
+    expect(a.swells.filter((s) => s.x === HERE.x && s.y === HERE.z && s.z > 0.7)).toHaveLength(1);
     run(a, 7);
     expect(Math.max(a.regions[3].x, ...a.pinches.map((p) => p.y), ...a.swells.map((s) => s.z))).toBeLessThan(0.01);
   });
@@ -160,11 +160,11 @@ describe('the answers', () => {
       if (i > 60) expect(together()).toBeLessThan(1.3);
     }
     expect(a.swells.filter((s) => s.z > SPENT).length).toBeGreaterThan(5);
-    expect(together()).toBeGreaterThan(0.8);
+    expect(together()).toBeGreaterThan(0.7);
     run(a, 5);
     a.answer({ what: 'disc' }, HERE);
     run(a, 0.1);
-    expect(together()).toBeGreaterThan(0.8);
+    expect(together()).toBeGreaterThan(0.7);
   });
 
   it('count the seconds only as long as anything depends on them', () => {
@@ -192,8 +192,8 @@ describe('the answers', () => {
       before = a.rings.map((r) => r.x);
       shone = Math.max(shone, a.shoneOn(30));
     }
-    expect(left).toBeGreaterThan(8);
-    expect(left).toBeLessThan(13);
+    expect(left).toBeGreaterThan(6);
+    expect(left).toBeLessThan(10);
     expect(shone).toBeGreaterThan(0.7);
   });
 });

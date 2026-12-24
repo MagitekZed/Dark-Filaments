@@ -37,9 +37,14 @@ export const REGIONS = 40;
 // the thick middle goes black.
 export const EXTINCTION = 'vec3(0.62, 0.86, 1.12)';
 
-// armPos mirrors armPoint() in armMath.ts. waveAt is whatever is passing through;
-// uLag is how far behind a density-wave crest this layer answers, uBehind how
-// long it takes to settle, uAnswer how strongly the whole arm answers.
+/** Of what a density wave draws the arm together, how much a tap's ripple does. The arm
+ *  shines as it goes by, and keeps its shape. */
+const TAP_SQUEEZE = 0.3;
+
+// armPos mirrors armPoint() in armMath.ts. waveAt is whatever is passing through: the
+// ripples of taps and landing gas, and the crests of the density wave. uLag is how far
+// behind a crest this layer answers, uBehind how long it takes to settle, uAnswer how
+// strongly the whole arm answers.
 export const ARM_GLSL = /* glsl */ `
 uniform float uTight, uLag, uBehind, uAnswer;
 uniform vec4 uRipple[${RIPPLE_SLOTS}];
@@ -56,12 +61,16 @@ vec3 armPos(float s, float n, float y) {
   vec2 p = er * r + across * n * hw;
   return vec3(p.x, y * hw, p.y);
 }
-float waveAt(float s) {
+float ripplesAt(float s) {
   float w = 0.0;
   for (int i = 0; i < ${RIPPLE_SLOTS}; i++) {
     float d = (abs(s - uRipple[i].x) - uRipple[i].y) / uRipple[i].z;
     w += uRipple[i].w * exp(-d * d);
   }
+  return w * uAnswer;
+}
+float crestsAt(float s) {
+  float w = 0.0;
   for (int i = 0; i < ${CREST_SLOTS}; i++) {
     float d = s - uCrest[i].x + uLag;
     d /= d > 0.0 ? 5.0 : uBehind;
@@ -69,6 +78,7 @@ float waveAt(float s) {
   }
   return w * uAnswer;
 }
+float waveAt(float s) { return ripplesAt(s) + crestsAt(s); }
 float ends(float s) {
   return smoothstep(${f(ARM.sOuter)}, ${f(ARM.sOuter + 9)}, s) * (1.0 - smoothstep(${f(ARM.sFade)}, ${f(ARM.sInner)}, s));
 }
@@ -130,7 +140,7 @@ const SWELL_WOUND = 1.2;
 export const SWELL_GLSL = /* glsl */ `
 float swellAt(vec2 x, vec4 swell) {
   float r = max(length(x), 4.0), r0 = max(length(swell.xy), 4.0);
-  float age = 1.9 * (1.0 - exp(-swell.w / 1.5));
+  float age = 1.9 * (1.0 - exp(-swell.w / 2.5));
   float wound = 34.0 * age / r0;
   wound /= sqrt(1.0 + wound * wound / ${f(SWELL_WOUND ** 2)});
   float back = wound * log(r0 / r), c = cos(back), k = sin(back);
@@ -172,11 +182,12 @@ void main() {
   #endif
   #ifdef DUST
   float pinch = pinchAt(s);
-  n = mix(n, -0.26, 0.45 * pinch);
+  n = mix(n, -0.26, 0.15 * pinch);
   #endif
-  float w = waveAt(s);
+  float ripples = ripplesAt(s), crests = crestsAt(s), w = ripples + crests;
+  float drawn = min(crests + ${f(TAP_SQUEEZE)} * ripples, 1.0);
   // A passing wave draws the arm together across its width.
-  vec4 mv = modelViewMatrix * vec4(armPos(s, n * (1.0 - uSqueeze * min(w, 1.0)), position.z), 1.0);
+  vec4 mv = modelViewMatrix * vec4(armPos(s, n * (1.0 - uSqueeze * drawn), position.z), 1.0);
   float z = -mv.z;
   float vis = shown(aD.y) * ends(s) * smoothstep(uNear.x, uNear.y, z) * life;
   float px = pixels(aD.x, z);
@@ -192,7 +203,7 @@ export const VS_ARM = armSprites(LIT);
 /** A tapped region glows a deeper pink. Brighter alone, it would burn to white. */
 export const VS_HII = `
 #define BREATHE
-${armSprites(`${LIT} vC *= mix(vec3(1.0), vec3(1.35, 0.42, 0.85), flare); px *= 1.0 + 0.3 * flare;`)}`;
+${armSprites(`${LIT} vC *= mix(vec3(1.0), vec3(1.35, 0.42, 0.85), flare); px *= 1.0 + 0.1 * flare;`)}`;
 export const VS_ARM_DUST = `
 #define DUST
 ${armSprites(`vC = 1.0 - exp(-aCol.r * uGain * vis * far * (1.0 + uWaveGain * w) * (1.0 + 1.2 * pinch) * ${EXTINCTION});`)}`;
@@ -250,15 +261,15 @@ export const VS_EMBERS = freeSprites(
 );
 
 // The globular cluster. uSpark: how strongly a tap stirs it, the seconds since, and the
-// phase its stars twinkle by. The light runs outward from its core, and its stars swing out
-// a little and fall back.
+// phase its stars twinkle by. The light runs outward from its core, and its stars hardly
+// move.
 export const VS_GLOBULAR = freeSprites(
   'uniform vec3 uOffset, uSpark;',
   /* glsl */ `
   float edge = 1.0 - aD.y;
-  vec3 P = position * (1.0 + 0.3 * uSpark.x * smoothstep(0.0, 0.5, uSpark.y)) + uOffset;`,
+  vec3 P = position * (1.0 + 0.07 * uSpark.x * smoothstep(0.0, 0.8, uSpark.y)) + uOffset;`,
   /* glsl */ `
-  float front = (edge - 1.1 * uSpark.y) / 0.22;
+  float front = (edge - 0.8 * uSpark.y) / 0.22;
   float twinkle = 0.5 + 0.5 * sin(6.283185 * uSpark.z * (9.0 + floor(14.0 * fract(aD.y * 57.0))) + aD.y * 91.0);
   vC = aCol * uGain * vis * k * k * (1.0 + uSpark.x * (3.0 * exp(-front * front) + 1.6 * twinkle * smoothstep(0.1, 0.5, edge)));`,
 );
@@ -488,7 +499,7 @@ void main() {
   // Where the lane runs strays broadly (blurred lookup); its raggedness comes from
   // the finer noise in its depth, below.
   float d = n + 0.24 - (texture2D(uNoise, vec2(t * 4.0, n * 0.17 + uShift), 3.0).b - 0.5) * 0.95 - (b.b - 0.5) * 0.16;
-  float w = (0.11 + 0.13 * uDust) * (1.0 - 0.3 * vPinch);
+  float w = (0.11 + 0.13 * uDust) * (1.0 - 0.1 * vPinch);
   float lane = exp(-d * d / (w * w)) * (0.35 + 0.95 * b.g);
   float e = (d + 0.34) / (w * 0.55);
   float inner = exp(-e * e) * smoothstep(0.45, 0.8, a.g) * 0.8;
