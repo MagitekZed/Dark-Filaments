@@ -24,8 +24,10 @@
 import { serializeState } from '../engine/save';
 import { DEFAULT_PARAMS } from '../engine/data';
 import type { Action, EngineState, Params, Upgrade } from '../engine/types';
+import { MAX_OFFLINE_SEC } from '../store/bootDecision';
 import {
   type WorkerMessage,
+  BACKGROUND_SNAPSHOT_HZ,
   DEFAULT_CORE_HZ,
   DEFAULT_SNAPSHOT_HZ,
 } from './protocol';
@@ -50,6 +52,8 @@ import {
 // engineCore.ts's pure helpers are), so this is always a real Worker context.
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
+type Standing = Pick<EngineState, 'tickCount' | 'mass'>;
+
 interface Runtime {
   state: EngineState;
   params: Params;
@@ -62,6 +66,8 @@ interface Runtime {
   recentPurchase: { name: string; tier: number; level: number } | null;
   recentTierUp: { fromTier: number; toTier: number } | null;
   offlineReturn: { elapsedSec: number; massGained: number } | null;
+  // How the universe stood when the page was hidden; null while it is in view.
+  leftAt: Standing | null;
   // When the next core tick is due (wall clock, ms); advanced by exactly
   // coreIntervalMs per applied tick so drift does not accumulate.
   nextTickAt: number;
@@ -82,6 +88,7 @@ const rt: Runtime = {
   recentPurchase: null,
   recentTierUp: null,
   offlineReturn: null,
+  leftAt: null,
   nextTickAt: 0,
   coreIntervalMs: 1000 / DEFAULT_CORE_HZ,
   snapshotIntervalMs: 1000 / DEFAULT_SNAPSHOT_HZ,
@@ -136,9 +143,18 @@ function adopt(state: EngineState): void {
   rt.nextTickAt = Date.now() + rt.coreIntervalMs;
 }
 
+// tellAway — the page learns what has passed since then, for the quiet line on return.
+function tellAway(since: Standing): void {
+  rt.offlineReturn = {
+    elapsedSec: rt.state.tickCount - since.tickCount,
+    massGained: rt.state.mass - since.mass,
+  };
+}
+
 // catchUp — brings the universe up to the present: every tick due since the last call,
 // counted once. More of them than MAX_LIVE_TICKS means the browser froze the page (a
-// phone in a pocket). Nobody was playing, so that time passes in one step, as time away.
+// phone in a pocket). Nobody was playing, so that time passes in one step, as time away,
+// and within the same limit.
 const MAX_LIVE_TICKS = 60;
 
 function catchUp(): void {
@@ -149,9 +165,9 @@ function catchUp(): void {
   const due = Math.floor((now - rt.nextTickAt) / rt.coreIntervalMs) + 1;
   rt.nextTickAt += due * rt.coreIntervalMs;
   if (due > MAX_LIVE_TICKS) {
-    const before = rt.state.mass;
-    applyTick(rt.state, rt.activeUpgrades, rt.params, due);
-    rt.offlineReturn = { elapsedSec: due, massGained: rt.state.mass - before };
+    const { tickCount, mass } = rt.state;
+    applyTick(rt.state, rt.activeUpgrades, rt.params, Math.min(due, MAX_OFFLINE_SEC));
+    if (!rt.leftAt) tellAway({ tickCount, mass });
     return;
   }
   for (let i = 0; i < due; i++) {
@@ -199,6 +215,7 @@ function handleAction(action: Action): void {
       rt.snapshotIntervalMs = 1000 / DEFAULT_SNAPSHOT_HZ;
       rt.nextTickAt = Date.now() + rt.coreIntervalMs;
       rt.offlineReturn = prepared.offlineReturn;
+      rt.leftAt = null;
       rt.paused = false;
       rt.initialized = true;
       startTimers();
@@ -280,6 +297,12 @@ function handleAction(action: Action): void {
       rt.snapshotIntervalMs = 1000 / snapHz;
       // A second already under way is not started over.
       rt.nextTickAt = Math.min(rt.nextTickAt, Date.now() + rt.coreIntervalMs);
+      if (snapHz === BACKGROUND_SNAPSHOT_HZ) {
+        rt.leftAt = { tickCount: rt.state.tickCount, mass: rt.state.mass };
+      } else if (rt.leftAt) {
+        tellAway(rt.leftAt);
+        rt.leftAt = null;
+      }
       if (rt.initialized) startTimers();
       break;
     }

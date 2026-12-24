@@ -15,7 +15,8 @@
 //            the save's own date says how long the universe was alone (decideBoot).
 //   Two tabs Only the tab being played writes. A tab that is hidden, or that sees
 //            another one save while the player is not in it, steps aside. Back in
-//            front it takes up again, from the other tab's save if there is one.
+//            front it takes up again, from the other tab's save if there is one. A save
+//            it cannot read is a newer version's: it is left alone, and nothing is written.
 //
 // The pure decision logic (decideBoot) is factored out so it is unit-testable in
 // Node without a real localStorage; this file needs a browser.
@@ -113,9 +114,14 @@ function requestSave(): void {
 // The player has come to this tab.
 function takeUp(): void {
   if (playing) return;
-  playing = true;
   const other = otherTabsSave();
-  if (other && startFrom(other).mode === 'restore') storeApi.getState().setAppView('game');
+  playing = !other || decideBoot(JSON.stringify(other)).mode === 'restore';
+  if (other && playing) {
+    startFrom(other);
+    storeApi.getState().setAppView('game');
+    // A save asked for earlier may still arrive and be written; this one follows it.
+    sendRequestSave();
+  }
   setSnapshotHz(DEFAULT_SNAPSHOT_HZ);
 }
 

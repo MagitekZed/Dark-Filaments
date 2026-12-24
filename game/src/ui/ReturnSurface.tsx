@@ -9,7 +9,7 @@
 //
 // CONTENT (§11 — no new authoring): the quiet welcome-back lines are TO-WRITE
 // on the writing backlog; none are locked in the corpus yet. So this component
-// wires the MECHANISM (detect a boot offline-return window via
+// wires the MECHANISM (detect time away via
 // selectOfflineReturn, fade a held line in then out, fire once per return) but
 // renders NOTHING when no authored line exists — we do not invent narrator
 // prose. When a line is authored it drops into RETURN_LINES and the mechanism
@@ -31,6 +31,9 @@ const RETURN_LINES: { shortAbsence: string | null; longAbsence: string | null } 
   longAbsence: null,
 };
 
+// A shorter absence is only a glance elsewhere, or a reload.
+const MIN_ABSENCE_SEC = 60;
+
 // A "long" absence threshold (seconds) for picking the quieter line, once lines
 // exist. ~12 hours.
 const LONG_ABSENCE_SEC = 12 * 60 * 60;
@@ -43,19 +46,16 @@ type Phase = 'in' | 'hold' | 'out' | 'done';
 
 export function ReturnSurface() {
   const offlineReturn = useStore(useShallow(selectOfflineReturn));
-  const seenRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const [line, setLine] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('done');
 
   useEffect(() => {
-    if (!offlineReturn) return;
-    if (seenRef.current) return;
-    seenRef.current = true;
+    if (!offlineReturn || offlineReturn.elapsedSec < MIN_ABSENCE_SEC) return;
 
     // Quieter line for a longer absence (welcome-back rule). Both are null in
-    // v0.1 (TO-WRITE), so `text` is null → nothing renders. The dedup still
-    // fires so we never re-show on a later snapshot carrying the same rider.
+    // v0.1 (TO-WRITE), so `text` is null → nothing renders. The rider is on one
+    // snapshot only, so each return is met once.
     const text =
       offlineReturn.elapsedSec >= LONG_ABSENCE_SEC
         ? RETURN_LINES.longAbsence

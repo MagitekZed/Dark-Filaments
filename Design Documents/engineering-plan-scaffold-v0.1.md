@@ -287,7 +287,7 @@ export interface EngineSnapshot {
   recentTierUp: { fromTier: number; toTier: number } | null;
   causalConnections: number;           // static placeholder in Act 1
   paused: boolean;
-  // Welcome-back, set once after a boot offline-accrual window:
+  // Welcome-back, on one snapshot after time away (closed, hidden or frozen page):
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }
 ```

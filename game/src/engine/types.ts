@@ -136,7 +136,7 @@ export interface EngineSnapshot {
   // compare directly against the per-tier calendar targets.
   tickCount: number;
   tierStartSec: number;
-  // Welcome-back, set once after a boot offline-accrual window:
+  // Welcome-back, on one snapshot after time away (closed, hidden or frozen page):
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }
 

@@ -15,6 +15,7 @@
 //   5. the Consolidate gate fires a T1 → T2 tier transition
 //
 // A purchase outlives a page that is thrown away, and an older tab goes on from it.
+// A save it cannot read it leaves alone, and keeps its own universe on screen.
 //
 // DETERMINISM: the prod build has NO dev tools (tree-shaken), so we cannot use
 // TIME_SKIP / tier-skip to reach the consolidation gate. Instead we SEED a v5
@@ -267,4 +268,18 @@ test('a purchase outlives a page thrown away, and an older tab goes on from it',
   await setVisibility(older, 'visible');
   await older.locator('.dfui-upgrade-hit').click();
   await expect(level(older)).toHaveText('L1', { timeout: 10_000 });
+
+  // A newer version of the game has been played in another tab meanwhile.
+  await setVisibility(older, 'hidden');
+  await older.waitForTimeout(500);
+  await older.evaluate((key) => {
+    const save = JSON.parse(window.localStorage.getItem(key)!) as SavePayloadV5;
+    window.localStorage.setItem(key, JSON.stringify({ ...save, version: 6, savedAt: Date.now() }));
+  }, LOCAL_KEY);
+  await setVisibility(older, 'visible');
+  await cardNamed(older, BUY_UPGRADE).click();
+  await expect(level(older)).toHaveText('L2', { timeout: 10_000 });
+  await older.waitForTimeout(500);
+  const kept = await older.evaluate((key) => window.localStorage.getItem(key), LOCAL_KEY);
+  expect(JSON.parse(kept!)).toMatchObject({ version: 6 });
 });
