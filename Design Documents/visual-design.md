@@ -158,7 +158,7 @@ Every tier-up is one idea: the camera pulls back until everything the player bui
 - **T3→T4:** the dwarf, with its streams and companions, becomes a knot of old amber stars just above the arm.
 - **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The globular cluster and Sagittarius B2 stay where they were, small. The second arm fills in across the disc. The bright point of the Active Nucleus shines on in T5 until Sagittarius A* is bought. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
 
-Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With less movement set, a tier-up is a short blend.
+Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With less movement set, a tier-up goes dark for a moment and comes back in the new place, two seconds in all.
 
 ### Tier 4 — Galactic Arm
 *(As built. The owner has decided that T4 stays as it is.)*
@@ -282,7 +282,7 @@ A small word says what the tap does. It appears at the finger, drifts up a littl
 | 8–9 | *Hold* |
 | 10–11 | *Reach* |
 
-**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than five minutes. There are never two words at once. A word seen thousands of times is no longer read; a rare one is noticed when it changes. In T5, where a tap has no other answer yet, it shows at every unhurried tap until that is built.
+**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. A word seen thousands of times is no longer read; a rare one is noticed when it changes. In T5, where a tap has no other answer yet, it shows at every unhurried tap until that is built.
 
 Nothing points out the change from one word to the next. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
 
@@ -315,14 +315,14 @@ Text that stays on the screen is factual: no "we", no "you", no exclamation poin
 Three decimals under 1, two under 10, one under 1,000, then whole numbers with commas, and from a million on a word: *3.16 billion M☉*. No letters for thousands or millions, and no powers of ten. The mass and the rates keep their decimals, so that one sees them move. Costs drop what says nothing: *950*, *233 million*. Rates under 1 show three digits. The first level of Roche Lobe Overflow therefore reads *0.000667 taps/s*: right, but hard to picture.
 
 ### At rest
-After half a minute without a touch, the mouse or a key, everything on the screen dims over four seconds to 14 percent, the long number too. If that number alone stayed bright, the game would point at it. When a tier is ready, *Consolidate* dims only to half, so that it can be noticed. Any touch brings everything back at once and also does what it was meant to do. Nothing dims while the menu is open, or before the first tap of a new universe. The narrator's lines never dim.
+After half a minute without a touch, the mouse or a key, everything on the screen dims over four seconds to 14 percent, the long number too. If that number alone stayed bright, the game would point at it. When a tier is ready, *Consolidate* keeps its dark backing and only its letters and its border dim, to about 60 percent, so that it can be noticed. Any touch brings everything back at once and also does what it was meant to do. The one exception is *Consolidate*: it cannot be undone, and its note could not be read in the dark, so the touch that wakes the screen only wakes it. Nothing dims while the menu is open, or before the first tap of a new universe. The narrator's lines never dim.
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
 - **The picture makes room.** It moves into the free part within 0.7 seconds, and gets smaller only if what must stay in view would not fit. T4 keeps its upper left corner. Everything at the edges of the screen moves too and stands beside the menu, never under it.
 - **Buying:** one tap, one level. No question first, no holding, no "buy many". What is bought appears at once in the scene, with its line, while the menu stays open.
 - **The scene stays alive.** One can go on tapping it while the menu is open. Time does not pause for shopping.
-- ***Upgrades* opens and closes it.** On a keyboard Escape closes it too. It never closes by itself; only a tier-up closes it, because the camera move has the whole window.
+- ***Upgrades* opens and closes it.** On a keyboard Escape closes it too. It never closes by itself; only a tier-up closes it, so that the camera move can be seen in the whole window. If it is opened again during the move, the picture makes room for it then too.
 - **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line that scrolls away with the cards. It stands nowhere else.
 - **A card** shows four things: name, level and cost in one row, one factual sentence below. Where they do not fit, level and cost go under the name together. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
 - **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
@@ -404,7 +404,7 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 
 Every line written for a purchase gets its time on the screen once: at the first purchase of its upgrade, and for Galactic Bulge at each of its seven levels. More levels of the same upgrade do not speak again. There are no second versions of lines.
 
-- **A line and its thing belong together.** The line comes when the thing it speaks of comes, also while the menu is open. (Magnetosphere's waits up to 18 seconds for the Earth to come into the picture.)
+- **A line and its thing belong together.** The line comes when the thing it speaks of comes, also while the menu is open. (Magnetosphere's waits up to 30 seconds for the Earth to come into the picture.)
 - **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. One that was cut short before it could be read comes again. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another.
 - **Order:** named things speak before upgrades with many levels. Galactic Bulge counts among the latter, or its seven lines would keep everything else waiting for two minutes. An arrival line does not wait; the line on the screen makes way for it.
 
@@ -436,7 +436,7 @@ Fifteen to twenty lines spread over all eleven tiers. They look and behave like 
 
 ## 8. When Nothing Happens
 
-**At most one unprompted line per visit,** after a minute without a purchase, a tier-up or another line, and never the same line twice in one universe. A rare line is listened to, and the planned lines last for the whole game. A visit begins when the page opens or comes back after more than ten minutes. The thirty lines for T1 to T5 are in the game ([voice-samples.md](voice-samples.md)); each tier's come in their written order.
+**At most one unprompted line per visit,** after a minute without a purchase, a tier-up or another line, once nobody has tapped for 20 seconds, and never the same line twice in one universe. It makes way for a purchase within half a second, and counts as heard only once it could be read; one that is cut short comes on another visit. A rare line is listened to, and the planned lines last for the whole game. A visit begins when the page opens or comes back after more than ten minutes. The thirty lines for T1 to T5 are in the game ([voice-samples.md](voice-samples.md)); each tier's come in their written order.
 
 **Only to a present player.** The narrator never performs to an empty room. An unprompted line comes only if there was a touch in the last three minutes. If nobody is there, the lines wait.
 
@@ -547,7 +547,7 @@ The line does not know that it also describes the end. It never comments and nev
 - **Buttons** are large enough for a thumb (44px or more).
 - **The menu** opens with a touch on *Upgrades*. There is no swipe from the bottom edge; on most phones that leaves the app.
 
-**Less movement.** If someone has set their device to show less movement, or chosen it in the settings, the game follows: the view stands still in every tier, a tier-up is a short blend, new things fade in where they are, lines fade in as a whole, and taps are answered with light alone. The slow circling of the whole picture is what makes some people unwell. T2 is then seen from the side that shows the most of what can be bought.
+**Less movement.** If someone has set their device to show less movement, or chosen it in the settings, the game follows: the view stands still in every tier, a tier-up goes dark for a moment and comes back in the new place, new things fade in where they are, lines fade in as a whole, and taps are answered with light alone. The slow circling of the whole picture is what makes some people unwell. T2 is then seen from the side that shows the most of what can be bought.
 
 ---
 

@@ -1,5 +1,5 @@
 // ui/quietLines.ts — what the narrator says when nothing has been bought. The facts behind
-// the lines: voice-samples.md. Where there is no line the narrator keeps silent.
+// the lines: science-glossary.md. Where there is no line the narrator keeps silent.
 
 /** By tier: spoken after a quiet minute, at most one per visit, each only once in a universe
  *  and in this order (narrator.ts). A save remembers them by tier and number, '4.2': new ones

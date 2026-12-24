@@ -78,6 +78,7 @@ game/
   index.html              dark from the first moment
   eslint.config.js        also guards the borders between the folders
   scripts/bundle-budget.mjs
+  vite.shaders.ts         the build leaves out the comments inside the shaders
   src/
     main.tsx  App.tsx     title or game; the dev panel only in development
     engine/               PURE: no React, no DOM, no Three
@@ -98,7 +99,8 @@ game/
       CosmicCanvas.tsx    the one canvas, and the taps
       sceneParams.ts  cameraRig.tsx  layerState.ts
       whereabouts.ts      where on the screen the things are that the narrator speaks of
-      stage/              layers, the one bloom chain, the sky, nested tiers, room for the menu, less movement
+      stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
+                          bloom chain, the sky, nested tiers, room for the menu, less movement
       tiers/              T1 to T5, and registry.ts
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
       components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/, and what tiers share
@@ -108,6 +110,8 @@ game/
       GameChrome.tsx      everything that stands over the scene
       UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
       CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  format.ts
+      visit.ts            when a new visit begins
+      heldKeys.ts         a key held down counts once
       narrator.ts         when the narrator speaks
       narratorQueue.ts    which lines, in what order, how long
       linePlace.ts        where a line stands

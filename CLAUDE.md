@@ -131,9 +131,10 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Game — `game/`
 
-- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 416.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 349.
 - The parity tests compare the engine with the prototype's. A changed number goes into both `game/src/engine/data.ts` and `Prototype/src/sim/data.js`.
 - React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
+- A scene that writes a new kind of three.js element (`<torusGeometry>`) adds its class to `game/src/scene/stage/elements.ts`. A test says so if it is forgotten.
 - Scenes are drawn with 4 samples per pixel. At the edge of a thin triangle a shader can receive its varyings far outside their range: clamp them before raising them to a power, or bloom spreads one pixel over the whole picture.
 - Less movement: a scene asks `prefersReducedMotion()`, a stylesheet `@media (prefers-reduced-motion: reduce)`. Both follow the device and the player's own choice.
 - In stylesheets write `backdrop-filter` and `mask` without a `-webkit-` twin. The build adds it; if both are written out it keeps only that one, and Chrome shows no blur.

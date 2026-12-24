@@ -121,7 +121,7 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 ## Unprompted lines — when nothing happens
 
-At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. The facts behind them are in the [science glossary](science-glossary.md). Those after T5 are drafts.
+At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T5 are drafts.
 
 ### T1 — Solar System
 > A light comes to us from every side at once. It is older than any star. We were born in it. \*
