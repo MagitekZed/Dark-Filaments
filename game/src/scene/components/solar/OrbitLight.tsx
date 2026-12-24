@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { Path } from './orbits';
 import { solarNow } from './solarNow';
 import type { SolarProgress } from './progress';
-import { drawIfLit, LINE_FRAG, LINE_GLSL, lightMaterial } from './solarShaders';
+import { drawIfLit, LINE_FRAG, LINE_GLSL, lightMaterial, SUN_FACE_GLSL } from './solarShaders';
 
 const STEPS = 220;
 /** x runs back along the path from one end (0) to the other (1), y is the side. */
@@ -18,10 +18,11 @@ const STRIP_INDEX = new Uint16Array(Array.from({ length: STEPS }, (_, i) => [i *
 const VERT = /* glsl */ `
 const float TURN = 6.2832;
 uniform vec3 uCenter, uA, uB, uColor;
-uniform float uTime, uHead, uLength, uFrom, uLift, uTip, uLit, uWidth, uWhole, uSwell;
+uniform float uTime, uHead, uLength, uFrom, uLift, uEdgeOn, uTip, uLit, uWidth, uWhole;
 varying vec3 vColor;
 varying float vSide;
 ${LINE_GLSL}
+${SUN_FACE_GLSL}
 vec3 onPath(float e) { return uCenter + uA * cos(e) + uB * sin(e); }
 void main() {
   vSide = position.y;
@@ -33,18 +34,16 @@ void main() {
   float trail = max(pow(1.0 - behind / TURN, 5.0), exp(30.0 * (behind - TURN)));
   float fade = mix(pow(1.0 - x, 1.6), mix(0.42 + 0.5 * uLift, 1.0, trail), uWhole);
   float thin;
-  gl_Position = line(onPath(e), onPath(e - 0.01), position.y, uWidth * mix(0.45 + 0.55 * (1.0 - x), 1.0 + 0.7 * uLift, uWhole), thin);
+  gl_Position = line(onPath(e), onPath(e - 0.01), position.y, uWidth * mix((0.45 + 0.55 * (1.0 - x)) * (1.0 + 0.5 * uLift), 1.0 + 0.7 * uLift, uWhole), thin);
   float unit = length(modelMatrix[0].xyz);
   // Gentler where it passes close to the camera, and never quite still.
   float gentle = 0.55 + 0.45 * smoothstep(12.0, 27.0, gl_Position.w / unit);
   fade *= 0.86 + 0.14 * sin(7.0 * behind + 0.9 * uTime);
-  // Seen edge-on they all fall on one line, and the arcs together would be a beam.
+  // Seen edge-on they all fall on one line, and many together would be a beam.
   vec3 seen = (modelViewMatrix * vec4(onPath(e), 1.0)).xyz;
-  fade *= mix(mix(0.12, 0.6, uWhole), 1.0, smoothstep(0.0, 0.16, abs(dot(normalize(normalMatrix * cross(uA, uB)), normalize(seen)))));
+  fade *= mix(uEdgeOn, 1.0, smoothstep(0.0, 0.16, abs(dot(normalize(normalMatrix * cross(uA, uB)), normalize(seen)))));
   // Nor does it draw a wire across the face of the sun.
-  vec3 sun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-  float fromSun = length(seen.xy * sun.z / seen.z - sun.xy) / (unit * uSwell);
-  fade *= mix(1.0, mix(0.1, 1.0, smoothstep(1.0, 1.4, fromSun)), smoothstep(0.0, unit, seen.z - sun.z));
+  fade *= offSunFace(seen, 0.1, 1.4);
   // An end that is still being drawn is the brightest thing on it, and comes to nothing
   // softly.
   float soft = smoothstep(0.0, 0.052, toEnd);
@@ -60,9 +59,12 @@ interface OrbitLightProps {
   /** How many times its own size the sun is drawn. */
   swell: THREE.IUniform<number>;
   /** For a path that is there all the way round: the angle it is drawn from, both ways
-   *  at once, and how far it stands out from the other lines (0..1). Without it, it is
-   *  an arc that dies away behind its planet. */
-  whole?: { from: THREE.IUniform<number>; lift: (now: SolarProgress) => number };
+   *  at once. Without it, it is an arc that dies away behind its planet. */
+  from?: THREE.IUniform<number>;
+  /** 0..1, how far it stands out from the other lines. */
+  lift: (now: SolarProgress) => number;
+  /** How much of its light is left when it is seen edge-on. */
+  edgeOn: (now: SolarProgress) => number;
   /** Angle along the path of the world on it, at a time on the shared clock. */
   head: (t: number) => number;
   /** How much of the path is lit, in radians, and how bright it is. */
@@ -72,17 +74,17 @@ interface OrbitLightProps {
   tip: (now: SolarProgress) => number;
 }
 
-export function OrbitLight({ path, color, width, swell, whole, head, reach, brightness, tip }: OrbitLightProps) {
+export function OrbitLight({ path, color, width, swell, from, lift, edgeOn, head, reach, brightness, tip }: OrbitLightProps) {
   const strip = useRef<THREE.Mesh>(null);
   const { material, own } = useMemo(() => {
     const own = {
       uCenter: { value: new THREE.Vector3(...path.center) }, uA: { value: new THREE.Vector3(...path.a) }, uB: { value: new THREE.Vector3(...path.b) },
       uColor: { value: new THREE.Color(color) }, uWidth: { value: width }, uSwell: swell,
-      uWhole: { value: whole ? 1 : 0 }, uFrom: whole?.from ?? { value: 0 }, uLift: { value: 0 },
+      uWhole: { value: from ? 1 : 0 }, uFrom: from ?? { value: 0 }, uLift: { value: 0 }, uEdgeOn: { value: 0 },
       uHead: { value: 0 }, uLength: { value: 0 }, uLit: { value: 0 }, uTip: { value: 0 },
     };
     return { own, material: lightMaterial(VERT, LINE_FRAG, own) };
-  }, [path, color, width, swell, whole]);
+  }, [path, color, width, swell, from]);
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl);
@@ -93,7 +95,8 @@ export function OrbitLight({ path, color, width, swell, whole, head, reach, brig
     own.uLength.value = reach(now);
     own.uLit.value = brightness(now);
     own.uTip.value = tip(now);
-    own.uLift.value = whole?.lift(now) ?? 0;
+    own.uLift.value = lift(now);
+    own.uEdgeOn.value = edgeOn(now);
   });
 
   return (

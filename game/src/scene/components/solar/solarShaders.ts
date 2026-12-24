@@ -36,6 +36,20 @@ float speck(float size, vec4 seen) {
 }
 `;
 
+/** For what passes between the camera and the sun. uSwell: how many times its own size
+ *  the sun is drawn. */
+export const SUN_FACE_GLSL = /* glsl */ `
+uniform float uSwell;
+/** How much of its light is left to something at \`seen\`: \`least\` in front of the sun's
+ *  face, all of it from \`clear\` radii out. */
+float offSunFace(vec3 seen, float least, float clear) {
+  vec3 sun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float unit = length(modelMatrix[0].xyz);
+  float fromSun = length(seen.xy * sun.z / seen.z - sun.xy) / (unit * uSwell);
+  return mix(1.0, mix(least, 1.0, smoothstep(1.0, clear, fromSun)), smoothstep(0.0, unit, seen.z - sun.z));
+}
+`;
+
 export const LINE_GLSL = /* glsl */ `
 uniform vec2 uHalf;
 /** One edge (side = -1 or 1) of a line through \`at\`, on its way to \`next\`. */
