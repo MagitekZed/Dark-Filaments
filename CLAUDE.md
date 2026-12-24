@@ -162,7 +162,8 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 ## State of play (2026-12-24)
 
-- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has not played it yet. Next comes the trial of the black hole, then the rest of T5.
+- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has not played it yet. Then comes the rest of T5.
+- **The trial of the black hole** is built, on the branch `trial/flight` only: 5 seconds in, 5 there, 4 back, with other times to compare in the dev panel. That branch is `main` plus the trial, and the game folder stays on it until the owner has decided. If the trial convinces, merge it; if not, go back to `main` and delete the branch.
 - **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is next. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.
