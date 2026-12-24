@@ -110,7 +110,7 @@ describe('the line about it', () => {
     for (const gone of begun) {
       const { ring, stars } = onScreen(sight, lasts, width, height, (s) => viewAt(begins + s, aspect, gone));
       const free = { x: 24, y: 24, width: width - 48, height: height - 48 };
-      const line = placeLine(shapes, { free, taken: [readouts], thing: [ring], later: [], heart: [ring, ...stars], level: 1 / 3 });
+      const line = placeLine(shapes, { free, seen: free, taken: [readouts], thing: [ring], later: [], heart: [ring, ...stars], level: 1 / 3 });
       const off = (x: number, y: number) => Math.hypot(Math.max(line.x - x, 0, x - line.x - line.shape.width), Math.max(line.y - y, 0, y - line.y - line.shape.height));
       expect(off(ring.x, ring.y)).toBeGreaterThan(0.9 * ring.r);
       expect(off(ring.x, ring.y)).toBeLessThan(1.3 * ring.r);

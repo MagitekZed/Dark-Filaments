@@ -7,8 +7,9 @@
 // top stands the name of the place, and nowhere else in the game.
 //
 // The scene stays in use beside it: the menu says how much of the window it takes
-// (menuCover), and the picture and all that stands at the edges make room. "Upgrades"
-// and Escape close it (GameChrome). It never closes by itself after a purchase.
+// (menuCover), and what it would cover of the chrome steps aside. Only the phone's list moves
+// the picture; through the column one sees it. "Upgrades" and Escape close the menu
+// (GameChrome). It never closes by itself after a purchase.
 //
 // Object/array selectors via useShallow (Zustand v5 guard).
 

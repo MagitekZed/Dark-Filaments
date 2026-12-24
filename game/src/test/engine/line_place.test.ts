@@ -1,12 +1,12 @@
 // Where a narrator line stands (ui/linePlace.ts).
 import { describe, expect, it } from 'vitest';
-import { placeLine, type Around, type Box } from '../../ui/linePlace';
+import { mayStay, placeLine, type Around, type Box } from '../../ui/linePlace';
 
 const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
 const WIDE = { width: 340, height: 90 }, NARROW = { width: 240, height: 120 };
 const place = (around: Partial<Around>, shapes = [WIDE, NARROW]) => {
-  const { shape, ...at } = placeLine(shapes, { free: FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
+  const { shape, ...at } = placeLine(shapes, { free: FREE, seen: around.free ?? FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
   return { ...at, ...shape };
 };
 const gap = (b: Box, c: { x: number; y: number; r: number }) =>
@@ -62,6 +62,16 @@ describe('placeLine', () => {
     expect(gap(line, ring)).toBeLessThan(30);
   });
 
+  it('stands beside the column, as near as it can, when its thing is behind it', () => {
+    const free = { x: 24, y: 24, width: 852, height: 672 }, seen = { ...free, width: 1232 }, thing = { x: 1100, y: 500, r: 40 };
+    const line = place({ free, seen, taken: [], thing: [thing] });
+    expect(line.x + line.width).toBeGreaterThan(free.x + free.width - 13);
+    expect(line.x + line.width).toBeLessThanOrEqual(free.x + free.width);
+    expect(line.y).toBeLessThan(thing.y);
+    expect(line.y + line.height).toBeGreaterThan(thing.y - thing.r);
+    expect(line.lean).toBe(1);
+  });
+
   it('stays where it is when it is placed again, and follows its thing when the menu moves the picture', () => {
     // Below the bright cloud there would be room that touches nothing.
     const heart = [{ x: 206, y: 458, r: 105 }], thing = { x: 240, y: 200, r: 80 };
@@ -79,6 +89,16 @@ describe('placeLine', () => {
     const line = place({ free, taken: [READOUTS, label, { ...button, maybe: true }] }, [size]);
     expect(line.y).toBeGreaterThanOrEqual(READOUTS.height);
     expect(line.y + line.height).toBeLessThanOrEqual(label.y);
+  });
+
+  it('may stay as long as all of it is in the free part and it touches nothing', () => {
+    const line = { x: 600, y: 300, ...WIDE }, wheel = { x: 1204, y: 0, width: 76, height: 76 }, number = { x: 1050, y: 570, width: 230, height: 150 };
+    const free = { x: 24, y: 24, width: 1232, height: 672 }, besideColumn = { ...free, width: 852 };
+    const aside = (t: Box) => ({ ...t, x: t.x - 380 });
+    expect(mayStay(line, { free, taken: [wheel, number] })).toBe(true);
+    expect(mayStay(line, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
+    expect(mayStay({ ...line, x: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(true);
+    expect(mayStay({ ...line, x: 500, y: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
   });
 
   it('leans toward its thing', () => {

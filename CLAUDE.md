@@ -78,7 +78,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
-- **BEING TRIED: a black hole** (the owner agreed on 2026-12-24). When Sagittarius A* is bought in T5, the view goes in to it once, about 4 seconds in, 4 there, 4 back, and shows it as it really is, with its line. A tap on the center goes there again; later visits can be cut short. It is a trial and stays only if it convinces the owner in play. M87*, the blazing one, would come in T7, and the way back after the end would be the third move of this kind. Until then T5 shows stars circling an empty point.
+- **BEING TRIED: a black hole** (the owner agreed on 2026-12-24). When Sagittarius A* is bought in T5, the view goes in to it once, slowly enough that nothing rushes (now 13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. It is a trial and stays only if it convinces the owner in play. M87*, the blazing one, would come in T7, and the way back after the end would be the third move of this kind. Until then T5 shows stars circling an empty point.
 
 ### Tapping and buying
 
@@ -94,7 +94,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 
 ### The screen
 
-- **The upgrade menu** is a low list on a phone and a column at the side on a wide window. The picture moves over a little and stays whole. What is bought appears at once, with its line, while the menu stays open, and one can go on tapping the scene. *Upgrades* opens and closes it; it never closes by itself.
+- **The upgrade menu** is a low list on a phone and a column at the side on a wide window. On a phone the picture moves over a little and stays whole. On a wide window nothing moves: the column lies over the picture, and the picture shows through it, more at its left than at its right. What is bought appears at once, with its line, while the menu stays open, and one can go on tapping the scene. *Upgrades* opens and closes it; it never closes by itself.
 - **The name of the place** is one small, plain line at the top of that menu, and nowhere else.
 - **The progress line never empties.** During the camera move the filled part shrinks to the left and new room opens on the right. A new tier begins about a third full.
 - **At rest.** After about half a minute without a touch everything on the screen dims until it is barely there, the long number too. Any touch brings it back at once. Consolidate stays clear enough to be noticed.
@@ -162,16 +162,15 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 ## State of play (2026-12-24)
 
-- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has not played it yet. Then comes the rest of T5.
-- **The trial of the black hole** is built, on the branch `trial/flight` only: 5 seconds in, 5 there, 4 back, with other times to compare in the dev panel. That branch is `main` plus the trial, and the game folder stays on it until the owner has decided. If the trial convinces, merge it; if not, go back to `main` and delete the branch.
+- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. Then comes the rest of T5.
+- **The trial of the black hole** is built, on the branch `trial/flight` only: 13 seconds in, 5 there, 9 back, with a shorter and a longer set to compare in the dev panel. The owner found 5 seconds much too fast and 10 still fast, so the pace is even now. That branch is `main` plus the trial, and the game folder stays on it until the owner has decided. If the trial convinces, merge it; if not, go back to `main` and delete the branch.
 - **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is next. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.
-- **T5:** the shape and the sky stand (`game/src/scene/components/galaxy/*`, `Neighbors.tsx`), and Bar Structure and Sagittarius A* appear when bought. To do: the other 8 upgrades, a tap that answers with light, the card texts (drafted), the arrival line and purchase lines, and new numbers (simulated players finish it in minutes; the goal is 2 to 4 days).
+- **T5:** the shape and the sky stand (`game/src/scene/components/galaxy/*`, `Neighbors.tsx`), and Bar Structure and Sagittarius A* appear when bought. To do: the other 8 upgrades, a tap that answers with light, the card texts (drafted; the one for Satellite Galaxies names the Magellanic Clouds, which T5 cannot show, and needs a new one), the arrival line and purchase lines, and new numbers (simulated players finish it in minutes; the goal is 2 to 4 days).
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - May Andromeda, Triangulum and the Magellanic Clouds stand on the far side of the disc in T5? Really they are behind the viewer. The other way is to leave them out until T6.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code. None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.
 

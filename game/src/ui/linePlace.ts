@@ -20,6 +20,8 @@ export interface Taken extends Box {
 export interface Around {
   /** Where a line may stand at all. */
   free: Box;
+  /** Where a thing can be seen: there, and through the column of upgrades. */
+  seen: Box;
   /** What it must not touch there. Where it does not fit between them, on the smallest
    *  screens, it touches as little as possible. */
   taken: readonly Taken[];
@@ -57,6 +59,11 @@ function inTheWay(line: Box, t: Taken): number {
   return wide > 0 && high > 0 ? (t.maybe ? 1 : 3) * (5e3 + (1e4 * wide * high) / (line.width * line.height)) : 0;
 }
 
+/** Whether a line may go on standing where it is: all of it in the free part, touching nothing. */
+export const mayStay = (line: Box, { free, taken }: Pick<Around, 'free' | 'taken'>): boolean =>
+  line.x >= free.x && line.y >= free.y && line.x + line.width <= free.x + free.width && line.y + line.height <= free.y + free.height
+  && taken.every((t) => inTheWay(line, t) === 0);
+
 export interface Place<Shape> {
   shape: Shape;
   x: number;
@@ -67,9 +74,9 @@ export interface Place<Shape> {
 }
 
 /** Of the shapes a line can be set in, the one that finds the best place, and that place. */
-export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, later, heart, level = 0, from }: Around): Place<Shape> {
+export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, seen, taken, thing, later, heart, level = 0, from }: Around): Place<Shape> {
   // What is out of the picture has no beside, unless it comes in.
-  const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(free, c) < 0));
+  const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(seen, c) < 0));
   const near = now.length ? now : soon, everywhere = [...thing, ...later];
   const diagonal = Math.hypot(free.width, free.height);
   const middle = near.length ? near.reduce((sum, c) => sum + c.x, 0) / near.length : free.x + free.width / 2;

@@ -130,9 +130,10 @@ export function DevRoute() {
   }
 
   if (!panelOpen) {
-    // Under the settings wheel.
+    // Under the settings wheel, and beside the column also under the long number, which stands
+    // there on a phone held sideways.
     return (
-      <div style={{ position: 'fixed', top: 70, right: 10 + besideMenu, zIndex: 100 }}>
+      <div style={{ position: 'fixed', top: besideMenu ? 110 : 70, right: 10 + besideMenu, zIndex: 100 }}>
         <Button onClick={() => setPanelOpen(true)} title="dev panel (`)">
           dev
         </Button>
@@ -143,8 +144,9 @@ export function DevRoute() {
   return (
     <div
       ref={panelRef}
+      // While the column is open it stands at the left, off Consolidate and "Upgrades".
       style={{
-        position: 'fixed', top: 10, right: 10 + besideMenu, zIndex: 100, visibility: flying ? 'hidden' : 'visible',
+        position: 'fixed', top: 10, [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: flying ? 'hidden' : 'visible',
         boxSizing: 'border-box', width: 388, maxWidth: `calc(100vw - ${20 + besideMenu}px)`, maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',

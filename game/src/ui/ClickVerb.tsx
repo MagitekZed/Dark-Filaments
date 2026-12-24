@@ -67,7 +67,7 @@ export function ClickVerb() {
       key={word.key} // a new element, so the fade starts over
       className="dfui-click-verb"
       style={{
-        left: `clamp(36px, ${word.x}px, calc(100% - 36px))`,
+        left: `clamp(36px, ${word.x}px, calc(100% - var(--df-beside) - 36px))`,
         top: `clamp(48px, ${word.y}px, calc(100% - 8px))`,
       }}
       aria-hidden

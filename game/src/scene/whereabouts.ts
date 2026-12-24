@@ -140,8 +140,8 @@ export function whereabouts(of: string, width: number, height: number, arriving 
   if (!looking) return { thing: [], later: [], heart: [] };
   const there = atTheHole.places?.(width, height);
   if (there) return { thing: [there.ring], later: [], heart: [there.ring, ...there.stars], level: BESIDE_THE_HOLE };
-  const { tier, clock } = looking, cover = storeApi.getState().menuCover;
-  const room = cover.right + cover.bottom > 0 ? roomFor(tier, width, height, cover) : { scale: 1, x: 0, y: 0 };
+  const { tier, clock } = looking, { bottom } = storeApi.getState().menuCover;
+  const room = bottom ? roomFor(tier, width, height, bottom) : { scale: 1, x: 0, y: 0 };
   const seen = (things: Things | undefined, when: readonly number[]): Circle[] => !things ? [] : when.flatMap((seconds) => {
     lookAhead(seconds, width / height);
     return things(clock.elapsedTime + seconds).flatMap(([p, reach]) => {

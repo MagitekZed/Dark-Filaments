@@ -1,5 +1,5 @@
-// components/Neighbors.tsx — the galaxies around ours, as T5 shows them: faint smudges,
-// always the same ones. T6 is where they are seen for what they are.
+// components/Neighbors.tsx — the three small galaxies in T5's sky: faint smudges, always the
+// same. T6 is where the galaxies around ours are seen for what they are.
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
@@ -19,15 +19,10 @@ interface Neighbor {
   light: number;
 }
 
-// All distances are true. So are the directions of the three dwarfs, which are drawn larger
-// than life, or they could not be seen at all. The four others are really behind the camera:
-// T5 looks at our galaxy from the south, and that is where they are. They are shown on the
-// far side instead, both pairs as far apart as they are.
+// Distances and directions are true. They are drawn larger than life, or they could not be
+// seen at all. Andromeda, Triangulum and the Magellanic Clouds are not in this view: it looks
+// at our galaxy from the south, where they are.
 const NEIGHBORS: readonly Neighbor[] = [
-  { name: 'Andromeda', toward: [-0.105, 0.076, 0.992], kpc: 780, size: [44, 15], turned: 0.75, color: '#f1e2d0', light: 0.11 },
-  { name: 'Triangulum', toward: [0.163, 0.03, 0.986], kpc: 860, size: [27, 18], turned: -0.5, color: '#cfd9ee', light: 0.055 },
-  { name: 'Large Magellanic Cloud', toward: [-0.27, -0.494, 0.826], kpc: 50, size: [3.4, 2.3], turned: 0.3, color: '#d3dcf0', light: 0.075 },
-  { name: 'Small Magellanic Cloud', toward: [0.11, -0.565, 0.818], kpc: 62, size: [2.5, 1.4], turned: -0.9, color: '#d3dcf0', light: 0.055 },
   { name: 'Leo I', toward: [-0.048, -0.41, 0.911], kpc: 258, size: [5, 3.8], turned: 0.2, color: '#ecdcc8', light: 0.035 },
   { name: 'Leo A', toward: [0.261, -0.416, 0.871], kpc: 803, size: [14, 9], turned: 1.2, color: '#d3dcf0', light: 0.03 },
   { name: 'Sextans Dwarf', toward: [-0.249, -0.347, 0.904], kpc: 89, size: [2.4, 1.7], turned: 0.9, color: '#ecdcc8', light: 0.03 },

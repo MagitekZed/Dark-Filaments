@@ -2,8 +2,9 @@
 
 import type { StateCreator } from 'zustand';
 
-/** Pixels of the window the open upgrade menu takes, at the right or at the bottom. The
- *  picture and everything at the window's edges make room for it. */
+/** Pixels of the window the open upgrade menu takes: a column at the right, or a low list at
+ *  the bottom. The column lies over the picture; over the list the picture makes room. What
+ *  either would cover of the readouts and buttons steps aside. */
 export interface MenuCover {
   right: number;
   bottom: number;

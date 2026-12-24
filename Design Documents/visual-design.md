@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.7 · Last updated 2026-12-24**
+**Version 0.8 · Last updated 2026-12-24**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.7 (current)** — 2026-12-24: menu, screen, lines, settings, streaks, bent light and T5's sky as built, with their sizes and times. The black hole of T5 is a trial.
+- **0.8 (current)** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing.
+- **0.7** — 2026-12-24: menu, screen, lines, settings, streaks, bent light and T5's sky as built, with their sizes and times. The black hole of T5 is a trial.
 - **0.6** — 2026-12-24: the owner's decisions from the rules review are in: menu, word at the finger, progress line, how lines appear, the screen at rest, streaks, taps answered with light in every tier. §4, §6 to §8 and §10 to §13 rewritten.
 - **0.5** — 2026-12-23: §3 Tier 4 — Galactic Arm rewritten to the scene as built (per-upgrade visuals, tap, camera, and the closer framing the user asked for); §3 Tier 5 — Galaxy rewritten to its new shape, checked against real barred spirals; and a new §3 passage on how one tier becomes the next. First cuts, awaiting the user's playtest.
 - **0.4 (rolling)** — *(In-version edit 2026-06-02, T3 Dwarf Spheroidal scene landed — game/ scaffold "work the tiers" phase: §3 Tier 3 — Dwarf Spheroidal replaced its "scene + tap reactivity specs deferred" stub with the implemented v0.1 scene + tap-reactivity spec — a pressure-supported diffuse Population II swarm held by an inferred dark-matter well; the SD-2 decision that visible density is driven by the luminous population ONLY (Subhalo surfaces only as a strengthening lensing signature, never visible stars); per-upgrade visuals for RR Lyrae / Velocity Dispersion / Subhalo / Orphan + Sagittarius Streams / Sculptor + Draco companion dwarfs; recorded as a first cut, NOT a final aesthetic-direction lock (Subhalo lensing-ring legibility remains an open call). First authored scene after the absorbed spike scenes; the `useNamedOneShots` (CD-7 generic) + `useStackableDensity` hooks are now REAL here. No design intent changed; this records the implemented v0.1 scene against the existing SD-2 + CD-7 rule framing.)* — *(In-version edit 2026-05-22, return-straight-in decision — game/ scaffold post-G7 phase: §6 gained an "Entry & welcome-back (return-straight-in)" subsection — a restored save lands straight in the game (the dignified, unannounced welcome-back; affirms the existing rule, not a revision), only a fresh start shows the title (ceremonial first-entry threshold), the title is reserved as a future on-demand Settings destination, and save-code load + a player-facing Start-over are rehomed to Settings; the rejected every-return title gate is recorded. §6 Settings & meta gained a one-line tie-in. The Settings modal + save-token UX remain deferred / out of v0.1 scaffold scope.)* Closing pass after 2026-05-14 UX workstream. §9 Inventory artifact subsection rewritten as the hybrid surface (dim points + scroll, brightness-as-recency, curated spiral layout, two-line anchored-to-loss tap reveal with survivor revision, implicit-by-default activation, persistence semantics, Fork C composition note). §7 gained the first-purchase flavor-line paragraph (sibling pattern to drift-and-fade ambient interjections). §6 added a one-line reference to the new Prose-first upgrade cards rule in CLAUDE.md. §11 example numbers refreshed from current data.js engine state. *(In-version edit 2026-05-21, renderer lock to WebGL2: §1 "GLSL/TSL shader work" → "GLSL shader work" — GLSL is the WebGL2 register. Renderer-agnostic phrases ("GPU-driven", "shader work degrades gracefully") left untouched; no design intent changed.)*
@@ -201,7 +202,7 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 
 **Calm on purpose.** T5 keeps its pale gold, its soft blue and its wide black sky even when everything is bought. The missing upgrades must not fill that sky. The Fermi Bubbles and the Hot Coronal Halo shine only in light no eye can see, so they are drawn thin and pale.
 
-**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here they are only faint smudges: Andromeda, Triangulum, the two Magellanic Clouds, and the small galaxies Leo I, Leo A and Sextans. All distances are true. The three small ones are in their true directions, drawn larger than life. The other four are really behind the viewer, because T5 looks at our galaxy from the south. They stand on the far side of the disc instead, each pair as far apart as it is. Whether they may is a question to the owner; the other way is to leave them out until T6, which can show them where they are.
+**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here there are only three faint smudges: the small galaxies Leo I, Leo A and Sextans, at their true distances and in their true directions, drawn larger than life. Andromeda, Triangulum and the two Magellanic Clouds are not in the picture. T5 looks at our galaxy from the south, and they are on that side too. They come in T6 (the owner, 2026-12-24).
 
 **The physics it follows** (checked against measurements of real barred spirals, 26 sources):
 - The gaps between the arms are about a third as bright as the arms, not black. The arms hold only about a fifth of a galaxy's light; the rest is disc, bulge and bar.
@@ -215,7 +216,7 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 - *Bar Structure* — over ten seconds the bulge's own stars draw out into a bar, its two dust lanes straighten and run on into the arms, and then a small ring of new stars lights at the center, fed by the bar.
 - *Sagittarius A** — the bright point of the Active Nucleus goes quiet over about six seconds. What is left is a handful of stars circling a point where nothing can be seen, fastest when closest: how the real one was found. They are drawn far larger than life.
 
-**Still to be drawn:** Galactic Rotation, Stellar Halo, Galactic Coupling, Galactic Fountain, Satellite Galaxies, Fermi Bubbles, Hot Coronal Halo, Dark Matter Halo. Satellite Galaxies can brighten the Magellanic Clouds, which are in the sky already, and add the Sagittarius Dwarf, which is not.
+**Still to be drawn:** Galactic Rotation, Stellar Halo, Galactic Coupling, Galactic Fountain, Satellite Galaxies, Fermi Bubbles, Hot Coronal Halo, Dark Matter Halo. Satellite Galaxies cannot show the Magellanic Clouds its card names, which are out of the picture. Really in view are the Sagittarius Dwarf, at the lower right edge, and Sextans, Leo I, Ursa Major I, Willman 1 and Segue 1.
 
 **On trial: the flight to the center** (`game/src/scene/flight`; the owner agreed to the trial on 2026-12-24). It must feel right, not be missed, and be neither too long nor too short, and it stays only if it convinces the owner in play. M87*, the great blazing one, would come in T7, and the way back after the end (§9) would be the third move of this kind. The moment Sagittarius A* is bought, the view goes in to it, once: 13 seconds in, 5 there, 9 back. The galaxy grows, the bar and its dust slide past, the light of the middle dims evenly to a warm fog in which more and more stars come up, the circling ones come near and pass on all sides, and only then the middle turns out to be dark. The view drifts on slowly while it is there, so that the stars behind glide round the dark. Then it goes back out the same way.
 - *The pace.* The way in makes everything about a thousand times larger, so what one feels is how many times larger the picture gets in a second. The owner found 5 seconds much too fast (35 times in a second at the fastest) and 10 still fast (6 times). Now it is even: it lifts off softly, the picture doubles every second, a little less while the circling stars pass, since they are near and cross the picture faster than it grows, and the last three and a half seconds settle. On the way back it never gets more than three times smaller in a second. In every second something opens or comes toward the eye.
@@ -324,10 +325,12 @@ After half a minute without a touch, the mouse or a key, everything on the scree
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
-- **The picture makes room.** It moves into the free part within 0.7 seconds, and gets smaller only if what must stay in view would not fit. T4 keeps its upper left corner. Everything at the edges of the screen moves too and stands beside the menu, never under it.
+- **On a phone the picture makes room.** It moves into the free part above the list within 0.7 seconds, and gets smaller only if what must stay in view would not fit. T4 keeps its upper left corner. What stands at the bottom edge of the screen moves up with it.
+- **On a wide window nothing moves.** The picture goes on under the column, sharp, and is seen through it: the dark is next to nothing where the column begins and grows toward the right, to about 60 percent. It is pure black, so that nothing of it shows over a black sky. Every word has a soft dark of its own, so that it can be read over T4's arm with everything bought. A thing that stands behind the column when it is bought, or comes there as the view turns, stays where it is and shows through.
+- **What the column would cover steps beside it:** the settings wheel and the long number. The progress line runs on across the whole window, and *Upgrades* and *Consolidate* stay in the middle. In a window so narrow that they would run into the column, under about 850 px, they go aside together, as far as they must. Under 1200 px the number stands above *Upgrades*, and on a phone held sideways under the wheel. On a small phone held sideways the mass and the rates are smaller, too.
 - **Buying:** one tap, one level. No question first, no holding, no "buy many". What is bought appears at once in the scene, with its line, while the menu stays open.
 - **The scene stays alive.** One can go on tapping it while the menu is open. Time does not pause for shopping.
-- ***Upgrades* opens and closes it.** On a keyboard Escape closes it too. It never closes by itself; only a tier-up closes it, so that the camera move can be seen in the whole window. If it is opened again during the move, the picture makes room for it then too.
+- ***Upgrades* opens and closes it.** On a keyboard Escape closes it too. It never closes by itself; only a tier-up closes it, so that the camera move can be seen in the whole window. If it is opened again during the move, the picture of a phone makes room for it then too.
 - **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line that scrolls away with the cards. It stands nowhere else.
 - **A card** shows four things: name, level and cost in one row, one factual sentence below. Where they do not fit, level and cost go under the name together. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
 - **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
@@ -389,9 +392,9 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 
 **It goes more slowly than it came.** The text does not snap away; it *dissolves*, the same way the structures it describes dissolve. That takes four seconds, and the next line waits a little more than one.
 
-**Lines stand still.** Only the small word at a tap drifts. A line moves only if the menu opens or closes, or the window changes, while it is there.
+**Lines stand still.** Only the small word at a tap drifts. A line moves only if the window changes or the menu opens or closes while it is there: on a phone with the picture, on a wide window only to get out of the way of the column and of what steps beside it.
 
-**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one.
+**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one.
 
 ### Kinds of lines
 
@@ -559,10 +562,9 @@ The line does not know that it also describes the end. It never comments and nev
 ## 13. Open Visual Questions
 
 1. **The black hole.** Whether the trial in T5 convinces (§3, Tier 5).
-2. **Four galaxies in T5's sky.** Whether Andromeda, Triangulum and the Magellanic Clouds may stand on the far side of the disc, though they are really behind the viewer (§3, Tier 5).
-3. **The move into T6** is the most important camera move. Sketch it step by step before building it.
-4. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
-5. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
+2. **The move into T6** is the most important camera move. Sketch it step by step before building it.
+3. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
+4. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
 
 Everything else that is open belongs to T6 to T11: [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 

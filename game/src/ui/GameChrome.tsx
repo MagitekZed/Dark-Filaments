@@ -11,9 +11,10 @@
 //   ClickVerb (at a tap) · ConsolidationBar (top edge) · MassReadout
 //   (top-left) · CausalConnections (bottom-right, unlabeled static) ·
 //   SettingsGear (top-right) · the Upgrades label (bottom-center, always there) ·
-//   Consolidate (when the gate is ready) · UpgradeMenu. Beside the open menu
-//   the root is as much smaller as the menu is large, so nothing at its edges is ever
-//   under it. The fading narrator (NarratorSurface) is outside the root.
+//   Consolidate (when the gate is ready) · UpgradeMenu. Over the open list of a phone
+//   the root ends where the list begins. Beside the column it stays as large as the window,
+//   and only what the column would cover steps aside (--df-beside). The fading narrator
+//   (NarratorSurface) is outside the root.
 //
 // When nobody has touched the game for half a minute all of it dims (useAtRest), and
 // Consolidate less than the rest. The narrator does not. It also dims, at once, while the
@@ -29,7 +30,7 @@
 //   - the hairline over Upgrades breathes after a few taps, until the menu is
 //     first opened.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { onPull } from '../scene/feedback/pullEvents';
 import { useFlight } from '../scene/flight/flightState';
@@ -113,7 +114,7 @@ export function GameChrome({ begins }: { begins: boolean }) {
     <>
       <div
         className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''} ${flying ? 'dfui-flying' : ''}`}
-        style={{ inset: `0 ${cover.right}px ${cover.bottom}px 0` }}
+        style={{ bottom: cover.bottom, '--df-beside': `${cover.right}px` } as CSSProperties}
         onKeyDown={stopHeldKeys}
         data-ui-root
       >
