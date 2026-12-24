@@ -89,9 +89,23 @@ export const STREAMS = {
 // Approx standard-normal in [-1,1]-ish via averaged uniforms (central limit).
 const gaussish = (a: number, b: number, c: number) => (a + b + c) / 1.5 - 1;
 
-export function streamStars(p: StreamSpec): { pos: Float32Array; col: Float32Array } {
+/** World units from one end of a stream to the other. */
+export const streamLength = (p: StreamSpec) => p.radius * p.arcSpan;
+
+const turned = new Quaternion(), tilt = new Euler();
+/** The middle of a stream, u in 0..1 along it. */
+export function alongStream(p: StreamSpec, u: number, out: Vector3): Vector3 {
+  const theta = p.arcStart + u * p.arcSpan, [x, y, z] = p.orientation;
+  return out.set(p.radius * Math.cos(theta), 0, p.radius * Math.sin(theta))
+    .applyQuaternion(turned.setFromEuler(tilt.set(x, y, z)))
+    .add({ x: p.center[0], y: p.center[1], z: p.center[2] });
+}
+
+/** `along`: how far along the stream each star is, 0..1. */
+export function streamStars(p: StreamSpec): { pos: Float32Array; col: Float32Array; along: Float32Array } {
   const pos = new Float32Array(p.count * 3);
   const col = new Float32Array(p.count * 3);
+  const along = new Float32Array(p.count);
   const quat = new Quaternion().setFromEuler(new Euler(...p.orientation));
   const local = new Vector3();
   const base = new Color(p.color);
@@ -101,6 +115,7 @@ export function streamStars(p: StreamSpec): { pos: Float32Array; col: Float32Arr
     const uRaw = hash01(seed * 11 + i * 1.7);
     const u = uRaw * (1 - p.progenitorBias) + Math.pow(uRaw, 2.2) * p.progenitorBias;
     const theta = p.arcStart + u * p.arcSpan;
+    along[i] = u;
     // Transverse scatter: in-plane radial + out-of-plane thickness. Slightly
     // wider toward the trailing (stripped) end.
     const spread = p.width * (0.6 + u * 0.8);
@@ -117,7 +132,7 @@ export function streamStars(p: StreamSpec): { pos: Float32Array; col: Float32Arr
     const b = p.brightness * (0.35 + (1 - u) * 0.5 + knot) * ends;
     col.set([base.r * b, base.g * b, base.b * b], i * 3);
   }
-  return { pos, col };
+  return { pos, col, along };
 }
 
 // ── companion dwarfs ──────────────────────────────────────────────────────────

@@ -1,9 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { KinematicsTracer } from './StellarKinematics'
 import { DSPH_RADIUS, dwarfStars } from './dwarfStars'
 import { MIN_VISIBLE } from './DwarfSpheroidalCloud'
 import { Swell } from './Swell'
+import { leanAlong } from './dwarf/lean'
 
 // Velocity Dispersion — the T3 completionist (max-5) visual.
 //
@@ -38,13 +40,13 @@ function hash01(x: number): number {
 }
 
 /** The brightest of the stars that are always shown, brightest first. */
-function markedStars(): [number, number, number][] {
+function markedStars(): THREE.Vector3[] {
   const { pos, col } = dwarfStars(MIN_VISIBLE, DSPH_RADIUS)
   const light = (i: number) => col[i * 3] + col[i * 3 + 1] + col[i * 3 + 2]
   return Array.from({ length: MIN_VISIBLE }, (_, i) => i)
     .sort((a, b) => light(b) - light(a))
     .slice(0, MAX_VECTORS)
-    .map((i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]])
+    .map((i) => new THREE.Vector3().fromArray(pos, i * 3))
 }
 
 export function VelocityDispersion({ level, first }: VelocityDispersionProps) {
@@ -55,7 +57,7 @@ export function VelocityDispersion({ level, first }: VelocityDispersionProps) {
   const stars = useMemo(() => markedStars(), [])
   const vectors = useMemo(() => {
     const list: {
-      pos: [number, number, number]
+      pos: THREE.Vector3
       dir: [number, number, number]
       length: number
     }[] = []
@@ -73,10 +75,15 @@ export function VelocityDispersion({ level, first }: VelocityDispersionProps) {
     return list
   }, [count, stars, lengthScale])
 
+  // When the stars lean toward a tap, each vector stays on its own.
+  const camera = useThree((s) => s.camera)
+  const groups = useRef<(THREE.Group | null)[]>([])
+  useFrame(() => groups.current.forEach((g, i) => g && leanAlong(g, stars[i], camera.position)))
+
   return (
     <>
       {vectors.map((v, i) => (
-        <group key={i} position={v.pos}>
+        <group key={i} ref={(g) => void (groups.current[i] = g)} position={v.pos}>
           <Swell size={v.length} fresh={i >= first * PER_LEVEL}>
             <KinematicsTracer
               direction={v.dir}
