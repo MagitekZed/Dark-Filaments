@@ -23,6 +23,44 @@ export const SUN_IN_NEIGHBOURHOOD = {
  *  draws the sun with radius 1.) The other suns swell the same way, from points. */
 export const STAR_SWELL = SUN_IN_NEIGHBOURHOOD.sunRadius / SUN_IN_NEIGHBOURHOOD.scale;
 
+export interface DriftFraming {
+  fov: number;
+  /** Lens for a tall window, where `fov` would cut the scene off at the sides. */
+  tallFov?: number;
+  baseDistance: number;
+  height: number;
+  lookAtY: number;
+  /**
+   * Optional vertical bob coupled to the orbit azimuth: the camera's y becomes
+   * `height + verticalAmp * sin(azimuth)`, so the orbit is inclined off the
+   * planetary plane and the viewpoint rises above and dips below as it goes
+   * around (one above + one below per full orbit) — varied angles instead of a
+   * flat ring. Undefined / 0 = the original flat orbit (the generic title drift).
+   */
+  verticalAmp?: number;
+  /** Per-framing orbit speed (rad/s); falls back to DRIFT_RAD_PER_SEC. */
+  radPerSec?: number;
+  /** Point on the ground plane (x, z) to orbit and look at. Default: the origin. */
+  center?: readonly [number, number];
+}
+
+// Viewport-aware framing (lifted from MainScene.pickTitleFraming): pull back to
+// show more deep field on desktop; pull in and lift for portrait framing on
+// mobile. Used for the title/T1 contemplative drift.
+export function pickDriftFraming(aspect: number): DriftFraming {
+  if (aspect >= 1.4) return { fov: 38, baseDistance: 28.0, height: 4.5, lookAtY: 0 };
+  if (aspect >= 1.0) return { fov: 45, baseDistance: 24.0, height: 4.0, lookAtY: 0 };
+  return { fov: 52, baseDistance: 20.0, height: 5.5, lookAtY: -0.5 };
+}
+
+/** T2's framing. On a tall, narrow screen it circles the player's sun rather than
+ *  the origin: from the origin the sun, off to one side, is out of frame for more
+ *  than half of every orbit. */
+export function neighbourhoodFraming(aspect: number): DriftFraming {
+  const framing = pickDriftFraming(aspect);
+  return aspect < 1 ? { ...framing, center: [NEIGHBOURHOOD_CENTER[0], NEIGHBOURHOOD_CENTER[2]] } : framing;
+}
+
 export interface SwayPose {
   position: [number, number, number];
   target: [number, number, number];
@@ -60,7 +98,7 @@ export interface TierSceneParams {
    * with this framing (a slow azimuthal orbit anchored at baseDistance/fov,
    * looking at the origin, with an optional verticalAmp bob above/below the
    * plane). Takes precedence over cameraTarget. Tiers with neither use the
-   * generic viewport-aware CameraDrift. Mirrors cameraRig's DriftFraming plus an
+   * generic viewport-aware CameraDrift. Mirrors DriftFraming plus an
    * initial azimuth so the orbit starts at a chosen composition.
    */
   cameraDrift?: {

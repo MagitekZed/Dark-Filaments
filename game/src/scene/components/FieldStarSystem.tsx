@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Star } from './Star'
 import { PlasmaArcs } from './PlasmaArcs'
 import { WolfRayetPlumes } from './WolfRayetPlumes'
-import { MiniPlanet, type MiniPlanetProps } from './MiniPlanet'
+import { MiniPlanet } from './MiniPlanet'
+import type { MiniPlanetProps } from './neighbours'
 import { STAR_SWELL } from '../sceneParams'
 import {
   KinematicsTracer,
@@ -31,6 +32,11 @@ interface FieldStarSystemProps {
    *  pushes the temperature toward hot blue, and triples the size +
    *  density of the prominence/wind plumes. */
   wolfRayetActive?: boolean
+  /** False for one that was already blowing when the scene opened: it skips
+   *  the change below. */
+  wolfRayetFresh?: boolean
+  /** Anything else that moves with the star. */
+  children?: ReactNode
 }
 
 // Wraps a Star + its planets in a group whose position oscillates around
@@ -86,6 +92,8 @@ export function FieldStarSystem({
   planets = [],
   kinematicsLevel = 0,
   wolfRayetActive = false,
+  wolfRayetFresh = true,
+  children,
 }: FieldStarSystemProps) {
   // Wolf-Rayet modifiers — applied to the star + prominences. The
   // star itself is bumped substantially larger, pushed all the way
@@ -109,6 +117,7 @@ export function FieldStarSystem({
   // Wrapper group whose scale animates from (radius/effRadius) → 1 during
   // the brightness/size phase of WR activation.
   const wrScaleGroupRef = useRef<THREE.Group>(null)
+  const windRef = useRef<THREE.Group>(null)
   const wrActivationStart = useRef<number | null>(null)
   // Per-frame Star overrides — driven by the WR transition useFrame.
   // null = no override (Star uses its prop normally). When WR is active,
@@ -169,6 +178,9 @@ export function FieldStarSystem({
         inFrame.current = null
       }
       groupRef.current.scale.setScalar(size)
+      // No point is drawn smaller than a pixel. Around a star that is still a speck
+      // they would all add up on one, and bloom would spread it over the picture.
+      if (windRef.current) windRef.current.visible = size > 0.1
     }
     // WR three-phase activation. Star renders at WR-target values (radius,
     // temperature, brightness) from the moment of activation, but each
@@ -209,17 +221,17 @@ export function FieldStarSystem({
   // snap everything back (no reverse transition).
   useEffect(() => {
     if (wolfRayetActive) {
-      wrActivationStart.current = t.current
+      wrActivationStart.current = wolfRayetFresh ? t.current : -Infinity
       const timer = window.setTimeout(
         () => setPlumesVisible(true),
-        WR_PLUME_DELAY_S * 1000,
+        wolfRayetFresh ? WR_PLUME_DELAY_S * 1000 : 0,
       )
       return () => window.clearTimeout(timer)
     } else {
       wrActivationStart.current = null
       setPlumesVisible(false)
     }
-  }, [wolfRayetActive])
+  }, [wolfRayetActive, wolfRayetFresh])
 
   const palette = useMemo(() => prominencePalette(effTemp), [effTemp])
   // Light prominence budget per star — particle count scales modestly with
@@ -256,6 +268,7 @@ export function FieldStarSystem({
         brightnessOverrideRef={brightnessOverrideRef}
       />
 
+      <group ref={windRef}>
       {wolfRayetActive ? (
         // Wolf-Rayet plumes — 3 long-lived plumes that grow from one
         // surface foot to another over 10–20 s, with path wobble and
@@ -275,8 +288,8 @@ export function FieldStarSystem({
           arcHeight={5.5}
           wobbleAmp={0.32}
           widthJitter={0.25}
-          particleSize={0.30}
-          freshStart
+          particleSize={0.36 * effRadius}
+          freshStart={wolfRayetFresh}
         />
         )
       ) : (
@@ -335,6 +348,7 @@ export function FieldStarSystem({
         </>
       )}
       </group>
+      </group>
       {/* End of WR scale-animation wrapper. Planets and the Kinematics
           tracer sit OUTSIDE the wrapper — they shouldn't shrink/grow
           with the host star's WR transition (they have their own
@@ -355,6 +369,7 @@ export function FieldStarSystem({
           startOffset={radius}
         />
       )}
+      {children}
     </group>
   )
 }

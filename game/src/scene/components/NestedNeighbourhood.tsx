@@ -7,16 +7,20 @@ import * as THREE from 'three';
 import { sparkTexture } from './discTexture';
 import { distantPoints } from './distantPoints';
 import { Nebula } from './Nebula';
-import { CLUSTER_CLOUD_OPACITY, clusterClouds, clusterStars, OPEN_CLUSTER, OPEN_CLUSTER_NAME } from './openClusterStars';
+import { clusterClouds, clusterStars, OPEN_CLUSTER, OPEN_CLUSTER_NAME } from './openClusterStars';
 import { nestingFor } from '../transitions/nestings';
 import { NESTED_NAME, type NestedData } from '../stage/nested';
 import { useSceneLevels } from '../hooks/useEngineScene';
+import { FIELD_STARS } from './neighbours';
 import {
-  COMPANION_STAR_POSITION, COMPANION_STAR_RADIUS, COMPANION_STAR_TEMP, FIELD_STARS, PLAYER_STAR_POSITION,
+  COMPANION_STAR_POSITION, COMPANION_STAR_RADIUS, COMPANION_STAR_TEMP, PLAYER_STAR_POSITION,
 } from '../tiers/T2StellarNeighborhood';
 
 // Star.tsx's surface colors, seen from far enough away to be one point.
 const COOL = new THREE.Color('#ff9a50'), SUN = new THREE.Color('#ffd790'), HOT = new THREE.Color('#cfe0ff');
+
+// Brighter than the cluster's gas is in T2, or a cloud this small would not show.
+const CLOUD_OPACITY = 1.2;
 
 interface Dot {
   at: readonly number[];
@@ -50,7 +54,7 @@ export function NestedNeighbourhood({ size, nearest }: { size: number; nearest: 
         for (const m of materials.values()) m.opacity = k;
         // Gas adds up where stars do not: with both clouds lit the patch would
         // flare, so this one comes up exactly as the old one goes.
-        for (const cloud of gas) if (cloud.current) cloud.current.opacity = CLUSTER_CLOUD_OPACITY * handedOver;
+        for (const cloud of gas) if (cloud.current) cloud.current.opacity = CLOUD_OPACITY * handedOver;
       },
     }),
     [materials, gas],
@@ -73,13 +77,7 @@ export function NestedNeighbourhood({ size, nearest }: { size: number; nearest: 
       bright: 1,
     }));
   }, []);
-  // The same clouds with a fifth of the points: the generator is seeded, so these
-  // are simply its first ones.
-  const clouds = useMemo(() => {
-    const all = clusterClouds(OPEN_CLUSTER.center, OPEN_CLUSTER.radius);
-    const thin = <T extends { particleCount: number }>(c: T) => ({ ...c, particleCount: c.particleCount / 5 });
-    return [thin(all.main), thin(all.pocket1), thin(all.pocket2)];
-  }, []);
+  const clouds = useMemo(() => Object.values(clusterClouds(OPEN_CLUSTER.radius)), []);
 
   const layer = (key: string, dots: Dot[], sizeHere: number) => (
     <Dots
@@ -100,11 +98,10 @@ export function NestedNeighbourhood({ size, nearest }: { size: number; nearest: 
         {layer('suns', suns, size * 1.35)}
       </group>
       {cluster && (
-        // Its drift is around the old scene's origin, so that is where it turns.
-        <group position={nesting.focusOut.map((x) => -x) as [number, number, number]}>
+        <group position={nesting.focusOut.map((x, i) => OPEN_CLUSTER.center[i] - x) as [number, number, number]}>
           <Turning follows={OPEN_CLUSTER_NAME}>
             {layer('members', members, size * 0.55)}
-            {clouds.map((cloud, i) => <Nebula key={i} {...cloud} opacity={CLUSTER_CLOUD_OPACITY} materialRef={gas[i]} />)}
+            {clouds.map((cloud, i) => <Nebula key={i} {...cloud} groupScale={nesting.scale} opacity={CLOUD_OPACITY} materialRef={gas[i]} />)}
           </Turning>
         </group>
       )}

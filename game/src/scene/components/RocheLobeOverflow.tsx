@@ -2,14 +2,14 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
+import { Star } from './Star'
 
 interface RocheLobeOverflowProps {
   /** Accretor (e.g., the player star) — receives the mass. */
   accretorPos: [number, number, number]
   accretorRadius: number
-  /** Donor (companion) — overflowing star, source of the mass stream.
-   *  Must already exist in the scene; this component does NOT render
-   *  the donor star — that's Binary Partner's job. */
+  /** Donor — overflowing star, source of the mass stream. This component
+   *  draws the stream only, neither of the stars. */
   donorPos: [number, number, number]
   donorRadius: number
   /** Current RLO upgrade level, 0..99. */
@@ -27,11 +27,12 @@ interface RocheLobeOverflowProps {
 // real accretion streams show. Particle count + brightness scale with
 // upgrade level (sqrt curve, L25 is the calibrated baseline).
 //
-// The donor star itself also renders here — when RLO is off the
-// companion doesn't appear. (Once Binary Partner is wired in, the
-// companion will live there and RLO just adds the stream on top.)
+// It shows in two places: at a close pair beside the player's sun, from the
+// first level on (CloseCompanion), and between the player's own sun and its
+// partner once Binary Partner is owned.
 
 const BASE_PARTICLE_COUNT = 900  // particles at L25 baseline (more for vortex density)
+const FULL_LENGTH         = 2.3  // of the stream those are for
 const STREAM_FLOW_PERIOD  = 1.4  // seconds per particle traversal
 const STREAM_BOW          = 0.35 // perpendicular curve amount (× binary distance)
 const PARTICLE_SIZE       = [0.12, 0.2] // at level 1 and from level 25
@@ -72,12 +73,13 @@ export function RocheLobeOverflow({
     return { start, end, control, dist }
   }, [accretorPos, accretorRadius, donorPos, donorRadius])
 
-  // Particle count + scaling derived from level.
+  // Particle count from level, for as much gas per length however far apart the
+  // two are.
   const particleCount = useMemo(() => {
     if (level <= 0) return 0
-    const scale = Math.sqrt(level / 25)
+    const scale = Math.sqrt(level / 25) * Math.min(1, path.dist / FULL_LENGTH)
     return Math.max(12, Math.round(BASE_PARTICLE_COUNT * scale))
-  }, [level])
+  }, [level, path])
 
   const peakAlpha = useMemo(() => {
     if (level <= 0) return 0
@@ -241,5 +243,36 @@ export function RocheLobeOverflow({
         toneMapped={false}
       />
     </points>
+  )
+}
+
+const HOST_AT: [number, number, number] = [0, 0, 0]
+const COMPANION_AT: [number, number, number] = [1.25, 0, 0]
+const COMPANION_RADIUS = 0.1
+const CIRCLES_IN_S = 75
+const ORBIT_TILT: [number, number, number] = [0.35, 0, 0.2]
+
+/** The small hot star that circles a swollen one and draws its gas over. Mount it
+ *  inside the swollen star's group. */
+export function CloseCompanion({ hostRadius, level }: { hostRadius: number; level: number }) {
+  const orbit = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    if (orbit.current) orbit.current.rotation.y = (clock.elapsedTime / CIRCLES_IN_S) * Math.PI * 2
+  })
+  return (
+    <group rotation={ORBIT_TILT}>
+      <group ref={orbit}>
+        <group position={COMPANION_AT}>
+          <Star radius={COMPANION_RADIUS} temperature={0.95} brightness={1.6} />
+        </group>
+        <RocheLobeOverflow
+          accretorPos={COMPANION_AT}
+          accretorRadius={COMPANION_RADIUS}
+          donorPos={HOST_AT}
+          donorRadius={hostRadius}
+          level={level}
+        />
+      </group>
+    </group>
   )
 }

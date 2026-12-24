@@ -191,9 +191,15 @@ export function WolfRayetPlumes({
   const hotCol = useMemo(() => new THREE.Color(hotColor), [hotColor])
   const coolCol = useMemo(() => new THREE.Color(coolColor), [coolColor])
   const tmpColor = useMemo(() => new THREE.Color(), [])
+  const worldScale = useMemo(() => new THREE.Vector3(), [])
 
   useFrame((_, delta) => {
     if (!pointsRef.current) return
+
+    // Points do not shrink with the group they are in. A star that swells in from a
+    // speck would otherwise carry its whole plume, full size, on one spot.
+    const material = pointsRef.current.material as THREE.PointsMaterial
+    material.size = particleSize * worldScale.setFromMatrixScale(pointsRef.current.matrixWorld).x
 
     // Advance ages, recycle expired plumes.
     for (let p = 0; p < activePlumes; p++) {
@@ -317,7 +323,7 @@ export function WolfRayetPlumes({
   })
 
   return (
-    <points ref={pointsRef}>
+    <points ref={pointsRef} frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute
           attach="attributes-position"

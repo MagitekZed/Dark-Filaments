@@ -10,9 +10,9 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { createPortal } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CameraDrift, CameraSway, neighbourhoodFraming, StaticCamera, DevOrbitControls } from '../cameraRig';
+import { CameraDrift, CameraSway, StaticCamera, DevOrbitControls } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
-import { sceneParamsForTier } from '../sceneParams';
+import { neighbourhoodFraming, sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
 import { useStore } from '../../store';
 

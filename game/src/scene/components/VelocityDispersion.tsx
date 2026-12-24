@@ -80,7 +80,7 @@ export function VelocityDispersion({ level }: VelocityDispersionProps) {
           <KinematicsTracer
             direction={v.dir}
             length={v.length}
-            radius={0.05}
+            radius={0.11}
             color={DISPERSION_COLOR}
           />
         </group>

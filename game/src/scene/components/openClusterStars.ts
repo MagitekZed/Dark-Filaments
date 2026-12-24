@@ -1,21 +1,22 @@
 // components/openClusterStars.ts — the star table of the T2 open cluster. PURE.
 // Shared by the T2 scene and by its small copy inside the T3 dwarf.
 
-/** Its place in the T2 scene. The cluster drifts around the scene's origin. */
-export const OPEN_CLUSTER = { center: [3, -3, -15] as [number, number, number], radius: 4.5, starCount: 45, seed: 1 };
+/** Its place in the T2 scene: just below the sun, where every screen shape always
+ *  looks. It turns about its own middle, so the tables below are built around zero. */
+export const OPEN_CLUSTER = { center: [-4.6, -5.4, 3.1] as [number, number, number], radius: 3.6, starCount: 45, seed: 1 };
 /** What is left of the molecular cloud that made it: the main cloud, and two loose
  *  pockets not yet collapsed into stars. */
-export function clusterClouds(center: readonly [number, number, number], radius: number) {
-  const at = (dx: number, dy: number, dz: number): [number, number, number] => [center[0] + dx, center[1] + dy, center[2] + dz];
+export function clusterClouds(radius: number) {
+  const at = (dx: number, dy: number, dz: number): [number, number, number] => [dx * radius, dy * radius, dz * radius];
   return {
-    main: { position: at(0, 0, 0), scale: radius * 1.9, particleCount: 2000, subBlobs: 9, innerColor: '#a890d0', midColor: '#5070b8', outerColor: '#283878' },
-    pocket1: { position: at(2.6, 1.0, -1.5), scale: radius * 0.9, particleCount: 700, subBlobs: 4, innerColor: '#c0a8e0', midColor: '#7088c0', outerColor: '#304878' },
-    pocket2: { position: at(-2.4, -0.8, 1.2), scale: radius * 0.7, particleCount: 500, subBlobs: 4, innerColor: '#9080c0', midColor: '#5060a0', outerColor: '#283060' },
+    main: { position: at(0, 0, 0), scale: radius * 1.9, particleCount: 72, subBlobs: 9, innerColor: '#a890d0', midColor: '#5070b8', outerColor: '#283878' },
+    pocket1: { position: at(0.58, 0.22, -0.33), scale: radius * 0.9, particleCount: 28, subBlobs: 4, innerColor: '#c0a8e0', midColor: '#7088c0', outerColor: '#304878' },
+    pocket2: { position: at(-0.53, -0.18, 0.27), scale: radius * 0.7, particleCount: 24, subBlobs: 4, innerColor: '#9080c0', midColor: '#5060a0', outerColor: '#283060' },
   };
 }
-export const CLUSTER_CLOUD_OPACITY = 0.55;
+export const CLUSTER_CLOUD_OPACITY = 0.3;
 
-/** Name of the group that carries that drift. */
+/** Name of the group that turns. */
 export const OPEN_CLUSTER_NAME = 'open-cluster';
 
 export function hash01(x: number): number {
@@ -49,14 +50,12 @@ function colorFromTemp(t: number, brightness: number): [number, number, number] 
 }
 
 export interface ClusterSpec {
-  center: readonly [number, number, number]
   radius: number
   starCount: number
   seed: number
 }
 
-export function clusterStars({ center, radius, starCount, seed }: ClusterSpec) {
-  const [cx0, cy0, cz0] = center
+export function clusterStars({ radius, starCount, seed }: ClusterSpec) {
   const pos = new Float32Array(starCount * 3)
   const tcol = new Float32Array(starCount * 3)
   const dur = new Float32Array(starCount)
@@ -69,9 +68,9 @@ export function clusterStars({ center, radius, starCount, seed }: ClusterSpec) {
     const cosTheta = hash01(seed * 19 + i * 5.3) * 2 - 1
     const sinTheta = Math.sqrt(1 - cosTheta * cosTheta)
 
-    pos[i * 3 + 0] = cx0 + r * sinTheta * Math.cos(phi)
-    pos[i * 3 + 1] = cy0 + r * sinTheta * Math.sin(phi) * 0.7  // slight vertical squash
-    pos[i * 3 + 2] = cz0 + r * cosTheta
+    pos[i * 3 + 0] = r * sinTheta * Math.cos(phi)
+    pos[i * 3 + 1] = r * sinTheta * Math.sin(phi) * 0.7  // slight vertical squash
+    pos[i * 3 + 2] = r * cosTheta
 
     // Temperature pulled from the young-cluster biased palette.
     const tIdx = Math.floor(hash01(seed * 23 + i * 2.9) * CLUSTER_TEMP_BIAS.length)

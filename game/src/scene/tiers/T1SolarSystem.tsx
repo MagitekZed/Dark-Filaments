@@ -23,8 +23,9 @@ export function T1SolarSystem() {
         <Nebula
           position={[110, -20, -80]}
           scale={14}
-          particleCount={2000}
-          subBlobs={5}
+          particleCount={60}
+          subBlobs={9}
+          seed={1}
           innerColor="#ffa860"
           midColor="#c85040"
           outerColor="#404088"

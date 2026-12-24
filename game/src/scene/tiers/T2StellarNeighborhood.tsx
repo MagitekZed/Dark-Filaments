@@ -13,6 +13,7 @@
 //
 // Reads the STORE only (§12.7) — no engineClient import.
 
+import { useRef } from 'react';
 import * as THREE from 'three';
 import { SolarSystem } from '../components/SolarSystem';
 import { DeepStarfield } from '../components/DeepStarfield';
@@ -20,20 +21,22 @@ import { MilkyWayBand } from '../components/MilkyWayBand';
 import { MidStarfield } from '../components/MidStarfield';
 import { DustHaze } from '../components/DustHaze';
 import { FAR_NEBULA, Nebula } from '../components/Nebula';
-import type { MiniPlanetProps } from '../components/MiniPlanet';
 import { FieldStarSystem } from '../components/FieldStarSystem';
 import { LocalBubble } from '../components/LocalBubble';
-import { Microlensing, type MicrolensTarget } from '../components/Microlensing';
-import { RocheLobeOverflow } from '../components/RocheLobeOverflow';
+import { Microlensing } from '../components/Microlensing';
+import { CloseCompanion, RocheLobeOverflow } from '../components/RocheLobeOverflow';
 import { BrownDwarfs } from '../components/BrownDwarfs';
 import { KinematicsTracer } from '../components/StellarKinematics';
 import { OpenCluster } from '../components/OpenCluster';
-import { MovingGroup, type MovingGroupMember } from '../components/MovingGroup';
+import { MovingGroupTracer } from '../components/MovingGroup';
+import { FIELD_STARS, MOVING_GROUP, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from '../components/neighbours';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
 import { useSceneLevels } from '../hooks/useEngineScene';
+import { useNamedOneShots } from '../hooks/useNamedOneShots';
+import { useStore } from '../../store';
 
 // ─── Authoring constants (lifted verbatim from the spike's T2Scene) ──────
 
@@ -47,64 +50,7 @@ export const COMPANION_STAR_TEMP = 0.30;
 export const PECULIAR_VELOCITY_DIRECTION: [number, number, number] = [0.55, 0.65, -0.30];
 export const PECULIAR_VELOCITY_COLOR = new THREE.Color(0.95, 0.45, 0.92);
 export const PECULIAR_VELOCITY_LENGTH = 6.0;
-export const PECULIAR_VELOCITY_RADIUS = 0.055;
-
-export interface FieldStar {
-  position: [number, number, number];
-  radius: number;
-  temperature: number;
-  planets: MiniPlanetProps[];
-}
-
-export const FIELD_STARS: FieldStar[] = [
-  { position: [-18, 2, -8], radius: 0.18, temperature: 0.10, planets: [
-    { orbitRadius: 0.40, orbitPeriod: 4, radius: 0.025, initialAngle: 1.8, colorA: '#1a0808', colorB: '#5a2818', colorC: '#a85838', banded: 0, noiseScale: 4.0, brightness: 0.9 } ] },
-  { position: [12, 8, -32], radius: 0.20, temperature: 0.17, planets: [
-    { orbitRadius: 0.42, orbitPeriod: 6, radius: 0.032, initialAngle: 2.0, colorA: '#180a06', colorB: '#683820', colorC: '#b86840', banded: 0, noiseScale: 4.4, brightness: 0.9 } ] },
-  { position: [-28, 6, -4], radius: 0.22, temperature: 0.22, planets: [
-    { orbitRadius: 0.45, orbitPeriod: 5, radius: 0.035, initialAngle: 2.7, colorA: '#2a1408', colorB: '#a05038', colorC: '#d8a878', banded: 0, noiseScale: 4.6, brightness: 0.95, inclination: 0.12 },
-    { orbitRadius: 0.78, orbitPeriod: 16, radius: 0.042, initialAngle: 4.4, colorA: '#1a1414', colorB: '#605040', colorC: '#a89888', banded: 0, noiseScale: 4.2, brightness: 0.85 } ] },
-  { position: [6, -8, 26], radius: 0.30, temperature: 0.35, planets: [
-    { orbitRadius: 0.80, orbitPeriod: 11, radius: 0.038, initialAngle: 0.9, colorA: '#3a2010', colorB: '#b08068', colorC: '#e8c898', banded: 0, noiseScale: 4.0, brightness: 0.95, inclination: -0.05 },
-    { orbitRadius: 1.30, orbitPeriod: 22, radius: 0.048, initialAngle: 2.6, colorA: '#10283c', colorB: '#5878a0', colorC: '#c8d8e8', banded: 0.4, noiseScale: 3.4, brightness: 0.95, showOrbitRing: true, ringOpacity: 0.12 },
-    { orbitRadius: 1.90, orbitPeriod: 44, radius: 0.058, initialAngle: 5.3, colorA: '#102a48', colorB: '#5078b0', colorC: '#a0c0e0', banded: 0.9, noiseScale: 2.8, brightness: 0.85, inclination: 0.08 } ] },
-  { position: [-4, -6, 34], radius: 0.28, temperature: 0.40, planets: [
-    { orbitRadius: 0.85, orbitPeriod: 13, radius: 0.038, initialAngle: 5.4, colorA: '#2a1a10', colorB: '#a87858', colorC: '#e8b890', banded: 0, noiseScale: 4.0, brightness: 0.95 },
-    { orbitRadius: 1.75, orbitPeriod: 40, radius: 0.075, initialAngle: 0.7, colorA: '#4a2808', colorB: '#c89060', colorC: '#f0d098', banded: 1.0, noiseScale: 3.0, brightness: 0.95, showOrbitRing: true, ringOpacity: 0.16, inclination: -0.04 } ] },
-  { position: [36, 3, -28], radius: 0.32, temperature: 0.52, planets: [
-    { orbitRadius: 0.65, orbitPeriod: 9, radius: 0.035, initialAngle: 1.7, colorA: '#28180c', colorB: '#a07858', colorC: '#d8b890', banded: 0, noiseScale: 4.2, brightness: 0.95 },
-    { orbitRadius: 1.10, orbitPeriod: 24, radius: 0.045, initialAngle: 4.1, colorA: '#0c2030', colorB: '#5078a0', colorC: '#c8d8e8', banded: 0.3, noiseScale: 3.6, brightness: 0.95 } ] },
-  { position: [-14, -3, -26], radius: 0.32, temperature: 0.58, planets: [
-    { orbitRadius: 0.75, orbitPeriod: 14, radius: 0.038, initialAngle: 5.1, colorA: '#28140c', colorB: '#a06848', colorC: '#e8b890', banded: 0, noiseScale: 4.2, brightness: 0.95 } ] },
-  { position: [-34, -4, 18], radius: 0.38, temperature: 0.68, planets: [
-    { orbitRadius: 1.40, orbitPeriod: 32, radius: 0.058, initialAngle: 3.0, colorA: '#48301a', colorB: '#c89868', colorC: '#f0d8b0', banded: 0.85, noiseScale: 2.8, brightness: 0.95, showOrbitRing: true, ringOpacity: 0.15, inclination: 0.07 } ] },
-  { position: [22, 4, -10], radius: 0.42, temperature: 0.74, planets: [
-    { orbitRadius: 0.85, orbitPeriod: 12, radius: 0.042, initialAngle: 1.2, colorA: '#2a180c', colorB: '#a07858', colorC: '#e0b890', banded: 0, noiseScale: 4.0, brightness: 0.95 },
-    { orbitRadius: 1.55, orbitPeriod: 28, radius: 0.055, initialAngle: 3.8, colorA: '#10283c', colorB: '#5078a0', colorC: '#c8d8e8', banded: 0.4, noiseScale: 3.2, brightness: 0.95, inclination: 0.1, showOrbitRing: true, ringOpacity: 0.12 } ] },
-  { position: [28, 5, 32], radius: 0.48, temperature: 0.85, planets: [
-    { orbitRadius: 0.95, orbitPeriod: 8, radius: 0.045, initialAngle: 3.2, colorA: '#3a1810', colorB: '#c87038', colorC: '#f0c878', banded: 0, noiseScale: 3.8, brightness: 1.0 } ] },
-  { position: [30, -5, 14], radius: 0.50, temperature: 0.90, planets: [
-    { orbitRadius: 1.00, orbitPeriod: 7, radius: 0.052, initialAngle: 0.6, colorA: '#481810', colorB: '#c84818', colorC: '#f0a060', banded: 0, noiseScale: 3.8, brightness: 1.0 } ] },
-  { position: [38, -2, -22], radius: 0.55, temperature: 0.95, planets: [
-    { orbitRadius: 1.20, orbitPeriod: 6, radius: 0.055, initialAngle: 4.0, colorA: '#481408', colorB: '#c83820', colorC: '#f08858', banded: 0, noiseScale: 3.6, brightness: 1.0 } ] },
-];
-
-export const MICROLENS_TARGETS: MicrolensTarget[] = [
-  { position: PLAYER_STAR_POSITION, radius: PLAYER_STAR_RADIUS },
-  ...FIELD_STARS.map((s) => ({ position: s.position, radius: s.radius })),
-];
-
-export const MOVING_GROUP_TARGETS: MovingGroupMember[] = [
-  { position: [-18, 2, -8], radius: 0.18 },
-  { position: [22, 4, -10], radius: 0.42 },
-  { position: [6, -8, 26], radius: 0.30 },
-  { position: [-14, -3, -26], radius: 0.32 },
-  { position: [-28, 6, -4], radius: 0.22 },
-];
-export const MOVING_GROUP_DIRECTION: [number, number, number] = [0.6, 0.3, -0.5];
-
-// Each Wolf-Rayet level promotes the next host in this order (B/O, hot A, hot A).
-export const WOLF_RAYET_HOST_INDICES = [11, 10, 9];
+export const PECULIAR_VELOCITY_RADIUS = 0.12;
 
 export function T2StellarNeighborhood() {
   // Engine-driven: owned upgrade levels replace the spike's mock T2Controls.
@@ -121,8 +67,14 @@ export function T2StellarNeighborhood() {
   const wolfRayet = lvl('Wolf-Rayet Star');
   const binaryPartner = owned('Binary Partner');
   const peculiarVelocity = owned('Peculiar Velocity');
-  const openCluster = owned('Open Cluster');
+  const openCluster = useNamedOneShots(2).find((m) => m.name === 'Open Cluster');
   const movingGroup = owned('Moving Group');
+
+  // Wolf-Rayet stars that came with the save are already blowing; only one bought
+  // while the player watches goes through its change.
+  const hydrated = useStore((st) => st.snapshot !== null);
+  const wolfRayetAtFirst = useRef<number | null>(null);
+  if (hydrated) wolfRayetAtFirst.current ??= wolfRayet;
 
   // Local Bubble thins the base dust haze as it stacks (engine-driven now).
   const dustDensity = 1.0 - Math.min(localBubble / 99, 1) * 0.7;
@@ -153,9 +105,9 @@ export function T2StellarNeighborhood() {
         </group>
       )}
 
-      {/* Sparse field — Wolf-Rayet promotes the hottest hosts as it stacks. */}
+      {/* Sparse field — Wolf-Rayet promotes one host per level. */}
       {FIELD_STARS.map((s, i) => {
-        const wolfRayetActive = WOLF_RAYET_HOST_INDICES.slice(0, wolfRayet).includes(i);
+        const wolfRayetNumber = WOLF_RAYET_HOSTS.indexOf(i);
         return (
           <FieldStarSystem
             key={i}
@@ -165,13 +117,17 @@ export function T2StellarNeighborhood() {
             seed={i + 1}
             planets={s.planets}
             kinematicsLevel={stellarKinematics}
-            wolfRayetActive={wolfRayetActive}
-          />
+            wolfRayetActive={wolfRayetNumber >= 0 && wolfRayetNumber < wolfRayet}
+            wolfRayetFresh={wolfRayetNumber >= (wolfRayetAtFirst.current ?? 0)}
+          >
+            {movingGroup && MOVING_GROUP.includes(i) && <MovingGroupTracer starRadius={s.radius} />}
+            {rocheLobeOverflow > 0 && i === ROCHE_LOBE_HOST && <CloseCompanion hostRadius={s.radius} level={rocheLobeOverflow} />}
+          </FieldStarSystem>
         );
       })}
 
       {localBubble > 0 && <LocalBubble level={localBubble} center={PLAYER_STAR_POSITION} />}
-      {microlensing > 0 && <Microlensing lensStars={MICROLENS_TARGETS} level={microlensing} />}
+      {microlensing > 0 && <Microlensing lensStars={FIELD_STARS} level={microlensing} />}
       {binaryPartner && (
         <FieldStarSystem
           position={COMPANION_STAR_POSITION}
@@ -192,8 +148,7 @@ export function T2StellarNeighborhood() {
         />
       )}
       {brownDwarf > 0 && <BrownDwarfs level={brownDwarf} />}
-      {openCluster && <OpenCluster />}
-      {movingGroup && <MovingGroup stars={MOVING_GROUP_TARGETS} direction={MOVING_GROUP_DIRECTION} />}
+      {openCluster && <OpenCluster freshStart={openCluster.freshStart} />}
 
       {/* Click feedback — matter pulled toward the off-center player star. */}
       <PullParticles sunPosition={PLAYER_STAR_POSITION} depthRange={[13, 20]} />

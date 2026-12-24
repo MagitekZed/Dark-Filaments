@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { discTexture } from './discTexture'
+import { puffTexture } from './arm/armTextures'
 
 interface NebulaProps {
   /** World-space center of the nebula. */
@@ -18,6 +18,8 @@ interface NebulaProps {
   outerColor?: string
   /** Initial material opacity (default 0.55). */
   opacity?: number
+  /** Scale of the group it is drawn in: points do not shrink with their group. */
+  groupScale?: number
   /** Optional ref to the pointsMaterial so external code can animate
    *  opacity directly each frame (e.g., for fade-in transitions). */
   materialRef?: React.Ref<THREE.PointsMaterial>
@@ -34,9 +36,31 @@ interface NebulaProps {
 // sub-blob has its own random color bias, so different parts of the
 // cloud read pink, magenta, blue, etc. naturally.
 //
-// Composed of Gaussian-scattered particles per sub-blob, with brightness
-// falling off radially from each sub-center. Final visual is fuzzy
-// multi-colored haze with hot bright knots and dim outer wisps.
+// Composed of Gaussian-scattered puffs per sub-blob, with brightness
+// falling off radially from each sub-center. Each puff is a large, faint,
+// uneven scrap of cloud, turned its own way and lying over many others, so
+// that none can be made out and the whole reads as gas.
+
+const PUFF_SIZE = 1.1       // of the cloud's scale
+const PUFF_LIGHT = 42       // shared out among them: more puffs, same cloud
+
+// Each point takes one of the sheet's four puffs, turned by its own angle.
+const PUFFS = {
+  onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
+    shader.vertexShader = `varying float vPuff;\n${shader.vertexShader}`.replace(
+      '#include <color_vertex>',
+      'vPuff = float( gl_VertexID );\n\t#include <color_vertex>',
+    )
+    shader.fragmentShader = `varying float vPuff;\n${shader.fragmentShader}`.replace(
+      '#include <map_particle_fragment>',
+      `float turn = vPuff * 2.4;
+      vec2 at = mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) ) * ( gl_PointCoord - 0.5 );
+      vec2 corner = vec2( mod( vPuff, 2.0 ), mod( floor( vPuff / 2.0 ), 2.0 ) );
+      diffuseColor.a *= texture2D( map, ( clamp( at + 0.5, 0.01, 0.99 ) + corner ) * 0.5 ).a;`,
+    )
+  },
+  customProgramCacheKey: () => 'nebula-puffs',
+}
 
 // Seeded RNG factory (mulberry32). Same seed → same stream of values,
 // which means identical Nebula inputs produce byte-identical geometry
@@ -76,23 +100,24 @@ function rndN(rng: () => number): number {
  *  in the same place when the one hands over to the other. */
 export const FAR_NEBULA = {
   position: [-95, 25, -120] as [number, number, number],
-  scale: 24, particleCount: 4500, subBlobs: 8,
+  scale: 24, particleCount: 96, subBlobs: 8,
   innerColor: '#ff6890', midColor: '#a850c0', outerColor: '#5878d8',
 }
 
 export function Nebula({
   position = [-90, 30, -130],
   scale = 22,
-  particleCount = 4000,
+  particleCount = 90,
   subBlobs = 7,
   innerColor = '#ff7090',
   midColor = '#b860c0',
   outerColor = '#6080d8',
   opacity = 0.55,
+  groupScale = 1,
   materialRef,
   seed,
 }: NebulaProps) {
-  const texture = useMemo(() => discTexture(), [])
+  const texture = useMemo(() => puffTexture(), [])
 
   // Primitive-only useMemo deps so inline-array `position` props don't
   // trigger regeneration on parent re-renders.
@@ -144,7 +169,7 @@ export function Nebula({
       if (colorT < 0.5) tmp.copy(inner).lerp(mid, colorT * 2)
       else              tmp.copy(mid).lerp(outer, (colorT - 0.5) * 2)
 
-      const brightness = Math.pow(1 - distFrac, 1.8) * (0.45 + rng() * 0.55)
+      const brightness = Math.pow(1 - distFrac, 1.8) * (0.45 + rng() * 0.55) * (PUFF_LIGHT / particleCount)
 
       colors[i * 3]     = tmp.r * brightness
       colors[i * 3 + 1] = tmp.g * brightness
@@ -161,11 +186,11 @@ export function Nebula({
       </bufferGeometry>
       <pointsMaterial
         ref={materialRef}
-        size={5}
-        sizeAttenuation={false}
+        size={PUFF_SIZE * scale * groupScale}
+        sizeAttenuation
         vertexColors
         map={texture}
-        alphaMap={texture}
+        {...PUFFS}
         blending={THREE.AdditiveBlending}
         depthWrite={false}
         transparent
