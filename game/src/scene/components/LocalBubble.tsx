@@ -43,7 +43,7 @@ const BUBBLE_FRAGMENT = /* glsl */`
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
     // Fresnel — strong at silhouette (rim), weak facing the camera.
     float facing = max(0.0, dot(vNormal, viewDir));
-    float fresnel = 1.0 - facing;
+    float fresnel = max(0.0, 1.0 - facing);
     // The wall is gas: it thins out at the very edge instead of ending there.
     float thins = smoothstep(0.0, 0.25, facing);
     float rim = 1.2 * pow(fresnel, 1.6) * thins;

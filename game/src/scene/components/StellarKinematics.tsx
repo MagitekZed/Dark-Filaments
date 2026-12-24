@@ -86,7 +86,7 @@ const TRACER_FRAGMENT = /* glsl */`
   varying float vT;
   varying float vFace;
   void main() {
-    float alpha = uIntensity * pow(1.0 - vT, 1.7) * smoothstep(0.0, uComesIn, vT) * vFace * vFace * vFace;
+    float alpha = uIntensity * pow(max(0.0, 1.0 - vT), 1.7) * smoothstep(0.0, uComesIn, vT) * vFace * vFace * vFace;
     gl_FragColor = vec4(uColor * alpha, alpha);
   }
 `
