@@ -222,7 +222,7 @@ The game never says this is happening. The player just feels it.
 - Tier 8–9: the word *Hold*
 - Tier 10–11: the word *Reach*
 
-The verb is small (~13pt), serif, white with the same dark glow used for flavor text (see §7). It does not announce itself. It is just *there*, where the player's finger is: on a touch screen it starts just above the fingertip, which would hide it. Quick taps share a word about once a second, so it never smears or flickers. With reduced motion it fades without drifting.
+The verb is small (~13pt), serif, white with the same dark glow used for flavor text (see §7). It does not announce itself. It is just *there*, where the player's finger is: on a touch screen it starts just above the fingertip, which would hide it. Where it would cross the Consolidate button or the hidden number, it starts just above them instead. Quick taps share a word about once a second, so it never smears or flickers. With reduced motion it fades without drifting.
 
 The verb's appearance at the post-Eridanus-pivot transition is its own quiet moment — the first time *Hold* appears under your finger, the player may pause. That pause is the descent introducing itself.
 
