@@ -1,6 +1,6 @@
 // The tap word: one word per action, and never a flicker.
 import { describe, it, expect } from 'vitest';
-import { createVerbPacer, verbForTier } from '../../ui/clickVerbs';
+import { createVerbPacer, startAbove, verbForTier } from '../../ui/clickVerbs';
 
 describe('the tap word', () => {
   it('follows the tiers, and never borrows the tier-up button\'s word', () => {
@@ -25,5 +25,28 @@ describe('the tap word', () => {
       expect(at.length).toBeGreaterThanOrEqual(9);
       expect(Math.min(...at.slice(1).map((t, i) => t - at[i]))).toBeGreaterThanOrEqual(600);
     }
+  });
+
+  // On a phone of 360x640 with the gate open: the hidden number, then the button.
+  const number = { left: 198, right: 342, top: 549, bottom: 564 };
+  const button = { left: 81, right: 279, top: 483, bottom: 525 };
+  const boxes = [number, button];
+
+  it('rises above the Consolidate button and the hidden number, never through them', () => {
+    for (const x of [90, 180, 270, 330]) {
+      for (let y = 100; y <= 640; y++) {
+        const start = startAbove(boxes, x, y);
+        for (const box of boxes) {
+          const beside = x + 30 <= box.left || x - 30 >= box.right;
+          expect(beside || start <= box.top || start - 37 >= box.bottom).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('stays at the tap when nothing is in its way', () => {
+    expect(startAbove(boxes, 180, 300)).toBe(300);
+    expect(startAbove(boxes, 30, 508)).toBe(508);
+    expect(startAbove([], 180, 508)).toBe(508);
   });
 });

@@ -2,17 +2,20 @@
 //
 // It hears the same taps the scene draws a burst for (feedback/pullEvents.ts), the
 // dev auto-taps included, and shows one word at a time: fade up, drift, gone. Which
-// word and how often is clickVerbs.ts. DISPLAY ONLY: CosmicCanvas owns the tap.
+// word, how often and clear of what is clickVerbs.ts. DISPLAY ONLY: CosmicCanvas owns the tap.
 
 import { useEffect, useState } from 'react';
 import { onPull } from '../scene/feedback/pullEvents';
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
-import { createVerbPacer, verbForTier } from './clickVerbs';
+import { createVerbPacer, startAbove, verbForTier } from './clickVerbs';
 
 // How far above the tap the word starts: clear of a fingertip, or just off the cursor.
 const ABOVE_FINGER_PX = 48;
 const ABOVE_CURSOR_PX = 14;
+
+// What stands where thumbs rest and has letters of its own, lowest first.
+const LETTERED = ['.dfui-causal', '.dfui-consolidate-btn'];
 
 interface Word {
   key: number;
@@ -29,11 +32,12 @@ export function ClickVerb() {
     return onPull(({ screenX, screenY, touch }) => {
       const now = performance.now();
       if (!showsWord(now)) return;
+      const boxes = LETTERED.flatMap((q) => document.querySelector(q)?.getBoundingClientRect() ?? []);
       setWord({
         key: now,
         text: verbForTier(selectTier(useStore.getState())),
         x: screenX,
-        y: screenY - (touch ? ABOVE_FINGER_PX : ABOVE_CURSOR_PX),
+        y: startAbove(boxes, screenX, screenY - (touch ? ABOVE_FINGER_PX : ABOVE_CURSOR_PX)),
       });
     });
   }, []);

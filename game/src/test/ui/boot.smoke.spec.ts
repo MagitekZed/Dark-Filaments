@@ -156,11 +156,17 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
     .toBeGreaterThan(massBefore);
 
   // ---- 3. a purchase increments a level (L0 → L1) and spends mass --------
-  await page.locator('.dfui-upgrade-hit').click();
+  // Quick taps on Upgrades open the sheet, and buy nothing as a card rises under them.
+  const label = (await page.locator('.dfui-upgrade-hit').boundingBox())!;
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.click(label.x + 20, label.y + 20);
+    await page.waitForTimeout(100);
+  }
   const card = cardNamed(page, BUY_UPGRADE);
   await expect(card).toBeVisible({ timeout: 10_000 });
-  // Pre-buy: level reads L0.
-  await expect(card.locator('.dfui-card-level')).toHaveText('L0');
+  // Pre-buy: every level reads L0.
+  await page.waitForTimeout(600); // a purchase would show by now, and the sheet takes taps again
+  await expect(page.locator('.dfui-card-level')).toHaveText(Array(7).fill('L0'));
 
   const massBeforeBuy = await readMass(page);
   await card.click();

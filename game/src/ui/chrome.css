@@ -440,13 +440,6 @@
   visibility: visible;
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: auto;
-  animation: dfui-sheet-settle 360ms;
-}
-
-/* Until the cards stop moving, a tap goes through them: a double tap on Upgrades
-   must not buy whatever slides under the finger. */
-@keyframes dfui-sheet-settle {
-  from, to { pointer-events: none; }
 }
 
 .dfui-sheet-grid {
@@ -558,7 +551,8 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: 4px;
+  margin-top: auto; /* the costs of a row line up, however long the texts */
+  padding-top: 4px;
 }
 
 .dfui-card-cost {

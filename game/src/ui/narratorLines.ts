@@ -11,7 +11,7 @@
 
 // Keyed by the tier the player ARRIVES at (the toTier of a tier-up).
 export const TIER_UP_LINES: Record<number, string> = {
-  // T2 Stellar Neighborhood — locked, voice-samples.md §T2 (2026-05-13).
+  // T2 Stellar Neighborhood — voice-samples.md §T2.
   2:
     'There are others. ' +
     'A thousand solar masses of stars, within sixty light-years. ' +

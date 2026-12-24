@@ -33,7 +33,7 @@ function amount(n: number): string {
 }
 
 // Mass counter. Three decimals under 1, where all of T1 happens and a tap is worth
-// 0.0012, so every tap shows and a cost never reads as reached before it is.
+// 0.0012, so every tap shows.
 export function fmtMass(n: number): string {
   return Number.isFinite(n) ? amount(n) + SUN : '—';
 }
