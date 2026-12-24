@@ -163,7 +163,7 @@ const PLANET_FRAG = /* glsl */`
       // craters (Mercury-style) — high-frequency dark patches
       if (uCraters > 0.5) {
         float craterNoise = fbm(p * 6.0);
-        float craterMask = smoothstep(0.40, 0.28, craterNoise);
+        float craterMask = 1.0 - smoothstep(0.28, 0.40, craterNoise);
         surface = mix(surface, surface * 0.45, craterMask);
       }
 
@@ -239,9 +239,9 @@ const PLANET_FRAG = /* glsl */`
           float dy = (latNorm - 0.32);
           float spotR = sqrt(dx * dx * 1.4 + dy * dy * 4.5);
 
-          float halo = smoothstep(0.150, 0.115, spotR);
-          float body = smoothstep(0.110, 0.050, spotR);
-          float eye  = smoothstep(0.045, 0.012, spotR);
+          float halo = 1.0 - smoothstep(0.115, 0.150, spotR);
+          float body = 1.0 - smoothstep(0.050, 0.110, spotR);
+          float eye  = 1.0 - smoothstep(0.012, 0.045, spotR);
           float spotAng = atan(dy, dx);
           float spiral = sin(spotAng * 2.5 + spotR * 28.0 + uTime * 0.06) * 0.5 + 0.5;
           float spotNoise = fbm(vLocalNormal * 14.0);
@@ -259,8 +259,8 @@ const PLANET_FRAG = /* glsl */`
           float dy = (latNorm - 0.36);
           float spotR = sqrt(dx * dx * 1.8 + dy * dy * 5.0);
 
-          float halo = smoothstep(0.070, 0.050, spotR);
-          float body = smoothstep(0.050, 0.018, spotR);
+          float halo = 1.0 - smoothstep(0.050, 0.070, spotR);
+          float body = 1.0 - smoothstep(0.018, 0.050, spotR);
           float spotAng = atan(dy, dx);
           float swirl = sin(spotAng * 3.0 + spotR * 42.0 + uTime * 0.10) * 0.5 + 0.5;
 
@@ -299,7 +299,7 @@ const PLANET_FRAG = /* glsl */`
           if (hitR > uRingInnerWorld && hitR < uRingOuterWorld) {
             float edgeSoft =
               smoothstep(uRingInnerWorld, uRingInnerWorld + 0.04, hitR) *
-              smoothstep(uRingOuterWorld + 0.04, uRingOuterWorld, hitR);
+              (1.0 - smoothstep(uRingOuterWorld, uRingOuterWorld + 0.04, hitR));
             surface *= 1.0 - 0.55 * edgeSoft;
           }
         }
@@ -385,10 +385,10 @@ const RING_FRAG = /* glsl */`
     // Cassini Division
     float cassiniEdge = max(fwidth(ringT), 0.001);
     float cassini = smoothstep(0.42 - cassiniEdge, 0.45, ringT) *
-                    smoothstep(0.50 + cassiniEdge, 0.47, ringT);
+                    (1.0 - smoothstep(0.47, 0.50 + cassiniEdge, ringT));
     float gap = cassini * 0.85;
 
-    float edgeFade = smoothstep(0.0, 0.05, ringT) * smoothstep(1.0, 0.92, ringT);
+    float edgeFade = smoothstep(0.0, 0.05, ringT) * (1.0 - smoothstep(0.92, 1.0, ringT));
 
     float alpha = bands * (1.0 - gap) * edgeFade * uOpacity;
 

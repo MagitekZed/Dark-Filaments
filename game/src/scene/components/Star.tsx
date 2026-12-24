@@ -124,7 +124,7 @@ const FRAGMENT_SHADER = /* glsl */`
     // sunspots — decoupled from the fast surface boil. Large-scale, slow-
     // evolving noise field so individual spots are big and long-lived.
     float spotField = fbm(p * 0.55 + vec3(uTime * 0.008, uTime * 0.005, uTime * 0.006));
-    float spot = smoothstep(0.30, 0.16, spotField);
+    float spot = 1.0 - smoothstep(0.16, 0.30, spotField);
 
     // temperature-blended color ramp
     // cool palette (red dwarf-ish)
@@ -171,7 +171,7 @@ const FRAGMENT_SHADER = /* glsl */`
     // bloom contribution drowns them). Bigger features (0.30× scale)
     // also give each spot a wider dark core that survives the bloom blur.
     float deepField = fbm(p * 0.30 + vec3(uTime * 0.0045, -uTime * 0.0035, uTime * 0.0050));
-    float deep = smoothstep(0.28, 0.14, deepField);
+    float deep = 1.0 - smoothstep(0.14, 0.28, deepField);
     vec3 deepColor = vec3(0.18, 0.06, 0.012);
     col = mix(col, deepColor, deep);
 

@@ -397,7 +397,7 @@ void main() {
   vec3 c = vec3(0.36, 0.27, 0.24) * old * (0.30 + 1.19 * b.r * b.r)
          + vec3(0.12, 0.27, 0.74) * young * (1.25 + uYoung) * (0.55 + 0.9 * b.r)
          + vec3(0.36, 0.08, 0.34) * young * a.g * 0.2;
-  gl_FragColor = vec4(c * uGain * vP.z * (1.0 + 1.6 * vW) * smoothstep(2.6, 1.7, abs(n)), 1.0);
+  gl_FragColor = vec4(c * uGain * vP.z * (1.0 + 1.6 * vW) * (1.0 - smoothstep(1.7, 2.6, abs(n))), 1.0);
 }`;
 
 // The lane on the concave edge, a thinner companion inside it, and feathers that
@@ -420,7 +420,7 @@ void main() {
   float feather = smoothstep(0.62 - 0.14 * uDust, 0.95, r.a) * smoothstep(-0.1, 0.15, d) * exp(-n * n * 0.7);
   vec4 g = texture2D(uNoise, vec2(t * 31.0, n * 1.15));
   float tau = (lane * 2.6 + inner * 1.8 + feather * 1.25 * (0.4 + 0.8 * b.g)) * (0.65 + 0.7 * g.r);
-  tau *= (0.40 + 0.85 * uDust) * uGain * vP.z * (1.0 + 0.35 * vW) * smoothstep(2.4, 1.4, abs(n));
+  tau *= (0.40 + 0.85 * uDust) * uGain * vP.z * (1.0 + 0.35 * vW) * (1.0 - smoothstep(1.4, 2.4, abs(n)));
   gl_FragColor = vec4(1.0 - exp(-tau * ${EXTINCTION}), 1.0);
 }`;
 
@@ -462,5 +462,5 @@ void main() {
   c *= mix(0.45 + 0.9 * t, 0.62 + 0.6 * t + 0.5 * (streak.r - 0.5) + 0.4 * (fine.b - 0.5), outside);
   float tau = (smoothstep(0.5, 1.0, swirl.g) * 1.1 * smoothstep(0.25, 0.8, lump.r) + smoothstep(0.55, 1.0, fine.a) * 0.35) * (0.4 + 0.9 * grit.g) * outside;
   c *= exp(-tau * ${EXTINCTION});
-  gl_FragColor = vec4(c * uGain * exp(-r / 26.0) * mix(0.45, 1.0, smoothstep(0.0, 14.0, r)) * smoothstep(88.0, 60.0, r), 1.0);
+  gl_FragColor = vec4(c * uGain * exp(-r / 26.0) * mix(0.45, 1.0, smoothstep(0.0, 14.0, r)) * (1.0 - smoothstep(60.0, 88.0, r)), 1.0);
 }`;
