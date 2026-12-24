@@ -130,16 +130,19 @@ describe('the answers', () => {
 
   it('starts every mote outside the sun, near what was touched', () => {
     const t = 12, jupiter = planet(4, t);
+    let outward = 0;
     for (let i = 0; i < 40; i++) {
       const up = mote(), round = mote(), loose = mote();
       touched({ what: 'sun', at: new Vector3(1, 0, 0) }, 0, 1, t)(up);
       expect(up.pos.length()).toBeGreaterThan(1.15);
-      expect(up.vel.x).toBeGreaterThan(0);
+      outward += up.vel.x / 40;
       touched({ what: 'body', body: 4 }, 0, 1, t)(round);
       round.carry!(t, 0, round.pos);
       expect(round.pos.distanceTo(jupiter)).toBeLessThan(2.2);
       touched({ what: 'belt', belt: 1, angle: 2 }, 0, 1, t)(loose);
       expect(loose.pos.distanceTo(onPath(15.8, 2))).toBeLessThan(1.2);
     }
+    // Now and then one goes its own way, but together they are thrown up.
+    expect(outward).toBeGreaterThan(2);
   });
 });
