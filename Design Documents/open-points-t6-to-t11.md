@@ -1,0 +1,85 @@
+# Open Points for T6 to T11
+
+> Everything the rules review of 2026-12-24 left for the step in which T6 to T11 are planned together on paper. Nothing here is decided. A **proposal** is what the review suggested; the owner decides. What does hold is in [CLAUDE.md](../CLAUDE.md).
+
+The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [visual-design.md](visual-design.md) §3 and §9 and [voice-samples.md](voice-samples.md) are notes to start from, not plans.
+
+---
+
+## What the pictures show
+
+**The order of the pictures.** From full to empty is right. Three things need another look. Andromeda is there from the start of T6 and is also something one buys. T8 shows many threads before T9 shows one. The gas between the few galaxies of T6 is in truth far too thin to be seen. *Proposal:* Andromeda is there from the start, small and far off, and buying it brings it close. T8 shows only the swarm we belong to, T9 then reveals the thread, and T10 the web.
+
+**T6 has to be fuller than T4.** This much is decided. Separate galaxies leave black between them, so T6 must be planned as a full picture from the start, with its galaxies close together. In pictures of the finished tiers T4 has only 2 percent nearly black, T5 74 to 78 percent. The strength of the colors goes down from T1 (36 to 40 on a scale to 100) to T4 and T5 (23 to 24), so T6 has room to be more colorful than all of them.
+
+**The move into T6.** It should be the longest of all, and the moves after it slower and quieter. All moves so far take nine seconds, so there is room both ways. The old notes ask for a fanfare; that no longer fits, because nothing in a move may flare.
+
+**How color leaves.** The old plan lets warm colors go first and ends in cool white. Real stars go the other way: blue ones die first, small red ones last, and light from far away turns redder as space grows. But by the plan's own time table almost all stars are out by T9 or T10, so red last lights do not fit T11 either. Color and time table must be planned together. *Proposal:* blue goes first, then white and gold, and the last lights are small, dim and red. Another way: gas and glow turn cool and vanish, while the stars that remain turn red. The color changes a little with each loss and each tier-up. It cannot follow the long number, which hardly changes at first.
+
+**Few separate lights on a phone in T11.** The old plan lets the player drag sideways to see the others. The view belongs to the game, so this needs another answer. *Proposal:* one small light alone on a phone, with the rest out of sight, may be stronger than being able to visit them all.
+
+**A black hole.** Still open, and to be discussed with the owner before T5 is finished. They like the idea of one black hole seen from close up, once, late in the game, when black holes are among the last large things left. But our galaxy has one in its center, and T5 shows that center. At the size of T5 the real one would be millions of times too small to see; the game shows six stars circling a point where nothing can be seen, which is how the real one was found. A black hole can only be seen while something near it still shines, so it has to come before the last lights go out.
+
+## Taps
+
+**How taps grow and weaken.** The idea is one of the best in the game: strongest at T6, almost nothing at T11, and never mentioned. The old plan does it with movement and strain; now it has to be done with light. *Proposal:* the strength of a tap is how far its light reaches. In T1 to T3 the thing that was touched answers. In T4 and T5 the light runs through the whole picture. In T6 it goes from galaxy to galaxy, and all of them answer. In T7 to T9 it travels more slowly and stops sooner. In T10 it sets out and fades before it arrives. In T11 it stays under the finger. That is also what happens when space grows too fast, and it fits the last tap word, *Reach*. How T6 can feel larger than T4 this way is still open.
+
+**What the player does after T6.** There are no new kinds of upgrades and no extras after T6. That rule does not say why one still opens the game. *Proposal:* the player can touch the places that are left and find that each answers more weakly, until one no longer does.
+
+## Loss
+
+**What can be lost.** The old plan lets every purchase drift away. In reality gravity holds the near things together: the sun, the clusters, our galaxy and its neighbors. Only far places are carried off by the growing of space, and the near ones end much later, when their stars burn out. *Proposal:* in T7 and T8 distant places go out of reach. From T9 to T11 what the player built goes dark, the oldest places last. Strangers first, home last.
+
+**How a loss looks.** The documents have three versions: the place drifts a little and stays; it disappears and leaves a gap; it dims and leaves a faint point. *Proposal:* it grows redder and dimmer, stops moving, and is gone. The place where it was stays dark, and its last line stands there, where its first line stood.
+
+**The first great loss.** The owner wanted to look at Eridanus again at this step. Open are when in T7 it comes, and whether the name may stay: the constellation is real, but nothing in the sky is called the Eridanus Reach. *Proposal:* in the middle of T7, on an ordinary visit, with no tier-up near it, because at the start of T7 two lines, a new name and a falling number would all come at once, and the T7 arrival line is meant for a player who does not know yet. The name could stay as the one exception, because it answers the last tap word. A real name would be the Eridanus Cluster.
+
+**How the number falls.** It stands at about eight trillion. One text says that each loss takes one, others that it ends near zero. Both cannot be true: with 50 losses it would still read about eight trillion. It is said to count pairs of places that can still reach each other. Eight trillion pairs is about four million places, and the first lost place would take about four million pairs, each later one fewer. *Proposal:* one at the first loss, then more each time, down to nothing. That a small first drop is followed by ever larger ones is a choice for the story and does not follow from the science. The value itself, 8,419,302,776,043, is a stand-in and needs a reason.
+
+**The mass after T6.** The counter would go on rising while the sky empties. *Proposal:* a loss takes its real mass away. A falling number must then not block the next purchase. This also settles whether something that is lost stops giving mass. The rule "everything bought keeps working" was written with the first half in mind.
+
+**What happens while nobody is there.** The documents say two opposite things: nothing moves without the player, and things are lost while the player is away. If nothing moves, staying away stops the end; if everything does, the player misses what the game is for. *Proposal:* small losses go on, and the great ones with a name, and the end itself, wait until somebody is there.
+
+**No way to slow it.** The drafts *Coherence Shield* (T10) and *Vigil* (T11) slow what is seen breaking apart. Nothing the player buys may slow the loss, so both should go.
+
+## Pace and paths
+
+**How long the second half is.** By the table of targets a player who buys everything climbs for 10 to 15 days and then loses for 18 to 26. A player who buys only what is needed climbs for 7 to 12 days and loses for 30 to 43. That was never decided on purpose. It has to be settled before T7 gets its numbers. *Proposal:* a shorter second half, for example three weeks up and ten days down.
+
+**Buying everything or only what is needed.** The plan has two endings, but most players will be somewhere in between, and nobody plays twice side by side. Open is what one sees that is different. *Proposal:* one ending for all, and what one built is what one loses: a fuller sky has more to go dark, and it goes faster.
+
+**Which tier turns it around.** The documents name T6, T8, T9 and T10, because they count two different things. *Proposal:* write both down. Whoever bought everything is faster in every tier from T7 on, because there are no extras left to pay for. Counted from the beginning, buying everything becomes the shorter way during T10.
+
+**Upgrades after T6.** The old drafts for T7 to T11 hold about 30 upgrades, some of a new kind, which the rule about no new choices forbids. Several names are invented and need real ones: *Recession Compensation*, *Coherence Shield*, *Inertial Quiet*, *Last Reach*. *Velocity Dispersion* is used in T3 and again in T6.
+
+**Built in seven steps, undone in seven.** Galactic Bulge is built in seven levels, each with its line. The old notes let the same gesture return once in T7 or T8, where something comes apart step by step. The bulge the player built is still there inside the later tiers, so it could be the thing that goes dark in seven steps. It must not be an extra that only some players buy.
+
+**What pulls by itself** should become rarer in the second half.
+
+## The narrator
+
+**How the narrator changes on the way down.** Sentences get shorter, numbers begin to hurt, and the different kinds of lines become one. The drafts for T8 to T10 do not do this yet: the T10 draft has long sentences, while the T4 line has three short ones.
+
+**The thread about the oldest light.** Fifteen to twenty lines through all eleven tiers, to be written in one go. The first warm ones belong in T1 to T5, so some lines will be added to finished tiers. Two things to correct: in most of the sample lines this light "hums", and light does not hum. There is a true fact to build on, because real sound waves ran through the young universe and their pattern can still be measured in this light. And the lines should not look special, since every line now appears in the same wave.
+
+**Sound.** The review did not look at the plans for sound ([design-notes.md](design-notes.md) §12). They should be read once before the sound for T5 is made. One of them reaches through all eleven tiers: the low tone of the title music is to cool and fade with the oldest light, down to silence.
+
+**The title.** In T9 the word *Filament* stands at the top of the upgrade menu, and the title of the game explains itself. The T9 draft says "We are a thread" and does not use the word.
+
+## The end and after
+
+**The last picture.** Open are whether there is a button that ends it (*The End*), whether the picture turns fully black, and whether the last words stand alone. The rule says that the end is never quite reached, and the plan for the ending shows it reached. *Proposal:* no button. The last connection waits until the player is there and then breaks by itself. The last light keeps getting weaker and never quite goes out.
+
+**The list of what was lost** (called the Inventory in older texts). The plan from May puts faint points into a made-up spiral. Since then all places sit inside each other in one space, and it is decided that the way back through them opens after the end. *Proposal:* every lost place is a faint point where it really stood. The player moves back in through them, down to the first sun, and each tells its line again. A plain list can stand beside it. It is there by itself after the end, not bought, and holds only what was lost. How many that are follows from what gets built; T1 to T4 have 15 named things that are bought once.
+
+**A second universe.** A finished universe should be kept, and starting again should bring no bonus and never wipe a finished one. Today the game keeps only one. This belongs to the ending and the settings page. *Proposal:* no hours and no dates in a list of universes, because they invite players to beat their own time.
+
+## Science that has to be corrected
+
+- **Virgo.** Our group of galaxies is not falling into the Virgo Cluster; it is moving away from it ([Nagamine and Loeb 2003](https://arxiv.org/pdf/astro-ph/0204249)). T7 is modeled on that cluster, and M87, which a draft line loses, is the galaxy at its center. Either we are not that cluster, or the line needs another galaxy.
+- **Laniakea** is not held together and will come apart ([On the definition of superclusters, 2015](https://arxiv.org/pdf/1502.04584)). The T8 line calls it "bound". The true fact suits the game better: the largest things we have named are already coming apart.
+- **Andromeda.** That we merge with it is no longer certain; a study from 2025 gives about even odds within ten billion years ([Nature Astronomy](https://www.nature.com/articles/s41550-025-02563-1)). *Proposal:* no date in T6. "Andromeda answers" can stay.
+- **The oldest light** is expected to be too weak to detect within about three trillion years ([Krauss and Scherrer 2007](https://arxiv.org/pdf/0704.0221)). By the time table that is T8, not T11.
+- **The time table against the tiers.** At the time given for T8 nothing outside our own small group can be reached any more, yet T8 to T10 are about gathering ever larger things. *Proposal:* from T7 on we see more and hold less. The T7 arrival line already says so.
+- **The last mass** (5×10²² M☉) counts what has ever been seen. What can still be reached is about twelve times less.
+- **"Leaves the observable universe"** in a draft line breaks the rule about the edge of reach. What counts is what can still be reached.
