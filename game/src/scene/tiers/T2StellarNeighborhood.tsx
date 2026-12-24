@@ -74,9 +74,9 @@ const HALF_AT = 8, WITH_PARTNER = 1.5;
 const HOT = { far: [0.42, 0.66, 1.35], near: [0.86, 0.97, 1.16], flash: [0.62, 0.80, 1.25] } satisfies Record<string, Rgb>;
 /** Motes of a tap before any are added, and about how many seconds they fall for. */
 const PER_TAP = 9, FALL_FOR = 1.2;
-/** More motes than this in the air at once share their light, or together they would drown
- *  the sun in white. */
-const AT_FULL_LIGHT = 45;
+/** As many motes as may be in the air at full light, those of one strong tap. More of them
+ *  share it, or fast tapping would drown the sun in white and the dark sky in grey. */
+const AT_FULL_LIGHT = 30;
 /** How much brighter a tap on it makes the wind of a Wolf-Rayet star. */
 const GUST = 1.4;
 /** How far from the middle of the sun a mote lands, just above its face; and how large and
@@ -101,14 +101,15 @@ function tapPower(microlensing: number, partner: boolean, wolfRayet: number, mov
 }
 
 /** What T2 makes of a tap. */
-function useTaps(owned: Owned, strength: ReturnType<typeof tapPower>) {
+function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPower>) {
   const clock = useThree((s) => s.clock), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene);
-  const plain = useStore((s) => s.plainTaps);
   const now = useRef({ owned, strength });
   now.current = { owned, strength };
   return useMemo(() => {
     if (plain) return { depthRange: [13, 20] as const };
     const crowd = { motes: 0, at: 0 };
+    /** How much of its light each mote has left. */
+    const share = () => Math.min(1, Math.sqrt(AT_FULL_LIGHT / Math.max(1, crowd.motes)));
     const respond: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) => {
       const { owned } = now.current, swell = scene.userData.starSwell ?? STAR_SWELL;
       const places = {
@@ -119,9 +120,10 @@ function useTaps(owned: Owned, strength: ReturnType<typeof tapPower>) {
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, owned, places, swell, solarNow(clock, gl), t);
       crowd.motes += PER_TAP + now.current.strength.more;
       answer(touch, owned, places);
-      const setOut = setsOut(touch, owned, places, swell, sunTurned(t), eye.position, t), speed = Math.sqrt(swell / STAR_SWELL);
+      const setOut = setsOut(touch, owned, places, swell, sunTurned(t), eye.position, t), speed = Math.sqrt(swell / STAR_SWELL), light = share();
       const tapped = (m: Mote) => {
         setOut(m);
+        if (m.tint) m.tint = dim(m.tint, light);
         m.vel.multiplyScalar(speed);
       };
       return owned.partner ? inPairs(tapped) : tapped;
@@ -133,10 +135,10 @@ function useTaps(owned: Owned, strength: ReturnType<typeof tapPower>) {
       const grown = (scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL;
       crowd.motes *= Math.exp(-Math.max(0, t - crowd.at) / FALL_FOR);
       crowd.at = t;
-      const share = Math.min(1, Math.sqrt(AT_FULL_LIGHT / Math.max(1, crowd.motes)));
-      return { ...strength, size: strength.size * grown, trail: strength.trail * grown, tint: { far: dim(strength.tint.far, share), near: dim(strength.tint.near, share) } };
+      const light = share();
+      return { ...strength, size: strength.size * grown, trail: strength.trail * grown, tint: { far: dim(strength.tint.far, light), near: dim(strength.tint.near, light) } };
     };
-    return { answer: respond, power, onLand: feedSun, absorbRadius: LANDS_AT, flash: LANDING, drag: 0.5, nearest: 14, softCapAlive: 400 };
+    return { answer: respond, power, onLand: feedSun, absorbRadius: LANDS_AT, flash: LANDING, drag: 0.5, nearest: 14, maxParticles: 700, softCapAlive: 400 };
   }, [plain, clock, gl, scene]);
 }
 
@@ -161,7 +163,8 @@ export function T2StellarNeighborhood() {
   const inSight: Owned = {
     partner: binaryPartner, streams: rocheLobeOverflow > 0, dwarfs: brownDwarf, wolfRayets: wolfRayet, cluster: !!openCluster,
   };
-  const taps = useTaps(inSight, useMemo(() => tapPower(microlensing, binaryPartner, wolfRayet, movingGroup), [microlensing, binaryPartner, wolfRayet, movingGroup]));
+  const plainTaps = useStore((s) => s.plainTaps);
+  const taps = useTaps(plainTaps, inSight, useMemo(() => tapPower(microlensing, binaryPartner, wolfRayet, movingGroup), [microlensing, binaryPartner, wolfRayet, movingGroup]));
 
   // Local Bubble thins the base dust haze as it stacks.
   const dustDensity = 1.0 - Math.min(localBubble / 99, 1) * 0.7;
@@ -247,7 +250,8 @@ export function T2StellarNeighborhood() {
 
       <TouchLights owned={inSight} lensing={microlensing} />
       {wolfRayet > 0 && <WindShells />}
-      <PullParticles sunPosition={PLAYER_STAR_POSITION} sunSwell={STAR_SWELL} maxParticles={700} {...taps} />
+      {/* Built afresh for the plain taps: how large it may draw a mote is set only once. */}
+      <PullParticles key={plainTaps ? 'plain' : 'answered'} sunPosition={PLAYER_STAR_POSITION} sunSwell={STAR_SWELL} {...taps} />
     </>
   );
 }
