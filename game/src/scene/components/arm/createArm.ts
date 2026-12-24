@@ -103,7 +103,7 @@ const BLUE_LAG = 18;
 // Each hangs over the dark side of the arm and lets gas down, onto the arm at
 // distance s along it, on its own clock. The periods share no factors, so five
 // clouds never fall into a rhythm.
-const CLOUDS: ReadonlyArray<{ at: Vec3; s: number; every: number }> = [
+export const CLOUDS: ReadonlyArray<{ at: Vec3; s: number; every: number }> = [
   // All in frame at every window shape.
   { at: [22, 6.5, 31], s: 50, every: 19 },
   { at: [26, 6, 13], s: 85, every: 23 },

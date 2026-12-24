@@ -10,11 +10,6 @@ export interface Synergy {
   kind?: 'additive';
 }
 
-export interface SynergyVariant {
-  provider: string;
-  text: string;
-}
-
 export interface Upgrade {
   name: string;
   tier: number;
@@ -37,9 +32,9 @@ export interface Upgrade {
   synergies: Synergy[];
   carryMpsMult?: number; // hidden channel (Subhalo, T3)
   completionist: boolean;
+  /** What the narrator says of its first purchase, or of each level. */
   desc?: string;
   descByLevel?: string[];
-  synergyVariants?: SynergyVariant[];
 }
 
 export interface Carry {
@@ -186,6 +181,20 @@ export interface Milestone {
   mass?: number;
 }
 
+/** A line the narrator owes: what it speaks of, and the level reached (of an arrival, the
+ *  tier). The words are looked up when it is spoken. */
+export interface DueLine {
+  of: string;
+  level: number;
+}
+
+export interface NarratorMemory {
+  /** Lines not heard yet, the next one first. */
+  due: DueLine[];
+  /** The lines of quiet minutes this universe has heard. */
+  quiet: string[];
+}
+
 // Save v5 payload (scaffold plan §4.6). Clean break from the prototype's v4:
 // canonical carry.* names throughout — no mpsFloor/mpcFloor/apsFloor relics.
 export interface SavePayloadV5 {
@@ -193,5 +202,7 @@ export interface SavePayloadV5 {
   savedAt: number;
   schemaSig: string;
   game: EngineState;
+  /** Kept by the page, not by the engine. Older saves have none. */
+  narrator?: NarratorMemory;
   meta: { appBuild: string; lastTier: number };
 }

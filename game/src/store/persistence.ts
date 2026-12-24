@@ -85,6 +85,7 @@ export function boot(): BootDecision {
 function startFrom(stored: SavePayloadV5 | null): BootDecision {
   const decision = decideBoot(stored && JSON.stringify(stored));
   ownSave = decision.mode === 'restore' ? stored?.savedAt : undefined;
+  storeApi.getState().setNarrator(decision.mode === 'restore' ? stored?.narrator : undefined);
   sendInit({
     type: 'INIT',
     state: decision.state,
@@ -101,8 +102,9 @@ function otherTabsSave(): SavePayloadV5 | null {
 }
 
 // handleSave — the ONLY place a SavePayloadV5 reaches localStorage. The worker built
-// the payload from the authoritative state.
-function handleSave(payload: SavePayloadV5): void {
+// the payload from the authoritative state; what the narrator remembers is added here.
+function handleSave(fromWorker: SavePayloadV5): void {
+  const payload = { ...fromWorker, narrator: storeApi.getState().narrator };
   // A universe that has not been begun is not kept.
   if (storeApi.getState().appView === 'title') return;
   // Asked for before this tab stepped aside; the other tab has played on since.
@@ -172,5 +174,6 @@ function devHoldsClock(): boolean {
 // store/scene reflect T1 at once. Dev settings go back to their defaults with it.
 export function resetUniverse(): void {
   clearLocalSave();
+  storeApi.getState().setNarrator();
   sendInit({ type: 'INIT', state: null, params: DEFAULT_PARAMS, offlineSec: 0 });
 }

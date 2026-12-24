@@ -23,6 +23,10 @@ export const SUN_IN_NEIGHBOURHOOD = {
  *  draws the sun with radius 1.) The other suns swell the same way, from points. */
 export const STAR_SWELL = SUN_IN_NEIGHBOURHOOD.sunRadius / SUN_IN_NEIGHBOURHOOD.scale;
 
+/** How fast a circling camera goes. Per frame the azimuth advances by
+ *  `radPerSec * delta * 60`, so the steady angular velocity is `radPerSec * 60` rad/s. */
+export const DRIFT_RAD_PER_SEC = 0.0008;
+
 export interface DriftFraming {
   fov: number;
   /** Lens for a tall window, where `fov` would cut the scene off at the sides. */
@@ -38,7 +42,7 @@ export interface DriftFraming {
    * flat ring. Undefined / 0 = the original flat orbit (the generic title drift).
    */
   verticalAmp?: number;
-  /** Per-framing orbit speed (rad/s); falls back to DRIFT_RAD_PER_SEC. */
+  /** Per-framing orbit speed; falls back to DRIFT_RAD_PER_SEC. */
   radPerSec?: number;
   /** Point on the ground plane (x, z) to orbit and look at. Default: the origin. */
   center?: readonly [number, number];

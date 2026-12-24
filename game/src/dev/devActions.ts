@@ -54,6 +54,7 @@ export const TIME_SKIP_PRESETS: ReadonlyArray<{ label: string; seconds: number }
 // what you arrive with is what a player would have.
 export function devSkipToTier(tier: number): void {
   storeApi.getState().startJump('jump');
+  storeApi.getState().setNarrator(); // what waits to be said belongs to where we were
   sendSkipToTier(tier);
 }
 

@@ -1,0 +1,82 @@
+// Where a narrator line stands (ui/linePlace.ts).
+import { describe, expect, it } from 'vitest';
+import { placeLine, type Around, type Box } from '../../ui/linePlace';
+
+const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
+const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
+const WIDE = { width: 340, height: 90 }, NARROW = { width: 240, height: 120 };
+const place = (around: Partial<Around>, shapes = [WIDE, NARROW]) => {
+  const { shape, ...at } = placeLine(shapes, { free: FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
+  return { ...at, ...shape };
+};
+const gap = (b: Box, c: { x: number; y: number; r: number }) =>
+  Math.hypot(Math.max(b.x - c.x, 0, c.x - b.x - b.width), Math.max(b.y - c.y, 0, c.y - b.y - b.height)) - c.r;
+
+describe('placeLine', () => {
+  it('stands beside its thing, close to it and off it, wherever that is', () => {
+    for (const x of [40, 200, 380]) for (const y of [130, 400, 700]) {
+      const thing = { x, y, r: 40 }, line = place({ thing: [thing] });
+      expect(gap(line, thing)).toBeGreaterThan(0);
+      expect(gap(line, thing)).toBeLessThan(60);
+    }
+  });
+
+  it('stays in the free part, clear of the readouts', () => {
+    for (const y of [60, 110, 720]) {
+      const line = place({ thing: [{ x: 200, y, r: 50 }] });
+      expect(line.y).toBeGreaterThanOrEqual(READOUTS.height);
+      expect(line.x).toBeGreaterThanOrEqual(FREE.x);
+      expect(line.x + line.width).toBeLessThanOrEqual(FREE.x + FREE.width);
+      expect(line.y + line.height).toBeLessThanOrEqual(FREE.y + FREE.height);
+    }
+  });
+
+  it('keeps out of the way its thing will take, or waits beside it for one that is still to come', () => {
+    const now = { x: 100, y: 500, r: 20 }, later = [160, 220, 280].map((x) => ({ ...now, x }));
+    const line = place({ thing: [now], later });
+    expect(gap(line, now)).toBeLessThan(60);
+    for (const c of later) expect(gap(line, c)).toBeGreaterThan(0);
+    expect(gap(place({ thing: [{ ...now, x: -300 }], later }), later[0])).toBeLessThan(60);
+  });
+
+  it('goes around what is bright, in a narrower shape if that helps', () => {
+    const sun = { x: 340, y: 300, r: 60 }, thing = { x: 150, y: 400, r: 30 };
+    const line = place({ thing: [thing], heart: [sun] });
+    expect(gap(line, sun)).toBeGreaterThanOrEqual(0);
+    expect(gap(line, thing)).toBeGreaterThan(0);
+  });
+
+  it('hangs in the upper third when it speaks of nothing in particular, or of something out of the picture', () => {
+    for (const thing of [[], [{ x: 900, y: 400, r: 30 }]]) {
+      const line = place({ thing });
+      expect(line.y + line.height / 2).toBeLessThan(FREE.y + FREE.height / 3);
+      expect(line.lean).toBe(0.5);
+    }
+  });
+
+  it('stays where it is when it is placed again, and follows its thing when the menu moves the picture', () => {
+    // Below the bright cloud there would be room that touches nothing.
+    const heart = [{ x: 206, y: 458, r: 105 }], thing = { x: 240, y: 200, r: 80 };
+    const first = place({ thing: [thing], heart }, [WIDE]);
+    expect(gap(first, thing)).toBeLessThan(60);
+    expect(place({ thing: [thing], heart, from: first }, [WIDE])).toEqual(first);
+    expect(place({ thing: [{ ...thing, x: 246 }], heart, from: first }, [WIDE])).toEqual(first);
+    const moved = { x: 240, y: 560, r: 60 };
+    expect(gap(place({ thing: [moved], from: first }, [WIDE]), moved)).toBeLessThan(60);
+  });
+
+  it('touches as little as it can where it fits nowhere, and rather what is not there yet', () => {
+    const free = { x: 24, y: 24, width: 300, height: 250 }, size = { width: 280, height: 150 };
+    const label = { x: 80, y: 260, width: 160, height: 40 }, button = { x: 20, y: 200, width: 300, height: 100 };
+    const line = place({ free, taken: [READOUTS, label, { ...button, maybe: true }] }, [size]);
+    expect(line.y).toBeGreaterThanOrEqual(READOUTS.height);
+    expect(line.y + line.height).toBeLessThanOrEqual(label.y);
+  });
+
+  it('leans toward its thing', () => {
+    const wide = { free: { x: 24, y: 24, width: 1232, height: 500 }, taken: [], heart: [] };
+    const beside = (x: number, blocked: number) => place({ ...wide, thing: [{ x, y: 270, r: 240 }], heart: [{ x: blocked, y: 270, r: 200 }] }).lean;
+    expect(beside(300, -200)).toBe(0);
+    expect(beside(980, 1500)).toBe(1);
+  });
+});

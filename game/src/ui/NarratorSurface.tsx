@@ -1,310 +1,174 @@
-// ui/NarratorSurface.tsx — ephemeral fading narrator lines (scaffold §3 G5).
+// ui/NarratorSurface.tsx — the narrator's fading lines on the screen (visual-design §7).
 //
-// ── Two-voice UI rule: this is the FADING NARRATOR register ──────────────
-// Two ephemeral surfaces, both narrator prose ("we"), both fading (never
-// persistent):
-//   1. Tier-up line — fires on a tier-up (off selectRecentTierUp). Centered,
-//      top-third, large serif italic. Uses the LOCKED authored lines in
-//      narratorLines.ts; tiers without a locked line show nothing.
-//   2. First-purchase fade-in — fires the first time an upgrade is purchased
-//      (off selectRecentPurchase), or at every level for upgrades with a line
-//      per level (rule in narratorQueue.ts). Smaller, offset slot. Uses the
-//      engine's authored flavor via getUpgradeFlavor (this is the
-//      relocation the flavor-relocation rule calls for — the narrator-voice
-//      flavor moves off the persistent card to a one-time fade-in).
+// Who speaks and when is narrator.ts. Here a line is broken into rows, given its place
+// (linePlace.ts), lit by one wave of light (narrator.css) and faded out. It stands still. It
+// moves only if the menu opens or closes, or the window changes, while it is there.
 //
-// Engine dedup note (flavor-relocation rule "engine dedups against idle
-// interjection scheduling"): both fire from one-shot snapshot riders that the
-// worker clears after the next snapshot, but a rider can appear on more than one
-// snapshot before clearing, so we dedup by a stable key (from->to for tier-up;
-// name@tier:level for purchases) and queue lines so two rapid events do not
-// overlap; who speaks next is decided in narratorQueue.ts. v0.1 has no
-// idle-interjection scheduler yet; when one lands it shares this queue.
-//
-// NO new authoring (§11): tier-up lines come from narratorLines.ts (locked),
-// first-purchase lines from the engine's authored fields. Missing → nothing.
+// The narrator's voice is serif and italic, fades, and is never kept on the screen (Two-voice
+// UI rule).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
-import { UPGRADES } from '../engine';
-import type { Upgrade } from '../engine';
-import { storeApi, useStore } from '../store';
-import { selectRecentPurchase, selectRecentTierUp } from '../store/selectors';
-import { shellAwaited } from '../scene/components/solar/solarNow';
-import { tierUpLineFor } from './narratorLines';
-import { addLine, holdFor, lineForPurchase, purchaseKey, type NarratorLine } from './narratorQueue';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useStore } from '../store';
+import { selectConsolidation, selectTier } from '../store/selectors';
+import { whereabouts } from '../scene/whereabouts';
+import { placeLine, type Box, type Place } from './linePlace';
+import { Narrator, type Said } from './narrator';
+import { ARRIVAL, waveMs } from './narratorQueue';
+import './narrator.css';
 
-// ─── Timing. The holds are the shortest; a long line stays longer (holdFor). ──
-const TIER_UP_FADE_IN_MS = 1500;
-const TIER_UP_HOLD_MS = 8000;
-const TIER_UP_FADE_OUT_MS = 5000;
+/** How wide a line may be, in pixels: the one that finds the better place is taken. */
+const WIDTHS = [340, 250], ARRIVAL_WIDTHS = [720, 560];
+/** An arrival's line with more letters than this has smaller ones. */
+const LONG = 120;
+/** The soft edge of the wave and the room beside the letters, in em (narrator.css). */
+const EDGE = 8.8;
 
-const FP_FADE_IN_MS = 800;
-const FP_HOLD_MS = 6000;
-const FP_FADE_OUT_MS = 3000;
-const FP_QUEUE_GAP_MS = 500;
-// The mass and rate readouts end above this (chrome.css). No line starts higher, so a
-// long one grows down the sky rather than up into the numbers.
-const UNDER_READOUTS = 'var(--df-under-readouts)';
-const ARRIVAL_TOP = `clamp(${UNDER_READOUTS}, 15%, 160px)`;
-// How fast a purchase line leaves when a tier arrival needs the surface.
-const YIELD_FADE_MS = 500;
-// Magnetosphere speaks of a shell around the Earth, which rises once the Earth comes
-// into the picture. Its line waits for that, but not for ever.
-const WAITS_FOR_THE_EARTH = 'Magnetosphere';
-const LOOK_AGAIN_MS = 250;
-const WAIT_AT_MOST_MS = 18000;
-
-// First-purchase slots — all in the top third. The top row hangs from under the
-// readouts, like the arrival lines; the others are centered on their height, unless
-// that would lift them into the readouts. Each upgrade hashes deterministically to one
-// slot. Slots are EDGE-PINNED (a margin in from the left or right edge, text aligned to
-// that edge) and the width is capped, so the whole line is on screen at any width.
-const CENTERED_BELOW_READOUTS = (percent: number) => ({
-  top: `${percent}%`,
-  transform: `translateY(max(-50%, calc(${UNDER_READOUTS} - ${percent}dvh)))`,
-});
-const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; transform?: string }> = [
-  { top: ARRIVAL_TOP, side: 'left' },
-  { top: ARRIVAL_TOP, side: 'right' },
-  { ...CENTERED_BELOW_READOUTS(26), side: 'left' },
-  { ...CENTERED_BELOW_READOUTS(26), side: 'right' },
-  { ...CENTERED_BELOW_READOUTS(33), side: 'left' },
-  { ...CENTERED_BELOW_READOUTS(33), side: 'right' },
-];
-
-// T4's galactic center sits upper left, and these are bought to be seen there.
-// Their lines keep to the right so they never cover what they describe.
-const SPEAKS_FROM_THE_RIGHT = new Set(['Galactic Bulge', 'Sagittarius B2', 'Active Nucleus']);
-
-// These appear in the upper part of a phone's sky, where the slots are. Their lines hang
-// below them.
-const HANGS_AT = (percent: number) => ({ top: `max(${UNDER_READOUTS}, ${percent}%)`, side: 'right' as const });
-const HAS_ITS_OWN_PLACE: Record<string, (typeof FP_POSITIONS)[number]> = {
-  'Wolf-Rayet Star': HANGS_AT(27),
-  'Globular Cluster': HANGS_AT(36),
-};
-
-// Above the open menu on a phone the picture has moved up to where the slots are: there
-// every line hangs from right under the readouts.
-const OVER_THE_MENU = { top: UNDER_READOUTS, transform: undefined };
-
-function slotForKey(key: string): number {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < key.length; i++) {
-    h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
-  }
-  // Right-hand slots are the odd ones.
-  if (SPEAKS_FROM_THE_RIGHT.has(key)) return (h % (FP_POSITIONS.length / 2)) * 2 + 1;
-  return h % FP_POSITIONS.length;
+interface Row {
+  text: string;
+  width: number;
+}
+interface Block {
+  rows: Row[];
+  width: number;
+  height: number;
+  /** Pixels of an em. */
+  em: number;
 }
 
-const UPGRADE_BY_NAME = new Map<string, Upgrade>(UPGRADES.map((u) => [u.name, u]));
+/** The rows a line breaks into, as the browser sets it in at most this width. */
+function setIn(ruler: HTMLElement, text: string, widest: number): Block {
+  ruler.style.maxWidth = `${widest}px`;
+  ruler.replaceChildren(...text.split(' ').flatMap((word) => [Object.assign(document.createElement('span'), { textContent: word }), ' ']));
+  const rows: Row[] = [];
+  let top = -Infinity, left = 0;
+  for (const word of ruler.querySelectorAll('span')) {
+    const box = word.getBoundingClientRect();
+    if (box.top > top + 4) {
+      rows.push({ text: '', width: 0 });
+      left = box.left;
+    }
+    top = box.top;
+    const row = rows[rows.length - 1];
+    row.text += (row.text && ' ') + word.textContent;
+    row.width = box.right - left;
+  }
+  return { rows, width: Math.max(...rows.map((r) => r.width)), height: ruler.offsetHeight, em: parseFloat(getComputedStyle(ruler).fontSize) };
+}
 
-type Phase = 'fading-in' | 'hold' | 'fading-out' | 'yielding' | 'idle';
+const MARGIN = 24;
+/** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
+ *  on its way there. The settings wheel, the long number, "Upgrades", and above that
+ *  Consolidate, which may come at any time, in T1 with a line under it. */
+const WHEEL = 76, NUMBER = { width: 230, height: 150 }, UPGRADES = { width: 160, height: 56 };
+const CONSOLIDATE = { width: 300, height: 52, line: 24 };
+
+function around(of: string): Parameters<typeof placeLine>[1] {
+  const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
+  const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
+  const under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
+  const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x: x - 16, y: y - 10, width: width + 32, height: height + 20 };
+  });
+  return {
+    free: { x: MARGIN, y: MARGIN, width: width - 2 * MARGIN, height: height - 2 * MARGIN },
+    taken: [
+      ...readouts,
+      { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
+      { x: width - NUMBER.width, y: height - NUMBER.height, ...NUMBER },
+      { x: (width - UPGRADES.width) / 2, y: height - UPGRADES.height, ...UPGRADES },
+      { x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready },
+    ],
+    ...whereabouts(of, innerWidth, innerHeight),
+  };
+}
 
 export function NarratorSurface() {
-  const recentTierUp = useStore(useShallow(selectRecentTierUp));
-  const recentPurchase = useStore(useShallow(selectRecentPurchase));
-
-  // The last event heard. The riders can repeat while they ride, then go null,
-  // so forgetting on null lets a new universe speak its lines again.
-  const heardTierUpRef = useRef<string | null>(null);
-  const heardPurchaseRef = useRef<string | null>(null);
-  const queueRef = useRef<NarratorLine[]>([]);
-  const playingRef = useRef(false);
-  const timersRef = useRef<number[]>([]);
-  const waitingSinceRef = useRef<number | null>(null);
-
-  const { right: besideMenu, bottom: overMenu } = useStore((s) => s.menuCover);
-  const [active, setActive] = useState<NarratorLine | null>(null);
-  const [phase, setPhase] = useState<Phase>('idle');
-  const activeRef = useRef<NarratorLine | null>(null);
-
-  const clearTimers = useCallback(() => {
-    for (const t of timersRef.current) window.clearTimeout(t);
-    timersRef.current = [];
+  const [said, setSaid] = useState<Said | null>(null);
+  useEffect(() => {
+    const narrator = new Narrator(setSaid);
+    const look = () => narrator.setPresent(document.visibilityState === 'visible' && !useStore.getState().activeModal);
+    const touched = () => narrator.touched();
+    look();
+    const modals = useStore.subscribe((now, before) => now.activeModal !== before.activeModal && look());
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('pointerdown', touched);
+    window.addEventListener('keydown', touched);
+    return () => {
+      narrator.stop();
+      modals();
+      document.removeEventListener('visibilitychange', look);
+      window.removeEventListener('pointerdown', touched);
+      window.removeEventListener('keydown', touched);
+    };
   }, []);
 
-  // playNext recurses to drain the queue. The recursion goes through a ref so
-  // the callback does not reference itself before declaration (the chained
-  // setTimeout reads playNextRef.current, set once below).
-  const playNextRef = useRef<() => void>(() => {});
-
-  const playNext = useCallback(() => {
-    const waits = (line: NarratorLine) => {
-      if (line.source !== WAITS_FOR_THE_EARTH || !shellAwaited()) return false;
-      waitingSinceRef.current ??= Date.now();
-      return Date.now() - waitingSinceRef.current < WAIT_AT_MOST_MS;
-    };
-    if (!queueRef.current.some((line) => line.source === WAITS_FOR_THE_EARTH)) waitingSinceRef.current = null;
-    const next = queueRef.current.find((line) => !waits(line));
-    if (!next) {
-      playingRef.current = false;
-      activeRef.current = null;
-      setActive(null);
-      setPhase('idle');
-      clearTimers();
-      if (queueRef.current.length > 0) {
-        timersRef.current.push(window.setTimeout(() => playNextRef.current(), LOOK_AGAIN_MS));
-      }
-      return;
-    }
-    queueRef.current = queueRef.current.filter((line) => line !== next);
-    clearTimers();
-    playingRef.current = true;
-    activeRef.current = next;
-    setActive(next);
-    setPhase('fading-in');
-    const tierUp = next.kind === 'arrival';
-    const fadeIn = tierUp ? TIER_UP_FADE_IN_MS : FP_FADE_IN_MS;
-    const hold = holdFor(next.text, tierUp ? TIER_UP_HOLD_MS : FP_HOLD_MS);
-    const fadeOut = tierUp ? TIER_UP_FADE_OUT_MS : FP_FADE_OUT_MS;
-    timersRef.current.push(window.setTimeout(() => setPhase('hold'), fadeIn));
-    timersRef.current.push(window.setTimeout(() => setPhase('fading-out'), fadeIn + hold));
-    timersRef.current.push(
-      window.setTimeout(() => playNextRef.current(), fadeIn + hold + fadeOut + FP_QUEUE_GAP_MS),
-    );
-  }, [clearTimers]);
-
-  // Keep the recursion target current (set in an effect, not during render).
-  useEffect(() => {
-    playNextRef.current = playNext;
-  }, [playNext]);
-
-  // An arrival line belongs to the transition playing right now, so it does not wait
-  // for the line on screen to finish: that one bows out quickly.
-  const speak = useCallback(
-    (line: NarratorLine) => {
-      queueRef.current = addLine(queueRef.current, line);
-      if (!playingRef.current) {
-        playNext();
-      } else if (line.kind === 'arrival') {
-        clearTimers();
-        setPhase('yielding');
-        timersRef.current.push(window.setTimeout(() => playNextRef.current(), YIELD_FADE_MS));
-      }
-    },
-    [playNext, clearTimers],
+  return (
+    <>
+      <p className="dfui-line-spoken" aria-live="polite">{said?.text}</p>
+      {said && <Line key={said.text} {...said} />}
+    </>
   );
+}
 
-  // Another universe has taken this one's place (its clock went back), or the scene has
-  // been cut to another tier (no tier-up came with it): the lines still waiting, and the
-  // one on screen, belong to what was there before.
-  useEffect(
-    () =>
-      storeApi.subscribe(({ snapshot: now }, { snapshot: before }) => {
-        if (!now || !before || now === before) return;
-        const cut = now.currentTier !== before.currentTier && !now.recentTierUp;
-        if (now.tickCount >= before.tickCount && !cut) return;
-        clearTimers();
-        queueRef.current = [];
-        playNextRef.current();
-      }),
-    [clearTimers],
-  );
+function Line({ text, of, leaves }: Said) {
+  const arrival = of === ARRIVAL;
+  const style = !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
+  const cover = useStore((s) => s.menuCover);
+  const ruler = useRef<HTMLDivElement>(null);
+  const [block, setBlock] = useState<(Block & Omit<Place<Block>, 'shape'>) | null>(null);
+  const placed = useRef<Place<Block>>(null);
 
-  // Tier-up → the locked authored line (if one exists for that tier).
-  useEffect(() => {
-    if (!recentTierUp) {
-      heardTierUpRef.current = null;
-      return;
-    }
-    const key = `${recentTierUp.fromTier}->${recentTierUp.toTier}`;
-    if (heardTierUpRef.current === key) return;
-    heardTierUpRef.current = key;
-    const text = tierUpLineFor(recentTierUp.toTier);
-    if (text) speak({ text, source: 'arrival', kind: 'arrival' });
-  }, [recentTierUp, speak]);
-
-  // Purchase → the engine's authored flavor line (if this purchase speaks).
-  useEffect(() => {
-    if (!recentPurchase) {
-      heardPurchaseRef.current = null;
-      return;
-    }
-    const key = purchaseKey(recentPurchase);
-    if (heardPurchaseRef.current === key) return;
-    heardPurchaseRef.current = key;
-    const upgrade = UPGRADE_BY_NAME.get(recentPurchase.name);
-    const text = lineForPurchase(upgrade, recentPurchase);
-    if (text) speak({ text, source: recentPurchase.name, kind: upgrade?.maxLevels === 1 ? 'named' : 'stackable' });
-  }, [recentPurchase, speak]);
-
-  // Cleanup timers on unmount.
-  useEffect(() => () => clearTimers(), [clearTimers]);
-
-  // Fades are written straight to the element. React cannot do this one: the line
-  // has to be drawn at 0 before it is told to go to 1, or the browser sees no
-  // change to animate and the text simply appears.
-  const lineRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const el = lineRef.current;
-    if (!el || !active) return;
-    const arrival = active.kind === 'arrival';
-    const fadeTo = (opacity: number, ms: number, ease: string) => {
-      el.style.transition = `opacity ${ms}ms ${ease}, top var(--df-menu-moves), transform var(--df-menu-moves)`;
-      el.style.opacity = String(opacity);
+    const place = () => {
+      const room = around(of), before = placed.current;
+      // Once it is there it keeps its rows, as long as they fit, and the side they are set to.
+      const shapes = before && before.shape.width <= room.free.width ? [before.shape]
+        : (arrival ? ARRIVAL_WIDTHS : WIDTHS).map((w) => setIn(ruler.current!, text, Math.min(w, room.free.width)));
+      const { shape, ...where } = (placed.current = { ...placeLine(shapes, { ...room, from: before }), ...(before && { lean: before.lean }) });
+      setBlock({ ...shape, ...where });
     };
-    if (phase === 'fading-in') {
-      el.style.transition = 'none';
-      el.style.opacity = '0';
-      void el.offsetWidth; // makes the browser take the 0 into account
-      fadeTo(1, arrival ? TIER_UP_FADE_IN_MS : FP_FADE_IN_MS, 'ease-out');
-    } else if (phase === 'fading-out') {
-      fadeTo(0, arrival ? TIER_UP_FADE_OUT_MS : FP_FADE_OUT_MS, 'ease-in');
-    } else if (phase === 'yielding') {
-      fadeTo(0, YIELD_FADE_MS, 'ease-out');
-    }
-  }, [active, phase]);
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [text, of, arrival, cover]);
 
-  if (!active) return null;
-
-  const tierUp = active.kind === 'arrival';
-  const slot = HAS_ITS_OWN_PLACE[active.source] ?? FP_POSITIONS[slotForKey(active.source)];
-  const pos = tierUp ? null : overMenu ? { ...slot, ...OVER_THE_MENU } : slot;
-  // The size of an arrival line depends on the window (chrome.css).
-  const arrivalClass = active.text.length > 120 ? 'dfui-arrival dfui-arrival-long' : 'dfui-arrival';
+  let after = 0;
+  const speed = block ? (block.rows.reduce((sum, r) => sum + r.width, 0) + EDGE * block.em) / waveMs(text) : 1;
+  const rows = block?.rows.map((r, i) => {
+    const style = {
+      transform: `translate(${(block.width - r.width) * block.lean}px, ${i * 1.35}em)`,
+      '--after': `${after}ms`,
+      '--takes': `${(r.width + EDGE * block.em) / speed}ms`,
+    } as CSSProperties;
+    after += r.width / speed;
+    return { text: r.text, style };
+  });
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: `0 ${besideMenu}px 0 0`,
-        pointerEvents: 'none',
-        zIndex: 3, // under the chrome (4)
-        userSelect: 'none',
-        WebkitUserSelect: 'none',
-      }}
-      className={`dfui-narrator ${besideMenu ? 'dfui-beside-menu' : ''}`}
-      aria-hidden
-    >
-      <div
-        ref={lineRef}
-        className={tierUp ? arrivalClass : undefined}
-        style={{
-          position: 'absolute',
-          top: tierUp ? ARRIVAL_TOP : pos!.top,
-          left: tierUp ? '50%' : pos!.side === 'left' ? '6%' : undefined,
-          right: tierUp ? undefined : pos!.side === 'right' ? '6%' : undefined,
-          transform: tierUp ? 'translateX(-50%)' : pos!.transform,
-          maxWidth: tierUp ? '720px' : 'min(340px, 62%)',
-          width: tierUp ? '92%' : undefined,
-          textAlign: tierUp ? 'center' : pos!.side,
-          fontFamily: "'Cormorant Garamond', 'Cormorant', Georgia, serif",
-          fontWeight: 400,
-          fontStyle: 'italic',
-          fontSize: tierUp ? undefined : '16pt',
-          lineHeight: 1.35,
-          textWrap: 'balance', // no word left alone on a last row
-          color: tierUp ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.85)',
-          WebkitTextStroke: tierUp ? '0.4px rgba(0,0,0,0.55)' : '0.3px rgba(0,0,0,0.45)',
-          paintOrder: 'stroke fill',
-          textShadow: 'var(--df-glow)',
-        }}
-      >
-        {active.text}
-      </div>
-    </div>
+    <>
+      <div ref={ruler} className={`${style} dfui-ruler`} aria-hidden />
+      {block && rows && (
+        <div
+          className={style}
+          style={{
+            width: block.width,
+            height: block.height,
+            transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)`,
+            ...(leaves && { opacity: 0, '--leaves': `${leaves}ms` }),
+          } as CSSProperties}
+          aria-hidden
+        >
+          {[' dfui-line-dark', ''].map((dark) =>
+            rows.map(({ text, style }, i) => (
+              <div key={i + dark} className="dfui-line-row" style={style}>
+                <div className={'dfui-line-sweep' + dark}><span>{text}</span></div>
+              </div>
+            )),
+          )}
+        </div>
+      )}
+    </>
   );
 }

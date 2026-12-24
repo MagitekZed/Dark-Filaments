@@ -1,65 +1,45 @@
-// ui/narratorQueue.ts — what the fading narrator says for a purchase, and in
-// what order. PURE (no React), unit-tested in src/test/engine/narrator_queue.test.ts.
+// ui/narratorQueue.ts — which purchases the narrator speaks of, in what order, and for how
+// long. PURE. Unit-tested in src/test/engine/narrator_queue.test.ts.
 //
-// Which purchases speak:
-//   - Most upgrades: one line, on the first purchase (reaching level 1). Keyed
-//     to the level rather than to "seen this session", so a reload does not
-//     make a sixth purchase repeat the first-purchase line.
-//   - descByLevel upgrades (Galactic Bulge): each level has its own locked line,
-//     so every level speaks once.
-//
-// synergyVariants (Roche Lobe Overflow, HII Region) are deliberately NOT spoken.
-// They were written for text that stayed on a card and could change; here the
-// variant would be the only line ever heard, and the science of both Local Bubble
-// variants is in question. The base line speaks until the user decides.
+// Every line written for a purchase is spoken once in a universe: of most upgrades the one
+// for the first purchase, of Galactic Bulge one for each of its seven levels.
 
-import { getUpgradeFlavor } from '../engine';
-import type { Upgrade } from '../engine';
+import { UPGRADES } from '../engine';
+import type { DueLine, Upgrade } from '../engine';
+import { TIER_UP_LINES } from './narratorLines';
 
-export interface PurchaseEvent {
-  name: string;
-  tier: number;
-  level: number;
+/** What an arrival's line is `of`; its level is the tier. */
+export const ARRIVAL = 'arrival';
+
+const BY_NAME = new Map<string, Upgrade>(UPGRADES.map((u) => [u.name, u]));
+
+/** The words of a line, or '' where none were written. */
+export function wordsOf({ of, level }: DueLine): string {
+  if (of === ARRIVAL) return TIER_UP_LINES[level] ?? '';
+  const upgrade = BY_NAME.get(of);
+  if (upgrade?.descByLevel) return upgrade.descByLevel[level - 1] ?? '';
+  return (level === 1 && upgrade?.desc) || '';
 }
 
-/** The line this purchase speaks, or '' for silence. */
-export function lineForPurchase(upgrade: Upgrade | undefined, purchase: PurchaseEvent): string {
-  if (!upgrade) return '';
-  const everyLevelSpeaks = (upgrade.descByLevel?.length ?? 0) > 0;
-  if (!everyLevelSpeaks && purchase.level !== 1) return '';
-  return getUpgradeFlavor(upgrade, purchase.level, null);
-}
+/** An arrival first, then the named things, then the rest. */
+const rank = ({ of }: DueLine): number => (of === ARRIVAL ? 0 : BY_NAME.get(of)?.maxLevels === 1 ? 1 : 2);
 
-/** Identity of a purchase event. The snapshot rider can repeat, so the surface
- *  uses this to hear each purchase once. */
-export function purchaseKey(purchase: PurchaseEvent): string {
-  return `${purchase.name}@${purchase.tier}:${purchase.level}`;
-}
-
-/** How long a line stays, in ms: long enough to read through without hurrying. */
-export function holdFor(text: string, atLeastMs: number): number {
-  return Math.max(atLeastMs, text.split(' ').length * 300);
-}
-
-export interface NarratorLine {
-  text: string;
-  /** Who is speaking: an upgrade's name, or the arrival itself. */
-  source: string;
-  kind: 'arrival' | 'named' | 'stackable';
-}
-
-const ORDER = { arrival: 0, named: 1, stackable: 2 } as const;
-
-/** Add a line to those waiting.
- *  - A newer line from the same upgrade replaces its older one: seven quick bulge
- *    levels speak for the bulge as it is now, not as it was a minute ago.
- *  - Named structures speak before stackables; otherwise first come, first heard.
- *  - An arrival clears the stackables of the tier being left, but a named
- *    structure still waiting keeps its one chance to be heard. */
-export function addLine(waiting: readonly NarratorLine[], line: NarratorLine): NarratorLine[] {
-  const kept = waiting.filter(
-    (w) => w.source !== line.source && !(line.kind === 'arrival' && w.kind === 'stackable'),
-  );
-  const at = kept.findIndex((w) => ORDER[w.kind] > ORDER[line.kind]);
+/** Adds a line to those due, after all of its own rank. Only the latest arrival counts. */
+export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
+  if (due.some((d) => d.of === line.of && d.level === line.level)) return [...due];
+  const kept = due.filter((d) => line.of !== ARRIVAL || d.of !== ARRIVAL);
+  const at = kept.findIndex((d) => rank(d) > rank(line));
   return at < 0 ? [...kept, line] : [...kept.slice(0, at), line, ...kept.slice(at)];
 }
+
+// ── how long, in ms ─────────────────────────────────────────────────────────
+
+const words = (text: string): number => text.split(' ').length;
+
+/** The wave of light crosses the words about as fast as one reads. */
+export const waveMs = (text: string): number => 400 + 115 * words(text);
+/** Then they stand, long enough to be read twice. */
+export const staysMs = (text: string): number => Math.max(8000, 500 * words(text));
+/** From the start of the wave until they can have been read once. A line cut short before
+ *  that is spoken again. */
+export const heardMs = (text: string): number => 1000 + 260 * words(text);

@@ -399,13 +399,8 @@
 
       const desc = document.createElement("div");
       desc.className = "u-desc";
-      // Initial text routes through the flavor helper so an unowned tiered
-      // upgrade (level 0) displays its L1 preview line. render() updates this
-      // on every tick to keep per-level arcs and synergy-variant swaps in sync.
-      // `state` is passed for synergy-variant resolution; at boot all levels
-      // are 0 so no provider fires and behavior is identical to the pre-variant
-      // path, but passing state keeps the call shape uniform with render().
-      desc.textContent = global.DF.sim.core.getUpgradeFlavor(u, 0, state);
+      // An unowned tiered upgrade shows its first line. render() keeps it at the owned level.
+      desc.textContent = global.DF.sim.core.getUpgradeFlavor(u, 0);
 
       const buyRow = document.createElement("div");
       buyRow.className = "u-buy-row";
@@ -1269,13 +1264,8 @@
         refs.level.textContent = L > 0 ? ("Lv " + L) : "—";
       }
 
-      // Flavor text: refresh from the helper every render so per-level arcs
-      // (descByLevel — today: T3 Galactic Bulge's 7-line arc) follow the
-      // current owned level, and synergy-variant text (synergyVariants —
-      // today: T2 Roche Lobe Overflow B/C, T3 HII Region D) swaps in the
-      // moment the relevant provider is owned. For upgrades with neither
-      // field the helper is a no-op assignment of the same string.
-      const flavor = global.DF.sim.core.getUpgradeFlavor(u, L, state);
+      // Galactic Bulge has a line for each level.
+      const flavor = global.DF.sim.core.getUpgradeFlavor(u, L);
       if (refs.desc.textContent !== flavor) refs.desc.textContent = flavor;
 
       if (maxed) {

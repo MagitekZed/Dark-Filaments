@@ -15,7 +15,7 @@ export {
   UPGRADES, DEFAULT_PARAMS, SAVE_VERSION, TIERS,
 } from './data';
 export {
-  selfContrib, synergyMult, computeRates, cost, getUpgradeFlavor,
+  selfContrib, synergyMult, computeRates, cost,
   // computeMpc/Mps/Aps retained as named exports for harness parity even though
   // computeRates is the live path — the prototype exports them and parity asserts on them.
   computeMpc, computeMps, computeAps,
@@ -32,5 +32,5 @@ export {
 } from './save';
 export type {
   EngineState, SavePayloadV5, Upgrade, Carry, Params, EngineSnapshot,
-  Action, TierMeta, BuyLogEntry, Milestone,
+  Action, TierMeta, BuyLogEntry, Milestone, DueLine, NarratorMemory,
 } from './types';

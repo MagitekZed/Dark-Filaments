@@ -13,7 +13,7 @@
 //   SettingsGear (top-right) · the Upgrades label (bottom-center, always there) ·
 //   Consolidate (when the gate is ready) · UpgradeMenu. Beside the open menu
 //   the root is as much smaller as the menu is large, so nothing at its edges is ever
-//   under it. The fading narrator (NarratorSurface, ReturnSurface) is outside the root.
+//   under it. The fading narrator (NarratorSurface) is outside the root.
 //
 // When nobody has touched the game for half a minute all of it dims (useAtRest), and
 // Consolidate less than the rest. The narrator does not.
@@ -42,11 +42,12 @@ import { Consolidate } from './Consolidate';
 import { SettingsGear } from './SettingsGear';
 import { UpgradeMenu } from './UpgradeMenu';
 import { NarratorSurface } from './NarratorSurface';
-import { ReturnSurface } from './ReturnSurface';
 import { useAtRest } from './useAtRest';
 import './chrome.css';
 
 const ONBOARDING_TAP_BREATHE = 3;
+// The menu opens and closes in less (chrome.css).
+const MENU_MOVES_MS = 500;
 
 export function GameChrome() {
   const menuOpen = useStore((s) => s.menuOpen);
@@ -62,7 +63,9 @@ export function GameChrome() {
   useEffect(() => onPull(() => setTapCount((c) => Math.min(c + 1, ONBOARDING_TAP_BREATHE))), []);
 
   const [menuEverOpened, setMenuEverOpened] = useState(false);
+  const menuMoved = useRef(-Infinity);
   const openMenu = useCallback((open: boolean) => {
+    menuMoved.current = performance.now();
     if (open) setMenuEverOpened(true);
     storeApi.getState().setMenuOpen(open);
   }, []);
@@ -79,6 +82,11 @@ export function GameChrome() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen, openMenu]);
+
+  const onUpgrades = () => {
+    // On a slow phone it is still under the finger at the second of two quick taps.
+    if (performance.now() - menuMoved.current >= MENU_MOVES_MS) openMenu(!menuOpen);
+  };
 
   const onConsolidate = useCallback(() => {
     openMenu(false); // the move to the next tier has the whole window
@@ -110,7 +118,7 @@ export function GameChrome() {
           data-ui
           aria-expanded={menuOpen}
           aria-controls="upgrade-menu"
-          onClick={() => openMenu(!menuOpen)}
+          onClick={onUpgrades}
         >
           <span className="dfui-upgrade-hairline" />
           Upgrades
@@ -124,9 +132,7 @@ export function GameChrome() {
         <UpgradeMenu />
       </div>
 
-      {/* Fading narrator surfaces — fixed, each at its own height. */}
       <NarratorSurface />
-      <ReturnSurface />
     </>
   );
 }

@@ -72,7 +72,7 @@ export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProg
   stepAnswers(dt);
 
   FRAME.uTime.value = now;
-  FRAME.uHalf.value.set(gl.domElement.width / 2, gl.domElement.height / 2);
+  gl.getDrawingBufferSize(FRAME.uHalf.value).divideScalar(2);
   FRAME.uWindFront.value.set(progress.windFront, progress.gust);
   for (let i = 0; i < SHELLS.length; i++) {
     const { planet, size, strength } = SHELLS[i], a = orbitAngle(planet, now);

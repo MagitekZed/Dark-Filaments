@@ -51,11 +51,7 @@ export const selectLeavesSomethingInT1 = (s: GameStore): boolean =>
 
 export const selectCausalConnections = (s: GameStore): number => s.snapshot?.causalConnections ?? 0;
 
-export const selectRecentPurchase = (s: GameStore) => s.snapshot?.recentPurchase ?? null;
-
 export const selectRecentTierUp = (s: GameStore) => s.snapshot?.recentTierUp ?? null;
-
-export const selectOfflineReturn = (s: GameStore) => s.snapshot?.offlineReturn ?? null;
 
 export const selectPaused = (s: GameStore): boolean => s.snapshot?.paused ?? false;
 
