@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
 import { Star } from './Star'
 import { Swell } from './Swell'
+import { useGlide } from '../hooks/useGlide'
 
 interface RocheLobeOverflowProps {
   /** Accretor (e.g., the player star) — receives the mass. */
@@ -28,7 +29,8 @@ interface RocheLobeOverflowProps {
 // Visual: a glowing particle stream from the donor to the accretor,
 // curved via a quadratic Bezier to suggest the Coriolis deflection
 // real accretion streams show. Particle count + brightness scale with
-// upgrade level (sqrt curve, L25 is the calibrated baseline).
+// upgrade level (sqrt curve, L25 is the calibrated baseline). Gas that is
+// new comes up out of the dark, among what was flowing already.
 //
 // It shows in two places: at a close pair beside the player's sun, from the
 // first level on (CloseCompanion), and between the player's own sun and its
@@ -37,7 +39,7 @@ interface RocheLobeOverflowProps {
 const BASE_PARTICLE_COUNT = 900  // particles at L25 baseline (more for vortex density)
 const FULL_LENGTH         = 2.3  // of the stream those are for
 const STREAM_FLOW_PERIOD  = 1.4  // seconds per particle traversal
-const STARTS_IN_S         = 4    // for a new stream to reach its full light
+const COMES_UP_S          = 4    // for new gas to reach its full light
 const STREAM_BOW          = 0.35 // perpendicular curve amount (× binary distance)
 const PARTICLE_SIZE       = [0.12, 0.2] // at level 1 and from level 25
 // Vortex shape: particles disperse around the donor and funnel toward
@@ -86,18 +88,18 @@ export function RocheLobeOverflow({
     return Math.max(12, Math.round(BASE_PARTICLE_COUNT * scale))
   }, [level, path])
 
-  const peakAlpha = useMemo(() => {
-    if (level <= 0) return 0
-    return Math.min(0.95, 0.4 + 0.6 * Math.sqrt(level / 99))
-  }, [level])
+  const lightNow = useGlide(Math.min(0.95, 0.4 + 0.6 * Math.sqrt(level / 99)), false, COMES_UP_S)
+  const sizeNow = useGlide(PARTICLE_SIZE[0] + (PARTICLE_SIZE[1] - PARTICLE_SIZE[0]) * Math.min(1, Math.sqrt(level / 25)), false, COMES_UP_S)
+  /** 0..1 per particle, how far it has come up. Those added later start at nothing. */
+  const lit = useRef<number[]>(Array.from({ length: particleCount }, () => (fresh ? 0 : 1))).current
 
-  // Pre-allocated phase offsets so each particle sits at a different
-  // point along the stream and the flow reads as continuous.
-  const phaseOffsets = useMemo(() => {
-    const arr = new Float32Array(particleCount)
-    for (let i = 0; i < particleCount; i++) arr[i] = i / Math.max(1, particleCount)
-    return arr
-  }, [particleCount])
+  // Each particle's place along the stream. Steps of the golden ratio spread any
+  // number of them evenly, so more gas finds its place between what is there and
+  // nothing has to move for it.
+  const phaseOffsets = useMemo(
+    () => Float32Array.from({ length: particleCount }, (_, i) => (i * 0.618034) % 1),
+    [particleCount],
+  )
 
   // Per-particle angular offset around the central stream axis — gives
   // each particle its own position on the vortex's circular cross-section.
@@ -168,7 +170,10 @@ export function RocheLobeOverflow({
 
     const baseProgress = (elapsed.current / STREAM_FLOW_PERIOD) % 1.0
     const globalSwirl = elapsed.current * VORTEX_SWIRL_HZ * Math.PI * 2
-    const light = peakAlpha * (fresh ? THREE.MathUtils.smoothstep(elapsed.current, 0, STARTS_IN_S) : 1)
+    const light = lightNow(delta)
+    const material = pointsRef.current.material as THREE.PointsMaterial
+    material.size = sizeNow(delta)
+    const comesUp = Math.min(delta, 0.1) / COMES_UP_S
 
     for (let i = 0; i < particleCount; i++) {
       const phase = (baseProgress + phaseOffsets[i] + 1.0) % 1.0
@@ -212,7 +217,8 @@ export function RocheLobeOverflow({
       // Warm orange palette. Brightness rises toward the accretor end
       // (gas heating up as Kepler velocities increase / shock-impact),
       // and per-particle jitter adds bright sparkles in the mix.
-      const brightness = 2.2 * (0.45 + 0.55 * t) * light * brightnessJitter[i]
+      lit[i] = Math.min(1, (lit[i] ?? 0) + comesUp)
+      const brightness = 2.2 * (0.45 + 0.55 * t) * light * THREE.MathUtils.smoothstep(lit[i], 0, 1) * brightnessJitter[i]
       colArr[i * 3 + 0] = 1.00 * brightness
       colArr[i * 3 + 1] = 0.70 * brightness
       colArr[i * 3 + 2] = 0.32 * brightness
@@ -238,7 +244,6 @@ export function RocheLobeOverflow({
         />
       </bufferGeometry>
       <pointsMaterial
-        size={PARTICLE_SIZE[0] + (PARTICLE_SIZE[1] - PARTICLE_SIZE[0]) * Math.min(1, Math.sqrt(level / 25))}
         sizeAttenuation
         map={texture}
         vertexColors
