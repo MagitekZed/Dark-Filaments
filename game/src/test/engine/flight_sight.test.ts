@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { ARRIVAL, createSight, restingAt, STARS_THERE, type View } from '../../scene/flight/createSight';
+import { ARRIVAL, CIRCLING, createSight, restingAt, seenAtRest, STARS_THERE, type View } from '../../scene/flight/createSight';
 import { goingIn, SWING } from '../../scene/flight/flightPath';
 import { useFlight } from '../../scene/flight/flightState';
 import { UNIT } from '../../scene/flight/sightShaders';
@@ -44,14 +44,14 @@ const told = (name: string): Record<string, THREE.IUniform> => {
 
 /** Where the nth star beyond the hole is seen, from the middle of the window in half heights,
  *  worked out as VS_NEAR does (sightShaders.ts). */
-function seen(n: number, view: View): [number, number] {
+function seen(n: number, view: View, place?: THREE.Vector3): [number, number] {
   let stars!: THREE.InstancedBufferGeometry;
   sight.scene.traverse((o) => {
     if ((o as THREE.Mesh).geometry instanceof THREE.InstancedBufferGeometry) stars = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
   });
   const { uImages, uEye, uTurn } = told('uImages');
   const images = (uImages.value as THREE.DataTexture).image.data as Float32Array, eye = uEye.value as THREE.Vector3;
-  const to = new THREE.Vector3().fromBufferAttribute(stars.getAttribute('aAt'), 6 + n).sub(eye), r = eye.length();
+  const to = (place?.clone() ?? new THREE.Vector3().fromBufferAttribute(stars.getAttribute('aAt'), CIRCLING + n)).sub(eye), r = eye.length();
   const down = eye.clone().divideScalar(-r), ahead = to.dot(down), from = Math.acos(ahead / to.length());
   const side = to.clone().addScaledVector(down, -ahead).normalize(), less = Math.sqrt(1 - r / ahead);
   const at = Math.sqrt(from / less / Math.PI) * (images.length / 4 - 1), i = Math.floor(at);
@@ -89,5 +89,15 @@ describe('the sight at the center', () => {
     });
     // And none leaves the window.
     for (const [x] of places.flat()) expect(Math.abs(x)).toBeLessThan(wide ? 16 / 9 : 412 / 915);
+  });
+
+  it('knows about where a circling star will appear as the view leaves', () => {
+    const rest = restingAt(1), view = viewAt(seconds.in + seconds.there, true);
+    sight.update(NO_CARD, view);
+    for (const [x, y, z] of [[30, 12, -90], [-20, 25, -60], [35, -20, -5]]) {
+      const star = new THREE.Vector3(x, y, z).applyQuaternion(ARRIVAL), at = seen(0, view, star), about = seenAtRest(star, rest)!;
+      expect(Math.hypot(at[0] - about[0], at[1] - about[1])).toBeLessThan(0.12);
+    }
+    expect(seenAtRest(new THREE.Vector3(5, 5, 40).applyQuaternion(ARRIVAL), rest)).toBeNull();
   });
 });

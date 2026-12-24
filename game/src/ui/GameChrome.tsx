@@ -106,7 +106,7 @@ export function GameChrome({ begins }: { begins: boolean }) {
 
   const notBegun = newUniverse && tapCount === 0;
   const breathing = newUniverse && tapCount >= ONBOARDING_TAP_BREATHE && !menuEverOpened;
-  const atRest = (useAtRest() && !menuOpen && !notBegun) || flying;
+  const atRest = (useAtRest(flying) && !menuOpen && !notBegun) || flying;
 
   return (
     <>

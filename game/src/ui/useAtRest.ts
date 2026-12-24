@@ -6,8 +6,9 @@ const AFTER_MS = 30_000;
 const INPUTS = ['pointerdown', 'pointermove', 'wheel', 'keydown'] as const;
 
 /** True after half a minute without a touch, the mouse or a key. Any of them, and coming
- *  back to the page, ends it at once; the input itself goes on to whatever it was for. */
-export function useAtRest(): boolean {
+ *  back to the page, ends it at once; the input itself goes on to whatever it was for.
+ *  `flying`: while the view flies there is nothing to touch, so the time begins anew after. */
+export function useAtRest(flying: boolean): boolean {
   const [atRest, setAtRest] = useState(false);
   useEffect(() => {
     let last = 0;
@@ -42,6 +43,6 @@ export function useAtRest(): boolean {
       for (const type of INPUTS) window.removeEventListener(type, onInput, true);
       document.removeEventListener('visibilitychange', wake);
     };
-  }, []);
+  }, [flying]);
   return atRest;
 }

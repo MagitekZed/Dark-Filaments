@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
+import { LINE_BEFORE } from '../../scene/flight/flightPath';
 import { CENTER, flyToCenter, useFlight, wanted } from '../../scene/flight/flightState';
 import { storeApi } from '../../store';
 import { Narrator, type Said } from '../../ui/narrator';
@@ -10,6 +11,9 @@ import { wordsOf } from '../../ui/narratorQueue';
 
 const line = (of: string) => wordsOf({ of, level: 1 });
 const OTHER = 'Dust Lane Density';
+const { seconds } = useFlight.getState();
+/** In ms: the way in until the line is asked for, and from then until the view leaves. */
+const COMING = 1000 * (seconds.in - LINE_BEFORE), STAYS = 1000 * (LINE_BEFORE + seconds.there);
 let narrator: Narrator, onScreen: Said | null, heard: string[], seq: number;
 
 const buy = (name: string) => {
@@ -42,15 +46,17 @@ it('waits for the view to be there, and goes while it goes back', () => {
   vi.advanceTimersByTime(1000);
   expect(onScreen).toBeNull();
   stage('in');
-  vi.advanceTimersByTime(4000);
+  vi.advanceTimersByTime(COMING);
   expect(onScreen).toBeNull();
   stage('there');
   expect(onScreen?.text).toBe(line(CENTER));
-  vi.advanceTimersByTime(4000);
+  vi.advanceTimersByTime(STAYS);
+  expect(onScreen?.leaves).toBeUndefined();
   stage('out');
-  vi.advanceTimersByTime(3500);
-  stage(null);
+  vi.advanceTimersByTime(1300);
   expect(onScreen).toBeNull();
+  vi.advanceTimersByTime(5000);
+  stage(null);
   vi.advanceTimersByTime(60_000);
   expect(heard).toEqual([line(CENTER)]);
 });
@@ -61,16 +67,30 @@ it('makes the line on screen give way, and that one comes again afterwards', () 
   vi.advanceTimersByTime(1000);
   buy(CENTER);
   stage('in');
-  vi.advanceTimersByTime(4000);
+  vi.advanceTimersByTime(COMING);
   expect(onScreen).toBeNull();
   stage('there');
   expect(onScreen?.text).toBe(line(CENTER));
-  vi.advanceTimersByTime(4000);
+  vi.advanceTimersByTime(STAYS);
   stage('out');
-  vi.advanceTimersByTime(4000);
+  vi.advanceTimersByTime(8000);
   stage(null);
   vi.advanceTimersByTime(5000);
   expect(heard).toEqual([line(OTHER), line(CENTER), line(OTHER)]);
+});
+
+it('comes again in T5 if a tap has turned the view round before it can have been read', () => {
+  buy(CENTER);
+  stage('in');
+  vi.advanceTimersByTime(COMING);
+  stage('there');
+  vi.advanceTimersByTime(2000);
+  stage('out');
+  vi.advanceTimersByTime(4600);
+  expect(onScreen).toBeNull();
+  stage(null);
+  vi.advanceTimersByTime(300);
+  expect(onScreen?.text).toBe(line(CENTER));
 });
 
 it('is spoken in T5 if there is no flight', () => {

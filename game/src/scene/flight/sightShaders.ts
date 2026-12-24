@@ -16,7 +16,7 @@ import { CRITICAL, DIRECTIONS, GAS_ENDS, PATHS, POINTS, STEP_POWER, WIDEST } fro
 
 /** How T5 and this scene fit together: this many of T5's units to a Schwarzschild radius.
  *  Millions of times too many, or there would be nothing to fly to. */
-export const UNIT = 6e-4;
+export const UNIT = 1.2e-3;
 /** How far the clouds of the sky are. */
 const SKY_FAR = 700;
 
@@ -284,7 +284,7 @@ void main() {
   float glare = mix(aOf.y, uGlare, aOf.z) * uPx * clamp(pow(0.12 / far, 0.65), 0.4, 2.6);
   vSizes = vec2(0.02 * projectionMatrix[1][1] * uViewport.y / max(-d.z * far, 13.0), glare * min(1.25, pow(brighter, 0.4)));
   vPoint = uGain * (1.0 - uAs) * aOf.z;
-  vLight = aOf.w * min(brighter, 6.0) * mix(uOthers, uGain * uAs, aOf.z) * smoothstep(0.004, 0.014, far);
+  vLight = aOf.w * min(brighter, 6.0) * mix(uOthers, uGain * uAs, aOf.z) * smoothstep(0.008, 0.045, far);
   vPx = position.xy * max(vPoint > 0.0 ? vSizes.x : 0.0, vLight > 0.0 ? vSizes.y : 0.0);
   vec4 at = projectionMatrix * vec4(d * 10.0, 1.0);
   vec2 out_ = abs(at.xy / max(at.w, 1e-6));

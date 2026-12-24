@@ -11,12 +11,12 @@ import type { Seconds } from './flightPath';
 export const CENTER = 'Sagittarius A*';
 
 interface FlightState {
-  /** null: nobody is flying. Also null for its last moment, when the view is all but back
+  /** null: nobody is flying. Also null for its last moments, when the view is all but back
    *  and the screen is coming back too. */
   stage: 'in' | 'there' | 'out' | null;
   seconds: Seconds;
 }
-export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in: 5, there: 5, out: 4 } }));
+export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in: 13, there: 5, out: 9 } }));
 
 /** For Galaxy.tsx. The nearer one comes the slower everything there goes, or the stars would
  *  race past the hole. While the view is on its way what it flies to has to be there. And

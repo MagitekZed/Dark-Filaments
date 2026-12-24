@@ -13,7 +13,8 @@ import { setFlightSeconds } from './flightSeconds';
 import { section, sectionTitle, row, input, label, note } from './devStyles';
 
 const PARTS = [['in', 'in'], ['there', 'there'], ['out', 'back']] as const;
-const TO_COMPARE: Seconds[] = [{ in: 4, there: 4, out: 4 }, { in: 5, there: 5, out: 4 }, { in: 6, there: 6, out: 5 }];
+const TO_COMPARE: Seconds[] = [{ in: 10, there: 5, out: 8 }, { in: 13, there: 5, out: 9 }, { in: 16, there: 5, out: 11 }];
+const LONGEST = 30;
 
 function flyNow() {
   flyToCenter('visit');
@@ -43,12 +44,12 @@ export function FlightTool() {
           <label key={part} style={label}>
             {name}{' '}
             <input
-              type="number" min={0.5} max={20} step={0.5}
+              type="number" min={0.5} max={LONGEST} step={0.5}
               style={{ ...input, width: 46 }}
               defaultValue={seconds[part]}
               onChange={(e) => {
                 const wish = Number(e.target.value);
-                if (wish > 0) setFlightSeconds({ ...seconds, [part]: Math.min(20, Math.max(0.5, wish)) });
+                if (wish > 0) setFlightSeconds({ ...seconds, [part]: Math.min(LONGEST, Math.max(0.5, wish)) });
               }}
             />{' '}s
           </label>
@@ -56,8 +57,9 @@ export function FlightTool() {
         <Button disabled={!inT5 || stage !== null} onClick={flyNow}>Fly now</Button>
       </div>
       <p style={note}>
-        This panel hides meanwhile. A tap cuts it short, except the first time, right after buying it. Once it is owned, a
-        single tap on the middle of the galaxy flies there too, if there was no other tap for a few seconds.
+        This panel hides meanwhile. A tap turns it round, and the galaxy is back within five seconds, except the first
+        time, right after buying it: that one is seen to its end. Once it is owned, a single tap on the middle of the
+        galaxy flies there too, if there was no other tap for a few seconds.
       </p>
     </div>
   );

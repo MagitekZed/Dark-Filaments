@@ -4,7 +4,7 @@
 import type { Seconds } from '../scene/flight/flightPath';
 import { useFlight } from '../scene/flight/flightState';
 
-const KEPT = 'dev-flight-seconds';
+const KEPT = 'dev-flight-times';
 
 /** Called when the dev route starts, and not by itself, or the built game would keep it. */
 export function restoreFlightSeconds(): void {

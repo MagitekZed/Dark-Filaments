@@ -226,8 +226,8 @@ export function createGalaxy(): Galaxy {
       const g = inGalaxy(globularAt(sceneClock)), place = globularPlace.getAttribute('position') as THREE.BufferAttribute;
       place.setXYZ(0, g.x, g.y, g.z);
       place.needsUpdate = true;
-      if (look.sgrA <= 0) return;
       clock += dt;
+      if (look.sgrA <= 0) return;
       orbits.forEach((o, i) => at.setXYZ(i, ...onOrbit(o, clock, star).toArray()));
       at.needsUpdate = true;
     },

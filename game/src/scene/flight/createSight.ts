@@ -80,6 +80,16 @@ export const STARS_THERE = {
   tall: [[0.34, -0.74], [-0.26, -0.65], [0.4, 0.28]],
 } as const;
 const NEAR_STARS = CIRCLING + BEYOND.wide.length;
+/** About where a circling star appears when the view is about to leave, in half heights from
+ *  the middle, or null if it is behind the eye by then. The hole bends its light as a thin
+ *  lens would. */
+export function seenAtRest(star: THREE.Vector3, { distance, fov }: ReturnType<typeof restingAt>): readonly [number, number] | null {
+  const { x, y, z } = star.clone().applyQuaternion(ARRIVAL.clone().invert()), ahead = distance - z, aside = Math.max(1e-6, Math.hypot(x, y));
+  if (ahead <= 0) return null;
+  const from = Math.atan2(aside, ahead), look = 0.5 * (from + Math.sqrt(from ** 2 + (8 * Math.max(0, -z)) / (ahead * distance)));
+  const far = Math.tan(Math.min(look, 1.5)) / Math.tan((fov / 2) * DEG) / aside;
+  return [x * far, y * far];
+}
 
 // ── the scene ─────────────────────────────────────────────────────────────────
 
@@ -221,7 +231,7 @@ export function* createSight(): Generator<void, Sight> {
         for (let i = 0; i < CIRCLING; i++) kinds.setXYZW(i + other * NEAR_STARS, other, 0, 1, 1.7);
         BEYOND[wide ? 'wide' : 'tall'].forEach(([x, y, bright, glare], i) => {
           const k = CIRCLING + i;
-          kinds.setXYZW(k + other * NEAR_STARS, other, 19 * glare, 0, bright);
+          kinds.setXYZW(k + other * NEAR_STARS, other, 30 * glare, 0, bright);
           put(k, v.set(x * half, y * half, -1).setLength(HOW_FAR_BEYOND).add({ x: 0, y: 0, z: distance }).applyQuaternion(ARRIVAL));
         });
       }

@@ -54,7 +54,6 @@ export class Narrator {
   private kept: NarratorMemory | null = null;
   /** The line on screen. */
   private said: Said | null = null;
-  private saidAt = 0;
   /** Speaking, or pausing between two lines. */
   private busy = false;
   private present = true;
@@ -147,7 +146,6 @@ export class Narrator {
   private speak(text: string, of: string, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>): void {
     this.busy = true;
     this.show((this.said = { text, of }));
-    this.saidAt = Date.now();
     if (heard) this.later(heardMs(text), () => this.keep(heard));
     this.later(waveMs(text) + staysMs(text), () => this.leave(FADE_MS, PAUSE_MS));
   }
@@ -177,21 +175,19 @@ export class Narrator {
   }
 
   /** On the flight to the center of T5 nothing is said on the way in, and there only the line
-   *  about it. That goes as the view leaves, if it can have been read, before the light of the
-   *  galaxy's middle comes up behind it. */
+   *  about it. That goes as the view leaves, before the light of the galaxy's middle comes up
+   *  behind it. If it cannot have been read by then, it comes again in T5. */
   private readonly follow = ({ stage }: { stage: string | null }): void => {
     const { said } = this;
     if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
     if (stage === 'there' && !said && this.present) this.next();
-    if (stage === 'out' && said?.of === CENTER && !said.leaves) {
-      this.later(Math.max(0, heardMs(said.text) + 50 - (Date.now() - this.saidAt)), () => this.leave(1200, PAUSE_MS));
-    }
+    if (stage === 'out' && said?.of === CENTER && !said.leaves) this.leave(1200, PAUSE_MS);
   };
 
   private mustWait(line: DueLine): boolean {
     const { stage } = useFlight.getState();
     if (wanted.flight && line.of === CENTER) return true;
-    if (stage) return stage === 'in' || line.of !== CENTER;
+    if (stage) return stage !== 'there' || line.of !== CENTER;
     if (line.of !== OF_THE_EARTH || !shellAwaited()) return false;
     this.waitsSince ||= Date.now();
     return Date.now() - this.waitsSince < WAIT_AT_MOST_MS;
