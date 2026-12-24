@@ -85,7 +85,8 @@ const RING_FRAGMENT = /* glsl */ `
     // Sharp outside, softer toward the mass that bends it.
     float line = exp(-d * d * (d > 0.0 ? 1.6 : 0.7));
     float shimmer = 0.92 + 0.08 * sin(uTime * 0.5 + a * 5.0);
-    float light = arcs * line * shimmer + uStars * drawnOut(a, length(vAt) / radius);
+    float light = arcs * line * shimmer;
+    if (uStars > 0.0) light += uStars * drawnOut(a, length(vAt) / radius);
     gl_FragColor = vec4(uColor * uLight * (1.0 + gathered) * light, 1.0);
   }
 `
