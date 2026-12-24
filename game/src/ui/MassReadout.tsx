@@ -19,7 +19,7 @@ export function MassReadout() {
   const rates = useStore(useShallow(selectRates));
 
   return (
-    <>
+    <div className="dfui-readouts">
       <div className="dfui-mass">
         <div className="dfui-mass-scrim" />
         <div className="dfui-mass-text">{fmtMass(mass)}</div>
@@ -36,6 +36,6 @@ export function MassReadout() {
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }

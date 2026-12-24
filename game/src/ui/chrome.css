@@ -616,6 +616,37 @@
   }
 }
 
+/* A phone held sideways: the two readouts share a row, or the rates would lie across
+   the middle of the little sky there is, over T4's galactic center. */
+@media (max-height: 500px) {
+  .dfui-readouts {
+    position: absolute;
+    top: 20px;
+    left: 32px;
+    max-width: calc(100% - 100px); /* clear of the settings gear */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    z-index: 3;
+  }
+  .dfui-mass,
+  .dfui-stats {
+    position: relative;
+    top: auto;
+    left: auto;
+  }
+  .dfui-mass-text {
+    font-size: 26pt;
+  }
+  .dfui-stats {
+    padding: 4px 8px;
+    gap: 0.45em;
+    font-size: 10pt;
+    letter-spacing: 0.02em;
+  }
+}
+
 /* ─── Return surface — quiet welcome-back line ─────────────────────── */
 /*
  * Load-bearing welcome-back rule: dignified, unannounced. No "+X while away"

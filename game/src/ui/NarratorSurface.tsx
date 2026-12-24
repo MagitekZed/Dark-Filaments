@@ -49,10 +49,8 @@ const UNDER_READOUTS_PX = 120;
 const ARRIVAL_TOP = `clamp(${UNDER_READOUTS_PX}px, 15%, 160px)`;
 // How fast a purchase line leaves when a tier arrival needs the surface.
 const YIELD_FADE_MS = 500;
-// On a phone, held either way, the open upgrade sheet covers most of the sky, so
-// purchase lines wait for it to close.
-const SHEET_COVERS_TO_WIDTH_PX = 768;
-const SHEET_COVERS_TO_HEIGHT_PX = 600;
+// Purchase lines wait for the upgrade sheet to close, on every screen: what they speak
+// of comes into the scene then (useNamedOneShots.ts).
 const AFTER_SHEET_MS = 250;
 // Magnetosphere speaks of a shell around the Earth, which rises once the Earth comes
 // into the picture. Its line waits for that, but not for ever.
@@ -60,15 +58,11 @@ const WAITS_FOR_THE_EARTH = 'Magnetosphere';
 const LOOK_AGAIN_MS = 250;
 const WAIT_AT_MOST_MS = 18000;
 
-// First-purchase slots — all in the top third, above the open sheet on a wide
-// screen. The top row hangs from under the readouts, like the arrival lines; the
-// others are centered on their height, unless that would lift them into the
-// readouts. Each upgrade hashes deterministically to one slot. Slots are EDGE-PINNED
-// (a margin in from the left or right edge, text aligned to that edge) rather
-// than center-anchored: a center-anchored fixed-width box overflowed off the
-// left/right edge on narrow portrait viewports (the line read "…rged particles"
-// instead of "Charged particles"). Edge-pinning + a vw-capped max-width keeps the
-// whole line on-screen at any width while preserving the scattered placement.
+// First-purchase slots — all in the top third. The top row hangs from under the
+// readouts, like the arrival lines; the others are centered on their height, unless
+// that would lift them into the readouts. Each upgrade hashes deterministically to one
+// slot. Slots are EDGE-PINNED (a margin in from the left or right edge, text aligned to
+// that edge) and the width is capped in vw, so the whole line is on screen at any width.
 const CENTERED_BELOW_READOUTS = (percent: number) => ({
   top: `${percent}%`,
   transform: `translateY(max(-50%, calc(${UNDER_READOUTS_PX}px - ${percent}dvh)))`,
@@ -86,10 +80,12 @@ const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; transform?: str
 // Their lines keep to the right so they never cover what they describe.
 const SPEAKS_FROM_THE_RIGHT = new Set(['Galactic Bulge', 'Sagittarius B2', 'Active Nucleus']);
 
-// T2's first Wolf-Rayet star shines in the top quarter of a phone's sky, on any side.
-// Its line hangs below it.
+// These appear in the upper part of a phone's sky, where the slots are. Their lines hang
+// below them.
+const HANGS_AT = (percent: number) => ({ top: `max(${UNDER_READOUTS_PX}px, ${percent}%)`, side: 'right' as const });
 const HAS_ITS_OWN_PLACE: Record<string, (typeof FP_POSITIONS)[number]> = {
-  'Wolf-Rayet Star': { top: '27%', side: 'right' },
+  'Wolf-Rayet Star': HANGS_AT(27),
+  'Globular Cluster': HANGS_AT(36),
 };
 
 function slotForKey(key: string): number {
@@ -105,11 +101,6 @@ function slotForKey(key: string): number {
 const UPGRADE_BY_NAME = new Map<string, Upgrade>(UPGRADES.map((u) => [u.name, u]));
 
 type Phase = 'fading-in' | 'hold' | 'fading-out' | 'yielding' | 'idle';
-
-/** True while new purchase lines should wait for the sheet to close. */
-const sheetCovers = () =>
-  storeApi.getState().sheetOpen &&
-  (window.innerWidth <= SHEET_COVERS_TO_WIDTH_PX || window.innerHeight <= SHEET_COVERS_TO_HEIGHT_PX);
 
 export function NarratorSurface() {
   const recentTierUp = useStore(useShallow(selectRecentTierUp));
@@ -139,7 +130,7 @@ export function NarratorSurface() {
   const playNextRef = useRef<() => void>(() => {});
 
   const playNext = useCallback(() => {
-    const covered = sheetCovers();
+    const covered = storeApi.getState().sheetOpen;
     const waits = (line: NarratorLine) => {
       if (line.kind === 'arrival') return false;
       if (covered) return true;
