@@ -159,7 +159,21 @@ Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With r
 - *Globular Cluster* — a tight old ball of stars above the disc.
 - *Active Nucleus* — one steady point of warm white light, the only thing at the center allowed to glare. Seconds later its light crosses Sagittarius B2.
 
-**Tap reactivity:** A soft glow under the finger, a few motes drawn into the arm, and a brightening that runs both ways along it, gentler as the arm fills so its colors survive. The arm draws in slightly across its width. *(The earlier spec had its curve tighten; winding tighter is the thing real spiral arms do not do.)*
+**Tap reactivity:** Motes burst out from under the finger, are drawn into the arm and run along it both ways, while a brightening travels ahead of them, gentler as the arm fills so its colors survive. The arm draws in slightly across its width. Bigger and more diffuse than in T1 to T3: everything around the finger answers, not one body. *(The earlier spec had the arm's curve tighten; winding tighter is the thing real spiral arms do not do.)*
+
+What is touched answers (built 2026-12-23, awaiting the user's playtest):
+- *A pink region* — it deepens in color, a blue-white star lights in it, and a ragged shell of glowing gas spreads from there, as real ones do around a new hot star. Both fade back over a few seconds.
+- *The dust lane* — it is drawn together, narrower and darker, and a few new stars light along it: red at first, the way dust reddens them, then blue-white.
+- *Anywhere else on the arm* — the wave and the motes alone.
+- *The old disc* — a soft swell of light in its gas and stars, which the disc's turning draws out into a short trailing arc, the way spiral arms begin. The arm ripples when the motes reach it.
+- *The center* — it swells with light, its stars go round faster for a moment, and the motes circle with them.
+- *Sagittarius B2* — it flickers from inside, and new stars leave it to go round the center.
+- *The Globular Cluster* — light runs outward from its core, its stars swing out a little and fall back, and a few escape toward the arm, as they do from real ones.
+- *The Active Nucleus* — gas falls in, and a front of light goes out through the disc. The high-velocity clouds and Sagittarius B2 light up as it passes them. This is real too: Sagittarius B2 still reflects an old flare from the center in X-rays, and gas far outside the disc glows from one.
+- *A High-Velocity Cloud* — it glows, and lets gas fall onto the arm at once.
+- *The dwarf we were* — it brightens, and some of its old stars are drawn off into the arm.
+
+What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns them from gold to the deep pink of newborn stars' gas, and each ends as a blue-white star. Fast tapping shares out the light, so it never burns the picture out. A tap's mass is the same whatever it touches.
 
 ### Tier 5 — Galaxy *(anchor visual)*
 *(Shape as built 2026-12-23. Bar Structure and Sagittarius A* are drawn; the other upgrades, taps and the new numbers are still to come.)*
