@@ -37,13 +37,15 @@ const LIGHT = 0.8
 /** Every time it grows it first lights up and reaches farther than it will stay, or one
  *  level among many would not be seen to arrive: how much of either, and for how long. */
 const LIGHTS_UP = 1.3, REACHES = 0.4, FOR_S = 0.6
-/** Share of the rest of a turn to a new way done in a second, more or less. */
-const TURNS = 1.6
+/** Share of the rest of a turn to a new way done in a second, more or less. With less
+ *  movement it fades out and comes up again, each in so many seconds. */
+const TURNS = 1.6, FADES_S = 0.7
 
 export function MotionStreak({ way, length, starRadius, temperature, fresh }: MotionStreakProps) {
   const material = useRef<THREE.ShaderMaterial>(null)
   const glide = useGlide(length, fresh)
-  const now = useRef({ to: fresh ? 0 : length, light: lit(), way: new THREE.Vector3(...way) }).current, headed = useMemo(() => new THREE.Vector3(...way), [way])
+  const headed = useMemo(() => new THREE.Vector3(...way).normalize(), [way])
+  const now = useRef({ to: fresh ? 0 : length, light: lit(), way: headed.clone(), seen: 1 }).current
   const uniforms = useMemo(() => ({
     uEnd: { value: new THREE.Vector3() },
     uWide: { value: 0.035 + 0.11 * starRadius },
@@ -56,11 +58,17 @@ export function MotionStreak({ way, length, starRadius, temperature, fresh }: Mo
     if (length > now.to) now.light.held = FOR_S
     now.to = length
     stepLit(now.light, dt, 0.9, 4)
-    now.way.lerp(headed, still ? 1 : 1 - Math.exp(-dt * TURNS)).normalize()
+    if (still) {
+      now.seen = THREE.MathUtils.clamp(now.seen + (now.way.dot(headed) < 0.999 ? -dt : dt) / FADES_S, 0, 1)
+      if (now.seen === 0) now.way.copy(headed)
+    } else {
+      now.seen = 1
+      now.way.lerp(headed, 1 - Math.exp(-dt * TURNS)).normalize()
+    }
     if (!material.current) return
     const { uEnd, uLight } = material.current.uniforms
     uEnd.value.copy(now.way).multiplyScalar(still ? -length : -long * (1 + REACHES * now.light.value))
-    uLight.value = LIGHT * (1 + LIGHTS_UP * now.light.value) * (still ? long / length : 1)
+    uLight.value = LIGHT * (1 + LIGHTS_UP * now.light.value) * now.seen * (still ? long / length : 1)
   })
 
   return (
