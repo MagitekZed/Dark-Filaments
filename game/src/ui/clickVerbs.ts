@@ -67,15 +67,18 @@ interface Box {
   bottom: number;
 }
 
+/** Whether a word that starts at (x, y) would rise through this box. */
+export function meets(box: Box, x: number, y: number): boolean {
+  return (
+    x + HALF_WIDTH_PX > box.left - CLEAR_PX &&
+    x - HALF_WIDTH_PX < box.right + CLEAR_PX &&
+    y > box.top - CLEAR_PX &&
+    y - RISE_PX < box.bottom + CLEAR_PX
+  );
+}
+
 /** Where a word meant to start at (x, y) starts so that it rises above these boxes
  *  and not through them. Lowest box first: above one can be inside the next. */
 export function startAbove(boxes: readonly Box[], x: number, y: number): number {
-  return boxes.reduce((start, box) => {
-    const meets =
-      x + HALF_WIDTH_PX > box.left - CLEAR_PX &&
-      x - HALF_WIDTH_PX < box.right + CLEAR_PX &&
-      start > box.top - CLEAR_PX &&
-      start - RISE_PX < box.bottom + CLEAR_PX;
-    return meets ? box.top - CLEAR_PX : start;
-  }, y);
+  return boxes.reduce((start, box) => (meets(box, x, start) ? box.top - CLEAR_PX : start), y);
 }

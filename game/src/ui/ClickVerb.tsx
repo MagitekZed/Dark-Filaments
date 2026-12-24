@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react';
 import { onPull } from '../scene/feedback/pullEvents';
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
-import { createVerbPacer, startAbove, verbForTier } from './clickVerbs';
+import { createVerbPacer, meets, startAbove, verbForTier } from './clickVerbs';
+import { NEW_VISIT_AFTER_MS } from './visit';
 
 // How far above the tap the word starts: clear of a fingertip, or just off the cursor.
 const ABOVE_FINGER_PX = 48;
@@ -16,9 +17,9 @@ const ABOVE_CURSOR_PX = 14;
 
 // What stands where thumbs rest and has letters of its own, lowest first.
 const LETTERED = ['.dfui-causal', '.dfui-consolidate'];
-
-// Back after longer than this, a new visit begins.
-const AWAY_MS = 5 * 60_000;
+// A line of the narrator's can be far higher than a word may stand from the finger. A tap
+// on one says nothing, and the next tap beside it does.
+const LINE = '.dfui-line:not(.dfui-ruler)';
 
 interface Word {
   key: number;
@@ -35,19 +36,20 @@ export function ClickVerb() {
     let hiddenAt = Infinity;
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') hiddenAt = Date.now();
-      else if (Date.now() - hiddenAt > AWAY_MS) pacer.visit();
+      else if (Date.now() - hiddenAt >= NEW_VISIT_AFTER_MS) pacer.visit();
     };
     document.addEventListener('visibilitychange', onVisibility);
     const stopHearing = onPull(({ screenX, screenY, touch }) => {
       const now = performance.now();
       const tier = selectTier(useStore.getState());
-      if (!pacer.says(now, tier)) return;
-      const boxes = LETTERED.flatMap((q) => document.querySelector(q)?.getBoundingClientRect() ?? []);
+      const boxOf = (q: string) => document.querySelector(q)?.getBoundingClientRect() ?? [];
+      const y = startAbove(LETTERED.flatMap(boxOf), screenX, screenY - (touch ? ABOVE_FINGER_PX : ABOVE_CURSOR_PX));
+      if ([LINE].flatMap(boxOf).some((line) => meets(line, screenX, y)) || !pacer.says(now, tier)) return;
       setWord({
         key: now,
         text: verbForTier(tier),
         x: screenX,
-        y: startAbove(boxes, screenX, screenY - (touch ? ABOVE_FINGER_PX : ABOVE_CURSOR_PX)),
+        y,
       });
     });
     return () => {

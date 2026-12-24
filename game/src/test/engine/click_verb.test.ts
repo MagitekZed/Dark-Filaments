@@ -1,6 +1,6 @@
 // The tap word: one word per action, and never a flicker.
 import { describe, it, expect } from 'vitest';
-import { createVerbPacer, startAbove, verbForTier } from '../../ui/clickVerbs';
+import { createVerbPacer, meets, startAbove, verbForTier } from '../../ui/clickVerbs';
 
 describe('the tap word', () => {
   it('follows the tiers, and never borrows the tier-up button\'s word', () => {
@@ -65,6 +65,12 @@ describe('the tap word', () => {
         }
       }
     }
+  });
+
+  it('would run through a line of the narrator only near it', () => {
+    const line = { left: 24, right: 376, top: 552, bottom: 739 };
+    for (const y of [560, 650, 739, 760]) expect(meets(line, 206, y)).toBe(true);
+    for (const y of [500, 540, 800]) expect(meets(line, 206, y)).toBe(false);
   });
 
   it('stays at the tap when nothing is in its way', () => {
