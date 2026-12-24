@@ -1,4 +1,4 @@
-// scene/CosmicCanvas.tsx — the single <Canvas> for the cosmic scene
+// scene/CosmicCanvas.tsx — the single canvas for the cosmic scene
 // (scaffold §6.1 step 1 + §6.2 + §12.4).
 //
 // ONE canvas for every tier. It:
@@ -29,9 +29,9 @@
 // store. No other scene module imports engineClient (an ESLint rule enforces this).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
 import { TierLayer, type LayerHandles } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
+import { Stage } from './stage/Stage';
 import { prewarmForTier } from './tiers/registry';
 import { initialLayers, settle, syncLayers } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
@@ -108,14 +108,7 @@ export function CosmicCanvas() {
       style={{ position: 'fixed', inset: 0 }}
       onPointerUp={handlePointerUp}
     >
-      <Canvas
-        camera={{ position: params.cameraPosition, fov: params.cameraFov }}
-        dpr={[1, 2]}
-        // logarithmicDepthBuffer intentionally OFF (see header note) — standard
-        // depth is consistent across built-in + custom-shader materials.
-        // LayerPass smooths the edges; the canvas only gets the finished picture.
-        gl={{ antialias: false }}
-      >
+      <Stage camera={{ position: params.cameraPosition, fov: params.cameraFov }}>
         <color attach="background" args={['#000']} />
 
         {layers.map((l) => (
@@ -127,7 +120,7 @@ export function CosmicCanvas() {
           incomingId={incoming?.id ?? null}
           onArrived={handleArrived}
         />
-      </Canvas>
+      </Stage>
     </div>
   );
 }
