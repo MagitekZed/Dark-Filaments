@@ -45,6 +45,7 @@ import { TierSkip } from './TierSkip';
 import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
+import { restoreFlightSeconds } from './flightSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SnapshotInspector } from './SnapshotInspector';
 import { Button } from './Button';
@@ -82,7 +83,8 @@ export function DevRoute() {
   // Changes with every Restart, for the tool that keeps a draft of its own.
   const [restarts, setRestarts] = useState(0);
 
-  // Both run whether or not the panel is open.
+  // These run whether or not the panel is open.
+  useEffect(restoreFlightSeconds, []);
   useAutoClicker();
   const clock = usePlayClock();
 

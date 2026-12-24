@@ -14,6 +14,12 @@
 
 import { CRITICAL, DIRECTIONS, GAS_ENDS, PATHS, POINTS, STEP_POWER, WIDEST } from './lightPaths';
 
+/** How T5 and this scene fit together: this many of T5's units to a Schwarzschild radius.
+ *  Millions of times too many, or there would be nothing to fly to. */
+export const UNIT = 6e-4;
+/** How far the clouds of the sky are. */
+const SKY_FAR = 700;
+
 const f = (x: number) => x.toFixed(6);
 const BC = f(CRITICAL);
 
@@ -121,9 +127,9 @@ void main() {
     float high = out_.y;
     float thick = exp(-3.05 * lnr - 2.83 * high * high) * (1.0 - smoothstep(14.0, ${f(GAS_ENDS)}, r));
     float turn = (atan(out_.z, out_.x) - 3.6 * lnr) * 0.1591549;
-    float fine = textureLod(uNoise, vec2(2.0 * turn + uTime * 0.05, lnr * 0.9 + 0.78 * high), 0.0).r;
-    float ridge = 1.0 - abs(2.0 * textureLod(uNoise, vec2(3.0 * turn + uTime * 0.053 + 0.37, lnr * 1.35 - 1.08 * high + 0.6), 0.0).b - 1.0);
-    float big = textureLod(uNoise, vec2(turn + uTime * 0.02 + 0.7, lnr * 0.33 + 0.4 * high), 3.0).r;
+    float fine = textureLod(uNoise, vec2(2.0 * turn + uTime * 0.085, lnr * 0.9 + 0.78 * high), 0.0).r;
+    float ridge = 1.0 - abs(2.0 * textureLod(uNoise, vec2(3.0 * turn + uTime * 0.09 + 0.37, lnr * 1.35 - 1.08 * high + 0.6), 0.0).b - 1.0);
+    float big = textureLod(uNoise, vec2(turn + uTime * 0.034 + 0.7, lnr * 0.33 + 0.4 * high), 3.0).r;
     float dense = thick * exp(3.9 * (fine - 0.5) + 3.7 * (big - 0.5)) * (0.68 + 0.975 * pow(ridge, 4.0));
 
     float red = max(1e-3, 1.0 - 1.0 / r);
@@ -142,7 +148,7 @@ void main() {
     light += through * c * glow;
     through *= exp(-0.03 * dense * len);
   }
-  float edge = smoothstep(1.0, 0.85, t);
+  float edge = 1.0 - smoothstep(0.85, 1.0, t);
   gl_FragColor = vec4(light * edge, mix(1.0, through, edge));
 }`;
 
@@ -159,7 +165,7 @@ ${UNFOLD}
 varying vec2 vAt;
 uniform mat4 uUnproject;
 uniform mat3 uLook, uRound;
-uniform float uDistance, uPixel, uSkyFar, uSkyLight, uGasLight, uBefore;
+uniform float uDistance, uPixel, uSkyLight, uGasLight, uBefore;
 uniform sampler2D uSky, uGas;
 vec4 gasAt(float y, float turn, float lod) {
   vec2 at = vec2(turn, y), px = 0.75 / vec2(${f(GAS_MAP.width)}, ${f(GAS_MAP.height)}), other = vec2(px.x, -px.y);
@@ -177,7 +183,7 @@ void main() {
 
   float past = max(b, ${f(CRITICAL + 1e-4)});
   float bent = past < ${f(WIDEST - 0.5)} ? fromEye(rowOf(past)).z : 1.0 + 1.4726 / past;
-  float from = min((look - bent * (1.0 + cos(look)) / past) * (1.0 + uDistance / uSkyFar), 3.0);
+  float from = min((look - bent * (1.0 + cos(look)) / past) * (1.0 + uDistance / ${f(SKY_FAR)}), 3.0);
   vec3 light = textureLod(uSky, toSquare(sin(from) * side - cos(from) * up), 0.0).rgb * uSkyLight;
 
   float wide = uPixel * uDistance * down * down * down, edge = (b - ${BC}) / wide;
@@ -256,26 +262,30 @@ void main() {
 }`;
 
 // aOf: other or not, how far its glare reaches, 1 for a circling star, its light.
+// out_: one about to leave the window grows dimmer, or its glow, which bloom makes only of what
+// is in the window, would be gone from one frame to the next.
 // uAs: 0 = a point exactly as T5 draws it (POINT and FS_STAR in galaxyShaders.ts), 1 = close
 // by. Quads, not points: a point is gone as soon as its middle leaves the window.
 export const VS_NEAR = /* glsl */ `
 ${SEEN}
 attribute vec3 aAt;
 attribute vec4 aOf;
-uniform float uGain, uAs, uGlare, uHalfH, uPx, uUnit, uOthers;
+uniform float uGain, uAs, uGlare, uPx, uOthers;
 uniform vec2 uViewport;
 varying vec2 vPx, vSizes;
 varying float vLight, vPoint;
 void main() {
   float brighter, far;
   vec3 d = seen(aAt, aOf.x, brighter, far);
-  far *= uUnit;
-  float glare = mix(aOf.y, uGlare, aOf.z) * uPx * clamp(sqrt(0.12 / far), 0.4, 2.6);
-  vSizes = vec2(0.04 * projectionMatrix[1][1] * uHalfH / max(-d.z * far, 13.0), glare * min(1.25, pow(brighter, 0.4)));
+  far *= ${f(UNIT)};
+  float glare = mix(aOf.y, uGlare, aOf.z) * uPx * clamp(pow(0.12 / far, 0.65), 0.4, 2.6);
+  vSizes = vec2(0.02 * projectionMatrix[1][1] * uViewport.y / max(-d.z * far, 13.0), glare * min(1.25, pow(brighter, 0.4)));
   vPoint = uGain * (1.0 - uAs) * aOf.z;
   vLight = aOf.w * min(brighter, 6.0) * mix(uOthers, uGain * uAs, aOf.z) * smoothstep(0.004, 0.014, far);
   vPx = position.xy * max(vPoint > 0.0 ? vSizes.x : 0.0, vLight > 0.0 ? vSizes.y : 0.0);
   vec4 at = projectionMatrix * vec4(d * 10.0, 1.0);
+  vec2 out_ = abs(at.xy / max(at.w, 1e-6));
+  vLight *= 1.0 - 0.75 * aOf.z * smoothstep(0.65, 1.0, max(out_.x, out_.y));
   gl_Position = brighter < 0.02 || at.w <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0) : at + vec4(vPx / uViewport * 2.0 * at.w, 0.0, 0.0);
 }`;
 export const FS_NEAR = /* glsl */ `

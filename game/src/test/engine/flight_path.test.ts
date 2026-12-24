@@ -1,9 +1,11 @@
-// The timing of the flight to the center of T5 (scene/flight/flightPath.ts).
+// The timing of the flight to the center of T5 (scene/flight/flightPath.ts), and which taps
+// begin one (flightState.ts).
 
 import { describe, expect, it } from 'vitest';
 import { cutShort, goingIn, goingOut, type Along } from '../../scene/flight/flightPath';
+import { Taps, useFlight } from '../../scene/flight/flightState';
 
-const seconds = { in: 4, there: 4, out: 4 };
+const { seconds } = useFlight.getState();
 const DT = 1 / 240;
 const speedAt = (at: (t: number) => Along, t: number) => (at(t + DT).way - at(t).way) / DT;
 
@@ -45,5 +47,32 @@ describe('the way back', () => {
       // It may still come a little nearer before it turns, but never into the hole.
       for (let s = 0; s < time; s += DT) expect(at(s).way).toBeLessThan(1.02);
     }
+  });
+});
+
+describe('taps on the center', () => {
+  /** How many of them would begin a visit, if each one after that cuts it short. */
+  function begun(every: number, taps = 40): number {
+    const hands = new Taps();
+    let visits = 0, flying = false;
+    for (let i = 0; i < taps; i++) {
+      const calm = hands.calm(i * every);
+      if (flying) [hands.cut, flying] = [true, false];
+      else if (calm) [visits, flying] = [visits + 1, true];
+    }
+    return visits;
+  }
+
+  it('begin a visit once at most, however slowly someone goes on tapping', () => {
+    for (const every of [200, 500, 700, 1000, 1500, 2200, 3000, 3900]) expect(begun(every)).toBe(1);
+  });
+
+  it('begin another after a pause', () => {
+    const hands = new Taps();
+    expect(hands.calm(0)).toBe(true);
+    expect(hands.calm(12_000)).toBe(true);
+    hands.cut = true;
+    expect(hands.calm(15_000)).toBe(false);
+    expect(hands.calm(19_500)).toBe(true);
   });
 });

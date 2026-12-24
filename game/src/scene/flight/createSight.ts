@@ -13,10 +13,6 @@ import * as G from './sightShaders';
 const DEG = Math.PI / 180;
 const { lerp } = THREE.MathUtils;
 
-/** How T5 and this scene fit together: this many of T5's units to a Schwarzschild radius.
- *  Millions of times too many, or there would be nothing to fly to. */
-export const UNIT = 6e-4;
-
 /** Where the view comes to rest: how far from the hole, and through what lens. On a narrow
  *  window the ring has to fit across. */
 export const restingAt = (wide: number) => ({ distance: lerp(24, 16, wide), fov: lerp(68, 49, wide) });
@@ -36,9 +32,7 @@ const POLE = new THREE.Vector3(Math.sin(30 * DEG), Math.cos(30 * DEG), -0.05).no
 //
 // Most lie far behind it. The rest stand among the ones that circle the hole, ever closer
 // together toward it, so that some pass the eye at every moment of the way in.
-const BEHIND = 22000, AMONG = 9000;
-/** How far the clouds between them are. */
-const SKY_FAR = 700;
+const BEHIND = 46000, AMONG = 9000;
 const TINTS: ReadonlyArray<readonly [upTo: number, color: readonly [number, number, number]]> = [
   [0.3, [1, 0.7, 0.4]], [0.62, [1, 0.82, 0.58]], [0.84, [1, 0.93, 0.82]], [0.95, [0.8, 0.88, 1]], [1, [1, 0.55, 0.3]],
 ];
@@ -69,25 +63,27 @@ function* starField(): Generator<void, THREE.BufferGeometry> {
 
 /** The stars that circle the hole, as many as T5 has (makeOrbits in galaxy/createGalaxy.ts). */
 export const CIRCLING = 6;
-/** And a few more that stand still beyond it: where in the picture, in half heights from its
- *  middle, how bright, how large their glare. For a wide window and for a tall one. */
+/** And a few more that stand still beyond it: where in the picture they would be without the
+ *  hole when the view leaves, in half heights from its middle, how bright, how large their
+ *  glare. The last is all but behind it: one sees it twice, and both glide round the dark as
+ *  the view swings on. For a wide window and for a tall one. */
 type Beyond = readonly [x: number, y: number, light: number, glare: number];
 const BEYOND: Record<'wide' | 'tall', readonly Beyond[]> = {
-  wide: [[0.86, -0.3, 2, 0.66], [-0.98, 0.34, 0.7, 0.42], [0.1, 0.14, 0.5, 0.55]],
-  tall: [[0.19, -0.5, 1.7, 0.6], [-0.2, 0.55, 0.8, 0.42], [0.045, 0.075, 0.5, 0.55]],
+  wide: [[0.98, -0.3, 1.3, 0.56], [-0.88, 0.37, 0.6, 0.4], [0.2, 0.12, 0.3, 0.45]],
+  tall: [[0.27, -0.53, 1.1, 0.52], [-0.13, -0.4, 0.5, 0.36], [0.095, 0.065, 0.3, 0.45]],
 };
 const HOW_FAR_BEYOND = 80;
+/** Where they appear, bent, while the line stands, and the last where it glides to and passes
+ *  on its way: the line keeps off them. A test compares the two tables. */
+export const STARS_THERE = {
+  wide: [[1.44, -0.46], [-1.46, 0.57], [0.68, 0.64], [0.85, 0.51]],
+  tall: [[0.34, -0.74], [-0.26, -0.65], [0.4, 0.28]],
+} as const;
 const NEAR_STARS = CIRCLING + BEYOND.wide.length;
 
 // ── the scene ─────────────────────────────────────────────────────────────────
 
 const val = <T>(value: T): { value: T } => ({ value });
-/** Covers the window. */
-const fullScreen = () => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  return g;
-};
 
 /** Of the texture with the clouds. */
 const SKY_SIZE = 768;
@@ -144,9 +140,9 @@ export function* createSight(): Generator<void, Sight> {
   const field = yield* starField();
   yield;
 
-  const disposables = new Set<{ dispose(): void }>([field]);
+  const disposables: { dispose(): void }[] = [field];
   const own = <T extends { dispose(): void }>(thing: T): T => {
-    disposables.add(thing);
+    disposables.push(thing);
     return thing;
   };
   const texture = (data: Uint16Array | Float32Array, width: number, height: number) => {
@@ -156,14 +152,15 @@ export function* createSight(): Generator<void, Sight> {
     t.needsUpdate = true;
     return t;
   };
-  const target = (width: number, height: number, type: THREE.TextureDataType, wrapS: THREE.Wrapping) =>
-    own(new THREE.WebGLRenderTarget(width, height, { type, wrapS, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
+  // Half floats: light goes above 1, and cut off there it would turn green.
+  const target = (width: number, height: number, wrapS: THREE.Wrapping) =>
+    own(new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, wrapS, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
 
-  const from = new EyeAt(light!);
+  const from = new EyeAt(light!), camera = new THREE.PerspectiveCamera();
   const uFrom = val(texture(from.paths, PATHS, 1)), uImages = val(texture(from.images, DIRECTIONS, 1));
-  const uEye = val(new THREE.Vector3(0, 0, 20)), uDistance = val(20), uPixel = val(1), uLook = val(new THREE.Matrix3()), uTurn = val(new THREE.Matrix3()), uUnproject = val(new THREE.Matrix4());
+  const uEye = val(new THREE.Vector3(0, 0, 20)), uDistance = val(20), uPixel = val(1), uLook = val(new THREE.Matrix3()), uTurn = val(new THREE.Matrix3());
   const uRound = val(new THREE.Matrix3());
-  const sky = target(SKY_SIZE, SKY_SIZE, THREE.UnsignedByteType, THREE.ClampToEdgeWrapping), gas = target(G.GAS_MAP.width, G.GAS_MAP.height, THREE.HalfFloatType, THREE.RepeatWrapping);
+  const sky = target(SKY_SIZE, SKY_SIZE, THREE.ClampToEdgeWrapping), gas = target(G.GAS_MAP.width, G.GAS_MAP.height, THREE.RepeatWrapping);
 
   function material(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, blendDst: THREE.BlendingDstFactor): THREE.ShaderMaterial {
     return own(new THREE.ShaderMaterial({
@@ -181,31 +178,32 @@ export function* createSight(): Generator<void, Sight> {
     to.add(object);
     return object;
   }
-  const screen = own(fullScreen());
+  // Covers the window, or is a star.
+  const square = own(new THREE.PlaneGeometry(2, 2));
 
-  add(skyScene, 0, new THREE.Mesh(screen, material(G.FULL_SCREEN, G.FS_SKY, { uPole: val(POLE) }, THREE.ZeroFactor)));
+  add(skyScene, 0, new THREE.Mesh(square, material(G.FULL_SCREEN, G.FS_SKY, { uPole: val(POLE) }, THREE.ZeroFactor)));
   const uTime = val(0), uFlicker = val(0);
-  add(gasScene, 0, new THREE.Mesh(screen, material(G.FULL_SCREEN, G.FS_GAS, {
+  add(gasScene, 0, new THREE.Mesh(square, material(G.FULL_SCREEN, G.FS_GAS, {
     uFrom, uRound, uPaths: val(texture(light!.table, POINTS, PATHS)), uNoise: val(noiseTexture()), uTime, uFlicker,
   }, THREE.ZeroFactor)));
 
   const uSkyLight = val(0), uGasLight = val(0), uBefore = val(0), uSky = val(sky.texture);
-  const sight = add(all, 100, new THREE.Mesh(screen, material(G.FULL_SCREEN, G.FS_SIGHT, { uFrom, uRound, uUnproject, uLook, uDistance, uPixel, uSkyFar: val(SKY_FAR), uSky, uGas: val(gas.texture), uSkyLight, uGasLight, uBefore }, THREE.SrcAlphaFactor)));
+  const sight = add(all, 100, new THREE.Mesh(square, material(G.FULL_SCREEN, G.FS_SIGHT, { uFrom, uRound, uUnproject: val(camera.projectionMatrixInverse), uLook, uDistance, uPixel, uSky, uGas: val(gas.texture), uSkyLight, uGasLight, uBefore }, THREE.SrcAlphaFactor)));
 
   const bent = { uImages, uTurn, uEye, uBend: val(1) }, uStars = val(0), uPx = val(3);
   const far = [0, 1].map((other) => add(all, 101, new THREE.Points(field, material(G.VS_FAR, G.FS_FAR, { ...bent, uSky, uGain: uStars, uPx, uOther: val(other) }, THREE.OneFactor))));
 
   // Each near star twice: on its own side of the hole and on the other.
   const quads = own(new THREE.InstancedBufferGeometry()), places = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_STARS * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  quads.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-  quads.setIndex([0, 1, 2, 0, 2, 3]);
+  quads.setAttribute('position', square.getAttribute('position'));
+  quads.setIndex(square.index);
   quads.setAttribute('aAt', places);
   const kinds = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_STARS * 2 * 4), 4);
   quads.setAttribute('aOf', kinds);
-  const uAs = val(0), uGlare = val(1), uCircling = val(0), uOthers = val(0), uHalfH = val(1), uViewport = val(new THREE.Vector2(1, 1));
-  add(all, 102, new THREE.Mesh(quads, material(G.VS_NEAR, G.FS_NEAR, { ...bent, uGain: uCircling, uAs, uGlare, uOthers, uHalfH, uPx, uUnit: val(UNIT), uViewport }, THREE.OneFactor)));
+  const uAs = val(0), uGlare = val(1), uCircling = val(0), uOthers = val(0), uViewport = val(new THREE.Vector2(1, 1));
+  add(all, 102, new THREE.Mesh(quads, material(G.VS_NEAR, G.FS_NEAR, { ...bent, uGain: uCircling, uAs, uGlare, uOthers, uPx, uViewport }, THREE.OneFactor)));
 
-  const camera = new THREE.PerspectiveCamera(), flat = new THREE.Camera(), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), m = new THREE.Matrix4();
+  const flat = new THREE.Camera(), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), m = new THREE.Matrix4();
   const put = (i: number, p: THREE.Vector3) => {
     places.setXYZ(i, p.x, p.y, p.z);
     places.setXYZ(i + NEAR_STARS, p.x, p.y, p.z);
@@ -237,7 +235,6 @@ export function* createSight(): Generator<void, Sight> {
       camera.updateMatrixWorld();
       uLook.value.setFromMatrix4(camera.matrixWorld);
       uTurn.value.copy(uLook.value).transpose();
-      uUnproject.value.copy(camera.projectionMatrixInverse);
       uEye.value.copy(view.eye);
       uDistance.value = r;
       from.update(r);
@@ -247,7 +244,6 @@ export function* createSight(): Generator<void, Sight> {
       const { width, height } = view;
       uViewport.value.set(width, height);
       uPixel.value = 2 / (view.lens.projectionMatrix.elements[5] * height);
-      uHalfH.value = height / 2;
       view.circling.forEach((p, i) => put(i, p));
       places.needsUpdate = true;
       uCircling.value = view.circlingLight;
@@ -264,12 +260,13 @@ export function* createSight(): Generator<void, Sight> {
       sight.visible = view.sky > 0 || view.before < 1;
       const place = view.within ?? scene;
       if (all.parent !== place) place.add(all);
-      if (view.gas <= 0) return;
-      // Round the line from the hole to the eye, beginning at the right of the picture.
+      // Round the line from the hole to the eye, beginning at the right of the picture. The
+      // sky is drawn with it as well, long before there is gas to be seen.
       up.copy(view.eye).divideScalar(r);
       right.set(1, 0, 0).applyQuaternion(view.turn);
       right.addScaledVector(up, -right.dot(up)).normalize();
       uRound.value.setFromMatrix4(m.makeBasis(right, v.crossVectors(up, right), up));
+      if (view.gas <= 0) return;
       uTime.value = view.time;
       uFlicker.value = 0.16 * (Math.sin(view.time * 2.3) + Math.sin(view.time * 3.7 + 1) + Math.sin(view.time * 5.9 + 2));
       gl.setRenderTarget(gas);

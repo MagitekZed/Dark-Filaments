@@ -30,10 +30,9 @@ export function pathAt(row: number): number {
   return row < PATHS / 2 ? CRITICAL * (1 - t ** 3) : CRITICAL + (WIDEST - CRITICAL) * t ** 3;
 }
 
-// Gauss-Legendre, 8 points on 0..1.
-const NODES = [0.0198550718, 0.1016667613, 0.2372337950, 0.4082826788, 0.5917173212, 0.7627662050, 0.8983332387, 0.9801449282];
-const WEIGHTS = [0.0506142681, 0.1111905172, 0.1568533229, 0.1813418917, 0.1813418917, 0.1568533229, 0.1111905172, 0.0506142681];
-const integral = (f: (x: number) => number): number => NODES.reduce((sum, x, i) => sum + WEIGHTS[i] * f(x), 0);
+// Gauss-Legendre, 8 points on 0..1: the lower four and what each counts. The upper four mirror them.
+const NODES = [[0.01985507, 0.05061427], [0.10166676, 0.11119052], [0.2372338, 0.15685332], [0.40828268, 0.18134189]];
+const integral = (f: (x: number) => number): number => NODES.reduce((sum, [x, counts]) => sum + counts * (f(x) + f(1 - x)), 0);
 
 /** The angle a path sweeps from infinitely far to the distance 1 / u. */
 export function sweptTo(b: number, u: number): number {

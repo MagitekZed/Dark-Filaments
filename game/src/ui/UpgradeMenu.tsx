@@ -18,6 +18,7 @@ import { TIERS, UPGRADES, upgradesForTier } from '../engine';
 import { useStore } from '../store';
 import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
 import { NO_COVER } from '../store/uiSlice';
+import { onPull } from '../scene/feedback/pullEvents';
 import { useFlight } from '../scene/flight/flightState';
 import { UpgradeCard } from './UpgradeCard';
 
@@ -59,12 +60,6 @@ export function UpgradeMenu() {
   const levels = useStore(useShallow(selectLevels));
   const affordable = useStore(useShallow(selectAffordable));
   const menu = useMenuCover(menuOpen);
-  const held = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    // Whoever bought with the keyboard goes on from the same card.
-    if (flying) held.current = document.activeElement as HTMLElement;
-    else held.current?.focus({ preventScroll: true });
-  }, [flying]);
   const cards = useRef<HTMLDivElement>(null);
 
   // Current-tier slate, in UPGRADES order. upgradesForTier preserves array
@@ -93,14 +88,28 @@ export function UpgradeMenu() {
   // - The menu rises under the finger that opened it. Until the tapping pauses once,
   //   nothing is bought: a double tap on Upgrades is not a purchase.
   // - While cards move up, a tap counts only for a card that was under it before, too.
-  const lastTap = useRef(-Infinity);
+  // - After a flight it comes back by itself, maybe under a finger that taps the scene.
+  //   Then that tapping has to come to a longer pause.
+  const lastTap = useRef(-Infinity), pause = useRef(PAUSE_MS), onScene = useRef(-Infinity);
+  const held = useRef<HTMLElement>(null);
+  useEffect(() => onPull(() => { onScene.current = performance.now(); }), []);
+  useLayoutEffect(() => {
+    if (flying) held.current = document.activeElement as HTMLElement;
+    else if (held.current) {
+      // Whoever bought with the keyboard goes on from the same card.
+      held.current.focus({ preventScroll: true });
+      held.current = null;
+      if (menuOpen && performance.now() - onScene.current < RESTED_MS) pause.current = RESTED_MS;
+    }
+  }, [flying, menuOpen]);
   useEffect(() => {
     if (menuOpen) lastTap.current = performance.now();
   }, [menuOpen]);
   const stopStrayTaps = (e: MouseEvent) => {
     if (e.detail === 0) return; // from the keyboard
-    const stillOpening = e.timeStamp - lastTap.current < PAUSE_MS;
+    const stillOpening = e.timeStamp - lastTap.current < pause.current;
     lastTap.current = stillOpening ? e.timeStamp : -Infinity;
+    if (!stillOpening) pause.current = PAUSE_MS;
     const card = (e.target as Element).closest('.dfui-card');
     const was = card && e.timeStamp < moved.current.until ? moved.current.from.get(card) : undefined;
     const slidUnder = was && (e.clientY < was.top || e.clientY > was.bottom);

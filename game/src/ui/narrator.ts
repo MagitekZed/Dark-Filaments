@@ -174,13 +174,14 @@ export class Narrator {
   }
 
   /** On the flight to the center of T5 nothing is said on the way in, and there only the line
-   *  about it. That goes while the view goes back, once it can have been read. */
+   *  about it. That goes as the view leaves, if it can have been read, before the light of the
+   *  galaxy's middle comes up behind it. */
   private readonly follow = ({ stage }: { stage: string | null }): void => {
     const { said } = this;
     if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
     if (stage === 'there' && !said && this.present) this.next();
     if (stage === 'out' && said?.of === CENTER && !said.leaves) {
-      this.later(Math.max(1000, heardMs(said.text) + 300 - (Date.now() - this.saidAt)), () => this.leave(1900, PAUSE_MS));
+      this.later(Math.max(0, heardMs(said.text) + 50 - (Date.now() - this.saidAt)), () => this.leave(1200, PAUSE_MS));
     }
   };
 

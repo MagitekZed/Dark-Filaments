@@ -19,10 +19,13 @@ export interface Along {
   swing: number;
 }
 
-/** It goes on drifting nearer while it is there, this much of the way, and never stands still. */
-const DRIFTS = 0.008;
+/** The view swings round the center by this much, some of it while it is there. */
+export const SWING = 16 * MathUtils.DEG2RAD;
+/** While it is there it goes on drifting nearer, this much of the way, and on round to the
+ *  side: the stars slide past behind the dark, and the picture never stands still. */
+const DRIFTS = 0.009;
 /** How much of the swing is left for the time there. */
-const SWINGS_THERE = 0.2;
+const SWINGS_THERE = 0.28;
 
 const STEPS = 400;
 /** Distance covered over time, both 0..1, at a speed that never changes suddenly. */
@@ -38,26 +41,29 @@ function covering(speed: (x: number) => number): (x: number) => number {
 }
 const from = (x: number, start: number, end: number) => MathUtils.smoothstep(x, start, end);
 
-// It lifts off slowly, is fastest over the galaxy, slower where the stars pass, and then
-// settles before the hole.
-const into = covering((x) => from(x, 0, 0.44) * (1 - 0.3 * from(x, 0.42, 0.64)) * (1 - from(x, 0.64, 1.02)));
-const settling = covering((x) => from(x, 0, 0.35) * (1 - from(x, 0.55, 1)));
+// It lifts off slowly, is fastest over the galaxy, takes its time where the stars pass and
+// where the middle turns out to be dark, and settles before the hole.
+const into = covering((x) => from(x, 0, 0.3) * (1 - 0.55 * from(x, 0.26, 0.44)) * (1 - from(x, 0.64, 1.02)));
+// Back out it lingers while the dark grows small, is quick through the light of the middle,
+// and has the longest time for coming to rest before the whole galaxy.
+const away = covering((x) => from(x, 0, 0.4) * (1 - from(x, 0.4, 1)));
+const drifting = covering((x) => from(x, 0, 0.35));
 
 /** The way in and the time there, `t` seconds after it began. */
 export function goingIn(t: number, seconds: Seconds): Along {
   const flown = into(t / seconds.in);
-  // The drift sets in while the flight still slows down, and has ended when it leaves.
-  const drifted = settling((t - 0.6 * seconds.in) / (0.4 * seconds.in + seconds.there));
+  // The drift sets in while the flight still slows down, and goes on until the view leaves.
+  const drifted = drifting((t - 0.6 * seconds.in) / (0.4 * seconds.in + seconds.there));
   return { way: flown + DRIFTS * drifted, swing: (1 - SWINGS_THERE) * flown + SWINGS_THERE * drifted };
 }
 
 /** Going back out from anywhere, however it was moving there: `x` of the time out, 0..1. */
 export function goingOut(from: Along, speed: Along, seconds: number, x: number): Along {
-  const t = Math.min(1, Math.max(0, x)), left = into(1 - t);
+  const t = Math.min(1, Math.max(0, x)), left = 1 - away(t);
   // Starts at the speed it had and lets it go.
   const carried = seconds * (t - 6 * t ** 3 + 8 * t ** 4 - 3 * t ** 5);
   return { way: from.way * left + speed.way * carried, swing: from.swing * left + speed.swing * carried };
 }
 
 /** How long going back takes when a tap cuts the visit short: less if it had not got far. */
-export const cutShort = (from: Along, out: number): number => Math.min(out, 0.9 + 1.3 * Math.min(1, from.way));
+export const cutShort = (from: Along, out: number): number => Math.min(out, 0.9 + 1.9 * Math.min(1, from.way));

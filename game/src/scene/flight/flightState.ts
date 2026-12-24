@@ -16,7 +16,7 @@ interface FlightState {
   stage: 'in' | 'there' | 'out' | null;
   seconds: Seconds;
 }
-export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in: 4, there: 4, out: 4 } }));
+export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in: 5, there: 5, out: 4 } }));
 
 /** For Galaxy.tsx. The nearer one comes the slower everything there goes, or the stars would
  *  race past the hole. While the view is on its way what it flies to has to be there. And
@@ -31,6 +31,21 @@ interface Circle {
 /** Where the ring around the dark is in the window, in pixels, and the bright stars, for as
  *  long as the view is before them. Its line keeps off them. */
 export const sightOnScreen: { ring: Circle | null; stars: Circle[] } = { ring: null, stars: [] };
+
+/** Tells a tap for a visit from the many for mass, which fall on the center as well. */
+export class Taps {
+  private last = -Infinity;
+  /** Set when one has cut a visit short: whoever did that may be tapping on. */
+  cut = false;
+
+  /** Hears a tap. True if it is one alone: there was none for a while before it. */
+  calm(now: number): boolean {
+    const calm = now - this.last > (this.cut ? 4000 : 2500);
+    this.last = now;
+    if (calm) this.cut = false;
+    return calm;
+  }
+}
 
 export const wanted: { flight: 'first' | 'visit' | null } = { flight: null };
 export function flyToCenter(which: 'first' | 'visit'): void {

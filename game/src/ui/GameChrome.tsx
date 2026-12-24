@@ -85,7 +85,9 @@ export function GameChrome() {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen, openMenu]);
 
+  const flying = useFlight((s) => s.stage !== null);
   const onUpgrades = () => {
+    if (flying) return; // the menu is away, and will be back as it was
     // On a slow phone it is still under the finger at the second of two quick taps.
     if (performance.now() - menuMoved.current >= MENU_MOVES_MS) openMenu(!menuOpen);
   };
@@ -98,7 +100,6 @@ export function GameChrome() {
 
   const notBegun = newUniverse && tapCount === 0;
   const breathing = newUniverse && tapCount >= ONBOARDING_TAP_BREATHE && !menuEverOpened;
-  const flying = useFlight((s) => s.stage !== null);
   const atRest = (useAtRest() && !menuOpen && !notBegun) || flying;
 
   return (
@@ -119,7 +120,7 @@ export function GameChrome() {
           type="button"
           className={`dfui-upgrade-hit ${menuOpen ? 'dfui-closes' : ''} ${somethingNew ? 'dfui-something-new' : ''} ${breathing ? 'dfui-breathing' : ''}`}
           data-ui
-          aria-expanded={menuOpen}
+          aria-expanded={menuOpen && !flying}
           aria-controls="upgrade-menu"
           onClick={onUpgrades}
         >
