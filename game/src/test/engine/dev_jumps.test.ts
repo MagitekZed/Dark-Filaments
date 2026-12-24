@@ -2,6 +2,7 @@
 // (store/selectors.ts): what a tap, a purchase and a jump must leave behind.
 
 import { describe, expect, it } from 'vitest';
+import { createStore } from 'zustand/vanilla';
 import {
   activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, deriveSnapshot,
   finishTier, freshEngineState, playToTier,
@@ -9,6 +10,7 @@ import {
 import { DEFAULT_PARAMS } from '../../engine/data';
 import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
 import type { ProfileParams } from '../../engine/types';
+import { createDevSlice, type DevSlice } from '../../store/devSlice';
 import { selectMass } from '../../store/selectors';
 import type { GameStore } from '../../store';
 
@@ -128,4 +130,25 @@ describe('dev jumps', () => {
     }
     expect(bought).toEqual({ name: 'Solar Wind', level: 1 });
   });
+});
+
+it('the panel reports the skip asked for last, not one that Restart left behind', () => {
+  const panel = createStore<DevSlice>()(createDevSlice);
+  const reading = () => [panel.getState().jumping, panel.getState().lastSkip];
+  const week = { seconds: 604800, massBefore: 0, massAfter: 7e16 };
+  const hour = { seconds: 3600, massBefore: 0, massAfter: 0 };
+  const { startJump, endJump, forgetJump } = panel.getState();
+
+  startJump('skip');
+  forgetJump();
+  startJump('skip');
+  endJump(week);
+  expect(reading()).toEqual(['skip', null]);
+  endJump(hour);
+  expect(reading()).toEqual([null, hour]);
+
+  startJump('skip');
+  forgetJump();
+  endJump(week);
+  expect(reading()).toEqual([null, null]);
 });
