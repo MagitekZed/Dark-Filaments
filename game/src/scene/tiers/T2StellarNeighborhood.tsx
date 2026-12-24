@@ -3,12 +3,12 @@
 //
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera.
 //
-// What each upgrade adds is mounted from the levels the engine says are owned
-// (useSceneLevels). Click feedback pulls toward the player star.
+// What each upgrade adds is mounted from the owned levels, once the upgrade sheet is out
+// of the way (useShownLevels). What was not there when the scene opened is `fresh`: it
+// comes in gradually. Click feedback pulls toward the player star.
 //
 // Reads the STORE only (§12.7) — no engineClient import.
 
-import { useRef } from 'react';
 import * as THREE from 'three';
 import { SolarSystem } from '../components/SolarSystem';
 import { DeepStarfield } from '../components/DeepStarfield';
@@ -29,9 +29,9 @@ import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
-import { useSceneLevels } from '../hooks/useEngineScene';
+import { Swell } from '../components/Swell';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
-import { useStore } from '../../store';
+import { useShownLevels } from '../hooks/useShownLevels';
 
 // ─── Authoring constants ─────────────────────────────────────────────────
 
@@ -48,10 +48,11 @@ export const PECULIAR_VELOCITY_LENGTH = 6.0;
 export const PECULIAR_VELOCITY_RADIUS = 0.12;
 
 export function T2StellarNeighborhood() {
-  const levels = useSceneLevels();
+  const { levels, first } = useShownLevels();
 
   const lvl = (name: string): number => levels[name] ?? 0;
   const owned = (name: string): boolean => lvl(name) >= 1;
+  const fresh = (name: string): boolean => (first[name] ?? 0) < 1;
 
   const stellarKinematics = lvl('Stellar Kinematics');
   const localBubble = lvl('Local Bubble');
@@ -63,12 +64,6 @@ export function T2StellarNeighborhood() {
   const peculiarVelocity = owned('Peculiar Velocity');
   const openCluster = useNamedOneShots(2).find((m) => m.name === 'Open Cluster');
   const movingGroup = owned('Moving Group');
-
-  // Wolf-Rayet stars that came with the save are already blowing; only one bought
-  // while the player watches goes through its change.
-  const hydrated = useStore((st) => st.snapshot !== null);
-  const wolfRayetAtFirst = useRef<number | null>(null);
-  if (hydrated) wolfRayetAtFirst.current ??= wolfRayet;
 
   // Local Bubble thins the base dust haze as it stacks.
   const dustDensity = 1.0 - Math.min(localBubble / 99, 1) * 0.7;
@@ -89,13 +84,15 @@ export function T2StellarNeighborhood() {
       </group>
       {peculiarVelocity && (
         <group position={PLAYER_STAR_POSITION}>
-          <KinematicsTracer
-            direction={PECULIAR_VELOCITY_DIRECTION}
-            length={PECULIAR_VELOCITY_LENGTH}
-            radius={PECULIAR_VELOCITY_RADIUS}
-            startOffset={PLAYER_STAR_RADIUS}
-            color={PECULIAR_VELOCITY_COLOR}
-          />
+          <Swell fresh={fresh('Peculiar Velocity')}>
+            <KinematicsTracer
+              direction={PECULIAR_VELOCITY_DIRECTION}
+              length={PECULIAR_VELOCITY_LENGTH}
+              radius={PECULIAR_VELOCITY_RADIUS}
+              startOffset={PLAYER_STAR_RADIUS}
+              color={PECULIAR_VELOCITY_COLOR}
+            />
+          </Swell>
         </group>
       )}
 
@@ -111,16 +108,21 @@ export function T2StellarNeighborhood() {
             seed={i + 1}
             planets={s.planets}
             kinematicsLevel={stellarKinematics}
+            kinematicsFresh={fresh('Stellar Kinematics')}
             wolfRayetActive={wolfRayetNumber >= 0 && wolfRayetNumber < wolfRayet}
-            wolfRayetFresh={wolfRayetNumber >= (wolfRayetAtFirst.current ?? 0)}
+            wolfRayetFresh={wolfRayetNumber >= (first['Wolf-Rayet Star'] ?? 0)}
           >
-            {movingGroup && MOVING_GROUP.includes(i) && <MovingGroupTracer starRadius={s.radius} />}
-            {rocheLobeOverflow > 0 && i === ROCHE_LOBE_HOST && <CloseCompanion hostRadius={s.radius} level={rocheLobeOverflow} />}
+            {movingGroup && MOVING_GROUP.includes(i) && (
+              <Swell fresh={fresh('Moving Group')}><MovingGroupTracer starRadius={s.radius} /></Swell>
+            )}
+            {rocheLobeOverflow > 0 && i === ROCHE_LOBE_HOST && (
+              <CloseCompanion hostRadius={s.radius} level={rocheLobeOverflow} fresh={fresh('Roche Lobe Overflow')} />
+            )}
           </FieldStarSystem>
         );
       })}
 
-      {localBubble > 0 && <LocalBubble level={localBubble} center={PLAYER_STAR_POSITION} />}
+      {localBubble > 0 && <LocalBubble level={localBubble} center={PLAYER_STAR_POSITION} fresh={fresh('Local Bubble')} />}
       {microlensing > 0 && <Microlensing lensStars={FIELD_STARS} level={microlensing} />}
       {binaryPartner && (
         <FieldStarSystem
@@ -130,6 +132,7 @@ export function T2StellarNeighborhood() {
           brightness={1.4}
           seed={99}
           bobAmplitude={0}
+          fresh={fresh('Binary Partner')}
         />
       )}
       {binaryPartner && rocheLobeOverflow > 0 && (
@@ -139,9 +142,10 @@ export function T2StellarNeighborhood() {
           donorPos={COMPANION_STAR_POSITION}
           donorRadius={COMPANION_STAR_RADIUS}
           level={rocheLobeOverflow}
+          fresh={fresh('Binary Partner') || fresh('Roche Lobe Overflow')}
         />
       )}
-      {brownDwarf > 0 && <BrownDwarfs level={brownDwarf} />}
+      {brownDwarf > 0 && <BrownDwarfs level={brownDwarf} first={first['Brown Dwarf'] ?? 0} />}
       {openCluster && <OpenCluster freshStart={openCluster.freshStart} />}
 
       {/* Click feedback — matter pulled toward the off-center player star. */}

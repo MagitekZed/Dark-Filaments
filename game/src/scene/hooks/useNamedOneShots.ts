@@ -8,8 +8,8 @@
 //
 // freshStart: a structure bought while the scene is on screen fades in; one
 // restored from a save is simply there. The rule lives in oneShotReconcile.ts.
-// What is bought is reported a moment after the upgrade sheet has closed: the sheet
-// covers most of a phone, and a structure arriving behind it would go unseen.
+// What is bought is reported a moment after the upgrade sheet has closed
+// (useUncovered.ts).
 //
 // Engine-import seam (§4.1): the scene keeps its own catalog of one-shot NAMES
 // (in oneShotReconcile.ts) rather than importing UPGRADES from the engine
@@ -18,27 +18,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { useSceneLevels } from './useEngineScene';
+import { useUncovered } from './useUncovered';
 import { ONE_SHOT_NAMES, reconcileOneShots, type OneShotLedger, type OneShotMount } from './oneShotReconcile';
 
 export type { OneShotMount };
 
 const EMPTY_NAMES: readonly string[] = [];
-const AFTER_SHEET_MS = 250;
-
-/** False while the upgrade sheet is open, and for a moment after. */
-function useUncovered(): boolean {
-  const covered = useStore((s) => s.sheetOpen);
-  const [uncovered, setUncovered] = useState(!covered);
-  useEffect(() => {
-    if (covered) {
-      setUncovered(false);
-      return;
-    }
-    const wait = window.setTimeout(() => setUncovered(true), AFTER_SHEET_MS);
-    return () => window.clearTimeout(wait);
-  }, [covered]);
-  return uncovered;
-}
 
 export function useNamedOneShots(tier: number): OneShotMount[] {
   const levels = useSceneLevels();

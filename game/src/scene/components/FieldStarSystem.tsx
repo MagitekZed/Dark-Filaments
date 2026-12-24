@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Star } from './Star'
@@ -7,6 +7,7 @@ import { WolfRayetPlumes } from './WolfRayetPlumes'
 import { MiniPlanet } from './MiniPlanet'
 import type { MiniPlanetProps } from './neighbours'
 import { STAR_SWELL } from '../sceneParams'
+import { Swell } from './Swell'
 import {
   KinematicsTracer,
   hashKinematicsDirection,
@@ -28,6 +29,11 @@ interface FieldStarSystemProps {
    *  renders a soft-fade motion-vector tracer attached to the star
    *  core, bobbing with it. */
   kinematicsLevel?: number
+  /** False when the tracers were there when the scene opened. */
+  kinematicsFresh?: boolean
+  /** True for a star that comes into the scene while it is watched: it swells
+   *  from a point. */
+  fresh?: boolean
   /** When true, this star is hosting a Wolf-Rayet — bumps its radius,
    *  pushes the temperature toward hot blue, and triples the size +
    *  density of the prominence/wind plumes. */
@@ -70,6 +76,7 @@ const WR_COLOR_END_S = 1.5
 const WR_GROWTH_END_S = 3.5
 const WR_PLUME_DELAY_S = WR_GROWTH_END_S
 const COMES_IN_S = 0.9
+const ARRIVES_IN_S = 3
 
 // Pick hot/cool prominence palette per spectral class.
 // 0 = deep red M dwarf, 1 = blue-white B/O.
@@ -91,6 +98,8 @@ export function FieldStarSystem({
   bobAmplitude = 0.18,
   planets = [],
   kinematicsLevel = 0,
+  kinematicsFresh = false,
+  fresh = false,
   wolfRayetActive = false,
   wolfRayetFresh = true,
   children,
@@ -147,7 +156,7 @@ export function FieldStarSystem({
   }), [seed])
 
   useFrame(({ clock, scene }, delta) => {
-    t.current += delta // age, for the Wolf-Rayet phases below
+    t.current += delta // age, for its arrival and the Wolf-Rayet phases below
     if (groupRef.current) {
       // From the shared clock, so a star is in the same place whichever scene is
       // showing it. Offset per star, so they are not in step.
@@ -164,6 +173,7 @@ export function FieldStarSystem({
       // During T1→T2 every star starts as the point it was in T1's sky and swells
       // to the size it is drawn at here, as the player's own sun does.
       let size = (scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL
+      if (fresh) size *= Math.max(0.02, THREE.MathUtils.smoothstep(t.current, 0, ARRIVES_IN_S))
       // When the camera pulls out of T2, stars from behind it come into frame close
       // by. Bloom only sees what is on screen, so a whole halo would light at once.
       // One that was not in or near the frame at the start swells from a point.
@@ -219,7 +229,7 @@ export function FieldStarSystem({
   // WR activation lifecycle. On false→true, stamp the activation time
   // and schedule plume mount after WR_PLUME_DELAY_S. On true→false,
   // snap everything back (no reverse transition).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (wolfRayetActive) {
       wrActivationStart.current = wolfRayetFresh ? t.current : -Infinity
       const timer = window.setTimeout(
@@ -362,12 +372,14 @@ export function FieldStarSystem({
           with the host star. startOffset = star radius so the tracer
           emerges from the photosphere rather than the geometric center. */}
       {kinematicsLevel > 0 && (
-        <KinematicsTracer
-          direction={kinematicsDirection}
-          length={kinematicsSize.length}
-          radius={kinematicsSize.radius}
-          startOffset={radius}
-        />
+        <Swell size={kinematicsSize.length} fresh={kinematicsFresh}>
+          <KinematicsTracer
+            direction={kinematicsDirection}
+            length={kinematicsSize.length}
+            radius={kinematicsSize.radius}
+            startOffset={radius}
+          />
+        </Swell>
       )}
       {children}
     </group>

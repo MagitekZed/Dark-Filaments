@@ -1,12 +1,19 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useGlide } from '../hooks/useGlide'
 
 interface LocalBubbleProps {
   /** Current Local Bubble upgrade level, 0..99. */
   level: number
   /** World-space center. Anchored to the player star position. */
   center: [number, number, number]
+  /** False when it was there when the scene opened. Otherwise it opens around the sun,
+   *  as supernovae once pushed the real one open. */
+  fresh: boolean
 }
+
+const OPENS_IN_S = 4
 
 // Local Bubble — the ~300 ly cavity our solar system actually lives
 // inside, carved by nearby supernovae over the last 10–20 Myr. It's
@@ -71,24 +78,33 @@ export function localBubbleVisuals(level: number): { radius: number; intensity: 
   return { radius, intensity }
 }
 
-export function LocalBubble({ level, center }: LocalBubbleProps) {
+export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
   const { radius, intensity } = localBubbleVisuals(level)
+  const mesh = useRef<THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>>(null)
+  const radiusNow = useGlide(radius, fresh, OPENS_IN_S)
+  const intensityNow = useGlide(intensity, fresh, OPENS_IN_S)
 
   const uniforms = useMemo(() => ({
     uColorRim:  { value: new THREE.Color('#5a90d8') },  // soft X-ray cyan-blue
     uColorCore: { value: new THREE.Color('#284878') },  // dim violet-blue interior
-    uIntensity: { value: intensity },
-  }), [intensity])
+    uIntensity: { value: 0 },
+  }), [])
 
-  if (level <= 0 || radius <= 0) return null
+  useFrame((_, delta) => {
+    if (!mesh.current) return
+    mesh.current.scale.setScalar(Math.max(1e-3, radiusNow(delta)))
+    mesh.current.material.uniforms.uIntensity.value = intensityNow(delta)
+  })
+
+  if (level <= 0) return null
 
   return (
-    <mesh position={center}>
+    <mesh ref={mesh} position={center}>
       {/* Higher segment count keeps the silhouette smooth at the
           radii we use here. FrontSide only: rendering both sides
           stacks the rim term across the whole sphere and fills it
           in as a solid disc. */}
-      <sphereGeometry args={[radius, 64, 48]} />
+      <sphereGeometry args={[1, 64, 48]} />
       <shaderMaterial
         vertexShader={BUBBLE_VERTEX}
         fragmentShader={BUBBLE_FRAGMENT}

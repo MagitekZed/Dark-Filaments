@@ -100,6 +100,8 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 - *Open Cluster* — some dozens of young blue-white stars coming out one by one, with a little blue cloud among them.
 - *Moving Group* — seven of the stars show pale green beams that all point the same way.
 
+Nothing pops in. What is bought waits for the upgrade sheet to close, then arrives over two to four seconds: beams grow out of their stars, the bubble opens around the sun, the partner star swells from a point, brown dwarfs come out of the dark, gas streams brighten. What a save brings along is simply there.
+
 ### Tier 3 — Dwarf Spheroidal *(implemented v0.1 scene — first cut, not a final aesthetic lock)*
 **Scene:** A diffuse, gas-poor swarm of old, metal-poor Population II stars — warm reds and ambers, no nebula glow (an ancient population), low surface brightness. The cloud is **pressure-supported, not rotating**: it does not spin like a disc or galaxy, it is *held*, breathing almost imperceptibly. At this scale the structure IS the player (the T3 "embedding" tier-up line — *the stars we can count are the small part; the rest holds*). The dark-matter well sits at the origin; the visible swarm is the small luminous part of a much larger inferred mass.
 

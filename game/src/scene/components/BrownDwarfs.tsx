@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
 import { FIRST_BROWN_DWARF } from './neighbours'
@@ -6,6 +7,8 @@ import { FIRST_BROWN_DWARF } from './neighbours'
 interface BrownDwarfsProps {
   /** Number of brown dwarfs visible. Max 5 — clamped automatically. */
   level: number
+  /** How many were there when the scene opened. The others come out of the dark. */
+  first: number
 }
 
 // Brown dwarfs — substellar objects between 13 and 80 Jupiter masses,
@@ -31,6 +34,8 @@ const BROWN_DWARF_POSITIONS: [number, number, number][] = [
 ]
 
 const MAX_DWARFS = BROWN_DWARF_POSITIONS.length
+const POSITIONS = new Float32Array(BROWN_DWARF_POSITIONS.flat())
+const COMES_OUT_S = 3
 
 // Deep IR-red palette. Slightly varied per-dwarf so they don't all
 // look identical.
@@ -42,40 +47,27 @@ const DWARF_COLORS: [number, number, number][] = [
   [0.75, 0.22, 0.11],   // dim red
 ]
 
-export function BrownDwarfs({ level }: BrownDwarfsProps) {
+export function BrownDwarfs({ level, first }: BrownDwarfsProps) {
   const texture = useMemo(() => sparkTexture(), [])
+  const lit = useRef<number[]>(DWARF_COLORS.map((_, i) => (i < first ? 1 : 0))).current
+  const colors = useMemo(() => new Float32Array(MAX_DWARFS * 3), [])
+  const attribute = useRef<THREE.BufferAttribute>(null)
 
-  const count = Math.max(0, Math.min(level, MAX_DWARFS))
-
-  const { positions, colors } = useMemo(() => {
-    const pos = new Float32Array(MAX_DWARFS * 3)
-    const col = new Float32Array(MAX_DWARFS * 3)
-    for (let i = 0; i < count; i++) {
-      pos[i * 3 + 0] = BROWN_DWARF_POSITIONS[i][0]
-      pos[i * 3 + 1] = BROWN_DWARF_POSITIONS[i][1]
-      pos[i * 3 + 2] = BROWN_DWARF_POSITIONS[i][2]
-      col[i * 3 + 0] = DWARF_COLORS[i][0]
-      col[i * 3 + 1] = DWARF_COLORS[i][1]
-      col[i * 3 + 2] = DWARF_COLORS[i][2]
-    }
-    return { positions: pos, colors: col }
-  }, [count])
-
-  if (count === 0) return null
+  useFrame((_, delta) => {
+    if (!attribute.current) return
+    DWARF_COLORS.forEach((color, i) => {
+      if (i < level) lit[i] = Math.min(1, lit[i] + Math.min(delta, 0.1) / COMES_OUT_S)
+      const light = THREE.MathUtils.smoothstep(lit[i], 0, 1)
+      color.forEach((c, k) => { colors[i * 3 + k] = c * light })
+    })
+    attribute.current.needsUpdate = true
+  })
 
   return (
     <points>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-          count={count}
-        />
-        <bufferAttribute
-          attach="attributes-color"
-          args={[colors, 3]}
-          count={count}
-        />
+        <bufferAttribute attach="attributes-position" args={[POSITIONS, 3]} />
+        <bufferAttribute ref={attribute} attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
       <pointsMaterial
         size={1.8}

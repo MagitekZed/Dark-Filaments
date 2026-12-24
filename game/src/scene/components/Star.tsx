@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { getBoost, nowSeconds, registerBoostable } from './clickBoost'
 
 interface StarProps {
   radius?: number
@@ -26,12 +25,6 @@ interface StarProps {
     phase: number
   }
   /**
-   * Optional identifier for click-boost participation. When set, the star
-   * registers as a boostable element; on tap, it may be chosen and gets
-   * a brief (~1.5s) luminosity bump.
-   */
-  boostId?: string
-  /**
    * Optional per-frame temperature override. When the ref has a non-null
    * value, the surface uniform `uTemperature` is set to it each frame —
    * letting the parent smoothly drive temperature transitions (e.g. the
@@ -42,7 +35,7 @@ interface StarProps {
   /**
    * Optional per-frame brightness override. When the ref has a non-null
    * value, it REPLACES the prop-derived brightness inside the same
-   * scintillation + click-boost pipeline. null = use the prop normally.
+   * scintillation pipeline. null = use the prop normally.
    */
   brightnessOverrideRef?: React.MutableRefObject<number | null>
   /** False for a star that brings its own. */
@@ -210,15 +203,10 @@ export function Star({
   temperature = 0.55,
   brightness = 1.6,
   scintillation,
-  boostId,
   tempOverrideRef,
   brightnessOverrideRef,
   corona = true,
 }: StarProps) {
-  useEffect(() => {
-    if (!boostId) return
-    return registerBoostable(boostId)
-  }, [boostId])
   const surfaceMatRef = useRef<THREE.ShaderMaterial>(null)
   const surfaceMeshRef = useRef<THREE.Mesh>(null)
 
@@ -252,27 +240,13 @@ export function Star({
         )
         modulated = baseBrightness * (1 + scintillation.amplitude * wobble)
       }
-      // Click-boost modulates on top of scintillation. Wall-clock seconds
-      // (NOT clock.elapsedTime — that's canvas-scoped and doesn't match
-      // the start time fireRandomBoost records). When idle, returns 0.
-      //
-      // IMPORTANT: R3F/Three.js clones uniforms during ShaderMaterial
-      // construction, so the GPU reads from material.uniforms — NOT from
-      // our useMemo'd surfaceUniforms. Write to both to be safe.
-      const boost = boostId ? getBoost(boostId, nowSeconds()) : 0
-      const finalBrightness = modulated * (1 + boost)
-      surfaceUniforms.uBrightness.value = finalBrightness
-      const liveMat = surfaceMatRef.current as THREE.ShaderMaterial | null
-      if (liveMat?.uniforms?.uBrightness) {
-        liveMat.uniforms.uBrightness.value = finalBrightness
-      }
+      // To the live material: R3F copies the uniforms it is given.
+      const { uniforms } = surfaceMatRef.current
+      uniforms.uBrightness.value = modulated
       // Temperature override — lerping the surface color from baseline to
       // WR-hot during the activation transition. The fragment shader reads
       // uTemperature each pixel, so writing here repaints next frame.
-      if (tempOverrideRef?.current != null && liveMat?.uniforms?.uTemperature) {
-        liveMat.uniforms.uTemperature.value = tempOverrideRef.current
-        surfaceUniforms.uTemperature.value = tempOverrideRef.current
-      }
+      if (tempOverrideRef?.current != null) uniforms.uTemperature.value = tempOverrideRef.current
     }
     // slow self-rotation — adds a sense of "alive" without competing with the
     // surface boil. The Sun actually rotates at ~25 days; visible cycle here

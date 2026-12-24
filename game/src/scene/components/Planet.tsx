@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { getBoost, nowSeconds, registerBoostable } from './clickBoost'
 import * as THREE from 'three'
 import { FRAME } from './solar/solarNow'
 import { LIGHT_GLSL } from './solar/solarShaders'
@@ -57,12 +56,6 @@ export interface PlanetProps {
    * receive correct day/night shading regardless of where the parent is.
    */
   moons?: PlanetProps[]
-  /**
-   * Optional identifier for click-boost participation. When set, this planet
-   * registers as a boostable element; on tap, it may be chosen and gets a
-   * brief (~1.5s) luminosity bump.
-   */
-  boostId?: string
   /** Where its star is, in world space, and the world size of one unit of the scene
    *  it is drawn in. */
   sunAt?: readonly [number, number, number]
@@ -139,10 +132,6 @@ const PLANET_FRAG = /* glsl */`
   uniform vec3  uPlanetAxis;         // planet's world-space rotation axis (tilted)
   uniform float uRingInnerWorld;     // ring inner radius in world units
   uniform float uRingOuterWorld;     // ring outer radius in world units
-  // Click-boost: brief multiplicative bump applied to the final color.
-  // Driven by clickBoost.ts via useFrame when this planet is the chosen
-  // tap target; otherwise 0 (no-op).
-  uniform float uBoost;
   varying vec3 vLocalNormal;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
@@ -320,11 +309,6 @@ const PLANET_FRAG = /* glsl */`
     vec3 finalColor = surface * (lightFactor * 0.95 + 0.05) * sunlightHere(vWorldPosition - uStarPos)
                     + nightTint * (1.0 - lightFactor);
 
-    // Click-boost: brief multiplicative bump to luminosity. 0 when idle.
-    // Driven from JS via the clickBoost registry; written into the live
-    // material's uniforms each frame in useFrame below.
-    finalColor *= (1.0 + uBoost);
-
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `
@@ -448,7 +432,6 @@ export function Planet({
   atmosphereStrength = 0.8,
   rings,
   moons,
-  boostId,
   sunAt = ORIGIN,
   scale = 1,
   segments = 64,
@@ -456,11 +439,6 @@ export function Planet({
   const orbitRef = useRef<THREE.Group>(null)
   const planetRef = useRef<THREE.Mesh>(null)
   const worldTurn = useMemo(() => new THREE.Quaternion(), [])
-
-  useEffect(() => {
-    if (!boostId) return
-    return registerBoostable(boostId)
-  }, [boostId])
 
   const [sunX, sunY, sunZ] = sunAt
   const starPos = useMemo(() => new THREE.Vector3(sunX, sunY, sunZ), [sunX, sunY, sunZ])
@@ -494,7 +472,6 @@ export function Planet({
     uPlanetAxis:        { value: planetAxis.clone() },          // updated each frame
     uRingInnerWorld:    { value: rings ? rings.innerRadius * planetRadius * scale : 0 },
     uRingOuterWorld:    { value: rings ? rings.outerRadius * planetRadius * scale : 0 },
-    uBoost:             { value: 0 },
   }), [starPos, planetType, colorA, colorB, colorC, colorD, noiseScale, showIce, cloudCoverage, craters, hasRedSpot, bandContrast, rings, planetRadius, planetAxis, scale])
 
   const atmoUniforms = useMemo(() => ({
@@ -540,20 +517,8 @@ export function Planet({
     if (planetRef.current) {
       planetRef.current.rotation.y = spin
     }
-    // Click-boost: 0 when idle, brief positive bump when this planet is
-    // the chosen tap target. Wall-clock seconds (NOT clock.elapsedTime
-    // — that's canvas-scoped and would never match fireRandomBoost's
-    // start time). Shader multiplies final color by (1 + uBoost).
-    //
-    // IMPORTANT: write to the LIVE material's uniforms, not the React
-    // useMemo'd `planetUniforms` object. R3F/Three.js clones the uniforms
-    // when constructing the ShaderMaterial, so the GPU-bound copy lives
-    // at material.uniforms.uBoost — writing only to planetUniforms is a
-    // dead write the GPU never sees.
-    const boostValue = boostId ? getBoost(boostId, nowSeconds()) : 0
-    planetUniforms.uBoost.value = boostValue
+    // To the live material: R3F copies the uniforms it is given.
     const liveMat = planetRef.current?.material as THREE.ShaderMaterial | undefined
-    if (liveMat?.uniforms?.uBoost) liveMat.uniforms.uBoost.value = boostValue
     if (liveMat?.uniforms?.uTime) liveMat.uniforms.uTime.value = t
   })
 
