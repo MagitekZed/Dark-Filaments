@@ -617,7 +617,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 5. **The place of the tier before inside it** in `transitions/nestings.ts`: spot, size, angle. The new scene holds a copy of what that tier built, at that same place, in a group named `NESTED_NAME` (`stage/nested.ts`), which takes over as the old scene goes. Build both from the same seeded data, so that they are the same objects (`dwarfStars.ts`, `openClusterStars.ts`, `galaxyArmPoint`). Where one component can draw both, it is exact (`SolarSystem.tsx`, with `sameThing` in its nesting).
 6. **Its named one-shots** in `ONE_SHOT_NAMES` (`hooks/oneShotReconcile.ts`).
 7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
-8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view beside the open menu.
+8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view above the open list of a phone. The column of a wide window moves nothing.
 9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off.
 10. **Taps** that answer to what they touch: a `touches.ts` of its own, on top of `feedback/touch.ts` and `feedback/mote.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
 
@@ -626,7 +626,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 - **Fixed seeds** (`components/seeded.ts`), never `Math.random`, for everything that has a place.
 - **Less movement:** ask `prefersReducedMotion()`. The view stands still, new things fade in where they are, a tap brings light and sends nothing across the picture.
 - **Flashing:** many lights at once share their brightness, and what is drawn in large numbers twinkles no faster than about 2.5 times a second. Measure with 40 taps a second: less than a quarter of the picture may flash.
-- **Points and the menu:** the open menu can make the picture smaller. three gives points their size by distance alone, so `room.ts` tells its point materials the scale. A point shader of one's own that does not use `projectionMatrix[1][1]` has to multiply its size by `uLens[0]`.
+- **Points and the menu:** the open list of a phone can make the picture smaller. three gives points their size by distance alone, so `room.ts` tells its point materials the scale. A point shader of one's own that does not use `projectionMatrix[1][1]` has to multiply its size by `uLens[0]`.
 - **Sprites grow without limit** when the camera passes among them during a tier-up. Cap them with `distantPoints`, or `NEAREST` in the arm's shaders.
 - **Slow drifts** run on the shared clock, not from the moment something is mounted, or they hop at the hand-over.
 
@@ -642,7 +642,7 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 - The narrator finds the numbers by their classes `.dfui-mass` and `.dfui-stats`. The places of *Consolidate*, *Upgrades*, the long number and the wheel it takes for granted: whoever moves one of them changes `around()` in `NarratorSurface.tsx`.
 - `handleSave` in `persistence.ts` adds the narrator's memory to a save before anything else, so that a save code holds the waiting lines too.
-- `.dfui-root` ends where the open menu begins (`menuCover` in the store). What stands at an edge of the screen belongs inside it.
+- `.dfui-root` ends where the open list of a phone begins (`menuCover` in the store). Beside the column it stays as large as the window: what stands at the right edge adds `--df-beside` to its `right`, and what stands in the middle uses `--df-centered`.
 
 ### Still to come
 

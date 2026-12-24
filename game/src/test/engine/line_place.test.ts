@@ -6,7 +6,7 @@ const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
 const WIDE = { width: 340, height: 90 }, NARROW = { width: 240, height: 120 };
 const place = (around: Partial<Around>, shapes = [WIDE, NARROW]) => {
-  const { shape, ...at } = placeLine(shapes, { free: FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
+  const { shape, ...at } = placeLine(shapes, { free: FREE, seen: around.free ?? FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
   return { ...at, ...shape };
 };
 const gap = (b: Box, c: { x: number; y: number; r: number }) =>
@@ -52,6 +52,16 @@ describe('placeLine', () => {
       expect(line.y + line.height / 2).toBeLessThan(FREE.y + FREE.height / 3);
       expect(line.lean).toBe(0.5);
     }
+  });
+
+  it('stands beside the column, as near as it can, when its thing is behind it', () => {
+    const free = { x: 24, y: 24, width: 852, height: 672 }, seen = { ...free, width: 1232 }, thing = { x: 1100, y: 500, r: 40 };
+    const line = place({ free, seen, taken: [], thing: [thing] });
+    expect(line.x + line.width).toBeGreaterThan(free.x + free.width - 13);
+    expect(line.x + line.width).toBeLessThanOrEqual(free.x + free.width);
+    expect(line.y).toBeLessThan(thing.y);
+    expect(line.y + line.height).toBeGreaterThan(thing.y - thing.r);
+    expect(line.lean).toBe(1);
   });
 
   it('stays where it is when it is placed again, and follows its thing when the menu moves the picture', () => {

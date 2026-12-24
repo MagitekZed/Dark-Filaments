@@ -61,15 +61,21 @@ function setIn(ruler: HTMLElement, text: string, widest: number): Block {
 const MARGIN = 24;
 /** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
  *  on its way there. The settings wheel, the long number, "Upgrades", and above that
- *  Consolidate, which may come at any time, in T1 with a line under it. */
-const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UPGRADES = { width: 160, height: 56 };
-const CONSOLIDATE = { width: 300, height: 52, line: 24 };
+ *  Consolidate, which may come at any time, in T1 with a line under it. Beside the column of a
+ *  phone held sideways the number is under the wheel. */
+const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UNDER_WHEEL = { y: WHEEL, width: 150, height: 40 };
+const UPGRADES = { width: 160, height: 56 };
+const CONSOLIDATE = { width: 300, height: 52, line: 24, itself: 230 };
+const NARROW = 1200, BESIDE_COLUMN = 8;
 
 function around(of: string): Parameters<typeof placeLine>[1] {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
-  const arriving = of === ARRIVAL, numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
-  const under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const arriving = of === ARRIVAL, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
+  const number = cover.right && innerHeight <= LOW && innerWidth < NARROW ? UNDER_WHEEL : { y: height - numberHigh, width: NUMBER.width, height: numberHigh };
+  // In the middle of the window, or as far aside as the column asks for.
+  const middle = (wide: number) => Math.min(innerWidth / 2, width - BESIDE_COLUMN - wide / 2);
   const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
     const { x, y, width, height } = el.getBoundingClientRect();
@@ -77,13 +83,14 @@ function around(of: string): Parameters<typeof placeLine>[1] {
   });
   return {
     free: { x: MARGIN, y: MARGIN, width: width - 2 * MARGIN, height: height - 2 * MARGIN },
+    seen: { x: MARGIN, y: MARGIN, width: innerWidth - 2 * MARGIN, height: height - 2 * MARGIN },
     taken: [
       ...readouts,
       { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
-      { x: width - NUMBER.width, y: height - numberHigh, width: NUMBER.width, height: numberHigh },
-      { x: (width - UPGRADES.width) / 2, y: height - UPGRADES.height, ...UPGRADES },
+      { x: width - number.width, ...number },
+      { x: middle(UPGRADES.width) - UPGRADES.width / 2, y: height - UPGRADES.height, ...UPGRADES },
       // It has just been pressed when a tier begins, and is not back so soon.
-      ...(arriving ? [] : [{ x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
+      ...(arriving ? [] : [{ x: middle(CONSOLIDATE.itself) - CONSOLIDATE.width / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
     ],
     ...whereabouts(of, innerWidth, innerHeight, arriving),
   };

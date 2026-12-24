@@ -20,6 +20,8 @@ export interface Taken extends Box {
 export interface Around {
   /** Where a line may stand at all. */
   free: Box;
+  /** Where a thing can be seen: there, and through the column of upgrades. */
+  seen: Box;
   /** What it must not touch there. Where it does not fit between them, on the smallest
    *  screens, it touches as little as possible. */
   taken: readonly Taken[];
@@ -27,7 +29,8 @@ export interface Around {
   thing: readonly Circle[];
   later: readonly Circle[];
   heart: readonly Circle[];
-  /** Where it stands already. It moves only for a place that is so much better. */
+  /** Where it stands already. It moves only for a place that is so much better, and not at
+   *  all for a little. */
   from?: { x: number; y: number } | null;
 }
 
@@ -64,9 +67,9 @@ export interface Place<Shape> {
 }
 
 /** Of the shapes a line can be set in, the one that finds the best place, and that place. */
-export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, later, heart, from }: Around): Place<Shape> {
+export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, seen, taken, thing, later, heart, from }: Around): Place<Shape> {
   // What is out of the picture has no beside, unless it comes in.
-  const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(free, c) < 0));
+  const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(seen, c) < 0));
   const near = now.length ? now : soon, everywhere = [...thing, ...later];
   const diagonal = Math.hypot(free.width, free.height);
   const middle = near.length ? near.reduce((sum, c) => sum + c.x, 0) / near.length : free.x + free.width / 2;
@@ -78,7 +81,7 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
         const box = { x, y, width, height };
         const down = (y + height / 2 - free.y) / free.height, aside = Math.abs(x + width / 2 - middle) / free.width;
         const beside = near.length ? (90 * Math.max(0, nearest(box, near) - GAP)) / diagonal : 5 * Math.abs(down - UPPER);
-        const moved = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
+        const moved = from && (x !== from.x || y !== from.y) ? 1 + (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
         const wish = beside + aside + 0.6 * down + height / free.height + moved;
         if (wish >= least) continue; // what it covers only makes it worse
         const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 0.1 * reaches(box, heart, 0);

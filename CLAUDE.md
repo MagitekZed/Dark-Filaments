@@ -94,7 +94,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 
 ### The screen
 
-- **The upgrade menu** is a low list on a phone and a column at the side on a wide window. The picture moves over a little and stays whole. What is bought appears at once, with its line, while the menu stays open, and one can go on tapping the scene. *Upgrades* opens and closes it; it never closes by itself.
+- **The upgrade menu** is a low list on a phone and a column at the side on a wide window. On a phone the picture moves over a little and stays whole. On a wide window nothing moves: the column lies over the picture, and the picture shows through it, more at its left than at its right. What is bought appears at once, with its line, while the menu stays open, and one can go on tapping the scene. *Upgrades* opens and closes it; it never closes by itself.
 - **The name of the place** is one small, plain line at the top of that menu, and nowhere else.
 - **The progress line never empties.** During the camera move the filled part shrinks to the left and new room opens on the right. A new tier begins about a third full.
 - **At rest.** After about half a minute without a touch everything on the screen dims until it is barely there, the long number too. Any touch brings it back at once. Consolidate stays clear enough to be noticed.

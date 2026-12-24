@@ -26,7 +26,7 @@
   /* The dark glow of visual-design §7: nothing over black sky, and what keeps small
      white letters whole over a bright arm or galaxy. */
   --df-glow: 0 0 0.3em rgba(0, 0, 0, 0.9), 0 0 0.8em rgba(0, 0, 0, 0.7), 0 0 1.5em rgba(0, 0, 0, 0.5);
-  /* The upgrade menu, and what makes room for it. */
+  /* The upgrade menu, and what steps aside for it. */
   --df-menu-moves: 360ms cubic-bezier(0.22, 1, 0.36, 1);
   --df-card-shrinks: 450ms cubic-bezier(0.4, 0, 0.2, 1);
   /* The screen comes back from its rest. */
@@ -43,7 +43,9 @@
   -webkit-user-select: none;
   z-index: 4;                 /* above the Canvas */
   -webkit-tap-highlight-color: transparent;
-  transition: inset var(--df-menu-moves); /* makes room for the upgrade menu */
+  transition: bottom var(--df-menu-moves); /* ends where the phone's list begins */
+  /* In the middle of the window, or as far aside as the column at the right asks for. */
+  --df-centered: translateX(min(-50%, 50vw - 100% - var(--df-beside) - 8px));
   /* Edge-vignette darkening — top and bottom of the viewport get a
      perceptual anchor so the top-corner gear and bottom hairline stay
      findable without high-alpha chrome. */
@@ -162,7 +164,7 @@
   right: 16px;
   height: 2px;
   pointer-events: none;
-  z-index: 4; /* over the counter's scrim */
+  z-index: 8; /* one line across the window, over the counter's scrim and over the column */
   clip-path: inset(-4px); /* what reaches past the end during a tier-up; the glow stays whole */
 }
 
@@ -203,9 +205,10 @@
 .dfui-causal {
   position: absolute;
   bottom: 22px;
-  right: 32px;
+  right: calc(32px + var(--df-beside));
   pointer-events: none;
   z-index: 3;
+  transition: right var(--df-menu-moves), bottom var(--df-menu-moves);
 }
 
 .dfui-causal-scrim {
@@ -233,7 +236,7 @@
 .dfui-settings {
   position: absolute;
   top: 28px;
-  right: 14px;
+  right: calc(14px + var(--df-beside, 0px)); /* on the title screen there is no menu */
   width: 44px;
   height: 44px;
   display: grid;
@@ -302,7 +305,7 @@
   position: absolute;
   left: 50%;
   bottom: env(safe-area-inset-bottom, 0px);
-  transform: translateX(-50%);
+  transform: var(--df-centered);
   box-sizing: border-box;
   width: 160px;
   height: 44px;
@@ -395,12 +398,13 @@
   /* Lower on a phone held sideways, where 120px would put it mid-screen, under taps
      meant for the scene. */
   bottom: clamp(56px, 18%, 120px);
-  transform: translateX(-50%);
+  transform: var(--df-centered);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   z-index: 5;
+  transition: transform var(--df-menu-moves);
 }
 
 /* Above the menu it stands closer to the label, to leave the picture alone. */
@@ -470,10 +474,12 @@
 .dfui-mass > *,
 .dfui-stats > *,
 .dfui-causal > *,
-.dfui-settings,
-.dfui-upgrade-hit,
 .dfui-consolidate-note {
   transition: var(--df-wakes);
+}
+.dfui-settings,
+.dfui-upgrade-hit {
+  transition: var(--df-wakes), right var(--df-menu-moves), transform var(--df-menu-moves);
 }
 
 .dfui-at-rest :is(.dfui-consolidation, .dfui-mass > *, .dfui-stats > *, .dfui-causal > *, .dfui-settings, .dfui-upgrade-hit, .dfui-consolidate > *) {
@@ -499,7 +505,7 @@
 
 .dfui-first-cue {
   position: absolute;
-  left: 50%;
+  left: min(50%, calc(100% - var(--df-beside) - 36px));
   /* Below screen-center: dead-center sat inside the T1 sun's bloom, which
      washed the cue out entirely. The lower-third reads against darker sky. */
   top: 64%;
@@ -555,7 +561,8 @@
   transition: transform var(--df-menu-moves);
 }
 
-/* The dark behind the cards, over any scene. It has no edge: it thins out into the sky. */
+/* The dark behind the cards of a phone's list, over any scene. It has no edge: it thins out
+   into the sky. */
 .dfui-menu::before {
   content: '';
   position: absolute;
@@ -613,17 +620,31 @@
     width: calc(clamp(300px, 130px + 19.5vw, 380px) + env(safe-area-inset-right, 0px));
     height: auto;
     padding-right: env(safe-area-inset-right, 0px);
-    transform: translateX(calc(100% + 36px));
+    transform: translateX(calc(100% + 90px));
   }
+  /* The picture goes on behind the column, sharp, and is seen through it: hardly darker where
+     the column begins, and darker toward the window's edge. */
   .dfui-menu::before {
-    inset: 0 0 0 -36px;
-    mask-image: linear-gradient(to right, transparent, #000 48px);
+    inset: 0 0 0 -90px;
+    background: linear-gradient(to right, transparent, rgb(2 4 10 / 0.12) 40px, rgb(2 4 10 / 0.38) 130px, rgb(2 4 10 / 0.5) 50%, rgb(2 4 10 / 0.62));
+    backdrop-filter: none;
+    mask-image: none;
   }
+  /* What stands beside it is not under the first of that dark. There the number may lie over
+     the bright arm of T4. */
+  .dfui-beside-menu :is(.dfui-causal, .dfui-settings) {
+    z-index: 8;
+  }
+  .dfui-beside-menu .dfui-causal-scrim {
+    backdrop-filter: blur(8px) brightness(0.55);
+  }
+  /* Scrolled cards fade out under the progress line, which lies across the column. */
   .dfui-menu-cards {
     margin: 0;
     height: 100%;
-    mask-image: none; /* it ends where the window does */
-    padding: 16px 18px max(14px, env(safe-area-inset-bottom, 0px)) 8px;
+    overflow-x: hidden;
+    mask-image: linear-gradient(to bottom, transparent 16px, #000 32px);
+    padding: 32px 18px max(14px, env(safe-area-inset-bottom, 0px)) 8px;
   }
 }
 @media (orientation: landscape) and (min-width: 560px) and (pointer: fine) {
@@ -754,6 +775,29 @@
   min-height: 0;
 }
 
+/* In the column the picture lies right behind the letters: a bright arm, too. So each word
+   has a dark of its own, close around it, and the small ones are a little lighter. */
+@media (orientation: landscape) and (min-width: 560px) {
+  .dfui-menu-place,
+  .dfui-card {
+    text-shadow: 0 0 0.25em #000, 0 0 0.25em #000, 0 0 0.6em #000, 0 0 0.6em #000, 0 0 1.5em rgba(0, 0, 0, 0.7);
+  }
+  .dfui-menu-place,
+  .dfui-card-level {
+    color: rgba(255, 255, 255, 0.73);
+  }
+  .dfui-card-cost.dfui-terminal {
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .dfui-card-desc {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .dfui-card-desc > span {
+    padding: 1.2em; /* room for that dark, which would end in a straight edge */
+    margin: -1.2em;
+  }
+}
+
 /* In the column: more height, less width. */
 @media (orientation: landscape) and (min-width: 560px) and (min-height: 501px) {
   .dfui-card-name {
@@ -854,7 +898,7 @@
     position: absolute;
     top: 20px;
     left: 32px;
-    max-width: calc(100% - 100px); /* clear of the settings gear */
+    max-width: calc(100% - var(--df-beside) - 100px); /* clear of the settings gear */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -875,11 +919,30 @@
     letter-spacing: 0.02em;
   }
 }
-/* Beside the open menu they are smaller, to share a row still. */
-@media (max-height: 500px) {
+
+/* Beside the open column there is less room.
+   - The long number would run into "Upgrades" and stands above it. */
+@media (max-width: 1199px) {
+  .dfui-beside-menu .dfui-causal {
+    bottom: 60px;
+  }
+}
+/* - On a phone held sideways Consolidate may be there, and above that the middle of the
+   picture is. It stands under the settings wheel. */
+@media (max-width: 1199px) and (max-height: 500px) {
+  .dfui-beside-menu .dfui-causal {
+    right: calc(18px + var(--df-beside));
+    bottom: calc(100% - 104px);
+  }
+  .dfui-beside-menu .dfui-causal-text {
+    font-size: 11pt;
+  }
+}
+/* - On a small one the two readouts are smaller, to share a row still if they can. */
+@media (max-width: 820px) and (max-height: 500px) {
   .dfui-beside-menu .dfui-readouts {
     left: 20px;
-    max-width: calc(100% - 78px);
+    max-width: calc(100% - var(--df-beside) - 78px);
     gap: 2px 12px;
   }
   .dfui-beside-menu .dfui-mass-text {
@@ -887,18 +950,6 @@
   }
   .dfui-beside-menu .dfui-stats {
     font-size: 8.5pt;
-  }
-  .dfui-beside-menu .dfui-causal {
-    right: 18px;
-  }
-  .dfui-beside-menu .dfui-causal-text {
-    font-size: 11pt;
-  }
-}
-/* On the smallest phones they cannot, and the long number stands above Consolidate. */
-@media (max-height: 500px) and (max-width: 639px) {
-  .dfui-beside-menu .dfui-causal {
-    bottom: 128px;
   }
 }
 
