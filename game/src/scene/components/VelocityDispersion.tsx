@@ -1,11 +1,13 @@
-import { useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { KinematicsTracer } from './StellarKinematics'
+import { STREAK_FRAG, STREAK_MATERIAL, STREAK_VERT } from './streak'
 import { DSPH_RADIUS, dwarfStars } from './dwarfStars'
 import { MIN_VISIBLE } from './DwarfSpheroidalCloud'
-import { Swell } from './Swell'
-import { leanAlong } from './dwarf/lean'
+import { LEANING, LEANS_NOW } from './dwarf/lean'
+import { gaussian, seeded } from './seeded'
+import { useGlide } from '../hooks/useGlide'
+import { prefersReducedMotion } from '../stage/reducedMotion'
 
 // Velocity Dispersion — the T3 completionist (max-5) visual.
 //
@@ -16,84 +18,93 @@ import { leanAlong } from './dwarf/lean'
 // And the motion is ISOTROPIC: the stars move every which way (pressure support),
 // not in coherent rotation.
 //
-// Visual: faint motion vectors on the cloud's brightest stars (mount it inside
-// DwarfSpheroidalCloud, whose stars they are), pointing in RANDOM
-// (seeded, isotropic) directions — deliberately the opposite of T2's coherent
-// Moving Group. Cool violet to read as a dark-matter inference rather than a
-// luminous feature. Each of the 5 completionist levels lets another batch grow out of
-// their stars and lengthens the vectors (a higher inferred σ).
+// Visual: the cloud's brightest stars (mount it inside DwarfSpheroidalCloud, whose stars
+// they are) are drawn out a short way in their own light (streak.ts), each its own way: the
+// opposite of T2's Moving Group. A star's speed along any direction is spread like a bell
+// curve, so some are long and many are short. Each of the 5 levels lets another batch come
+// out of their stars, one after the other, and draws all of them out a little farther (a
+// higher inferred σ).
 
 interface VelocityDispersionProps {
   /** Completionist level, 1..5. */
   level: number
-  /** The level when the scene opened: its vectors are simply there. */
+  /** The level when the scene opened: its streaks are simply there. */
   first: number
 }
 
-const PER_LEVEL = 5
-const MAX_VECTORS = PER_LEVEL * 5 // 25 at level 5
-const DISPERSION_COLOR = new THREE.Color(0.62, 0.55, 0.92)
+const PER_LEVEL = 14, LEVELS = 5, STARS = PER_LEVEL * LEVELS
+const CROWDED = 6
 
-function hash01(x: number): number {
-  const y = Math.sin(x) * 43758.5453
-  return y - Math.floor(y)
+const VERTEX = /* glsl */ `
+${LEANING}
+${STREAK_VERT}
+attribute vec3 aStar, aWay, aLight;
+attribute float aNth;
+uniform float uLevel, uStill;
+varying vec3 vLight;
+void main() {
+  // How far this one has come out. With less movement it lights up where it will be.
+  float out_ = smoothstep(0.0, 3.0, uLevel * ${PER_LEVEL.toFixed(1)} - aNth);
+  vec3 star = (modelViewMatrix * vec4(aStar, 1.0)).xyz;
+  vec3 end = (modelViewMatrix * vec4(aStar - aWay * mix(out_, 1.0, uStill) * (0.8 + 0.05 * uLevel), 1.0)).xyz;
+  // When the star leans toward a tap, its streak goes with it.
+  vec3 lean = leaning(star, aStar).xyz;
+  streak(star + lean, end + lean, 0.05, 0.0024);
+  vLight = aLight * mix(1.0, out_, uStill);
+  if (out_ <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
+`
+const FRAGMENT = /* glsl */ `
+${STREAK_FRAG}
+varying vec3 vLight;
+void main() { gl_FragColor = vec4(vLight * streakLight(), 1.0); }
+`
 
-/** The brightest of the stars that are always shown, brightest first. */
-function markedStars(): THREE.Vector3[] {
-  const { pos, col } = dwarfStars(MIN_VISIBLE, DSPH_RADIUS)
-  const light = (i: number) => col[i * 3] + col[i * 3 + 1] + col[i * 3 + 2]
-  return Array.from({ length: MIN_VISIBLE }, (_, i) => i)
-    .sort((a, b) => light(b) - light(a))
-    .slice(0, MAX_VECTORS)
-    .map((i) => new THREE.Vector3().fromArray(pos, i * 3))
+/** The brightest of the stars that are always shown, outside the crowded middle, where one
+ *  streak among so many could not be made out. In no order, so that every level has some
+ *  everywhere. */
+function movingStars(): THREE.InstancedBufferGeometry {
+  const { pos, col } = dwarfStars(MIN_VISIBLE, DSPH_RADIUS), rand = seeded(47)
+  const light = (i: number) => Math.max(col[i * 3], col[i * 3 + 1], col[i * 3 + 2])
+  const out = (i: number) => Math.hypot(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]) > CROWDED
+  const stars = Array.from({ length: MIN_VISIBLE }, (_, i) => i).filter(out).sort((a, b) => light(b) - light(a)).slice(0, STARS)
+    .map((i) => ({ i, turn: rand() })).sort((a, b) => a.turn - b.turn).map(({ i }) => i)
+  const geometry = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1, 1, 8)
+  geometry.setIndex(plane.index)
+  geometry.setAttribute('position', plane.getAttribute('position'))
+  const each = (name: string, size: number, values: number[]) => geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(values), size))
+  each('aStar', 3, stars.flatMap((i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]))
+  each('aWay', 3, stars.flatMap(() => {
+    const way = new THREE.Vector3(gaussian(rand), gaussian(rand), gaussian(rand)).multiplyScalar(1.4)
+    return way.clampLength(1.6, 3.2).toArray()
+  }))
+  each('aLight', 3, stars.flatMap((i) => {
+    return [0, 1, 2].map((k) => (0.55 * col[i * 3 + k]) / light(i))
+  }))
+  each('aNth', 1, stars.map((_, n) => n))
+  geometry.instanceCount = STARS
+  return geometry
 }
 
 export function VelocityDispersion({ level, first }: VelocityDispersionProps) {
-  const count = Math.min(MAX_VECTORS, level * PER_LEVEL)
-  // Higher level → longer vectors (a higher inferred dispersion).
-  const lengthScale = 2.4 + Math.min(5, level) * 0.32
+  const glide = useGlide(level, first < 1)
+  const geometry = useMemo(() => movingStars(), [])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  const material = useMemo(() => ({
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+    uniforms: { ...LEANS_NOW, uLevel: { value: 0 }, uStill: { value: 0 } },
+    ...STREAK_MATERIAL,
+  }), [])
 
-  const stars = useMemo(() => markedStars(), [])
-  const vectors = useMemo(() => {
-    const list: {
-      pos: THREE.Vector3
-      dir: [number, number, number]
-      length: number
-    }[] = []
-    for (let i = 0; i < count; i++) {
-      // Isotropic random direction (the dispersion — no shared sense of motion).
-      const dx = hash01(i * 2.7 + 9.3) * 2 - 1
-      const dy = hash01(i * 4.4 + 6.6) * 2 - 1
-      const dz = hash01(i * 6.2 + 3.7) * 2 - 1
-      const dlen = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1
-      const dir: [number, number, number] = [dx / dlen, dy / dlen, dz / dlen]
-      // Per-star length variance (a spread of speeds).
-      const length = lengthScale * (0.7 + hash01(i * 8.1 + 0.5) * 0.6)
-      list.push({ pos: stars[i], dir, length })
-    }
-    return list
-  }, [count, stars, lengthScale])
-
-  // When the stars lean toward a tap, each vector stays on its own.
-  const camera = useThree((s) => s.camera)
-  const groups = useRef<(THREE.Group | null)[]>([])
-  useFrame(() => groups.current.forEach((g, i) => g && leanAlong(g, stars[i], camera.position)))
+  useFrame((_, delta) => {
+    material.uniforms.uLevel.value = glide(delta)
+    material.uniforms.uStill.value = prefersReducedMotion() ? 1 : 0
+  })
 
   return (
-    <>
-      {vectors.map((v, i) => (
-        <group key={i} ref={(g) => void (groups.current[i] = g)} position={v.pos}>
-          <Swell size={v.length} fresh={i >= first * PER_LEVEL}>
-            <KinematicsTracer
-              direction={v.dir}
-              length={v.length}
-              radius={0.11}
-              color={DISPERSION_COLOR}
-            />
-          </Swell>
-        </group>
-      ))}
-    </>
+    <mesh geometry={geometry} frustumCulled={false}>
+      <shaderMaterial args={[material]} />
+    </mesh>
   )
 }

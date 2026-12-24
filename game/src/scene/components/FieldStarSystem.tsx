@@ -7,12 +7,6 @@ import { WolfRayetPlumes } from './WolfRayetPlumes'
 import { MiniPlanet } from './MiniPlanet'
 import { BOB, bobbing, pseudoRandom, WOLF_RAYET_SWELL, type MiniPlanetProps } from './neighbours'
 import { STAR_SWELL } from '../sceneParams'
-import { Swell } from './Swell'
-import {
-  KinematicsTracer,
-  hashKinematicsDirection,
-  kinematicsForLevel,
-} from './StellarKinematics'
 
 interface FieldStarSystemProps {
   /** Anchor position. The system bobs around this. */
@@ -25,12 +19,6 @@ interface FieldStarSystemProps {
   /** Bobbing amplitude in scene units. Default ~0.18 (very subtle). */
   bobAmplitude?: number
   planets?: MiniPlanetProps[]
-  /** Stellar Kinematics upgrade level (0..99). When > 0 the system
-   *  renders a soft-fade motion-vector tracer attached to the star
-   *  core, bobbing with it. */
-  kinematicsLevel?: number
-  /** False when the tracers were there when the scene opened. */
-  kinematicsFresh?: boolean
   /** True for a star that comes into the scene while it is watched: it swells
    *  from a point. */
   fresh?: boolean
@@ -92,8 +80,6 @@ export function FieldStarSystem({
   seed,
   bobAmplitude = BOB,
   planets = [],
-  kinematicsLevel = 0,
-  kinematicsFresh = false,
   fresh = false,
   wolfRayetActive = false,
   wolfRayetFresh = true,
@@ -228,16 +214,6 @@ export function FieldStarSystem({
   const largeArcs = Math.round(4 * promScale * promArcScale)
   const tightArcs = Math.round(7 * promScale * promArcScale)
 
-  // Stable per-star motion direction for the Stellar Kinematics tracer.
-  const kinematicsDirection = useMemo(
-    () => hashKinematicsDirection(seed * 31 + 17),
-    [seed],
-  )
-  const kinematicsSize = useMemo(
-    () => kinematicsForLevel(kinematicsLevel),
-    [kinematicsLevel],
-  )
-
   return (
     <group ref={groupRef} position={position}>
       {/* WR scale-animation wrapper. When WR is inactive, scale is 1.0
@@ -337,28 +313,13 @@ export function FieldStarSystem({
       )}
       </group>
       </group>
-      {/* End of WR scale-animation wrapper. Planets and the Kinematics
-          tracer sit OUTSIDE the wrapper — they shouldn't shrink/grow
-          with the host star's WR transition (they have their own
-          fixed orbital geometry / proper-motion vector). */}
+      {/* End of WR scale-animation wrapper. Planets and what is mounted as
+          children sit OUTSIDE the wrapper: they do not grow with the star. */}
 
       {planets.map((p, i) => (
         <MiniPlanet key={i} {...p} />
       ))}
 
-      {/* Stellar Kinematics tracer — sits inside this group so it bobs
-          with the host star. startOffset = star radius so the tracer
-          emerges from the photosphere rather than the geometric center. */}
-      {kinematicsLevel > 0 && (
-        <Swell size={kinematicsSize.length} fresh={kinematicsFresh}>
-          <KinematicsTracer
-            direction={kinematicsDirection}
-            length={kinematicsSize.length}
-            radius={kinematicsSize.radius}
-            startOffset={radius}
-          />
-        </Swell>
-      )}
       {children}
     </group>
   )

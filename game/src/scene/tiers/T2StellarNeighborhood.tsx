@@ -16,7 +16,6 @@
 
 import { useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
-import * as THREE from 'three';
 import { SolarSystem } from '../components/SolarSystem';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
@@ -35,10 +34,9 @@ import { whatIsTouched } from '../components/neighbourhood/touches';
 import { TouchLights } from '../components/neighbourhood/TouchLights';
 import { WindShells } from '../components/neighbourhood/WindShells';
 import { BrownDwarfs } from '../components/BrownDwarfs';
-import { KinematicsTracer } from '../components/StellarKinematics';
+import { MotionStreak } from '../components/MotionStreak';
 import { OpenCluster } from '../components/OpenCluster';
-import { MovingGroupTracer } from '../components/MovingGroup';
-import { FIELD_STARS, MOVING_GROUP, PARTNER, ROCHE_LOBE_HOST, seedOf, WOLF_RAYET_HOSTS } from '../components/neighbours';
+import { FIELD_STARS, motionOf, PARTNER, ROCHE_LOBE_HOST, seedOf, SUN_MOTION, WOLF_RAYET_HOSTS } from '../components/neighbours';
 import { OPEN_CLUSTER_NAME } from '../components/openClusterStars';
 import { sunTurned } from '../components/solar/Sun';
 import { solarNow } from '../components/solar/solarNow';
@@ -48,7 +46,6 @@ import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
 import { blend, BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower } from '../feedback/mote';
-import { Swell } from '../components/Swell';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 import { useShownLevels } from '../hooks/useShownLevels';
 import { useStore } from '../../store';
@@ -56,12 +53,7 @@ import { useStore } from '../../store';
 // ─── Authoring constants ─────────────────────────────────────────────────
 
 const PLAYER_STAR_POSITION = SUN_IN_NEIGHBOURHOOD.position;
-const PLAYER_STAR_RADIUS = SUN_IN_NEIGHBOURHOOD.sunRadius;
-
-const PECULIAR_VELOCITY_DIRECTION: [number, number, number] = [0.55, 0.65, -0.30];
-const PECULIAR_VELOCITY_COLOR = new THREE.Color(0.95, 0.45, 0.92);
-const PECULIAR_VELOCITY_LENGTH = 6.0;
-const PECULIAR_VELOCITY_RADIUS = 0.12;
+const SUN_TEMPERATURE = 0.5;
 
 // ─── Taps ────────────────────────────────────────────────────────────────
 
@@ -186,21 +178,13 @@ export function T2StellarNeighborhood() {
       </group>
       {peculiarVelocity && (
         <group position={PLAYER_STAR_POSITION}>
-          <Swell fresh={fresh('Peculiar Velocity')}>
-            <KinematicsTracer
-              direction={PECULIAR_VELOCITY_DIRECTION}
-              length={PECULIAR_VELOCITY_LENGTH}
-              radius={PECULIAR_VELOCITY_RADIUS}
-              startOffset={PLAYER_STAR_RADIUS}
-              color={PECULIAR_VELOCITY_COLOR}
-            />
-          </Swell>
+          <MotionStreak {...SUN_MOTION} starRadius={SUN_IN_NEIGHBOURHOOD.sunRadius} temperature={SUN_TEMPERATURE} fresh={fresh('Peculiar Velocity')} />
         </group>
       )}
 
       {/* Sparse field — Wolf-Rayet promotes one host per level. */}
       {FIELD_STARS.map((s, i) => {
-        const wolfRayetNumber = WOLF_RAYET_HOSTS.indexOf(i);
+        const wolfRayetNumber = WOLF_RAYET_HOSTS.indexOf(i), motion = motionOf(i, stellarKinematics, movingGroup);
         return (
           <FieldStarSystem
             key={i}
@@ -209,15 +193,11 @@ export function T2StellarNeighborhood() {
             temperature={s.temperature}
             seed={seedOf(i)}
             planets={s.planets}
-            kinematicsLevel={stellarKinematics}
-            kinematicsFresh={fresh('Stellar Kinematics')}
             wolfRayetActive={wolfRayetNumber >= 0 && wolfRayetNumber < wolfRayet}
             wolfRayetFresh={wolfRayetNumber >= (first['Wolf-Rayet Star'] ?? 0)}
             gust={() => 1 + GUST * ANSWERS.lights[i].value}
           >
-            {movingGroup && MOVING_GROUP.includes(i) && (
-              <Swell fresh={fresh('Moving Group')}><MovingGroupTracer starRadius={s.radius} /></Swell>
-            )}
+            {motion && <MotionStreak {...motion} starRadius={s.radius} temperature={s.temperature} fresh={!motionOf(i, first['Stellar Kinematics'] ?? 0, !fresh('Moving Group'))} />}
             {rocheLobeOverflow > 0 && i === ROCHE_LOBE_HOST && (
               <CloseCompanion hostRadius={s.radius} level={rocheLobeOverflow} fresh={fresh('Roche Lobe Overflow')} />
             )}

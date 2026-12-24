@@ -34,7 +34,7 @@ const leans = Array.from({ length: LEANS }, (): Lean => ({ ...spot(SWINGS.length
 
 /** Per lean. uLeanAt: where, and w its reach. uLeanHow: the three swings, and w its light.
  *  Shared by reference with every material that leans. */
-const UNIFORMS = {
+export const LEANS_NOW = {
   uLeanAt: { value: leans.map(() => new Vector4()) },
   uLeanHow: { value: leans.map(() => new Vector4()) },
 };
@@ -60,8 +60,8 @@ export function stepLeans(dt: number, moves: number): void {
   const share = (moves * FAR) / Math.max(1, swings.reduce((sum, s) => sum + Math.max(...s.map(Math.abs)), 0));
   leans.forEach((l, i) => {
     l.at.lerp(l.aim, 1 - Math.exp(-dt * 7));
-    UNIFORMS.uLeanAt.value[i].set(l.at.x, l.at.y, l.at.z, l.reach);
-    const [a, b, c] = swings[i], how = UNIFORMS.uLeanHow.value[i].set(share * a, share * b, share * c, l.light.value);
+    LEANS_NOW.uLeanAt.value[i].set(l.at.x, l.at.y, l.at.z, l.reach);
+    const [a, b, c] = swings[i], how = LEANS_NOW.uLeanHow.value[i].set(share * a, share * b, share * c, l.light.value);
     if (how.dot(how) < 1e-7) how.setScalar(0);
   });
 }
@@ -69,7 +69,8 @@ export function stepLeans(dt: number, moves: number): void {
 const num = (x: number) => x.toFixed(4);
 const OWN = [7.31, 3.17, 5.73];
 
-const LEANING = /* glsl */ `
+/** For the vertex shader of whatever leans, with LEANS_NOW among its uniforms. */
+export const LEANING = /* glsl */ `
 uniform vec4 uLeanAt[${LEANS}], uLeanHow[${LEANS}];
 // Of a star as the camera sees it: how far it leans, and in w the light on it.
 vec4 leaning(vec3 star, vec3 place) {
@@ -96,7 +97,7 @@ const to = new Vector3(), sight = new Vector3(), side = new Vector3();
 
 /** The same for one star in the scene's own units, seen from `eye`. */
 export function leanOf(star: Vector3, place: Vector3, eye: Vector3, out: Vector3): Vector3 {
-  const { uLeanAt, uLeanHow } = UNIFORMS, phase = place.x * OWN[0] + place.y * OWN[1] + place.z * OWN[2], own = phase - Math.floor(phase);
+  const { uLeanAt, uLeanHow } = LEANS_NOW, phase = place.x * OWN[0] + place.y * OWN[1] + place.z * OWN[2], own = phase - Math.floor(phase);
   out.set(0, 0, 0);
   uLeanHow.value.forEach((how, i) => {
     if (how.dot(how) === 0) return;
@@ -117,7 +118,7 @@ const star = new Vector3(), moved = new Vector3();
 /** Keeps something that is not a point with the star it belongs to. `rest`: that star's
  *  place in the parent of `thing`. */
 export function leanAlong(thing: Object3D, rest: Vector3, eye: Vector3, share = 1): void {
-  if (UNIFORMS.uLeanHow.value.every((how) => how.w === 0)) {
+  if (LEANS_NOW.uLeanHow.value.every((how) => how.w === 0)) {
     thing.position.copy(rest);
     return;
   }
@@ -136,7 +137,7 @@ export function leanAlong(thing: Object3D, rest: Vector3, eye: Vector3, share = 
  *  around the origin, where they are crowded and bright already  @param share of it all, 0..1 */
 export const leaningPoints = (light: { value: Vector2 }, share = { value: 1 }): PointsPatch => ({
   onBeforeCompile(shader) {
-    Object.assign(shader.uniforms, UNIFORMS, { uLeans: share, uLeanLight: light });
+    Object.assign(shader.uniforms, LEANS_NOW, { uLeans: share, uLeanLight: light });
     shader.vertexShader = `${LEANING}uniform float uLeans;\nuniform vec2 uLeanLight;\n${shader.vertexShader}`
       .replace('#include <project_vertex>', `#include <project_vertex>
         vec4 lean = leaning(mvPosition.xyz, position) * uLeans;
