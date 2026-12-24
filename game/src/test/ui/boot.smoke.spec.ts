@@ -1,6 +1,6 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Six tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// Seven tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
 // `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
@@ -15,6 +15,8 @@
 //   5. the Consolidate gate fires a T1 → T2 tier transition
 //
 // In a run of quick taps, those that land on Consolidate go through it to the scene.
+//
+// Everything on the screen dims when nobody touches it, and the first tap brings it back.
 //
 // The scene goes on taking taps beside the open menu, a finished card shrinks to one row,
 // and the keyboard closes the menu.
@@ -280,6 +282,33 @@ test('a hurried tap goes through Consolidate to the scene', async ({ page }) => 
   // After a pause the first one counts.
   await page.locator('.dfui-consolidate-btn').click();
   await expect(page.locator('.dfui-consolidate-btn')).toHaveCount(0, { timeout: 10_000 });
+});
+
+test('half a minute without a touch dims the screen, but not the open menu', async ({ page }) => {
+  await seedSave(page);
+  await page.clock.install();
+  await page.goto('/');
+  const mass = page.locator('.dfui-mass-text').first();
+  const consolidate = page.locator('.dfui-consolidate-btn');
+  await expect(consolidate).toBeVisible({ timeout: 15_000 });
+
+  // Not before the first tap of a new universe.
+  await page.clock.fastForward(31_000);
+  await page.waitForTimeout(500);
+  await expect(mass).toHaveCSS('opacity', '1');
+  await page.mouse.click(200, 200);
+  await page.clock.fastForward(31_000);
+  await expect(mass).toHaveCSS('opacity', '0.14', { timeout: 15_000 });
+  await expect(consolidate).toHaveCSS('opacity', '0.5');
+
+  // The tap that wakes it still does what it was for.
+  await page.locator('.dfui-upgrade-hit').click();
+  await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'true');
+  await expect(mass).toHaveCSS('opacity', '1');
+
+  await page.clock.fastForward(31_000);
+  await page.waitForTimeout(500);
+  await expect(mass).toHaveCSS('opacity', '1');
 });
 
 test('beside the open menu the scene takes taps, a finished card shrinks, and Escape closes it', async ({ page }) => {

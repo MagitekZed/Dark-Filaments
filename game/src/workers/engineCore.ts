@@ -493,7 +493,7 @@ export function deriveSnapshot(
     currentTier: s.currentTier,
     consolidation: s.consolidation,
     consolidationThreshold: s.consolidationThreshold,
-    consolidationReady: s.consolidation + CONSOLIDATION_EPS >= s.consolidationThreshold,
+    consolidationReady: s.currentTier < maxTierFor(UPGRADES) && s.consolidation + CONSOLIDATION_EPS >= s.consolidationThreshold,
     levels: Object.assign({}, s.levels),
     affordable,
     recentPurchase,

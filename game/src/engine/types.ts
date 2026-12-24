@@ -122,7 +122,7 @@ export interface EngineSnapshot {
   currentTier: number;
   consolidation: number;
   consolidationThreshold: number;
-  consolidationReady: boolean; // consolidation >= threshold (tier-up gate open)
+  consolidationReady: boolean; // the tier-up gate is open, and there is a next tier
   levels: Record<string, number>;
   affordable: string[]; // upgrade names the player can afford right now
   recentPurchase: { name: string; tier: number; level: number } | null;

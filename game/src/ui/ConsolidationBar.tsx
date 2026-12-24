@@ -2,8 +2,9 @@
 //
 // How full it is: progressLine.ts. At a tier-up the line is as many times too long as it
 // has just grown, and draws together while the camera moves out: over the same time, with
-// the same easing, and like the camera by the same factor every instant. After a reload
-// or a dev jump it is simply right.
+// the same easing, and like the camera by the same factor every instant. The camera sets
+// off a moment later, when the new scene is ready to be drawn. After a reload or a dev
+// jump the line is simply right.
 
 import { useLayoutEffect, useRef } from 'react';
 import { storeApi, useStore } from '../store';

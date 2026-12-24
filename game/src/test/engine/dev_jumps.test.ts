@@ -93,6 +93,14 @@ describe('dev jumps', () => {
     expect(playToTier(freshEngineState(0), 0)).toBeNull();
   });
 
+  it('offers a tier-up at an open gate, but not where there is no next tier', () => {
+    const offered = (tier: number) => {
+      const s = { ...freshEngineState(0), currentTier: tier, consolidation: 40, consolidationThreshold: 40 };
+      return deriveSnapshot(s, activeUpgradesFor(tier), DEFAULT_PARAMS, 1, false, null, null, null, 0).consolidationReady;
+    };
+    expect([1, 2, 3, 4, 5].map(offered)).toEqual([true, true, true, true, false]);
+  });
+
   it('puts tiers reached in a skip on the universe clock', () => {
     const begun = applyTimeSkip(freshEngineState(0), 300, PLAYER).state;
     const split = applyTimeSkip(begun, 1500, PLAYER).state;

@@ -107,7 +107,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7em;
-  padding: 4px 12px;
+  padding: 4px 0;
   font-family: var(--df-sans);
   font-weight: 350;
   font-size: 11pt;
@@ -269,7 +269,7 @@
   border-radius: 50%;
 }
 
-/* ─── At each tap: the tap word ────────────────────────────────────── */
+/* ─── At a tap: the tap word ───────────────────────────────────────── */
 
 /* ClickVerb.tsx places the bottom center of the word. */
 .dfui-click-verb {
@@ -598,7 +598,7 @@
     left: auto;
     top: 0;
     box-sizing: border-box;
-    width: calc(clamp(300px, 28vw, 372px) + env(safe-area-inset-right, 0px));
+    width: calc(clamp(300px, 130px + 19.5vw, 380px) + env(safe-area-inset-right, 0px));
     height: auto;
     padding-right: env(safe-area-inset-right, 0px);
     transform: translateX(calc(100% + 36px));
@@ -626,8 +626,11 @@
  * the cost color, identical for every affordable card, not animated past the
  * first-affordable moment.
  *
- * Name, level and cost share a line, the text stands below it. Where they do not fit,
- * level and cost go under the name together.
+ * Name, level and cost share a line, the text stands below it. The sizes are chosen so
+ * that they fit on phones from 375px and in windows from 1280px, at the levels players
+ * reach: a card that changed between one line and two as its cost grew would push the
+ * others about.
+ * Where they do not fit, level and cost go under the name together.
  */
 
 .dfui-card {
@@ -637,7 +640,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   align-content: start;
-  gap: 3px 9px;
+  gap: 3px 7px;
   padding: 9px 2px 11px;
   background: transparent;
   border: 0;
@@ -668,7 +671,7 @@
   font-family: var(--df-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: 18pt;
+  font-size: min(18pt, 5.85vw);
   color: rgba(255, 255, 255, 0.95);
   line-height: 1.1;
   transition: opacity var(--df-card-shrinks);
@@ -679,7 +682,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 9px;
+  gap: 7px;
 }
 
 .dfui-card-level {
@@ -693,7 +696,7 @@
 .dfui-card-cost {
   font-family: var(--df-serif);
   font-weight: 400;
-  font-size: 15pt;
+  font-size: min(15pt, 4.85vw);
   line-height: 1.1;
   color: rgba(255, 255, 255, 0.85);
   white-space: nowrap;
@@ -800,7 +803,6 @@
   .dfui-stats {
     top: 58px;
     left: 18px;
-    padding: 4px 8px;
     font-size: min(10pt, 3.4vw);
     letter-spacing: 0.02em;
   }
@@ -841,7 +843,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 14px;
+    gap: 4px 22px;
     z-index: 3;
   }
   .dfui-mass,
@@ -854,7 +856,6 @@
     font-size: 26pt;
   }
   .dfui-stats {
-    padding: 4px 8px;
     font-size: 10pt;
     letter-spacing: 0.02em;
   }
@@ -870,13 +871,12 @@
   .dfui-beside-menu .dfui-readouts {
     left: 20px;
     max-width: calc(100% - 78px);
-    gap: 2px 8px;
+    gap: 2px 12px;
   }
   .dfui-beside-menu .dfui-mass-text {
     font-size: 20pt;
   }
   .dfui-beside-menu .dfui-stats {
-    padding: 4px;
     font-size: 8.5pt;
   }
   .dfui-beside-menu .dfui-causal {

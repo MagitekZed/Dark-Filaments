@@ -8,7 +8,7 @@
 // tap never also fires scene income.
 //
 // Surfaces (z-order low → high inside the root):
-//   ClickVerb (at each tap) · ConsolidationBar (top edge) · MassReadout
+//   ClickVerb (at a tap) · ConsolidationBar (top edge) · MassReadout
 //   (top-left) · CausalConnections (bottom-right, unlabeled static) ·
 //   SettingsGear (top-right) · the Upgrades label (bottom-center, always there) ·
 //   Consolidate (when the gate is ready) · UpgradeMenu. Beside the open menu
