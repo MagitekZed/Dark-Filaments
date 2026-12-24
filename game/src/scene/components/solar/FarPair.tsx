@@ -40,6 +40,8 @@ const drawn = (now: SolarProgress) => Math.PI * 2 * (isDrawn(now) ? 1 : smoothst
 const drawing = (now: SolarProgress) => (isDrawn(now) ? 0 : 1 - smoothstep(seconds(now), 7.8, 9));
 
 const at = new Vector3();
+/** In half heights of the picture; T1's sun is a tenth of one. */
+const CLEAR_OF_SUN = 0.15;
 
 /** The angle at which a path passes nearest the middle of the picture, clear of the sun. */
 function nearestMiddle(path: Path, system: Group, camera: Camera, aspect: number): number {
@@ -51,8 +53,6 @@ function nearestMiddle(path: Path, system: Group, camera: Camera, aspect: number
   }
   return best;
 }
-/** In half heights of the picture; T1's sun is a tenth of one. */
-const CLEAR_OF_SUN = 0.15;
 
 // Chosen as the paths begin, by whichever scene is drawing them, and the same for both.
 const neptuneWhole = { from: { value: 0 }, lift: standsOut }, plutoWhole = { from: { value: 0 }, lift: standsOut };
