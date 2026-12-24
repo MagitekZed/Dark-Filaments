@@ -20,29 +20,6 @@ export const sectionTitle: CSSProperties = {
   letterSpacing: 0.3,
 };
 
-export const btn: CSSProperties = {
-  marginRight: '0.35rem',
-  marginBottom: '0.35rem',
-  padding: '0.32rem 0.55rem',
-  background: '#1a2434',
-  color: '#cde',
-  border: '1px solid #2a3a52',
-  borderRadius: 4,
-  cursor: 'pointer',
-  fontSize: 11,
-  fontFamily: 'inherit',
-};
-
-export const btnActive: CSSProperties = {
-  ...btn,
-  background: '#2c4068',
-  // Use the `border` shorthand (not `borderColor`) to override the inherited
-  // shorthand from `btn` — mixing shorthand + longhand trips React's
-  // "conflicting style property" warning on rerender.
-  border: '1px solid #4a6aa0',
-  color: '#dfeaff',
-};
-
 export const input: CSSProperties = {
   width: 86,
   padding: '0.28rem 0.4rem',
@@ -52,12 +29,6 @@ export const input: CSSProperties = {
   borderRadius: 4,
   fontSize: 11,
   fontFamily: 'monospace',
-};
-
-export const select: CSSProperties = {
-  ...input,
-  width: 'auto',
-  minWidth: 120,
 };
 
 export const label: CSSProperties = {

@@ -43,10 +43,10 @@ const FP_FADE_IN_MS = 800;
 const FP_HOLD_MS = 6000;
 const FP_FADE_OUT_MS = 3000;
 const FP_QUEUE_GAP_MS = 500;
-// The mass and rate readouts end above this. No line starts higher, so a long one
-// grows down the sky rather than up into the numbers.
-const UNDER_READOUTS_PX = 120;
-const ARRIVAL_TOP = `clamp(${UNDER_READOUTS_PX}px, 15%, 160px)`;
+// The mass and rate readouts end above this (chrome.css). No line starts higher, so a
+// long one grows down the sky rather than up into the numbers.
+const UNDER_READOUTS = 'var(--df-under-readouts)';
+const ARRIVAL_TOP = `clamp(${UNDER_READOUTS}, 15%, 160px)`;
 // How fast a purchase line leaves when a tier arrival needs the surface.
 const YIELD_FADE_MS = 500;
 // Purchase lines wait for the upgrade sheet to close, on every screen: what they speak
@@ -65,7 +65,7 @@ const WAIT_AT_MOST_MS = 18000;
 // that edge) and the width is capped in vw, so the whole line is on screen at any width.
 const CENTERED_BELOW_READOUTS = (percent: number) => ({
   top: `${percent}%`,
-  transform: `translateY(max(-50%, calc(${UNDER_READOUTS_PX}px - ${percent}dvh)))`,
+  transform: `translateY(max(-50%, calc(${UNDER_READOUTS} - ${percent}dvh)))`,
 });
 const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; transform?: string }> = [
   { top: ARRIVAL_TOP, side: 'left' },
@@ -82,7 +82,7 @@ const SPEAKS_FROM_THE_RIGHT = new Set(['Galactic Bulge', 'Sagittarius B2', 'Acti
 
 // These appear in the upper part of a phone's sky, where the slots are. Their lines hang
 // below them.
-const HANGS_AT = (percent: number) => ({ top: `max(${UNDER_READOUTS_PX}px, ${percent}%)`, side: 'right' as const });
+const HANGS_AT = (percent: number) => ({ top: `max(${UNDER_READOUTS}, ${percent}%)`, side: 'right' as const });
 const HAS_ITS_OWN_PLACE: Record<string, (typeof FP_POSITIONS)[number]> = {
   'Wolf-Rayet Star': HANGS_AT(27),
   'Globular Cluster': HANGS_AT(36),
@@ -174,14 +174,14 @@ export function NarratorSurface() {
     playNextRef.current = playNext;
   }, [playNext]);
 
-  // An arrival line belongs to the transition playing right now, so it does not
-  // wait for a purchase line to finish: one mid-screen bows out quickly.
+  // An arrival line belongs to the transition playing right now, so it does not wait
+  // for the line on screen to finish: that one bows out quickly.
   const speak = useCallback(
     (line: NarratorLine) => {
       queueRef.current = addLine(queueRef.current, line);
       if (!playingRef.current) {
         playNext();
-      } else if (line.kind === 'arrival' && activeRef.current?.kind !== 'arrival') {
+      } else if (line.kind === 'arrival') {
         clearTimers();
         setPhase('yielding');
         timersRef.current.push(window.setTimeout(() => playNextRef.current(), YIELD_FADE_MS));
@@ -200,12 +200,15 @@ export function NarratorSurface() {
     return () => window.clearTimeout(t);
   }, [sheetOpen]);
 
-  // Another universe has taken this one's place (its clock went back): the lines
-  // still waiting, and the one on screen, belong to the old one.
+  // Another universe has taken this one's place (its clock went back), or the scene has
+  // been cut to another tier (no tier-up came with it): the lines still waiting, and the
+  // one on screen, belong to what was there before.
   useEffect(
     () =>
-      storeApi.subscribe((s, before) => {
-        if ((s.snapshot?.tickCount ?? 0) >= (before.snapshot?.tickCount ?? 0)) return;
+      storeApi.subscribe(({ snapshot: now }, { snapshot: before }) => {
+        if (!now || !before || now === before) return;
+        const cut = now.currentTier !== before.currentTier && !now.recentTierUp;
+        if (now.tickCount >= before.tickCount && !cut) return;
         clearTimers();
         queueRef.current = [];
         playNextRef.current();
@@ -271,8 +274,8 @@ export function NarratorSurface() {
 
   const tierUp = active.kind === 'arrival';
   const pos = tierUp ? null : (HAS_ITS_OWN_PLACE[active.source] ?? FP_POSITIONS[slotForKey(active.source)]);
-  // A long arrival at full size would cover the scene it announces on a phone.
-  const arrivalSize = active.text.length > 120 ? 'clamp(20pt, 5.6vw, 26pt)' : '26pt';
+  // The size of an arrival line depends on the window (chrome.css).
+  const arrivalClass = active.text.length > 120 ? 'dfui-arrival dfui-arrival-long' : 'dfui-arrival';
 
   return (
     <div
@@ -289,6 +292,7 @@ export function NarratorSurface() {
     >
       <div
         ref={lineRef}
+        className={tierUp ? arrivalClass : undefined}
         style={{
           position: 'absolute',
           top: tierUp ? ARRIVAL_TOP : pos!.top,
@@ -296,12 +300,12 @@ export function NarratorSurface() {
           right: tierUp ? undefined : pos!.side === 'right' ? '6%' : undefined,
           transform: tierUp ? 'translateX(-50%)' : pos!.transform,
           maxWidth: tierUp ? '720px' : 'min(340px, 62vw)',
-          width: tierUp ? '88%' : undefined,
+          width: tierUp ? '92%' : undefined,
           textAlign: tierUp ? 'center' : pos!.side,
           fontFamily: "'Cormorant Garamond', 'Cormorant', Georgia, serif",
           fontWeight: 400,
           fontStyle: 'italic',
-          fontSize: tierUp ? arrivalSize : '16pt',
+          fontSize: tierUp ? undefined : '16pt',
           lineHeight: 1.35,
           textWrap: 'balance', // no word left alone on a last row
           color: tierUp ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.85)',

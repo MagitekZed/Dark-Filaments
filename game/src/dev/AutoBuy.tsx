@@ -10,7 +10,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import { selectRates } from '../store/selectors';
 import { devSetAutoBuy } from './devActions';
-import { section, sectionTitle, btn, btnActive, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, row, note } from './devStyles';
 
 const MODES: Array<'completion' | 'threshold'> = ['completion', 'threshold'];
 
@@ -33,17 +34,17 @@ export function AutoBuy() {
     <div style={section}>
       <p style={sectionTitle}>Auto-buy (self-play)</p>
       <div style={row}>
-        <button style={on ? btnActive : btn} onClick={() => apply(!on, mode)}>
+        <Button active={on} onClick={() => apply(!on, mode)}>
           {on ? 'on — turn off' : 'off — turn on'}
-        </button>
+        </Button>
         {MODES.map((m) => (
-          <button
+          <Button
             key={m}
-            style={mode === m ? btnActive : btn}
+            active={mode === m}
             onClick={() => apply(on, m)}
           >
             {m}
-          </button>
+          </Button>
         ))}
       </div>
       {noIncome && (

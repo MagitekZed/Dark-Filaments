@@ -10,7 +10,8 @@
 
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
-import { section, sectionTitle, btn } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle } from './devStyles';
 
 export function SnapshotInspector() {
   const showInspector = useStore((s) => s.showInspector);
@@ -26,12 +27,12 @@ export function SnapshotInspector() {
     <div style={section}>
       <p style={sectionTitle}>
         Snapshot inspector
-        <button
-          style={{ ...btn, marginLeft: '0.5rem' }}
+        <Button
+          style={{ marginLeft: '0.5rem' }}
           onClick={() => setShowInspector(!showInspector)}
         >
           {showInspector ? 'hide' : 'show'}
-        </button>
+        </Button>
       </p>
       {showInspector && (
         <pre

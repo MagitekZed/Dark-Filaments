@@ -2,11 +2,11 @@
 //
 // The game targets weeks of calendar time (the patient-universe long-burn).
 // Testing later scenes/tiers by hand-clicking is impractically slow. This tool
-// jumps mass forward through the SAME engine path the boot/offline accrual uses
-// — reconstructFromOfflineWindow — never an ad-hoc multiplier. That is the
-// dev-tooling carve-out of the long-burn-pacing rule: tier-skip / fast-forward /
-// debug speed are dev-only and never reach the player-facing build (this whole
-// module tree-shakes out of prod via the import.meta.env.DEV gate in DevRoute).
+// passes the time through the engine's own accrual (engineCore.applyTimeSkip), never
+// an ad-hoc multiplier. That is the dev-tooling carve-out of the long-burn-pacing
+// rule: tier-skip / fast-forward / debug speed are dev-only and never reach the
+// player-facing build (this whole module tree-shakes out of prod via the
+// import.meta.env.DEV gate in DevRoute).
 //
 // Two modes:
 //   Pure-idle (must-have)  — accrue mass at current rates, no purchases
@@ -17,19 +17,21 @@
 //   With auto-buy (extra)  — run strategy.decideAction with a buyer profile so
 //                            the dev fast-forwards REAL tier progression
 //                            (purchases + transitions land inside the window).
+//                            At the last tier's open gate only mass goes on.
 //
-// Presets: 1 h / 6 h / 1 d / 1 week + a custom seconds field.
+// Presets: 1 h / 6 h / 1 d / 1 week + a custom seconds field. The reading below them
+// is the engine's own answer: the seconds that passed and the mass on either side.
 
 import { useState } from 'react';
 import { useStore } from '../store';
-import { selectMass } from '../store/selectors';
 import {
   devTimeSkipIdle,
   devTimeSkipAutoBuy,
   TIME_SKIP_PRESETS,
   BUYER_PROFILES,
 } from './devActions';
-import { section, sectionTitle, btn, input, label, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, input, label, row, note } from './devStyles';
 
 const BUYER_KEYS = Object.keys(BUYER_PROFILES);
 
@@ -42,7 +44,8 @@ function fmtMass(n: number): string {
 }
 
 export function FastForward() {
-  const mass = useStore(selectMass);
+  const jumping = useStore((s) => s.jumping);
+  const lastSkip = useStore((s) => s.lastSkip);
   const timeSkipSeconds = useStore((s) => s.timeSkipSeconds);
   const setTimeSkipSeconds = useStore((s) => s.setTimeSkipSeconds);
   const [autoBuy, setAutoBuy] = useState(false);
@@ -51,11 +54,8 @@ export function FastForward() {
   // so "fresh universe → auto-buy → +1 week" bootstraps from zero income out of
   // the box. Set cpm to 0 for "buy off accrued passive mass only".
   const [autoCpm, setAutoCpm] = useState(60);
-  const [lastSkip, setLastSkip] = useState<{ seconds: number; massBefore: number } | null>(null);
 
   function runSkip(seconds: number) {
-    if (!Number.isFinite(seconds) || seconds <= 0) return;
-    setLastSkip({ seconds, massBefore: mass });
     if (autoBuy) {
       devTimeSkipAutoBuy(seconds, buyerKey, autoCpm);
     } else {
@@ -69,9 +69,9 @@ export function FastForward() {
 
       <div style={row}>
         {TIME_SKIP_PRESETS.map((p) => (
-          <button key={p.label} style={btn} onClick={() => runSkip(p.seconds)}>
+          <Button key={p.label} disabled={!!jumping} onClick={() => runSkip(p.seconds)}>
             +{p.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -84,9 +84,9 @@ export function FastForward() {
           value={timeSkipSeconds}
           onChange={(e) => setTimeSkipSeconds(Math.max(0, Number(e.target.value) || 0))}
         />
-        <button style={btn} onClick={() => runSkip(timeSkipSeconds)}>
+        <Button disabled={!!jumping || timeSkipSeconds < 1} onClick={() => runSkip(timeSkipSeconds)}>
           Skip
-        </button>
+        </Button>
       </div>
 
       <div style={row}>
@@ -128,9 +128,11 @@ export function FastForward() {
           : 'Pure-idle: mass accrues at current rates, no purchases (consolidation does not advance — the universe is patient).'}
       </p>
 
-      {lastSkip && (
+      {jumping === 'skip' && <p style={note}>playing…</p>}
+      {!jumping && lastSkip && (
         <p style={{ ...note, color: '#7a8aa0' }}>
-          last skip: +{lastSkip.seconds}s — mass {fmtMass(lastSkip.massBefore)} → {fmtMass(mass)} M☉
+          last skip: {lastSkip.seconds.toLocaleString()} s passed, mass {fmtMass(lastSkip.massBefore)} →{' '}
+          {fmtMass(lastSkip.massAfter)} M☉
         </p>
       )}
     </div>

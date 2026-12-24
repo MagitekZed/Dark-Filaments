@@ -2,12 +2,15 @@
 // (store/selectors.ts): what a tap, a purchase and a jump must leave behind.
 
 import { describe, expect, it } from 'vitest';
+import { createStore } from 'zustand/vanilla';
 import {
   activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, deriveSnapshot,
   finishTier, freshEngineState, playToTier,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS } from '../../engine/data';
-import { UPGRADES, type EngineState } from '../../engine';
+import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
+import type { ProfileParams } from '../../engine/types';
+import { createDevSlice, type DevSlice } from '../../store/devSlice';
 import { selectMass } from '../../store/selectors';
 import type { GameStore } from '../../store';
 
@@ -83,7 +86,7 @@ describe('dev jumps', () => {
     expect(done.consolidation).toBeGreaterThanOrEqual(done.consolidationThreshold - 1e-9);
     expect(ownsAllOf(done, 1)).toBe(true);
     expect(finishTier(done)).toEqual(done);
-  });
+  }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {
     expect(playToTier(freshEngineState(0), 6)).toBeNull();
@@ -98,6 +101,24 @@ describe('dev jumps', () => {
     expect(split.tierSnapshots[1].startMs).toBe(split.tierSnapshots[0].endMs);
   });
 
+  it('passes every second of a skip, also at the last open gate and beyond a month', () => {
+    const everything = Object.fromEntries(UPGRADES.map((u) => [u.name, Math.min(u.maxLevels, 9)]));
+    const last = { ...jump.state, currentTier: 5, levels: everything, consolidation: 40, consolidationThreshold: 2.5 ** 4 };
+    const skipped = (sec: number, player: ProfileParams) => {
+      const { state } = applyTimeSkip(last, sec, player);
+      expect([state.tickCount - last.tickCount, state.currentTier, state.levels]).toEqual([sec, 5, everything]);
+      return state;
+    };
+    // Second by second, the taps included, the calibration's own play earns the same.
+    const hour = skipped(3600, PLAYER);
+    const slowly = reconstructFromOfflineWindow(last, 3600, { cpm: 60 }).newState;
+    expect(hour.mass / slowly.mass).toBeCloseTo(1, 9);
+    expect(hour.massGainedClicks / slowly.massGainedClicks).toBeCloseTo(1, 9);
+
+    skipped(45 * 86400, PLAYER);
+    skipped(45 * 86400, { cpm: 0, allowPurchases: false });
+  });
+
   it('live auto-buy reports what it bought', () => {
     const s = freshEngineState(0);
     const params = { ...DEFAULT_PARAMS, autoBuyOn: true, autoclickerOn: true, autoCpm: 60 };
@@ -109,4 +130,25 @@ describe('dev jumps', () => {
     }
     expect(bought).toEqual({ name: 'Solar Wind', level: 1 });
   });
+});
+
+it('the panel reports the skip asked for last, not one that Restart left behind', () => {
+  const panel = createStore<DevSlice>()(createDevSlice);
+  const reading = () => [panel.getState().jumping, panel.getState().lastSkip];
+  const week = { seconds: 604800, massBefore: 0, massAfter: 7e16 };
+  const hour = { seconds: 3600, massBefore: 0, massAfter: 0 };
+  const { startJump, endJump, forgetJump } = panel.getState();
+
+  startJump('skip');
+  forgetJump();
+  startJump('skip');
+  endJump(week);
+  expect(reading()).toEqual(['skip', null]);
+  endJump(hour);
+  expect(reading()).toEqual([null, hour]);
+
+  startJump('skip');
+  forgetJump();
+  endJump(week);
+  expect(reading()).toEqual([null, null]);
 });

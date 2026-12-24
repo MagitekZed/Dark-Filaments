@@ -11,15 +11,17 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { DEFAULT_PARAMS } from '../engine';
 import { devSetParams } from './devActions';
-import { section, sectionTitle, btn, input, label, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, input, label, row, note } from './devStyles';
 
 export function ParamOverrides() {
   const applied = useStore((s) => s.paramPatch.baseMpc) ?? DEFAULT_PARAMS.baseMpc;
   const recordParamPatch = useStore((s) => s.recordParamPatch);
   const [draft, setDraft] = useState(String(applied));
 
+  const usable = draft !== '' && Number(draft) >= 0;
+
   function apply(baseMpc: number) {
-    if (!Number.isFinite(baseMpc) || baseMpc < 0) return;
     devSetParams({ baseMpc });
     recordParamPatch({ baseMpc });
     setDraft(String(baseMpc));
@@ -37,11 +39,11 @@ export function ParamOverrides() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button style={btn} onClick={() => apply(Number(draft))}>apply</button>
+        <Button disabled={!usable} onClick={() => apply(Number(draft))}>apply</Button>
         {applied !== DEFAULT_PARAMS.baseMpc && (
-          <button style={btn} onClick={() => apply(DEFAULT_PARAMS.baseMpc)}>
+          <Button onClick={() => apply(DEFAULT_PARAMS.baseMpc)}>
             back to {DEFAULT_PARAMS.baseMpc}
-          </button>
+          </Button>
         )}
         <span style={label}>now {applied} M☉</span>
       </div>

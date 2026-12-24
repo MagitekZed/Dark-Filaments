@@ -8,6 +8,7 @@
 //                         the authoritative mass/level); kept for scene markers
 //   PURCHASE_REJECTED   → store.setRejection (UI feedback)
 //   SAVE                → forwarded to a registered save handler (G3 persistence)
+//   JUMPED              → store.endJump (dev panel)
 //   ERROR               → console.error
 //
 // The store is the ONLY thing the scene/UI read — they never touch this client
@@ -63,6 +64,9 @@ function routeMessage(msg: WorkerMessage): void {
       break;
     case 'SAVE':
       if (saveHandler) saveHandler(msg.payload);
+      break;
+    case 'JUMPED':
+      store.endJump(msg.skip);
       break;
     case 'ERROR':
       console.error('[engineClient] engine error:', msg.message);

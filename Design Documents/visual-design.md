@@ -341,7 +341,7 @@ The pattern variation is gravitational in feel: each pattern echoes a physical p
 
 | Line type | Position | Size | Fade-in | Hold | Fade-out |
 |---|---|---|---|---|---|
-| **Tier-up flavor** | Center, slightly above midline | Large (24–28pt) | Inside-out or top-to-bottom | 8–10s | 5s |
+| **Tier-up flavor** | Center, slightly above midline | Large (24–28pt); down to 18pt where the window is low, so that the line stays in the sky above what it announces | Inside-out or top-to-bottom | 8–10s | 5s |
 | **Peak line (PEAK tier — Local Group)** | Center | Largest in the game (32pt) | Inside-out, slow (~4s) | 12s | 6s |
 | **Eridanus Reach pivot** | Center | Large (28pt) | All-at-once | 12s | 6s |
 | **Named-connection break** | Positioned at the location of the broken structure | Medium (18–22pt) | Left-to-right or patchy | 8s | 4s |

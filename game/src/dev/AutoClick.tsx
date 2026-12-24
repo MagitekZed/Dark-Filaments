@@ -9,7 +9,8 @@ import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import { devSetAutoClick } from './devActions';
-import { section, sectionTitle, btn, btnActive, input, label, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, input, label, row, note } from './devStyles';
 
 export function AutoClick() {
   const paramPatch = useStore(useShallow((s) => s.paramPatch));
@@ -29,12 +30,12 @@ export function AutoClick() {
     <div style={section}>
       <p style={sectionTitle}>Auto-click</p>
       <div style={row}>
-        <button
-          style={autoclickerOn ? btnActive : btn}
+        <Button
+          active={autoclickerOn}
           onClick={() => apply(!autoclickerOn, cpm)}
         >
           {autoclickerOn ? 'on — turn off' : 'off — turn on'}
-        </button>
+        </Button>
         <span style={label}>taps per minute</span>
         <input
           style={{ ...input, width: 64 }}

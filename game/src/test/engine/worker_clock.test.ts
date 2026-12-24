@@ -9,6 +9,7 @@ import { DEFAULT_PARAMS } from '../../engine/data';
 
 const WORKER = '../../workers/engine.worker.ts';
 let snapshots: EngineSnapshot[];
+let jumped: Extract<WorkerMessage, { type: 'JUMPED' }>[];
 let scope: { postMessage: (m: WorkerMessage) => void; onmessage: (ev: { data: Action }) => void };
 const send = (data: Action) => scope.onmessage({ data });
 const last = () => snapshots[snapshots.length - 1];
@@ -21,7 +22,12 @@ beforeEach(async () => {
   vi.useFakeTimers({ now: 1_800_000_000_000 });
   vi.resetModules();
   snapshots = [];
-  scope = { postMessage: (m) => { if (m.type === 'SNAPSHOT') snapshots.push(m.snapshot); }, onmessage: () => {} };
+  jumped = [];
+  const postMessage = (m: WorkerMessage) => {
+    if (m.type === 'SNAPSHOT') snapshots.push(m.snapshot);
+    if (m.type === 'JUMPED') jumped.push(m);
+  };
+  scope = { postMessage, onmessage: () => {} };
   vi.stubGlobal('self', scope);
   await import(/* @vite-ignore */ WORKER);
   send({ type: 'INIT', state: null, params: DEFAULT_PARAMS, offlineSec: 0 });
@@ -56,4 +62,14 @@ it('a page frozen in full view hears it too', () => {
   vi.advanceTimersByTime(1000);
   expect(told()).toHaveLength(1);
   expect(told()[0]).toBeGreaterThanOrEqual(3600);
+});
+
+it('every dev jump is answered, paused or not, also one that changes nothing', () => {
+  send({ type: 'PAUSE', paused: true });
+  send({ type: 'SKIP_TO_TIER', tier: 1 });
+  send({ type: 'SKIP_TO_TIER', tier: 99 });
+  expect(jumped.map((j) => j.skip)).toEqual([null, null]);
+  const before = last();
+  send({ type: 'TIME_SKIP', seconds: 3600, profileParams: { cpm: 0, allowPurchases: false } });
+  expect(jumped[2].skip).toEqual({ seconds: 3600, massBefore: before.mass, massAfter: last().mass });
 });

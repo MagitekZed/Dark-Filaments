@@ -256,25 +256,30 @@ function handleAction(action: Action): void {
     case 'SKIP_TO_TIER': {
       const fromTier = rt.state.currentTier;
       const jump = playToTier(rt.state, action.tier);
-      if (!jump) break;
-      adopt(jump.state);
+      if (jump) adopt(jump.state);
       // One tier on from here is a tier-up and plays as one. Anything else is a cut.
-      if (jump.continued && action.tier === fromTier + 1) announceTierUp(fromTier, action.tier);
+      if (jump?.continued && action.tier === fromTier + 1) announceTierUp(fromTier, action.tier);
       else postSnapshot();
+      post({ type: 'JUMPED', skip: null });
       break;
     }
     case 'FINISH_TIER': {
       const state = finishTier(rt.state);
-      if (!state) break;
-      adopt(state);
+      if (state) adopt(state);
       postSnapshot();
+      post({ type: 'JUMPED', skip: null });
       break;
     }
     case 'TIME_SKIP': {
-      // Dev fast-forward through reconstructFromOfflineWindow, with the dev's
-      // chosen profile params (allowPurchases per a buyer profile, etc.).
+      // Dev fast-forward, with the dev's chosen profile params (allowPurchases per
+      // a buyer profile, etc.).
+      const { tickCount, mass } = rt.state;
       adopt(applyTimeSkip(rt.state, action.seconds, action.profileParams || {}).state);
       postSnapshot();
+      post({
+        type: 'JUMPED',
+        skip: { seconds: rt.state.tickCount - tickCount, massBefore: mass, massAfter: rt.state.mass },
+      });
       break;
     }
     case 'PAUSE': {
