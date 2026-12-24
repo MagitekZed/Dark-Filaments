@@ -42,7 +42,7 @@ interface NebulaProps {
 // that none can be made out and the whole reads as gas.
 
 const PUFF_SIZE = 1.1       // of the cloud's scale
-const PUFF_LIGHT = 42       // shared out among them: more puffs, same cloud
+const PUFF_LIGHT = 32       // shared out among them: more puffs, same cloud
 
 // Each point takes one of the sheet's four puffs, turned by its own angle.
 const PUFFS = {
@@ -53,9 +53,11 @@ const PUFFS = {
     )
     shader.fragmentShader = `varying float vPuff;\n${shader.fragmentShader}`.replace(
       '#include <map_particle_fragment>',
-      `float turn = vPuff * 2.4;
+      // The number arrives a hair above or below a whole one, which mod() would turn into
+      // another corner, off the sheet.
+      `float puff = floor( vPuff + 0.5 ), turn = puff * 2.4;
       vec2 at = mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) ) * ( gl_PointCoord - 0.5 );
-      vec2 corner = vec2( mod( vPuff, 2.0 ), mod( floor( vPuff / 2.0 ), 2.0 ) );
+      vec2 corner = vec2( mod( puff, 2.0 ), mod( floor( puff / 2.0 ), 2.0 ) );
       diffuseColor.a *= texture2D( map, ( clamp( at + 0.5, 0.01, 0.99 ) + corner ) * 0.5 ).a;`,
     )
   },

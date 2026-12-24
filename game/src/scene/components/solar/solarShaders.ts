@@ -117,7 +117,10 @@ varying vec3 vColor;
 varying float vSide, vAlong;
 void main() {
   float k = max(0.0, 1.0 - vSide * vSide);
-  float body = vAlong * vAlong * (1.0 - smoothstep(0.7, 1.0, vAlong));
+  // Of a thread seen end-on, shorter than a pixel, vAlong can arrive far below 0: its
+  // square would be a spark where there should be nothing.
+  float along = clamp(vAlong, 0.0, 1.0);
+  float body = along * along * (1.0 - smoothstep(0.7, 1.0, along));
   gl_FragColor = vec4(vColor * k * k * body * 1.6, 1.0);
 }
 `;
