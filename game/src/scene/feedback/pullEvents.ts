@@ -2,8 +2,9 @@
 //
 // CosmicCanvas (and the dev auto-tap) calls firePull with a tap's screen
 // coordinates. The scene that owns the taps (tapOwner.ts) drains the queue each
-// frame and draws a burst there: PullParticles in most tiers, the arm's own
-// wave in T4. The chrome listens too, to show the tap word at the same spot.
+// frame and answers there: what was touched, and motes from PullParticles, or in
+// T4 from the arm's own. The chrome listens too, to show the tap word at the
+// same spot.
 //
 // Producers live outside the Canvas tree and the burst inside it. A
 // module-level queue is the simplest shared channel.
