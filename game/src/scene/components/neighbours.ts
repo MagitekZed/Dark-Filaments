@@ -75,7 +75,7 @@ export const FIELD_STARS: FieldStar[] = [
   { position: [38, -2, -22], radius: 0.55, temperature: 0.95, planets: [
     { orbitRadius: 1.20, orbitPeriod: 6, radius: 0.055, initialAngle: 4.0, colorA: '#481408', colorB: '#c83820', colorC: '#f08858', banded: 0, noiseScale: 3.6, brightness: 1.0 } ] },
   // The two beside the player's sun, in frame from every side on every screen shape.
-  { position: [-6.9, 5.2, 2.0], radius: 0.17, temperature: 0.93, planets: [] },
+  { position: [-6.9, 5.2, 2.0], radius: 0.13, temperature: 0.93, planets: [] },
   { position: [-3.2, -1.7, 1.3], radius: 0.21, temperature: 0.24, planets: [] },
 ];
 
