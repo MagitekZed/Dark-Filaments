@@ -4,15 +4,17 @@
 // wave runs around the wall of the Local Bubble. Whoever draws it reads ANSWERS. PURE.
 
 import * as THREE from 'three';
-import { HELD, lit, SPENT, stepLit, type Lit } from '../../feedback/touch';
+import { HELD, least, lit, SPENT, stepLit, type Lit } from '../../feedback/touch';
 import { ROCHE_LOBE_HOST } from '../neighbours';
 import { feedSun } from '../solar/touches';
 import { OURS, PAIR, STREAMS } from './gasStream';
 import { blows, COMPANION_LIGHT, LIGHTS, MEMBER_COUNT, PARTNER_LIGHT, SUN_LIGHT, type Owned, type Places } from './things';
 import type { Touch } from './touches';
 
-/** Waves in the wall of the bubble, shells of a Wolf-Rayet star's wind, and surges in one
- *  stream of gas, that can be on their way at once. */
+/** Places on the wall of the bubble that can be lit at once. */
+export const WALL_TOUCHES = 5;
+/** Waves in that wall, shells of a Wolf-Rayet star's wind, and surges in one stream of gas,
+ *  that can be on their way at once. */
 export const WAVES = 6, SHELLS = 14, SURGES = 4;
 /** Seconds a wave and a shell last, and a surge takes from one star to the other. */
 export const WAVE_SECONDS = 2.6, SHELL_SECONDS = 2.4;
@@ -30,9 +32,11 @@ export const IN_TURN = 0.1;
 /** Seconds ago, for what is not on its way. */
 const GONE = 99;
 
-interface LightAnswer extends Lit {
+interface Touched extends Lit {
   /** Which way out from its middle it was touched. */
   at: THREE.Vector3;
+}
+interface LightAnswer extends Touched {
   /** Of a star far behind it: -1 not in line yet, 0 in line, 1 past. And seconds it has yet
    *  to stay in line. */
   passing: number;
@@ -48,7 +52,7 @@ export const ANSWERS = {
   /** Of the open cluster. `due`: seconds until its turn. */
   members: Array.from({ length: MEMBER_COUNT }, () => ({ ...lit(), due: Infinity })),
   /** Where the wall of the bubble was touched, and the waves that have left from there. */
-  wall: { ...lit(), at: new THREE.Vector3(0, 1, 0) },
+  wall: Array.from({ length: WALL_TOUCHES }, (): Touched => ({ ...lit(), at: new THREE.Vector3(0, 1, 0) })),
   waves: Array.from({ length: WAVES }, () => ({ age: GONE, at: new THREE.Vector3(0, 1, 0) })),
   /** `star`: the light it is blown off by. `ragged`: a number of its own. */
   shells: Array.from({ length: SHELLS }, () => ({ age: GONE, star: 0, ragged: 0 })),
@@ -68,7 +72,7 @@ export function stepAnswers(dt: number): void {
     if (m.due <= 0) [m.due, m.held] = [Infinity, HELD];
     stepLit(m, dt, 0.5);
   }
-  stepLit(ANSWERS.wall, dt, 0.7);
+  for (const w of ANSWERS.wall) stepLit(w, dt, 0.7);
   for (const one of [...ANSWERS.waves, ...ANSWERS.shells]) one.age = Math.min(GONE, one.age + dt);
   ANSWERS.streams.forEach((stream, i) => {
     stepLit(stream, dt, 0.6);
@@ -107,7 +111,7 @@ function surge(stream: number, k: number): void {
 }
 
 /** What is still lit follows the finger. */
-function follow(l: Lit & { at: THREE.Vector3 }, at: THREE.Vector3): void {
+function follow(l: Touched, at: THREE.Vector3): void {
   if (l.value > SPENT) l.at.lerp(at, 0.3).normalize();
   else l.at.copy(at);
   l.held = HELD;
@@ -149,7 +153,9 @@ export function answer(touch: Touch, owned: Owned, places: Places): void {
       });
       break;
     case 'bubble': {
-      follow(ANSWERS.wall, touch.at);
+      // The light that is there follows the finger; anywhere else another one comes up.
+      const nearest = least(ANSWERS.wall, (w) => (w.value > SPENT ? w.at.angleTo(touch.at) : Infinity)), dark = least(ANSWERS.wall, (w) => w.value);
+      follow(dark.value > SPENT || (nearest.value > SPENT && nearest.at.angleTo(touch.at) < SAME_WALL) ? nearest : dark, touch.at);
       const wave = free(ANSWERS.waves, WAVE_SECONDS, NEXT_WAVE, (one) => one.at.angleTo(touch.at) < SAME_WALL);
       if (wave) Object.assign(wave, { age: 0, at: touch.at });
       break;

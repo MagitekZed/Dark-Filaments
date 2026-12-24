@@ -21,8 +21,6 @@ export interface Owned {
   dwarfs: number;
   wolfRayets: number;
   cluster: boolean;
-  /** How far out the wall of the Local Bubble is, 0 for none. */
-  bubble: number;
 }
 
 export function isThere(light: number, owned: Owned): boolean {
@@ -64,11 +62,13 @@ export function gasAt(stream: number, k: number, t: number, out: THREE.Vector3):
   return stream === PAIR ? out.applyMatrix4(pairAt(t)) : out;
 }
 
-/** Where the parts that turn are in the world: the solar system, and the open cluster if
- *  there is one. */
+/** Where the parts that move are now: the solar system, and the open cluster if there is
+ *  one. */
 export interface Places {
   solar: THREE.Matrix4;
   cluster: THREE.Matrix4 | null;
+  /** How far out the wall of the Local Bubble has got, 0 for none. */
+  bubble: number;
 }
 
 const MEMBERS = clusterStars(OPEN_CLUSTER).positions;

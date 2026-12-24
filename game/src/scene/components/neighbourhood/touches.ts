@@ -77,9 +77,9 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     }
   }
   // Only the edge of the bubble can be seen, where the line of sight runs along its wall.
-  if (owned.bubble > 0) {
+  if (places.bubble > 0) {
     ray.closestPointToPoint(SUN, v);
-    const missedBy = Math.abs(v.distanceTo(SUN) - owned.bubble) * under.see(SUN).unit;
+    const missedBy = Math.abs(v.distanceTo(SUN) - places.bubble) * under.see(SUN).unit;
     if (missedBy < under.slack) return { what: 'bubble', at: v.clone().sub(SUN).normalize() };
   }
   const hit = ray.intersectPlane(PLANE, v), far = ray.origin.distanceTo(SUN);

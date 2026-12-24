@@ -13,15 +13,16 @@ import { startProgress } from '../../scene/components/solar/progress';
 import { neighbourhoodFraming, STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
 import type { Mote } from '../../scene/feedback/mote';
 
-const NOTHING_OWNED: Owned = { partner: false, streams: false, dwarfs: 0, wolfRayets: 0, cluster: false, bubble: 0 };
-const ALL: Owned = { partner: true, streams: true, dwarfs: 5, wolfRayets: 3, cluster: true, bubble: 7.4 };
+const NOTHING_OWNED: Owned = { partner: false, streams: false, dwarfs: 0, wolfRayets: 0, cluster: false };
+const ALL: Owned = { partner: true, streams: true, dwarfs: 5, wolfRayets: 3, cluster: true };
 const NOW = startProgress({});
 
-const placesWith = (turned = new Quaternion()): Places => ({
+const placesWith = (turned = new Quaternion(), bubble = 7.4): Places => ({
   solar: new Matrix4().compose(SUN, turned, new Vector3().setScalar(SUN_IN_NEIGHBOURHOOD.scale)),
   cluster: new Matrix4().makeRotationY(0.4).setPosition(...OPEN_CLUSTER.center),
+  bubble,
 });
-const PLACES = placesWith();
+const PLACES = placesWith(), NO_BUBBLE = placesWith(undefined, 0);
 
 /** The camera part of the way around its circle, on a phone or a monitor. */
 function view(around: number, phone = false) {
@@ -135,23 +136,25 @@ describe('whatIsTouched', () => {
     const touch = tap(member, { ...NOTHING_OWNED, cluster: true });
     expect(touch.what).toBe('cluster');
     expect((touch as Extract<Touch, { what: 'cluster' }>).members[0]).toBe(7);
-    expect(tap(member, NOTHING_OWNED).what).toBe('nothing');
+    expect(tap(member, NOTHING_OWNED, 0, NO_BUBBLE).what).toBe('nothing');
   });
 
-  it('finds the bubble at its edge only', () => {
-    const { eye, tap } = view(0), owned = { ...NOTHING_OWNED, bubble: 7 };
+  it('finds the bubble at its edge only, as far out as that has got', () => {
+    const { eye, tap } = view(0);
     const toEye = eye.position.clone().sub(SUN), far = toEye.length(), side = new Vector3(0, 1, 0).cross(toEye).normalize();
     // Where a line from the eye just grazes it.
-    const edge = SUN.clone().addScaledVector(toEye, (7 / far) ** 2).addScaledVector(side, -7 * Math.sqrt(1 - (7 / far) ** 2));
-    const touch = tap(edge, owned) as Extract<Touch, { what: 'bubble' }>;
-    expect(touch.what).toBe('bubble');
-    expect(touch.at.dot(side)).toBeLessThan(-0.95);
-    expect(tap(SUN.clone().addScaledVector(side, -4), owned).what).toBe('nothing');
-    expect(tap(edge, NOTHING_OWNED).what).toBe('nothing');
+    const edge = (radius: number) => SUN.clone().addScaledVector(toEye, (radius / far) ** 2).addScaledVector(side, -radius * Math.sqrt(1 - (radius / far) ** 2));
+    for (const radius of [4, 7]) {
+      const places = placesWith(undefined, radius), touch = tap(edge(radius), NOTHING_OWNED, 0, places) as Extract<Touch, { what: 'bubble' }>;
+      expect(touch.what).toBe('bubble');
+      expect(touch.at.dot(side)).toBeLessThan(-0.95);
+      expect(tap(edge(11 - radius), NOTHING_OWNED, 0, places).what).toBe('nothing');
+      expect(tap(edge(radius), NOTHING_OWNED, 0, NO_BUBBLE).what).toBe('nothing');
+    }
   });
 
   it('starts what falls from empty sky in front of the sun', () => {
-    const { eye, tap } = view(1), touch = tap(new Vector3(4, 9, 2), NOTHING_OWNED) as Extract<Touch, { what: 'nothing' }>;
+    const { eye, tap } = view(1), touch = tap(new Vector3(4, 9, 2), NOTHING_OWNED, 0, NO_BUBBLE) as Extract<Touch, { what: 'nothing' }>;
     expect(touch.what).toBe('nothing');
     const far = eye.position.distanceTo(SUN);
     expect(touch.start).toBeGreaterThan(0.5 * far);
@@ -209,6 +212,25 @@ describe('the answers', () => {
     expect(ANSWERS.shells.filter((s) => s.age === 0 && s.star === WOLF_RAYET_HOSTS[1])).toHaveLength(1);
   });
 
+  it('light the wall of the bubble wherever it is touched', () => {
+    const lit = (at: Vector3) => Math.max(...ANSWERS.wall.map((w) => (w.at.angleTo(at) < 0.1 ? w.value : 0)));
+    const touch = (at: Vector3) => answer({ what: 'bubble', at: at.clone() }, ALL, PLACES);
+    const right = new Vector3(1, 0, 0), left = new Vector3(-1, 0, 0), beside = new Vector3(1, 0.3, 0).normalize();
+    touch(right);
+    run(0.3);
+    touch(left);
+    run(0.1);
+    expect(lit(right)).toBeGreaterThan(0.5);
+    expect(lit(left)).toBeGreaterThan(0.8);
+    // The light that is there follows the finger.
+    for (let i = 0; i < 10; i++) {
+      touch(beside);
+      run(0.1);
+    }
+    expect(lit(beside)).toBeGreaterThan(0.8);
+    expect(ANSWERS.wall.filter((w) => w.value > 0.7)).toHaveLength(1);
+  });
+
   it('let the stars of the cluster sparkle one after the other', () => {
     answer({ what: 'cluster', members: [4, 9, 30] }, ALL, PLACES);
     const peaks = [4, 9, 30].map(() => ({ most: 0, at: 0 }));
@@ -252,7 +274,7 @@ describe('what falls from there', () => {
       [{ what: 'gas', stream: PAIR, k: 0.5 }, gasAt(PAIR, 0.5, t, new Vector3()), 0.2],
       [{ what: 'solar', touch: { what: 'sun', at: new Vector3(0, 0, 1) } }, SUN, 0.7],
       [{ what: 'solar', touch: { what: 'belt', belt: 1, angle: 2 } }, SUN, 3.4],
-      [{ what: 'bubble', at: new Vector3(0, 1, 0) }, SUN.clone().add(new Vector3(0, ALL.bubble, 0)), 2],
+      [{ what: 'bubble', at: new Vector3(0, 1, 0) }, SUN.clone().add(new Vector3(0, PLACES.bubble, 0)), 2],
     ];
     for (const [touch, at, within] of cases) {
       for (const { pos } of from(touch)) {
@@ -283,12 +305,17 @@ describe('what falls from there', () => {
     const setOut = inPairs((m) => (m.pos.set(3, 0, 0), m.vel.set(-0.5, 0, 0))), one = mote(), two = mote();
     setOut(one);
     setOut(two);
+    // The whole burst is as fast as those that lead.
+    expect(two.vel).toEqual(one.vel);
     for (let age = 0; age < 3; age += 0.1) {
       one.pos.x -= 0.05;
       two.carry!(0, age, two.pos);
       expect(two.pos.distanceTo(one.pos)).toBeLessThan(0.3);
       expect(two.pos.distanceTo(one.pos)).toBeGreaterThan(0.1);
     }
+    const before = two.pos.clone();
+    one.pos.x -= 0.05;
+    two.carry!(0, 3.05, two.pos);
     const was = two.pos.clone();
     one.flashStart = 4;
     one.pos.set(0, 0, 0);
@@ -297,8 +324,3 @@ describe('what falls from there', () => {
     expect(two.carriedFor).toBe(0);
   });
 });
-    // The whole burst is as fast as those that lead.
-    expect(two.vel).toEqual(one.vel);
-    const before = two.pos.clone();
-    one.pos.x -= 0.05;
-    two.carry!(0, 3.05, two.pos);

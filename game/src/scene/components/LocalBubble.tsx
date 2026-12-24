@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGlide } from '../hooks/useGlide'
 import { prefersReducedMotion } from '../stage/reducedMotion'
-import { ANSWERS, WAVE_SECONDS, WAVES } from './neighbourhood/answers'
+import { ANSWERS, WALL_TOUCHES, WAVE_SECONDS, WAVES } from './neighbourhood/answers'
 
 interface LocalBubbleProps {
   /** Current Local Bubble upgrade level, 0..99. */
@@ -16,6 +16,10 @@ interface LocalBubbleProps {
 }
 
 const OPENS_IN_S = 4
+/** Name of the wall, whose scale is how far out it is. */
+export const LOCAL_BUBBLE_NAME = 'local-bubble'
+/** Places lit where they were touched, then waves. */
+const RINGS = WALL_TOUCHES + WAVES
 
 // Local Bubble — the ~300 ly cavity our solar system actually lives
 // inside, carved by nearby supernovae over the last 10–20 Myr. It's
@@ -46,9 +50,8 @@ const BUBBLE_FRAGMENT = /* glsl */`
   uniform vec3 uColorRim;
   uniform vec3 uColorCore;
   uniform float uIntensity;
-  uniform vec4 uRings[${WAVES + 1}]; // which way out from the middle it started, and its light;
-                                      // the first is the place touched
-  uniform float uReached[${WAVES + 1}]; // radians from there that it has got
+  uniform vec4 uRings[${RINGS}]; // which way out from the middle it started, and its light
+  uniform float uReached[${RINGS}]; // radians from there that it has got
   uniform bool uRinging;
   varying vec3 vWorldPos;
   varying vec3 vNormal;
@@ -68,9 +71,9 @@ const BUBBLE_FRAGMENT = /* glsl */`
     if (uRinging) {
       float ring = 0.0;
       vec3 way = normalize(vNormal);
-      for (int i = 0; i < ${WAVES + 1}; i++) {
+      for (int i = 0; i < ${RINGS}; i++) {
         if (uRings[i].w <= 0.0) continue;
-        float off = (acos(clamp(dot(way, uRings[i].xyz), -1.0, 1.0)) - uReached[i]) / (i == 0 ? 0.3 : 0.12);
+        float off = (acos(clamp(dot(way, uRings[i].xyz), -1.0, 1.0)) - uReached[i]) / (i < ${WALL_TOUCHES} ? 0.3 : 0.12);
         ring += uRings[i].w * exp(-off * off);
       }
       col += vec3(0.42, 0.72, 1.3) * min(ring, 1.3) * (0.14 + 0.95 * rim);
@@ -94,15 +97,15 @@ export function localBubbleVisuals(level: number): { radius: number; intensity: 
   return { radius, intensity }
 }
 
-/** The place a tap touched, and the waves that run around the wall from it: gas swept up
- *  by a blast wave still carries one. Returns whether there are any. */
+/** The places that taps touched, and the waves that run around the wall from them: gas swept
+ *  up by a blast wave still carries one. Returns whether there are any. */
 function ring(rings: THREE.Vector4[], reached: number[]): boolean {
   const { wall, waves } = ANSWERS, still = prefersReducedMotion()
-  rings[0].set(wall.at.x, wall.at.y, wall.at.z, wall.value > 0.005 ? 0.9 * wall.value : 0)
+  wall.forEach(({ at, value }, i) => rings[i].set(at.x, at.y, at.z, value > 0.005 ? 0.9 * value : 0))
   waves.forEach(({ at, age }, i) => {
     const k = Math.min(1, age / WAVE_SECONDS)
-    rings[i + 1].set(at.x, at.y, at.z, still ? 0 : 1 - k)
-    reached[i + 1] = Math.PI * (1 - (1 - k) ** 1.6)
+    rings[WALL_TOUCHES + i].set(at.x, at.y, at.z, still ? 0 : 1 - k)
+    reached[WALL_TOUCHES + i] = Math.PI * (1 - (1 - k) ** 1.6)
   })
   return rings.some((r) => r.w > 0)
 }
@@ -117,8 +120,8 @@ export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
     uColorRim:  { value: new THREE.Color('#5a90d8') },  // soft X-ray cyan-blue
     uColorCore: { value: new THREE.Color('#284878') },  // dim violet-blue interior
     uIntensity: { value: 0 },
-    uRings:     { value: Array.from({ length: WAVES + 1 }, () => new THREE.Vector4()) },
-    uReached:   { value: new Array<number>(WAVES + 1).fill(0) },
+    uRings:     { value: Array.from({ length: RINGS }, () => new THREE.Vector4()) },
+    uReached:   { value: new Array<number>(RINGS).fill(0) },
     uRinging:   { value: false },
   }), [])
 
@@ -133,7 +136,7 @@ export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
   if (level <= 0) return null
 
   return (
-    <mesh ref={mesh} position={center}>
+    <mesh ref={mesh} name={LOCAL_BUBBLE_NAME} position={center}>
       {/* Higher segment count keeps the silhouette smooth at the
           radii we use here. FrontSide only: rendering both sides
           stacks the rim term across the whole sphere and fills it

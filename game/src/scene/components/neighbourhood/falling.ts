@@ -104,7 +104,7 @@ export function setsOut(touch: Touch, owned: Owned, places: Places, swell: numbe
       return (m) => {
         m.tint = WALL;
         anyWay(v).multiplyScalar(0.14).add(at).normalize();
-        m.pos.copy(v).multiplyScalar(owned.bubble).add(SUN);
+        m.pos.copy(v).multiplyScalar(places.bubble).add(SUN);
         // Along the wall with the wave, before they fall in.
         m.vel.copy(v).sub(at).multiplyScalar(between(8, 26)).addScaledVector(anyWay(w), 0.8);
       };
@@ -142,7 +142,6 @@ export function inPairs(setOut: (mote: Mote) => void): (mote: Mote) => void {
         out.add(step);
         return;
       }
-    };
       const a = from + PAIR_TURNS * TURN * age;
       step.copy(out);
       out.copy(other.pos);
@@ -150,5 +149,6 @@ export function inPairs(setOut: (mote: Mote) => void): (mote: Mote) => void {
       out.y += Math.sin(a) * PAIR_APART;
       out.z += Math.sin(a) * PAIR_APART * tilt;
       step.subVectors(out, step);
+    };
   };
 }

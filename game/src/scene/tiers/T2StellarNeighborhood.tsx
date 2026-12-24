@@ -24,7 +24,7 @@ import { MidStarfield } from '../components/MidStarfield';
 import { DustHaze } from '../components/DustHaze';
 import { FAR_NEBULA, Nebula } from '../components/Nebula';
 import { FieldStarSystem } from '../components/FieldStarSystem';
-import { LocalBubble, localBubbleVisuals } from '../components/LocalBubble';
+import { LOCAL_BUBBLE_NAME, LocalBubble } from '../components/LocalBubble';
 import { Microlensing } from '../components/Microlensing';
 import { CloseCompanion, RocheLobeOverflow } from '../components/RocheLobeOverflow';
 import { OURS } from '../components/neighbourhood/gasStream';
@@ -111,7 +111,11 @@ function useTaps(owned: Owned, strength: ReturnType<typeof tapPower>) {
     const crowd = { motes: 0, at: 0 };
     const respond: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) => {
       const { owned } = now.current, swell = scene.userData.starSwell ?? STAR_SWELL;
-      const places = { solar: scene.getObjectByName(NESTED_NAME)!.matrixWorld, cluster: scene.getObjectByName(OPEN_CLUSTER_NAME)?.matrixWorld ?? null };
+      const places = {
+        solar: scene.getObjectByName(NESTED_NAME)!.matrixWorld,
+        cluster: scene.getObjectByName(OPEN_CLUSTER_NAME)?.matrixWorld ?? null,
+        bubble: scene.getObjectByName(LOCAL_BUBBLE_NAME)?.scale.x ?? 0,
+      };
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, owned, places, swell, solarNow(clock, gl), t);
       crowd.motes += PER_TAP + now.current.strength.more;
       answer(touch, owned, places);
@@ -155,8 +159,7 @@ export function T2StellarNeighborhood() {
   const movingGroup = owned('Moving Group');
 
   const inSight: Owned = {
-    partner: binaryPartner, streams: rocheLobeOverflow > 0, dwarfs: brownDwarf, wolfRayets: wolfRayet,
-    cluster: !!openCluster, bubble: localBubbleVisuals(localBubble).radius,
+    partner: binaryPartner, streams: rocheLobeOverflow > 0, dwarfs: brownDwarf, wolfRayets: wolfRayet, cluster: !!openCluster,
   };
   const taps = useTaps(inSight, useMemo(() => tapPower(microlensing, binaryPartner, wolfRayet, movingGroup), [microlensing, binaryPartner, wolfRayet, movingGroup]));
 
