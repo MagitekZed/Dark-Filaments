@@ -81,6 +81,8 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 ### Tier 1 — Solar System
 **Scene:** A bright central star, generous bloom. A few planets in real elliptical orbits, slow. A field of asteroids and dust visible as fine particles drifting toward the center.
 
+**The sun is never still** (user, 2026-12-23): cells of plasma well up and sink back, small flares flash and fade every few seconds, light runs outward through the rays, loops of plasma climb and stretch away. It begins orange and restless, as a star does before it burns hydrogen; First Photons turns it, through one white flash, into a much brighter gold-white star whose face can still be read.
+
 **Tap reactivity:** A few bright motes start where the finger points at the plane of the planets, curve around the sun and fall into it over the next few seconds, each ending in a small flash. Reactive and personal — it is plain to see what the tap did.
 
 ### Tier 2 — Stellar Neighborhood

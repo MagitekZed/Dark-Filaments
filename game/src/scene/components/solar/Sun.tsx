@@ -1,51 +1,43 @@
 // solar/Sun.tsx — the player's star: an ember still glowing from its own collapse until
-// First Photons, then gold-white, with the corona and prominences that go with it.
+// First Photons, then gold-white, with the corona and prominences that go with it. It
+// is never still: a star too young to burn hydrogen is a restless one, with big flares.
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, MathUtils, type Group, type IUniform, type PointsMaterial } from 'three';
-import { Star } from '../Star';
+import { Color, MathUtils, Vector4, type Group, type IUniform, type Mesh, type PointsMaterial } from 'three';
 import { PlasmaArcs } from '../PlasmaArcs';
+import { seeded } from '../seeded';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { STAR_SWELL } from '../../sceneParams';
 import { smootherstep } from '../../transitions/nestedMove';
 import { solarNow } from './solarNow';
 import { lightMaterial } from './solarShaders';
+import { CORONA_FRAG, CORONA_VERT, FACE_FRAG, FACE_VERT, FLARES } from './sunShaders';
 
 const { lerp } = MathUtils;
 const PROMINENCE_SIZE = 0.075;
 
-// Cooler than any star in T2: it has only its own collapse to shine by.
-const EMBER = { temperature: -0.07, brightness: 0.64, corona: new Color('#e2581a').multiplyScalar(0.42), rays: 0.26, flames: new Color('#ff8038'), prominences: 0.32 };
-const GOLD = { temperature: 0.38, brightness: 0.62, corona: new Color('#ffd9a8').multiplyScalar(0.42), rays: 1, flames: new Color('#ffb890'), prominences: 0.85 };
+const EMBER = { brightness: 0.66, corona: new Color('#e2581a').multiplyScalar(0.42), rays: 0.26, flames: new Color('#ff8038'), prominences: 0.32 };
+const GOLD = { brightness: 0.82, corona: new Color('#ffd9a8').multiplyScalar(0.42), rays: 1, flames: new Color('#ffb890'), prominences: 0.85 };
 /** Share of the arrival in which the sun itself changes; its light travels after that. */
 const LIGHTING_UP = 0.36;
 
-// The corona, on a card that always faces the camera; the star hides the middle of it.
-// Longest over the equator, in rays that lean and change slowly.
-const CORONA_REACH = 6;
-const CORONA_VERT = /* glsl */ `
-varying vec2 vAt;
-void main() {
-  vAt = position.xy * ${CORONA_REACH.toFixed(1)};
-  vec4 seen = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  seen.xy += vAt * length(modelMatrix[0].xyz);
-  gl_Position = projectionMatrix * seen;
+/** Seconds from one flare to the next, for each of those that can overlap; seconds one
+ *  takes to light up, and to die down. */
+const FLARE_EVERY = [9, 13, 17], FLARE_UP = 0.35, FLARE_DOWN = 1.6;
+/** How fast the plasma churns, and with the system's "reduce motion" set. */
+const BOILS = 1.25, BOILS_STILL = 0.15;
+const TURNS = 0.05; // radians a second
+
+/** Where flare `i` is at `now`, on the star itself, and in w how bright. */
+function flareAt(i: number, now: number, out: Vector4): void {
+  const every = FLARE_EVERY[i], lived = now + every * (i + 1) * 0.37, turn = Math.floor(lived / every);
+  const random = seeded(977 * (i + 1) + 31 * turn);
+  const height = random() * 1.5 - 0.75, around = random() * Math.PI * 2, flat = Math.sqrt(1 - height * height);
+  const age = lived - turn * every - random() * every * 0.4;
+  const bright = age < 0 ? 0 : MathUtils.smoothstep(age, 0, FLARE_UP) * Math.exp(-Math.max(0, age - FLARE_UP) / FLARE_DOWN);
+  out.set(Math.cos(around) * flat, height, Math.sin(around) * flat, bright * (0.6 + 0.4 * random()));
 }
-`;
-const CORONA_FRAG = /* glsl */ `
-uniform float uTime, uRays;
-uniform vec3 uColor;
-varying vec2 vAt;
-void main() {
-  float r = length(vAt), a = atan(vAt.y, vAt.x);
-  float ray = 0.44 + 0.17 * sin(5.0 * a + 0.011 * uTime + 0.6 * sin(3.0 * a - 0.019 * uTime)) + 0.13 * sin(13.0 * a - 0.017 * uTime + 1.4 * sin(2.0 * a))
-    + 0.09 * sin(29.0 * a + 0.023 * uTime + 2.0 * sin(4.0 * a)) + 0.12 * cos(2.0 * a);
-  float height = max(0.0, r - 1.0);
-  float glow = 0.62 * exp(-height / (0.08 + 0.14 * uRays)) + 0.42 * exp(-height / (0.10 + 1.7 * uRays * ray * ray * ray));
-  gl_FragColor = vec4(uColor * glow * (1.0 - smoothstep(3.5, ${CORONA_REACH.toFixed(1)}, r)), 1.0);
-}
-`;
 
 interface SunProps {
   /** World size of one unit: sprites take no scale from the group they are in. */
@@ -58,26 +50,39 @@ interface SunProps {
 export function Sun({ scale, swell, detail }: SunProps) {
   const body = useRef<Group>(null);
   const prominences = useRef<PointsMaterial>(null);
-  const temperature = useRef<number | null>(null);
-  const brightness = useRef<number | null>(null);
-  const { corona, rays, coronaMaterial } = useMemo(() => {
-    const corona = new Color(), rays = { value: 0 };
-    return { corona, rays, coronaMaterial: lightMaterial(CORONA_VERT, CORONA_FRAG, { uColor: { value: corona }, uRays: rays }) };
+  const face = useRef<Mesh>(null);
+  const { own, faceMaterial, coronaMaterial } = useMemo(() => {
+    const boil = { value: 0 }, flares = { value: Array.from({ length: FLARES }, () => new Vector4()) };
+    const turned = { value: Array.from({ length: FLARES }, () => new Vector4()) };
+    const own = { boil, flares, turned, lit: { value: 0 }, brightness: { value: 0 }, corona: new Color(), rays: { value: 0 } };
+    return {
+      own,
+      faceMaterial: { vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, uniforms: { uBoil: boil, uLit: own.lit, uBrightness: own.brightness, uFlares: flares } },
+      coronaMaterial: lightMaterial(CORONA_VERT, CORONA_FRAG, { uBoil: boil, uColor: { value: own.corona }, uRays: own.rays, uFlares: turned }),
+    };
   }, []);
 
-  // Before the star's own turn, which reads what is set here.
   useFrame(({ clock, gl }) => {
     const photons = solarNow(clock, gl)?.photons ?? 0;
     const flares = !prefersReducedMotion();
     const lit = smootherstep(photons / (flares ? LIGHTING_UP : 1));
     const flare = flares ? Math.exp(-(((photons - LIGHTING_UP * 0.8) / 0.09) ** 2)) : 0;
-    temperature.current = lerp(EMBER.temperature, GOLD.temperature, lit);
-    brightness.current = lerp(EMBER.brightness, GOLD.brightness, lit) + flare;
+    const now = clock.elapsedTime, angle = now * TURNS;
+    own.boil.value = now * (flares ? BOILS : BOILS_STILL);
+    own.lit.value = lit;
     // From far off a star is its glare; an ember has the more to gain.
     const glare = (swell.value - 1) / (STAR_SWELL - 1);
-    brightness.current += 0.4 * glare;
-    corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar(1 + flare + glare * lerp(1.4, 0.3, lit));
-    rays.value = lerp(EMBER.rays, GOLD.rays, lit) + 0.5 * flare + 0.3 * glare * (1 - lit);
+    const unsteady = flares ? 1 + 0.035 * Math.sin(1.3 * now) + 0.025 * Math.sin(2.3 * now + 1) : 1;
+    own.brightness.value = (lerp(EMBER.brightness, GOLD.brightness, lit) + 0.4 * glare) * unsteady + flare;
+    own.corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar((1 + glare * lerp(1.4, 0.3, lit)) * unsteady + flare);
+    own.rays.value = lerp(EMBER.rays, GOLD.rays, lit) + 0.5 * flare + 0.3 * glare * (1 - lit);
+    if (face.current) face.current.rotation.y = angle;
+    for (let i = 0; i < FLARES; i++) {
+      const spot = own.flares.value[i];
+      if (flares) flareAt(i, now, spot);
+      const { x, z } = spot, cos = Math.cos(angle), sin = Math.sin(angle);
+      own.turned.value[i].set(x * cos + z * sin, spot.y, z * cos - x * sin, spot.w);
+    }
 
     body.current?.scale.setScalar(swell.value);
     // These grow by less than the star, or its flames would close up into a ball.
@@ -86,11 +91,14 @@ export function Sun({ scale, swell, detail }: SunProps) {
       prominences.current.opacity = lerp(EMBER.prominences, GOLD.prominences, lit);
       prominences.current.color.lerpColors(EMBER.flames, GOLD.flames, lit);
     }
-  }, -1);
+  });
 
   return (
     <group ref={body}>
-      <Star radius={1} tempOverrideRef={temperature} brightnessOverrideRef={brightness} corona={false} />
+      <mesh ref={face}>
+        <sphereGeometry args={[1, 96, 96]} />
+        <shaderMaterial args={[faceMaterial]} />
+      </mesh>
       <mesh>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial args={[coronaMaterial]} />
@@ -98,14 +106,14 @@ export function Sun({ scale, swell, detail }: SunProps) {
       <PlasmaArcs
         materialRef={prominences}
         seed={501}
-        arcs={6}
-        particlesPerArc={Math.round(1100 * detail)}
+        arcs={8}
+        particlesPerArc={Math.round(825 * detail)}
         heightMin={1.60}
         heightMax={2.50}
         angularSpanMin={0.20}
         angularSpanMax={1.10}
-        speedMin={0.030}
-        speedMax={0.060}
+        speedMin={0.07}
+        speedMax={0.14}
         particleSize={PROMINENCE_SIZE}
         hotColor="#ffe060"
         coolColor="#a01806"
@@ -114,11 +122,12 @@ export function Sun({ scale, swell, detail }: SunProps) {
         wobbleFreq={2.5}
         widthFluxAmp={0.55}
         widthFluxFreq={2.8}
-        widthFluxSpeed={0.18}
-        fireSpeed={0.35}
+        widthFluxSpeed={0.3}
+        fireSpeed={0.6}
         fireBands={2.2}
-        lifetimeMin={22}
-        lifetimeMax={42}
+        lifetimeMin={13}
+        lifetimeMax={24}
+        restless
         textureKind="soft"
         opacity={GOLD.prominences}
       />

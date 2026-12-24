@@ -51,6 +51,8 @@ interface PlasmaArcsProps {
    */
   textureKind?: 'spark' | 'soft'
   opacity: number
+  /** The arcs climb as they appear, sway, and stretch away as they fade. */
+  restless?: boolean
   /** Arcs follow the shared clock from this seed, so two scenes drawing the same star
    *  show the same arcs. Fewer particlesPerArc is the same picture, thinned. */
   seed: number
@@ -63,6 +65,7 @@ interface PlasmaArcsProps {
 interface Arc {
   A: THREE.Vector3
   peak: THREE.Vector3
+  top: THREE.Vector3  // where the peak is now
   B: THREE.Vector3
   seed: number
   lifetime: number    // seconds before this arc respawns somewhere else
@@ -153,6 +156,7 @@ export function PlasmaArcs({
   lifetimeMax,
   textureKind = 'spark',
   opacity,
+  restless = false,
   seed,
   materialRef,
 }: PlasmaArcsProps) {
@@ -170,7 +174,7 @@ export function PlasmaArcs({
       // Staggered, so the arcs aren't synchronized: some emerging, some at peak,
       // some fading.
       arr.push({
-        A: new THREE.Vector3(), peak: new THREE.Vector3(), B: new THREE.Vector3(),
+        A: new THREE.Vector3(), peak: new THREE.Vector3(), top: new THREE.Vector3(), B: new THREE.Vector3(),
         seed: 0, lifetime, offset: random() * lifetime, life: -1, alpha: 0,
       })
     }
@@ -239,19 +243,27 @@ export function PlasmaArcs({
       } else {
         arc.alpha = Math.max(0, 1 - (age - FADE_IN_SEC - hold) / FADE_OUT_SEC)
       }
+      arc.top.copy(arc.peak)
+      if (restless) {
+        const height = arc.peak.length() / starRadius - 1
+        const climbed = age < FADE_IN_SEC + hold ? Math.sin(arc.alpha * Math.PI / 2) : 1 + 0.45 * (1 - arc.alpha)
+        arc.top.multiplyScalar((1 + height * climbed) / (1 + height))
+      }
     }
+
+    const sway = restless ? now * 1.1 : 0
 
     // per-particle update
     for (let i = 0; i < total; i++) {
       const t = (state.t[i] + state.speed[i] * now) % 1
 
       const arc = arcs[state.arcIdx[i]]
-      bezier(tmpV, arc.A, arc.peak, arc.B, t)
+      bezier(tmpV, arc.A, arc.top, arc.B, t)
       const i3 = i * 3
 
       // shared per-arc wobble: every particle on this arc traces the
       // same wobbled curve, like plasma along one magnetic field line.
-      const tw = t * wobbleFreq * Math.PI * 2.0
+      const tw = t * wobbleFreq * Math.PI * 2.0 - sway
       const s = arc.seed
       const wA = wobbleAmp * starRadius
       const wx = (Math.sin(tw * 0.7 + s * 3.1) + Math.sin(tw * 1.6 + s * 5.3) * 0.5) * wA
