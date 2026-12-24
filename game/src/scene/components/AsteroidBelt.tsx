@@ -5,6 +5,7 @@ import { gaussian, seeded } from './seeded'
 import { FRAME, solarNow } from './solar/solarNow'
 import { LIGHT_GLSL, POINT_GLSL, SUN_FACE_GLSL } from './solar/solarShaders'
 import type { SolarProgress } from './solar/progress'
+import { KNOCKS } from './solar/touches'
 
 interface AsteroidBeltProps {
   /** Where the belt is densest, and how it thins out to both sides (one sigma). */
@@ -21,8 +22,10 @@ interface AsteroidBeltProps {
   swell: THREE.IUniform<number>
   /** How far a typical orbit is tilted out of the plane, in radians. */
   tilt: number
-  /** Orbital period at the middle of the belt, in seconds. */
-  midOrbitPeriod: number
+  /** Orbital period at the middle of the belt. */
+  seconds: number
+  /** Where taps have knocked rocks loose (solar/touches.ts). */
+  knocks: THREE.IUniform<THREE.Vector4[]>
   colors?: string[]
   particleSize: number
 }
@@ -55,6 +58,7 @@ const VERT = /* glsl */`
   attribute vec2 aLook;  // size, and a random number
   uniform float uTime, uSize, uSettled;
   uniform vec4 uSweep;
+  uniform vec4 uKnocks[${KNOCKS}];
   varying vec4 vColor;
   ${LIGHT_GLSL}
   ${POINT_GLSL}
@@ -62,13 +66,27 @@ const VERT = /* glsl */`
   void main() {
     // position: radius, angle at the start, angular speed
     float r = position.x, a = position.y + position.z * uTime;
-    vec4 seen = modelViewMatrix * vec4(cos(a) * r, sin(a + aTilt.y) * aTilt.x * r, sin(a) * r, 1.0);
+    // Out of the way of a tap, tumbling and catching the light, and slowly back.
+    float up = sin(a + aTilt.y) * aTilt.x * r, struck = 0.0;
+    for (int i = 0; i < ${KNOCKS}; i++) {
+      vec4 k = uKnocks[i];
+      vec2 off = vec2((mod(a - k.x + 9.42478, 6.28319) - 3.14159) * r, r - k.y);
+      float hit = k.w * exp(-dot(off, off) * 1.5);
+      float thrown = hit * 2.72 * (k.z / 0.55) * exp(-k.z / 0.55) * (0.5 + aLook.y);
+      vec2 away = off / (length(off) + 0.12);
+      a += away.x * thrown * 0.7 / r;
+      r += away.y * thrown * 0.7;
+      up += thrown * 1.1 * sin(aLook.y * 91.0);
+      struck += hit * exp(-k.z / 0.9) * smoothstep(0.0, 0.08, k.z);
+    }
+    struck = min(struck, 1.0);
+    vec4 seen = modelViewMatrix * vec4(cos(a) * r, up, sin(a) * r, 1.0);
     gl_Position = projectionMatrix * seen;
     float left = speck(uSize * aLook.x, seen);
     float tumble = sin(uTime * (0.5 + 2.2 * aLook.y) + aLook.y * 40.0);
     float swept = uSweep.w * smoothstep(0.0, 0.3, uSweep.y - mod(a - uSweep.x, 6.2832));
     float glow = swept * uSweep.z;
-    gl_PointSize *= 1.0 + 0.6 * glow;
+    gl_PointSize *= 1.0 + 0.6 * glow + 0.9 * struck;
     left *= max(swept, step(float(gl_VertexID), uSettled - 0.5));
     // Dozens at once would be dark dots on the face of the sun.
     left *= offSunFace(seen.xyz, 0.12, 1.25);
@@ -76,7 +94,7 @@ const VERT = /* glsl */`
     vec3 toSun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz - seen.xyz;
     float day = 0.5 - 0.5 * dot(normalize(toSun), normalize(seen.xyz));
     // Sunlight thins with distance.
-    float bright = (1.9 + 0.9 * tumble * tumble * tumble) * mix(0.4, 1.0, day) * mix(1.0, 0.5, smoothstep(9.5, 14.5, r)) * (1.0 + 2.5 * glow) * (1.0 + 2.5 * lightFront(r));
+    float bright = (1.9 + 0.9 * tumble * tumble * tumble) * mix(0.4, 1.0, day) * mix(1.0, 0.5, smoothstep(9.5, 14.5, r)) * (1.0 + 2.5 * glow + 3.8 * struck) * (1.0 + 2.5 * lightFront(r));
     vColor = vec4(aColor * sunlight(r) * bright, left);
   }
 `
@@ -100,7 +118,8 @@ export function AsteroidBelt({
   settled,
   swell,
   tilt,
-  midOrbitPeriod,
+  seconds,
+  knocks,
   colors = ASTEROID_COLORS,
   particleSize,
 }: AsteroidBeltProps) {
@@ -113,7 +132,7 @@ export function AsteroidBelt({
     const color = new Float32Array(count * 3)
     const look = new Float32Array(count * 2)
     const palette = colors.map(c => new THREE.Color(c))
-    const omegaMid = (Math.PI * 2) / midOrbitPeriod
+    const omegaMid = (Math.PI * 2) / seconds
 
     for (let i = 0; i < count; i++) {
       const r = radius + spread * gaussian(random)
@@ -127,7 +146,7 @@ export function AsteroidBelt({
       look.set([0.8 + 1.5 * Math.pow(random(), 9), random()], i * 2)
     }
     return { orbit, tilts, color, look }
-  }, [radius, spread, count, tilt, midOrbitPeriod, colors])
+  }, [radius, spread, count, tilt, seconds, colors])
 
   const sweeps = settled !== undefined
   const { before, material } = useMemo(() => {
@@ -135,12 +154,12 @@ export function AsteroidBelt({
     const material: THREE.ShaderMaterialParameters = {
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSwell: swell, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
+      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSwell: swell, uKnocks: knocks, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
       transparent: true,
       depthWrite: false,
     }
     return { before, material }
-  }, [particleSize, sweeps, swell])
+  }, [particleSize, sweeps, swell, knocks])
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl)

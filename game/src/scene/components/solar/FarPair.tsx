@@ -4,13 +4,15 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Camera, type Group, type IUniform } from 'three';
-import { Planet, type PlanetProps } from '../Planet';
+import { Planet } from '../Planet';
+import type { PlanetProps } from '../planetProps';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { smootherstep } from '../../transitions/nestedMove';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath, type Path } from './orbits';
 import { OrbitLight } from './OrbitLight';
 import { RESONANCE_SECONDS, type SolarProgress } from './progress';
 import { solarNow } from './solarNow';
+import { ANSWERS, NEPTUNE_INDEX, PLUTO_INDEX } from './touches';
 
 const { smoothstep } = MathUtils;
 
@@ -91,8 +93,8 @@ export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
     <group ref={system}>
       <OrbitLight path={NEPTUNE_PATH} color="#6f98dc" width={0.024} swell={swell} from={neptuneFrom} lift={standsOut} edgeOn={pathEdgeOn} head={neptuneAngle} reach={drawn} brightness={pathLight} tip={drawing} />
       <OrbitLight path={PLUTO_PATH} color="#c8a888" width={0.024} swell={swell} from={plutoFrom} lift={standsOut} edgeOn={pathEdgeOn} head={plutoAnomaly} reach={drawn} brightness={pathLight} tip={drawing} />
-      <group ref={neptune}><Planet {...NEPTUNE_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
-      <group ref={pluto}><Planet {...PLUTO_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
+      <group ref={neptune}><Planet {...NEPTUNE_BODY} gleam={ANSWERS.bodies[NEPTUNE_INDEX].gleam} sunAt={sunAt} scale={scale} segments={segments} /></group>
+      <group ref={pluto}><Planet {...PLUTO_BODY} gleam={ANSWERS.bodies[PLUTO_INDEX].gleam} sunAt={sunAt} scale={scale} segments={segments} /></group>
     </group>
   );
 }

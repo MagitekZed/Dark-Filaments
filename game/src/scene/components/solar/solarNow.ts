@@ -9,6 +9,7 @@ import { smootherstep } from '../../transitions/nestedMove';
 import { startProgress, stepProgress, type SolarProgress, type Unseen } from './progress';
 import { orbitAngle } from './planets';
 import { SHELLS } from './shells';
+import { stepAnswers } from './touches';
 
 /** Slower frames than this do not carry an arrival further (a hitch, a hidden tab). */
 const MAX_DT = 0.1;
@@ -73,6 +74,7 @@ export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProg
   unseen.covered = sinceCovered < AFTER_SHEET;
   unseen.earth = !view.earth;
   stepProgress(progress, snapshot.levels, unseen, dt);
+  stepAnswers(dt);
 
   FRAME.uTime.value = now;
   FRAME.uHalf.value.set(gl.domElement.width / 2, gl.domElement.height / 2);

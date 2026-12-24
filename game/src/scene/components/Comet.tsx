@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { COMET, pointOn } from './solar/orbits'
+import { ANSWERS } from './solar/touches'
 import { LIGHT_GLSL, POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solarShaders'
 
 // A passing comet: a small bright head in a round haze, and the dust the sun drives off
@@ -10,14 +11,15 @@ import { LIGHT_GLSL, POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solar
 //
 // It has no light of its own. It brightens as it comes in and is all but lost far out,
 // and it fades before it can pass close to the camera. Everything is placed from the
-// shared clock, so it is the same comet in whichever scene shows it.
+// shared clock, so it is the same comet in whichever scene shows it. Touched, it flares
+// up, as real ones now and then do when their ice gives way.
 
 const DUST = 700
 /** How far from its middle the haze around the head reaches. */
 const HAZE = 0.3
 
 const COMET_GLSL = /* glsl */`
-  uniform float uTime;
+  uniform float uTime, uBurst;
   uniform vec3 uComet;
   ${LIGHT_GLSL}
   // What it sends back of the sunlight that reaches it, as seen from here: never as much
@@ -26,7 +28,7 @@ const COMET_GLSL = /* glsl */`
     float r = length(uComet), unit = length(modelMatrix[0].xyz);
     float away = length((modelViewMatrix * vec4(uComet, 1.0)).xyz) / unit;
     return 0.5 * sunlight(r) * (1.0 + 2.5 * lightFront(r)) * min(1.0, 25.0 / (r * r)) * smoothstep(8.0, 18.0, away)
-      * (0.88 + 0.12 * sin(uTime * 3.7) * sin(uTime * 1.3));
+      * (0.88 + 0.12 * sin(uTime * 3.7) * sin(uTime * 1.3)) * (1.0 + 3.0 * uBurst);
   }
 `
 
@@ -56,7 +58,7 @@ const HEAD_VERT = /* glsl */`
     vAt = position.xy;
     vLit = reflected();
     vec4 seen = modelViewMatrix * vec4(uComet, 1.0);
-    seen.xy += position.xy * ${HAZE.toFixed(2)} * length(modelMatrix[0].xyz);
+    seen.xy += position.xy * ${HAZE.toFixed(2)} * (1.0 + 0.9 * uBurst) * length(modelMatrix[0].xyz);
     gl_Position = projectionMatrix * seen;
   }
 `
@@ -78,8 +80,8 @@ export function Comet() {
       // Evenly spread, or it would gather in puffs.
       lives: Float32Array.from({ length: DUST }, (_, i) => (i + random()) / DUST),
       at,
-      tail: lightMaterial(TAIL_VERT, SPECK_FRAG, { uComet: at }),
-      head: lightMaterial(HEAD_VERT, HEAD_FRAG, { uComet: at }),
+      tail: lightMaterial(TAIL_VERT, SPECK_FRAG, { uComet: at, uBurst: ANSWERS.comet }),
+      head: lightMaterial(HEAD_VERT, HEAD_FRAG, { uComet: at, uBurst: ANSWERS.comet }),
     }
   }, [])
 

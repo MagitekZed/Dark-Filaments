@@ -1,15 +1,17 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { consumePulls } from './pullEvents'
+import { consumePulls, type PullEvent } from './pullEvents'
 import { useTapOwnership } from './tapOwner'
 import { TapGlows } from './tapGlows'
 import { TapLight } from './TapLight'
+import { MoteTrails, Trails } from './MoteTrails'
 import { discTexture } from '../components/discTexture'
 import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
+import type { Mote, Rgb, TapPower } from './mote'
 
-type Rgb = readonly [number, number, number]
+const PLAIN: TapPower = { more: 0, trail: 0, size: 1, heat: 1, flash: 1 }
 
 interface PullParticlesProps {
   /** World-space gravity target. T1 = the Sun at origin. */
@@ -64,6 +66,12 @@ interface PullParticlesProps {
   tint?: { far: Rgb; near: Rgb }
   /** Size and light of the flash a particle ends in, as a share of the full one. */
   flash?: number
+  /** Asked at every tap. If something was touched, says how each mote sets out from it;
+   *  null for a tap on nothing in particular, whose motes start under the finger. */
+  answer?: (tap: PullEvent, eye: THREE.PerspectiveCamera, width: number, height: number, time: number) => ((mote: Mote) => void) | null
+  power?: () => TapPower
+  /** A mote has reached the target. */
+  onLand?: () => void
   /** A soft light under the finger: how wide, in world units, and its colour. */
   glow?: { width: number; color: Rgb }
   /** Soft cap on alive particles. Above this count, the oldest alive
@@ -91,29 +99,6 @@ interface PullParticlesProps {
 // the Sun's photosphere or (b) the alive count exceeds softCapAlive,
 // in which case the oldest particle fades out gracefully to free its
 // pool slot.
-
-interface Particle {
-  alive: boolean
-  pos: THREE.Vector3
-  vel: THREE.Vector3
-  /** Wall-clock seconds when this particle was spawned. Used to pick
-   *  the "oldest" particle when the soft cap is exceeded. */
-  spawnTime: number
-  /** 0 when not fading; otherwise the wall-clock time the fade-out began. */
-  fadeStart: number
-  /** 0 when not flashing. When a particle reaches absorbRadius it
-   *  transitions to a flash state instead of immediately vanishing —
-   *  position locks, gravity stops, brightness ramps up to a bright
-   *  blue-white peak, then the particle despawns at the end of
-   *  FLASH_DURATION. */
-  flashStart: number
-  /** Per-particle scintillation phase (radians) so adjacent particles
-   *  twinkle independently. */
-  twinklePhase: number
-  /** Per-particle scintillation angular frequency (rad/sec). Different
-   *  per particle so the burst's shimmer isn't visually synchronised. */
-  twinkleFreq: number
-}
 
 const FLASH_DURATION = 0.10        // 100ms ramp from absorption to despawn
 const FLASH_PEAK_BRIGHTNESS = 7.0  // additive RGB peak — bloom will catch this
@@ -157,6 +142,13 @@ const TMP_DIR  = new THREE.Vector3()
 
 // Warm gold, heated to white as it falls in.
 const GOLD = { far: [0.98, 0.78, 0.40], near: [1.00, 0.98, 0.90] } as const
+// Before the sun is lit there is only its glow to heat it.
+const EMBER = { far: [1.70, 0.80, 0.28], near: [1.50, 1.00, 0.52] } as const
+const FLASH_COLOR = { ember: [1.00, 0.60, 0.28], full: [0.82, 0.94, 1.05] } as const
+/** A trail's light, as a share of its mote's; and its width, of the mote's. */
+const TRAIL_LIGHT = 0.8, TRAIL_WIDTH = 0.32
+/** No mote leaves what carried it faster than this. */
+const FASTEST_START = 6
 // Enough that the fastest tapping never cuts a glow short.
 const GLOW_SLOTS = 16
 
@@ -178,6 +170,9 @@ export function PullParticles({
   tint = GOLD,
   flash = 1,
   glow,
+  answer,
+  power,
+  onLand,
   softCapAlive = 110,
   fadeDuration = 0.7,
 }: PullParticlesProps) {
@@ -195,8 +190,8 @@ export function PullParticles({
   const raycaster = useMemo(() => new THREE.Raycaster(), [])
   const ndcVec = useMemo(() => new THREE.Vector2(), [])
 
-  const particles = useMemo<Particle[]>(() => {
-    const arr: Particle[] = []
+  const particles = useMemo<Mote[]>(() => {
+    const arr: Mote[] = []
     for (let i = 0; i < maxParticles; i++) {
       arr.push({
         alive: false,
@@ -207,10 +202,16 @@ export function PullParticles({
         flashStart: 0,
         twinklePhase: 0,
         twinkleFreq: 0,
+        tint: null,
+        carry: null,
+        carriedFor: 0,
       })
     }
     return arr
   }, [maxParticles])
+
+  const trails = useMemo(() => (power ? new Trails(maxParticles) : null), [power, maxParticles])
+  const sizeRef = useRef<THREE.PointsMaterial>(null)
 
   // Parallel buffers: in-fall particles render via the first <points>
   // (small, additive, soft texture), flashing particles via a second
@@ -263,8 +264,8 @@ export function PullParticles({
   // it with a random direction + speed. Speed is sampled from a range
   // that brackets orbital velocity at typical spawn distances, so the
   // burst's trajectories vary from straight-in fall to multi-orbit swing.
-  function spawn(origin: THREE.Vector3, now: number): void {
-    let slot: Particle | undefined = particles.find(p => !p.alive)
+  function spawn(origin: THREE.Vector3, now: number): Mote {
+    let slot: Mote | undefined = particles.find(p => !p.alive)
     if (!slot) {
       // Pool exhausted — recycle the oldest alive particle.
       slot = particles[0]
@@ -293,6 +294,9 @@ export function PullParticles({
     // Frequency range ~3-7 Hz gives a fast twinkle.
     slot.twinklePhase = Math.random() * Math.PI * 2
     slot.twinkleFreq  = (3.0 + Math.random() * 4.0) * Math.PI * 2  // rad/sec
+    slot.tint = null
+    slot.carry = null
+    return slot
   }
 
   // Points the raycaster through the finger and returns how far along it a burst
@@ -332,17 +336,29 @@ export function PullParticles({
     return hit
   }
 
-  useFrame(({ scene }, delta) => {
+  useFrame(({ scene, clock }, delta) => {
     const now = nowSeconds()
+    const strength = power?.() ?? PLAIN
     const sunSize = (scene.userData.starSwell ?? sunSwell) / sunSwell // 1 at rest
     const absorbAt = absorbRadius * sunSize
 
     // 1. Drain pending pull events, spawn a burst per event.
     const events = taps.owned ? consumePulls() : []
     for (const ev of events) {
+      const count = particlesPerTap + strength.more
+      const eye = (taps.view ?? camera) as THREE.PerspectiveCamera
+      const setOut = answer?.(ev, eye, size.width, size.height, clock.elapsedTime)
+      if (setOut) {
+        for (let i = 0; i < count; i++) {
+          const mote = spawn(sunPos, now)
+          setOut(mote)
+          mote.carry?.(clock.elapsedTime, 0, mote.pos)
+        }
+        continue
+      }
       const start = aim(ev.screenX, ev.screenY)
       glows?.tap(raycaster.ray.at(start, TMP_HIT))
-      for (let i = 0; i < particlesPerTap; i++) spawn(spawnPoint(start), now)
+      for (let i = 0; i < count; i++) spawn(spawnPoint(start), now)
     }
 
     // 2. Soft-cap fade trigger: when too many particles are alive, mark
@@ -353,7 +369,7 @@ export function PullParticles({
     let count = 0
     for (const p of particles) if (p.alive && p.fadeStart === 0) count++
     while (count > softCapAlive) {
-      let oldest: Particle | null = null
+      let oldest: Mote | null = null
       for (const p of particles) {
         if (p.alive && p.fadeStart === 0 && (!oldest || p.spawnTime < oldest.spawnTime)) oldest = p
       }
@@ -367,6 +383,7 @@ export function PullParticles({
     const dt = Math.min(delta, 0.1)
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i]
+      trails?.color.fill(0, i * 3, i * 3 + 3)
       if (!p.alive) continue
 
       // Flash state: particle has reached the photosphere. Render via
@@ -390,9 +407,9 @@ export function PullParticles({
         positionsFlash[i * 3]     = p.pos.x
         positionsFlash[i * 3 + 1] = p.pos.y
         positionsFlash[i * 3 + 2] = p.pos.z
-        colorsFlash[i * 3]     = b * 0.82
-        colorsFlash[i * 3 + 1] = b * 0.94
-        colorsFlash[i * 3 + 2] = b * 1.05
+        for (let c = 0; c < 3; c++) {
+          colorsFlash[i * 3 + c] = b * THREE.MathUtils.lerp(FLASH_COLOR.ember[c], FLASH_COLOR.full[c], strength.heat)
+        }
         // sizesFlash[i] was set at flash-trigger time and stays constant
         // for the duration. No write needed each frame.
         continue
@@ -401,6 +418,14 @@ export function PullParticles({
       // Non-flashing particle — ensure the flash slot is parked.
       positionsFlash[i * 3 + 1] = -10000
       sizesFlash[i] = 0
+
+      const age = now - p.spawnTime
+      if (p.carry) {
+        TMP_HIT.copy(p.pos)
+        p.carry(clock.elapsedTime, age, p.pos)
+        p.vel.copy(p.pos).sub(TMP_HIT).divideScalar(Math.max(dt, 1e-3)).clampLength(0, FASTEST_START)
+        if (age >= p.carriedFor) p.carry = null
+      }
 
       TMP_GRAV.copy(sunPos).sub(p.pos)
       const distToSun = TMP_GRAV.length()
@@ -414,32 +439,28 @@ export function PullParticles({
         p.pos.z = sunPos.z - TMP_GRAV.z * absorbAt
         p.vel.set(0, 0, 0)
         p.flashStart = now
+        onLand?.()
         // Roll this flash's size once, here. Used unchanged for the
         // full 100 ms duration so each absorption reads as a single
         // glow at a stable size — varying it per-frame would jitter.
         const sizeMul = FLASH_SIZE_MIN_MUL +
           Math.random() * (FLASH_SIZE_MAX_MUL - FLASH_SIZE_MIN_MUL)
-        sizesFlash[i] = particleSize * sizeMul * flash * sunSize
+        sizesFlash[i] = particleSize * sizeMul * flash * strength.flash * sunSize
         continue
       }
-      TMP_GRAV.divideScalar(distToSun)
-      p.vel.x += TMP_GRAV.x * gravity * dt
-      p.vel.y += TMP_GRAV.y * gravity * dt
-      p.vel.z += TMP_GRAV.z * gravity * dt
+      if (!p.carry) p.vel.addScaledVector(TMP_GRAV, (gravity * dt) / distToSun)
       // Drag: exponential velocity decay. Drains angular momentum so
       // orbital particles spiral inward instead of looping forever.
       // Constant-magnitude gravity (not 1/r²) gives conserved orbits
       // without dissipation, so drag is necessary to guarantee that
       // every particle eventually reaches the photosphere.
-      if (drag > 0) {
+      if (drag > 0 && !p.carry) {
         const dragFactor = Math.exp(-drag * dt)
         p.vel.x *= dragFactor
         p.vel.y *= dragFactor
         p.vel.z *= dragFactor
       }
-      p.pos.x += p.vel.x * dt
-      p.pos.y += p.vel.y * dt
-      p.pos.z += p.vel.z * dt
+      if (!p.carry) p.pos.addScaledVector(p.vel, dt)
 
       // Fade-out completion check.
       let fadeFactor = 1
@@ -464,16 +485,28 @@ export function PullParticles({
       // Brightness ramps the same way + brief attack + soft-cap fade.
       // Per-particle scintillation multiplies on top so the burst shimmers
       // organically (each particle has its own phase + frequency).
-      const age = now - p.spawnTime
       const closeFactor = Math.max(0, 1 - distToSun / 9)
       const attack = Math.min(1, age / 0.18)
       const twinkle = 1 + Math.sin(now * p.twinkleFreq + p.twinklePhase) * 0.22
       const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle
+      const own = p.tint ?? tint
       for (let c = 0; c < 3; c++) {
-        colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(tint.far[c], tint.near[c], closeFactor)
+        const far = p.tint ? own.far[c] : THREE.MathUtils.lerp(EMBER.far[c], own.far[c], strength.heat)
+        const near = THREE.MathUtils.lerp(EMBER.near[c], own.near[c], strength.heat)
+        colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(far, near, closeFactor)
+      }
+      if (trails && strength.trail > 0) {
+        const behind = Math.min(strength.trail, age)
+        for (let c = 0; c < 3; c++) {
+          const at = p.pos.getComponent(c)
+          trails.head[i * 3 + c] = at
+          trails.tail[i * 3 + c] = at - p.vel.getComponent(c) * behind
+          trails.color[i * 3 + c] = colors[i * 3 + c] * TRAIL_LIGHT
+        }
       }
     }
 
+    if (sizeRef.current) sizeRef.current.size = particleSize * strength.size
     if (geomRef.current) {
       geomRef.current.attributes.position.needsUpdate = true
       geomRef.current.attributes.color.needsUpdate    = true
@@ -495,6 +528,7 @@ export function PullParticles({
     // frustum cull saves nothing — just disable it.
     <>
       {glow && glows && <TapLight glows={glows} nearest={nearest} {...glow} />}
+      {trails && <MoteTrails trails={trails} width={particleSize * TRAIL_WIDTH} />}
       {/* In-fall particles — small additive points. */}
       <points frustumCulled={false}>
         <bufferGeometry ref={geomRef}>
@@ -502,6 +536,7 @@ export function PullParticles({
           <bufferAttribute attach="attributes-color"    args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          ref={sizeRef}
           size={particleSize}
           sizeAttenuation
           vertexColors

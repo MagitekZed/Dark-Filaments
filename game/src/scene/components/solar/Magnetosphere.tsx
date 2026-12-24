@@ -10,8 +10,9 @@ import * as THREE from 'three';
 import { seeded } from '../seeded';
 import { solarNow } from './solarNow';
 import { FLOW, hollowRadius, windLines } from './magnetopause';
-import { orbitAngle } from './planets';
+import { orbitAngle, PLANETS } from './planets';
 import type { SHELLS } from './shells';
+import { ANSWERS } from './touches';
 import { drawIfLit, LINE_GLSL, lightMaterial, THREAD_FRAG } from './solarShaders';
 
 const THREADS = 620;
@@ -99,6 +100,7 @@ const EDGE = edgeGeometry();
 
 export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[number]) {
   const { orbitRadius } = planet;
+  const body = PLANETS.indexOf(planet);
   const place = useRef<THREE.Group>(null);
   const parts = useMemo(() => {
     const random = seeded(1103 + Math.round(orbitRadius * 10));
@@ -116,7 +118,8 @@ export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl);
     if (!now || !place.current) return;
-    parts.lit.value = strength(now);
+    // It lights up with the planet in it.
+    parts.lit.value = strength(now) * (1 + 1.4 * ANSWERS.bodies[body].value);
     // Only a trace of the wind before Solar Wind is owned.
     parts.wind.value = 0.35 + 0.65 * Math.min(1, now.wind / 3);
     parts.reach.value = tail(now);

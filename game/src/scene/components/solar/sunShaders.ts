@@ -1,7 +1,10 @@
 // solar/sunShaders.ts — the face of the player's star, and the corona around it.
 
-/** How many flares can be going at once, and how far out the corona is drawn. */
-export const FLARES = 3, CORONA_REACH = 6;
+import { SUN_TOUCHES } from './touches';
+
+/** How many flares can be going at once, the sun's own and those of taps, and how far out
+ *  the corona is drawn. */
+export const OWN_FLARES = 3, FLARES = OWN_FLARES + SUN_TOUCHES, CORONA_REACH = 6;
 
 const NOISE_GLSL = /* glsl */ `
 float hash(vec3 p) {

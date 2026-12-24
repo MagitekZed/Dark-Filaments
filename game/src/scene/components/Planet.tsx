@@ -3,66 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { FRAME } from './solar/solarNow'
 import { LIGHT_GLSL } from './solar/solarShaders'
-
-export interface PlanetRingsConfig {
-  /** Inner ring radius as a multiplier on planetRadius. */
-  innerRadius: number
-  /** Outer ring radius as a multiplier on planetRadius. */
-  outerRadius: number
-  color: string
-  /** Number of visible radial bands across the ring system. */
-  bandCount?: number
-  opacity?: number
-}
-
-export interface PlanetProps {
-  orbitRadius?: number
-  orbitPeriod?: number
-  initialOrbitAngle?: number
-  planetRadius?: number
-  axialTilt?: number
-  rotationPeriod?: number
-  /** 'rocky' = FBM elevation → ocean/land/ice. 'gas' = latitude-banded clouds. */
-  planetType?: 'rocky' | 'gas'
-  /** Palette stops — interpretation depends on planetType. */
-  colorA?: string  // rocky: deep ocean   | gas: band-low
-  colorB?: string  // rocky: land mid     | gas: band-mid
-  colorC?: string  // rocky: mountain     | gas: band-high
-  colorD?: string  // rocky: polar ice    | gas: polar darkening
-  /** FBM sampling scale on surface. Higher = finer features. */
-  noiseScale?: number
-  /** Show polar ice caps (rocky planets). */
-  showIce?: boolean
-  /** Cloud layer coverage 0-1. 0 = none, 1 = solid overcast. */
-  cloudCoverage?: number
-  /** Mercury-style cratered darkening. */
-  craters?: boolean
-  /** Great Red Spot (Jupiter-only feature). */
-  hasRedSpot?: boolean
-  /**
-   * Gas-giant band contrast multiplier. 1.0 = strong Jupiter-style bands.
-   * Lower (e.g. 0.4) = subtle Saturn-style banding. No effect on rocky planets.
-   */
-  bandContrast?: number
-  atmosphereColor?: string
-  /** Atmosphere strength multiplier 0-1. 0 = no atmosphere shell. */
-  atmosphereStrength?: number
-  /** Optional ring system (Saturn). */
-  rings?: PlanetRingsConfig
-  /**
-   * Moons orbit *this* planet. They use the same Planet component recursively
-   * — their `orbitRadius` is interpreted relative to the parent planet, not
-   * the star. Lighting still comes from the star itself, so they
-   * receive correct day/night shading regardless of where the parent is.
-   */
-  moons?: PlanetProps[]
-  /** Where its star is, in world space, and the world size of one unit of the scene
-   *  it is drawn in. */
-  sunAt?: readonly [number, number, number]
-  scale?: number
-  /** Sphere detail. Low is enough when it is a few pixels wide. */
-  segments?: number
-}
+import type { PlanetProps } from './planetProps'
 
 const PLANET_VERT = /* glsl */`
   varying vec3 vLocalNormal;
@@ -116,6 +57,8 @@ const PLANET_FRAG = /* glsl */`
   uniform vec3 uStarPos;
   uniform float uTime;
   uniform float uPlanetType;   // 0 = rocky, 1 = gas
+  uniform vec2 uGleam;
+  uniform vec3 uAurora;
   uniform vec3 uColorA;
   uniform vec3 uColorB;
   uniform vec3 uColorC;
@@ -309,6 +252,11 @@ const PLANET_FRAG = /* glsl */`
     vec3 finalColor = surface * (lightFactor * 0.95 + 0.05) * sunlightHere(vWorldPosition - uStarPos)
                     + nightTint * (1.0 - lightFactor);
 
+    // Brighter where the sun already lights it, but short of glaring like a star.
+    finalColor += uGleam.x * finalColor * (0.95 - 0.75 * clamp(max(finalColor.r, max(finalColor.g, finalColor.b)), 0.0, 1.0));
+    float ring = (abs(vLocalNormal.y) - 0.925 - 0.012 * sin(atan(vLocalNormal.z, vLocalNormal.x) * 5.0 + 2.0 * uTime)) / 0.030;
+    finalColor += uAurora * uGleam.x * exp(-ring * ring);
+
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `
@@ -317,6 +265,7 @@ const ATMO_FRAG = /* glsl */`
   uniform vec3 uStarPos;
   uniform vec3 uColor;
   uniform float uStrength, uFalloff;
+  uniform vec2 uGleam;
   uniform float uLimb; // how squarely the shell is seen just beside the planet, 0..1
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
@@ -332,7 +281,9 @@ const ATMO_FRAG = /* glsl */`
     // A crescent on the side the star is on, dying away around the limb.
     vec3 outward = normalize(normal + toEye * away);
     float day = smoothstep(-0.15, 0.6, dot(outward, normalize(uStarPos - vWorldPosition)));
-    float alpha = air * day * 0.95 * uStrength;
+    // Touched, the air glows all the way around.
+    day = max(day * (1.0 + 1.6 * uGleam.x), 0.8 * uGleam.x);
+    float alpha = min(1.0, air * day * 0.95 * uStrength);
     gl_FragColor = vec4(uColor * alpha * 2.4 * sunlightHere(vWorldPosition - uStarPos), alpha);
   }
 `
@@ -357,6 +308,7 @@ const RING_FRAG = /* glsl */`
   uniform float uOuter;
   uniform float uBandCount;
   uniform float uOpacity;
+  uniform vec2 uGleam;
   varying vec2 vLocalXY;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
@@ -399,7 +351,7 @@ const RING_FRAG = /* glsl */`
     float diffuse = abs(dot(vWorldNormal, lightDir));
     diffuse = 0.55 + diffuse * 0.55;
 
-    vec3 col = uColor * diffuse * 1.4 * sunlightHere(vWorldPosition - uStarPos);
+    vec3 col = uColor * diffuse * 1.4 * sunlightHere(vWorldPosition - uStarPos) * (1.0 + 0.45 * uGleam.x);
     gl_FragColor = vec4(col, alpha);
   }
 `
@@ -409,6 +361,9 @@ const ORIGIN = [0, 0, 0] as const
 /** The shell of air around a planet: how far out it goes, in planet radii, and how fast
  *  it thins. A giant's is a thin line. */
 const AIR = { rocky: { reach: 1.12, falloff: 1.8 }, gas: { reach: 1.05, falloff: 3 } }
+
+const NO_GLEAM = new THREE.Vector2()
+const AURORA_LIGHT = 1.7
 
 export function Planet({
   orbitRadius = 4.5,
@@ -435,6 +390,8 @@ export function Planet({
   sunAt = ORIGIN,
   scale = 1,
   segments = 64,
+  gleam = NO_GLEAM,
+  aurora = '#000000',
 }: PlanetProps) {
   const orbitRef = useRef<THREE.Group>(null)
   const planetRef = useRef<THREE.Mesh>(null)
@@ -453,6 +410,8 @@ export function Planet({
 
   const planetUniforms = useMemo(() => ({
     uStarPos:           { value: starPos },
+    uGleam:             { value: gleam },
+    uAurora:            { value: new THREE.Color(aurora).multiplyScalar(AURORA_LIGHT) },
     uLight:             FRAME.uLight,
     uUnit:              { value: scale },
     uTime:              { value: 0 },
@@ -472,17 +431,18 @@ export function Planet({
     uPlanetAxis:        { value: planetAxis.clone() },          // updated each frame
     uRingInnerWorld:    { value: rings ? rings.innerRadius * planetRadius * scale : 0 },
     uRingOuterWorld:    { value: rings ? rings.outerRadius * planetRadius * scale : 0 },
-  }), [starPos, planetType, colorA, colorB, colorC, colorD, noiseScale, showIce, cloudCoverage, craters, hasRedSpot, bandContrast, rings, planetRadius, planetAxis, scale])
+  }), [starPos, planetType, colorA, colorB, colorC, colorD, noiseScale, showIce, cloudCoverage, craters, hasRedSpot, bandContrast, rings, planetRadius, planetAxis, scale, gleam, aurora])
 
   const atmoUniforms = useMemo(() => ({
     uStarPos:   { value: starPos },
+    uGleam:     { value: gleam },
     uLight:     FRAME.uLight,
     uUnit:      { value: scale },
     uColor:     { value: new THREE.Color(atmosphereColor) },
     uStrength:  { value: atmosphereStrength },
     uFalloff:   { value: AIR[planetType].falloff },
     uLimb:      { value: Math.sqrt(1 - AIR[planetType].reach ** -2) },
-  }), [starPos, scale, atmosphereColor, atmosphereStrength, planetType])
+  }), [starPos, scale, atmosphereColor, atmosphereStrength, planetType, gleam])
 
   const ringUniforms = useMemo(() => rings ? {
     uColor:     { value: new THREE.Color(rings.color) },
@@ -493,7 +453,8 @@ export function Planet({
     uOuter:     { value: rings.outerRadius * planetRadius },
     uBandCount: { value: rings.bandCount ?? 18 },
     uOpacity:   { value: rings.opacity ?? 0.85 },
-  } : null, [rings, starPos, planetRadius, scale])
+    uGleam:     { value: gleam },
+  } : null, [rings, starPos, planetRadius, scale, gleam])
 
   useFrame((state) => {
     // Orbit + spin are computed ABSOLUTELY from the shared canvas clock (which

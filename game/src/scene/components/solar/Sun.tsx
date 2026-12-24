@@ -12,7 +12,8 @@ import { STAR_SWELL } from '../../sceneParams';
 import { smootherstep } from '../../transitions/nestedMove';
 import { solarNow } from './solarNow';
 import { lightMaterial } from './solarShaders';
-import { CORONA_FRAG, CORONA_VERT, FACE_FRAG, FACE_VERT, FLARES } from './sunShaders';
+import { CORONA_FRAG, CORONA_VERT, FACE_FRAG, FACE_VERT, FLARES, OWN_FLARES } from './sunShaders';
+import { ANSWERS } from './touches';
 
 const { lerp } = MathUtils;
 const PROMINENCE_SIZE = 0.075;
@@ -27,7 +28,10 @@ const LIGHTING_UP = 0.36;
 const FLARE_EVERY = [9, 13, 17], FLARE_UP = 0.35, FLARE_DOWN = 1.6;
 /** How fast the plasma churns, and with the system's "reduce motion" set. */
 const BOILS = 1.25, BOILS_STILL = 0.15;
-const TURNS = 0.05; // radians a second
+/** How far the sun has turned about its axis by a time on the shared clock. */
+export const sunTurned = (t: number) => t * 0.05;
+/** How bright the flare of a tap is, next to its own. */
+const TOUCHED = 1.5;
 
 /** Where flare `i` is at `now`, on the star itself, and in w how bright. */
 function flareAt(i: number, now: number, out: Vector4): void {
@@ -67,19 +71,23 @@ export function Sun({ scale, swell, detail }: SunProps) {
     const flares = !prefersReducedMotion();
     const lit = smootherstep(photons / (flares ? LIGHTING_UP : 1));
     const flare = flares ? Math.exp(-(((photons - LIGHTING_UP * 0.8) / 0.09) ** 2)) : 0;
-    const now = clock.elapsedTime, angle = now * TURNS;
+    const now = clock.elapsedTime, angle = sunTurned(now);
     own.boil.value = now * (flares ? BOILS : BOILS_STILL);
     own.lit.value = lit;
     // From far off a star is its glare; an ember has the more to gain.
     const glare = (swell.value - 1) / (STAR_SWELL - 1);
     const unsteady = flares ? 1 + 0.035 * Math.sin(1.3 * now) + 0.025 * Math.sin(2.3 * now + 1) : 1;
-    own.brightness.value = (lerp(EMBER.brightness, GOLD.brightness, lit) + 0.4 * glare) * unsteady + flare;
-    own.corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar((1 + glare * lerp(1.4, 0.3, lit)) * unsteady + flare);
+    const fed = ANSWERS.fed.value;
+    own.brightness.value = (lerp(EMBER.brightness, GOLD.brightness, lit) + 0.4 * glare) * (unsteady + fed) + flare;
+    own.corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar((1 + glare * lerp(1.4, 0.3, lit)) * (unsteady + 2 * fed) + flare);
     own.rays.value = lerp(EMBER.rays, GOLD.rays, lit) + 0.5 * flare + 0.3 * glare * (1 - lit);
     if (face.current) face.current.rotation.y = angle;
     for (let i = 0; i < FLARES; i++) {
       const spot = own.flares.value[i];
-      if (flares) flareAt(i, now, spot);
+      if (i >= OWN_FLARES) {
+        const touch = ANSWERS.sun[i - OWN_FLARES];
+        spot.set(touch.at.x, touch.at.y, touch.at.z, TOUCHED * touch.value);
+      } else if (flares) flareAt(i, now, spot);
       const { x, z } = spot, cos = Math.cos(angle), sin = Math.sin(angle);
       own.turned.value[i].set(x * cos + z * sin, spot.y, z * cos - x * sin, spot.w);
     }

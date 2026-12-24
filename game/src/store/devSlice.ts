@@ -9,6 +9,8 @@
 //   panelOpen      — dev panel visibility (toggled by the backtick key).
 //   showInspector  — SnapshotInspector sub-panel visibility.
 //   freeOrbit      — mount drei OrbitControls (cameraRig.DevOrbitControls reads it).
+//   plainTaps      — taps as they were before they answered to what they touch, to
+//                    compare the two.
 //   forcedTier     — SceneSwitcher force-mount: when non-null, CosmicCanvas
 //                    mounts this tier's scene instead of the live engine tier
 //                    (authoring/inspection without progressing the game).
@@ -41,6 +43,7 @@ export interface DevSlice {
   panelOpen: boolean;
   showInspector: boolean;
   freeOrbit: boolean;
+  plainTaps: boolean;
   forcedTier: number | null;
   timeSkipSeconds: number;
   jumping: 'jump' | 'skip' | null;
@@ -57,6 +60,7 @@ export interface DevSlice {
   togglePanel(): void;
   setShowInspector(v: boolean): void;
   setFreeOrbit(v: boolean): void;
+  setPlainTaps(v: boolean): void;
   setForcedTier(t: number | null): void;
   setTimeSkipSeconds(s: number): void;
   startJump(kind: 'jump' | 'skip'): void;
@@ -76,6 +80,7 @@ export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set, ge
   panelOpen: false,
   showInspector: false,
   freeOrbit: false,
+  plainTaps: false,
   forcedTier: null,
   timeSkipSeconds: 3600,
   jumping: null,
@@ -96,6 +101,9 @@ export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set, ge
   },
   setFreeOrbit(v) {
     set({ freeOrbit: v });
+  },
+  setPlainTaps(v) {
+    set({ plainTaps: v });
   },
   // Each scene starts from its own view, so free-look is switched on again from there.
   setForcedTier(t) {

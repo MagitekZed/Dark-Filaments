@@ -25,6 +25,7 @@ import { EARTH, orbitAngle, PLANETS } from './solar/planets';
 import { pointOn, roundPath } from './solar/orbits';
 import { SHELLS } from './solar/shells';
 import { solarNow, view } from './solar/solarNow';
+import { ANSWERS, BELTS } from './solar/touches';
 import { RESONANCE_SECONDS, type SolarProgress } from './solar/progress';
 import { smootherstep } from '../transitions/nestedMove';
 
@@ -78,7 +79,7 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
   const planets = useMemo(
     () => PLANETS.map((p, i) => (
       <group key={i}>
-        <Planet {...p} sunAt={sunAt} scale={scale} segments={segments} />
+        <Planet {...p} gleam={ANSWERS.bodies[i].gleam} sunAt={sunAt} scale={scale} segments={segments} />
         <OrbitLight path={roundPath(p.orbitRadius)} color={ARCS[i][0]} width={ARCS[i][1]} swell={swell} lift={arcLift} edgeOn={arcEdgeOn} head={(t) => orbitAngle(p, t)} reach={arcReach} brightness={arcBrightness} tip={reaching} />
       </group>
     )),
@@ -108,9 +109,8 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
       {SHELLS.map((shell, i) => <Magnetosphere key={i} {...shell} />)}
       <FarPair sunAt={sunAt} scale={scale} segments={segments} swell={swell} />
 
-      {/* Between Mars and Jupiter; then the Kuiper belt, icy. */}
-      <AsteroidBelt radius={8.55} spread={0.33} count={MOST_ROCKS} settled={(now) => beltRocks(now.belt)} shown={(now) => beltRocks(now.beltNext)} swell={swell} tilt={0.045} midOrbitPeriod={160} particleSize={0.05} />
-      <AsteroidBelt radius={15.8} spread={0.55} count={MOST_FAR_ROCKS} shown={farRocks} swell={swell} tilt={0.05} midOrbitPeriod={680} particleSize={0.05} colors={KUIPER_COLORS} />
+      <AsteroidBelt {...BELTS[0]} knocks={ANSWERS.knocks[0]} count={MOST_ROCKS} settled={(now) => beltRocks(now.belt)} shown={(now) => beltRocks(now.beltNext)} swell={swell} tilt={0.045} particleSize={0.05} />
+      <AsteroidBelt {...BELTS[1]} knocks={ANSWERS.knocks[1]} count={MOST_FAR_ROCKS} shown={farRocks} swell={swell} tilt={0.05} particleSize={0.05} colors={KUIPER_COLORS} />
 
       <ZodiacalLight innerRadius={1.5} outerRadius={9.5} count={1500} thickness={0.10} />
       <Comet />

@@ -1,6 +1,6 @@
 // solar/planets.ts — the six planets everyone starts with, and their moons.
 
-import type { PlanetProps } from '../Planet';
+import type { PlanetProps } from '../planetProps';
 
 type OrbitingPlanet = PlanetProps & Required<Pick<PlanetProps, 'orbitRadius' | 'orbitPeriod' | 'initialOrbitAngle'>>;
 
@@ -26,7 +26,7 @@ export const EARTH: OrbitingPlanet = {
   axialTilt: 0.41, rotationPeriod: 14, planetType: 'rocky',
   colorA: '#0a2a55', colorB: '#2a6a3a', colorC: '#6a5230', colorD: '#f0f5f8',
   noiseScale: 2.6, showIce: true, cloudCoverage: 0.5, craters: false,
-  atmosphereColor: '#6090ff', atmosphereStrength: 0.85,
+  atmosphereColor: '#6090ff', atmosphereStrength: 0.85, aurora: '#30ff9a',
   moons: [
     {
       orbitRadius: 0.55, orbitPeriod: 28, initialOrbitAngle: 1.2, planetRadius: 0.065,
@@ -51,7 +51,7 @@ export const JUPITER: OrbitingPlanet = {
   axialTilt: 0.055, rotationPeriod: 22, planetType: 'gas',
   colorA: '#5a3520', colorB: '#b88a5a', colorC: '#e8d0a0', colorD: '#3a2014',
   noiseScale: 5.0, showIce: false, cloudCoverage: 0, craters: false, hasRedSpot: true,
-  atmosphereColor: '#d8a070', atmosphereStrength: 0.5,
+  atmosphereColor: '#d8a070', atmosphereStrength: 0.5, aurora: '#9a60ff',
   moons: [
     {
       orbitRadius: 0.95, orbitPeriod: 6, initialOrbitAngle: 0.5, planetRadius: 0.075,
@@ -80,7 +80,7 @@ const SATURN: OrbitingPlanet = {
   axialTilt: 0.466, rotationPeriod: 24, planetType: 'gas',
   colorA: '#9c7848', colorB: '#d4b888', colorC: '#f0dcb0', colorD: '#5a4030',
   noiseScale: 4.4, bandContrast: 0.40, showIce: false, cloudCoverage: 0, craters: false,
-  atmosphereColor: '#e8c890', atmosphereStrength: 0.5,
+  atmosphereColor: '#e8c890', atmosphereStrength: 0.5, aurora: '#ff78c8',
   rings: { innerRadius: 1.25, outerRadius: 2.30, color: '#d8c498', bandCount: 22, opacity: 0.95 },
   moons: [
     {
