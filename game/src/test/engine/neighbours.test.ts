@@ -1,7 +1,7 @@
 // T2: the stars around the player's sun, and where the camera goes among them.
 import { describe, it, expect } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { FIELD_STARS, MOVING_GROUP, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from '../../scene/components/neighbours';
+import { FIELD_STARS, FIRST_BROWN_DWARF, MOVING_GROUP, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from '../../scene/components/neighbours';
 import { OPEN_CLUSTER } from '../../scene/components/openClusterStars';
 import { neighbourhoodFraming, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
 import { UPGRADES } from '../../engine/data';
@@ -36,6 +36,7 @@ describe('the T2 neighbourhood', () => {
     const beside = {
       'the sun': SUN_IN_NEIGHBOURHOOD.position,
       'the first Wolf-Rayet star': FIELD_STARS[WOLF_RAYET_HOSTS[0]].position,
+      'the first Brown Dwarf': FIRST_BROWN_DWARF,
       'the Roche lobe pair': FIELD_STARS[ROCHE_LOBE_HOST].position,
       'the open cluster': OPEN_CLUSTER.center,
     };

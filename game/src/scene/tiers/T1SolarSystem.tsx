@@ -24,7 +24,8 @@ export function T1SolarSystem() {
           position={[110, -20, -80]}
           scale={14}
           particleCount={60}
-          subBlobs={5}
+          subBlobs={9}
+          seed={1}
           innerColor="#ffa860"
           midColor="#c85040"
           outerColor="#404088"

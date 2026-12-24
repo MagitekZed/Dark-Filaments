@@ -96,7 +96,7 @@ export interface TierSceneParams {
    * with this framing (a slow azimuthal orbit anchored at baseDistance/fov,
    * looking at the origin, with an optional verticalAmp bob above/below the
    * plane). Takes precedence over cameraTarget. Tiers with neither use the
-   * generic viewport-aware CameraDrift. Mirrors cameraRig's DriftFraming plus an
+   * generic viewport-aware CameraDrift. Mirrors DriftFraming plus an
    * initial azimuth so the orbit starts at a chosen composition.
    */
   cameraDrift?: {

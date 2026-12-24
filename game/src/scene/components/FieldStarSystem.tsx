@@ -117,6 +117,7 @@ export function FieldStarSystem({
   // Wrapper group whose scale animates from (radius/effRadius) → 1 during
   // the brightness/size phase of WR activation.
   const wrScaleGroupRef = useRef<THREE.Group>(null)
+  const windRef = useRef<THREE.Group>(null)
   const wrActivationStart = useRef<number | null>(null)
   // Per-frame Star overrides — driven by the WR transition useFrame.
   // null = no override (Star uses its prop normally). When WR is active,
@@ -177,6 +178,9 @@ export function FieldStarSystem({
         inFrame.current = null
       }
       groupRef.current.scale.setScalar(size)
+      // No point is drawn smaller than a pixel. Around a star that is still a speck
+      // they would all add up on one, and bloom would spread it over the picture.
+      if (windRef.current) windRef.current.visible = size > 0.1
     }
     // WR three-phase activation. Star renders at WR-target values (radius,
     // temperature, brightness) from the moment of activation, but each
@@ -264,6 +268,7 @@ export function FieldStarSystem({
         brightnessOverrideRef={brightnessOverrideRef}
       />
 
+      <group ref={windRef}>
       {wolfRayetActive ? (
         // Wolf-Rayet plumes — 3 long-lived plumes that grow from one
         // surface foot to another over 10–20 s, with path wobble and
@@ -342,6 +347,7 @@ export function FieldStarSystem({
           />
         </>
       )}
+      </group>
       </group>
       {/* End of WR scale-animation wrapper. Planets and the Kinematics
           tracer sit OUTSIDE the wrapper — they shouldn't shrink/grow

@@ -86,5 +86,8 @@ export const WOLF_RAYET_HOSTS = [12, 11, 10];
 /** The star whose close companion Roche Lobe Overflow gives away. */
 export const ROCHE_LOBE_HOST = 13;
 
+/** Just above the sun, in frame from every side on every screen shape. */
+export const FIRST_BROWN_DWARF: [number, number, number] = [-1.9, 3.4, 5.2];
+
 /** The stars that turn out to share one motion. */
 export const MOVING_GROUP = [0, 2, 3, 6, 8, 12, 13];

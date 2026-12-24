@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
+import { FIRST_BROWN_DWARF } from './neighbours'
 
 interface BrownDwarfsProps {
   /** Number of brown dwarfs visible. Max 5 — clamped automatically. */
@@ -22,7 +23,7 @@ interface BrownDwarfsProps {
 // Positions chosen to spread around the player star with each level, so
 // progression L1 → L5 fills the scene with growing infrared presence.
 const BROWN_DWARF_POSITIONS: [number, number, number][] = [
-  [-1.9, 3.4, 5.2], // L1: just above the sun
+  FIRST_BROWN_DWARF, // L1: just above the sun
   [11,   7,  4],   // L2: upper-right
   [-15, -3,  6],   // L3: bottom-left
   [-10,  6, 10],   // L4: upper-left
