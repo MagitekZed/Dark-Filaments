@@ -1,6 +1,6 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Five tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// Six tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
 // `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
@@ -13,6 +13,8 @@
 //      level (0 → 1) and drops mass
 //   4. reload restores the owned level (exercises G3 persistence)
 //   5. the Consolidate gate fires a T1 → T2 tier transition
+//
+// In a run of quick taps, those that land on Consolidate go through it to the scene.
 //
 // The scene goes on taking taps beside the open menu, a finished card shrinks to one row,
 // and the keyboard closes the menu.
@@ -240,9 +242,12 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   const consolidateBtn = page.locator('.dfui-consolidate-btn');
   await expect(consolidateBtn).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600); // it takes no taps while the menu moves
+  await expect(page.locator('.dfui-consolidate-note')).toBeVisible();
   await consolidateBtn.click();
   // The move to the next tier has the whole window.
   await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'false');
+  // The progress line keeps what was on it: T1's share of the way through T2.
+  await expect(page.locator('.dfui-consolidation-fill')).toHaveAttribute('style', /width: 28\.57/, { timeout: 10_000 });
 
   // After the tier-up the engine advances to T2. The clearest engine-truth
   // assertion available to the smoke is the T2 upgrade slate: re-open the menu
@@ -251,6 +256,30 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   // worker recomposed carry and switched the active tier to 2.
   await page.locator('.dfui-upgrade-hit').click();
   await expect(cardNamed(page, 'Stellar Kinematics')).toBeVisible({ timeout: 15_000 });
+});
+
+test('a hurried tap goes through Consolidate to the scene', async ({ page }) => {
+  await seedSave(page);
+  await page.goto('/');
+  await expect(page.locator('.dfui-consolidate-btn')).toHaveClass(/dfui-takes-taps/, { timeout: 15_000 });
+  // One tap on the scene, then eight on the button, 100 ms apart by the page's own clock:
+  // which of them would the button have taken?
+  const taken = await page.evaluate(async () => {
+    const { left, top, width, height } = document.querySelector('.dfui-consolidate-btn')!.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    const taps: boolean[] = [];
+    for (let i = 0; i < 9; i++) {
+      const at = document.elementFromPoint(x, i === 0 ? y - 150 : y)!;
+      taps.push(!!at.closest('.dfui-consolidate-btn'));
+      for (const type of ['pointerdown', 'pointerup']) at.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return taps;
+  });
+  expect(taken).toEqual(Array(9).fill(false));
+  // After a pause the first one counts.
+  await page.locator('.dfui-consolidate-btn').click();
+  await expect(page.locator('.dfui-consolidate-btn')).toHaveCount(0, { timeout: 10_000 });
 });
 
 test('beside the open menu the scene takes taps, a finished card shrinks, and Escape closes it', async ({ page }) => {

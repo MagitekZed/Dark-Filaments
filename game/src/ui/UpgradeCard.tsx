@@ -34,6 +34,7 @@
 import type { Upgrade } from '../engine';
 import { cost } from '../engine';
 import { sendBuy } from '../workers/engineClient';
+import { Amount } from './Amount';
 import { fmtCost } from './format';
 import { clinicalDescFor } from './clinicalDescriptions';
 
@@ -85,7 +86,7 @@ export function UpgradeCard({ upgrade, level, affordable, small }: UpgradeCardPr
         {/* 4. current level */}
         <span className="dfui-card-level">Level {level}</span>
         {/* 3. cost (or terminal Maxed/Owned) */}
-        <span className={`dfui-card-cost ${terminal ? 'dfui-terminal' : ''}`}>{costText}</span>
+        <span className={`dfui-card-cost ${terminal ? 'dfui-terminal' : ''}`}><Amount text={costText} /></span>
       </span>
       {/* 2. clinical description — the persistent CLINICAL register (Two-voice
           UI). Distinct from the narrator's fading "we" flavor, which relocates

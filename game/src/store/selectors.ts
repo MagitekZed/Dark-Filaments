@@ -4,6 +4,7 @@
 // whole-snapshot subscriptions, so an engine tick that changes mass does not
 // re-render the upgrade menu.
 
+import { UPGRADES } from '../engine';
 import type { GameStore } from './index';
 
 // Mass: the engine's own figure plus any taps it has not counted yet (§12.2). A tap
@@ -43,6 +44,10 @@ export const selectAffordable = (s: GameStore): string[] => s.snapshot?.affordab
 
 /** Something is within reach that has never been bought. */
 export const selectSomethingNew = (s: GameStore): boolean => !!s.snapshot?.affordable.some((name) => !s.snapshot!.levels[name]);
+
+/** Going on from T1 now would leave something there that could still be bought. */
+export const selectLeavesSomethingInT1 = (s: GameStore): boolean =>
+  selectTier(s) === 1 && UPGRADES.some((u) => u.tier === 1 && (s.snapshot?.levels[u.name] ?? 0) < u.maxLevels);
 
 export const selectCausalConnections = (s: GameStore): number => s.snapshot?.causalConnections ?? 0;
 

@@ -13,22 +13,44 @@ export function verbForTier(tier: number): string {
   return 'Reach';
 }
 
+// The scenes answer a tap with light up to this tier, and there the word only comes
+// now and then. Beyond it a tap has no other answer yet, and the word comes every time.
+const LAST_TIER_WITH_LIGHT = 4;
+
+// Said this often at the start of a visit and of a tier.
+const AT_FIRST = 3;
+// And once more after this long without a tap.
+const PAUSE_MS = 60_000;
+
 // The word is all but gone this long after a tap (dfui-click-verb in chrome.css),
 // so taps at least this far apart each get their own.
 const UNHURRIED_MS = 500;
 // Quicker taps share one word about every second. One for each would flicker.
 const SHARED_MS = 900;
 
-/** Says, tap by tap, whether this one shows its word. Never two words at once. */
-export function createVerbPacer(): (now: number) => boolean {
+/** Decides tap by tap whether this one says its word. Never two words at once. */
+export function createVerbPacer() {
+  let left = AT_FIRST;
+  let lastTier = 0;
   let lastTap = -Infinity;
   let lastWord = -Infinity;
-  return (now) => {
-    const unhurried = now - lastTap >= UNHURRIED_MS;
-    lastTap = now;
-    if (!unhurried && now - lastWord < SHARED_MS) return false;
-    lastWord = now;
-    return true;
+  return {
+    /** A visit begins: the page has opened, or is back after a longer while. */
+    visit: () => {
+      left = AT_FIRST;
+    },
+    says: (now: number, tier: number): boolean => {
+      if (tier !== lastTier) left = AT_FIRST;
+      else if (now - lastTap >= PAUSE_MS) left = Math.max(left, 1);
+      const unhurried = now - lastTap >= UNHURRIED_MS;
+      lastTier = tier;
+      lastTap = now;
+      if (left === 0 && tier <= LAST_TIER_WITH_LIGHT) return false;
+      if (!unhurried && now - lastWord < SHARED_MS) return false;
+      left = Math.max(0, left - 1);
+      lastWord = now;
+      return true;
+    },
   };
 }
 

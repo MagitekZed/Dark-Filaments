@@ -8,23 +8,46 @@ describe('the tap word', () => {
     expect(words).toEqual(['Pull', 'Pull', 'Pull', 'Bind', 'Bind', 'Gather', 'Gather', 'Hold', 'Hold', 'Reach', 'Reach']);
   });
 
+  // T5's taps have no other answer yet, so every one may say its word.
+  const T5 = 5;
   // When each word would appear, for this many taps a second over ten seconds.
-  const wordsAt = (perSec: number) => {
-    const showsWord = createVerbPacer();
-    return Array.from({ length: perSec * 10 }, (_, i) => (i * 1000) / perSec).filter(showsWord);
+  const wordsAt = (perSec: number, tier: number) => {
+    const pacer = createVerbPacer();
+    return Array.from({ length: perSec * 10 }, (_, i) => (i * 1000) / perSec).filter((t) => pacer.says(t, tier));
   };
 
-  it('answers every unhurried tap', () => {
-    expect(wordsAt(1)).toHaveLength(10);
-    expect(wordsAt(2)).toHaveLength(20);
+  it('answers every unhurried tap where nothing else does', () => {
+    expect(wordsAt(1, T5)).toHaveLength(10);
+    expect(wordsAt(2, T5)).toHaveLength(20);
   });
 
   it('lets quick taps share a word, each one gone before the next', () => {
     for (const perSec of [3, 6, 12]) {
-      const at = wordsAt(perSec);
+      const at = wordsAt(perSec, T5);
       expect(at.length).toBeGreaterThanOrEqual(9);
       expect(Math.min(...at.slice(1).map((t, i) => t - at[i]))).toBeGreaterThanOrEqual(600);
     }
+  });
+
+  it('comes three times at first, then leaves the answer to the light', () => {
+    for (const tier of [1, 2, 3, 4]) expect(wordsAt(1, tier)).toEqual([0, 1000, 2000]);
+    expect(wordsAt(8, 1)).toHaveLength(3);
+  });
+
+  it('comes again three times in a new tier and at a new visit, and once after a pause', () => {
+    const pacer = createVerbPacer();
+    let now = 0;
+    const tenTaps = (tier: number) => Array.from({ length: 10 }, () => pacer.says((now += 1000), tier)).filter(Boolean).length;
+    expect(tenTaps(1)).toBe(3);
+    expect(tenTaps(1)).toBe(0);
+    expect(tenTaps(2)).toBe(3);
+    now += 58_000;
+    expect(tenTaps(2)).toBe(0);
+    now += 60_000;
+    expect(tenTaps(2)).toBe(1);
+    pacer.visit();
+    now += 600_000;
+    expect(tenTaps(2)).toBe(3);
   });
 
   // On a phone of 360x640 with the gate open: the hidden number, then the button.

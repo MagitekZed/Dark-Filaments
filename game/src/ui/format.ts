@@ -1,45 +1,47 @@
-// ui/format.ts — display formatting for the chrome (mass, rates, cost).
+// ui/format.ts — how numbers are written (mass, rates, cost). PURE; tested in
+// src/test/engine/format.test.ts.
 //
-// The mass counter is a real-scale solar-mass (M☉) reading from ~1 M☉ at T1
-// through ~5×10²² M☉ at the final tier, so formatting must adapt across many
-// orders of magnitude. These are PURE display helpers — no engine knowledge,
-// no rounding that affects the engine math. The unit symbol is M☉ throughout
-// (the locked solar-mass denomination). Tested in src/test/engine/format.test.ts.
+// Masses run from a thousandth of a sun to 5×10²² of them (T11), so they are written
+// the way people say them: digits with commas up to 999,999, and from there on a word,
+// "3.43 million". The unit is M☉, solar masses, throughout.
 
-const SUN = ' M☉';
+const SUN = 'M☉';
 
-const STEPS: ReadonlyArray<readonly [number, string]> = [[1e3, 'k'], [1e6, 'M'], [1e9, 'B'], [1e12, 'T']];
-const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const WORDS = ['million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion'];
 
-// Thousands to trillions by letter, so the counter reads in the same billions the
-// narrator speaks in; past that, powers of ten as they are written in print.
-function large(v: number): string {
-  // Compare what will be SHOWN, so 999,999 rolls over to 1.00M and not 1000.00k.
-  for (const [unit, letter] of STEPS) {
-    const shown = (v / unit).toFixed(2);
-    if (Number(shown) < 1000) return shown + letter;
-  }
-  const [digits, exponent] = v.toExponential(2).split('e+');
-  return `${digits}×10${[...exponent].map((d) => SUPERSCRIPT[Number(d)]).join('')}`;
-}
+const digits = (n: number, decimals: number, atLeast = decimals) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: atLeast, maximumFractionDigits: decimals });
 
-function amount(n: number): string {
-  if (!Number.isFinite(n)) return '—';
+/** Compares what will be SHOWN, so 999.96 becomes 1,000 and not 1000.0.
+ *  `short`, for what does not count up on the screen: 950 and not 950.0, 233 million and
+ *  not 232.84 million. */
+function amount(n: number, short = false): string {
   const v = Math.max(0, n);
-  if (Number(v.toFixed(3)) < 1) return v.toFixed(3);
-  if (Number(v.toFixed(2)) < 10) return v.toFixed(2);
-  if (Number(v.toFixed(1)) < 1000) return v.toFixed(1);
-  return large(v);
+  const write = (x: number, decimals: number) => digits(x, decimals, short ? 0 : decimals);
+  // Three decimals under 1, where all of T1 happens and a tap is worth 0.0012: every tap shows.
+  if (Number(v.toFixed(3)) < 1) return write(v, 3);
+  if (Number(v.toFixed(2)) < 10) return write(v, 2);
+  if (Number(v.toFixed(1)) < 1000) return write(v, 1);
+  if (Math.round(v) < 1e6) return write(v, 0);
+  const shown = (x: number) => Number(short ? x.toPrecision(3) : x.toFixed(2));
+  let x = v / 1e6;
+  let word = 0;
+  while (shown(x) >= 1000 && word < WORDS.length - 1) {
+    x /= 1000;
+    word++;
+  }
+  return `${write(shown(x), 2)} ${WORDS[word]}`;
 }
 
-// Mass counter. Three decimals under 1, where all of T1 happens and a tap is worth
-// 0.0012, so every tap shows.
+/** The mass counter. */
 export function fmtMass(n: number): string {
-  return Number.isFinite(n) ? amount(n) + SUN : '—';
+  return Number.isFinite(n) ? `${amount(n)} ${SUN}` : '—';
 }
 
-// Upgrade-card cost: the same scale as the counter it is compared with.
-export const fmtCost = fmtMass;
+/** What a card costs. */
+export function fmtCost(n: number): string {
+  return Number.isFinite(n) ? `${amount(n, true)} ${SUN}` : '—';
+}
 
 // Under 1, where first levels add very little, rates keep three significant digits,
 // so a purchase that adds something always shows.
@@ -48,16 +50,15 @@ function rate(n: number): string {
   if (v === 0) return '0';
   if (v < 1e-6) return '<0.000001';
   const small = Number(v.toPrecision(3));
-  if (small < 1) return small.toFixed(8).replace(/0+$/, '');
-  return Number(v.toFixed(2)) < 1000 ? v.toFixed(2) : large(v);
+  return small < 1 ? digits(small, 8, 0) : amount(v);
 }
 
-// Rate readout for the stats line (MPS / MPC).
-export function fmtRate(n: number, suffix: string): string {
-  return Number.isFinite(n) ? rate(n) + SUN + suffix : '—';
+/** Mass per second or per tap. */
+export function fmtRate(n: number, per: string): string {
+  return Number.isFinite(n) ? `${rate(n)} ${SUN}/${per}` : '—';
 }
 
-// AC/s line (autoclickers per second), only shown when > 0.
+/** Automatic taps per second. */
 export function fmtAps(n: number): string {
-  return Number.isFinite(n) ? rate(n) : '0';
+  return Number.isFinite(n) ? `${rate(n)} taps/s` : '—';
 }

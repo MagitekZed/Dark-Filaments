@@ -1,31 +1,49 @@
-// ui/ConsolidationBar.tsx — top-edge progress bar (scaffold §3 G5).
+// ui/ConsolidationBar.tsx — the progress line at the top edge. No label, no numbers.
 //
-// Reads selectConsolidation { value, threshold, ready }. The fill width is the
-// fraction value/threshold, clamped to 100%. The visual-design Consolidation
-// HUD is the expanding-progress-bar concept; v0.1 renders the per-tier fill
-// ratio (the bar-never-resets compression at tier transitions is a later visual
-// pass — out of v0.1 scope). When ready, a small warm glow rides the leading
-// edge. No label, no numbers — the bar is a perceptual progress meter only.
-//
-// Object-returning selector via useShallow (Zustand v5 guard).
+// How full it is: progressLine.ts. At a tier-up the line is as many times too long as it
+// has just grown, and draws together while the camera moves out: over the same time, with
+// the same easing, and like the camera by the same factor every instant. After a reload
+// or a dev jump it is simply right.
 
-import { useStore } from '../store';
+import { useLayoutEffect, useRef } from 'react';
+import { storeApi, useStore } from '../store';
 import { useShallow } from 'zustand/react/shallow';
-import { selectConsolidation } from '../store/selectors';
+import { selectConsolidation, selectRecentTierUp, selectTier } from '../store/selectors';
+import { prefersReducedMotion } from '../scene/stage/reducedMotion';
+import { smootherstep } from '../scene/transitions/nestedMove';
+import { nestingFor } from '../scene/transitions/nestings';
+import { filled } from './progressLine';
+
+const STEPS = 90;
 
 export function ConsolidationBar() {
   const { value, threshold, ready } = useStore(useShallow(selectConsolidation));
+  const tier = useStore(selectTier);
+  const line = useRef<HTMLDivElement>(null);
 
-  const fraction = threshold > 0 ? Math.min(value / threshold, 1) : 0;
+  useLayoutEffect(() => {
+    // The tier-up comes in the same snapshot as the new tier.
+    const state = storeApi.getState();
+    const tierUp = selectRecentTierUp(state);
+    if (tierUp?.toTier !== tier || prefersReducedMotion()) return;
+    const grown = 1 / filled(0, selectConsolidation(state).threshold);
+    const move = line.current?.animate(
+      Array.from({ length: STEPS + 1 }, (_, i) => ({ transform: `scaleX(${grown ** (1 - smootherstep(i / STEPS))})` })),
+      nestingFor(tierUp.fromTier, tier).seconds * 1000,
+    );
+    return () => move?.cancel();
+  }, [tier]);
 
   return (
     <div className="dfui-consolidation" aria-hidden>
       <div className="dfui-consolidation-track" />
-      <div
-        className="dfui-consolidation-fill"
-        style={{ width: `${fraction * 100}%` }}
-      >
-        {ready && <div className="dfui-consolidation-glow" />}
+      <div ref={line} className="dfui-consolidation-line">
+        {threshold > 0 && (
+          // Keyed by tier: what a purchase adds grows in, a new tier's share is there at once.
+          <div key={tier} className="dfui-consolidation-fill" style={{ width: `${filled(value, threshold) * 100}%` }}>
+            {ready && <div className="dfui-consolidation-glow" />}
+          </div>
+        )}
       </div>
     </div>
   );
