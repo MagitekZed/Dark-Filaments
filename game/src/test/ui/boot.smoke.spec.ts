@@ -359,9 +359,10 @@ test('beside the open menu the scene takes taps, a finished card shrinks, and Es
   await expect(upgrades).toHaveAttribute('aria-expanded', 'true');
 
   const card = cardNamed(page, 'Orbital Resonance'); // bought once
+  // Before the purchase: a busy machine may look again only when it has shrunk.
+  const whole = (await card.boundingBox())!.height;
   await card.click();
   await expect(card.locator('.dfui-card-cost')).toHaveText('Owned', { timeout: 10_000 });
-  const whole = (await card.boundingBox())!.height;
   await expect(card).toHaveClass(/dfui-small/, { timeout: 10_000 });
   await expect(card.locator('.dfui-card-desc')).toBeHidden();
   expect((await card.boundingBox())!.height).toBeLessThan(whole * 0.7);
