@@ -15,6 +15,8 @@
 //     replaces the per-file hand-rolled `type OrbitControlsImpl = { reset(): void }`
 //     workaround that the spike repeated across ~6 scene files.
 //
+// Someone who has asked for less movement gets a view that stands still in every tier.
+//
 // Engine purity / §12.7: this module reads the STORE (useStore selector for
 // freeOrbit), never the Worker. No engineClient import.
 
@@ -73,13 +75,12 @@ export function CameraDrift({
   initialAzimuth = DEFAULT_DRIFT_AZIMUTH,
 }: CameraDriftProps) {
   const { camera, size } = useThree();
-  const azimuthRef = useRef(initialAzimuth);
-
   const framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
     const given = typeof framingOverride === 'function' ? framingOverride(aspect) : (framingOverride ?? pickDriftFraming(aspect));
     return { ...given, fov: MathUtils.lerp(given.tallFov ?? given.fov, given.fov, wideness(aspect)) };
   }, [framingOverride, size.width, size.height]);
+  const azimuthRef = useRef((prefersReducedMotion() && framing.stillFrom) || initialAzimuth);
 
   // Layout effect, so the lens is right before the first frame is drawn; a
   // passive effect can land one frame late, which shows as a blink. Follows the
@@ -93,10 +94,10 @@ export function CameraDrift({
 
   useFrame((_state, delta) => {
     if (!active) return;
-    let rateScale = 1.0;
+    let rateScale = prefersReducedMotion() ? 0 : 1;
     if (decayStartMs != null) {
       const elapsed = performance.now() - decayStartMs;
-      rateScale = Math.max(0, 1 - elapsed / DRIFT_DECAY_MS);
+      rateScale *= Math.max(0, 1 - elapsed / DRIFT_DECAY_MS);
     }
     if (rateScale > 0) {
       const rate = framing.radPerSec ?? DRIFT_RAD_PER_SEC;
@@ -129,8 +130,6 @@ const DEG = Math.PI / 180;
 export function CameraSway({ active, framing }: CameraSwayProps) {
   const { camera, size } = useThree();
   const elapsedRef = useRef(0);
-
-  const calm = useMemo(() => (prefersReducedMotion() ? 0.25 : 1), []);
 
   // The pose for this screen shape, as an offset from its target.
   const pose = useMemo(() => {
@@ -165,9 +164,9 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
 
   useFrame((_state, delta) => {
     if (!active) return;
-    elapsedRef.current += delta;
+    if (!prefersReducedMotion()) elapsedRef.current += delta;
     const swing = (o: { degrees: number; seconds: number }) =>
-      o.degrees * DEG * calm * Math.sin((elapsedRef.current / o.seconds) * Math.PI * 2);
+      o.degrees * DEG * Math.sin((elapsedRef.current / o.seconds) * Math.PI * 2);
     const az = pose.azimuth + swing(framing.azimuth);
     const el = pose.elevation + swing(framing.elevation);
     const [tx, ty, tz] = pose.target;

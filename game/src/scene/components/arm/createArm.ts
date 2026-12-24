@@ -13,7 +13,7 @@
 
 import * as THREE from 'three';
 import { armLook, BULGE_STATES, type ArmLook } from './armLook';
-import { ARM_HOME, armPoint, globularAt, SGR_B2 } from './armMath';
+import { ARM_HOME, armPoint, globularAt, SGR_B2, wavering } from './armMath';
 import { ArmMotes } from './armMotes';
 import { ArmAnswers, whatIsTouched, type Touch, type Touched } from './armTouches';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
@@ -439,10 +439,10 @@ export function createArm(): Arm {
       inflowPhase.value = wrap(inflowPhase.value + dt / INFLOW_SECONDS);
 
       const { dust: d, hii: h, motion: m, wave: w, bulge: b } = now;
-      const calm = prefersReducedMotion() ? 0.3 : 1;
-      answers.step(dt, calm);
+      const moves = prefersReducedMotion() ? 0 : 1;
+      answers.step(dt, moves);
       const swelling = answers.center.value;
-      spin.value = wrap(spin.value + (dt * (b.pace + 4 * calm * swelling)) / SPIN_SECONDS);
+      spin.value = wrap(spin.value + (dt * (b.pace + 4 * moves * swelling)) / SPIN_SECONDS);
 
       dust.value = d;
       dustReveal.value = 0.34 + 0.72 * d;
@@ -477,10 +477,9 @@ export function createArm(): Arm {
       spark.value.set(answers.globular.value, answers.globular.age, flicker);
       globularPlace.value.set(...globularAt(sceneClock));
 
-      // Gas first, then the point of light, then a slow uneven waver.
+      // Gas first, then the point of light, then its waver.
       feeding.value = 0.012 * smooth((now.nucleus * ARRIVE.nucleus) / 2);
-      const waver = 0.05 * Math.sin((clock / 7) * 6.283) + 0.04 * Math.sin((clock / 11) * 6.283 + 1) + 0.03 * Math.sin((clock / 17) * 6.283 + 2);
-      nucleus.value = smooth((now.nucleus - 0.2) / 0.8) * (1 + waver + 0.7 * answers.nucleus.value);
+      nucleus.value = smooth((now.nucleus - 0.2) / 0.8) * (wavering(sceneClock) + 0.7 * answers.nucleus.value);
 
       for (const r of remnants) r.gain.value = !r.upgrade || (levels[r.upgrade] ?? 0) >= 1 ? presence * (1 + (r.upgrade ? 0 : 1.1) * answers.dwarf.value) : 0;
 
@@ -510,15 +509,16 @@ export function createArm(): Arm {
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, hit, {
         look: now, regions: hiiReveal.value - 0.03, clouds: cloudAt.value, tails: TAILS, globular: globularPlace.value, dwarf: presence >= 1,
       });
-      const from = standsAt(touch, hit);
+      const from = standsAt(touch, hit), still = prefersReducedMotion();
       answers.answer(touch, hit);
       let into = s;
       if (touch.what === 'cloud') {
-        fall(touch.cloud, TAPPED_FALL_SECONDS);
+        if (!still) fall(touch.cloud, TAPPED_FALL_SECONDS);
         into = CLOUDS[touch.cloud].s;
       } else if (RIPPLE[touch.what]) waves.tap('s' in touch ? touch.s : s, RIPPLE[touch.what]);
-      else if (touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') arrivals.push({ wait: MOTES_LAND_AFTER, s });
-      motes.tap(touch, from, into, { motion: now.motion, born: smooth(now.sgrB2), reach: prefersReducedMotion() ? 0.35 : 1 });
+      else if (!still && touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') arrivals.push({ wait: MOTES_LAND_AFTER, s });
+      // With less movement set, the light under the finger and what it lights up are the whole answer.
+      if (!still) motes.tap(touch, from, into, { motion: now.motion, born: smooth(now.sgrB2) });
       const slot = glows.tap(from);
       tapFrom.value[slot].set(from.x, from.y, from.z, glows.strength[slot]);
       tapTint.value[slot].set(...GLOW[touch.what], 0);

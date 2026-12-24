@@ -33,8 +33,6 @@ export interface ArmPower {
   /** 0..1, Sagittarius B2: those of the arm, the disc and Sagittarius B2 itself are stars
    *  being born, in the pink of their own gas. Old stars stay old. */
   born: number;
-  /** 1, or less for reduced motion. */
-  reach: number;
 }
 
 const out = new Vector3();
@@ -75,16 +73,16 @@ export class ArmMotes {
     if (births) this.untilStars = BIRTH_GAP;
     switch (touch.what) {
       case 'center':
-        return this.around(count, hit, OLD_STAR, power, 1, 0);
+        return this.around(count, hit, OLD_STAR, 1, 0);
       case 'nucleus':
         // Gas from around it, falling in.
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2, r = between(4, 8);
-          this.around(1, out.set(Math.cos(a) * r, between(-0.4, 0.8), Math.sin(a) * r), tint, power, 0.08, 0);
+          this.around(1, out.set(Math.cos(a) * r, between(-0.4, 0.8), Math.sin(a) * r), tint, 0.08, 0);
         }
         return;
       case 'sgrB2':
-        return this.around(count, hit, tint, power, 0.75, power.born);
+        return this.around(count, hit, tint, 0.75, power.born);
       case 'region': {
         const h = HII[touch.region];
         if (births) this.star(armPoint(h.s + between(-0.7, 0.7) * h.size, h.n + between(-0.12, 0.12) * h.size, 0.1), HOT_STAR, 0, 0.8, 0, 3.6);
@@ -107,25 +105,25 @@ export class ArmMotes {
 
   /** Into the arm at s, and along it: most of them inward, the way the wave of a tap runs
    *  both ways. */
-  private along(count: number, from: Vector3, s: number, tint: Rgb, { motion, reach }: ArmPower, born: number): void {
+  private along(count: number, from: Vector3, s: number, tint: Rgb, { motion }: ArmPower, born: number): void {
     for (let i = 0; i < count; i++) {
       const slot = this.free();
       if (slot < 0) return;
-      const far = between(4, 15) * (1 + 1.3 * motion) * reach * (Math.random() < 0.68 ? 1 : -1);
-      this.write(slot, from, tint, between(0.34, 0.54), between(2.1, 3.2), born, INTO_ARM, reach);
+      const far = between(4, 15) * (1 + 1.3 * motion) * (Math.random() < 0.68 ? 1 : -1);
+      this.write(slot, from, tint, between(0.34, 0.54), between(2.1, 3.2), born, INTO_ARM);
       this.path.set([s + between(-1.5, 1.5), far, 0.2 + gaussian(Math.random) * 0.42, between(0.1, 0.5)], slot * 4);
     }
   }
 
   /** Round the center, the way everything there goes, ending `inward` of the way out they
    *  started. */
-  private around(count: number, from: Vector3, tint: Rgb, { reach }: ArmPower, inward: number, born: number): void {
+  private around(count: number, from: Vector3, tint: Rgb, inward: number, born: number): void {
     for (let i = 0; i < count; i++) {
       const slot = this.free();
       if (slot < 0) return;
       const r = Math.hypot(from.x, from.z) + between(-0.6, 0.6);
-      this.write(slot, from, tint, between(0.28, 0.42), between(2.2, 3.2), born, ROUND_CENTER, reach);
-      this.path.set([r, r * inward * between(0.75, 1), Math.atan2(from.z, from.x), between(1.1, 2.1) * reach], slot * 4);
+      this.write(slot, from, tint, between(0.28, 0.42), between(2.2, 3.2), born, ROUND_CENTER);
+      this.path.set([r, r * inward * between(0.75, 1), Math.atan2(from.z, from.x), between(1.1, 2.1)], slot * 4);
     }
   }
 
@@ -133,7 +131,7 @@ export class ArmMotes {
   private star(at: [number, number, number], tint: Rgb, born: number, size: number, wait: number, lives: number): void {
     const slot = this.free();
     if (slot < 0) return;
-    this.write(slot, out.set(...at), tint, size, lives, born, IN_PLACE, 0);
+    this.write(slot, out.set(...at), tint, size, lives, born, IN_PLACE);
     this.age[slot] = -wait;
   }
 
@@ -142,8 +140,8 @@ export class ArmMotes {
     return -1;
   }
 
-  private write(slot: number, from: Vector3, tint: Rgb, size: number, lives: number, born: number, kind: number, reach: number): void {
-    const thrown = between(1.2, 3.6) * reach, a = Math.random() * Math.PI * 2;
+  private write(slot: number, from: Vector3, tint: Rgb, size: number, lives: number, born: number, kind: number): void {
+    const thrown = between(1.2, 3.6), a = Math.random() * Math.PI * 2;
     this.from.set([from.x, from.y, from.z], slot * 3);
     this.burst.set([Math.cos(a) * thrown, between(0, 0.8) * thrown, Math.sin(a) * thrown], slot * 3);
     this.look.set([...tint, size], slot * 4);

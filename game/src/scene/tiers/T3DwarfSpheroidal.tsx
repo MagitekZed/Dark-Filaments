@@ -25,11 +25,11 @@ import { DSPH_NEAREST, DSPH_STAR_SIZE, DwarfSpheroidalCloud } from '../component
 import { NestedNeighbourhood } from '../components/NestedNeighbourhood'
 import { RRLyraePulsators } from '../components/RRLyraePulsators'
 import { VelocityDispersion } from '../components/VelocityDispersion'
-import { SubhaloSignature } from '../components/SubhaloSignature'
+import { DracoLens, SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
 import { lightCurve } from '../components/dwarf/pulsators'
-import { ANSWERS, DRACO_LENS_RADIUS, FALL, feedWell, LENS_RADIUS, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
+import { ANSWERS, FALL, feedWell, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
 import { COMPANIONS, DSPH_RADIUS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { prefersReducedMotion } from '../stage/reducedMotion'
@@ -67,8 +67,6 @@ const FIRST_TRAIL = 0.07, LONGER_TRAIL = 0.17
 const BEAT = 1.15
 /** A clear blue, which no star here has. */
 const MOTE: Rgb = [0.42, 1.0, 2.1], LANDING: Rgb = [0.8, 1.25, 2.0]
-/** Share of the way things move for someone who has asked for less of that. */
-const STILLER = 0.2
 
 /** What T3 makes of a tap: it answers to what it touches (dwarf/touches.ts), and to the two
  *  upgrades that strengthen it. RR Lyrae gives more motes with longer trails, whose light
@@ -79,7 +77,7 @@ function useTaps(pulsators: number, stream: boolean) {
   const plain = useStore((s) => s.plainTaps)
   const owned = useRef({ pulsators, stream })
   useEffect(() => void (owned.current = { pulsators, stream }), [pulsators, stream])
-  useFrame((_, delta) => stepAnswers(Math.min(delta, 0.1), prefersReducedMotion() ? STILLER : 1))
+  useFrame((_, delta) => stepAnswers(Math.min(delta, 0.1), prefersReducedMotion() ? 0 : 1))
   return useMemo(() => {
     if (plain) return {}
     const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) =>
@@ -121,7 +119,7 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   'Draco Dwarf': (fresh) => (
     <Fragment>
       <CompanionDwarf name="Draco Dwarf" freshStart={fresh} />
-      <SubhaloSignature of="Draco Dwarf" level={2.8} center={[...COMPANIONS['Draco Dwarf'].center]} radius={DRACO_LENS_RADIUS} freshStart={fresh} />
+      <group position={[...COMPANIONS['Draco Dwarf'].center]}><DracoLens freshStart={fresh} /></group>
     </Fragment>
   ),
 }
@@ -168,7 +166,7 @@ export function T3DwarfSpheroidal() {
       {/* Subhalo — SD-2 inferred-not-rendered: a faint lensing ring of bent
           background light at the cloud's edge (its top/bottom arcs read against
           the dark margins; the unseen mass itself is never drawn). */}
-      {subhalo > 0 && <SubhaloSignature level={subhalo} freshStart={had('Subhalo') < 1} center={DSPH_CENTER} radius={LENS_RADIUS} />}
+      {subhalo > 0 && <SubhaloSignature level={subhalo} freshStart={had('Subhalo') < 1} />}
 
       {/* RR Lyrae — pulsating standard-candle variables embedded in the cloud. */}
       {pulsators > 0 && <RRLyraePulsators level={pulsators} first={had('RR Lyrae')} />}

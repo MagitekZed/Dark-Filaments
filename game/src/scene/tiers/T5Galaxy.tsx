@@ -10,9 +10,8 @@
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera.
 
 import { Galaxy } from '../components/Galaxy';
-import { Starfield } from '../components/Starfield';
 import { DeepStarfield } from '../components/DeepStarfield';
-import { BackgroundGalaxies } from '../components/BackgroundGalaxies';
+import { Neighbors } from '../components/Neighbors';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { GALAXY_VIEW_TILT } from '../sceneParams';
 
@@ -20,10 +19,9 @@ export function T5Galaxy() {
   return (
     <>
       <SkyBackdrop>
-        <DeepStarfield />
-        <BackgroundGalaxies />
-        <Starfield />
+        <DeepStarfield opacity={0.5} />
       </SkyBackdrop>
+      <Neighbors />
       {/* tilted, so we view it three-quarters from above */}
       <group rotation={GALAXY_VIEW_TILT}>
         <Galaxy />

@@ -2,8 +2,9 @@
 //
 // The picture is components/galaxy/*. One of its arms is the one built in T4.
 // Bar Structure draws the round bulge out into a bar; the nuclear ring lights once
-// the bar is there to feed it. Sagittarius A* shows as stars circling nothing. (The
-// other T5 upgrades are not drawn yet.)
+// the bar is there to feed it. The Active Nucleus of T4 goes on shining until Sagittarius A*
+// is bought. Then it goes quiet, and what is left is stars circling nothing. (The other T5
+// upgrades are not drawn yet.)
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -24,8 +25,10 @@ const START_SPIN = Math.PI - ARM_IN_GALAXY.angle - 0.2;
 const MAX_DT = 0.1;
 
 // Seconds for each to arrive once bought.
-const ARRIVE = { bar: 10, ring: 4, sgrA: 6 };
+const ARRIVE = { bar: 10, ring: 4, sgrA: 9 };
 const RING_AT = 0.9;
+// How far into that of Sagittarius A* the center is quiet, and from where on the stars show.
+const QUIET_AT = 0.7, STARS_FROM = 0.4;
 
 export function Galaxy() {
   const levels = useSceneLevels();
@@ -62,7 +65,8 @@ export function Galaxy() {
       look: {
         globular: levels['Globular Cluster'] ? 1 : 0,
         sgrB2: levels['Sagittarius B2'] ? 1 : 0,
-        bar: smootherstep(now.bar), ring: smootherstep(now.ring), sgrA: smootherstep(now.sgrA),
+        bar: smootherstep(now.bar), ring: smootherstep(now.ring), sgrA: smootherstep((now.sgrA - STARS_FROM) / (1 - STARS_FROM)),
+        nucleus: levels['Active Nucleus'] ? 1 - smootherstep(now.sgrA / QUIET_AT) : 0,
       },
       bufferHeight: gl.domElement.height,
     });

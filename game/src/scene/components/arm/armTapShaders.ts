@@ -67,7 +67,8 @@ void main() {
 
   float size = aLook.w * (1.0 + 0.15 * vStar);
   float wanted = size * projectionMatrix[1][1] * uHalfH / max(b.w, 40.0), radius = clamp(wanted, 3.0, 20.0 * uDensity);
-  float glint = 1.0 + 0.22 * sin(aAge * (18.0 + 20.0 * aTime.y) + aTime.y * 40.0);
+  // Slower than three times a second: a swarm of them must not flicker.
+  float glint = 1.0 + 0.22 * sin(aAge * (8.0 + 8.0 * aTime.y) + aTime.y * 40.0);
   vC = mix(aLook.rgb, vec3(0.95, 1.25, 1.9), vStar) * shows * uShare * glint * min(1.0, wanted / radius);
   vAt = vec4(mix(-radius, len + radius, position.x), position.y * radius, len, radius);
   vec2 place = a.xy / a.w * px + along * vAt.x + vec2(-along.y, along.x) * vAt.y;
@@ -76,6 +77,7 @@ void main() {
 
 // It covers some of what is behind it, or its color would drown in the light of the arm.
 export const FS_MOTES = /* glsl */ `
+uniform float uShare;
 varying vec3 vC;
 varying vec4 vAt;
 varying float vStar;
@@ -86,7 +88,7 @@ void main() {
   float u = clamp(vAt.x / max(vAt.z, 1.0), 0.0, 1.0), across = vAt.y / (vAt.w * mix(0.12, 0.34, u));
   float streak = vAt.x > 0.0 && vAt.x < vAt.z ? u * u * exp(-across * across) : 0.0;
   float light = max(halo * 0.65, streak);
-  gl_FragColor = vec4(vC * light + (0.35 + 0.65 * vC) * core * 1.6, min(0.92, light * 1.5) * min(1.0, dot(vC, vec3(1.0))));
+  gl_FragColor = vec4(vC * light + (0.35 * uShare + 0.65 * vC) * core * 1.6, min(0.92, light * 1.5) * min(1.0, dot(vC, vec3(1.0))));
 }`;
 
 // ── a tapped region ─────────────────────────────────────────────────────────

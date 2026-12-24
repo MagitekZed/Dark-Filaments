@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Quaternion, ShaderLib, Vector2, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 import { alongStream, COMPANIONS, STREAMS, streamLength } from '../../scene/components/dwarfStars';
 import { rippling, tidal } from '../../scene/components/dwarf/answering';
-import { leaningPoints, leanOf, leanTo } from '../../scene/components/dwarf/lean';
+import { leaningPoints, leanOf, LEANS_NOW, leanTo } from '../../scene/components/dwarf/lean';
 import { CELL, Ripples } from '../../scene/components/dwarf/ripples';
-import { ANSWERS, arcsAt, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
+import { ANSWERS, DRACO_BENDS, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
+import { arcsAt } from '../../scene/components/dwarf/arcs';
 import { patches, swelling } from '../../scene/components/pointsPatch';
 import { stepCarried, type Mote } from '../../scene/feedback/mote';
 
@@ -69,19 +70,29 @@ describe('whatIsTouched', () => {
   });
 
   it('finds the bent light only where it shows', () => {
-    SHOWN.lens = 1;
+    SHOWN.lens = 4;
     SHOWN.lensFacing.copy(eye.quaternion);
     let bright = 0;
     for (let a = -3.1; a < 3.1; a += 0.1) {
       const at = new Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(LENS_RADIUS).applyQuaternion(eye.quaternion);
       const touch = tap(onScreen(at));
-      if (arcsAt(a, 0) < 0.25) expect(touch.what).not.toBe('lens');
-      if (arcsAt(a, 0) < 0.35) continue;
+      if (arcsAt(a, 0, 4) < 0.25) expect(touch.what).not.toBe('lens');
+      if (arcsAt(a, 0, 4) < 0.35) continue;
       expect(touch.what).toBe('lens');
       expect((touch as Extract<Touch, { what: 'lens' }>).angle).toBeCloseTo(a, 1);
       bright++;
     }
     expect(bright).toBeGreaterThan(5);
+  });
+
+  it('bends light farther around at every level, never all the way, and where a phone sees it from the first on', () => {
+    const angles = [...Array(360).keys()].map((k) => (k * Math.PI) / 180), LOWER_LEFT = (238 * Math.PI) / 180;
+    for (let t = 0; t < 400; t += 20) {
+      const shown = (level: number) => angles.reduce((sum, a) => sum + arcsAt(a, t, level), 0) / angles.length;
+      for (let level = 1; level < 10; level++) expect(shown(level + 1)).toBeGreaterThan(shown(level) + 0.02);
+      expect(shown(10)).toBeLessThan(0.8);
+      expect(arcsAt(LOWER_LEFT, t, 1)).toBeGreaterThan(0.5);
+    }
   });
 
   it('takes the light bent around Draco for Draco', () => {
@@ -90,8 +101,8 @@ describe('whatIsTouched', () => {
     const unit = eye.projectionMatrix.elements[5] * H / 2 / -middle.applyMatrix4(eye.matrixWorldInverse).z;
     const around = (a: number) => tap([x + Math.cos(a) * 7 * unit, y - Math.sin(a) * 7 * unit]).what;
     const angles = [...Array(60).keys()].map((k) => k * 0.1);
-    expect(angles.filter((a) => arcsAt(a, 0) > 0.35).every((a) => around(a) === 'companion')).toBe(true);
-    expect(angles.filter((a) => arcsAt(a, 0) < 0.25).some((a) => around(a) === 'companion')).toBe(false);
+    expect(angles.filter((a) => arcsAt(a, 0, DRACO_BENDS) > 0.35).every((a) => around(a) === 'companion')).toBe(true);
+    expect(angles.filter((a) => arcsAt(a, 0, DRACO_BENDS) < 0.25).some((a) => around(a) === 'companion')).toBe(false);
   });
 
   it('forgives a finger more than a mouse', () => {
@@ -147,16 +158,16 @@ describe('the old stars', () => {
     for (const s of stars) expect(leanOf(s, s, eye.position, new Vector3()).y).toBeLessThan(-0.08);
   });
 
-  it('move less for someone who has asked for that', () => {
+  it('light up where they are for someone who has asked for less movement', () => {
     const star = new Vector3(0, 3, 0);
     leanTo(new Vector3(), 5);
-    let most = 0;
+    let light = 0;
     for (let i = 0; i < 120; i++) {
-      stepAnswers(1 / 60, 0.2);
-      most = Math.max(most, leanOf(star, star, eye.position, new Vector3()).length());
+      stepAnswers(1 / 60, 0);
+      light = Math.max(light, ...LEANS_NOW.uLeanHow.value.map((how) => how.w));
+      expect(leanOf(star, star, eye.position, new Vector3()).length()).toBe(0);
     }
-    expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThan(0.12);
+    expect(light).toBeGreaterThan(0.5);
   });
 });
 
