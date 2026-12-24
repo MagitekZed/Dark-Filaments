@@ -1,18 +1,18 @@
 # Dark Filaments — Gameplay Design
 
-> First draft of the upgrade tree, mechanical structure, and gameplay systems. Numbers and scaling are deliberately deferred — this document defines *what* upgrades exist and *what they do* in conceptual terms, leaving exact values for the spreadsheet model phase.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T4** are as in the game. **T5** is drafted; its numbers are out of date. **T6 to T11** are old notes, not plans.
 
-This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs.
+This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.6 · Last updated 2026-12-23**
+**Version 0.7 · Last updated 2026-12-24**
 
 ## Mass-unit lock (M☉)
 
-**Mass throughout this document is denominated in solar masses (M☉).** The mass counter is a real-scale reading from ~1 M☉ at T1 through ~5×10²² M☉ at T10. All numerical references in narrator prose use this unit, including "solar masses," "suns," and "stars" as appropriate to the prose.
+**Mass throughout this document is denominated in solar masses (M☉).** The mass counter is a real-scale reading, from ~1 M☉ at T1 upward. What the counter does after T6, and where it ends, is an [open point](open-points-t6-to-t11.md). All numerical references in narrator prose use this unit, including "solar masses," "suns," and "stars" as appropriate to the prose.
 
 **"Target end-mass" reading (locked 2026-05-12 — Reading B, interpretation (a) locked 2026-05-13).** The per-tier M☉ values below represent the **peak mass on the counter at the moment the player crosses the Consolidation gate (the structural-completion moment)**, NOT the literal transition-tick exit mass, NOT the absolute counter maximum during the entire tier (which on Completion path may exceed the named scale during post-Consolidation completionist clean-up), and NOT the cumulative throughput. Concretely: at the moment the player has assembled the tier's structural pieces (Consolidation gate met + saving for the largest in-tier non-completionist purchase), the counter reads ~Target. Subsequent completionist spending drops the counter; transition-tick exit is small and represents "committing the structural mass into the next stage." Narrator beats reference the peak ("the Sun has appeared, the counter reads one solar mass"), not the leftover. Sim-tuner calibrates so the peak in-tier mass lands on the target; bot strategy's immediate-transition behavior means transition-tick mass is always ~1 tick of income (~5-10% of target), which is fine under this reading.
 
-Verified solar mass targets per tier — **science-director name-grounded validation pass 2026-05-12**. Two deltas from the 2026-05-11 table: T9 bumped 1 dex up (was undersold, crowded T8/T10); T5 lower bound nudged down slightly to straddle the actual median Local Group estimate. T8 and T10 keep their values with explicit interpretation notes (real astronomy is looser at those scales than the game's clean step-up needs).
+Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are checked again when those tiers are planned.
 
 | Tier | Name | Target end-mass | Real-astronomy anchor | Notes |
 |---|---|---|---|---|
@@ -21,12 +21,12 @@ Verified solar mass targets per tier — **science-director name-grounded valida
 | T3 | Dwarf Spheroidal | **~10⁵-10⁷ M☉** (anchor ~10⁶·⁵) | Draco (~2×10⁷ M☉ virial), Ursa Minor (~2×10⁷), Sculptor (~3×10⁶), Sextans (~5×10⁶) — local-group dwarf spheroidals, dark-matter-dominated (Draco mass-to-light ~440) | **Added 2026-05-13 afternoon reshape.** Fills the 10⁵-10⁷ M☉ gap between Stellar Neighborhood (10³) and Galactic Arm (10¹⁰). Physics: hierarchical structure formation via minor mergers — dSphs are the surviving fossils of the population the Milky Way's halo was built from. Narrative hook: "the dark matter we are embedded in has a name." Carries the first patient-universe return calendar slot (24-48h Engaged Comp). Sources: McConnachie 2012 (arXiv:1204.1562); Mateo 1998 ARA&A; Bullock & Boylan-Kolchin 2017 (arXiv:1707.04256); IAU morphological classification (de Vaucouleurs). |
 | T4 | Galactic Arm | **~10¹⁰ M☉** | Major spiral-arm stellar content (Milky Way ~6×10¹⁰ M☉ across 4 arms + disk) | Anchors the (formerly T3) tier-up line "Ten billion suns, quietly held." The 10³ → 10¹⁰ jump previously here is now split: 10³ (T2) → 10⁶·⁵ (T3 dSph) → 10¹⁰ (T4). The "ten billion suns" beat still lands off a 10³·⁵× jump from dSph — drama from named scale + quiet verb, not from absolute cliff size. |
 | T5 | Galaxy | **~10¹² M☉** | Milky Way / Andromeda virial mass incl. dark halo | L* spiral. Locked. |
-| T6 | Local Group | **~3×10¹² – 10¹³ M☉** | Local Group total mass 2×10¹² – 5×10¹² M☉ (median ~5.27×10¹² M☉) | **THE PEAK.** Strategic choice locks here. Act 1 → Act 2 transition. Lower bound nudged 5×10¹² → 3×10¹² (2026-05-12) to straddle the median estimate. |
-| T7 | Galactic Cluster | **~10¹⁵ M☉** | Virgo Cluster ~1.2×10¹⁵; Coma ~5×10¹⁵ | Anchor on Virgo (the cluster Local Group is falling into — narratively coherent). |
-| T8 | Supercluster | **~10¹⁷ M☉** | Laniakea Supercluster ~10¹⁷ M☉ | Anchor on Laniakea explicitly. Locked. |
+| T6 | Local Group | **~3×10¹² – 10¹³ M☉** | Local Group total mass 2×10¹² – 5×10¹² M☉ (median ~5.27×10¹² M☉) | **The high point.** After this tier there are no new kinds of upgrades and no extras. |
+| T7 | Galactic Cluster | **~10¹⁵ M☉** | Virgo Cluster ~1.2×10¹⁵; Coma ~5×10¹⁵ | Modeled on Virgo. Our own group is *not* falling into it; it is moving away ([open points](open-points-t6-to-t11.md)). |
+| T8 | Supercluster | **~10¹⁷ M☉** | Laniakea Supercluster ~10¹⁷ M☉ | Modeled on Laniakea, which is not held together and will come apart ([open points](open-points-t6-to-t11.md)). |
 | T9 | Filament | **~10¹⁸ M☉** | Individual cosmic filaments 10¹⁴-10¹⁵; Sloan Great Wall (filament complex) ~10¹⁷ | **INTERPRETATION:** target requires reading T9 as a filament *complex / wall* (Sloan-class scaled up), not a single filament. Individual-filament mass is 3-4 dex below the target. Sim-tuner should know this is doing load-bearing work; resist softening the target. |
 | T10 | Cosmic Web | **~10²¹ – 10²² M☉** | Cosmic web at supervolume scale; ~10²¹ M☉ per Gpc³ supervolume | **INVERSION TIER** (Completion compresses, Threshold stretches). Bumped 1 dex up from 10²⁰-10²¹ (2026-05-12). The cosmic web isn't smaller-than-observable; it spans the observable universe. |
-| T11 | Causal Horizon | **~5×10²² M☉** | Particle-horizon total matter ~7.5×10²² M☉; event-horizon matter ~4×10²¹ M☉ | **INTERPRETATION:** target reads as "asymptote toward total observable matter," not strict event-horizon mass (the load-bearing rule "the cosmological event horizon is the player's true horizon" specifies event horizon at ~16 Gly comoving). The 5×10²² value exceeds strict event-horizon matter by ~1 dex but is fine if framed as approach-not-arrival — consistent with the "heat death is asymptotic" rule. **Creative-director flag:** no late-tier narrator line may claim arrival at the full observable-matter total; the asymptote framing is load-bearing. |
+| T11 | Causal Horizon | **~5×10²² M☉** | Particle-horizon total matter ~7.5×10²² M☉; event-horizon matter ~4×10²¹ M☉ | **Open.** The value counts what has ever been seen. By the rule only what can still be reached counts, and that is about twelve times less. |
 
 **The 10⁵-10⁷ M☉ slot (T3 Dwarf Spheroidal) softens the prior 10⁷× T3 → T4 cliff.** The 2026-05-13 morning Stellar Association insertion left the 10³ → 10¹⁰ jump intact (just moved it from T2→T3 to T3→T4). The afternoon reshape addressed it directly: T2 Stellar Neighborhood (10³) → T3 Dwarf Spheroidal (10⁶·⁵) → T4 Galactic Arm (10¹⁰), splitting the cliff roughly in half on a log scale. The dSph candidates (Draco, Ursa Minor, Sculptor) are gravitationally bound, dark-matter-dominated, named, mass-anchored, and IAU-recognized — clearing the "real cosmology only" bar without resorting to retconned terminology. Science-director's earlier "real-astronomy sparsity" framing for the 10⁷× jump softens here: the gap isn't *as* sparse as the broader dwarf-galaxy family suggested — dSphs specifically are a defensible named class at the right mass.
 
@@ -34,11 +34,10 @@ Verified solar mass targets per tier — **science-director name-grounded valida
 
 **Citations (2026-05-12 science-director pass):** Local Group MNRAS 2010; Laniakea Nature 2014; Sloan Great Wall A&A 2016; cosmic web baryon content PMC 2016; Wikipedia for Observable Universe / Event Horizon / Particle Horizon / Virgo Cluster / Coma Cluster / Open Cluster / Stellar Density / Milky Way. Full URLs in the 2026-05-12 review record.
 
-**Current T1-T4 calibration values are preserved as-is in this doc and in the simulator.** A separate sim-tuner pass will re-denominate Mass values to land on the M☉ targets per tier. This pass is deferred until after the design corpus updates land.
-
 ## Changelog
 
-- **0.6 (current, rolling)**
+- **0.7 (current)** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
+- **0.6**
   - **2026-12-23 — First-purchase lines of T1-T4 are the user's chosen texts, as in the game.** T1's table lists all seven upgrades.
   - **2026-12-23 — T3 bounded for every way of buying (in-version edit).** Subhalo `maxLevels` 99 → 10, Population II `maxLevels` 99 → 20, synergy B +0.03 → +0.015 per level. A player who simply bought the first lit card took T3 past 10⁴⁰ M☉. Results and the levers compared: §3 Tier 3, "Calibration outcomes".
   - **2026-05-14 — UX workstream closing pass — T1-T3 upgrade slates flavor field split (structural, no prose changes).** Under the new **Two-voice UI** and **Upgrade cards are prose-first** load-bearing rules in CLAUDE.md, every T1-T3 upgrade now carries two text fields explicitly: the existing narrator-voice prose is the **first-purchase line** (fires once per upgrade per game as an ephemeral fade-in in drift-and-fade register per visual-design.md §7); the persistent **card description** is a clinical one-liner (TO-WRITE on the writing backlog — see voice-samples.md §Writing Backlog). T1 table extended with a new "Card description (TO-WRITE)" column; T2 and T3 sections gained a "Flavor field split" note at the top of each tier (numbered-list / structured-table format makes a per-row column expansion invasive — the note enumerates all upgrades whose card descriptions are TO-WRITE). No existing prose modified.
@@ -69,19 +68,20 @@ Verified solar mass targets per tier — **science-director name-grounded valida
 
 ---
 
-## 1. Design Constraints (recap from main doc)
+## 1. Design Constraints
 
-- Two currencies: **Mass** (frequent, denominated in M☉) and **Consolidation** (rare, gates tier progression)
-- Idle game — long-burn pacing (~5-6 weeks engaged Completion / ~7-8 weeks engaged Threshold; calendar-time-by-engagement-profile, not continuous active time); patient universe (offline mass accumulates)
-- ~10 tiers from Solar System to Causal Horizon
-- No upgrade may directly affect the hidden Causal Connections counter
-- Act 1 (T1-T5) decision-phase / Act 2 (T6-T10) witness-phase; no completionist mechanics after T5
-- Voice shift in *descriptions* only; upgrade *names* stay astronomically clean throughout
-- Real cosmological vocabulary only
+- One currency: **Mass**, in solar masses (M☉). **Consolidation** is only how far the progress line at the top is filled; it cannot be spent
+- A game of weeks, with a few short visits a day. Mass grows while the player is away, and no player can speed the game up
+- Eleven tiers, from Solar System to Causal Horizon. The high point is T6
+- Nothing one can buy slows the loss or changes the long number
+- Act 1 is T1 to T6, Act 2 is T7 to T11. After T6 there are no new kinds of upgrades and no extras
+- What was not bought before a tier-up is gone for good
+- No way of buying lets a tier run away without end. Every tier is tested with free spenders, not only with the simulated buyers
+- Real names and real facts only
 
-### Inversion-curve target — all 10 tiers (long-burn lock, refined 2026-05-11)
+### How long each tier should take
 
-**Refined 2026-05-11.** Continuous-bot active-time targets retired. Calibration is now against **calendar time at engagement profile**, not continuous active minutes. The shape (T5 peak, T8/T9 inversion, Completion/Threshold contrast) is unchanged.
+Numbers are tuned against **calendar time for a kind of player**, not against minutes of continuous play. The pace of T3 and T4 stays as it is.
 
 #### Three engagement profiles
 
@@ -93,7 +93,9 @@ Verified solar mass targets per tier — **science-director name-grounded valida
 
 Total active engagement at the Engaged profile: ~25-30 hours across the Completion playthrough; ~15-20 hours for Threshold.
 
-#### Per-tier calendar targets (Engaged Completion path baseline)
+#### Calendar targets per tier (engaged player)
+
+*Comp* buys everything, *Thr* buys only what the next tier needs. The rows from T6 on are a first guess: how long the second half is was never decided on purpose and is an [open point](open-points-t6-to-t11.md).
 
 | Tier | Engaged Comp calendar | Engaged Thr calendar | Notes |
 |---|---|---|---|
@@ -102,15 +104,15 @@ Total active engagement at the Engaged profile: ~25-30 hours across the Completi
 | T3 | 24-48 hours | 22-44 hours | **Dwarf Spheroidal** — first patient-universe return, "almost entirely invisible, almost entirely gravity" |
 | T4 | 1-2 days | 1-1.5 days | Galactic Arm — the climb begins |
 | T5 | 3-4 days | 2-3 days | Galaxy — galaxy emerges |
-| **T6 PEAK** | **5-7 days** | **3-5 days** | Local Group — **THE PEAK**, strategic choice locks here, Act 1 → Act 2 transition |
-| T7 | 4-6 days | 4-6 days | Galactic Cluster — descent begins (Eridanus Reach pivot) |
+| **T6** | **5-7 days** | **3-5 days** | Local Group — **the high point**; no extras after it |
+| T7 | 4-6 days | 4-6 days | Galactic Cluster — the descent begins; the first great loss |
 | T8 | 5-7 days | 5-7 days | Supercluster — descent body |
-| T9 | 4-6 days | 6-8 days | Filament — approaching inversion |
-| **T10** | **3-4 days** | **7-10 days** | Cosmic Web — **INVERSION** (Completion compresses) |
+| T9 | 4-6 days | 6-8 days | Filament |
+| **T10** | **3-4 days** | **7-10 days** | Cosmic Web — counted from the beginning, buying everything has become the faster way |
 | T11 | 2-3 days | 8-12 days | Causal Horizon — contemplative end, asymptote |
 | **Total** | **~5-6 weeks** | **~7-8 weeks** | (~28-41 days Comp / ~37-54 days Thr) |
 
-**Both paths are first-class endings.** The Act 2 inversion is narrative truth, not a tuning artifact to smooth out. Sim-tuner calibrates to the engagement-profile table above, not to continuous-bot minutes.
+**Both ways to play are right.** That buying everything becomes the faster way is meant; it is not a mistake to tune away.
 
 ### 1.6 The investment-amplification mechanic
 
@@ -120,10 +122,10 @@ Recognize this as a design feature, not noise:
 
 Threshold and Completion paths emerge from this mechanic naturally:
 
-- **Completion = high investment in Act 1 = faster idle accumulation in Act 2** (the inversion).
-- **Threshold = minimum investment = drawn-out Act 2** (the slow meditation ending).
+- **Buying everything** = much invested in Act 1 = faster growth in Act 2.
+- **Buying only what is needed** = little invested = a long, slow Act 2.
 
-The inversion at the INVERSION tier (T10 Cosmic Web under the 11-tier ladder) isn't just narrative — it falls out of the patient universe math. Calendar time depends on engagement profile; engagement profile and investment behavior together determine which path the player walks. **CD-2/NEW-1 reframe locked 2026-05-13:** the inversion lands ON A SINGLE PLAYTHROUGH at the INVERSION tier, not across two compared playthroughs. The pre-peak curve need not be calibrated to a tight Comp-vs-Threshold ratio — the per-tier gap in Act 1 is a *felt opportunity cost* (the player feels completionist purchases as a real save-time decision without being told it matters), not a *measured asymmetry* anyone observes.
+That the two ways cross at T10 falls out of this by itself. One player should feel it in one game; nobody compares two. So the gap between the two ways is tuned tightly only at T6 (about even), T10 and T11. Before T6 it only has to feel like a real cost.
 
 ---
 
@@ -131,42 +133,40 @@ The inversion at the INVERSION tier (T10 Cosmic Web under the 11-tier ladder) is
 
 ### Upgrade types
 
-Three kinds of upgrades, with different roles:
+Two kinds of upgrades, and the step between tiers:
 
-- **Stackable upgrades** — buy multiple times; each level adds a multiplier or additive bonus. The bread and butter of an idle game's "number-go-up." Example: *Tidal Streams* — each level adds another autoclicker. Always available within their tier; cost scales with each purchase.
-- **One-shot upgrades** — buy once, permanent. Big moments. Example: *Dark Matter Halo* — a singular structural upgrade that changes how passive accumulation works. Often gated behind specific conditions (reach Tier 4, accumulate X Mass at once).
-- **Tier transitions** — special one-shots that advance you to the next scale. Cost Consolidation, not Mass. Triggers the camera pull-out, the tier-transition flavor line, the audio chain advancement, and unlocks a new batch of upgrades.
+- **Stackable upgrades** — buy multiple times; each level adds a multiplier or additive bonus. Example: *Solar Wind*. Always available within their tier; cost scales with each purchase. One tap buys one level.
+- **One-shot upgrades** — buy once, permanent. Big moments, with a name of their own. Example: *Open Cluster*. Certain ones fill the progress line.
+- **Tier-ups** — not an upgrade. When the progress line is full, *Consolidate* appears. It costs nothing. It starts the camera move, the arrival line and the next track, and brings the next tier's upgrades.
 
-### Resource flow
+### Mass and the progress line
 
-- **Mass** comes from clicking and from passive accumulation. Spent on most upgrades.
-- **Consolidation** comes from one-shot upgrade purchases (each one-shot rewards a small amount) and from tier-transition completions (each one rewards a moderate amount). Spent only on tier transitions and a small number of high-impact one-shots.
+- **Mass** comes from tapping and by itself. It pays for every upgrade and is the only thing one spends.
+- **Consolidation** is how far the progress line is filled. It grows only when certain named upgrades are bought (Galactic Bulge adds a little with each level). It cannot be spent or collected in any other way, and it never empties: a new tier begins about a third full (visual-design.md §11).
 
-This keeps Consolidation feeling *significant* — you don't grind for it the way you grind for Mass. It accumulates as a side effect of meaningful progress.
+This leads players to the named upgrades, which carry the best sights and lines.
 
 ### Unlock structure
 
-Each tier transition unlocks a new batch of 4–8 upgrades. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be repurchased or releveled. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
+Each tier brings 7 to 10 new upgrades. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, when *Consolidate* first appears. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
 
-### Tier transitions
+### Tier-ups
 
-A tier transition is the one upgrade purchase that *isn't* in the upgrade menu. It appears as its own moment when the player has accumulated enough Consolidation. A small persistent prompt appears in the UI when a transition is available. The player chooses when to take it — there's no auto-advance. (Some players will defer transitioning to maximize Mass accumulation at the current scale; this is intentional and fine.)
+A tier-up is not in the upgrade menu. The button *Consolidate* appears when the progress line is full, and a hurried tap does not trigger it. The player chooses when to press it; the game never moves on by itself. (Some players will wait and gather more mass first; this is intentional and fine.)
 
 ### Autoclickers
 
-Several upgrades function as autoclickers — they trigger periodic "pulls" automatically. These should *visually* show themselves: when *Tidal Streams* fires, the player sees a small pulse on screen, just like a manual click. The player should always feel like things are happening, even when idle.
+Several upgrades pull by themselves. They are seen working: something flows, falls or runs, calmly. Single pulls are not shown; in a finished T4 there are more than fifty every second. On the screen their rate is given as automatic taps per second.
 
 ### Click multipliers
 
-The player's click power scales linearly with click upgrades. The number on the button isn't shown, but the *reactivity* of the scene reflects it — bigger clicks = bigger visual pulses.
+The mass of a tap grows with the click upgrades and is the same wherever the tap lands. Which upgrades strengthen it can be seen in the tap itself (visual-design.md §3).
 
 ### Tiered consolidation as formal device
 
-A variant of the one-shot upgrade introduced at T3: **tiered consolidation**. A single consolidation-bearing upgrade with multiple levels, each contributing partial consolidation + Mass cost; no flat per-second output. The upgrade is a pure progress purchase that the player walks up one level at a time. T3's **Galactic Bulge** is the first instance — 7 levels × 0.30 consolidation each.
+An upgrade that fills the progress line in several steps: **Galactic Bulge** in T4, seven levels of 0.75 each. Each level is a new state of the center and has a line of its own.
 
-This is **not** a per-tier default rhythm. It is reserved for selected formal-rhyme uses — T3 (a structure densifying, climbing) and T7 or T8 (a structure unmaking itself, descending). Same mechanical gesture, opposite direction. Used twice across the game, it becomes a structural device — the **awful symmetry**: the gesture that built in Act 1 returns in Act 2 to unmake. Other tiers retain the pure one-shot consolidation model unless a specific formal use case warrants the pattern.
-
-*Note (2026-05-11 long-burn shift):* The T7/T8 tiered consolidation specifics are stale pending T5-T10 redesign. The awful-symmetry principle remains; its T7/T8 instantiation will be revisited as part of the T6-T10 redesign pass. Per CD-6, the redesign must respect "no completionist upgrades after T5" — the tiered-consolidation device returns in Act 2 as baseline structural progress, not as a path-distinguishing investment.
+This is **not** the pattern for every tier. The idea behind it is a rhyme: the gesture that builds something in seven steps in Act 1 returns once in Act 2, in T7 or T8, where something comes apart step by step. If it returns, it is not an extra that only some players buy. See the [open points](open-points-t6-to-t11.md).
 
 ### Soft caps and the descent
 
@@ -181,15 +181,15 @@ Each tier has a mix of:
 - 1–2 **click power** upgrades (Mass per click)
 - 1–2 **autoclickers** (special pull events)
 - 1–2 **one-shots** (structural, named, memorable)
-- 1 **tier transition** (advances to next tier; costs Consolidation)
+- certain named upgrades that together fill the progress line
 
 Counts are rough — some tiers have more, some fewer, depending on what's interesting at that scale.
 
 ---
 
-### Tier 1 — Solar System (tutorial)
+### Tier 1 — Solar System
 
-Light upgrade content. The goal here is to teach the loop: click, accumulate Mass, buy upgrade, watch number go up, feel good. The first 10 minutes of gameplay live here.
+Light upgrade content. The goal here is to teach the loop: tap, gather mass, buy an upgrade, watch what changes. The first 10 minutes of gameplay live here.
 
 **Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, fading in as the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
 
@@ -199,11 +199,11 @@ Light upgrade content. The goal here is to teach the loop: click, accumulate Mas
 | **Asteroid Belt** | Stackable passive | +Mass/sec | *This rock has circled us since before the planets were finished. For a million years Jupiter has stretched its path, and today it comes apart in our light.* |
 | **Stellar Coupling** | Stackable click | +Mass/click | *Every second, the Earth falls three millimeters toward us. Every second, it misses.* |
 | **Magnetosphere** | Stackable, max-5, completionist | +Mass/sec | *Our wind parts around an invisible shell and goes on. Inside is one small world, and all the life we know of.* |
-| **Orbital Resonance** | One-shot | Passive rate +25% (`allMps: 1.25`) | *Once in its long year, Pluto comes inside Neptune's path. Neptune is always elsewhere. We hold them both, and in four billion years they have never met.* |
-| **Heliopause** | One-shot | Unlocks Tier 2 transition | *Our wind ends here. Our pull does not. Beyond this edge, the rest of the galaxy waits.* |
+| **Orbital Resonance** | One-shot, progress 0.4 | Passive rate +25% (`allMps: 1.25`) | *Once in its long year, Pluto comes inside Neptune's path. Neptune is always elsewhere. We hold them both, and in four billion years they have never met.* |
+| **Heliopause** | One-shot, progress 0.6 | Fills the rest of the line to T2; Stellar Coupling ×1.5 | *Our wind ends here. Our pull does not. Beyond this edge, the rest of the galaxy waits.* |
 | **First Photons** | One-shot, completionist | +Mass/sec, and more from every click | *Light, finally, at our surface. It set out from the core more than a hundred thousand years ago. The Earth is eight minutes away.* |
 
-Tier transition cost: small Consolidation amount (tutorial-friendly).
+Progress line: 0.4 + 0.6 = 1.0 (T1 threshold).
 
 ---
 
@@ -273,11 +273,11 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 - p4 (engaged × thr-rusher)   p50 = 4h 41m (✓ in band)
 - p15 (hyper-onboard × comp-hoarder) DNF 10/10 ✓ (patient universe preserved)
 
-**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13 (see `feedback_strategic-completion-lens.md`), pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is reserved for PEAK tier (~parity), INVERSION tier (Comp materially faster), and final tier endings. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
+**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13 (see `feedback_strategic-completion-lens.md`), pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is kept for T6 (about even), T10 (Comp clearly faster) and T11. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
 
 **Reading B interpretation — preserved under iter #24, more comfortably than at iter #23:**
 - **Structural-completion peak (Threshold path, OC purchase) ≈ 950 M☉** → Pleiades-class named scale.
-- **Post-structural-completion peak (Completion path, WR clean-up) ≈ 1748 M☉** → ~1.84× the named scale during the completionist clean-up phase. The "you gathered every scrap" identity stays felt without straying as far from the named scale as iter #23's 4.5× did. Honors Reading B(a) more comfortably.
+- **Post-structural-completion peak (Completion path, WR clean-up) ≈ 1748 M☉** → ~1.84× the named scale during the completionist clean-up phase. Close enough to the named scale, unlike iter #23's 4.5×. Honors Reading B(a) more comfortably.
 
 *Feel-tuning history.* Pre-2026-05-13 (spreadsheet-era v5-M values + Stellar Kinematics selfMps lift 1.10 → 1.115 on 2026-05-11): T2 gap landed at +95.8/+89.0% within the +80-100% band; T2 played at the pre-M☉ scale (peak ~135,000 M☉). The 2026-05-13 morning long-burn retune (iter #1-#13) ÷135 rescale on all numerical fields plus the OC bump to 950 (for patient-universe) and ML bump to 0.060 (for click share) implements the M☉ denomination + Reading B peak anchor + patient-universe rule. The 2026-05-13 afternoon iter #14 pass lifted Moving Group cost 333 → 1000 (with proportional baseMps preservation 0.119 → 0.358) to grow the Comp-vs-Thr gap from +4.8% → +5.8%. The 2026-05-13 iter #23 pass added the **Wolf-Rayet Star** completionist stackable (max-3, addMpc, no synergies, buy-order slot 10) at initCost=4500 costGrowth=1.00 addMpc=0.025 to widen the gap to +42.5% — but at the cost of Comp peak climbing to 4494 M☉ (4.5× the named scale). The 2026-05-13 iter #24 tune-down (same day, post the CD-2/NEW-1 reframe that retired the per-tier gap target as load-bearing) lowered WR initCost 4500 → 1750 to land Comp peak at ~1748 M☉ (~1.84× named scale) with the gap falling out at +5.1% — informational only. Stellar Kinematics' 1.115 selfMps exponent and WR's flat costGrowth preserved. MG iter #14 lift to 1000 preserved.
 
@@ -285,7 +285,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 ### Tier 3 — Dwarf Spheroidal *("almost entirely invisible, almost entirely gravity")*
 
-**Locked 2026-05-13 evening — Step D numerical calibration landed.** New bridge tier at ~10⁵-10⁷ M☉ between T2 Stellar Neighborhood (10³) and T4 Galactic Arm (10¹⁰). The **first patient-universe return tier** — the player ends a session in T3 and returns tomorrow to accumulated mass. Calendar target: 24-48h Engaged Comp / 22-44h Engaged Thr. Defining physics: **dark-matter-dominated** (Draco M/L ~440 — the luminous part is the small part). The tier is where the narrative beat *"almost entirely invisible, almost entirely gravity"* lands (Draco Dwarf); mechanically it's where the design's **hidden-mechanics signature pattern** (see design-notes.md §9) first manifests via the Subhalo upgrade. Numerical values calibrated by sim-tuner Step D iter #10 (2026-05-13 evening) — 10 iterations across one-shot mass costs and the Subhalo cost-growth lever, with α and β at their anchor values. On 2026-12-23 Subhalo and Population II got lower limits and synergy B went from +0.03 to +0.015 per level (see "Calibration outcomes" below).
+**Locked 2026-05-13 evening — Step D numerical calibration landed.** New bridge tier at ~10⁵-10⁷ M☉ between T2 Stellar Neighborhood (10³) and T4 Galactic Arm (10¹⁰). The **first patient-universe return tier** — the player ends a session in T3 and returns tomorrow to accumulated mass. Calendar target: 24-48h Engaged Comp / 22-44h Engaged Thr. Defining physics: **dark-matter-dominated** (Draco M/L ~440 — the luminous part is the small part). The tier is where the narrative beat *"almost entirely invisible, almost entirely gravity"* lands (Draco Dwarf); mechanically it's where dark matter first does its work, in the Subhalo upgrade. Numerical values calibrated by sim-tuner Step D iter #10 (2026-05-13 evening) — 10 iterations across one-shot mass costs and the Subhalo cost-growth lever, with α and β at their anchor values. On 2026-12-23 Subhalo and Population II got lower limits and synergy B went from +0.03 to +0.015 per level (see "Calibration outcomes" below).
 
 **Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, fading in as the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
 
@@ -294,9 +294,9 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
 | 1 | **Population II** | passive +Mass/sec | 25,000 | 1.135 | 20 | `baseMps: 8.0, selfMps: 1.12` | Synergy provider B: × Subhalo `1 + 0.015 × level` (additive). *Old stars, metal-poor, made before the universe had much else to make them from. The heavier ones burned out long ago. This is the light of survivors.* |
-| 2 | **Subhalo** *(DM-signal — hidden-channel mechanic)* | hidden multiplier on prior-tier MPS carry | 40,000 | 1.16 | 10 | `carryMpsMult: 1.08` (α=1.08 per level, Visible band lower edge, user-ratified). No contribution to its own MPS/MPC/APS row. | Receives synergies B (Population II, additive `1 + 0.015 × level`) and C (T2 Brown Dwarf, additive `1 + 0.03 × level`). Synergies compound the per-level coefficient BEFORE exponentiation, so every level pays back more than its price grows: `maxLevels` is what bounds it. *The dark matter was here first. The gas fell in after it and became stars. We are the part that lit.* |
+| 2 | **Subhalo** *(dark matter)* | multiplier on what earlier tiers give per second | 40,000 | 1.16 | 10 | `carryMpsMult: 1.08` (α=1.08 per level, chosen by the owner). Its effect is part of the rate on the screen. | Receives synergies B (Population II, additive `1 + 0.015 × level`) and C (T2 Brown Dwarf, additive `1 + 0.03 × level`). Synergies compound the per-level coefficient BEFORE exponentiation, so every level pays back more than its price grows: `maxLevels` is what bounds it. *The dark matter was here first. The gas fell in after it and became stars. We are the part that lit.* |
 | 3 | **RR Lyrae** | click +Mass/click | 60,000 | 1.34 | 99 | `addMpc: 12.0` | Receives synergy A (Orphan Stream ×1.5 flat). Magnitude tuned for steep witness-phase engagement curve (`perTierEngagement[3] = 0.15`); click income share stays small (~1.5 M/s vs ~1000+ M/s passive carry) — clicking is decorative at T3 by design. *This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end.* |
-| 4 | **Velocity Dispersion** *(DM-signal, completionist)* | APS (autoclicker), **completionist max-5** | 400,000 | 2.05 | 5 | `addAps: 0.20` | Synergy provider: × Population II 1.10/lvl (cross-stat completionist-extension, mirrors T4 HVC → DLD shape). Five serial saves post-Consolidation for the Comp-path completionist arc. *The stars here move too fast for their own weight to hold them, and they have not scattered.* |
+| 4 | **Velocity Dispersion** *(completionist)* | APS (autoclicker), **completionist max-5** | 400,000 | 2.05 | 5 | `addAps: 0.20` | Synergy provider: × Population II 1.10/lvl (cross-stat completionist-extension, mirrors T4 HVC → DLD shape). Five serial saves post-Consolidation for the Comp-path completionist arc. *The stars here move too fast for their own weight to hold them, and they have not scattered.* |
 
 **One-shots (4) in order:**
 
@@ -304,7 +304,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 |---|---|---|---|---|---|---|
 | 5 | **Orphan Stream** | One-shot | 0.9 | 100,000 | none (synergy-only) | Synergy A provider (×1.5 flat → RR Lyrae). Smallest consolidation-bearing one-shot; first early-tier gate piece. *This ribbon of stars was once a galaxy. We are not certain which.* |
 | 6 | **Sculptor Dwarf** | One-shot | 1.5 | 400,000 | none | Reserved slot for a future T3 → T4 cross-tier synergy provider (per design intent; no synergy declared yet). Mid-cost mass gate between Orphan Stream and the bigger walls. *We can look straight through this galaxy and see others far behind it. Its stars are that few, that far apart, and still held.* |
-| 7 | **Draco Dwarf** *(DM-signal, completionist anchor)* | One-shot, **completionist** | 0.0 | 8,000,000 | `allMps: 1.42` | Pure passive completionist anchor — mirrors T4 Globular Cluster role at T3 scale. Carries the tier's emotional weight. Cost sits above the transition gate so the Comp-path purchases Draco post-Consolidation. *Draco is almost entirely invisible, almost entirely gravity. Its stars only show where it is. So do ours.* |
+| 7 | **Draco Dwarf** *(completionist anchor)* | One-shot, **completionist** | 0.0 | 8,000,000 | `allMps: 1.42` | Pure passive completionist anchor — mirrors T4 Globular Cluster role at T3 scale. Carries the tier's emotional weight. Cost sits above the transition gate so the Comp-path purchases Draco post-Consolidation. *Draco is almost entirely invisible, almost entirely gravity. Its stars only show where it is. So do ours.* |
 | 8 | **Sagittarius Stream** *(T3→T4 transition gate)* | One-shot | 3.85 | 2,500,000 | none | Largest consolidation, second-largest mass cost (Draco is bigger). The gate the Threshold path primarily aims for. Visible structure in the 3D scene (merger-in-progress). *A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path.* |
 
 **Synergies (3):**
@@ -317,16 +317,14 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 **Consolidation math:** 0.9 + 1.5 + 0.0 + 3.85 = **6.25** — matches engine `consolidationGrowth: 2.50`, T3→T4 budget = 1.0 × 2.5² = 6.25.
 
-#### Subhalo — first hidden-channel upgrade (Step C engine extension, Step D calibration)
+#### Subhalo — how dark matter works in the numbers
 
-The first upgrade in the game whose mechanical effect does NOT match its visible footprint. Subhalo declares a dedicated `carryMpsMult` engine field: the per-level coefficient multiplies **prior-tier MPS carry only** (`carryMps`), and contributes nothing to its own per-upgrade MPS/MPC/APS row. The mass counter rises faster than the visible stats line predicts; nothing in the scene names the source. Player perception: a quiet asymmetry between the counter and the stats line that the design never points at. Honors SD-2 (*dark matter is inferred, not rendered*) at the tier whose defining physics most demands it.
+Subhalo has an engine field of its own, `carryMpsMult`: each level multiplies **what earlier tiers give per second** (`carryMps`) and nothing else. It never adds stars to the scene; it shows only as bent light (visual-design.md §3). The rate on the screen includes what it adds, so the numbers are always right.
 
-- **α = 1.08 (carryMpsMult per level) — user-ratified 2026-05-13 (Visible band, lower edge per creative-director recommendation).** Iteration band ±20% (1.064 to 1.096); Step D landed at the anchor.
-- **β_B = 0.015, β_C = 0.03 (additive synergy coefficient per provider level).** Creative-director rationale: tight β preserves the "inferred, not rendered" feel; loose β would make synergy-stacking the optimal strategy and bury the dark-matter beat under spreadsheet optimization. User-ratified band ±50% around 0.03 (0.015 to 0.045); β_B sits at its lower edge since 2026-12-23.
-- **Compounding rule (Step C engine extension):** per-level coefficient compounds incoming synergies BEFORE exponentiation. `α_eff_per_level = α × (1 + β_B × N_Pop_II) × (1 + β_C × N_BD)`, then total hidden factor = `α_eff_per_level^N_Subhalo`. The factor multiplies `carryMps` only; `sumMps` (active-tier self·syn sum) is untouched. The provider walk reaches across tiers, so Subhalo continues to amplify carry after the player advances into T4+.
+- **α = 1.08 per level,** chosen by the owner on 2026-05-13. Allowed band ±20% (1.064 to 1.096).
+- **β_B = 0.015, β_C = 0.03 (additive synergy coefficient per provider level).** Small on purpose: larger ones would make stacking the bonuses the best way to play and bury the dark matter under arithmetic. Allowed band 0.015 to 0.045; β_B sits at its lower edge since 2026-12-23.
+- **Compounding rule (Step C engine extension):** per-level coefficient compounds incoming synergies BEFORE exponentiation. `α_eff_per_level = α × (1 + β_B × N_Pop_II) × (1 + β_C × N_BD)`, then the total factor = `α_eff_per_level^N_Subhalo`. The factor multiplies `carryMps` only; `sumMps` (active-tier self·syn sum) is untouched. The provider walk reaches across tiers, so Subhalo continues to amplify carry after the player advances into T4+.
 - **Cross-tier synergy C** (T2 Brown Dwarf → T3 Subhalo) is the second cross-tier synergy in the game. The first was T2 Local Bubble → T4 HII Region (this synergy lives in the renumbered T4 slate; pre-2026-05-13 ladder reshape, HII Region was T3 and the synergy was the original T3 cross-tier introduction).
-- **Reusable pattern.** The hidden-channel shape is reusable for later hidden mechanics (dark matter at galaxy scales, dark-energy pressure at causal-horizon scales). See design-notes.md §9 for the broader hidden-mechanics design pattern.
-- **Subhalo UX surfacing — named parallel workstream alongside T4 retune (promoted from "Phase 2 deferred" 2026-05-13 evening per CD T1-T3 holistic review).** Becoming structurally load-bearing for T3: the mechanic only lands creatively if the player can perceive the asymmetry, and at T3 the raw mass-vs-stats delta is small enough that a player on their natural 24-48h calendar return may register the surge as just "mass grew offline, like always." Engineering-director + creative-director scoping pass to land in parallel with T4 numerical retune; ideally locked before T5-T6 hidden-channel candidates are designed. Open affordance options: a "Dark contribution: estimated +X%" readout, a separately-tracked dark-channel total, a periodic narrator beat that names the discrepancy. Pattern solved once, reused across all hidden-mechanic instances.
 
 #### Calibration outcomes (2026-12-23: bounded for every way of buying)
 
@@ -372,7 +370,7 @@ On the moderate schedule all four become slower, the two completion buyers most:
 **Locked harnesses (post-Step-D verification):**
 - `save_migration_test`: 56/56 PASS (up from 53/53 — added v1/v2/v3 refused-load checks across the SAVE_VERSION 2→3 renumber and 3→4 rename bumps).
 - `validate_offline`: 38/38 PASS.
-- `validate_subhalo`: 28/28 PASS (NEW — identity, L1/L2/L3 parity, B/C synergy compounding, T3→T4 transition persistence, stat-display contract, offline integration, edge cases, purity, strategy VPC parity).
+- `validate_subhalo`: 28/28 PASS (NEW — identity, L1/L2/L3 parity, B/C synergy compounding, T3→T4 transition persistence, how the rates are shown, offline integration, edge cases, purity, strategy VPC parity).
 - `profiles_smoke`: 396/396 PASS.
 
 **Surfaced design tensions** (informational, not blocking):
@@ -392,7 +390,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
 | 1 | **Dust Lane Density** | passive +Mass/sec | 150,000 | 1.135 | 99 | `baseMps: 80, selfMps: 1.12` | Synergy provider B: × HII Region 1.06/lvl. *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.* |
-| 2 | **HII Region** | passive +Mass/sec | 240,000 | 1.135 | 99 | `baseMps: 120, selfMps: 1.12` | Glow effect; receives synergies B (within-tier from DLD) and D (cross-tier from Local Bubble). *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* **Synergy D variant** (Local Bubble buff active): *The cavity's edge sweeps the medium ahead of it. What collapses there becomes the next generation of stars. The bubble is older than us, and it has been preparing our nurseries.* |
+| 2 | **HII Region** | passive +Mass/sec | 240,000 | 1.135 | 99 | `baseMps: 120, selfMps: 1.12` | Glow effect; receives synergies B (within-tier from DLD) and D (cross-tier from Local Bubble). *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
 | 3 | **Proper Motion** | click +Mass/click | 450,000 | 1.34 | 99 | `addMpc: 160` | Receives synergy A (Sagittarius B2 ×1.5 flat). *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.* |
 | 4 | **Spiral Density Wave** | APS (autoclicker) | 600,000 | 1.42 | 99 | `addAps: 2.00` | First T4 APS. *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.* |
 | 5 | **High-Velocity Cloud** | APS (autoclicker), **completionist** | 3,000,000,000 | 2.05 | 5 | `addAps: 4.00` | Synergy provider C: × Dust Lane Density 1.10/lvl (cross-stat). Second APS family in T4 (completionist). **The biggest Comp-vs-Threshold lever in the slate** — its 3B mass commit and 5-level grind carry most of the path-split weight. *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.* |
@@ -420,7 +418,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 **Magnitude band:** T4 stackable flats sit at ~50–60× T2's first-stackable scale (DLD `baseMps: 80` × `selfMps: 1.12` vs T2 SK `baseMps: 2` × `selfMps: 1.115`; ramped output at typical play levels lands in the band). Stackable `initCost` opens in the 150K–600K Mass range; HVC (completionist stackable) sits ~10⁴× the entry stackable to keep its 5-level grind weighty against late-T4 carry-amplified income.
 
-**Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (calibration only tightens at PEAK / INVERSION / final tier; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
+**Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (tight only at T6, T10 and T11; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
 
 #### Calibration outcomes (prices of iter #9, 2026-05-14; results since T3 was bounded, 2026-12-23)
 
@@ -465,17 +463,19 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 ---
 
-### Tier 5 — Galaxy *("home, recognized")* *(was T4 pre-2026-05-13)*
+### Tier 5 — Galaxy *("home, recognized")*
 
-The third up-beat in the T1→T5 ascent. T3 was *the arm, turning* — a structure becoming legible from inside it. T4 is *the galaxy entire* coming into view: rotation, halo, bar, central black hole, satellites, the unseen scaffold, the corona that wraps it all. The pinwheel resolves. The player learns we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, the thing T3's Active Nucleus was foreshadowing), that small things orbit us (the satellites, falling for a long time), and that the assembled galaxy is wrapped in a million-degree envelope (the Hot Coronal Halo). The register stays confident, climbing — but the Dark Matter Halo tier-gate is the inhale before T5's peak exhale. The single shadow word inherited from T3 is *feed*; T4 echoes it exactly once at Fermi Bubbles (where physics demands it) and does not flood. T4 follows the standard one-shot pattern — no tiered consolidation upgrade (awful symmetry reserved for T7/T8).
+*Drafted, and next to be built. The upgrades stand. **The numbers below are a first pass from May 2026, from before the current scale of mass:** simulated players finish the tier in minutes instead of 2 to 4 days, so all of them get new values. The lines are old drafts too. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
+
+After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky (visual-design.md §3). Whether the game shows a black hole is open.
 
 **Stackables (5):**
 
 | # | Name | Type | Per-level effect | Synergy role | Notes |
 |---|---|---|---|---|---|
-| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 10000`, `selfMps: 1.12`, `initCost: 2M`, `costGrowth: 1.135`, `maxLevels: 99` (exponential per-level via selfMps; mirrors T3 DLD/HII shape) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
+| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 10000`, `selfMps: 1.12`, `initCost: 2M`, `costGrowth: 1.135`, `maxLevels: 99` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
 | 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 14000`, `selfMps: 1.12`, `initCost: 3M`, `costGrowth: 1.135`, `maxLevels: 99` | Receives B | Old metal-poor stars in roughly spherical distribution. *Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning.* |
-| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 2000`, `initCost: 6M`, `costGrowth: 1.34`, `maxLevels: 99` | none | Click at galaxy scale; parallels T1 Stellar Coupling / T5 Group Coupling (cross-tier click-upgrade naming family). *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
+| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 2000`, `initCost: 6M`, `costGrowth: 1.34`, `maxLevels: 99` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
 | 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 20`, `initCost: 10M`, `costGrowth: 1.42`, `maxLevels: 99` | Receives C (×1.10/lvl from Satellite Galaxies) | Real hydrodynamic model: gas rises from the disk and falls back as it cools. *Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it.* |
 | 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 40`, `initCost: 40B`, `costGrowth: 2.10`, `maxLevels: 5` | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving.* |
 
@@ -483,64 +483,42 @@ The third up-beat in the T1→T5 ascent. T3 was *the arm, turning* — a structu
 
 | # | Name | Type | Consolidation | Effect | Cost | Synergy role | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | **Bar Structure** | One-shot | **1.50** | (synergy-only — no flat output) | `initCost: 200M` | Provides A (×1.5 flat to Galactic Rotation) | MW is a barred spiral; matter funnels along the bar toward the bulge. Within-tier flat one-shot → passive stackable (mirrors T2 Binary Partner → Microlensing, T3 Sagittarius B2 → Proper Motion). *A great bar of stars and gas crosses our middle. Matter flows along it inward, slowly, from the disk's edge to the bulge. The shape decides the path.* |
-| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.50` | `initCost: 1.5B` | none | Pure passive completionist anchor — mirrors T3 Globular Cluster role at T4 scale. Two lobes of hot gas ~25,000 light-years above/below the disk; remnant of Sgr A* feeding ~5 Myr ago. The single T4 echo of T3's shadow word *feed* — physics-justified. *Two lobes of hot gas reach twenty-five thousand light-years above and below our disk. They are what the feeding left behind, five million years ago. The center is quieter now. The bubbles are still bright.* |
-| 3 | **Sagittarius A*** | One-shot | **1.50** | `baseMps: 800k` (boosted ×1.5 when AN owned via synergy D) | `initCost: 800M` | Receives D (cross-tier from T3 Active Nucleus) | The MW's supermassive black hole, 4 million solar masses. *Four million solar masses at our exact center. Quiet now, after the feeding. Massive, patient, ours.* |
-| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.30` AND `allMpc: 1.30`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 20B` | none — stands alone | Million-degree X-ray envelope of CGM wrapping the disk; ~200 kpc extent; observed by Chandra/XMM/eROSITA. **First compound-channel multiplier in the game** — intended to address click-engagement at late-tier without adding a dedicated click upgrade. (Calibration finding: at T4 scale, `allMpcCarry` from T1-T3 has compounded to ~1.56, so HCH's +30% allMpc lift contributes a small absolute increase relative to dominant passive MPS — click share at endgame remains <0.5%. Flagged as design tension for creative-director / engineering-director.) `allAps` channel deliberately untouched. *A million-degree envelope settles around the disk. Oxygen ions glow faintly in X-ray. The galaxy breathes out its own atmosphere and is warmed by it.* |
-| 5 | **Dark Matter Halo** | One-shot, **T5→T6 transition gate** | **12.625** (pre-renumber; rescaled ×2.5 to 31.5625 under the 2026-05-13 11-tier engine; largest Consolidation contribution; the gate) | `allMps: 1.80` | `initCost: 16B` | none | Unseen scaffold; gates T6 binding. The inhale before T6's peak exhale. *We are larger than we appear. A halo of unseen matter has cradled the disk since the beginning. The visible part was always the small part. Beyond the halo, more of us is moving toward us.* *(Was T4→T5 in the pre-2026-05-13 ladder.)* |
+| 1 | **Bar Structure** | One-shot | **3.75** | (synergy-only — no flat output) | `initCost: 200M` | Provides A (×1.5 flat to Galactic Rotation) | MW is a barred spiral; matter funnels along the bar toward the bulge. Within-tier flat one-shot → passive stackable (like T2 Binary Partner → Microlensing, T4 Sagittarius B2 → Proper Motion). *A great bar of stars and gas crosses our middle. Matter flows along it inward, slowly, from the disk's edge to the bulge. The shape decides the path.* |
+| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.50` | `initCost: 1.5B` | none | Pure passive completionist anchor, like T4's Globular Cluster. Two lobes of hot gas ~25,000 light-years above/below the disk; remnant of Sgr A* feeding ~5 Myr ago. Echoes T4's word *feed* once. *Two lobes of hot gas reach twenty-five thousand light-years above and below our disk. They are what the feeding left behind, five million years ago. The center is quieter now. The bubbles are still bright.* |
+| 3 | **Sagittarius A*** | One-shot | **3.75** | `baseMps: 800k` (boosted ×1.5 when AN owned via synergy D) | `initCost: 800M` | Receives D (cross-tier from T4 Active Nucleus) | The MW's supermassive black hole, 4 million solar masses. *Four million solar masses at our exact center. Quiet now, after the feeding. Massive, patient, ours.* |
+| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.30` AND `allMpc: 1.30`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 20B` | none — stands alone | Million-degree X-ray envelope of CGM wrapping the disk; ~200 kpc extent; observed by Chandra/XMM/eROSITA. The first upgrade that raises both the rate per second and the mass of a tap. In the first pass tapping still gave less than 0.5 percent of the income at the end of the tier; look at that again with the new numbers. `allAps` is left alone on purpose. *A million-degree envelope settles around the disk. Oxygen ions glow faintly in X-ray. The galaxy breathes out its own atmosphere and is warmed by it.* |
+| 5 | **Dark Matter Halo** | One-shot, **T5→T6 transition gate** | **31.5625** (the largest part of the progress line; opens the way to T6) | `allMps: 1.80` | `initCost: 16B` | none | The unseen mass that holds the galaxy together. The breath before the high point. *We are larger than we appear. A halo of unseen matter has cradled the disk since the beginning. The visible part was always the small part. Beyond the halo, more of us is moving toward us.* |
 
 **Synergies (3 within-tier + 1 cross-tier = 4 total):**
 
 | | Provider | → Target | Math | Kind |
 |---|---|---|---|---|
-| A | **Bar Structure** (T4 one-shot) | **Galactic Rotation** (T4 stackable) | × 1.5 flat | Within-tier: flat one-shot → passive stackable (mirrors T2 Binary Partner → Microlensing, T3 SagB2 → Proper Motion) |
-| B | **Galactic Rotation** (T4 stackable) | **Stellar Halo** (T4 stackable) | × 1.06 per level | Within-tier: stackable per-level same-family (both passive Mps; mirrors T2 Roche Lobe → Local Bubble, T3 DLD → HII) |
-| C | **Satellite Galaxies** (T4 completionist stackable APS) | **Galactic Fountain** (T4 stackable APS) | × 1.10 per level | Within-tier: stackable cross-stat completionist-extension (APS → APS; mirrors T3 HVC → DLD pattern in the completionist-extension role) |
-| **D** | **Active Nucleus** (T3 transition gate one-shot) | **Sagittarius A*** (T4 one-shot) | × 1.5 flat (multiplicative on Sgr A*'s `baseMps`) | **Cross-tier — NEW SHAPE: one-shot → one-shot.** T3's first cross-tier (D: Local Bubble → HII Region) was stackable → stackable. T4's cross-tier is the felt encoding of T3's *feeding center* sharpening T4's *named black hole*. Engine support diagnosis: no extension needed; resolves via existing `synergyMult` provider-list path (which already supports T2 LB → T3 HII). Sgr A* carries `baseMps`; AN's `synergies` array includes Sgr A*; live MPS computation multiplies Sgr A*'s self-contribution by 1.5 when AN is owned. AN is owned in both Comp-handoff and Thr-handoff scenarios (AN is the T3→T4 transition gate, non-completionist) so the cross-tier synergy fires unconditionally at T4. |
+| A | **Bar Structure** (one-shot) | **Galactic Rotation** (stackable) | × 1.5 flat | Within the tier, flat |
+| B | **Galactic Rotation** (stackable) | **Stellar Halo** (stackable) | × 1.06 per level | Within the tier, per level |
+| C | **Satellite Galaxies** (completionist stackable) | **Galactic Fountain** (stackable) | × 1.10 per level | Within the tier, per level |
+| **D** | **Active Nucleus** (T4 one-shot) | **Sagittarius A*** (one-shot) | × 1.5 flat on its `baseMps` | From T4 to T5: the *feeding center* of T4 strengthens the *named black hole* of T5. Everyone owns Active Nucleus in T5, because it opens the way there, so it always counts. |
 
-Hot Coronal Halo stands alone — no synergy involvement. The four-synergy network is already tight; HCH's role is the clean compound coefficient on the assembled galaxy, not more weave.
+Hot Coronal Halo stands alone.
 
-**Consolidation math:** Bar Structure 1.5 + Fermi Bubbles 0.0 + Sagittarius A* 1.5 + Hot Coronal Halo 0.0 + Dark Matter Halo 12.625 = **15.625** — matches engine `consolidationGrowth: 2.50`, T4→T5 budget = 1.0 × 2.5³ = 15.625.
+**Progress line:** Bar Structure 3.75 + Sagittarius A* 3.75 + Dark Matter Halo 31.5625 = **39.0625** = 1.0 × 2.5⁴. Fermi Bubbles and Hot Coronal Halo add nothing.
 
-**Structural note on Hot Coronal Halo consolidation = 0:** the v0.2 design draft floated "moderate-nonzero" consolidation for HCH. Sim-tuner's calibration pass identified that a completionist upgrade with positive consolidation creates a Threshold-impassable gate (Threshold-mode masks completionists, so any consolidation they carry becomes unreachable). The pattern across T1-T3 is uniform — every completionist upgrade is at consolidation 0 (T2 Moving Group, T3 Globular Cluster, T3 High-Velocity Cloud). HCH at 0.00 keeps that pattern and preserves Threshold-path reachability. The 2.5 consolidation slot was absorbed by Dark Matter Halo (10.125 → 12.625), making DMH the bigger and more decisive late-tier gate.
+**Why the extras add nothing to the line:** an extra that fills the progress line would shut out every player who buys only what is needed. No extra in T1 to T5 does.
 
-**Magnitude band:** T4 stackable flats sit ~250× T3's first-stackable scale (Galactic Rotation `baseMps: 10000` = 250 × DLD `baseMps: 40`). The design guideline of "50-60× T3" landed at first pass; iterative calibration found that the carry-over from T3 (carryMps ~662k at handoff) made stackables of that scale invisible (the bot ignored them, buying one per stackable and never returning). Raising T4 flats to 250× T3 produces sustained stackable engagement through the run while keeping the time-budget tractable.
-
-**Inversion-curve result (sim-tuner calibration, 100 cpm, engagement 1.0):**
-
-| Scenario | Threshold (T4-thr) | Completion (T4-comp) | Gap |
-|---|---|---|---|
-| Comp-handoff | 21:46 | 36:03 | **+65.6%** |
-| Thr-handoff | 39:33 | 54:50 | **+38.6%** |
-
-Comp-handoff gap **lands at upper band edge** (+65% target). Thr-handoff gap **falls below band** (~ +39% vs target +55-65%) — accepted as structural consequence of T4's snowball: completionist Δ is ~14-15 minutes in both handoffs, but proportionally smaller against Thr-handoff's larger base time (39:33 vs 21:46). The same Δ produces a wider gap on the lower base. T3 didn't show this asymmetry because T3's `allMps` carry was tamer; T4 picks up DMH ×1.80 + HCH ×1.30 stacking on top of all prior tiers' multipliers, producing endgame income high enough to absorb completionist cost similarly in both handoffs. cpm sensitivity flat (±0.5pp across 60/100/150 cpm). **T3 ripple: 0pp** (T3 +76.2% / +75.6% preserved exactly).
-
-**Tier-up flavor line (T4 → T5):**
-> *The pinwheel takes shape. Two hundred billion stars and the dust between them. From the inside, a galaxy looks like home. We can feel the next gravity already.*
-
-(First three sentences preserved from [`voice-samples.md`](voice-samples.md). Fourth sentence is **new** — the load-bearing inhale before T5's peak exhale. *"Next gravity"* names nothing T5 owns but points unambiguously forward.)
-
-**Optional ambient drift candidate for Hot Coronal Halo:**
-> *Three million kelvin. We can almost feel the warmth, two hundred kiloparsecs out.*
-
-(Drift-and-fade register per the six-surface flavor-text taxonomy in visual-design §7. Reserved for the brief post-purchase window. Real cosmology: ~3M K hot phase, ~200 kpc CGM extent. Verb-agency clean — *"we can almost feel"* in confession mode.)
-
-**Boundary protections:**
-- **T5 reserves:** Local Group, Andromeda, Triangulum, *"find the same gravity,"* *"fifty-four galaxies,"* *"the largest thing we have ever been,"* Tidal Streams visualization.
-- **T6 reserves:** Eridanus, *"we had not been counting,"* *"first thinning."*
-- **T7–T8 reserves:** tiered-consolidation formal device (awful symmetry).
-- **`feed` echo rule:** used exactly once at T4 (Fermi Bubbles, physics-justified); no flood.
-- **`allAps` channel** deliberately untouched in T4 multipliers; preserves asymmetric click vs autoclicker for late-tier player agency.
-
-**Transition cost:** T4→T5 unlocked via Dark Matter Halo at the locked gate cost `initCost: 16B`, consolidation 12.625. Composition reaches 15.625 (= 1.0 × 2.5³) on DMH purchase.
+**Kept for later tiers:**
+- **T6:** Local Group, Andromeda, Triangulum, *"find the same gravity,"* *"fifty-four galaxies,"* *"the largest thing we have ever been."*
+- **T7:** Eridanus, *"we had not been counting."*
+- **T7 or T8:** the second upgrade built in steps.
+- The word *feed* is echoed at most once in T5 (Fermi Bubbles).
 
 ---
 
-### Tier 6 — Local Group *(THE PEAK — most polish; emotional climax of Act 1)* *(was T5 pre-2026-05-13)*
+### Tiers 6 to 11 — old notes, not plans
 
-> **[REDESIGN PENDING — long-burn shift 2026-05-11.** The T5-T10 stubs below predate the long-burn lock and need full redesign. T5 peak remains the anchor. **T6-T10 has no completionist content** under the new "strategic choice locks at T5" load-bearing rule (CD-6). Existing stub upgrades are preserved here for lineage and to seed the redesign pass; numerical values, completionist designations, and tier-specific mechanics will all be revisited. See the inversion-curve target table in §1 for the new per-tier active-time targets and the Act 2 inversion encoding.]
+*Everything from here to the end of §3 was written in May 2026, before most of the rules. It is kept as raw material for the step in which T6 to T11 are planned together. Where it goes against [CLAUDE.md](../CLAUDE.md), CLAUDE.md wins. Known to be wrong: upgrades that slow the breaking apart (Coherence Shield, Vigil), new kinds of upgrades and extras after T6, invented names (Recession Compensation, Coherence Shield, Inertial Quiet, Last Reach), taps that move galaxies, and some of the science. The full list is in the [open points](open-points-t6-to-t11.md).*
 
-This tier exists in a state of climax. Upgrades are grand. Numbers are large. Visual feedback is overwhelming. Every purchase here should feel like a celebration. *And the hidden number begins to move.*
+### Tier 6 — Local Group *(the high point)*
+
+This tier exists in a state of climax. Upgrades are grand. Numbers are large. Visual feedback is overwhelming. Every purchase here should feel like a celebration. The long number still does not move.
 
 | Upgrade | Type | Effect | Description voice |
 |---|---|---|---|
@@ -550,16 +528,16 @@ This tier exists in a state of climax. Upgrades are grand. Numbers are large. Vi
 | **Group Coupling** | Stackable click | +Mass/click | *Each pull moves galaxies. We feel the entire group respond to our attention.* |
 | **Dwarf Galaxy Cascade** | Stackable autoclicker | Each level adds another small companion-galaxy autoclicker | *The smaller members of the group fall toward us in turn. Sextans, Draco, Leo I, Leo II. Each is a small inheritance.* |
 | **Velocity Dispersion** | One-shot | Adds a "click multiplier on streak" mechanic — rapid clicks build a small stacking bonus that decays | *The galaxies of our group orbit each other at various speeds. When we tug rhythmically, they answer in kind.* |
-| **Galactic Cluster** | One-shot | Unlocks Tier 6 transition | *Beyond the Local Group, a thousand other galaxies are organized into something larger. They have been waiting for us.* |
+| **Galactic Cluster** | One-shot | Opens the way to T7 | *Beyond the Local Group, a thousand other galaxies are organized into something larger. They have been waiting for us.* |
 
-The Tier 5 transition is the one with the **peak flavor line** in §3 of the main doc:
+The arrival line of T6 is the line of the high point:
 > *Andromeda answers. The Triangulum Galaxy answers. Fifty-four galaxies, after thirteen billion years apart, find the same gravity. We are the largest thing we have ever been. We are not yet what we will be.*
 
-*Note: Tidal Streams (originally drafted as a T2 stackable autoclicker in v0.1) is deferred to T5 reuse. Its v0.1 flavor — "Tendrils of matter flow toward us between actions. We do not need to be looking." — and its visualization (a small particle pulse on the playfield) remain valid for that reuse and are preserved here for reference.*
+*Note: Tidal Streams (first drafted for T2) was kept back for T6. Its old line — "Tendrils of matter flow toward us between actions. We do not need to be looking." is kept here as material.*
 
 ---
 
-### Tier 7 — Galactic Cluster *(the descent has begun, in voice — the player doesn't yet know; Eridanus Reach pivot lives here)* *(was T6 pre-2026-05-13)*
+### Tier 7 — Galactic Cluster *(the descent has begun; the first great loss comes here)*
 
 Mechanically still rewarding — large multipliers, big numbers, exciting purchases. But the descriptions begin to *quiet*. The narrator is starting to notice.
 
@@ -571,13 +549,13 @@ Mechanically still rewarding — large multipliers, big numbers, exciting purcha
 | **Galaxy Mergers** | Stackable autoclicker | Each level: galaxies in the cluster periodically collide, producing a burst of Mass | *Galaxies meet. Two become one. We had not realized how much of progress was things ending.* |
 | **Stripping** | Stackable passive | +Mass/sec — gas is "stripped" from infalling galaxies | *Falling galaxies leave their gas behind as they enter us. They arrive smaller than they were. We arrive larger.* |
 | **Cluster Coupling** | Stackable click | +Mass/click | *Each pull rearranges a thousand galaxies. We are not sure all of them want to be rearranged.* |
-| **Supercluster** | One-shot | Unlocks Tier 7 transition | *We have reached the largest organized thing we know. Beyond this scale, the universe is filaments and voids.* |
+| **Supercluster** | One-shot | Opens the way to T8 | *We have reached the largest organized thing we know. Beyond this scale, the universe is filaments and voids.* |
 
 *Note on the voice shift in this tier: descriptions begin to include small notes of doubt — "We had not realized..." "We are not sure..." These are the first cracks. The player may notice. Most won't.*
 
 ---
 
-### Tier 8 — Supercluster *(Act 2 has clearly begun)* *(was T7 pre-2026-05-13)*
+### Tier 8 — Supercluster *(Act 2 has clearly begun)*
 
 The cosmic web becomes visible in the scene. Upgrades are still mechanically grand but the language has fully turned. The narrator is mournful now, even when the player is buying powerful new abilities.
 
@@ -589,11 +567,11 @@ The cosmic web becomes visible in the scene. Upgrades are still mechanically gra
 | **Recession Compensation** | Stackable click | +Mass/click | *We pull harder against expansion. For now, we still gain ground.* |
 | **Gravitational Lensing II** | One-shot | Click multiplier; visual flourish (light bends visibly around the player's center) | *Light from distant structures bends toward us. We see things that are no longer there.* |
 | **Filament Junction** | One-shot | New autoclicker mechanic — pulses travel along filaments at intervals, granting small Mass bursts | *Where filaments cross, matter pools. We sit at one of these intersections now.* |
-| **Cosmic Web** | One-shot | Unlocks Tier 8 transition | *We see the structure of the universe. We see what we are becoming part of. We see how thin it has become.* |
+| **Cosmic Web** | One-shot | Opens the way to T9 | *We see the structure of the universe. We see what we are becoming part of. We see how thin it has become.* |
 
 ---
 
-### Tier 9 — Filament *(the title resonates — the player IS a Dark Filament)* *(was T8 pre-2026-05-13)*
+### Tier 9 — Filament *(the title resonates — the player IS a Dark Filament)*
 
 The first tier where the *upgrades themselves* hint at decline. Some have negative-flavored mechanical descriptions that the player has to choose anyway. Mechanically the game is still progressing; thematically the cracks are fully showing.
 
@@ -604,13 +582,11 @@ The first tier where the *upgrades themselves* hint at decline. Some have negati
 | **Tension** | One-shot | Click multiplier; mechanically pure gain | *We are stretched between distant nodes. The strain holds us together, for now.* |
 | **Wall Coupling** | Stackable click | +Mass/click | *Each pull moves the wall we are part of. The wall is thinner than it used to be.* |
 | **Final Approach** | One-shot | Major passive multiplier, but description signals diminishing returns | *Everything within reach has been pulled inward. We are running out of distant things.* |
-| **Causal Threshold** | One-shot | Unlocks Tier 9 transition | *Some galaxies have fallen out of our reach forever. We feel them go. We were not always paying attention.* |
-
-*The Causal Threshold tier transition is when the **Eridanus Reach** named-connection break occurs — the most important single moment in the game. (See §11 of main design doc.)*
+| **Causal Threshold** | One-shot | Opens the way to T10 | *Some galaxies have fallen out of our reach forever. We feel them go. We were not always paying attention.* |
 
 ---
 
-### Tier 10 — Cosmic Web *(late descent; INVERSION tier)* *(was T9 pre-2026-05-13)*
+### Tier 10 — Cosmic Web *(late descent)*
 
 Upgrades are now *small* in their mechanical contribution despite increasingly extreme percentages. *Inertial Quiet* offers +200% click power but the description says it doesn't matter. The math is the descent.
 
@@ -621,117 +597,75 @@ Upgrades are now *small* in their mechanical contribution despite increasingly e
 | **Last Reach** | Stackable autoclicker | Each level: occasional small Mass bursts from "remembered" structures | *We pull from places we no longer touch. Some of what we receive is the past.* |
 | **Coherence Shield** | One-shot | Slows the rate at which filaments break (NOT the hidden number itself — just the *visible* fragmentation in the scene) | *We hold what we can. The filaments cool more slowly when we attend to them.* |
 | **Quasar Echo** | One-shot | Click multiplier; visual flourish (a single bright distant pulse appears in the scene) | *A signal from before our current darkness. Light from a younger universe reminds us what bright was.* |
-| **Last Light** | One-shot | Unlocks Tier 10 transition. The description is the only one in the game that ends with an em-dash, mid-sentence. | *We reach for what is left. We hope—* |
+| **Last Light** | One-shot | Opens the way to T11. The description is the only one in the game that ends with an em-dash, mid-sentence. | *We reach for what is left. We hope—* |
 
 ---
 
-### Tier 11 — Causal Horizon *(endgame, final tier)* *(was T10 pre-2026-05-13)*
+### Tier 11 — Causal Horizon *(endgame, final tier)*
 
 Almost no new upgrades. The mechanical content has thinned because the game itself has thinned. A handful of small, mostly-cosmetic options exist for the player who wants to keep doing *something*, but the game is now primarily about watching.
 
 | Upgrade | Type | Effect | Description voice |
 |---|---|---|---|
 | **Vigil** | One-shot | Slows the visual fragmentation rate slightly. Cannot stop it. | *We watch. We do not look away. It is the only thing left we can do.* |
-| **Inventory** | One-shot | Reveals a small in-game text list of structures previously named in flavor text. (See §4 below.) | *We name what we remember. Names are the smallest acts of holding.* |
+| **Inventory** | One-shot | The list of what was lost. (See §4 below; whether it is bought or comes by itself is open.) | *We name what we remember. Names are the smallest acts of holding.* |
 | **Last Pull** | Stackable click | +Mass/click; effectively cosmetic at this scale | *We try, still. The trying is what we are.* |
-| **The End** | Single mechanical event, not really an upgrade — once available, the player can choose to "trigger" the final connection break. Not required; the universe will do it on its own eventually. The button just lets the player choose when. | *We can let go now, if we wish. The universe will go quietly either way.* |
+| **The End** | Not really an upgrade: a button that lets the player choose when the last connection breaks. Whether there is such a button is open. | *We can let go now, if we wish. The universe will go quietly either way.* |
 
 The endgame doesn't have an upgrade tree in the traditional sense. It has a small set of *acts of attention* — things the player can do to extend their watch, with full knowledge that nothing will halt the descent.
 
 ---
 
-## 4. The Inventory — Names of Lost Things
+## 4. The List of What Was Lost
 
-A new mechanical feature surfaced by drafting the upgrade tree: **the Inventory**.
+While the universe lives, the names of lost places appear in the narrator's lines and dissolve, and the player has no record of them. After the end, a list of everything that was lost appears and stays. It is the only record in the game.
 
-Throughout the game, named-connection breaks reference specific structures — the Eridanus Reach, the Boötes Filament, NGC 1300, M87, etc. These names appear in flavor text, then dissolve. The player has no record.
+- It gives players who reach the end a *thing*, something to look at after the universe has faded
+- It turns the rule that nothing can be read again into a payoff: *you couldn't see what you'd lost, until now*
+- In a second universe the names will be known
 
-The **Inventory** upgrade in Tier 10 reveals a small in-game list: every named structure the game has mentioned, in chronological order of their loss. It is the only retained record in the entire game. Acquiring it requires reaching the endgame, which most players will only do once.
-
-This serves several functions:
-- It rewards players who reach the end with a *thing* — something to look at after the universe has faded
-- It transforms the no-log rule from a limitation into a payoff — *you couldn't see what you'd lost, until now*
-- It deepens the second playthrough (if the player ever attempts one): they'll recognize names they read about in their first universe
-
-A small mercy. One of the few in the game.
+How it looks, what exactly it holds and how it comes: visual-design.md §9 and the [open points](open-points-t6-to-t11.md).
 
 ---
 
-## 5. Click Behavior Across the Game
+## 5. Taps Across the Game
 
-Click power and pull rate are governed by the upgrade tree, but the *physical experience* of clicking is governed by the visual feedback system in the visual design doc (§4 there).
+How a tap looks and how its strength rises to T6 and then fades is described in visual-design.md §4.
 
-A reminder of the curve, since it intersects gameplay:
-
-- **Tier 1–4:** clicks feel powerful and personal. Visual response is large.
-- **Tier 5:** clicks feel scale-changing. The peak.
-- **Tier 6–8:** clicks become grand but slower. Visual response shrinks.
-- **Tier 9–10:** clicks barely move anything.
-
-This means the *value* of clicking and the *feel* of clicking diverge in late Act 2. The player's click is *worth* more (high multipliers from late upgrades) but *does* less (the universe has thinned). The math says go up; the experience says go down. That contradiction is the descent in pure form.
+What a tap is *worth* and what it *does* part ways in late Act 2. It is worth more, through all the upgrades that raise it, but its light reaches less and less far. The numbers say up; the picture says down. That contradiction is the descent in pure form.
 
 ---
 
-## 6. Autoclicker Visualization
+## 6. What Upgrades That Pull by Themselves Look Like
 
-Several upgrades function as autoclickers — periodic automatic pulls. Each must visually announce itself when it fires:
+They are seen working, calmly: something flows, falls or runs on its own clock. Single pulls are not shown.
 
-- **Roche Lobe Overflow** (T2): a slow trickle of particles between two points; the donor and the accretor implied even when the visual abstracts both
-  - *Synergy B variant* (Local Bubble buff active): *Mass that crosses the Lagrange point does not all reach the companion star. The remainder enters the bubble, and the bubble is patient.*
-  - *Synergy C variant* (Brown Dwarf buff active): *Unseen mass disturbs the pair. Each perturbation tightens the orbit a little. The Roche lobe is filled, then filled again.*
-  - *Pending science check:* the Synergy B variant's claim that overflow mass "enters the bubble" is a soft physics claim — real overflow typically forms an accretion disk or expels via L2. Flagged for a future science-director verify pass; the line is locked for the current working draft.
-- **Spiral Density Wave**: a wave traveling along the visible spiral arm; the rhythm is the wave's passage through the arm
-- **High-Velocity Cloud** (T4): faint knots of neutral hydrogen falling onto the disk from clouds that hang above it (faint because real ones are; built 2026-12-23); discrete infall events, distinct from Spiral Density Wave's wave-along-arm rhythm — a second, sharper pulse layered against the first
-- **Satellite Galaxies**: each satellite emits a small pulse on its own rhythm
-- **Dwarf Galaxy Cascade**: stacked satellite pulses
-- **Galaxy Mergers**: occasional bright collision events between visible galaxies
-- **Galaxy Migration**: galaxies along the filament shift in small visible jolts
-- **Last Reach**: a faint pulse from somewhere off-frame; the player sees the *response*, not the source
+- **Roche Lobe Overflow** (T2): gas streams from one star to its companion, all the time
+- **Velocity Dispersion** (T3): stars leave short streaks in every direction
+- **Spiral Density Wave** (T4): broad crests run along the arm
+- **High-Velocity Cloud** (T4): gas falls onto the arm from faint clouds above it, each on its own clock
+- **Galactic Fountain** (T5) and **Satellite Galaxies** (T5): still to be made; gas that rises and falls back, small galaxies on their orbits
 
-*Tidal Streams (deferred to T5 reuse): a small particle pulse on the playfield. Visualization preserved from v0.1 for the eventual T5 placement.*
-
-Autoclickers shouldn't pile into noise — frequencies are tuned so the screen feels alive but never busy. Late-game autoclickers fire less often than early-game ones, mirroring the descent.
+In the second half they should become rarer ([open points](open-points-t6-to-t11.md)).
 
 ---
 
-## 7. Consolidation as a Gating Mechanism
+## 7. The Progress Line as the Gate
 
-Consolidation is earned in small amounts from one-shot upgrades and larger amounts from tier transitions themselves. The player accumulates Consolidation as a side effect of meaningful progression, not by grinding.
-
-This means:
-- A player who only does stackable Mass upgrades and never buys one-shots will earn Consolidation slowly
-- A player who pursues every one-shot will reach tier transitions faster
-- Tier transitions cost increasing amounts of Consolidation as the game progresses
-
-There's an implicit recommendation here: the player should be encouraged to engage with the named one-shots (which carry the strongest flavor and lore) by making them mechanically rewarding. The economy steers players toward the parts of the game with the best writing. The flavor *is* the reward.
+The line fills only through certain named upgrades. So a player who buys only the many-level upgrades does not get on, and one who goes for the named ones does. That is meant: the named upgrades carry the best sights and lines. The step to the next tier costs nothing. How much each tier needs grows by 2.5 per tier: 1.0, 2.5, 6.25, 15.625, 39.0625 and so on.
 
 ---
 
-## 8. What Is *Not* Here (deliberately deferred)
+## 8. What Is Still Missing
 
-These need a separate spreadsheet pass:
-
-- Exact Mass costs and scaling curves for stackable upgrades
-- Exact Consolidation costs for tier transitions
-- Click power vs passive accumulation balance per tier
-- Tuning of how many minutes/hours each tier takes
-- Soft cap formulas for late-Act-2 upgrades
-- Autoclicker tick rates
-- Idle vs active income ratio (a key idle-game knob)
-- Offline progress calculation (does Act 2 separation also happen while away?)
-
-The decision to defer these is intentional. Idle game balance is brutal and best done in a spreadsheet where you can simulate progression curves without writing code. That's the next step after this doc.
+- New numbers for T5, tested with free spenders as well as with the simulated buyers
+- Upgrades and numbers for T6 to T11, after they are planned
 
 ---
 
-## 9. Open Questions
+## 9. Decided Against
 
-1. **Should rare "discovery" events** appear in the upgrade menu? E.g., a one-shot that only appears after the player has been idle for a long time, or has clicked a certain number of times. Rewards engagement and curiosity. Could feel out of place. Probably skip for v1.
-2. **Should there be an upgrade preview system?** Showing the player what's coming next? Pro: gives them goals. Con: cheapens the unfolding of the tree. Probably skip — the disguise depends on the player not knowing what's coming.
-3. **Should *The End* in Tier 10 be a button at all?** Or should the universe simply end on its own when ready? Both have appeal. The button gives agency at the moment the player has none. The non-button is more on-theme.
-4. **Hidden upgrades** that only appear when certain conditions are met (e.g., the player hasn't clicked in 5 minutes; the player has reached Tier 7 without buying X). Could deepen replayability. Adds writing scope. Probably for v2.
-5. **The Inventory's contents** — should it include all named structures, or only the ones the player was "present" for? The latter is more poignant; the former is more useful. Probably the former, with an implicit sadness that even the ones lost while you were idle are listed there, with timestamps.
+- **Surprise upgrades** that only appear under certain conditions. They would feel out of place.
+- **A look ahead** at what comes next. The disguise depends on the player not knowing.
 
----
-
-*Next session candidates: the spreadsheet progression model (using this tree as input), the project scaffold, or the next batch of flavor lines.*
+*(What was still open here has moved to the [open points](open-points-t6-to-t11.md).)*
