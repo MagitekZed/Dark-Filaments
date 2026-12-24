@@ -2,7 +2,8 @@
 //
 // Who speaks and when is narrator.ts. Here a line is broken into rows, given its place
 // (linePlace.ts), lit by one wave of light (narrator.css) and faded out. It stands still. It
-// moves only if the menu opens or closes, or the window changes, while it is there.
+// moves only if the menu opens or closes, or the window changes, while it is there, and not
+// any more once it fades.
 //
 // The narrator's voice is serif and italic, fades, and is never kept on the screen (Two-voice
 // UI rule).
@@ -18,6 +19,8 @@ import './narrator.css';
 
 /** How wide a line may be, in pixels: the one that finds the better place is taken. */
 const WIDTHS = [340, 250], ARRIVAL_WIDTHS = [720, 560];
+/** In a window as low as a phone held sideways, few rows can matter more. */
+const LOW = 500, WIDTH_IF_LOW = 440;
 /** An arrival's line with more letters than this has smaller ones. */
 const LONG = 120;
 /** The soft edge of the wave and the room beside the letters, in em (narrator.css). */
@@ -59,12 +62,13 @@ const MARGIN = 24;
 /** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
  *  on its way there. The settings wheel, the long number, "Upgrades", and above that
  *  Consolidate, which may come at any time, in T1 with a line under it. */
-const WHEEL = 76, NUMBER = { width: 230, height: 150 }, UPGRADES = { width: 160, height: 56 };
+const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UPGRADES = { width: 160, height: 56 };
 const CONSOLIDATE = { width: 300, height: 52, line: 24 };
 
 function around(of: string): Parameters<typeof placeLine>[1] {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
+  const arriving = of === ARRIVAL, numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
   const under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
   const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
@@ -76,11 +80,12 @@ function around(of: string): Parameters<typeof placeLine>[1] {
     taken: [
       ...readouts,
       { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
-      { x: width - NUMBER.width, y: height - NUMBER.height, ...NUMBER },
+      { x: width - NUMBER.width, y: height - numberHigh, width: NUMBER.width, height: numberHigh },
       { x: (width - UPGRADES.width) / 2, y: height - UPGRADES.height, ...UPGRADES },
-      { x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready },
+      // It has just been pressed when a tier begins, and is not back so soon.
+      ...(arriving ? [] : [{ x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
     ],
-    ...whereabouts(of, innerWidth, innerHeight),
+    ...whereabouts(of, innerWidth, innerHeight, arriving),
   };
 }
 
@@ -119,20 +124,31 @@ function Line({ text, of, leaves }: Said) {
   const ruler = useRef<HTMLDivElement>(null);
   const [block, setBlock] = useState<(Block & Omit<Place<Block>, 'shape'>) | null>(null);
   const placed = useRef<Place<Block>>(null);
+  const leaving = leaves !== undefined;
 
   useLayoutEffect(() => {
+    if (leaving) return;
     const place = () => {
       const room = around(of), before = placed.current;
       // Once it is there it keeps its rows, as long as they fit, and the side they are set to.
       const shapes = before && before.shape.width <= room.free.width ? [before.shape]
-        : (arrival ? ARRIVAL_WIDTHS : WIDTHS).map((w) => setIn(ruler.current!, text, Math.min(w, room.free.width)));
+        : (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : WIDTHS).map((w) => setIn(ruler.current!, text, Math.min(w, room.free.width)));
       const { shape, ...where } = (placed.current = { ...placeLine(shapes, { ...room, from: before }), ...(before && { lean: before.lean }) });
       setBlock({ ...shape, ...where });
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [text, of, arrival, cover]);
+  }, [text, of, arrival, cover, leaving]);
+
+  // From wherever it is and however bright, also if it was fading already, only more slowly.
+  const shown = useRef<HTMLDivElement>(null), fade = useRef<Animation>(null);
+  useLayoutEffect(() => {
+    if (!leaves || !shown.current) return;
+    const { opacity, transform } = getComputedStyle(shown.current);
+    fade.current?.cancel();
+    fade.current = shown.current.animate([{ opacity, transform }, { opacity: 0, transform }], { duration: leaves, easing: 'ease-in', fill: 'forwards' });
+  }, [leaves]);
 
   let after = 0;
   const speed = block ? (block.rows.reduce((sum, r) => sum + r.width, 0) + EDGE * block.em) / waveMs(text) : 1;
@@ -151,13 +167,9 @@ function Line({ text, of, leaves }: Said) {
       <div ref={ruler} className={`${style} dfui-ruler`} aria-hidden />
       {block && rows && (
         <div
+          ref={shown}
           className={style}
-          style={{
-            width: block.width,
-            height: block.height,
-            transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)`,
-            ...(leaves && { opacity: 0, '--leaves': `${leaves}ms` }),
-          } as CSSProperties}
+          style={{ width: block.width, height: block.height, transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)` }}
           aria-hidden
         >
           {[' dfui-line-dark', ''].map((dark) =>
