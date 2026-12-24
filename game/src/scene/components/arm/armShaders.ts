@@ -18,11 +18,15 @@
 
 import { ARM } from './armMath';
 import { CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
+import { GLOW_FADE, GLOW_FALLOFF } from '../../feedback/tapGlows';
 
 const f = (x: number) => x.toFixed(6);
 
 export const CLOUD_SLOTS = 5;
-export const TAP_SLOTS = 16;
+// As many as a dozen taps a second keep in flight.
+export const TAP_SLOTS = 20;
+/** Across the glow under the finger, in units. */
+export const TAP_GLOW = 9;
 
 // Interstellar dust removes blue before red, so thin edges turn brown and only
 // the thick middle goes black.
@@ -30,9 +34,9 @@ export const EXTINCTION = 'vec3(0.62, 0.86, 1.12)';
 
 // armPos mirrors armPoint() in armMath.ts. waveAt is whatever is passing through;
 // uLag is how far behind a density-wave crest this layer answers, uBehind how
-// long it takes to settle.
+// long it takes to settle, uAnswer how strongly the whole arm answers.
 const ARM_GLSL = /* glsl */ `
-uniform float uTight, uLag, uBehind;
+uniform float uTight, uLag, uBehind, uAnswer;
 uniform vec4 uRipple[${RIPPLE_SLOTS}];
 uniform vec2 uCrest[${CREST_SLOTS}];
 float radiusAt(float s) { return max(${f(ARM.r0)} - s * ${f(Math.sin(ARM.pitch))}, 2.0); }
@@ -58,7 +62,7 @@ float waveAt(float s) {
     d /= d > 0.0 ? 5.0 : uBehind;
     w += uCrest[i].y * exp(-d * d);
   }
-  return w;
+  return w * uAnswer;
 }
 float ends(float s) {
   return smoothstep(${f(ARM.sOuter)}, ${f(ARM.sOuter + 9)}, s) * (1.0 - smoothstep(${f(ARM.sFade)}, ${f(ARM.sInner)}, s));
@@ -254,20 +258,28 @@ export const VS_FALL = freeSprites(
   'vis *= smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.88, 1.0, t)); vC = aCol * uGain * vis * k * k;',
 );
 
-// A tap: a soft glow where it landed, and a few motes drawn into the arm.
-export const VS_TAP = freeSprites(
-  `uniform vec4 uTapFrom[${TAP_SLOTS}]; uniform vec4 uTapTo[${TAP_SLOTS}];`,
+// A tap: a soft glow where it landed, and a few motes drawn into the arm, each taking
+// its own 1.0 to 1.6 s. uTapFrom.w is the glow's strength (feedback/tapGlows.ts):
+// where fast tapping already keeps a spot lit, the motes are dimmer too. uTapTo.w is
+// seconds since the tap.
+const TAPS = `uniform vec4 uTapFrom[${TAP_SLOTS}]; uniform vec4 uTapTo[${TAP_SLOTS}];`;
+export const VS_TAP_GLOW = freeSprites(
+  TAPS,
   /* glsl */ `
   int c = int(position.x + 0.5);
-  bool glow = position.y > 0.5;
-  // Seconds since the tap; each mote takes its own 1.0 to 1.6 s.
-  float t = glow ? uTapFrom[c].w : clamp(uTapFrom[c].w / (1.0 + 0.6 * aD.z), 0.0, 1.0);
-  vec3 loose = (vec3(aD.z, aD.w, position.z) - 0.5) * 3.0;
-  vec3 P = glow ? uTapFrom[c].xyz : mix(uTapFrom[c].xyz + loose, uTapTo[c].xyz + loose * 0.15, t * t * (3.0 - 2.0 * t));`,
+  float age = uTapTo[c].w;
+  vec3 P = uTapFrom[c].xyz;`,
+  `vis *= uTapFrom[c].w * ${GLOW_FADE}; vC = aCol * uGain * vis;`,
+);
+export const VS_TAP_MOTES = freeSprites(
+  TAPS,
   /* glsl */ `
-  float fade = glow ? smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.08, 0.6, t))
-                    : smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t));
-  vis *= fade;
+  int c = int(position.x + 0.5);
+  float t = clamp(uTapTo[c].w / (1.0 + 0.6 * aD.z), 0.0, 1.0);
+  vec3 loose = (vec3(aD.z, aD.w, position.z) - 0.5) * 3.0;
+  vec3 P = mix(uTapFrom[c].xyz + loose, uTapTo[c].xyz + loose * 0.15, t * t * (3.0 - 2.0 * t));`,
+  /* glsl */ `
+  vis *= smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t)) * mix(0.4, 1.0, uTapFrom[c].w);
   vC = aCol * uGain * vis * k * k;`,
 );
 
@@ -317,6 +329,7 @@ void main() {
 }`;
 export const FS_STAR = round('exp(-d * 5.0) - 0.0067');
 export const FS_GLOW = round('exp(-d * 4.5) - 0.0111');
+export const FS_TAP_GLOW = round(GLOW_FALLOFF);
 /** Flat on top: a glow with no hot spot in the middle. */
 export const FS_CALM_GLOW = round('(1.0 - d) * (1.0 - d) * (1.0 + 2.0 * d) * exp(-d * 1.2)');
 

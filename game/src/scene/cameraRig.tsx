@@ -21,7 +21,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { Vector3, type PerspectiveCamera } from 'three';
+import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { prefersReducedMotion } from './stage/reducedMotion';
@@ -36,6 +36,9 @@ export type { OrbitControlsImpl };
 export function useOrbitControlsRef() {
   return useRef<OrbitControlsImpl | null>(null);
 }
+
+/** 0 for a tall window (aspect 0.5 and narrower), 1 for a wide one (1.5 and wider). */
+const wideness = (aspect: number) => MathUtils.smoothstep(aspect, 0.5, 1.5);
 
 // ─── Curated drift ──────────────────────────────────────────────────────
 //
@@ -55,6 +58,8 @@ const DEFAULT_DRIFT_AZIMUTH = 0.7;
 
 export interface DriftFraming {
   fov: number;
+  /** Lens for a tall window, where `fov` would cut the scene off at the sides. */
+  tallFov?: number;
   baseDistance: number;
   height: number;
   lookAtY: number;
@@ -110,8 +115,8 @@ export function CameraDrift({
 
   const framing = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
-    if (typeof framingOverride === 'function') return framingOverride(aspect);
-    return framingOverride ?? pickDriftFraming(aspect);
+    const given = typeof framingOverride === 'function' ? framingOverride(aspect) : (framingOverride ?? pickDriftFraming(aspect));
+    return { ...given, fov: MathUtils.lerp(given.tallFov ?? given.fov, given.fov, wideness(aspect)) };
   }, [framingOverride, size.width, size.height]);
 
   // Layout effect, so the lens is right before the first frame is drawn; a
@@ -168,8 +173,7 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
   // The pose for this screen shape, as an offset from its target.
   const pose = useMemo(() => {
     const aspect = size.width / Math.max(1, size.height);
-    const x = Math.min(1, Math.max(0, aspect - 0.5)); // tall at 0.5, wide at 1.5
-    const t = x * x * (3 - 2 * x);
+    const t = wideness(aspect);
     const mix = (a: number, b: number) => a + (b - a) * t;
     const { tall, wide } = framing;
     const at = (k: 0 | 1 | 2) => mix(tall.position[k], wide.position[k]);

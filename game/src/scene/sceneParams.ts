@@ -65,6 +65,7 @@ export interface TierSceneParams {
    */
   cameraDrift?: {
     fov: number;
+    tallFov?: number;
     baseDistance: number;
     height: number;
     lookAtY: number;
@@ -136,12 +137,18 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     cameraFov: 46,
     cameraDrift: {
       fov: 46,
+      // On a phone the whole cloud fits, and no companion is ever out of frame. The
+      // lens, not the distance: farther out the camera would be among the sky's own
+      // stars.
+      tallFov: 64,
       baseDistance: 54.0,
       height: 7.0,
       lookAtY: 0,
       verticalAmp: 6.0,
       radPerSec: 0.0009,
-      initialAzimuth: 0.6,
+      // Opens where a phone has both companions whole and the Sagittarius Stream is
+      // a loop: a little further round, one looks straight along its bright head.
+      initialAzimuth: 1.65,
     },
     bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
   },

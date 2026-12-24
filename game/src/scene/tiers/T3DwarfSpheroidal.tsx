@@ -36,6 +36,23 @@ import { useNamedOneShots } from '../hooks/useNamedOneShots'
 // The dwarf spheroidal sits at the origin; clicks pull toward its center.
 export const DSPH_CENTER: [number, number, number] = [0, 0, 0]
 
+// What a tap draws in, sized for a camera 54 units out. Pale blue among all this
+// gold: a gold mote is one more star of the cloud, and the tap would go unseen.
+const TAP = {
+  particlesPerTap: 7,
+  particleSize: 0.6,
+  nearest: DSPH_NEAREST,
+  speedMin: 1.5,
+  speedMax: 5,
+  gravity: 13,
+  absorbRadius: 1.6,
+  minSpawnRadius: 5,
+  depthSpread: 3,
+  tint: { far: [1.2, 1.45, 1.9], near: [1.2, 1.45, 1.9] },
+  flash: 0.25,
+  glow: { width: 16, color: [0.12, 0.155, 0.22] },
+} as const
+
 // ─── Named one-shot registry (CD-7, generalized) ────────────────────────────
 //
 // useNamedOneShots(3) reports which named one-shots are owned and whether each
@@ -93,7 +110,10 @@ export function T3DwarfSpheroidal() {
         glowBoost={cloudGlow}
         center={DSPH_CENTER}
         radius={DSPH_RADIUS}
-      />
+      >
+        {/* Velocity Dispersion — the dark-matter smoking gun: isotropic motion. */}
+        <VelocityDispersion level={density.byName['Velocity Dispersion'] ?? 0} />
+      </DwarfSpheroidalCloud>
 
       {/* The stellar neighbourhood of T2, still here: a dozen of its stars, and
           whatever was gathered there. */}
@@ -111,9 +131,6 @@ export function T3DwarfSpheroidal() {
       {/* RR Lyrae — pulsating standard-candle variables embedded in the cloud. */}
       <RRLyraePulsators level={density.byName['RR Lyrae'] ?? 0} radius={DSPH_RADIUS * 0.78} />
 
-      {/* Velocity Dispersion — the dark-matter smoking gun: isotropic motion. */}
-      <VelocityDispersion level={density.byName['Velocity Dispersion'] ?? 0} radius={DSPH_RADIUS * 0.82} />
-
       {/* Named one-shots — tidal streams + companion dwarfs (CD-7), mounted off
           the owned-one-shot list with per-structure fresh-start fade-ins. */}
       {oneShots.map((m) => {
@@ -122,7 +139,7 @@ export function T3DwarfSpheroidal() {
       })}
 
       {/* Click feedback — matter pulled toward the cloud's dark matter well. */}
-      <PullParticles sunPosition={DSPH_CENTER} />
+      <PullParticles sunPosition={DSPH_CENTER} {...TAP} />
     </>
   )
 }

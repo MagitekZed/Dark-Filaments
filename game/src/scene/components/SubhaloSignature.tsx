@@ -74,6 +74,8 @@ export function SubhaloSignature({
   // Before the first engine snapshot nothing is known to be owned; what appears with
   // it was not just bought.
   const hydrated = useStore((s) => s.snapshot !== null)
+  // Behind the open upgrade sheet it holds: growing there it would go unseen.
+  const covered = useStore((s) => s.sheetOpen)
   const settled = useRef(false)
   const tmpCenter = useRef(new THREE.Vector3())
 
@@ -99,7 +101,7 @@ export function SubhaloSignature({
       const jump = !settled.current && (!freshStart || !hydrated)
       live.uIntensity.value = jump
         ? targetIntensity
-        : live.uIntensity.value + (targetIntensity - live.uIntensity.value) * Math.min(1, delta * 1.5)
+        : live.uIntensity.value + (targetIntensity - live.uIntensity.value) * Math.min(1, (covered ? 0 : delta) * 1.5)
     }
     if (hydrated) settled.current = true
     // Face the camera so the arcs stay tangential to the line of sight.

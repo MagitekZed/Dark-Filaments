@@ -196,7 +196,7 @@ export function T2StellarNeighborhood() {
       {movingGroup && <MovingGroup stars={MOVING_GROUP_TARGETS} direction={MOVING_GROUP_DIRECTION} />}
 
       {/* Click feedback — matter pulled toward the off-center player star. */}
-      <PullParticles sunPosition={PLAYER_STAR_POSITION} />
+      <PullParticles sunPosition={PLAYER_STAR_POSITION} depthRange={[13, 20]} />
     </>
   );
 }

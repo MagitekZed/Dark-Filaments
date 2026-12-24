@@ -32,7 +32,7 @@ export function T1SolarSystem() {
         <DeepStarfield />
       </SkyBackdrop>
       <SolarSystem />
-      <PullParticles sunPosition={[0, 0, 0]} />
+      <PullParticles sunPosition={[0, 0, 0]} depthRange={[13, 20]} />
     </>
   );
 }
