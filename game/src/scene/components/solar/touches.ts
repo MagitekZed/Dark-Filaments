@@ -6,7 +6,8 @@
 // is not answered here.
 
 import * as THREE from 'three';
-import type { Mote } from '../../feedback/mote';
+import type { Mote, Rgb } from '../../feedback/mote';
+import { HELD, least, lit, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
 import { COMET, NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './orbits';
 import { orbitAngle, PLANETS } from './planets';
 import type { SolarProgress } from './progress';
@@ -33,91 +34,60 @@ export type Touch =
 
 // ── what is touched ─────────────────────────────────────────────────────────
 
-/** Pixels a tap may miss by. A finger is blunt. */
-const SLACK = { finger: 16, mouse: 7 };
-/** Nothing is so small on screen that only a perfect tap would do. */
-const SMALLEST = 6;
 const BELT_SAMPLES = 180;
 /** The comet is lost to sight closer to the camera than this (Comet.tsx). */
 const COMET_FROM = 11;
 
 const p = new THREE.Vector3(), q = new THREE.Vector3();
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), BALL = new THREE.Sphere(new THREE.Vector3(), 1), RINGS = new THREE.Plane();
+const BALL = new THREE.Sphere(new THREE.Vector3(), 1), RINGS = new THREE.Plane();
 
 /** Everything is in the solar system's own units, with the sun at the origin. */
 export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number, finger: boolean, swell: number, now: SolarProgress, t: number): Touch | null {
-  const slack = finger ? SLACK.finger : SLACK.mouse;
-  /** Pixels from the tap, distance from the camera, and pixels to a unit there. */
-  const see = (v: THREE.Vector3) => {
-    const depth = -q.copy(v).applyMatrix4(eye.matrixWorldInverse).z;
-    q.copy(v).project(eye);
-    const sx = (q.x * 0.5 + 0.5) * width, sy = (0.5 - q.y * 0.5) * height;
-    return { sx, sy, away: depth > 0.1 ? Math.hypot(sx - x, sy - y) : Infinity, depth, unit: (eye.projectionMatrix.elements[5] * height) / 2 / Math.max(depth, 0.1) };
-  };
-
-  const sun = see(p.set(0, 0, 0));
-  ray.setFromCamera(ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2), eye);
-  type Hit = { touch: Touch; depth: number; missedBy: number };
-  const hits: Hit[] = [];
-  const consider = (touch: Touch, s: ReturnType<typeof see>, reach: number) => {
-    const missedBy = s.away - Math.max(SMALLEST, reach * s.unit);
-    if (missedBy <= slack) hits.push({ touch, depth: s.depth, missedBy: Math.max(0, missedBy) });
-  };
+  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under.ray;
+  const sun = under.see(p.set(0, 0, 0));
 
   BODIES.forEach((b, body) => {
     if (b.far && now.resonance <= 0) return;
-    const s = see(pointOn(b.path, b.angle(t), p));
+    const s = under.see(pointOn(b.path, b.angle(t), p));
     // A tap on the rings is a tap on the planet.
-    const onRings = b.rings > 0 && ray.ray.distanceSqToPoint(p) < b.rings ** 2
-      && !!ray.ray.intersectPlane(RINGS.setFromNormalAndCoplanarPoint(q.set(0, Math.cos(b.tilt), Math.sin(b.tilt)), p), q) && q.distanceTo(p) < b.rings;
+    const onRings = b.rings > 0 && ray.distanceSqToPoint(p) < b.rings ** 2
+      && !!ray.intersectPlane(RINGS.setFromNormalAndCoplanarPoint(q.set(0, Math.cos(b.tilt), Math.sin(b.tilt)), p), q) && q.distanceTo(p) < b.rings;
     if (onRings) s.away = 0;
     const behindSun = s.depth > sun.depth && Math.hypot(s.sx - sun.sx, s.sy - sun.sy) < sun.unit * swell;
-    if (!behindSun) consider({ what: 'body', body }, s, b.radius);
+    if (!behindSun) under.consider({ what: 'body', body }, s, b.radius);
   });
-  const c = see(cometAt(t, p));
-  if (c.depth > COMET_FROM) consider({ what: 'comet' }, c, 0.12);
-  consider({ what: 'sun', at: new THREE.Vector3() }, sun, swell);
+  const c = under.see(cometAt(t, p));
+  if (c.depth > COMET_FROM) under.consider({ what: 'comet' }, c, 0.12);
+  under.consider({ what: 'sun', at: new THREE.Vector3() }, sun, swell);
 
-  if (hits.length) {
-    // The nearest to the camera of those the tap is on; else the one it only just missed.
-    const best = hits.reduce((a, b) => (b.missedBy < a.missedBy || (b.missedBy === a.missedBy && b.depth < a.depth) ? b : a));
-    if (best.touch.what === 'sun') onTheSun(swell, best.touch.at);
-    return best.touch;
-  }
+  const best = under.best();
+  if (best?.what === 'sun') onTheSun(ray, swell, best.at);
+  if (best) return best;
 
   // A belt seen nearly from the side is two lines, one behind the other: the near one is
   // tried first.
-  let belt: Touch | null = null, least = Infinity;
+  let belt: Touch | null = null, nearest = Infinity;
   BELTS.forEach(({ radius, spread }, i) => {
     for (let k = 0; k < BELT_SAMPLES; k++) {
       const angle = (k / BELT_SAMPLES) * TURN;
-      const s = see(p.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
-      const missedBy = s.away - spread * s.unit * 0.8 - slack * 0.5;
+      const s = under.see(p.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+      const missedBy = s.away - spread * s.unit * 0.8 - under.slack * 0.5;
       const rank = Math.max(0, s.away) + (s.depth > sun.depth ? 1e3 : 0);
-      if (missedBy <= 0 && rank < least) [belt, least] = [{ what: 'belt', belt: i as 0 | 1, angle }, rank];
+      if (missedBy <= 0 && rank < nearest) [belt, nearest] = [{ what: 'belt', belt: i as 0 | 1, angle }, rank];
     }
   });
   return belt;
 }
 
-/** Where `ray` meets the sun; at its rim, if it passes just beside. */
-function onTheSun(swell: number, out: THREE.Vector3): void {
+/** Where a ray meets the sun; at its rim, if it passes just beside. */
+function onTheSun(ray: THREE.Ray, swell: number, out: THREE.Vector3): void {
   BALL.radius = swell;
-  if (!ray.ray.intersectSphere(BALL, out)) ray.ray.closestPointToPoint(BALL.center, out).normalize();
+  if (!ray.intersectSphere(BALL, out)) ray.closestPointToPoint(BALL.center, out).normalize();
 }
 
 const cometAt = (t: number, out: THREE.Vector3) => pointOn(COMET.path, COMET.startAngle + (t / COMET.seconds) * TURN, out);
 
 // ── how it answers ──────────────────────────────────────────────────────────
-
-/** Comes up fast while it is being touched, and dies down slowly after. */
-interface Lit { value: number; held: number }
-const HELD = 0.12, RISES = 22;
-const lit = (): Lit => ({ value: 0, held: 0 });
-function step(l: Lit, dt: number, fades: number): void {
-  l.held -= dt;
-  l.value = l.held > -dt ? l.value + (1 - l.value) * Math.min(1, dt * RISES) : l.value * Math.exp(-dt / fades);
-}
 
 export const SUN_TOUCHES = 5, KNOCKS = 12;
 /** Seconds the rocks take to find their way back. */
@@ -142,15 +112,15 @@ export const ANSWERS = {
 
 /** Carries every answer on by dt seconds. */
 export function stepAnswers(dt: number): void {
-  for (const s of ANSWERS.sun) step(s, dt, 0.9);
+  for (const s of ANSWERS.sun) stepLit(s, dt, 0.9);
   for (const b of ANSWERS.bodies) {
-    step(b, dt, 0.8);
+    stepLit(b, dt, 0.8);
     b.gleam.x = b.value;
   }
-  step(ANSWERS.comet, dt, 1.6);
+  stepLit(ANSWERS.comet, dt, 1.6);
   ANSWERS.knocks.forEach(({ value, lit }, i) => {
     value.forEach((k, slot) => {
-      step(lit[slot], dt, 0.8);
+      stepLit(lit[slot], dt, 0.8);
       k.x += (dt / BELTS[i].seconds) * TURN;
       k.y = lit[slot].value;
       k.z += dt;
@@ -172,9 +142,6 @@ export const thrown = (seconds: number) => (seconds / FARTHEST_AT) * Math.exp(1 
 /** Taps closer together than this on the star (the cosine of the angle) or along a belt
  *  are one place, whose answer goes on. */
 const SAME_SPOT = 0.94, SAME_ROCKS = 0.8;
-/** An answer this weak can be given up for another without anyone seeing it go. */
-const SPENT = 0.06;
-const least = <T>(all: readonly T[], by: (one: T) => number) => all.reduce((a, b) => (by(b) < by(a) ? b : a));
 
 /** @param turned how far the sun has turned about its axis */
 function answer(touch: Touch, turned: number): void {
@@ -209,13 +176,11 @@ const angleBetween = (a: number, b: number) => ((((a - b) % TURN) + TURN * 1.5) 
 // ── what falls from there ───────────────────────────────────────────────────
 
 const UP = new THREE.Vector3(0, 1, 0);
-type Tint = NonNullable<Mote['tint']>;
-const ROCK: Tint = { far: [0.86, 0.60, 0.40], near: [1.0, 0.92, 0.78] };
-const ICE: Tint = { far: [0.66, 0.84, 1.0], near: [0.95, 0.98, 1.0] };
+const ROCK: Rgb = [0.86, 0.60, 0.40], ICE: Rgb = [0.66, 0.84, 1.0];
 /** Of each planet, in the order of BODIES. */
-const BODY_TINTS: Tint[] = (
-  [[0.80, 0.72, 0.64], [1.0, 0.84, 0.52], [0.56, 0.80, 1.0], [1.0, 0.56, 0.36], [1.0, 0.78, 0.54], [1.0, 0.88, 0.62], [0.50, 0.72, 1.0], [0.92, 0.80, 0.68]] as const
-).map((far) => ({ far, near: [1.0, 0.96, 0.88] }));
+const BODY_TINTS: Rgb[] = [
+  [0.80, 0.72, 0.64], [1.0, 0.84, 0.52], [0.56, 0.80, 1.0], [1.0, 0.56, 0.36], [1.0, 0.78, 0.54], [1.0, 0.88, 0.62], [0.50, 0.72, 1.0], [0.92, 0.80, 0.68],
+];
 
 const between = (a: number, b: number) => a + (b - a) * Math.random();
 

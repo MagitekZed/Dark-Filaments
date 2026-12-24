@@ -226,13 +226,14 @@ export function DevRoute() {
   );
 }
 
-/** T1's taps as they are, or as they were before they answered to what they touch. */
+/** The taps of T1 to T4 as they are, or as they were before they answered to what they
+ *  touch. */
 function TapLook() {
   const plain = useStore((s) => s.plainTaps);
   const setPlain = useStore((s) => s.setPlainTaps);
   return (
     <div style={section}>
-      <p style={sectionTitle}>Taps in T1</p>
+      <p style={sectionTitle}>Taps, T1 to T4</p>
       <div style={row}>
         <Button active={!plain} onClick={() => setPlain(false)}>new</Button>
         <Button active={plain} onClick={() => setPlain(true)}>old</Button>

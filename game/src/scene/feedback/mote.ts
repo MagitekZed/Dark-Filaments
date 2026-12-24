@@ -4,6 +4,15 @@ import type * as THREE from 'three'
 
 export type Rgb = readonly [number, number, number]
 
+/** Of a mote far from what it falls toward, and as it arrives. */
+export interface Tint {
+  far: Rgb
+  near: Rgb
+}
+/** Warm gold, heated to white as it falls in. */
+export const GOLD: Tint = { far: [0.98, 0.78, 0.40], near: [1.00, 0.98, 0.90] }
+export const BLUE_WHITE: Rgb = [0.82, 0.94, 1.05]
+
 /** What the player's own upgrades make of a tap. */
 export interface TapPower {
   /** Motes on top of particlesPerTap. */
@@ -11,12 +20,16 @@ export interface TapPower {
   /** Seconds of its path a mote drags behind it as a streak, and how large it is. */
   trail: number
   size: number
-  /** 0..1, from embers to the full colour and flash. */
-  heat: number
+  /** Its motes' colours, and those of the flashes they end in, if not the tier's own. */
+  tint?: Tint
+  flashColor?: Rgb
+  /** Light and size of the flashes, as a share of the tier's own. */
   flash: number
   /** As many flashes as may be at full light at once. More of them share it, or fast
    *  tapping would burn the target out. */
   flashes: number
+  /** 0..1, from every mote going its own way to all of a burst side by side. */
+  together: number
 }
 
 export interface Mote {
@@ -40,8 +53,8 @@ export interface Mote {
   /** Per-particle scintillation angular frequency (rad/sec). Different
    *  per particle so the burst's shimmer isn't visually synchronised. */
   twinkleFreq: number
-  /** Its own colours, if not those of the tier. */
-  tint: { far: Rgb; near: Rgb } | null
+  /** Its own colour far out, if it came from something that has one. */
+  tint: Rgb | null
   /** For its first `carriedFor` seconds a mote goes where this puts it (by the shared
    *  clock and its age); after that it falls, with the speed it had. */
   carry: ((time: number, age: number, out: THREE.Vector3) => void) | null

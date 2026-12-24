@@ -9,9 +9,9 @@ import { MoteTrails, Trails } from './MoteTrails'
 import { discTexture } from '../components/discTexture'
 import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
-import type { Mote, Rgb, TapPower } from './mote'
+import { BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower, type Tint } from './mote'
 
-const PLAIN: TapPower = { more: 0, trail: 0, size: 1, heat: 1, flash: 1, flashes: Infinity }
+const PLAIN: TapPower = { more: 0, trail: 0, size: 1, flash: 1, flashes: Infinity, together: 0 }
 
 interface PullParticlesProps {
   /** World-space gravity target. T1 = the Sun at origin. */
@@ -63,7 +63,7 @@ interface PullParticlesProps {
    *  this a burst starts level with the target, whichever way the camera looks. */
   depthRange?: readonly [number, number]
   /** Colour of a particle far from the target, and as it arrives. */
-  tint?: { far: Rgb; near: Rgb }
+  tint?: Tint
   /** Size and light of the flash a particle ends in, as a share of the full one. */
   flash?: number
   /** Asked at every tap. If something was touched, says how each mote sets out from it;
@@ -140,11 +140,6 @@ const TMP_GRAV = new THREE.Vector3()
 const TMP_HIT  = new THREE.Vector3()
 const TMP_DIR  = new THREE.Vector3()
 
-// Warm gold, heated to white as it falls in.
-const GOLD = { far: [0.98, 0.78, 0.40], near: [1.00, 0.98, 0.90] } as const
-// Before the sun is lit there is only its glow to heat it.
-const EMBER = { far: [1.70, 0.80, 0.28], near: [1.50, 1.00, 0.52] } as const
-const FLASH_COLOR = { ember: [1.00, 0.60, 0.28], full: [0.82, 0.94, 1.05] } as const
 /** A trail's light, as a share of its mote's; and its width, of the mote's. */
 const TRAIL_LIGHT = 0.8, TRAIL_WIDTH = 0.32
 /** Far out, motes of a colour of their own are this much brighter than it: they start
@@ -213,6 +208,8 @@ export function PullParticles({
     return arr
   }, [maxParticles])
 
+  /** The motes of the tap being answered. */
+  const burst = useRef<Mote[]>([]).current
   const trails = useMemo(() => (power ? new Trails(maxParticles) : null), [power, maxParticles])
   const sizeRef = useRef<THREE.PointsMaterial>(null)
   const flashShare = useRef(1)
@@ -343,6 +340,7 @@ export function PullParticles({
   useFrame(({ scene, clock }, delta) => {
     const now = nowSeconds()
     const strength = power?.() ?? PLAIN
+    const { far, near } = strength.tint ?? tint, flashColor = strength.flashColor ?? BLUE_WHITE
     const sunSize = (scene.userData.starSwell ?? sunSwell) / sunSwell // 1 at rest
     const absorbAt = absorbRadius * sunSize
 
@@ -352,17 +350,24 @@ export function PullParticles({
       const count = particlesPerTap + strength.more
       const eye = (taps.view ?? camera) as THREE.PerspectiveCamera
       const setOut = answer?.(ev, eye, size.width, size.height, clock.elapsedTime)
+      burst.length = 0
       if (setOut) {
         for (let i = 0; i < count; i++) {
           const mote = spawn(sunPos, now)
           setOut(mote)
           mote.carry?.(clock.elapsedTime, 0, mote.pos)
+          burst.push(mote)
         }
-        continue
+      } else {
+        const start = aim(ev.screenX, ev.screenY)
+        glows?.tap(raycaster.ray.at(start, TMP_HIT))
+        for (let i = 0; i < count; i++) burst.push(spawn(spawnPoint(start), now))
       }
-      const start = aim(ev.screenX, ev.screenY)
-      glows?.tap(raycaster.ray.at(start, TMP_HIT))
-      for (let i = 0; i < count; i++) spawn(spawnPoint(start), now)
+      if (strength.together > 0) {
+        TMP_DIR.set(0, 0, 0)
+        for (const mote of burst) TMP_DIR.addScaledVector(mote.vel, 1 / count)
+        for (const mote of burst) if (!mote.carry) mote.vel.lerp(TMP_DIR, strength.together)
+      }
     }
 
     // 2. Soft-cap fade trigger: when too many particles are alive, mark
@@ -414,7 +419,7 @@ export function PullParticles({
         positionsFlash[i * 3 + 1] = p.pos.y
         positionsFlash[i * 3 + 2] = p.pos.z
         for (let c = 0; c < 3; c++) {
-          colorsFlash[i * 3 + c] = b * THREE.MathUtils.lerp(FLASH_COLOR.ember[c], FLASH_COLOR.full[c], strength.heat)
+          colorsFlash[i * 3 + c] = b * flashColor[c]
         }
         // sizesFlash[i] was set at flash-trigger time and stays constant
         // for the duration. No write needed each frame.
@@ -495,11 +500,8 @@ export function PullParticles({
       const attack = Math.min(1, age / 0.18)
       const twinkle = 1 + Math.sin(now * p.twinkleFreq + p.twinklePhase) * 0.22
       const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle
-      const own = p.tint ?? tint
       for (let c = 0; c < 3; c++) {
-        const far = p.tint ? own.far[c] * TINT_LIGHT : THREE.MathUtils.lerp(EMBER.far[c], own.far[c], strength.heat)
-        const near = THREE.MathUtils.lerp(EMBER.near[c], own.near[c], strength.heat)
-        colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(far, near, closeFactor)
+        colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(p.tint ? p.tint[c] * TINT_LIGHT : far[c], near[c], closeFactor)
       }
       if (trails && strength.trail > 0) {
         const behind = Math.min(strength.trail, age)
