@@ -168,11 +168,20 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
 
   // ---- 3. a purchase increments a level (L0 → L1) and spends mass --------
   // Quick taps on Upgrades open the sheet, and buy nothing as a card rises under them.
+  // The taps carry their own times, 100 ms apart, so a slow machine cannot spread them out.
   const label = (await page.locator('.dfui-upgrade-hit').boundingBox())!;
-  for (let i = 0; i < 6; i++) {
-    await page.mouse.click(label.x + 20, label.y + 20);
-    await page.waitForTimeout(100);
-  }
+  await page.evaluate(
+    async ([x, y]) => {
+      const start = performance.now();
+      for (let i = 0; i < 6; i++) {
+        const tap = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y });
+        Object.defineProperty(tap, 'timeStamp', { value: start + i * 100 });
+        document.elementFromPoint(x, y)?.dispatchEvent(tap);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    },
+    [label.x + 20, label.y + 20] as const,
+  );
   const card = cardNamed(page, BUY_UPGRADE);
   await expect(card).toBeVisible({ timeout: 10_000 });
   // Pre-buy: every level reads L0.
@@ -189,12 +198,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
 
   // Mass spend: the displayed counter must NOT rise after the buy. We do not tap
   // post-buy, and Solar Wind L1 passive income (mps 0.00013/s) is far below the
-  // 0.001 display precision over the wait, so the value holds or drops — never
-  // climbs. (Note the optimistic-mass design in selectors.ts: selectMass shows
-  // max(optimistic, authoritative); the optimistic value, bumped by the taps,
-  // holds the display steady at the pre-buy figure until authoritative income
-  // overtakes it — so we assert ≤, not strict <, which faithfully encodes the
-  // spend without fighting the deliberate no-flicker-down behavior.)
+  // 0.001 display precision over the wait, so the value drops or holds.
   await page.waitForTimeout(1500);
   expect(await readMass(page)).toBeLessThanOrEqual(massBeforeBuy);
 
