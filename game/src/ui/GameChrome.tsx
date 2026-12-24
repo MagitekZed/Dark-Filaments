@@ -86,6 +86,10 @@ export function GameChrome() {
   }, [menuOpen, openMenu]);
 
   const flying = useFlight((s) => s.stage !== null);
+  useEffect(() => {
+    // The menu is back by itself, and Upgrades rises with it, maybe under a finger that taps the scene.
+    if (flying) return () => { menuMoved.current = performance.now(); };
+  }, [flying]);
   const onUpgrades = () => {
     if (flying) return; // the menu is away, and will be back as it was
     // On a slow phone it is still under the finger at the second of two quick taps.

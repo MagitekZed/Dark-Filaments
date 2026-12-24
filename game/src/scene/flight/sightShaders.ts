@@ -235,6 +235,8 @@ vec3 seen(vec3 at, float other, out float brighter, out float far) {
 }`;
 
 // clear: dust before a star makes it dimmer and redder.
+// out_: one about to leave the window goes out first, or its glow, which bloom makes only of
+// what is in the window, would be gone from one frame to the next.
 export const VS_FAR = /* glsl */ `
 ${SEEN}
 ${UNFOLD}
@@ -251,6 +253,8 @@ void main() {
   vC = c * uGain * smoothstep(20.0, 90.0, far);
   gl_PointSize = uPx * (1.0 + clamp(0.23 * log(max(light, 1.0)), 0.0, 0.9));
   gl_Position = light * uGain < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * vec4(d * 10.0, 1.0);
+  vec2 out_ = abs(gl_Position.xy / gl_Position.w);
+  vC *= 1.0 - smoothstep(0.9, 1.0, max(out_.x, out_.y));
 }`;
 export const FS_FAR = /* glsl */ `
 varying vec3 vC;
@@ -262,8 +266,7 @@ void main() {
 }`;
 
 // aOf: other or not, how far its glare reaches, 1 for a circling star, its light.
-// out_: one about to leave the window grows dimmer, or its glow, which bloom makes only of what
-// is in the window, would be gone from one frame to the next.
+// out_: these only grow dimmer there, or one would miss them passing.
 // uAs: 0 = a point exactly as T5 draws it (POINT and FS_STAR in galaxyShaders.ts), 1 = close
 // by. Quads, not points: a point is gone as soon as its middle leaves the window.
 export const VS_NEAR = /* glsl */ `
