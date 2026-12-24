@@ -42,6 +42,9 @@ export interface DriftFraming {
   radPerSec?: number;
   /** Point on the ground plane (x, z) to orbit and look at. Default: the origin. */
   center?: readonly [number, number];
+  /** Azimuth to stand at for someone who has asked for less movement, if not where the orbit
+   *  begins. */
+  stillFrom?: number;
 }
 
 // Viewport-aware framing (lifted from MainScene.pickTitleFraming): pull back to
@@ -55,9 +58,10 @@ export function pickDriftFraming(aspect: number): DriftFraming {
 
 /** T2's framing. On a tall, narrow screen it circles the player's sun rather than
  *  the origin: from the origin the sun, off to one side, is out of frame for more
- *  than half of every orbit. */
+ *  than half of every orbit. The place to stand still has the most of what can be bought
+ *  in view, on every screen shape. */
 export function neighbourhoodFraming(aspect: number): DriftFraming {
-  const framing = pickDriftFraming(aspect);
+  const framing = { ...pickDriftFraming(aspect), stillFrom: 4.1 };
   return aspect < 1 ? { ...framing, center: [NEIGHBOURHOOD_CENTER[0], NEIGHBOURHOOD_CENTER[2]] } : framing;
 }
 

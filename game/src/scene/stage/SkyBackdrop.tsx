@@ -9,6 +9,7 @@
 import { useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
+import { prefersReducedMotion } from './reducedMotion';
 
 export const SKY_NAME = 'sky-backdrop';
 
@@ -24,7 +25,7 @@ interface SkyBackdropProps {
 export function SkyBackdrop({ children, follow = false, turning = 0 }: SkyBackdropProps) {
   const ref = useRef<Group>(null);
   useFrame((_, delta) => {
-    if (turning) ref.current?.rotateY(turning * Math.min(delta, 0.1));
+    if (turning && !prefersReducedMotion()) ref.current?.rotateY(turning * Math.min(delta, 0.1));
   });
   return <group ref={ref} name={SKY_NAME} userData={{ follow }}>{children}</group>;
 }
