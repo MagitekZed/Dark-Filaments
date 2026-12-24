@@ -109,7 +109,7 @@ What is touched answers, as in T1:
 - *The edge of the Local Bubble* — a wave runs around the shell to the far side, and blue motes come off the wall.
 - *Nothing in particular* — the motes alone.
 
-What strengthens a tap shows in it: Microlensing adds motes and lengthens their trails, and bends the light of a star far behind around whatever star was touched, into arcs that close to a ring and open again. With Binary Partner the motes travel two by two, one circling the other. Each Wolf-Rayet Star turns them hotter, from gold to blue-white. With Moving Group they all travel side by side. A tap's mass is the same whatever it touches.
+What strengthens a tap shows in it: Microlensing adds motes and lengthens their trails, and bends the light of a star far behind around whatever star was touched, into arcs that close to a ring and open again. With Binary Partner the motes travel two by two, one circling the other. Each Wolf-Rayet Star turns them hotter, from gold to blue-white. With Moving Group they travel side by side, except those that circle a planet or leave the cluster. A tap's mass is the same whatever it touches.
 
 **What each upgrade does:**
 - *Stellar Kinematics* — a faint blue-white beam from every star along its own motion, no two alike, longer with each level.
@@ -138,7 +138,7 @@ What is touched answers (user, 2026-12-23):
 - *Subhalo's arcs* — they bulge outward where they were touched, gather more of the light behind them and spring back, as a lensed arc does beside a dark clump. That is how real subhalos are found. The clump is never drawn. The arcs also gain a little from every mote that reaches the well.
 - *Nothing in particular* — the motes alone.
 
-What strengthens a tap shows in it: each level of RR Lyrae adds motes and lengthens the trails behind them, and gives their light the variables' own beat, a fast rise and a slow fall about once a second; Orphan Stream sends them down one path, as one thin stream that goes past the well once, turns back and ends in it. The faster the taps, the fewer motes each one gets, so that all of them reach the well and the crowded center stays a crowd of stars. A tap's mass is the same whatever it touches.
+What strengthens a tap shows in it: each level of RR Lyrae adds motes and lengthens the trails behind them, and gives their light the variables' own beat, a fast rise and a slow fall about once a second; Orphan Stream sends them down one path, as one thin stream that goes past the well once, turns back and ends in it, except from a stream or the arcs, along which they run both ways first. The faster the taps, the fewer motes each one gets, so that all of them reach the well and the crowded center stays a crowd of stars. A tap's mass is the same whatever it touches.
 
 **SD-2 in this tier (load-bearing decision):** the visible cloud density is driven by the **luminous old population (Population II) only.** Buying **Subhalo** — the dark-matter stackable — never adds visible stars; the dominant Subhalo investment surfaces only as a strengthening **lensing signature** (a faint, non-luminous Einstein-ring distortion). This makes the tier thesis literal: the stars you can count stay the small part, and the rest is inferred, not rendered.
 
@@ -195,7 +195,7 @@ What is touched answers (built 2026-12-23, awaiting the user's playtest):
 - *A High-Velocity Cloud* — it glows, and lets gas fall onto the arm at once.
 - *The dwarf we were* — it brightens, and some of its old stars are drawn off into the arm.
 
-What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns them from gold to the deep pink of newborn stars' gas, and each ends as a blue-white star. Fast tapping shares out the light, so it never burns the picture out or fogs the dark disc. A tap's mass is the same whatever it touches.
+What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns those drawn in from the arm, its dust, its nebulae, the disc and Sagittarius B2 itself from gold to the deep pink of newborn stars' gas, and each of these ends as a blue-white star; old stars stay old. Fast tapping shares out the light, so it never burns the picture out or fogs the dark disc. A tap's mass is the same whatever it touches.
 
 ### Tier 5 — Galaxy *(anchor visual)*
 *(Shape as built 2026-12-23. Bar Structure and Sagittarius A* are drawn; the other upgrades, taps and the new numbers are still to come.)*
