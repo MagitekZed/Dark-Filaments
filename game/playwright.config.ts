@@ -16,6 +16,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // GitHub's machine has no graphics card: it draws every frame on a few processor
+  // cores, and clicks wait for frames. So one test at a time there, and time to finish.
+  workers: process.env.CI ? 1 : undefined,
+  timeout: 90_000,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',
@@ -24,7 +28,8 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      // The size of a phone: what the game is made for, and few pixels to draw.
+      use: { ...devices['Desktop Chrome'], viewport: { width: 412, height: 732 } },
     },
   ],
   webServer: {
