@@ -1,7 +1,10 @@
-// solar/orbits.ts — where the far worlds go, and how far our wind does. PURE.
+// solar/orbits.ts — where the comet and the far worlds go, and how far our wind does.
+// PURE.
 //
 // Lengths are the solar system's own units (the Earth's path is 5.9), stylized but in
 // the true order. Angles run the way every planet here goes: (cos, sin) onto (x, z).
+
+import { STAR_SWELL } from '../../sceneParams';
 
 const TURN = Math.PI * 2;
 const DEG = Math.PI / 180;
@@ -15,10 +18,40 @@ export interface Path {
 
 export const roundPath = (radius: number): Path => ({ center: [0, 0, 0], a: [radius, 0, 0], b: [0, 0, radius] });
 
-export function pointOn({ center, a, b }: Path, e: number): [number, number, number] {
+/** Puts `out` where the path is at an angle. */
+export function pointOn<Out extends { x: number; y: number; z: number }>({ center, a, b }: Path, e: number, out: Out): Out {
   const c = Math.cos(e), s = Math.sin(e);
-  return [center[0] + a[0] * c + b[0] * s, center[1] + a[1] * c + b[1] * s, center[2] + a[2] * c + b[2] * s];
+  out.x = center[0] + a[0] * c + b[0] * s;
+  out.y = center[1] + a[1] * c + b[1] * s;
+  out.z = center[2] + a[2] * c + b[2] * s;
+  return out;
 }
+
+/** An ellipse with the sun at one focus. `towards` gives the direction at an angle from
+ *  its nearest point. */
+function ellipse(nearest: number, farthest: number, towards: (u: number) => [number, number, number]): Path {
+  const size = (nearest + farthest) / 2, out = (farthest - nearest) / 2 / size;
+  const times = (v: readonly number[], k: number) => v.map((x) => x * k) as [number, number, number];
+  const long = towards(0), wide = towards(TURN / 4);
+  return { center: times(long, -size * out), a: times(long, size), b: times(wide, size * Math.sqrt(1 - out * out)) };
+}
+
+// ── the comet ───────────────────────────────────────────────────────────────
+//
+// In past Mercury and out beyond the far belt. Its far end stays well short of where
+// the camera circles.
+
+const COMET_TILT = 24 * DEG, COMET_NEAREST_AT = 34 * DEG;
+
+export const COMET = {
+  path: ellipse(2.4, 19.6, (u) => [
+    Math.cos(COMET_NEAREST_AT + u),
+    Math.sin(COMET_NEAREST_AT + u) * Math.sin(COMET_TILT),
+    Math.sin(COMET_NEAREST_AT + u) * Math.cos(COMET_TILT),
+  ]),
+  seconds: 220,
+  startAngle: 1.4,
+};
 
 // ── Neptune and Pluto ───────────────────────────────────────────────────────
 //
@@ -40,17 +73,14 @@ export const NEPTUNE = {
   startAngle: CLIMBS_AT + NEAREST_AT - TURN / 4 - START * 1.5 * TURN,
 };
 
-export const PLUTO_PATH: Path = (() => {
-  const size = (NEAREST + FARTHEST) / 2, out = (FARTHEST - NEAREST) / 2 / size;
-  const inPlane = (u: number): [number, number, number] => [
-    Math.cos(CLIMBS_AT) * Math.cos(u) - Math.sin(CLIMBS_AT) * Math.sin(u) * Math.cos(TILT),
-    Math.sin(u) * Math.sin(TILT),
-    Math.sin(CLIMBS_AT) * Math.cos(u) + Math.cos(CLIMBS_AT) * Math.sin(u) * Math.cos(TILT),
+export const PLUTO_PATH = ellipse(NEAREST, FARTHEST, (u) => {
+  const c = Math.cos(NEAREST_AT + u), s = Math.sin(NEAREST_AT + u);
+  return [
+    Math.cos(CLIMBS_AT) * c - Math.sin(CLIMBS_AT) * s * Math.cos(TILT),
+    s * Math.sin(TILT),
+    Math.sin(CLIMBS_AT) * c + Math.cos(CLIMBS_AT) * s * Math.cos(TILT),
   ];
-  const long = inPlane(NEAREST_AT), wide = inPlane(NEAREST_AT + TURN / 4);
-  const times = (v: readonly number[], k: number) => v.map((x) => x * k) as [number, number, number];
-  return { center: times(long, -size * out), a: times(long, size), b: times(wide, size * Math.sqrt(1 - out * out)) };
-})();
+});
 const PLUTO_OUT = (FARTHEST - NEAREST) / (FARTHEST + NEAREST);
 
 export const neptuneAngle = (t: number) => NEPTUNE.startAngle + (t / NEPTUNE.seconds) * TURN;
@@ -66,26 +96,30 @@ export function plutoAnomaly(t: number): number {
 // ── the heliopause ──────────────────────────────────────────────────────────
 //
 // Blunt and near where the sun moves into the gas between the stars, drawn out behind.
-// Flatter than the real one, so that its edge is in the picture.
+// Close to the sun it is drawn flatter than the real one, so that its edge is in the
+// picture. As the camera leaves for T2, and the sun swells, it rounds out to a bubble.
 
 /** The way the sun is going. */
 export const BOW = [0.98, 0, 0.199] as const;
-const NOSE = 18.6, FLANK = 19.6, TAIL = 25, HALF_HEIGHT = 7.0, BLUNT = 2.3;
+const NOSE = 18.6, FLANK = 19.6, TAIL = 25, BLUNT = 2.3;
+const HALF_HEIGHT = { near: 7, far: 15 };
 
-/** How far out it is in a direction (a unit vector). */
+/** How far out it is in a direction (a unit vector), at its flattest. */
 export function heliopauseRadius(x: number, y: number, z: number): number {
   const ahead = x * BOW[0] + z * BOW[2], behind = Math.max(-ahead, 0);
   const across = NOSE + (FLANK - NOSE) * (1 - ahead) + (TAIL + NOSE - 2 * FLANK) * behind * behind;
-  return Math.pow(Math.pow(Math.hypot(x, z) / across, BLUNT) + Math.pow(Math.abs(y) / HALF_HEIGHT, BLUNT), -1 / BLUNT);
+  return Math.pow(Math.pow(Math.hypot(x, z) / across, BLUNT) + Math.pow(Math.abs(y) / HALF_HEIGHT.near, BLUNT), -1 / BLUNT);
 }
 
 const f = (x: number) => x.toFixed(4);
 
-/** heliopauseRadius() for the GPU. */
+/** heliopauseRadius() for the GPU. uSwell: how many times its own size the sun is drawn. */
 export const HELIOPAUSE_GLSL = /* glsl */ `
+uniform float uSwell;
 float heliopause(vec3 dir) {
+  float height = mix(${f(HALF_HEIGHT.near)}, ${f(HALF_HEIGHT.far)}, (uSwell - 1.0) / ${f(STAR_SWELL - 1)});
   float ahead = dot(dir, vec3(${BOW.map(f).join(', ')})), behind = max(-ahead, 0.0);
   float across = ${f(NOSE)} + ${f(FLANK - NOSE)} * (1.0 - ahead) + ${f(TAIL + NOSE - 2 * FLANK)} * behind * behind;
-  return pow(pow(length(dir.xz) / across, ${f(BLUNT)}) + pow(abs(dir.y) / ${f(HALF_HEIGHT)}, ${f(BLUNT)}), ${f(-1 / BLUNT)});
+  return pow(pow(length(dir.xz) / across, ${f(BLUNT)}) + pow(abs(dir.y) / height, ${f(BLUNT)}), ${f(-1 / BLUNT)});
 }
 `;

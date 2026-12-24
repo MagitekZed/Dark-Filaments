@@ -9,15 +9,18 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { seeded } from '../seeded';
+import { smootherstep } from '../../transitions/nestedMove';
 import { solarNow } from './solarNow';
 import { HELIOPAUSE_GLSL } from './orbits';
-import { WIND_END, WIND_SPEED } from './progress';
+import { WIND_END, WIND_SPEED, type SolarProgress } from './progress';
 import { SHELLS } from './shells';
 import { LINE_GLSL, lightMaterial, THREAD_FRAG } from './solarShaders';
 
 const MOST = 12000;
 /** Threads for a level: a breath at the first, and always a little more. */
 const threadsAt = (level: number) => (MOST * 1.1 * level) / (level + 6);
+/** It dims to half while the asteroid belt fills, so that the new rock is what shows. */
+const besideBelt = ({ sweep }: SolarProgress) => 1 - 0.5 * smootherstep(sweep * 12) * (1 - smootherstep((sweep - 0.75) * 4));
 
 /** One thread: x runs from its tail (0) to its head (1), y is the side. */
 const THREAD = new Float32Array([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0]);
@@ -26,7 +29,7 @@ const THREAD_INDEX = new Uint16Array([0, 2, 1, 2, 3, 1]);
 const VERT = /* glsl */ `
 attribute vec3 aDir;
 attribute vec4 aSeed;
-uniform float uTime, uThreads;
+uniform float uTime, uThreads, uLit;
 uniform vec2 uWindFront;
 uniform vec3 uShell;
 uniform vec4 uHollows[${SHELLS.length}];
@@ -58,9 +61,9 @@ void main() {
   float lon = atan(aDir.z, aDir.x) - 0.13 * leftAt;
   float stream = 0.5 + 0.28 * sin(2.0 * lon + 2.6 * aDir.y) + 0.22 * sin(3.0 * lon - 3.7 * aDir.y + 1.3);
   float gust = 0.72 + 0.28 * sin(leftAt * 0.62 + 1.7 * aDir.y);
-  float edge = mix(${WIND_END.toFixed(1)}, heliopause(aDir) * 0.985, smoothstep(0.0, 0.2, uShell.y * uShell.x));
+  float edge = mix(${WIND_END.toFixed(1)}, heliopause(aDir) * 0.985, smoothstep(0.8, 1.0, uShell.x) * uShell.y);
   float past = (head - uWindFront.y + 1.6) / 1.3;
-  float lit = smoothstep(1.05, 2.2, head) * (1.0 - smoothstep(edge - 2.2, edge, head)) * (1.0 - smoothstep(uWindFront.x - 1.0, uWindFront.x, head))
+  float lit = uLit * smoothstep(1.05, 2.2, head) * (1.0 - smoothstep(edge - 2.2, edge, head)) * (1.0 - smoothstep(uWindFront.x - 1.0, uWindFront.x, head))
     * (1.0 + 3.0 * exp(-past * past))
     * smoothstep(0.0, 40.0, uThreads - float(gl_InstanceID)) * (0.10 + 3.2 * stream * stream * stream) * gust * (0.5 + aSeed.z) / (1.0 + 0.012 * head * head);
   float thin;
@@ -69,12 +72,13 @@ void main() {
   gl_Position = line(at, at + aDir * 0.1, position.y, 0.0085, thin);
   // Nor does any streak past the camera.
   lit *= smoothstep(5.0, 17.0, gl_Position.w / length(modelMatrix[0].xyz));
-  vColor = mix(vec3(1.0, 0.66, 0.34), vec3(0.42, 0.60, 1.0), smoothstep(1.5, 11.0, head)) * lit * thin;
+  // Warm only close to the sun: farther out, a warm grain is rock.
+  vColor = mix(vec3(1.0, 0.66, 0.34), vec3(0.42, 0.60, 1.0), smoothstep(1.2, 4.5, head)) * lit * thin;
   if (lit < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 
-export function SolarWind() {
+export function SolarWind({ swell }: { swell: THREE.IUniform<number> }) {
   const geometry = useRef<THREE.InstancedBufferGeometry>(null);
   const { dir, seed } = useMemo(() => {
     const random = seeded(1101);
@@ -87,11 +91,14 @@ export function SolarWind() {
     }
     return { dir, seed };
   }, []);
-  const threads = useMemo(() => ({ value: 0 }), []);
-  const material = useMemo(() => lightMaterial(VERT, THREAD_FRAG, { uThreads: threads }), [threads]);
+  const { threads, lit, material } = useMemo(() => {
+    const threads = { value: 0 }, lit = { value: 1 };
+    return { threads, lit, material: lightMaterial(VERT, THREAD_FRAG, { uThreads: threads, uLit: lit, uSwell: swell }) };
+  }, [swell]);
 
   useFrame(({ clock, gl }) => {
-    const wind = solarNow(clock, gl)?.wind ?? 0;
+    const now = solarNow(clock, gl), wind = now?.wind ?? 0;
+    lit.value = now ? besideBelt(now) : 0;
     threads.value = wind > 0 ? threadsAt(wind) + 40 * Math.min(1, wind) : 0;
     if (geometry.current) geometry.current.instanceCount = Math.min(MOST, Math.ceil(threads.value));
   });

@@ -3,7 +3,7 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, MathUtils, type Group, type PointsMaterial } from 'three';
+import { Color, MathUtils, type Group, type IUniform, type PointsMaterial } from 'three';
 import { Star } from '../Star';
 import { PlasmaArcs } from '../PlasmaArcs';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
@@ -18,7 +18,7 @@ const LOOP_SIZE = 0.02;
 
 // Cooler than any star in T2: it has only its own collapse to shine by.
 const EMBER = { temperature: -0.07, brightness: 0.64, corona: new Color('#e2581a').multiplyScalar(0.42), rays: 0.26, flames: new Color('#ff8038'), prominences: 0.32, loops: 0.1 };
-const GOLD = { temperature: 0.38, brightness: 0.62, corona: new Color('#ffbe66').multiplyScalar(0.5), rays: 1, flames: new Color('#ffffff'), prominences: 0.85, loops: 1 };
+const GOLD = { temperature: 0.38, brightness: 0.62, corona: new Color('#ffbe66').multiplyScalar(0.5), rays: 1, flames: new Color('#ffb890'), prominences: 0.85, loops: 0.35 };
 /** Share of the arrival in which the sun itself changes; its light travels after that. */
 const LIGHTING_UP = 0.36;
 
@@ -51,13 +51,12 @@ void main() {
 interface SunProps {
   /** World size of one unit: sprites take no scale from the group they are in. */
   scale: number;
-  /** Radius at rest. During T1→T2 the compositor drives it in both scenes at once
-   *  (scene.userData.starSwell). */
-  radius: number;
+  /** How many times its own size it is drawn. */
+  swell: IUniform<number>;
   detail: number;
 }
 
-export function Sun({ scale, radius, detail }: SunProps) {
+export function Sun({ scale, swell, detail }: SunProps) {
   const body = useRef<Group>(null);
   const prominences = useRef<PointsMaterial>(null);
   const loops = useRef<PointsMaterial>(null);
@@ -67,25 +66,24 @@ export function Sun({ scale, radius, detail }: SunProps) {
     const corona = new Color(), rays = { value: 0 };
     return { corona, rays, coronaMaterial: lightMaterial(CORONA_VERT, CORONA_FRAG, { uColor: { value: corona }, uRays: rays }) };
   }, []);
-  const flares = useMemo(() => !prefersReducedMotion(), []);
 
   // Before the star's own turn, which reads what is set here.
-  useFrame(({ scene, clock, gl }) => {
+  useFrame(({ clock, gl }) => {
     const photons = solarNow(clock, gl)?.photons ?? 0;
+    const flares = !prefersReducedMotion();
     const lit = smootherstep(photons / (flares ? LIGHTING_UP : 1));
     const flare = flares ? Math.exp(-(((photons - LIGHTING_UP * 0.8) / 0.09) ** 2)) : 0;
     temperature.current = lerp(EMBER.temperature, GOLD.temperature, lit);
     brightness.current = lerp(EMBER.brightness, GOLD.brightness, lit) + flare;
-    const swell: number = scene.userData.starSwell ?? radius;
     // From far off a star is its glare; an ember has the more to gain.
-    const glare = (swell - 1) / (STAR_SWELL - 1);
+    const glare = (swell.value - 1) / (STAR_SWELL - 1);
     brightness.current += 0.4 * glare;
     corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar(1 + flare + glare * lerp(1.4, 0.3, lit));
     rays.value = lerp(EMBER.rays, GOLD.rays, lit) + 0.5 * flare + 0.3 * glare * (1 - lit);
 
-    body.current?.scale.setScalar(swell);
+    body.current?.scale.setScalar(swell.value);
     // These grow by less than the star, or its flames would close up into a ball.
-    const sprite = scale * Math.sqrt(swell);
+    const sprite = scale * Math.sqrt(swell.value);
     if (prominences.current) {
       prominences.current.size = PROMINENCE_SIZE * sprite;
       prominences.current.opacity = lerp(EMBER.prominences, GOLD.prominences, lit);

@@ -3,13 +3,13 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { MathUtils, type Group } from 'three';
+import { MathUtils, Vector3, type Camera, type Group, type IUniform } from 'three';
 import { Planet, type PlanetProps } from '../Planet';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { smootherstep } from '../../transitions/nestedMove';
-import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './orbits';
+import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath, type Path } from './orbits';
 import { OrbitLight } from './OrbitLight';
-import type { SolarProgress } from './progress';
+import { RESONANCE_SECONDS, type SolarProgress } from './progress';
 import { solarNow } from './solarNow';
 
 const { smoothstep } = MathUtils;
@@ -26,41 +26,71 @@ const PLUTO_BODY: PlanetProps = {
 };
 
 const NEPTUNE_PATH = roundPath(NEPTUNE.radius);
-// Each world comes into view first, then draws its path once around.
-const seen = (now: SolarProgress) => smootherstep(now.resonance / 0.25);
-const pathLight = (now: SolarProgress) => 0.85 * seen(now);
+
+// The worlds come into view, then both paths are drawn, each from where it passes
+// nearest the middle of the picture. They stand out for some seconds before they settle.
+const seconds = (now: SolarProgress) => now.resonance * RESONANCE_SECONDS;
+const seen = (now: SolarProgress) => smootherstep(seconds(now) / 2.2);
+/** 0..1, how far the two paths stand out from everything else drawn along an orbit. */
+export const standsOut = (now: SolarProgress) => smoothstep(seconds(now), 0, 1.5) * (1 - smoothstep(seconds(now), 14, 18));
+const pathLight = (now: SolarProgress) => 0.85 * seen(now) * (1 + 1.2 * standsOut(now));
 // With reduced motion the whole path comes up at once.
 const isDrawn = (now: SolarProgress) => now.resonance >= 1 || prefersReducedMotion();
-const drawn = (now: SolarProgress) => Math.PI * 2 * (isDrawn(now) ? 1 : smoothstep(now.resonance, 0.05, 0.9));
-const drawing = (now: SolarProgress) => (isDrawn(now) ? 0 : 1 - smoothstep(now.resonance, 0.86, 1));
+const drawn = (now: SolarProgress) => Math.PI * 2 * (isDrawn(now) ? 1 : smoothstep(seconds(now), 0.4, 8));
+const drawing = (now: SolarProgress) => (isDrawn(now) ? 0 : 1 - smoothstep(seconds(now), 7.8, 9));
+
+const at = new Vector3();
+
+/** The angle at which a path passes nearest the middle of the picture, clear of the sun. */
+function nearestMiddle(path: Path, system: Group, camera: Camera, aspect: number): number {
+  let best = 0, least = Infinity;
+  for (let e = 0; e < Math.PI * 2; e += 0.05) {
+    system.localToWorld(pointOn(path, e, at)).project(camera);
+    const away = Math.hypot(at.x * aspect, at.y);
+    if (at.z < 1 && away > CLEAR_OF_SUN && away < least) [best, least] = [e, away];
+  }
+  return best;
+}
+/** In half heights of the picture; T1's sun is a tenth of one. */
+const CLEAR_OF_SUN = 0.15;
+
+// Chosen as the paths begin, by whichever scene is drawing them, and the same for both.
+const neptuneFrom = { value: 0 }, plutoFrom = { value: 0 };
+let begun = false;
 
 interface FarPairProps {
   sunAt?: readonly [number, number, number];
   scale: number;
   segments: number;
+  swell: IUniform<number>;
 }
 
-export function FarPair({ sunAt, scale, segments }: FarPairProps) {
+export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
+  const system = useRef<Group>(null);
   const neptune = useRef<Group>(null);
   const pluto = useRef<Group>(null);
 
-  useFrame(({ clock, gl }) => {
+  useFrame(({ clock, gl, camera, size }) => {
     const now = solarNow(clock, gl), t = clock.elapsedTime;
-    const size = now ? seen(now) : 0;
-    for (const [world, path, angle] of [[neptune, NEPTUNE_PATH, neptuneAngle(t)], [pluto, PLUTO_PATH, plutoAnomaly(t)]] as const) {
-      if (!world.current) continue;
-      world.current.visible = size > 0;
-      world.current.scale.setScalar(Math.max(size, 1e-3));
-      world.current.position.set(...pointOn(path, angle));
+    if (!now || !system.current || !neptune.current || !pluto.current) return;
+    if (now.resonance > 0 && !begun) {
+      neptuneFrom.value = nearestMiddle(NEPTUNE_PATH, system.current, camera, size.width / size.height);
+      plutoFrom.value = nearestMiddle(PLUTO_PATH, system.current, camera, size.width / size.height);
     }
+    begun = now.resonance > 0;
+    neptune.current.visible = pluto.current.visible = begun;
+    neptune.current.scale.setScalar(Math.max(seen(now), 1e-3));
+    pluto.current.scale.copy(neptune.current.scale);
+    pointOn(NEPTUNE_PATH, neptuneAngle(t), neptune.current.position);
+    pointOn(PLUTO_PATH, plutoAnomaly(t), pluto.current.position);
   });
 
   return (
-    <>
-      <OrbitLight path={NEPTUNE_PATH} color="#6f98dc" width={0.024} even head={neptuneAngle} reach={drawn} brightness={pathLight} tip={drawing} />
-      <OrbitLight path={PLUTO_PATH} color="#c8a888" width={0.024} even head={plutoAnomaly} reach={drawn} brightness={pathLight} tip={drawing} />
+    <group ref={system}>
+      <OrbitLight path={NEPTUNE_PATH} color="#6f98dc" width={0.024} swell={swell} from={neptuneFrom} head={neptuneAngle} reach={drawn} brightness={pathLight} tip={drawing} />
+      <OrbitLight path={PLUTO_PATH} color="#c8a888" width={0.024} swell={swell} from={plutoFrom} head={plutoAnomaly} reach={drawn} brightness={pathLight} tip={drawing} />
       <group ref={neptune}><Planet {...NEPTUNE_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
       <group ref={pluto}><Planet {...PLUTO_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
-    </>
+    </group>
   );
 }

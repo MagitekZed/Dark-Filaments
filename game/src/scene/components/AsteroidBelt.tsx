@@ -7,16 +7,16 @@ import { LIGHT_GLSL, POINT_GLSL } from './solar/solarShaders'
 import type { SolarProgress } from './solar/progress'
 
 interface AsteroidBeltProps {
-  /** Inner radius of the belt. */
-  innerRadius: number
-  /** Outer radius of the belt. */
-  outerRadius: number
+  /** Where the belt is densest, and how it thins out to both sides (one sigma). */
+  radius: number
+  spread: number
   /** The most rocks it ever shows. */
   count: number
   /** How many of them are there now. */
   shown: (now: SolarProgress) => number
-  /** 0..1, whether more of them are coming in. */
-  arriving: (now: SolarProgress) => number
+  /** How many were there before the sweep of light that brings in the rest. Left out for
+   *  a belt that has none. */
+  settled?: (now: SolarProgress) => number
   /** How far a typical orbit is tilted out of the plane, in radians. */
   tilt: number
   /** Orbital period at the middle of the belt, in seconds. */
@@ -29,7 +29,8 @@ interface AsteroidBeltProps {
 // Jupiter. Each asteroid has its own radius, angular position, and Keplerian
 // angular velocity (ω ∝ r^-1.5), so inner asteroids lap outer ones over
 // the course of a session. They tumble, so each brightens and dims in its own
-// time, and they shine only by the sunlight that reaches them.
+// time, and they shine only by the sunlight that reaches them. New ones come in with a
+// sweep of light once around the sun, which lights up the whole belt before it settles.
 //
 // Uses normal alpha blending (not additive) so the rocks read as solid
 // colored dots rather than glowing motes — distinct from every other
@@ -50,7 +51,8 @@ const VERT = /* glsl */`
   attribute vec2 aTilt;  // how far its orbit is tilted, and which way
   attribute vec3 aColor;
   attribute vec2 aLook;  // size, and a random number
-  uniform float uTime, uSize, uArriving;
+  uniform float uTime, uSize, uSettled;
+  uniform vec4 uSweep;
   varying vec4 vColor;
   ${LIGHT_GLSL}
   ${POINT_GLSL}
@@ -61,13 +63,15 @@ const VERT = /* glsl */`
     gl_Position = projectionMatrix * seen;
     float left = speck(uSize * aLook.x, seen);
     float tumble = sin(uTime * (0.5 + 2.2 * aLook.y) + aLook.y * 40.0);
-    // The newest catch the light as they come in.
-    float fresh = uArriving * smoothstep(0.35, 0.0, abs(fract(aLook.y * 7.0 + uTime * 0.3) - 0.5));
+    float swept = uSweep.w * smoothstep(0.0, 0.3, uSweep.y - mod(a - uSweep.x, 6.2832));
+    float glow = swept * uSweep.z;
+    gl_PointSize *= 1.0 + 0.6 * glow;
+    left *= max(swept, step(float(gl_VertexID), uSettled - 0.5));
     // Seen from the side the sun lights, or from behind.
     vec3 toSun = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz - seen.xyz;
     float day = 0.5 - 0.5 * dot(normalize(toSun), normalize(seen.xyz));
     // Sunlight thins with distance.
-    float bright = (1.9 + 0.9 * tumble * tumble * tumble) * mix(0.4, 1.0, day) * mix(1.0, 0.5, smoothstep(9.5, 14.5, r)) * (1.0 + 2.4 * fresh) * (1.0 + 2.5 * lightFront(r));
+    float bright = (1.9 + 0.9 * tumble * tumble * tumble) * mix(0.4, 1.0, day) * mix(1.0, 0.5, smoothstep(9.5, 14.5, r)) * (1.0 + 2.5 * glow) * (1.0 + 2.5 * lightFront(r));
     vColor = vec4(aColor * sunlight(r) * bright, left);
   }
 `
@@ -81,12 +85,14 @@ const FRAG = /* glsl */`
   }
 `
 
+const NO_SWEEP = { value: new THREE.Vector4(0, 0, 0, 0) }
+
 export function AsteroidBelt({
-  innerRadius,
-  outerRadius,
+  radius,
+  spread,
   count,
   shown,
-  arriving,
+  settled,
   tilt,
   midOrbitPeriod,
   colors = ASTEROID_COLORS,
@@ -95,22 +101,18 @@ export function AsteroidBelt({
   const geomRef = useRef<THREE.BufferGeometry>(null)
 
   const { orbit, tilts, color, look } = useMemo(() => {
-    const random = seeded(1006 + Math.round(innerRadius * 100))
+    const random = seeded(1006 + Math.round(radius * 100))
     const orbit = new Float32Array(count * 3)
     const tilts = new Float32Array(count * 2)
     const color = new Float32Array(count * 3)
     const look = new Float32Array(count * 2)
     const palette = colors.map(c => new THREE.Color(c))
-    const midR = (innerRadius + outerRadius) * 0.5
     const omegaMid = (Math.PI * 2) / midOrbitPeriod
 
     for (let i = 0; i < count; i++) {
-      // bias slightly toward the middle of the belt — real belts are densest there
-      const u = random() * 2 - 1
-      const t = Math.sign(u) * Math.pow(Math.abs(u), 1.6) * 0.5 + 0.5
-      const r = innerRadius + t * (outerRadius - innerRadius)
+      const r = radius + spread * gaussian(random)
       // Keplerian — inner ones whip around faster than outer ones
-      orbit.set([r, random() * Math.PI * 2, omegaMid * Math.pow(midR / r, 1.5)], i * 3)
+      orbit.set([r, random() * Math.PI * 2, omegaMid * Math.pow(radius / r, 1.5)], i * 3)
       tilts.set([Math.abs(gaussian(random)) * tilt, random() * Math.PI * 2], i * 2)
       const c = palette[Math.floor(random() * palette.length)]
       const b = 0.75 + random() * 0.35 // per-asteroid brightness variation
@@ -119,24 +121,26 @@ export function AsteroidBelt({
       look.set([0.8 + 1.5 * Math.pow(random(), 9), random()], i * 2)
     }
     return { orbit, tilts, color, look }
-  }, [innerRadius, outerRadius, count, tilt, midOrbitPeriod, colors])
+  }, [radius, spread, count, tilt, midOrbitPeriod, colors])
 
-  const { glints, material } = useMemo(() => {
-    const glints = { value: 0 }
+  const sweeps = settled !== undefined
+  const { before, material } = useMemo(() => {
+    const before = { value: 0 }
     const material: THREE.ShaderMaterialParameters = {
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: { ...FRAME, uSize: { value: particleSize }, uArriving: glints },
+      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
       transparent: true,
       depthWrite: false,
     }
-    return { glints, material }
-  }, [particleSize])
+    return { before, material }
+  }, [particleSize, sweeps])
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl)
-    geomRef.current?.setDrawRange(0, now ? Math.min(count, Math.round(shown(now))) : 0)
-    glints.value = now ? arriving(now) : 0
+    if (!now) return
+    geomRef.current?.setDrawRange(0, Math.min(count, Math.round(shown(now))))
+    before.value = Math.round((settled ?? shown)(now))
   })
 
   return (

@@ -12,7 +12,7 @@ import { solarNow } from './solarNow';
 import { FLOW, hollowRadius, windLines } from './magnetopause';
 import { orbitAngle } from './planets';
 import type { SHELLS } from './shells';
-import { LINE_GLSL, lightMaterial, THREAD_FRAG } from './solarShaders';
+import { drawIfLit, LINE_GLSL, lightMaterial, THREAD_FRAG } from './solarShaders';
 
 const THREADS = 620;
 /** Pieces in one thread, so that it bends with the flow. */
@@ -32,7 +32,7 @@ function windTexture(): THREE.DataTexture {
 const THREAD_VERT = /* glsl */ `
 attribute vec4 aSeed;
 uniform sampler2D uLines;
-uniform float uTime, uSize, uLit;
+uniform float uTime, uSize, uLit, uWind, uTail;
 varying vec3 vColor;
 varying float vSide, vAlong;
 ${LINE_GLSL}
@@ -50,11 +50,13 @@ void main() {
   float when = max(0.0, head - 0.10 * (1.0 - position.x));
   vec3 at = along(when, row, turn);
   float x = at.x / uSize;
-  float lit = smoothstep(-4.2, -2.0, x) * (1.0 - smoothstep(1.5, 5.6, x)) * (0.3 + 0.9 * aSeed.w);
+  float lit = smoothstep(-4.2, -2.0, x) * (1.0 - smoothstep(0.27 * uTail, uTail, x)) * (0.3 + 0.9 * aSeed.w);
   // Squeezed along the edge, the wind is densest and hottest.
   float close = exp(-1.5 * row) * smoothstep(-1.9, -0.7, x);
   float thin;
   gl_Position = line(at, along(when + 0.004, row, turn), position.y, 0.012, thin);
+  // Nor does any streak past the camera.
+  lit *= uWind * smoothstep(12.0, 22.0, gl_Position.w / length(modelMatrix[0].xyz));
   vColor = mix(vec3(0.62, 0.66, 0.80) * 0.45, vec3(0.42, 0.44, 1.0) * 2.2, close) * lit * uLit * thin;
   if (lit * uLit <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
@@ -94,7 +96,7 @@ function edgeGeometry(): THREE.BufferGeometry {
   return new THREE.LatheGeometry(profile, 56).rotateZ(Math.PI / 2);
 }
 
-export function Magnetosphere({ planet, size, strength }: (typeof SHELLS)[number]) {
+export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[number]) {
   const { orbitRadius } = planet;
   const place = useRef<THREE.Group>(null);
   const parts = useMemo(() => {
@@ -102,10 +104,10 @@ export function Magnetosphere({ planet, size, strength }: (typeof SHELLS)[number
     const seed = Float32Array.from({ length: THREADS * 4 }, random);
     const strip = new Float32Array(Array.from({ length: (BENDS + 1) * 2 }, (_, i) => [(i >> 1) / BENDS, (i & 1) * 2 - 1, 0]).flat());
     const index = new Uint16Array(Array.from({ length: BENDS }, (_, i) => [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]).flat());
-    const lit = { value: 0 };
+    const lit = { value: 0 }, wind = { value: 0 }, reach = { value: 0 };
     return {
-      seed, strip, index, lit,
-      threads: lightMaterial(THREAD_VERT, THREAD_FRAG, { uLines: { value: windTexture() }, uSize: { value: size }, uLit: lit }),
+      seed, strip, index, lit, wind, reach,
+      threads: lightMaterial(THREAD_VERT, THREAD_FRAG, { uLines: { value: windTexture() }, uSize: { value: size }, uLit: lit, uWind: wind, uTail: reach }),
       rim: lightMaterial(RIM_VERT, RIM_FRAG, { uLit: lit }),
     };
   }, [orbitRadius, size]);
@@ -113,9 +115,13 @@ export function Magnetosphere({ planet, size, strength }: (typeof SHELLS)[number
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl);
-    parts.lit.value = now ? strength(now) : 0;
-    if (!place.current) return;
-    const a = orbitAngle(planet)(clock.elapsedTime);
+    if (!now || !place.current) return;
+    parts.lit.value = strength(now);
+    // Only a trace of the wind before Solar Wind is owned.
+    parts.wind.value = 0.35 + 0.65 * Math.min(1, now.wind / 3);
+    parts.reach.value = tail(now);
+    for (const part of place.current.children) drawIfLit(part, parts.lit.value > 0);
+    const a = orbitAngle(planet, clock.elapsedTime);
     place.current.position.set(Math.cos(a) * orbitRadius, 0, Math.sin(a) * orbitRadius);
     place.current.rotation.y = -a;
   });

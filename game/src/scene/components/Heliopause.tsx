@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { seeded } from './seeded'
 import { BOW, HELIOPAUSE_GLSL } from './solar/orbits'
-import { POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solarShaders'
+import { solarNow } from './solar/solarNow'
+import { POINT_GLSL, SPECK_FRAG, drawIfLit, lightMaterial } from './solar/solarShaders'
 
 // Heliopause — where the wind from the sun is stopped by the gas between the
 // stars. A shell around everything else here, blunt and near on the side the sun
@@ -43,7 +45,7 @@ const SHELL_GLSL = /* glsl */`
   }
   vec3 shellColor(vec3 d) {
     float ahead = 0.5 + 0.5 * dot(d, vec3(${BOW.map(x => x.toFixed(3)).join(', ')}));
-    return mix(vec3(0.24, 0.34, 0.88), vec3(0.80, 0.40, 0.56), smoothstep(0.35, 0.95, ahead));
+    return mix(vec3(0.22, 0.30, 0.55), vec3(0.42, 0.30, 0.40), smoothstep(0.35, 0.95, ahead));
   }
 `
 
@@ -55,7 +57,7 @@ const SPECK_VERT = /* glsl */`
   void main() {
     vec4 seen = modelViewMatrix * vec4(shellAt(position) * (1.0 + 0.035 * (aSeed.x - 0.5)), 1.0);
     gl_Position = projectionMatrix * seen;
-    float lit = 0.12 + 4.0 * limb(normalMatrix * shellNormal(position), seen.xyz) + 1.2 * uShell.z;
+    float lit = 0.12 + 1.8 * limb(normalMatrix * shellNormal(position), seen.xyz) + 1.2 * uShell.z;
     lit *= (0.2 + aSeed.y * aSeed.y) * (0.25 + 1.5 * folds(position)) * (0.8 + 0.2 * sin(uTime * (0.4 + aSeed.x) + 40.0 * aSeed.y));
     vColor = shellColor(position) * lit * uShell.y * speck(0.06, seen);
     if (uShell.y <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -78,15 +80,18 @@ const VEIL_FRAG = /* glsl */`
   ${SHELL_GLSL}
   void main() {
     vec3 d = normalize(vDir);
-    float lit = (0.003 + 0.30 * limb(vNormal, vSeen)) * (0.25 + folds(d));
-    gl_FragColor = vec4(shellColor(d) * lit * uShell.y * (1.0 + 3.0 * uShell.z), 1.0);
+    float lit = (0.0015 + 0.10 * limb(vNormal, vSeen)) * (0.25 + folds(d));
+    gl_FragColor = vec4(shellColor(d) * lit * uShell.y * (1.0 + 9.0 * uShell.z), 1.0);
   }
 `
 
-const SPECK_MATERIAL = lightMaterial(SPECK_VERT, SPECK_FRAG)
-const VEIL_MATERIAL: THREE.ShaderMaterialParameters = { ...lightMaterial(VEIL_VERT, VEIL_FRAG), side: THREE.BackSide }
-
-export function Heliopause() {
+export function Heliopause({ swell }: { swell: THREE.IUniform<number> }) {
+  const specksRef = useRef<THREE.Points>(null)
+  const veilRef = useRef<THREE.Mesh>(null)
+  const { specks, veil } = useMemo(() => {
+    const own = { uSwell: swell }
+    return { specks: lightMaterial(SPECK_VERT, SPECK_FRAG, own), veil: lightMaterial(VEIL_VERT, VEIL_FRAG, own) }
+  }, [swell])
   const { directions, seeds } = useMemo(() => {
     const random = seeded(1005)
     const directions = new Float32Array(SPECKS * 3)
@@ -98,18 +103,24 @@ export function Heliopause() {
     return { directions, seeds }
   }, [])
 
+  useFrame(({ clock, gl }) => {
+    const lit = (solarNow(clock, gl)?.heliopause ?? 0) > 0
+    drawIfLit(specksRef.current, lit)
+    drawIfLit(veilRef.current, lit)
+  })
+
   return (
     <>
-      <points frustumCulled={false}>
+      <points ref={specksRef} frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[directions, 3]} />
           <bufferAttribute attach="attributes-aSeed"    args={[seeds, 2]} />
         </bufferGeometry>
-        <shaderMaterial args={[SPECK_MATERIAL]} />
+        <shaderMaterial args={[specks]} />
       </points>
-      <mesh frustumCulled={false}>
+      <mesh ref={veilRef} frustumCulled={false}>
         <sphereGeometry args={[1, 96, 64]} />
-        <shaderMaterial args={[VEIL_MATERIAL]} />
+        <shaderMaterial args={[veil]} side={THREE.BackSide} />
       </mesh>
     </>
   )

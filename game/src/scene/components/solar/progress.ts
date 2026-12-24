@@ -1,16 +1,26 @@
 // solar/progress.ts — how far each T1 purchase has come into the picture. PURE.
 //
 // Stackables are their level, eased; named ones run 0..1 over the seconds they take to
-// arrive. What is owned the first time anyone looks was always there.
+// arrive. The asteroid belt is its level at rest: what a purchase adds to it comes in
+// with one sweep of light around it. What is owned the first time anyone looks was
+// always there.
 
-const STACKED = { wind: 'Solar Wind', belt: 'Asteroid Belt', coupling: 'Stellar Coupling', magnetosphere: 'Magnetosphere' } as const;
-const NAMED = { resonance: 'Orbital Resonance', heliopause: 'Heliopause', photons: 'First Photons' } as const;
-type Stacked = keyof typeof STACKED;
-type Named = keyof typeof NAMED;
+type Levels = Record<string, number>;
 
-export interface SolarProgress extends Record<Stacked | Named, number> {
-  /** 0..1, how much of the latest level is still to come. */
-  rising: Record<Stacked, number>;
+const EASED = [['wind', 'Solar Wind'], ['coupling', 'Stellar Coupling'], ['magnetosphere', 'Magnetosphere']] as const;
+/** Seconds Orbital Resonance takes, the last of them settling (solar/FarPair.tsx). */
+export const RESONANCE_SECONDS = 18;
+/** Upgrade, and the seconds it takes to arrive. */
+const NAMED = [['resonance', 'Orbital Resonance', RESONANCE_SECONDS], ['heliopause', 'Heliopause', 9], ['photons', 'First Photons', 9]] as const;
+const BELT = 'Asteroid Belt';
+
+export interface SolarProgress extends Record<(typeof EASED | typeof NAMED)[number][0], number> {
+  /** 0..1, how much of Stellar Coupling's latest level is still to come. */
+  reaching: number;
+  /** The belt's level before and after the sweep around it, and how far that has got. */
+  belt: number;
+  beltNext: number;
+  sweep: number;
   /** How far out the first of the wind has got, and the gust each purchase sends. */
   windFront: number;
   gust: number;
@@ -21,10 +31,10 @@ const GUST_SPEED = 2.4;
 /** The wind is lost to sight before this, wherever it goes. */
 export const WIND_END = 27;
 
-/** Seconds each takes to arrive. */
-const ARRIVE = { resonance: 9, heliopause: 9, photons: 9 };
 const FIRST_LEVEL_SECONDS = 3;
 const MORE_LEVELS_SECONDS = 1.2;
+const FIRST_SWEEP_SECONDS = 6;
+const NEXT_SWEEP_SECONDS = 2;
 
 /** What keeps a purchase waiting: the upgrade sheet over the scene; or, for the shell
  *  around the Earth, the Earth being out of the picture. */
@@ -33,22 +43,42 @@ export interface Unseen {
   earth: boolean;
 }
 
-export function stepProgress(was: SolarProgress | null, levels: Record<string, number>, unseen: Unseen, dt: number): SolarProgress {
-  const next = { rising: {} } as SolarProgress;
+export function startProgress(levels: Levels): SolarProgress {
+  const level = (name: string) => levels[name] ?? 0;
+  const named = (name: string) => (level(name) ? 1 : 0);
+  return {
+    wind: level('Solar Wind'), coupling: level('Stellar Coupling'), magnetosphere: level('Magnetosphere'), reaching: 0,
+    belt: level(BELT), beltNext: level(BELT), sweep: 1,
+    resonance: named('Orbital Resonance'), heliopause: named('Heliopause'), photons: named('First Photons'),
+    windFront: level('Solar Wind') ? WIND_END : 0, gust: WIND_END,
+  };
+}
+
+/** Carries `now` on by dt seconds. */
+export function stepProgress(now: SolarProgress, levels: Levels, unseen: Unseen, dt: number): void {
   const step = unseen.covered ? 0 : dt;
-  for (const key of Object.keys(STACKED) as Stacked[]) {
-    const goal = levels[STACKED[key]] ?? 0, from = was?.[key] ?? goal;
-    const waits = key === 'magnetosphere' && from === 0 && unseen.earth;
-    next[key] = waits ? 0 : Math.min(goal, from + step * Math.max((goal - from) / MORE_LEVELS_SECONDS, 1 / FIRST_LEVEL_SECONDS));
-    next.rising[key] = Math.min(1, goal - next[key]);
+  const windBefore = now.wind;
+  for (const [key, name] of EASED) {
+    const goal = levels[name] ?? 0, from = now[key];
+    if (key === 'magnetosphere' && from === 0 && unseen.earth) continue;
+    now[key] = Math.min(goal, from + step * Math.max((goal - from) / MORE_LEVELS_SECONDS, 1 / FIRST_LEVEL_SECONDS));
   }
-  for (const key of Object.keys(NAMED) as Named[]) {
-    const goal = levels[NAMED[key]] ? 1 : 0;
-    next[key] = Math.min(goal, (was?.[key] ?? goal) + step / ARRIVE[key]);
+  now.reaching = Math.min(1, (levels['Stellar Coupling'] ?? 0) - now.coupling);
+  for (const [key, name, seconds] of NAMED) now[key] = Math.min(levels[name] ? 1 : 0, now[key] + step / seconds);
+
+  const belt = levels[BELT] ?? 0;
+  if (belt < now.beltNext) {
+    now.belt = now.beltNext = belt;
+    now.sweep = 1;
+  } else if (now.sweep >= 1 && belt > now.belt && step > 0) {
+    now.beltNext = belt;
+    now.sweep = 0;
   }
-  const further = (from: number) => Math.min(WIND_END, from + step * GUST_SPEED);
-  next.windFront = next.wind <= 0 ? 0 : was ? further(was.windFront) : WIND_END;
+  now.sweep = Math.min(1, now.sweep + step / (now.belt === 0 ? FIRST_SWEEP_SECONDS : NEXT_SWEEP_SECONDS));
+  if (now.sweep >= 1) now.belt = now.beltNext;
+
+  const out = step * GUST_SPEED;
+  now.windFront = now.wind <= 0 ? 0 : Math.min(WIND_END, now.windFront + out);
   // A level at rest is a whole number: one more sends the next gust.
-  next.gust = !was ? WIND_END : next.wind > was.wind && Number.isInteger(was.wind) ? 0 : further(was.gust);
-  return next;
+  now.gust = now.wind > windBefore && Number.isInteger(windBefore) ? 0 : Math.min(WIND_END, now.gust + out);
 }

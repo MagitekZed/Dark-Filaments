@@ -62,6 +62,19 @@ export function lightMaterial(vertexShader: string, fragmentShader: string, own:
   };
 }
 
+function drawnOnce(this: THREE.Object3D) {
+  this.userData.drawn = true;
+}
+
+/** Leaves out of the drawing what has no light in it yet. Its shader sends all of it off
+ *  screen, so it is still drawn once, unseen, to have the shader ready: otherwise the
+ *  purchase that lights it would begin with a freeze. */
+export function drawIfLit(object: THREE.Object3D | null, lit: boolean): void {
+  if (!object) return;
+  object.onAfterRender = drawnOnce;
+  object.visible = lit || !object.userData.drawn;
+}
+
 export const SPECK_FRAG = /* glsl */ `
 varying vec3 vColor;
 void main() {

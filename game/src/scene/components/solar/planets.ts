@@ -96,4 +96,4 @@ const SATURN: OrbitingPlanet = {
 export const PLANETS = [MERCURY, VENUS, EARTH, MARS, JUPITER, SATURN];
 
 /** Where a planet is on its path, at a time on the shared clock. */
-export const orbitAngle = (p: OrbitingPlanet) => (t: number) => p.initialOrbitAngle + (t / p.orbitPeriod) * Math.PI * 2;
+export const orbitAngle = (p: OrbitingPlanet, t: number) => p.initialOrbitAngle + (t / p.orbitPeriod) * Math.PI * 2;
