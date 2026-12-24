@@ -11,7 +11,7 @@
       "name": "game",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "game"],
-      "port": 5173
+      "port": 5175
     }
   ]
 }
