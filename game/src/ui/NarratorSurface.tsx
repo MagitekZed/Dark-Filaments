@@ -28,46 +28,52 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useShallow } from 'zustand/react/shallow';
 import { UPGRADES } from '../engine';
 import type { Upgrade } from '../engine';
-import { useStore } from '../store';
+import { storeApi, useStore } from '../store';
 import { selectRecentPurchase, selectRecentTierUp } from '../store/selectors';
 import { tierUpLineFor } from './narratorLines';
-import { addLine, lineForPurchase, purchaseKey, type NarratorLine } from './narratorQueue';
+import { addLine, holdFor, lineForPurchase, purchaseKey, type NarratorLine } from './narratorQueue';
 
-// ─── Timing (absorbed from spike T2NarratorSurface) ──────────────────────
+// ─── Timing. The holds are the shortest; a long line stays longer (holdFor). ──
 const TIER_UP_FADE_IN_MS = 1500;
 const TIER_UP_HOLD_MS = 8000;
 const TIER_UP_FADE_OUT_MS = 5000;
-const TIER_UP_TOTAL_MS = TIER_UP_FADE_IN_MS + TIER_UP_HOLD_MS + TIER_UP_FADE_OUT_MS;
 
 const FP_FADE_IN_MS = 800;
 const FP_HOLD_MS = 6000;
 const FP_FADE_OUT_MS = 3000;
-const FP_TOTAL_MS = FP_FADE_IN_MS + FP_HOLD_MS + FP_FADE_OUT_MS;
 const FP_QUEUE_GAP_MS = 500;
-// Arrival lines hang from just under the mass and rate readouts, so a longer
-// line grows down the sky rather than up into the numbers.
-const ARRIVAL_TOP = 'clamp(112px, 15%, 160px)';
+// The mass and rate readouts end above this. No line starts higher, so a long one
+// grows down the sky rather than up into the numbers.
+const UNDER_READOUTS_PX = 120;
+const ARRIVAL_TOP = `clamp(${UNDER_READOUTS_PX}px, 15%, 160px)`;
 // How fast a purchase line leaves when a tier arrival needs the surface.
 const YIELD_FADE_MS = 500;
-// On a phone the open upgrade sheet covers most of the sky, so purchase lines
-// wait for it to close.
-const SHEET_COVERS_BELOW_PX = 768;
+// On a phone, held either way, the open upgrade sheet covers most of the sky, so
+// purchase lines wait for it to close.
+const SHEET_COVERS_TO_WIDTH_PX = 768;
+const SHEET_COVERS_TO_HEIGHT_PX = 600;
 const AFTER_SHEET_MS = 250;
 
 // First-purchase slots — all in the top third, above the open sheet on a wide
-// screen. The top row hangs from under the readouts, like the arrival lines. Each upgrade hashes deterministically to one slot. Slots are EDGE-PINNED
+// screen. The top row hangs from under the readouts, like the arrival lines; the
+// others are centered on their height, unless that would lift them into the
+// readouts. Each upgrade hashes deterministically to one slot. Slots are EDGE-PINNED
 // (a margin in from the left or right edge, text aligned to that edge) rather
 // than center-anchored: a center-anchored fixed-width box overflowed off the
 // left/right edge on narrow portrait viewports (the line read "…rged particles"
 // instead of "Charged particles"). Edge-pinning + a vw-capped max-width keeps the
 // whole line on-screen at any width while preserving the scattered placement.
-const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; hangs?: boolean }> = [
-  { top: ARRIVAL_TOP, side: 'left', hangs: true },
-  { top: ARRIVAL_TOP, side: 'right', hangs: true },
-  { top: '26%', side: 'left' },
-  { top: '26%', side: 'right' },
-  { top: '33%', side: 'left' },
-  { top: '33%', side: 'right' },
+const CENTERED_BELOW_READOUTS = (percent: number) => ({
+  top: `${percent}%`,
+  transform: `translateY(max(-50%, calc(${UNDER_READOUTS_PX}px - ${percent}dvh)))`,
+});
+const FP_POSITIONS: Array<{ top: string; side: 'left' | 'right'; transform?: string }> = [
+  { top: ARRIVAL_TOP, side: 'left' },
+  { top: ARRIVAL_TOP, side: 'right' },
+  { ...CENTERED_BELOW_READOUTS(26), side: 'left' },
+  { ...CENTERED_BELOW_READOUTS(26), side: 'right' },
+  { ...CENTERED_BELOW_READOUTS(33), side: 'left' },
+  { ...CENTERED_BELOW_READOUTS(33), side: 'right' },
 ];
 
 // T4's galactic center sits upper left, and these are bought to be seen there.
@@ -89,7 +95,9 @@ const UPGRADE_BY_NAME = new Map<string, Upgrade>(UPGRADES.map((u) => [u.name, u]
 type Phase = 'fading-in' | 'hold' | 'fading-out' | 'yielding' | 'idle';
 
 /** True while new purchase lines should wait for the sheet to close. */
-const sheetCovers = () => useStore.getState().sheetOpen && window.innerWidth <= SHEET_COVERS_BELOW_PX;
+const sheetCovers = () =>
+  storeApi.getState().sheetOpen &&
+  (window.innerWidth <= SHEET_COVERS_TO_WIDTH_PX || window.innerHeight <= SHEET_COVERS_TO_HEIGHT_PX);
 
 export function NarratorSurface() {
   const recentTierUp = useStore(useShallow(selectRecentTierUp));
@@ -133,14 +141,12 @@ export function NarratorSurface() {
     setPhase('fading-in');
     const tierUp = next.kind === 'arrival';
     const fadeIn = tierUp ? TIER_UP_FADE_IN_MS : FP_FADE_IN_MS;
-    const hold = tierUp ? TIER_UP_HOLD_MS : FP_HOLD_MS;
-    const total = tierUp ? TIER_UP_TOTAL_MS : FP_TOTAL_MS;
+    const hold = holdFor(next.text, tierUp ? TIER_UP_HOLD_MS : FP_HOLD_MS);
+    const fadeOut = tierUp ? TIER_UP_FADE_OUT_MS : FP_FADE_OUT_MS;
     timersRef.current.push(window.setTimeout(() => setPhase('hold'), fadeIn));
     timersRef.current.push(window.setTimeout(() => setPhase('fading-out'), fadeIn + hold));
     timersRef.current.push(
-      window.setTimeout(() => {
-        timersRef.current.push(window.setTimeout(() => playNextRef.current(), FP_QUEUE_GAP_MS));
-      }, total),
+      window.setTimeout(() => playNextRef.current(), fadeIn + hold + fadeOut + FP_QUEUE_GAP_MS),
     );
   }, []);
 
@@ -174,6 +180,19 @@ export function NarratorSurface() {
     }, AFTER_SHEET_MS);
     return () => window.clearTimeout(t);
   }, [sheetOpen]);
+
+  // Another universe has taken this one's place (its clock went back): the lines
+  // still waiting, and the one on screen, belong to the old one.
+  useEffect(
+    () =>
+      storeApi.subscribe((s, before) => {
+        if ((s.snapshot?.tickCount ?? 0) >= (before.snapshot?.tickCount ?? 0)) return;
+        clearTimers();
+        queueRef.current = [];
+        playNextRef.current();
+      }),
+    [clearTimers],
+  );
 
   // Tier-up → the locked authored line (if one exists for that tier).
   useEffect(() => {
@@ -256,7 +275,7 @@ export function NarratorSurface() {
           top: tierUp ? ARRIVAL_TOP : pos!.top,
           left: tierUp ? '50%' : pos!.side === 'left' ? '6%' : undefined,
           right: tierUp ? undefined : pos!.side === 'right' ? '6%' : undefined,
-          transform: tierUp ? 'translateX(-50%)' : pos!.hangs ? undefined : 'translateY(-50%)',
+          transform: tierUp ? 'translateX(-50%)' : pos!.transform,
           maxWidth: tierUp ? '720px' : 'min(340px, 62vw)',
           width: tierUp ? '88%' : undefined,
           textAlign: tierUp ? 'center' : pos!.side,
@@ -265,12 +284,11 @@ export function NarratorSurface() {
           fontStyle: 'italic',
           fontSize: tierUp ? arrivalSize : '16pt',
           lineHeight: 1.35,
+          textWrap: 'balance', // no word left alone on a last row
           color: tierUp ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.85)',
           WebkitTextStroke: tierUp ? '0.4px rgba(0,0,0,0.55)' : '0.3px rgba(0,0,0,0.45)',
           paintOrder: 'stroke fill',
-          // The dark glow of visual-design §7: nothing over black sky, and what
-          // keeps the letters whole over a bright arm or galaxy.
-          textShadow: '0 0 0.3em rgba(0,0,0,0.9), 0 0 0.8em rgba(0,0,0,0.7), 0 0 1.5em rgba(0,0,0,0.5)',
+          textShadow: 'var(--df-glow)',
         }}
       >
         {active.text}

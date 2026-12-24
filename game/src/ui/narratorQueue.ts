@@ -36,6 +36,11 @@ export function purchaseKey(purchase: PurchaseEvent): string {
   return `${purchase.name}@${purchase.tier}:${purchase.level}`;
 }
 
+/** How long a line stays, in ms: long enough to read through without hurrying. */
+export function holdFor(text: string, atLeastMs: number): number {
+  return Math.max(atLeastMs, text.split(' ').length * 300);
+}
+
 export interface NarratorLine {
   text: string;
   /** Who is speaking: an upgrade's name, or the arrival itself. */

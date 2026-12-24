@@ -12,12 +12,15 @@
 // level), selectAffordable (the within-reach set). Object/array selectors via
 // useShallow (Zustand v5 guard).
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { UPGRADES, upgradesForTier } from '../engine';
 import { useStore } from '../store';
 import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
 import { UpgradeCard } from './UpgradeCard';
+
+// Taps closer together than this are one run of tapping.
+const PAUSE_MS = 400;
 
 export function UpgradeSheet() {
   const sheetOpen = useStore((s) => s.sheetOpen);
@@ -30,6 +33,22 @@ export function UpgradeSheet() {
   // order, so the curated narrative ordering is intact.
   const slate = useMemo(() => upgradesForTier(UPGRADES, tier), [tier]);
   const affordableSet = useMemo(() => new Set(affordable), [affordable]);
+
+  // The sheet rises under the finger that opened it. Until the tapping pauses once,
+  // taps buy nothing: a double tap on Upgrades is not a purchase.
+  const lastTap = useRef(-Infinity);
+  useEffect(() => {
+    if (sheetOpen) lastTap.current = performance.now();
+  }, [sheetOpen]);
+  const holdQuickTaps = (e: MouseEvent) => {
+    const fromKeyboard = e.detail === 0;
+    if (fromKeyboard || e.timeStamp - lastTap.current >= PAUSE_MS) {
+      lastTap.current = -Infinity;
+      return;
+    }
+    lastTap.current = e.timeStamp;
+    e.stopPropagation();
+  };
 
   return (
     <>
@@ -44,7 +63,13 @@ export function UpgradeSheet() {
         />
       )}
 
-      <div className={`dfui-sheet ${sheetOpen ? 'dfui-open' : ''}`} data-ui>
+      {/* Keyed by tier so a new tier's list opens at its top, not where the last one was left. */}
+      <div
+        key={tier}
+        className={`dfui-sheet ${sheetOpen ? 'dfui-open' : ''}`}
+        data-ui
+        onClickCapture={holdQuickTaps}
+      >
         <div className="dfui-sheet-grid">
           {slate.map((u) => (
             <UpgradeCard

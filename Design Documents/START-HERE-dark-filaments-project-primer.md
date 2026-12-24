@@ -113,17 +113,17 @@ These are the only words in the entire game that don't fade. The save settles. T
 
 ### Verb arc
 
-The player's primary action — the click button — uses different verbs at different tiers:
+The player's primary action, the tap, has a word that appears under the finger and fades. It is a different verb at different tiers:
 
 | Tier | Verb |
 |---|---|
-| 1-2 | Pull |
-| 3-4 | Bind |
-| 5-6 | Consolidate |
-| 7-8 | Hold |
-| 9-10 | Reach |
+| 1-3 | Pull |
+| 4-5 | Bind |
+| 6-7 | Gather |
+| 8-9 | Hold |
+| 10-11 | Reach |
 
-Players who play long enough will eventually scroll back through the upgrade history and see the verbs together as a sentence: *Pull, Bind, Consolidate, Hold, Reach.* The acquisitive verbs (early) become preservational ones (late) inside the player's hands, on the button they press hundreds of times. The Tier 9 verb *Reach* is also the word in *the Eridanus Reach* — same word, two meanings, one act of contact, one act of severance.
+Players who play long enough will eventually scroll back through the upgrade history and see the verbs together as a sentence: *Pull, Bind, Gather, Hold, Reach.* The acquisitive verbs (early) become preservational ones (late) inside the player's hands, in a gesture they make hundreds of times. The last verb, *Reach*, is also the word in *the Eridanus Reach* — same word, two meanings, one act of contact, one act of severance.
 
 ### One universe per save
 

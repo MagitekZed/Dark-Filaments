@@ -255,57 +255,58 @@ Italic flavor text shown beneath each upgrade. Part of what's being playtested �
 
 **Tier 1**
 
-- **Solar Wind:** *Charged particles drift outward and return with company. We are pulling more than we used to.*
-- **Asteroid Belt:** *The belt yields. Iron, ice, the slow gravel of the early system. Each rock finds us.*
-- **Stellar Coupling:** *We pull harder. The center holds tighter.*
-- **Magnetosphere:** *The system's invisible shell. Charged particles arc and return. We catch what would have escaped.*
-- **Orbital Resonance:** *Periods align. The system breathes in time with us. Everything we touch becomes synchronous.*
-- **Heliopause:** *We have reached the edge of our influence. Beyond it, the rest of the galaxy waits.*
-- **First Photons:** *Light, finally. The first photons leave the surface and find us. Everything quickens.*
+- **Solar Wind:** *A wind blows from us, out past every planet. Years later, a few of its particles come home without their charge.*
+- **Asteroid Belt:** *This rock has circled us since before the planets were finished. For a million years Jupiter has stretched its path, and today it comes apart in our light.*
+- **Stellar Coupling:** *Every second, the Earth falls three millimeters toward us. Every second, it misses.*
+- **Magnetosphere:** *Our wind parts around an invisible shell and goes on. Inside is one small world, and all the life we know of.*
+- **Orbital Resonance:** *Once in its long year, Pluto comes inside Neptune's path. Neptune is always elsewhere. We hold them both, and in four billion years they have never met.*
+- **Heliopause:** *Our wind ends here. Our pull does not. Beyond this edge, the rest of the galaxy waits.*
+- **First Photons:** *Light, finally, at our surface. It set out from the core more than a hundred thousand years ago. The Earth is eight minutes away.*
 
-**Tier 2** (mirrors `data.js` short descriptions; the full design-doc lines are longer. Roche Lobe Overflow's two synergy-variant lines live in a `synergyVariants: [{ provider, text }]` array — see section 9b for the resolution rule.)
+**Tier 2** (mirrors `data.js`. Roche Lobe Overflow's two synergy-variant lines live in a `synergyVariants: [{ provider, text }]` array — see section 9b for the resolution rule.)
 
-- **Stellar Kinematics:** *Stars wander, and we listen for the wandering.*
-- **Local Bubble:** *A cavity carved by old supernovae. We are inside it. Everything inside is ours.*
-- **Microlensing:** *Light bends around mass we cannot see. We learn the shape of what we cannot touch.*
-- **Roche Lobe Overflow (base):** *One star feeds another across the lobe. Material flows on its own.*
+- **Stellar Kinematics:** *A star passes through our farthest comets and does not stop. That was eighty thousand years ago. Another is coming.*
+- **Local Bubble:** *Old supernovae carved this cavity, and we drifted in later. Iron from exploded stars falls to us even now, a few atoms at a time.*
+- **Microlensing:** *One star brightens for nine months, then fades. A black hole of seven solar masses has passed in front of it, alone.*
+- **Roche Lobe Overflow (base):** *The lighter star was once the heavier. It has been emptying into the other for millions of years. We know which one we are.*
 - **Roche Lobe Overflow (Synergy B variant — Local Bubble buff active):** *Mass that crosses the Lagrange point does not all reach the companion star. The remainder enters the bubble, and the bubble is patient.*
 - **Roche Lobe Overflow (Synergy C variant — Brown Dwarf buff active):** *Unseen mass disturbs the pair. Each perturbation tightens the orbit a little. The Roche lobe is filled, then filled again.*
-- **Brown Dwarf:** *Failed star, patient mass. It never ignited; it accumulated.*
-- **Binary Partner:** *A second center of mass. The orbit becomes a duet.*
-- **Peculiar Velocity:** *We move against the local flow. Mass piles into our wake.*
-- **Open Cluster:** *Hundreds of young stars, gravitationally loose. The shape of belonging, briefly.*
-- **Moving Group:** *Stars sharing a common drift through the disk. We have learned to drift with them.*
+- **Brown Dwarf:** *Seven light-years away is a neighbor that never became a star. It is colder than a room, and still cooling.*
+- **Binary Partner:** *Two suns circle a point where there is nothing. Each is held by the other.*
+- **Peculiar Velocity:** *Every star has a velocity. Most of ours is the galaxy's, more than two hundred kilometers a second. Eighteen are our own.*
+- **Open Cluster:** *One cloud made three thousand stars. They are scattered now across nearly two thousand light-years. The Pleiades are the ones that stayed.*
+- **Moving Group:** *From here, seven stars make the Big Dipper. Five were born together and travel together. The other two are only passing, and the shape will pass with them.*
+- **Wolf-Rayet Star:** *Every four months, a star like this blows away the mass of the Earth. It goes too fast for us to keep.*
 
 **Tier 3 — Dwarf Spheroidal** (locked design-doc lines; landed in `data.js` `desc` fields. Step D iter #10, 2026-05-13 evening.)
 
-- **Population II:** *Old stars, metal-poor, made before the universe had much else to make them from. They have been here since before we knew to look. Their light is the light of survivors.*
-- **Subhalo:** *We are riding the tide of what was delivered before us. We cannot see the carrier. We can feel its keel.*
-- **RR Lyrae:** *Horizontal-branch stars, pulsing on a clock older than the disk. Each beat is a measurement we did not have to take. The universe is blinking at the same rate we are counting.*
-- **Velocity Dispersion:** *The stars move faster than their visible companions should hold them. The number that does not fit is the number we have been looking for. The missing mass made measurable, one transit at a time.*
-- **Orphan Stream:** *A thin ribbon of stars, drifting without a parent. The galaxy that shed them has no name. The debris kept moving in the shape of what carried it, and that shape is the only obituary.*
-- **Sculptor Dwarf:** *Eighty-six kiloparsecs out, two stellar populations in one small body — an old one and an older one. Close enough to resolve the suns individually. The first time we have looked at another galaxy and seen the people in it.*
-- **Draco Dwarf:** *Four hundred forty solar masses for every one we can see. A creature almost entirely invisible, almost entirely gravity. The dark matter we have been embedded in this whole time has a name, and the name is old.*
-- **Sagittarius Stream:** *A dwarf galaxy is being torn apart along our orbit. Its stars unspool into a stream that wraps us twice. We are doing this. The arm we are about to become is being made from the things we are eating.*
+- **Population II:** *Old stars, metal-poor, made before the universe had much else to make them from. The heavier ones burned out long ago. This is the light of survivors.*
+- **Subhalo:** *The dark matter was here first. The gas fell in after it and became stars. We are the part that lit.*
+- **RR Lyrae:** *This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end.*
+- **Velocity Dispersion:** *The stars here move too fast for their own weight to hold them, and they have not scattered.*
+- **Orphan Stream:** *This ribbon of stars was once a galaxy. We are not certain which.*
+- **Sculptor Dwarf:** *We can look straight through this galaxy and see others far behind it. Its stars are that few, that far apart, and still held.*
+- **Draco Dwarf:** *Draco is almost entirely invisible, almost entirely gravity. Its stars only show where it is. So do ours.*
+- **Sagittarius Stream:** *A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path.*
 
 **Tier 4 — Galactic Arm** *(was Tier 3 pre-2026-05-13 renumber; locked design-doc lines; landed in `data.js` `desc` fields. Galactic Bulge's per-level arc lives in a `descByLevel: [string]` array, and HII Region's Synergy D variant lives in a `synergyVariants: [{ provider, text }]` array — see section 9b for both resolution rules.)*
 
-- **Dust Lane Density:** *The dark bands thicken along our arm. Carbon, silicate, the cold dust between starlight. Everything that forms here forms in our reach.*
-- **HII Region (base):** *Hydrogen ionizes at ten thousand kelvin. Young O and B stars light the gas they were born from. The pink glow is the youngest light in our reach.*
+- **Dust Lane Density:** *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.*
+- **HII Region (base):** *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.*
 - **HII Region (Synergy D variant — Local Bubble buff active):** *The cavity's edge sweeps the medium ahead of it. What collapses there becomes the next generation of stars. The bubble is older than us, and it has been preparing our nurseries.*
-- **Proper Motion:** *Our pull reaches further than it did. Stars far from our center adjust their paths in answer. We read the angle they have moved against the sky.*
-- **Spiral Density Wave:** *A wave of compression moves through the arm. Stars and gas pile against its crest. Where the wave passes, new light follows.*
-- **High-Velocity Cloud:** *A cloud of neutral hydrogen falls onto the disk at ninety kilometers a second. It has been falling for an age. Its arrival adds to ours.*
+- **Proper Motion:** *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.*
+- **Spiral Density Wave:** *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.*
+- **High-Velocity Cloud:** *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.*
 - **Galactic Bulge — per-level arc (7 lines, stored as `descByLevel` in `data.js`; the upgrade's flat `desc` field is the L1 line as a fallback for paths that don't go through `core.getUpgradeFlavor`):**
-  - L1: *The center thickens. Gas falls inward along the bar, slowly, on long orbits.*
-  - L2: *Stars form in the dense rush. Hundreds at a time, in regions only light-years across.*
-  - L3: *The core fills. Orbits crowd. Stars begin to scatter each other off their first paths.*
-  - L4: *The motion settles into many directions at once. The bulge is no longer falling. It is held by its own dispersion.*
-  - L5: *The new stars become old stars. Few are forming now. The light is the light of long-lived suns.*
-  - L6: *Iron, magnesium, the residue of generations. The bulge keeps what its stars made before they died. The composition is set.*
-  - L7: *The center is a quiet weight. Old stars on tangled orbits. Nothing falls in now that the bulge does not already hold.*
-- **Sagittarius B2:** *A molecular cloud, three million solar masses, one hundred fifty light-years across, one hundred twenty parsecs from our center. Methanol, ethanol, vinyl alcohol — the most chemically complex region we know. Its mass enters our gravity.*
-- **Globular Cluster:** *A tight sphere of stars, twelve billion years old, older than most of our disk. It orbits us in a long quiet ellipse. It binds.*
+  - L1: *The center thickens. Gas falls inward on long orbits. Most of it misses the first time, and falls again.*
+  - L2: *Stars form in the dense rush. The heaviest will be gone before the lightest have begun to burn.*
+  - L3: *The core fills. Orbits crowd. Almost no two stars ever touch, and every path is bent by all the others.*
+  - L4: *The motion settles into many directions at once. These stars will still be moving like this long after they have stopped shining.*
+  - L5: *The new stars become old stars. Few are forming now. Much of the light is from suns like our first one, grown old.*
+  - L6: *Iron, magnesium, the residue of generations. The bulge keeps what its stars made before they died.*
+  - L7: *The center is quiet now. Old stars on tangled orbits. A sun's worth of gas still falls in each year, ten billion years after the first.*
+- **Sagittarius B2:** *Part of the taste of raspberries drifts in this cloud. It lasts only in the dark, and stars are beginning to shine inside.*
+- **Globular Cluster:** *A tight sphere of stars, twelve billion years old, older than most of our disk. Each time it passes through us, it comes out with fewer.*
 - **Active Nucleus:** *Our center brightens. Something massive at the heart of us begins to feed.*
 
 ---

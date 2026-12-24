@@ -292,21 +292,21 @@ A small mercy. The only one in the game large enough to outlast the universe.
 
 ## 10. The Click — Verbs of Progression (locked)
 
-The click button does not have a single verb. It has an arc:
+There is no click button. The word appears at the tap itself and fades (visual-design.md §5), and it has an arc:
 
 | Tier | Click verb |
 |---|---|
-| 1–2 | **Pull** |
-| 3–4 | **Bind** |
-| 5–6 | **Consolidate** |
-| 7–8 | **Hold** |
-| 9–10 | **Reach** |
+| 1–3 | **Pull** |
+| 4–5 | **Bind** |
+| 6–7 | **Gather** |
+| 8–9 | **Hold** |
+| 10–11 | **Reach** |
 
-The verb on the button changes at each tier transition. The drift from acquisitive to preservational happens while the player isn't watching.
+The word changes at a tier transition, unannounced. The drift from acquisitive to preservational happens while the player isn't watching.
 
-The player's tier 9 verb is *Reach.* The first named-connection break is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
+The player's last verb is *Reach.* The first named-connection break is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
 
-Players who play long enough will eventually scroll back through the upgrade history and see the verbs together as a sentence: *Pull, Bind, Consolidate, Hold, Reach.*
+Players who play long enough will eventually scroll back through the upgrade history and see the verbs together as a sentence: *Pull, Bind, Gather, Hold, Reach.*
 
 ---
 
@@ -515,11 +515,11 @@ The Subhalo upgrade prototypes a pattern that §9 commits to as a Dark Filaments
 
 **Originating context:** CD T1-T3 holistic review 2026-05-13 evening, in the new-idea-surfaces section.
 
-### 18.2 "We are doing this" register — sibling line for T5 Galaxy
+### 18.2 One shadow per tier — sibling line for T5 Galaxy
 
-Sagittarius Stream's T3 line carries the *"we are doing this"* register: *"A dwarf galaxy is being torn apart along our orbit. Its stars unspool into a stream that wraps us twice. We are doing this. The arm we are about to become is being made from the things we are eating."* The phrase commits the narrator (and the player, included in the "we") to an action that has consequence.
+Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path."* The galaxy being lost is like us, and the larger one is what we are about to become.
 
-**The cadence intent:** one quiet shadow per tier through Act 1. T4 has *feed* (Active Nucleus, Fermi Bubbles); T3 has *we are doing this* (Sagittarius Stream). T5 — now renamed Galaxy under the 2026-05-13 11-tier renumber — currently has nothing in this register. Surface for the T5 redesign workstream: the tier wants a sibling line in the *we are doing this* / *feed* shadow register, voiced in keeping with T5's scale (~10¹¹-10¹² M☉, single massive galaxy).
+**The cadence intent:** one quiet shadow per tier through Act 1. T4 has *feed* (Active Nucleus, Fermi Bubbles); T3 has *a galaxy like us is being taken apart* (Sagittarius Stream). T5 — now renamed Galaxy under the 2026-05-13 11-tier renumber — currently has nothing in this register. Surface for the T5 redesign workstream: the tier wants a sibling line in the same shadow register, voiced in keeping with T5's scale (~10¹¹-10¹² M☉, single massive galaxy).
 
 **Proposed workstream:** **T5 Galaxy slate redesign** (queues after T4 retune; T5 numbers were declared stale under the 11-tier renumber and slate redesign is part of the renumber follow-through). Writer + creative-director pass during the slate-design step; one shadow line carried into one named one-shot.
 
@@ -537,7 +537,7 @@ Sim-tuner's sweep interpretation reads ±15% drift detection as engaged-only —
 
 ### 18.4 Cosmological time-arc weight — Draco Dwarf / Inventory artifact
 
-§16.5 places dwarf spheroidals as fossils of mergers ~10⁹-10¹⁰ yr ago. The current T3 tier-up line — *"We are inside something we cannot see. The stars we can count are the small part. The rest holds."* — correctly stays in the present-tense embedment register; it would over-spend the moment to gesture at temporal depth in the tier-up itself. Draco Dwarf's own flavor line gestures lightly toward the temporal weight — *"the name is old"* — without committing.
+§16.5 places dwarf spheroidals as fossils of mergers ~10⁹-10¹⁰ yr ago. The current T3 tier-up line — *"We are inside something we cannot see. The stars we can count are the small part. The rest holds."* — correctly stays in the present-tense embedment register; it would over-spend the moment to gesture at temporal depth in the tier-up itself. Draco Dwarf's own line stays in the present as well.
 
 **The capture:** don't touch the locked line. The temporal weight that the live line correctly understates is exactly the kind of accreted meaning the **Inventory artifact** (final-tier reveal, persistent past the final fade, §9) is designed to hold. The Inventory presents named structures chronologically; Draco's entry there can carry the *"older than its visible parts; here when the merger ended; here when the merger that named it ended; here, still"* weight that the live encounter understates by design.
 

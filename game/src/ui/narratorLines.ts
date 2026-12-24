@@ -11,10 +11,10 @@
 
 // Keyed by the tier the player ARRIVES at (the toTier of a tier-up).
 export const TIER_UP_LINES: Record<number, string> = {
-  // T2 Stellar Neighborhood — locked, voice-samples.md §T2 (2026-05-13).
+  // T2 Stellar Neighborhood — voice-samples.md §T2.
   2:
-    'A scattering of stars finds us. ' +
-    'A thousand solar masses, gathered. ' +
+    'There are others. ' +
+    'A thousand solar masses of stars, within sixty light-years. ' +
     'We are no longer just one sun.',
   // T3 Dwarf Spheroidal — locked Candidate 1, "embedding" register (2026-05-13).
   3:

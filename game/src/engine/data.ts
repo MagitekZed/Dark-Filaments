@@ -45,7 +45,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,     allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Charged particles drift outward and return with company. We are pulling more than we used to." },
+    desc: "A wind blows from us, out past every planet. Years later, a few of its particles come home without their charge." },
   { name: "Asteroid Belt",    tier: 1, initCost:  0.033, costGrowth: 1.20, maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.00033, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,   selfMpc: 1.0,
@@ -53,7 +53,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,     allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "The belt yields. Iron, ice, the slow gravel of the early system. Each rock finds us." },
+    desc: "This rock has circled us since before the planets were finished. For a million years Jupiter has stretched its path, and today it comes apart in our light." },
   { name: "Stellar Coupling", tier: 1, initCost:  0.037, costGrowth: 1.40, maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000,   selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.00058, selfMpc: 1.0,
@@ -61,7 +61,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,     allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "We pull harder. The center holds tighter." },
+    desc: "Every second, the Earth falls three millimeters toward us. Every second, it misses." },
   { name: "Magnetosphere",    tier: 1, initCost:  0.13,  costGrowth: 1.65, maxLevels:  5, consolidation: 0.0,
     baseMps: 0,   addMps: 0.00167, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,   selfMpc: 1.0,
@@ -69,7 +69,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,     allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "The system's invisible shell. Charged particles arc and return. We catch what would have escaped." },
+    desc: "Our wind parts around an invisible shell and goes on. Inside is one small world, and all the life we know of." },
   { name: "Orbital Resonance", tier: 1, initCost: 0.40,  costGrowth: 1.00, maxLevels: 1, consolidation: 0.4,
     baseMps: 0,   addMps: 0.000,   selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,   selfMpc: 1.0,
@@ -77,7 +77,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.250, allMpc: 1.0,    allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Periods align. The system breathes in time with us. Everything we touch becomes synchronous." },
+    desc: "Once in its long year, Pluto comes inside Neptune's path. Neptune is always elsewhere. We hold them both, and in four billion years they have never met." },
   { name: "Heliopause",       tier: 1, initCost: 0.96,  costGrowth: 1.00, maxLevels:  1, consolidation: 0.6,
     baseMps: 0,   addMps: 0.000,   selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,   selfMpc: 1.0,
@@ -85,7 +85,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,     allAps: 1.0,
     synergies: [{ target: "Stellar Coupling", multiplier: 1.5 }],
     completionist: false,
-    desc: "We have reached the edge of our influence. Beyond it, the rest of the galaxy waits." },
+    desc: "Our wind ends here. Our pull does not. Beyond this edge, the rest of the galaxy waits." },
   { name: "First Photons",    tier: 1, initCost: 1.00,  costGrowth: 1.00, maxLevels:  1, consolidation: 0.0,
     baseMps: 0.00167,  addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,        addMpc: 0.000, selfMpc: 1.0,
@@ -93,7 +93,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,       allMpc: 1.200, allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "Light, finally. The first photons leave the surface and find us. Everything quickens." },
+    desc: "Light, finally, at our surface. It set out from the core more than a hundred thousand years ago. The Earth is eight minutes away." },
 
   // ---- Tier 2 — Stellar Neighborhood (long-burn M☉ retune; structural fields preserved) ----
   // 2026-05-13 long-burn retune (14 iterations to convergence). T2 numerical
@@ -209,7 +209,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,     allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Stars wander, and we listen for the wandering." },
+    desc: "A star passes through our farthest comets and does not stop. That was eighty thousand years ago. Another is coming." },
   { name: "Local Bubble",       tier: 2, initCost:  2.0, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.0111, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,  selfMpc: 1.0,
@@ -217,7 +217,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,    allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "A cavity carved by old supernovae. We are inside it. Everything inside is ours." },
+    desc: "Old supernovae carved this cavity, and we drifted in later. Iron from exploded stars falls to us even now, a few atoms at a time." },
   { name: "Microlensing",       tier: 2, initCost:  2.3, costGrowth: 1.34,  maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000,  selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.060,  selfMpc: 1.0,
@@ -225,7 +225,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,    allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Light bends around mass we cannot see. We learn the shape of what we cannot touch." },
+    desc: "One star brightens for nine months, then fades. A black hole of seven solar masses has passed in front of it, alone." },
   { name: "Roche Lobe Overflow", tier: 2, initCost:  4.0, costGrowth: 1.42, maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000,    selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,    selfMpc: 1.0,
@@ -233,7 +233,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,      allAps: 1.0,
     synergies: [{ target: "Local Bubble", multiplier: 1.05 }],
     completionist: false,
-    desc: "One star feeds another across the lobe. Material flows on its own.",
+    desc: "The lighter star was once the heavier. It has been emptying into the other for millions of years. We know which one we are.",
     // Synergy-variant flavor swaps (locked text from gameplay-design.md
     // §6). Resolution rule lives in core.getUpgradeFlavor — first match wins.
     // Both providers can be owned simultaneously in a Completion run (Local
@@ -254,7 +254,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,    allAps: 1.0,
     synergies: [{ target: "Roche Lobe Overflow", multiplier: 1.10 }],
     completionist: true,
-    desc: "Failed star, patient mass. It never ignited; it accumulated." },
+    desc: "Seven light-years away is a neighbor that never became a star. It is colder than a room, and still cooling." },
 
   // One-shots (4)
   { name: "Binary Partner",     tier: 2, initCost: 16, costGrowth: 1.00, maxLevels: 1, consolidation: 0.6,
@@ -264,7 +264,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "Microlensing", multiplier: 1.5 }],
     completionist: false,
-    desc: "A second center of mass. The orbit becomes a duet." },
+    desc: "Two suns circle a point where there is nothing. Each is held by the other." },
   { name: "Peculiar Velocity",  tier: 2, initCost: 28, costGrowth: 1.00, maxLevels: 1, consolidation: 0.9,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -272,7 +272,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.400, allMpc: 1.0,  allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "We move against the local flow. Mass piles into our wake." },
+    desc: "Every star has a velocity. Most of ours is the galaxy's, more than two hundred kilometers a second. Eighteen are our own." },
   { name: "Open Cluster",       tier: 2, initCost: 950, costGrowth: 1.00, maxLevels: 1, consolidation: 1.0,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -280,7 +280,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Hundreds of young stars, gravitationally loose. The shape of belonging, briefly." },
+    desc: "One cloud made three thousand stars. They are scattered now across nearly two thousand light-years. The Pleiades are the ones that stayed." },
   { name: "Moving Group",       tier: 2, initCost: 1000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,
     baseMps: 0.358, addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,     addMpc: 0.000, selfMpc: 1.0,
@@ -288,7 +288,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,    allMpc: 1.300, allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "Stars sharing a common drift through the disk. We have learned to drift with them." },
+    desc: "From here, seven stars make the Big Dipper. Five were born together and travel together. The other two are only passing, and the shape will pass with them." },
   // Completionist stackable (T2 retune pass #3, 2026-05-13). Massive evolved
   // stars with strong stellar winds shedding mass at ~10⁻⁵ M☉/yr — the first
   // Act 1 foreshadow of Act 2 loss. SD mass scale: 10-25 M☉ per WR. Buy-order
@@ -344,7 +344,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "Massive stars shedding their outer layers in strong winds. The carbon and nitrogen drift outward, faster than we can hold. Mass is leaving us. We are learning what that means." },
+    desc: "Every four months, a star like this blows away the mass of the Earth. It goes too fast for us to keep." },
 
   // ---- Tier 3 — Dwarf Spheroidal *("the dark matter has a name")* ----
   // Inserted 2026-05-13 afternoon under the 11-tier ladder reshape.
@@ -410,7 +410,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "Subhalo", multiplier: 1.03, kind: "additive" }],
     completionist: false,
-    desc: "Old stars, metal-poor, made before the universe had much else to make them from. They have been here since before we knew to look. Their light is the light of survivors." },
+    desc: "Old stars, metal-poor, made before the universe had much else to make them from. The heavier ones burned out long ago. This is the light of survivors." },
   { name: "Subhalo",               tier: 3, initCost: 40000, costGrowth: 1.16, maxLevels: 99, consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). DM-signal / hidden-channel
     // mechanic. Subhalo declares a dedicated `carryMpsMult` — multiplies
@@ -433,7 +433,7 @@ export const UPGRADES: Upgrade[] = [
     carryMpsMult: 1.08,
     synergies: [],
     completionist: false,
-    desc: "We are riding the tide of what was delivered before us. We cannot see the carrier. We can feel its keel." },
+    desc: "The dark matter was here first. The gas fell in after it and became stars. We are the part that lit." },
   { name: "RR Lyrae",              tier: 3, initCost: 60000, costGrowth: 1.34,  maxLevels: 99, consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). Click stackable; receives
     // synergy A (×1.5 flat from Orphan Stream). Magnitude tuned for T3
@@ -445,7 +445,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Horizontal-branch stars, pulsing on a clock older than the disk. Each beat is a measurement we did not have to take. The universe is blinking at the same rate we are counting." },
+    desc: "This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end." },
   { name: "Velocity Dispersion",   tier: 3, initCost: 400000, costGrowth: 2.05,  maxLevels: 5,  consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). DM-signal / completionist max-5.
     // APS (autoclicker). Cross-stat synergy provider → Population II per
@@ -458,7 +458,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "Population II", multiplier: 1.10 }],
     completionist: true,
-    desc: "The stars move faster than their visible companions should hold them. The number that does not fit is the number we have been looking for. The missing mass made measurable, one transit at a time." },
+    desc: "The stars here move too fast for their own weight to hold them, and they have not scattered." },
 
   // One-shots (4) in spec order:
   { name: "Orphan Stream",         tier: 3, initCost: 100000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.9,
@@ -471,7 +471,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "RR Lyrae", multiplier: 1.5 }],
     completionist: false,
-    desc: "A thin ribbon of stars, drifting without a parent. The galaxy that shed them has no name. The debris kept moving in the shape of what carried it, and that shape is the only obituary." },
+    desc: "This ribbon of stars was once a galaxy. We are not certain which." },
   { name: "Sculptor Dwarf",        tier: 3, initCost: 400000, costGrowth: 1.00, maxLevels: 1, consolidation: 1.5,
     // T3 retune iter #10 (2026-05-13, Step D). Reserved slot for a future
     // T3 → T4 cross-tier synergy provider (per design-doc); no synergy
@@ -483,12 +483,11 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Eighty-six kiloparsecs out, two stellar populations in one small body — an old one and an older one. Close enough to resolve the suns individually. The first time we have looked at another galaxy and seen the people in it." },
+    desc: "We can look straight through this galaxy and see others far behind it. Its stars are that few, that far apart, and still held." },
   { name: "Draco Dwarf",           tier: 3, initCost: 8000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,
     // T3 retune iter #10 (2026-05-13, Step D). DM-signal / completionist
     // anchor (mirrors T4 Globular Cluster role: 0 consolidation, pure
-    // allMps payoff). Carries the tier's emotional weight — "the dark
-    // matter we have been embedded in this whole time has a name."
+    // allMps payoff). Carries the tier's emotional weight.
     // Mid-band allMps (1.42 mirrors legacy GC value); cost sits above the
     // transition gate so the Comp-path purchases it post-Consolidation.
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
@@ -497,7 +496,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.42, allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "Four hundred forty solar masses for every one we can see. A creature almost entirely invisible, almost entirely gravity. The dark matter we have been embedded in this whole time has a name, and the name is old." },
+    desc: "Draco is almost entirely invisible, almost entirely gravity. Its stars only show where it is. So do ours." },
   { name: "Sagittarius Stream",    tier: 3, initCost: 2500000, costGrowth: 1.00, maxLevels: 1, consolidation: 3.85,
     // T3 retune iter #10 (2026-05-13, Step D). T3→T4 transition gate.
     // Consolidation locked at 3.85 per design. Largest consolidation, second-
@@ -509,7 +508,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "A dwarf galaxy is being torn apart along our orbit. Its stars unspool into a stream that wraps us twice. We are doing this. The arm we are about to become is being made from the things we are eating." },
+    desc: "A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path." },
 
   // ---- Tier 4 Galactic Arm (was Tier 3 pre-2026-05-13 ladder renumber) ----
   // Renumbered up by one with the T3 Dwarf Spheroidal insertion. Slate
@@ -691,7 +690,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "HII Region", multiplier: 1.06 }],
     completionist: false,
-    desc: "The dark bands thicken along our arm. Carbon, silicate, the cold dust between starlight. Everything that forms here forms in our reach." },
+    desc: "The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives." },
   { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
     baseMps: 120.0, addMps: 0.000, selfMps: 1.12,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -699,7 +698,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Hydrogen ionizes at ten thousand kelvin. Young O and B stars light the gas they were born from. The pink glow is the youngest light in our reach.",
+    desc: "Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.",
     // Synergy D variant — locked text from current-state.md §2 / design-doc
     // T3 entry. Fires once the cross-tier provider Local Bubble (T2) is owned
     // at any level. Resolution lives in core.getUpgradeFlavor.
@@ -713,7 +712,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Our pull reaches further than it did. Stars far from our center adjust their paths in answer. We read the angle they have moved against the sky." },
+    desc: "The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving." },
   { name: "Spiral Density Wave", tier: 4, initCost: 600000, costGrowth: 1.42, maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -721,7 +720,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "A wave of compression moves through the arm. Stars and gas pile against its crest. Where the wave passes, new light follows." },
+    desc: "Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced." },
   { name: "High-Velocity Cloud", tier: 4, initCost: 3000000000, costGrowth: 2.05, maxLevels: 5, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -729,7 +728,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "Dust Lane Density", multiplier: 1.10 }],
     completionist: true,
-    desc: "A cloud of neutral hydrogen falls onto the disk at ninety kilometers a second. It has been falling for an age. Its arrival adds to ours." },
+    desc: "The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back." },
 
   // One-shots (4) in spec order
   { name: "Galactic Bulge",    tier: 4, initCost: 6000000, costGrowth: 1.55, maxLevels: 7, consolidation: 0.75,
@@ -741,15 +740,15 @@ export const UPGRADES: Upgrade[] = [
     completionist: false,
     // L1 line is the fallback for any path that doesn't go through the
     // getUpgradeFlavor helper; descByLevel carries the locked 7-line arc.
-    desc: "The center thickens. Gas falls inward along the bar, slowly, on long orbits.",
+    desc: "The center thickens. Gas falls inward on long orbits. Most of it misses the first time, and falls again.",
     descByLevel: [
-      "The center thickens. Gas falls inward along the bar, slowly, on long orbits.",
-      "Stars form in the dense rush. Hundreds at a time, in regions only light-years across.",
-      "The core fills. Orbits crowd. Stars begin to scatter each other off their first paths.",
-      "The motion settles into many directions at once. The bulge is no longer falling. It is held by its own dispersion.",
-      "The new stars become old stars. Few are forming now. The light is the light of long-lived suns.",
-      "Iron, magnesium, the residue of generations. The bulge keeps what its stars made before they died. The composition is set.",
-      "The center is a quiet weight. Old stars on tangled orbits. Nothing falls in now that the bulge does not already hold.",
+      "The center thickens. Gas falls inward on long orbits. Most of it misses the first time, and falls again.",
+      "Stars form in the dense rush. The heaviest will be gone before the lightest have begun to burn.",
+      "The core fills. Orbits crowd. Almost no two stars ever touch, and every path is bent by all the others.",
+      "The motion settles into many directions at once. These stars will still be moving like this long after they have stopped shining.",
+      "The new stars become old stars. Few are forming now. Much of the light is from suns like our first one, grown old.",
+      "Iron, magnesium, the residue of generations. The bulge keeps what its stars made before they died.",
+      "The center is quiet now. Old stars on tangled orbits. A sun's worth of gas still falls in each year, ten billion years after the first.",
     ] },
   { name: "Sagittarius B2",    tier: 4, initCost: 18000000, costGrowth: 1.00, maxLevels: 1, consolidation: 2.25,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
@@ -758,7 +757,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [{ target: "Proper Motion", multiplier: 1.5 }],
     completionist: false,
-    desc: "A molecular cloud, three million solar masses, one hundred fifty light-years across, one hundred twenty parsecs from our center. Methanol, ethanol, vinyl alcohol — the most chemically complex region we know. Its mass enters our gravity." },
+    desc: "Part of the taste of raspberries drifts in this cloud. It lasts only in the dark, and stars are beginning to shine inside." },
   { name: "Globular Cluster",  tier: 4, initCost: 100000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -766,7 +765,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.420, allMpc: 1.0,  allAps: 1.0,
     synergies: [],
     completionist: true,
-    desc: "A tight sphere of stars, twelve billion years old, older than most of our disk. It orbits us in a long quiet ellipse. It binds." },
+    desc: "A tight sphere of stars, twelve billion years old, older than most of our disk. Each time it passes through us, it comes out with fewer." },
   { name: "Active Nucleus",    tier: 4, initCost: 20000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 8.125,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,

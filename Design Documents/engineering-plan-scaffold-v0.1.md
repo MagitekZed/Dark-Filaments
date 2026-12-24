@@ -153,7 +153,7 @@ game/
       UpgradeSheet.tsx                bottom-rising prose-first sheet
       UpgradeCard.tsx                 4 fields only: name / clinical desc / cost / level (+ affordability glow)
       NarratorSurface.tsx             ephemeral fade-in (tier-up + first-purchase) — Two-voice fading register
-      ClickVerb.tsx                   rotating clinical verb at the tap point (Pull/Bind/Consolidate/Hold/Reach)
+      ClickVerb.tsx                   the tap word, at each tap (Pull/Bind/Gather/Hold/Reach)
       SettingsGear.tsx                top-right glyph (modal stub)
       ReturnSurface.tsx               quiet welcome-back line (absorbed/reshaped from spike ReturnModal)
       chrome.css                      shared Edge-Vignette styles (consolidates spike's *UIChrome.css)
