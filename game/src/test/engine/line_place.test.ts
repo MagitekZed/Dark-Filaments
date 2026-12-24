@@ -6,7 +6,7 @@ const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
 const WIDE = { width: 340, height: 90 }, NARROW = { width: 240, height: 120 };
 const place = (around: Partial<Around>, shapes = [WIDE, NARROW]) => {
-  const { shape, ...at } = placeLine(shapes, { free: FREE, taken: [READOUTS], thing: [], heart: [], ...around });
+  const { shape, ...at } = placeLine(shapes, { free: FREE, taken: [READOUTS], thing: [], later: [], heart: [], ...around });
   return { ...at, ...shape };
 };
 const gap = (b: Box, c: { x: number; y: number; r: number }) =>
@@ -31,6 +31,14 @@ describe('placeLine', () => {
     }
   });
 
+  it('keeps out of the way its thing will take, or waits beside it for one that is still to come', () => {
+    const now = { x: 100, y: 500, r: 20 }, later = [160, 220, 280].map((x) => ({ ...now, x }));
+    const line = place({ thing: [now], later });
+    expect(gap(line, now)).toBeLessThan(60);
+    for (const c of later) expect(gap(line, c)).toBeGreaterThan(0);
+    expect(gap(place({ thing: [{ ...now, x: -300 }], later }), later[0])).toBeLessThan(60);
+  });
+
   it('goes around what is bright, in a narrower shape if that helps', () => {
     const sun = { x: 340, y: 300, r: 60 }, thing = { x: 150, y: 400, r: 30 };
     const line = place({ thing: [thing], heart: [sun] });
@@ -44,6 +52,25 @@ describe('placeLine', () => {
       expect(line.y + line.height / 2).toBeLessThan(FREE.y + FREE.height / 3);
       expect(line.lean).toBe(0.5);
     }
+  });
+
+  it('stays where it is when it is placed again, and follows its thing when the menu moves the picture', () => {
+    // Below the bright cloud there would be room that touches nothing.
+    const heart = [{ x: 206, y: 458, r: 105 }], thing = { x: 240, y: 200, r: 80 };
+    const first = place({ thing: [thing], heart }, [WIDE]);
+    expect(gap(first, thing)).toBeLessThan(60);
+    expect(place({ thing: [thing], heart, from: first }, [WIDE])).toEqual(first);
+    expect(place({ thing: [{ ...thing, x: 246 }], heart, from: first }, [WIDE])).toEqual(first);
+    const moved = { x: 240, y: 560, r: 60 };
+    expect(gap(place({ thing: [moved], from: first }, [WIDE]), moved)).toBeLessThan(60);
+  });
+
+  it('touches as little as it can where it fits nowhere, and rather what is not there yet', () => {
+    const free = { x: 24, y: 24, width: 300, height: 250 }, size = { width: 280, height: 150 };
+    const label = { x: 80, y: 260, width: 160, height: 40 }, button = { x: 20, y: 200, width: 300, height: 100 };
+    const line = place({ free, taken: [READOUTS, label, { ...button, maybe: true }] }, [size]);
+    expect(line.y).toBeGreaterThanOrEqual(READOUTS.height);
+    expect(line.y + line.height).toBeLessThanOrEqual(label.y);
   });
 
   it('leans toward its thing', () => {

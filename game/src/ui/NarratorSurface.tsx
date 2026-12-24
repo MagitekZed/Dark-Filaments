@@ -9,6 +9,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
+import { selectConsolidation, selectTier } from '../store/selectors';
 import { whereabouts } from '../scene/whereabouts';
 import { placeLine, type Box, type Place } from './linePlace';
 import { Narrator, type Said } from './narrator';
@@ -55,14 +56,17 @@ function setIn(ruler: HTMLElement, text: string, widest: number): Block {
 }
 
 const MARGIN = 24;
-/** What is kept clear, wherever it is right now, because it may come or be on its way there:
- *  Consolidate above Upgrades, the long number and the settings wheel. */
-const CONSOLIDATE = { width: 300, overMenu: 112, tall: 176, low: 124 }, NUMBER = { width: 230, height: 130 }, WHEEL = 76;
+/** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
+ *  on its way there. The settings wheel, the long number, "Upgrades", and above that
+ *  Consolidate, which may come at any time, in T1 with a line under it. */
+const WHEEL = 76, NUMBER = { width: 230, height: 150 }, UPGRADES = { width: 160, height: 56 };
+const CONSOLIDATE = { width: 300, height: 52, line: 24 };
 
 function around(of: string): Parameters<typeof placeLine>[1] {
-  const { innerWidth, innerHeight } = window, cover = useStore.getState().menuCover;
+  const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
-  const middle = cover.bottom ? CONSOLIDATE.overMenu : height > 500 ? CONSOLIDATE.tall : CONSOLIDATE.low;
+  const under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
     const { x, y, width, height } = el.getBoundingClientRect();
     return { x: x - 16, y: y - 10, width: width + 32, height: height + 20 };
@@ -72,8 +76,9 @@ function around(of: string): Parameters<typeof placeLine>[1] {
     taken: [
       ...readouts,
       { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
-      { x: (width - CONSOLIDATE.width) / 2, y: height - middle, width: CONSOLIDATE.width, height: middle },
       { x: width - NUMBER.width, y: height - NUMBER.height, ...NUMBER },
+      { x: (width - UPGRADES.width) / 2, y: height - UPGRADES.height, ...UPGRADES },
+      { x: (width - CONSOLIDATE.width) / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready },
     ],
     ...whereabouts(of, innerWidth, innerHeight),
   };

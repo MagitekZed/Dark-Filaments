@@ -93,10 +93,10 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc(var(--edge) + 0.35em) calc(8em + var(--edge) + 0.1em) calc(var(--edge) + 0.25em) calc(var(--edge) + 0.1em);
-  border-radius: 0.5em;
-  background: rgb(0 0 0 / 0.4);
-  box-shadow: 0 0 1.5em 0.6em rgb(0 0 0 / 0.4);
+  /* A line without height through the middle of the row. A box would show its edge, because
+     no shadow is drawn under it. */
+  inset: calc(var(--edge) + 0.675em) calc(8em + var(--edge) + 0.5em) auto calc(var(--edge) + 0.5em);
+  box-shadow: 0 0 1.5em 1em rgb(0 0 0 / 0.55);
 }
 
 @keyframes dfui-line-sweep {

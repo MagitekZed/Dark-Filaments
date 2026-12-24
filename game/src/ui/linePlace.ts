@@ -12,14 +12,22 @@ export interface Box {
   height: number;
 }
 
+/** `maybe`: nothing stands there yet, but something may come while the line is there. */
+export interface Taken extends Box {
+  maybe?: boolean;
+}
+
 export interface Around {
   /** Where a line may stand at all. */
   free: Box;
-  /** What it must not touch there. */
-  taken: readonly Box[];
+  /** What it must not touch there. Where it does not fit between them, on the smallest
+   *  screens, it touches as little as possible. */
+  taken: readonly Taken[];
+  /** What it speaks of, where that is now, and where it will be while the line stands. */
   thing: readonly Circle[];
+  later: readonly Circle[];
   heart: readonly Circle[];
-  /** Where it stands already: it moves no farther than it has to. */
+  /** Where it stands already. It moves only for a place that is so much better. */
   from?: { x: number; y: number } | null;
 }
 
@@ -39,8 +47,12 @@ const nearest = (b: Box, circles: readonly Circle[]) => circles.reduce((least, c
 /** How far a box reaches into circles, all of them together. */
 const reaches = (b: Box, circles: readonly Circle[], gap: number) =>
   circles.reduce((sum, c) => sum + Math.max(0, gap - between(b, c)), 0);
-const overlap = (a: Box, b: Box) =>
-  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+/** What it costs a line to lie over something of the interface: more than anything else. */
+function inTheWay(line: Box, t: Taken): number {
+  const wide = Math.min(line.x + line.width, t.x + t.width) - Math.max(line.x, t.x);
+  const high = Math.min(line.y + line.height, t.y + t.height) - Math.max(line.y, t.y);
+  return wide > 0 && high > 0 ? (t.maybe ? 1 : 3) * (5e3 + (1e4 * wide * high) / (line.width * line.height)) : 0;
+}
 
 export interface Place<Shape> {
   shape: Shape;
@@ -52,9 +64,10 @@ export interface Place<Shape> {
 }
 
 /** Of the shapes a line can be set in, the one that finds the best place, and that place. */
-export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, heart, from }: Around): Place<Shape> {
-  // What is out of the picture has no beside.
-  const near = thing.filter((c) => between(free, c) < 0);
+export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, later, heart, from }: Around): Place<Shape> {
+  // What is out of the picture has no beside, unless it comes in.
+  const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(free, c) < 0));
+  const near = now.length ? now : soon, everywhere = [...thing, ...later];
   const diagonal = Math.hypot(free.width, free.height);
   const middle = near.length ? near.reduce((sum, c) => sum + c.x, 0) / near.length : free.x + free.width / 2;
   let best = { shape: shapes[0], x: free.x, y: free.y, width: 0, height: 0 }, least = Infinity;
@@ -63,12 +76,13 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
     for (let y = free.y; y <= free.y + free.height - height; y += STEP) {
       for (let x = free.x; x <= free.x + free.width - width; x += STEP) {
         const box = { x, y, width, height };
-        if (taken.some((t) => overlap(box, t))) continue;
         const down = (y + height / 2 - free.y) / free.height, aside = Math.abs(x + width / 2 - middle) / free.width;
-        const beside = near.length ? (60 * Math.max(0, nearest(box, near) - GAP)) / diagonal : 5 * Math.abs(down - UPPER);
-        const wish = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : beside + aside + 0.6 * down + height / free.height;
+        const beside = near.length ? (90 * Math.max(0, nearest(box, near) - GAP)) / diagonal : 5 * Math.abs(down - UPPER);
+        const moved = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
+        const wish = beside + aside + 0.6 * down + height / free.height + moved;
         if (wish >= least) continue; // what it covers only makes it worse
-        const cost = wish + 0.8 * reaches(box, thing, 0) + 0.1 * reaches(box, thing, GAP) + 0.3 * reaches(box, heart, 0);
+        const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 0.1 * reaches(box, heart, 0);
+        const cost = wish + covers + 0.1 * reaches(box, everywhere, GAP);
         if (cost < least) [best, least] = [{ ...box, shape }, cost];
       }
     }

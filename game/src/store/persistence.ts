@@ -103,13 +103,13 @@ function otherTabsSave(): SavePayloadV5 | null {
 
 // handleSave — the ONLY place a SavePayloadV5 reaches localStorage. The worker built
 // the payload from the authoritative state; what the narrator remembers is added here.
-function handleSave(payload: SavePayloadV5): void {
+function handleSave(fromWorker: SavePayloadV5): void {
+  const payload = { ...fromWorker, narrator: storeApi.getState().narrator };
   // A universe that has not been begun is not kept.
   if (storeApi.getState().appView === 'title') return;
   // Asked for before this tab stepped aside; the other tab has played on since.
   if (!playing && otherTabsSave()) return;
-  const { narrator } = storeApi.getState();
-  if (writeLocalSave({ ...payload, narrator })) ownSave = payload.savedAt;
+  if (writeLocalSave(payload)) ownSave = payload.savedAt;
 }
 
 function requestSave(): void {

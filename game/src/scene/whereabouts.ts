@@ -2,7 +2,7 @@
 // a line can stand beside its thing (ui/linePlace.ts). Asked once per line, not per frame.
 //
 // The camera of T1 to T3 goes on circling and the planets go on along their paths while a
-// line stands still, so a thing is given at every place it will have until then.
+// line stands still, so a thing is given with the places it will have in that time.
 
 import * as THREE from 'three';
 import { storeApi } from '../store';
@@ -38,7 +38,7 @@ const ring = (radius: number, reach: number, count = 24): Ball[] =>
 const earth: Things = (t) => [[pointOn(roundPath(EARTH.orbitRadius), orbitAngle(EARTH, t), at(0, 0, 0)), 1.1]];
 const sun: Things = () => [ball([0, 0, 0], 2.4)];
 const cloud: Things = () => [ball([0, 0, 0], 0.72 * DSPH_RADIUS)];
-const stream = (name: keyof typeof STREAMS): Things => () => Array.from({ length: 14 }, (_, i) => [alongStream(STREAMS[name], i / 13, at(0, 0, 0)), STREAMS[name].width]);
+const stream = (name: keyof typeof STREAMS): Things => () => Array.from({ length: 14 }, (_, i) => [alongStream(STREAMS[name], i / 13, at(0, 0, 0)), 0.5 * STREAMS[name].width]);
 const companion = (name: keyof typeof COMPANIONS): Things => () => [[at(...COMPANIONS[name].center), COMPANIONS[name].radius]];
 const OUR_SUN = SUN_IN_NEIGHBOURHOOD.position;
 const cluster: Things = () => [ball(OPEN_CLUSTER.center, 0.6 * OPEN_CLUSTER.radius)];
@@ -68,7 +68,7 @@ const THINGS: Record<number, Record<string, Things>> = {
     'Binary Partner': () => [ball(PARTNER.position, 0.5)],
     'Roche Lobe Overflow': () => [ball(FIELD_STARS[ROCHE_LOBE_HOST].position, 1.6)],
     'Brown Dwarf': () => [ball(BROWN_DWARFS[0], 0.35)],
-    'Peculiar Velocity': () => [ball(OUR_SUN, 1.2), ball([-4.2, 3.2, 3], 0.4), ball([-2.6, 5, 2.1], 0.4)],
+    'Peculiar Velocity': () => [ball(OUR_SUN, 2.6)],
     'Open Cluster': cluster,
     'Wolf-Rayet Star': () => [ball(FIELD_STARS[WOLF_RAYET_HOSTS[0]].position, 0.55)],
   },
@@ -90,7 +90,7 @@ const THINGS: Record<number, Record<string, Things>> = {
 const HEART: Record<number, Things> = {
   1: sun,
   2: (t) => [
-    ball(OUR_SUN, 1), ball(PARTNER.position, 0.5), ball(BROWN_DWARFS[0], 0.35), ...(owned('Open Cluster') ? cluster(t) : []),
+    ball(OUR_SUN, 1.6), ball(PARTNER.position, 1.1), ball(BROWN_DWARFS[0], 0.35), ...(owned('Open Cluster') ? cluster(t) : []),
     ...FIELD_STARS.map((s) => ball(s.position, 0.2 + 2 * s.radius)),
   ],
   // Every third part of a stream: it is thin, and a line may cross one if it has to.
@@ -123,15 +123,16 @@ function lookAhead(seconds: number, aspect: number): void {
   eye.updateMatrixWorld();
 }
 
-const AHEAD = [0, 4, 8, 12];
+const LATER = [4, 8, 12];
 
-/** What a line has to stand beside, and what it should rather not cover, for as long as it
- *  stands. `of`: an upgrade, or anything else for a line about nothing in particular. */
-export function whereabouts(of: string, width: number, height: number): { thing: Circle[]; heart: Circle[] } {
-  if (!looking) return { thing: [], heart: [] };
+/** Where the thing is that a line has to stand beside, where it will be while the line stands,
+ *  and what the line should rather not cover in that time. `of`: an upgrade, or anything else
+ *  for a line about nothing in particular. */
+export function whereabouts(of: string, width: number, height: number): Record<'thing' | 'later' | 'heart', Circle[]> {
+  if (!looking) return { thing: [], later: [], heart: [] };
   const { tier, clock } = looking, cover = storeApi.getState().menuCover;
   const room = cover.right + cover.bottom > 0 ? roomFor(tier, width, height, cover) : { scale: 1, x: 0, y: 0 };
-  const seen = (things: Things | undefined): Circle[] => !things ? [] : AHEAD.flatMap((seconds) => {
+  const seen = (things: Things | undefined, when: readonly number[]): Circle[] => !things ? [] : when.flatMap((seconds) => {
     lookAhead(seconds, width / height);
     return things(clock.elapsedTime + seconds).flatMap(([p, reach]) => {
       const depth = -p.clone().applyMatrix4(eye.matrixWorldInverse).z;
@@ -140,5 +141,6 @@ export function whereabouts(of: string, width: number, height: number): { thing:
       return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
     });
   });
-  return { thing: seen(THINGS[tier]?.[of]), heart: seen(HEART[tier]) };
+  const thing = THINGS[tier]?.[of];
+  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart: seen(HEART[tier], [0, ...LATER]) };
 }
