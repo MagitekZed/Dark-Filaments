@@ -116,9 +116,10 @@ const unit = (x: number, y: number, z: number): Way => {
 };
 
 /** The stars that share one motion, and where they are all headed. They formed together,
- *  and have drifted apart since. */
+ *  and have drifted apart since. From nowhere on the camera's circle is that straight toward
+ *  it or away, or their streaks would be lost to sight; and our own sun goes another way. */
 export const MOVING_GROUP = [0, 2, 3, 6, 8, 12, 13];
-const TOGETHER = unit(0.6, 0.3, -0.5);
+const TOGETHER = unit(-0.62, 0.7, 0.36);
 
 /** Where our own sun is headed, and how far that is drawn out. */
 export const SUN_MOTION = { way: unit(0.55, 0.65, -0.3), length: 3.9 };
@@ -126,7 +127,7 @@ export const SUN_MOTION = { way: unit(0.55, 0.65, -0.3), length: 3.9 };
 /** The way each of FIELD_STARS goes by itself. Two that are near each other in the picture
  *  never seem to go the same way. */
 const OWN_WAYS: readonly Way[] = [
-  [-0.04, -0.98, 0.18], [0.89, -0.05, 0.46], [-0.2, 0.13, -0.97], [0.79, -0.39, 0.47], [-0.68, 0.57, 0.46],
+  [-0.04, -0.98, 0.18], [0.89, -0.05, 0.46], [-0.2, 0.13, -0.97], [0.79, -0.39, 0.47], [0.72, 0.36, -0.6],
   [0.6, 0.3, 0.74], [0.7, 0.62, 0.36], [-0.91, 0.38, -0.15], [-0.53, 0.2, -0.82], [0.1, -0.5, -0.86],
   [-0.67, -0.7, -0.27], [-0.59, -0.38, 0.71], [0.24, 0.39, 0.89], [0.3, 0.95, -0.1],
 ];

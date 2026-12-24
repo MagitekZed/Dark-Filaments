@@ -1,7 +1,7 @@
 // T2: the stars around the player's sun, and where the camera goes among them.
 import { describe, it, expect } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { BROWN_DWARFS, FIELD_STARS, motionOf, MOVING_GROUP, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from '../../scene/components/neighbours';
+import { BROWN_DWARFS, FIELD_STARS, motionOf, MOVING_GROUP, ROCHE_LOBE_HOST, SUN_MOTION, WOLF_RAYET_HOSTS } from '../../scene/components/neighbours';
 import { OPEN_CLUSTER } from '../../scene/components/openClusterStars';
 import { neighbourhoodFraming, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
 import { UPGRADES } from '../../engine/data';
@@ -78,5 +78,11 @@ describe('the motions of its stars', () => {
       }
       for (const level of [1, 40, 99]) expect(motionOf(a, level, true)!.length).toBeGreaterThan(motionOf(a, level, false)!.length);
     }
+  });
+
+  it.each(SHAPES)('of the Moving Group can be seen from all around, and are not taken for the sun\'s, at aspect %s', (aspect) => {
+    const way = new Vector3(...motionOf(MOVING_GROUP[0], 1, true)!.way), sun = new Vector3(...SUN_MOTION.way), sight = new Vector3();
+    for (const camera of ring(aspect)) expect(Math.abs(way.dot(camera.getWorldDirection(sight)))).toBeLessThan(0.9);
+    expect(Math.abs(way.dot(sun))).toBeLessThan(0.5);
   });
 });
