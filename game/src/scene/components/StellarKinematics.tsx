@@ -86,7 +86,10 @@ const TRACER_FRAGMENT = /* glsl */`
   varying float vT;
   varying float vFace;
   void main() {
-    float alpha = uIntensity * pow(max(0.0, 1.0 - vT), 1.7) * smoothstep(0.0, uComesIn, vT) * vFace * vFace * vFace;
+    // Where the edge of a very thin beam crosses only part of a pixel, both values can
+    // arrive far outside 0..1. The cube of one such would light up the whole picture.
+    float face = clamp(vFace, 0.0, 1.0);
+    float alpha = uIntensity * pow(clamp(1.0 - vT, 0.0, 1.0), 1.7) * smoothstep(0.0, uComesIn, vT) * face * face * face;
     gl_FragColor = vec4(uColor * alpha, alpha);
   }
 `

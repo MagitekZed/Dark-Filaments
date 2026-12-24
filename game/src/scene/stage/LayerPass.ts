@@ -29,9 +29,11 @@ const COPY_FRAG = /* glsl */ `
   uniform float uWeight;
   varying vec2 vUv;
   void main() {
-    // The limits turn a pixel that is not a number into black: bloom would blank out half
-    // the picture with it. (isnan() does not survive every shader compiler.)
-    vec3 light = min(max(texture2D(tDiffuse, vUv).rgb, 0.0), 6.0e4);
+    // One wrong pixel must not reach bloom, which would spread it over half the picture.
+    // The limits turn one that is not a number into black (isnan() does not survive every
+    // shader compiler), and hold one that is far too bright near the brightest real light,
+    // which stays under 10.
+    vec3 light = min(max(texture2D(tDiffuse, vUv).rgb, 0.0), 40.0);
     gl_FragColor = vec4(light * uWeight, 1.0);
   }
 `;
