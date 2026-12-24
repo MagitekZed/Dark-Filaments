@@ -2,6 +2,9 @@
  *
  * The same quiet look as the upgrade menu: no box, only the game darkened, thin lines
  * between the parts, names in the serif, everything else in the sans.
+ *
+ * Properties by their standard name only: the build adds the older -webkit- names, and
+ * keeps only those if they are written out here as well.
  */
 
 .dfui-panel {
@@ -19,11 +22,11 @@
     max(16px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
   background: rgba(2, 4, 10, 0.60);
   backdrop-filter: blur(14px) brightness(0.55);
-  -webkit-backdrop-filter: blur(14px) brightness(0.55);
   color: rgba(255, 255, 255, 0.95);
   font-family: var(--df-sans);
   font-weight: 350;
@@ -142,8 +145,9 @@
   color: #E8B878;
 }
 
+/* No room for it, but a screen reader knows the place before something is said there. */
 .dfui-panel-says:empty {
-  display: none;
+  position: absolute;
 }
 
 .dfui-panel-buttons {
@@ -206,7 +210,6 @@
   word-break: break-all;
   resize: none;
   user-select: text; /* the chrome around it cannot be selected */
-  -webkit-user-select: text;
 }
 
 .dfui-panel textarea::selection {
@@ -263,6 +266,12 @@
 .dfui-panel-choices input:focus-visible + span {
   outline: 1px solid rgba(110, 192, 217, 0.8);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dfui-panel {
+    scroll-behavior: auto;
+  }
 }
 
 /* ─── The wheel on the title screen comes and goes with the rest of it ─── */

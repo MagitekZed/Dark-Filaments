@@ -53,7 +53,6 @@ export function TitleScreen({ onBegin }: TitleScreenProps) {
   const letterStaggerMs = 35;
 
   const handleBegin = () => {
-    if (fadingOut) return;
     setFadingOut(true);
     try {
       (navigator as Navigator & { vibrate?: (p: number) => boolean }).vibrate?.(8);
@@ -65,7 +64,7 @@ export function TitleScreen({ onBegin }: TitleScreenProps) {
   };
 
   return (
-    <div className={`titleui-root ${fadingOut ? 'titleui-fading-out' : ''}`} data-ui-root>
+    <div className={`titleui-root ${fadingOut ? 'titleui-fading-out' : ''}`} data-ui-root inert={fadingOut}>
       <SettingsGear className={`titleui-wheel ${auxVisible ? 'titleui-visible' : ''}`} />
 
       {/* Wordmark — inside-out letter-pair stagger. */}

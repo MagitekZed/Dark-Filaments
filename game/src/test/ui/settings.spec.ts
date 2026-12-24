@@ -44,6 +44,8 @@ test('less movement, a save code, starting over, Return, and one step back', asy
   await expect(mass(page)).toBeVisible({ timeout: 15_000 });
 
   await button(page, 'Settings').click();
+  // The build can lose this (settings.css), and the text would stand on the bare scene.
+  expect(await page.getByRole('dialog').evaluate((panel) => getComputedStyle(panel).backdropFilter)).toContain('blur');
   await page.getByRole('radio', { name: 'On', exact: true }).check();
   const menuMoves = () => page.locator('.dfui-menu').evaluate((menu) => getComputedStyle(menu).transitionDuration);
   expect(await menuMoves()).toBe('0s');
@@ -52,10 +54,11 @@ test('less movement, a save code, starting over, Return, and one step back', asy
   await expect(page.getByRole('status')).toHaveText(/^Copied/);
   const code = await page.getByRole('textbox', { name: 'Save code' }).inputValue();
 
-  // A hurried hand gets as far as the question, and no further.
+  // A hurried hand gets as far as the question and no further, also after tapping beside it.
   await page.evaluate(async () => {
-    for (let i = 0; i < 3; i++) {
-      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Start over')!.click();
+    for (let i = 0; i <= 20; i++) {
+      const startOver = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Start over')!;
+      (i % 20 ? document.querySelector('dialog h2') as HTMLElement : startOver).click();
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   });

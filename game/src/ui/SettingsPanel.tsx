@@ -12,7 +12,7 @@
 //
 // This text stays on the screen: factual, no "we", no "you".
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { TIERS } from '../engine';
 import type { SavePayloadV5 } from '../engine';
@@ -24,7 +24,7 @@ import type { LessMovement, UiSlice } from '../store/uiSlice';
 import { fmtMass } from './format';
 import './settings.css';
 
-/** For so long after the question, and after any tap that comes too early, the button that
+/** For so long after the question, and after any tap anywhere in the panel, the button that
  *  replaces a universe takes no taps, and is dim (settings.css). */
 const WAKES_MS = 1500;
 /** The panel turns black in less (settings.css), then the page opens again. */
@@ -73,6 +73,7 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
   const [question, setQuestion] = useState<Question | null>(null);
   const [problem, setProblem] = useState('');
   const [leaving, setLeaving] = useState(false);
+  const [lastTap, setLastTap] = useState(() => performance.now()); // on what opened it
 
   // This also saves, so what may be put aside is up to date. Nothing is tapped or bought
   // while the panel is open, and the time that passes counts as time away.
@@ -121,9 +122,9 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
   };
 
   return (
-    <Panel heading={kind === 'return' ? 'Return' : 'Settings'} leaving={leaving}>
+    <Panel heading={kind === 'return' ? 'Return' : 'Settings'} leaving={leaving} lastTap={lastTap} onTap={setLastTap}>
       {question ? (
-        <Ask question={question} onYes={() => replaceBy(question.next)} onNo={keep} />
+        <Ask question={question} lastTap={lastTap} onYes={() => replaceBy(question.next)} onNo={keep} />
       ) : (
         <>
           {kind === 'settings' && <LessMovementPart />}
@@ -151,17 +152,23 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
   );
 }
 
+interface PanelProps {
+  heading: string;
+  leaving: boolean;
+  lastTap: number;
+  onTap: (when: number) => void;
+  children: ReactNode;
+}
+
 /** The browser's own dialog keeps the keyboard inside, makes everything behind it
  *  unreachable, closes on Escape, and gives the focus back. */
-function Panel({ heading, leaving, children }: { heading: string; leaving: boolean; children: ReactNode }) {
+function Panel({ heading, leaving, lastTap, onTap, children }: PanelProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const lastTap = useRef(0);
   const pressedBeside = useRef(false);
   const headingId = useId();
   useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
-    lastTap.current = performance.now(); // on what opened it
     return () => el.close();
   }, []);
 
@@ -176,8 +183,8 @@ function Panel({ heading, leaving, children }: { heading: string; leaving: boole
   // A tap beside the panel closes it. It has to be pressed there as well, or a selection
   // dragged out of the code would count.
   const onClick = (e: MouseEvent) => {
-    const hurried = e.timeStamp - lastTap.current < DOUBLE_TAP_MS;
-    lastTap.current = e.timeStamp;
+    const hurried = e.timeStamp - lastTap < DOUBLE_TAP_MS;
+    onTap(e.timeStamp);
     if (e.target === e.currentTarget && pressedBeside.current && !hurried) close();
   };
   // One press, one answer: a key held down does not go on to the next question.
@@ -216,9 +223,9 @@ function Panel({ heading, leaving, children }: { heading: string; leaving: boole
   );
 }
 
-function Part({ name, says, children }: { name: string; says: string; children: ReactNode }) {
+function Part({ name, says, children, ref }: { name: string; says: string; children: ReactNode; ref?: Ref<HTMLElement> }) {
   return (
-    <section className="dfui-panel-part">
+    <section ref={ref} className="dfui-panel-part">
       <h3>{name}</h3>
       <p className="dfui-panel-says">{says}</p>
       <div className="dfui-panel-buttons">{children}</div>
@@ -226,7 +233,7 @@ function Part({ name, says, children }: { name: string; says: string; children: 
   );
 }
 
-function Ask({ question, onYes, onNo }: { question: Question; onYes: () => void; onNo: () => void }) {
+function Ask({ question, lastTap, onYes, onNo }: { question: Question; lastTap: number; onYes: () => void; onNo: () => void }) {
   const headingId = useId(), saysId = useId();
   const group = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -235,18 +242,16 @@ function Ask({ question, onYes, onNo }: { question: Question; onYes: () => void;
     return () => panel.focus(); // the question is gone, and the focus with it
   }, []);
 
-  const [awake, setAwake] = useState(false);
-  const [tooEarly, setTooEarly] = useState(0);
+  const [restedFrom, setRestedFrom] = useState(0);
   const asleepSince = useRef(Infinity);
   useEffect(() => {
     asleepSince.current = performance.now();
-    const wake = window.setTimeout(() => setAwake(true), WAKES_MS);
+    const wake = window.setTimeout(() => setRestedFrom(lastTap), WAKES_MS);
     return () => window.clearTimeout(wake);
-  }, [tooEarly]);
+  }, [lastTap]);
   // By the time of the tap itself: a slow device may only get to it now.
   const onTap = (e: MouseEvent) => {
     if (e.timeStamp - asleepSince.current >= WAKES_MS) onYes();
-    else setTooEarly(e.timeStamp);
   };
 
   return (
@@ -266,7 +271,7 @@ function Ask({ question, onYes, onNo }: { question: Question; onYes: () => void;
         <button
           type="button"
           className="dfui-panel-button dfui-panel-wakes"
-          aria-disabled={!awake}
+          aria-disabled={restedFrom !== lastTap}
           onClick={onTap}
         >
           {question.yes}
@@ -352,8 +357,15 @@ function SaveCodePart({ present, pasting, onCode }: SaveCodePartProps) {
     else onCode(universe);
   };
 
+  // On a phone held sideways, what a button brings up would lie below the edge.
+  const part = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (box) part.current!.scrollIntoView({ block: 'nearest' });
+  }, [box, copied, wrong]);
+
   return (
     <Part
+      ref={part}
       name="Save code"
       says={
         pasting
