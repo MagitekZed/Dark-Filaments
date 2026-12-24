@@ -10,7 +10,8 @@
 // gravitational center (the dark matter well at the origin).
 //
 // Engine wiring:
-//   • useSceneLevels() says how far each stackable has got.
+//   • useShownLevels() says how far each stackable has got, once the upgrade sheet is out
+//     of the way, and what was there when the scene opened: the rest comes in gradually.
 //   • useNamedOneShots(3) drives the named tidal-stream / companion-dwarf
 //     structures via a name→component registry (T3_ONE_SHOTS).
 //
@@ -29,8 +30,8 @@ import { CompanionDwarf } from '../components/CompanionDwarf'
 import { COMPANIONS, DSPH_RADIUS, STREAMS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { PullParticles } from '../feedback/PullParticles'
-import { useSceneLevels } from '../hooks/useEngineScene'
 import { useNamedOneShots } from '../hooks/useNamedOneShots'
+import { useShownLevels } from '../hooks/useShownLevels'
 
 // The dwarf spheroidal sits at the origin; clicks pull toward its center.
 export const DSPH_CENTER: [number, number, number] = [0, 0, 0]
@@ -70,22 +71,21 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   ),
 }
 
-// Levels accumulate but the cloud never blows out.
-function saturate(x: number, k: number): number {
-  return x / (x + k)
-}
-
 export function T3DwarfSpheroidal() {
+  const { levels, first } = useShownLevels()
+  const lvl = (name: string): number => levels[name] ?? 0
+  const had = (name: string): number => first[name] ?? 0
+
   // The VISIBLE cloud is driven only by the LUMINOUS old population (Population II),
   // not by all that is owned. Subhalo is dark matter (SD-2: inferred, not rendered),
   // so buying it must never add luminous stars; it surfaces only as the lensing
   // signature below. The result is the tier's thesis made visual: the player
   // pours mass into the unseen mass, the lensing ring strengthens, and the
   // stars they can count stay the small part. The rest holds.
-  const levels = useSceneLevels()
-  const lumFrac = saturate(levels['Population II'] ?? 0, 11) // 0 to 0.65 over Population II's 20 levels
-  const cloudDensityScale = 1 + lumFrac
-  const cloudGlow = 0.35 * lumFrac
+  const oldStars = lvl('Population II')
+  const subhalo = lvl('Subhalo')
+  const pulsators = lvl('RR Lyrae')
+  const dispersion = lvl('Velocity Dispersion')
 
   // Named one-shots owned this tier (the tidal streams + companion dwarfs).
   // Each owned one-shot whose name is in T3_ONE_SHOTS mounts its structure;
@@ -100,14 +100,9 @@ export function T3DwarfSpheroidal() {
       </SkyBackdrop>
 
       {/* The tier body — the diffuse old-star swarm, luminous-density-driven. */}
-      <DwarfSpheroidalCloud
-        densityScale={cloudDensityScale}
-        glowBoost={cloudGlow}
-        center={DSPH_CENTER}
-        radius={DSPH_RADIUS}
-      >
+      <DwarfSpheroidalCloud level={oldStars} first={had('Population II')} center={DSPH_CENTER} radius={DSPH_RADIUS}>
         {/* Velocity Dispersion — the dark-matter smoking gun: isotropic motion. */}
-        <VelocityDispersion level={levels['Velocity Dispersion'] ?? 0} />
+        {dispersion > 0 && <VelocityDispersion level={dispersion} first={had('Velocity Dispersion')} />}
       </DwarfSpheroidalCloud>
 
       {/* The stellar neighbourhood of T2, still here: a dozen of its stars, and
@@ -117,14 +112,10 @@ export function T3DwarfSpheroidal() {
       {/* Subhalo — SD-2 inferred-not-rendered: a faint lensing ring of bent
           background light at the cloud's edge (its top/bottom arcs read against
           the dark margins; the unseen mass itself is never drawn). */}
-      <SubhaloSignature
-        level={levels['Subhalo'] ?? 0}
-        center={DSPH_CENTER}
-        radius={DSPH_RADIUS + 1}
-      />
+      {subhalo > 0 && <SubhaloSignature level={subhalo} freshStart={had('Subhalo') < 1} center={DSPH_CENTER} radius={DSPH_RADIUS + 1} />}
 
       {/* RR Lyrae — pulsating standard-candle variables embedded in the cloud. */}
-      <RRLyraePulsators level={levels['RR Lyrae'] ?? 0} radius={DSPH_RADIUS * 0.78} />
+      {pulsators > 0 && <RRLyraePulsators level={pulsators} first={had('RR Lyrae')} radius={DSPH_RADIUS * 0.78} />}
 
       {/* Named one-shots — tidal streams + companion dwarfs (CD-7), mounted off
           the owned-one-shot list with per-structure fresh-start fade-ins. */}

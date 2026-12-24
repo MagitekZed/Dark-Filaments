@@ -68,9 +68,9 @@ const ECHO_SECONDS = 4;
 // ── how long changes take ──
 const EASE_SECONDS = 1.2;
 const BULGE_EASE_SECONDS = 2.5;
-// The upgrade sheet covers most of a phone. While it is open the arm shows only
-// part of a purchase; the rest arrives once the player can see it.
-const HELD_SHARE = 0.4;
+// The upgrade sheet covers most of a phone, the near part of the arm with it. What the
+// stackables add waits until it has been closed for this long. The bulge and the named
+// structures stand clear above it there and do not wait.
 const RELEASE_DELAY = 0.25;
 
 // ── motion, in seconds per cycle ──
@@ -101,7 +101,7 @@ const CLOUD_ARRIVE = 5;
 const FIRST_FALL = CLOUD_ARRIVE + 3;
 const FALL_SECONDS = 4;
 
-const HELD = ['dust', 'hii', 'motion', 'wave'] as const;
+const STACKED = ['dust', 'hii', 'motion', 'wave'] as const;
 const NAMED = ['sgrB2', 'globular', 'nucleus'] as const;
 
 export interface ArmFrame {
@@ -286,7 +286,6 @@ export function createArm(): Arm {
   // ── state that eases from frame to frame ──
   const now: ArmLook = { ...armLook({}), bulge: { ...BULGE_STATES[0] } };
   let settled = false; // the first frame is set, not eased: a restored arm is simply there
-  let heldFrom: Record<(typeof HELD)[number], number> | null = null;
   let sinceUncovered = Infinity;
   let sinceNucleus = 0;
   let clock = 0; // slow wavering only, kept on the CPU
@@ -295,18 +294,11 @@ export function createArm(): Arm {
   const falling = CLOUDS.map(() => -1); // seconds into a fall, or -1
 
   function ease(target: ArmLook, covered: boolean, dt: number): void {
-    if (covered) {
-      // Not before the first frame, when `now` is still empty.
-      if (settled) heldFrom ??= { dust: now.dust, hii: now.hii, motion: now.motion, wave: now.wave };
-      sinceUncovered = 0;
-    } else {
-      sinceUncovered += dt;
-      if (sinceUncovered >= RELEASE_DELAY) heldFrom = null;
-    }
-    const k = settled ? 1 - Math.exp(-dt / EASE_SECONDS) : 1;
-    for (const key of HELD) {
-      const goal = heldFrom && settled ? heldFrom[key] + (target[key] - heldFrom[key]) * HELD_SHARE : target[key];
-      now[key] += (goal - now[key]) * k;
+    sinceUncovered = covered ? 0 : sinceUncovered + dt;
+    if (!settled || sinceUncovered >= RELEASE_DELAY) {
+      const k = settled ? 1 - Math.exp(-dt / EASE_SECONDS) : 1;
+      for (const key of STACKED) now[key] += (target[key] - now[key]) * k;
+      now.clouds = target.clouds;
     }
     const kb = settled ? 1 - Math.exp(-dt / BULGE_EASE_SECONDS) : 1;
     for (const key of Object.keys(now.bulge) as Array<keyof typeof now.bulge>) {
@@ -408,7 +400,7 @@ export function createArm(): Arm {
 
       for (const r of remnants) r.gain.value = !r.upgrade || (levels[r.upgrade] ?? 0) >= 1 ? presence : 0;
 
-      moveClouds(target.clouds, dt);
+      moveClouds(now.clouds, dt);
       waves.update(dt, { wave: w > 0.001 ? w : 0, waveGap: target.waveGap, motion: m });
       ripple.value.forEach((v, i) => v.fromArray(waves.ripple, i * 4));
       crest.value.forEach((v, i) => v.fromArray(waves.crest, i * 2));

@@ -1,6 +1,6 @@
 // scene/hooks/oneShotReconcile.ts — which named one-shots are mounted, and
-// whether each should play its fresh-purchase fade-in. PURE (no React) so the
-// rule is unit-tested in Node (src/test/engine/one_shot_reconcile.test.ts).
+// what of all that is owned should play its fresh-purchase entrance. PURE (no React) so
+// the rule is unit-tested in Node (src/test/engine/one_shot_reconcile.test.ts).
 //
 // The rule:
 //   - Owned the first time a scene looks (save restored, scene re-mounted):
@@ -27,6 +27,13 @@ export function reconcileOneShots(prev: OneShotLedger, owned: readonly string[])
   const next = new Map<string, boolean>();
   for (const name of owned) next.set(name, prev === null ? false : (prev.get(name) ?? true));
   return next;
+}
+
+/** The same rule for levels: how far each upgrade was at first look, or less if some of
+ *  it has been lost since. */
+export function levelsAtFirstLook(prev: Record<string, number> | null, owned: Record<string, number>): Record<string, number> {
+  if (prev === null) return owned;
+  return Object.fromEntries(Object.entries(prev).map(([name, level]) => [name, Math.min(level, owned[name] ?? 0)]));
 }
 
 // Keyed by tier, in slate order. Mirrors the engine's one-shots by name

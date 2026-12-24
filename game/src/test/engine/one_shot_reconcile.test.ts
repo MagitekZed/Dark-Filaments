@@ -1,6 +1,6 @@
 // The rule for when a named one-shot plays its fresh-purchase fade-in.
 import { describe, it, expect } from 'vitest';
-import { ONE_SHOT_NAMES, reconcileOneShots, type OneShotLedger } from '../../scene/hooks/oneShotReconcile';
+import { levelsAtFirstLook, ONE_SHOT_NAMES, reconcileOneShots, type OneShotLedger } from '../../scene/hooks/oneShotReconcile';
 import { UPGRADES } from '../../engine/data';
 
 const run = (...looks: string[][]) =>
@@ -24,6 +24,18 @@ describe('reconcileOneShots', () => {
 
   it('is fresh again after being lost and rebought', () => {
     expect(run(['Orphan Stream'], [], ['Orphan Stream'])[2]).toEqual({ 'Orphan Stream': true });
+  });
+});
+
+describe('levelsAtFirstLook', () => {
+  const look = (...owned: Record<string, number>[]) => owned.reduce<Record<string, number> | null>(levelsAtFirstLook, null);
+
+  it('is what was owned at first look, whatever is bought after', () => {
+    expect(look({ Subhalo: 2, 'RR Lyrae': 0 }, { Subhalo: 5, 'RR Lyrae': 1 })).toEqual({ Subhalo: 2, 'RR Lyrae': 0 });
+  });
+
+  it('forgets what is lost, so that it arrives again when it is bought again', () => {
+    expect(look({ Subhalo: 2, 'RR Lyrae': 3 }, { Subhalo: 0, 'RR Lyrae': 3 }, { Subhalo: 4, 'RR Lyrae': 3 })).toEqual({ Subhalo: 0, 'RR Lyrae': 3 });
   });
 });
 

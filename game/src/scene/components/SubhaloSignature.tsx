@@ -23,14 +23,14 @@ import { useStore } from '../../store'
 // and re-orients as the camera drifts.
 
 interface SubhaloSignatureProps {
-  /** Subhalo upgrade level (0..10). Higher → a stronger, fuller lensing ring. */
+  /** Subhalo upgrade level (1..10). Higher → a stronger, fuller lensing ring. */
   level: number
   /** Lens center (the cloud's dark matter well). */
   center?: [number, number, number]
   /** Einstein radius — sits just beyond the visible stellar population. */
   radius?: number
   /** False when it was already owned: then it is simply there. */
-  freshStart?: boolean
+  freshStart: boolean
 }
 
 const RING_VERTEX = /* glsl */ `
@@ -66,17 +66,13 @@ export function SubhaloSignature({
   level,
   center = [0, 0, 0],
   radius = 18,
-  freshStart = true,
+  freshStart,
 }: SubhaloSignatureProps) {
   const { camera } = useThree()
   const groupRef = useRef<THREE.Group>(null)
   const materialRef = useRef<THREE.ShaderMaterial>(null)
-  // Before the first engine snapshot nothing is known to be owned; what appears with
-  // it was not just bought.
-  const hydrated = useStore((s) => s.snapshot !== null)
   // Behind the open upgrade sheet it holds: growing there it would go unseen.
   const covered = useStore((s) => s.sheetOpen)
-  const settled = useRef(false)
 
   const uniforms = useMemo(
     () => ({
@@ -89,7 +85,8 @@ export function SubhaloSignature({
   )
 
   // Low and saturating — never a bright object, but perceptible as bent light.
-  const targetIntensity = level <= 0 ? 0 : 0.024 + 0.13 * Math.sqrt(Math.min(1, level / 10))
+  const targetIntensity = 0.024 + 0.13 * Math.sqrt(Math.min(1, level / 10))
+  const intensity = useRef(freshStart ? 0 : targetIntensity)
 
   useFrame(({ clock }, delta) => {
     // The live material's own uniforms: React Three Fiber copies the prop, so
@@ -97,17 +94,12 @@ export function SubhaloSignature({
     const live = materialRef.current?.uniforms
     if (live) {
       live.uTime.value = clock.elapsedTime
-      const jump = !settled.current && (!freshStart || !hydrated)
-      live.uIntensity.value = jump
-        ? targetIntensity
-        : live.uIntensity.value + (targetIntensity - live.uIntensity.value) * Math.min(1, (covered ? 0 : delta) * 1.5)
+      intensity.current += (targetIntensity - intensity.current) * Math.min(1, (covered ? 0 : delta) * 1.5)
+      live.uIntensity.value = intensity.current
     }
-    if (hydrated) settled.current = true
     // Face the camera so the arcs stay tangential to the line of sight.
     groupRef.current?.lookAt(camera.position)
   })
-
-  if (level <= 0) return null
 
   return (
     <group ref={groupRef} position={center}>

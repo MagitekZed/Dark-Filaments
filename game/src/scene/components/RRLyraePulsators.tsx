@@ -15,25 +15,28 @@ import { diffractionTexture } from './discTexture'
 //
 // Visual: a sparse set of pale blue-white variables embedded in the dwarf
 // spheroidal, each pulsing on its own short period (the real ~0.5-day cycle
-// sped up so it reads). More of them resolve as the upgrade stacks. They use a
-// diffraction sparkle (cross spikes) to stand apart from the soft cloud points
-// as distinct, measured beacons.
+// sped up so it reads). More of them resolve as the upgrade stacks, each coming up out
+// of the dark. They use a diffraction sparkle (cross spikes) to stand apart from the soft
+// cloud points as distinct, measured beacons.
 
 interface RRLyraePulsatorsProps {
-  /** RR Lyrae upgrade level (0..99). More levels → more pulsators visible. */
+  /** RR Lyrae upgrade level (1..99). More levels → more pulsators visible. */
   level: number
+  /** The level when the scene opened: its pulsators are simply there. */
+  first: number
   /** Spatial half-extent the pulsators are scattered within. */
   radius?: number
 }
 
 const MAX_PULSATORS = 14
+const COMES_UP_S = 2.5
 
 function hash01(x: number): number {
   const y = Math.sin(x) * 43758.5453
   return y - Math.floor(y)
 }
 
-// Count of visible pulsators for a level — sqrt curve (L1≈3, L25≈10, L99≈14).
+// Count of visible pulsators for a level — sqrt curve (L1≈4, L25≈10, L99≈14).
 function countForLevel(level: number): number {
   if (level <= 0) return 0
   const n = Math.round(2 + Math.sqrt(level) * 1.55)
@@ -55,14 +58,14 @@ function lightCurve(p: number): number {
   return Math.max(0.30, decline + shoulder)
 }
 
-export function RRLyraePulsators({ level, radius = 12 }: RRLyraePulsatorsProps) {
+export function RRLyraePulsators({ level, first, radius = 12 }: RRLyraePulsatorsProps) {
   const texture = useMemo(() => diffractionTexture(), [])
   const geomRef = useRef<THREE.BufferGeometry>(null)
 
   const count = countForLevel(level)
 
   // Per-pulsator seeded properties (position, base color, period, phase, base
-  // brightness). Baked for the visible count.
+  // brightness).
   const pulsators = useMemo(() => {
     const list: {
       pos: [number, number, number]
@@ -71,7 +74,7 @@ export function RRLyraePulsators({ level, radius = 12 }: RRLyraePulsatorsProps) 
       phase: number
       baseB: number
     }[] = []
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < MAX_PULSATORS; i++) {
       // Concentrated toward the core (where the old population is densest).
       const r = radius * Math.pow(hash01(i * 4.7 + 0.9), 0.7)
       const phi = hash01(i * 2.3 + 3.1) * Math.PI * 2
@@ -96,19 +99,12 @@ export function RRLyraePulsators({ level, radius = 12 }: RRLyraePulsatorsProps) 
       list.push({ pos, base, period, phase, baseB })
     }
     return list
-  }, [count, radius])
+  }, [radius])
 
-  const positions = useMemo(() => {
-    const arr = new Float32Array(count * 3)
-    pulsators.forEach((p, i) => {
-      arr[i * 3] = p.pos[0]
-      arr[i * 3 + 1] = p.pos[1]
-      arr[i * 3 + 2] = p.pos[2]
-    })
-    return arr
-  }, [pulsators, count])
-
-  const colors = useMemo(() => new Float32Array(count * 3), [count])
+  const positions = useMemo(() => new Float32Array(pulsators.flatMap((p) => p.pos)), [pulsators])
+  const colors = useMemo(() => new Float32Array(MAX_PULSATORS * 3), [])
+  /** 0..1, how far each has come up. */
+  const lit = useRef<number[]>(pulsators.map((_, i) => (i < countForLevel(first) ? 1 : 0))).current
   const timeRef = useRef(0)
 
   useFrame((_, delta) => {
@@ -117,7 +113,8 @@ export function RRLyraePulsators({ level, radius = 12 }: RRLyraePulsatorsProps) 
     for (let i = 0; i < count; i++) {
       const p = pulsators[i]
       const phase = ((t / p.period) + p.phase) % 1
-      const b = p.baseB * lightCurve(phase)
+      lit[i] = Math.min(1, lit[i] + Math.min(delta, 0.1) / COMES_UP_S)
+      const b = p.baseB * lightCurve(phase) * THREE.MathUtils.smoothstep(lit[i], 0, 1)
       colors[i * 3] = p.base.r * b
       colors[i * 3 + 1] = p.base.g * b
       colors[i * 3 + 2] = p.base.b * b
@@ -125,10 +122,8 @@ export function RRLyraePulsators({ level, radius = 12 }: RRLyraePulsatorsProps) 
     if (geomRef.current) geomRef.current.attributes.color.needsUpdate = true
   })
 
-  if (count === 0) return null
-
   return (
-    <points key={count}>
+    <points>
       <bufferGeometry ref={geomRef}>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />

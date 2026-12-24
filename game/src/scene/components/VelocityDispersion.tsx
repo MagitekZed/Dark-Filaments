@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { KinematicsTracer } from './StellarKinematics'
 import { DSPH_RADIUS, dwarfStars } from './dwarfStars'
 import { MIN_VISIBLE } from './DwarfSpheroidalCloud'
+import { Swell } from './Swell'
 
 // Velocity Dispersion — the T3 completionist (max-5) visual.
 //
@@ -17,12 +18,14 @@ import { MIN_VISIBLE } from './DwarfSpheroidalCloud'
 // DwarfSpheroidalCloud, whose stars they are), pointing in RANDOM
 // (seeded, isotropic) directions — deliberately the opposite of T2's coherent
 // Moving Group. Cool violet to read as a dark-matter inference rather than a
-// luminous feature. Each of the 5 completionist levels reveals another batch and
-// lengthens the vectors (a higher inferred σ).
+// luminous feature. Each of the 5 completionist levels lets another batch grow out of
+// their stars and lengthens the vectors (a higher inferred σ).
 
 interface VelocityDispersionProps {
   /** Completionist level, 1..5. */
   level: number
+  /** The level when the scene opened: its vectors are simply there. */
+  first: number
 }
 
 const PER_LEVEL = 5
@@ -44,8 +47,8 @@ function markedStars(): [number, number, number][] {
     .map((i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]])
 }
 
-export function VelocityDispersion({ level }: VelocityDispersionProps) {
-  const count = Math.max(0, Math.min(MAX_VECTORS, Math.round(level) * PER_LEVEL))
+export function VelocityDispersion({ level, first }: VelocityDispersionProps) {
+  const count = Math.min(MAX_VECTORS, level * PER_LEVEL)
   // Higher level → longer vectors (a higher inferred dispersion).
   const lengthScale = 2.4 + Math.min(5, level) * 0.32
 
@@ -70,18 +73,18 @@ export function VelocityDispersion({ level }: VelocityDispersionProps) {
     return list
   }, [count, stars, lengthScale])
 
-  if (count === 0) return null
-
   return (
     <>
       {vectors.map((v, i) => (
         <group key={i} position={v.pos}>
-          <KinematicsTracer
-            direction={v.dir}
-            length={v.length}
-            radius={0.11}
-            color={DISPERSION_COLOR}
-          />
+          <Swell size={v.length} fresh={i >= first * PER_LEVEL}>
+            <KinematicsTracer
+              direction={v.dir}
+              length={v.length}
+              radius={0.11}
+              color={DISPERSION_COLOR}
+            />
+          </Swell>
         </group>
       ))}
     </>

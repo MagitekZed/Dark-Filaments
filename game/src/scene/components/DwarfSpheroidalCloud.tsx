@@ -24,15 +24,15 @@ import { BODY_NAME } from '../stage/nested'
 // into beacons. No blue young stars (the RR Lyrae horizontal-branch pulsators
 // are added separately, on top of this base population).
 //
-// Population II alone sets `densityScale` and `glowBoost` (T3DwarfSpheroidal.tsx says
-// why). At zero levels the cloud sits at its base size; as Population II stacks, more of
-// the old population resolves into view.
+// Population II alone thickens it (T3DwarfSpheroidal.tsx says why). At zero levels the
+// cloud sits at its base size; as Population II stacks, more of the old population comes
+// up out of the dark, and the whole of it brightens faintly.
 
 interface DwarfSpheroidalCloudProps {
-  /** 1 to 2: none to all of the rest of the old population revealed. */
-  densityScale?: number
-  /** A faint brightening of the whole cloud as it densifies, from 0. */
-  glowBoost?: number
+  /** Population II's level, 0..20. */
+  level: number
+  /** The level when the scene opened: its stars are simply there. */
+  first: number
   /** Cloud center in world space (clicks pull toward this — the DM well). */
   center?: [number, number, number]
   /** Half-extent of the spheroid's long axis. */
@@ -51,37 +51,51 @@ const MAX_STARS = 5200
 // exists as the tier body the moment the player arrives.
 export const MIN_VISIBLE = 1500
 
+/** Seconds a new star takes to come up, and over which those of one purchase start. */
+const COMES_UP_S = 2
+const START_WITHIN_S = 1
+
+/** Share of the rest that is there at a level: it accumulates, but the cloud never blows
+ *  out. 0 to 0.65 over the 20 levels. */
+const richness = (level: number) => level / (level + 11)
+const starsAt = (level: number) => MIN_VISIBLE + Math.round(richness(level) * (MAX_STARS - MIN_VISIBLE))
+
 export function DwarfSpheroidalCloud({
-  densityScale = 1.0,
-  glowBoost = 0,
+  level,
+  first,
   center = [0, 0, 0],
   radius = 16,
   children,
 }: DwarfSpheroidalCloudProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const groupRef = useRef<THREE.Group>(null)
+  const pointsRef = useRef<THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>>(null)
   const breatheRef = useRef(0)
 
   // Full deterministic star table (positions + colors), baked once. Revealing
   // more stars later just draws more of this stable table — the early stars
   // never move when the population grows.
   const table = useMemo(() => dwarfStars(MAX_STARS, radius), [radius])
-  const patch = useMemo(() => distantPoints(DSPH_NEAREST), [])
 
-  // How many of the table's stars are currently visible. densityScale ∈ [1,2]
-  // → reveal fraction ∈ [0,1]. Quantized so we re-slice only on real changes,
-  // not every micro-fluctuation.
-  const visibleCount = useMemo(() => {
-    const frac = Math.min(1, Math.max(0, densityScale - 1))
-    const raw = MIN_VISIBLE + Math.round(frac * (MAX_STARS - MIN_VISIBLE))
-    return Math.min(MAX_STARS, raw)
-  }, [densityScale])
-
-  // Sliced buffers for the visible subset (stable referentially per count).
-  const { positions, colors } = useMemo(() => ({
-    positions: table.pos.subarray(0, visibleCount * 3),
-    colors: table.col.subarray(0, visibleCount * 3),
-  }), [table, visibleCount])
+  // Each star knows when it began to come up, on the cloud's own clock. That is written
+  // once, when it is bought; from then on only the clock moves.
+  const began = useMemo(() => new Float32Array(MAX_STARS), [])
+  const shown = useRef(0)
+  const { clock, patch } = useMemo(() => {
+    const clock = { value: 0 }, near = distantPoints(DSPH_NEAREST)
+    const patch = {
+      onBeforeCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
+        near.onBeforeCompile(shader)
+        shader.uniforms.uClock = clock
+        shader.vertexShader = `attribute float aBegan;\nuniform float uClock;\n${shader.vertexShader}`.replace(
+          '#include <color_vertex>',
+          `#include <color_vertex>\n\tvColor.rgb *= smoothstep( 0.0, ${COMES_UP_S.toFixed(1)}, uClock - aBegan );`,
+        )
+      },
+      customProgramCacheKey: () => 'dwarf-spheroidal-stars',
+    }
+    return { clock, patch }
+  }, [])
 
   // Pressure-supported equilibrium: a near-imperceptible breathing (the swarm
   // settling in its dark matter well) and an extremely slow tumble — NOT disc
@@ -93,16 +107,29 @@ export function DwarfSpheroidalCloud({
       groupRef.current.scale.set(s, s, s)
       groupRef.current.rotation.y += delta * 0.004
     }
-  })
 
-  const opacity = Math.min(1.0, 0.82 + glowBoost * 0.4)
+    const dt = Math.min(delta, 0.1)
+    clock.value += dt
+    if (!pointsRef.current) return
+    const { geometry, material } = pointsRef.current
+    const stars = starsAt(level), were = starsAt(first)
+    if (stars !== shown.current) {
+      for (let i = shown.current; i < stars; i++) began[i] = i < were ? -COMES_UP_S : clock.value + Math.random() * START_WITHIN_S
+      shown.current = stars
+      geometry.setDrawRange(0, stars)
+      geometry.attributes.aBegan.needsUpdate = true
+    }
+    const light = 0.82 + 0.14 * richness(level)
+    material.opacity = level > first ? THREE.MathUtils.damp(material.opacity, light, 1.5, dt) : light
+  })
 
   return (
     <group ref={groupRef} name={BODY_NAME} position={center}>
-      <points key={visibleCount}>
+      <points ref={pointsRef}>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+          <bufferAttribute attach="attributes-position" args={[table.pos, 3]} />
+          <bufferAttribute attach="attributes-color" args={[table.col, 3]} />
+          <bufferAttribute attach="attributes-aBegan" args={[began, 1]} />
         </bufferGeometry>
         <pointsMaterial
           size={DSPH_STAR_SIZE}
@@ -110,7 +137,6 @@ export function DwarfSpheroidalCloud({
           map={texture}
           vertexColors
           transparent
-          opacity={opacity}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           alphaTest={0.01}

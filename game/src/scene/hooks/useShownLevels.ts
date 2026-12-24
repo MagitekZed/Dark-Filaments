@@ -2,11 +2,13 @@
 //
 // What is bought while the upgrade sheet is open counts here once it has closed
 // (useUncovered.ts). What a save brought along is there from the start: `first` says how
-// far each upgrade was when the scene opened, so that only the rest makes an entrance.
+// far each upgrade was when the scene opened, so that only the rest makes an entrance. What
+// is lost (the tier started over) makes one when it is bought again.
 
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { useSceneLevels } from './useEngineScene';
+import { levelsAtFirstLook } from './oneShotReconcile';
 import { useUncovered } from './useUncovered';
 
 type Levels = Record<string, number>;
@@ -19,7 +21,7 @@ export function useShownLevels(): { levels: Levels; first: Levels } {
   const first = useRef<Levels | null>(null);
   const [shown, setShown] = useState(owned);
 
-  if (hydrated) first.current ??= owned;
+  if (hydrated) first.current = levelsAtFirstLook(first.current, owned);
   useEffect(() => {
     if (uncovered) setShown(owned);
   }, [owned, uncovered]);

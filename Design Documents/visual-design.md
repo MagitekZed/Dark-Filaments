@@ -116,7 +116,7 @@ Nothing pops in. What is bought waits for the upgrade sheet to close, then arriv
 - **Orphan Stream** and **Sagittarius Stream** — cold tidal stellar streams as long thin arcs; Sagittarius is the grand wrapping one (the T3→T4 gate one-shot, foreshadowing the arm).
 - **Sculptor Dwarf** and **Draco Dwarf** — companion dwarfs; Draco is dark-dominated, rendered as a sparse star scatter with its own faint lensing halo ("almost entirely invisible, almost entirely gravity").
 
-This tier is the first authored scene in the `game/` scaffold after the absorbed spike scenes (committed 2026-06-02; engine T3 was already parity-locked, so this is render/visual work only). Named one-shots appear through `useNamedOneShots` and a name→component registry (CD-7); the levels of stackables are read with `useSceneLevels`.
+This tier is the first authored scene in the `game/` scaffold after the absorbed spike scenes (committed 2026-06-02; engine T3 was already parity-locked, so this is render/visual work only). Named one-shots appear through `useNamedOneShots` and a name→component registry (CD-7); the levels of stackables are read with `useShownLevels`, so what is bought waits for the upgrade sheet to close and then comes in gradually.
 
 **Status (honest):** accepted as a strong **first cut** ("it looks good") and the work moved on; this is **not** a final aesthetic-direction lock for the tier (that remains out of v0.1 scope). The **Subhalo lensing ring is deliberately subtle** (it is the hidden channel) and its legibility-vs-subliminal balance remains an open call. The first patient-universe-return tier; the scene rewards returning calmly to find the structure quietly there.
 
