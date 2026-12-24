@@ -60,11 +60,15 @@ varying vec3 vLight;
 void main() { gl_FragColor = vec4(vLight * streakLight(), 1.0); }
 `
 
+/** Picked by how many streaks of the first level can be made out, and how few lie end to end
+ *  as one line, wherever the camera is on its circle. */
+const SEED = 107
+
 /** The brightest of the stars that are always shown, outside the crowded middle, where one
  *  streak among so many could not be made out. In no order, so that every level has some
  *  everywhere. */
 function movingStars(): THREE.InstancedBufferGeometry {
-  const { pos, col } = dwarfStars(MIN_VISIBLE, DSPH_RADIUS), rand = seeded(47)
+  const { pos, col } = dwarfStars(MIN_VISIBLE, DSPH_RADIUS), rand = seeded(SEED)
   const light = (i: number) => Math.max(col[i * 3], col[i * 3 + 1], col[i * 3 + 2])
   const out = (i: number) => Math.hypot(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]) > CROWDED
   const stars = Array.from({ length: MIN_VISIBLE }, (_, i) => i).filter(out).sort((a, b) => light(b) - light(a)).slice(0, STARS)
