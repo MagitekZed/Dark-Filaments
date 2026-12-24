@@ -1,0 +1,279 @@
+/* ─── settings.css — the Settings panel, and Return on the title screen ───
+ *
+ * The same quiet look as the upgrade menu: no box, only the game darkened, thin lines
+ * between the parts, names in the serif, everything else in the sans.
+ */
+
+.dfui-panel {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  background: rgba(2, 4, 10, 0.60);
+  backdrop-filter: blur(14px) brightness(0.55);
+  -webkit-backdrop-filter: blur(14px) brightness(0.55);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: var(--df-sans);
+  font-weight: 350;
+  pointer-events: auto; /* the chrome around it takes no taps */
+  outline: none;
+  animation: dfui-panel-in 280ms ease-out;
+}
+
+.dfui-panel::backdrop {
+  background: none;
+}
+
+.dfui-panel[open] {
+  display: flex;
+}
+
+@keyframes dfui-panel-in {
+  from { opacity: 0; }
+}
+
+/* It hangs from the same height whatever is open in it, so nothing jumps. */
+.dfui-panel-column {
+  width: 100%;
+  max-width: 400px;
+  margin: clamp(0px, 45dvh - 300px, 160px) auto auto;
+  transition: opacity 400ms ease-out;
+}
+
+/* As dark as the page is when it opens again. */
+.dfui-panel-leaving {
+  background: #05060a;
+  transition: background 600ms ease-out;
+  pointer-events: none;
+}
+
+.dfui-panel-leaving .dfui-panel-column {
+  opacity: 0;
+}
+
+.dfui-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dfui-panel-head h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 9.5pt;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.dfui-panel-close {
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dfui-panel-close svg {
+  width: 20px;
+  height: 20px;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.dfui-panel-close:hover svg {
+  stroke: #FFFFFF;
+}
+
+.dfui-panel-part {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 13px 0 16px;
+  outline: none;
+}
+
+.dfui-panel-part h3,
+.dfui-panel-part legend {
+  float: left; /* a legend otherwise sits on the line above it */
+  width: 100%;
+  margin: 0 0 3px;
+  padding: 0;
+  font-family: var(--df-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 18pt;
+  line-height: 1.1;
+}
+
+.dfui-panel-says {
+  clear: both;
+  margin: 0;
+  font-size: 10.5pt;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.68);
+  text-wrap: pretty; /* no word left alone on a last row */
+}
+
+.dfui-panel-says + .dfui-panel-says {
+  margin-top: 8px;
+}
+
+.dfui-panel-problem {
+  color: #E8B878;
+}
+
+.dfui-panel-says:empty {
+  display: none;
+}
+
+.dfui-panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 11px;
+}
+
+.dfui-panel-buttons > textarea,
+.dfui-panel-buttons > .dfui-panel-says {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.dfui-panel-button {
+  min-height: 44px;
+  padding: 0 20px;
+  background: rgba(10, 14, 26, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 400;
+  font-size: 10.5pt;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 220ms ease-out, color 220ms ease-out, opacity 400ms ease-out;
+}
+
+.dfui-panel-button:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #FFFFFF;
+}
+
+.dfui-panel-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* It takes a tap only once it is bright. */
+.dfui-panel-wakes[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.dfui-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.80);
+  font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+  font-size: 16px; /* an iPhone zooms in on anything smaller */
+  line-height: 1.35;
+  word-break: break-all;
+  resize: none;
+  user-select: text; /* the chrome around it cannot be selected */
+  -webkit-user-select: text;
+}
+
+.dfui-panel textarea::selection {
+  background: rgba(110, 192, 217, 0.30);
+}
+
+.dfui-panel textarea::placeholder {
+  font-family: var(--df-sans);
+  font-size: 10.5pt;
+  color: rgba(255, 255, 255, 0.50);
+}
+
+.dfui-panel-choices {
+  display: flex;
+  margin-top: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+}
+
+.dfui-panel-choices label {
+  flex: 1 1 auto;
+  position: relative;
+  cursor: pointer;
+}
+
+.dfui-panel-choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.dfui-panel-choices span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-weight: 400;
+  font-size: 10.5pt;
+  color: rgba(255, 255, 255, 0.62);
+  transition: background 220ms ease-out, color 220ms ease-out;
+}
+
+.dfui-panel-choices input:checked + span {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.dfui-panel-close:focus-visible,
+.dfui-panel-button:focus-visible,
+.dfui-panel textarea:focus-visible,
+.dfui-panel-choices input:focus-visible + span {
+  outline: 1px solid rgba(110, 192, 217, 0.8);
+  outline-offset: 2px;
+}
+
+/* ─── The wheel on the title screen comes and goes with the rest of it ─── */
+
+.titleui-wheel {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 800ms ease-out;
+}
+
+.titleui-wheel.titleui-visible {
+  opacity: 1;
+  visibility: visible;
+}

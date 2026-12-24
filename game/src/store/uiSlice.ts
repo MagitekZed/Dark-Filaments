@@ -10,10 +10,15 @@ export interface MenuCover {
 }
 export const NO_COVER: MenuCover = { right: 0, bottom: 0 };
 
+/** Less movement: as the player has chosen in Settings, or as the device is set. */
+export type LessMovement = 'off' | 'on' | 'device';
+
 export interface UiSlice {
   menuOpen: boolean;
   menuCover: MenuCover;
-  activeModal: 'settings' | null;
+  // Settings, from the wheel; or where a save code goes in, from Return on the title.
+  activeModal: 'settings' | 'return' | null;
+  lessMovement: LessMovement;
   // Which chrome the player sees. 'title' = main menu (the engine ticks
   // underneath, but the player has not begun); 'game' = the running game. In the
   // store so that saving, taps and the dev clock know which it is.
@@ -21,7 +26,7 @@ export interface UiSlice {
 
   setMenuOpen(open: boolean): void;
   setMenuCover(cover: MenuCover): void;
-  setActiveModal(modal: 'settings' | null): void;
+  setActiveModal(modal: UiSlice['activeModal']): void;
   setAppView(v: 'title' | 'game'): void;
 }
 
@@ -29,6 +34,7 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
   menuOpen: false,
   menuCover: NO_COVER,
   activeModal: null,
+  lessMovement: 'device',
   appView: 'title',
 
   setMenuOpen(open) {

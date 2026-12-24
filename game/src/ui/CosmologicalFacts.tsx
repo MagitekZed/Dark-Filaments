@@ -3,10 +3,11 @@
 // The fact ribbon on the title screen. Each fact holds ~10-12s with a ~1.5-2s
 // crossfade. CLINICAL register: real constants and measured values, no editorializing,
 // no second person. Science-vetted list, firewall-clean (no dark-energy /
-// causal-disconnection spoilers). Under prefers-reduced-motion the crossfade becomes an
-// instant swap.
+// causal-disconnection spoilers). With less movement the crossfade becomes an instant
+// swap.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { prefersReducedMotion } from '../scene/stage/reducedMotion';
 
 const FACTS: ReadonlyArray<ReactNode> = [
   'c = 299,792.458 km · s⁻¹',
@@ -38,11 +39,6 @@ export interface CosmologicalFactsProps {
 }
 
 export function CosmologicalFacts({ visible }: CosmologicalFactsProps) {
-  const reducedMotion = useMemo(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, []);
-
   const order = useMemo(() => shuffleOrder(Math.floor(Math.random() * 1e6)), []);
 
   const [idx, setIdx] = useState(0);
@@ -51,7 +47,7 @@ export function CosmologicalFacts({ visible }: CosmologicalFactsProps) {
 
   useEffect(() => {
     const cycle = () => {
-      if (reducedMotion) {
+      if (prefersReducedMotion()) {
         setIdx((i) => (i + 1) % order.length);
         timerRef.current = window.setTimeout(cycle, HOLD_MS);
         return;
@@ -67,7 +63,7 @@ export function CosmologicalFacts({ visible }: CosmologicalFactsProps) {
     return () => {
       if (timerRef.current != null) window.clearTimeout(timerRef.current);
     };
-  }, [order.length, reducedMotion]);
+  }, [order.length]);
 
   const currentFact = FACTS[order[idx]];
   const className = [

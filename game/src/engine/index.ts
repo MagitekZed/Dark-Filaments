@@ -28,7 +28,7 @@ export {
 } from './strategy';
 export { reconstructFromOfflineWindow } from './offline';
 export {
-  serializeState, deserializeState, encodeToken, decodeToken, computeSchemaSig,
+  serializeState, deserializeState, computeSchemaSig,
 } from './save';
 export type {
   EngineState, SavePayloadV5, Upgrade, Carry, Params, EngineSnapshot,

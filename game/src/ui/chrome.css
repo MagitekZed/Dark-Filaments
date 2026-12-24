@@ -4,8 +4,8 @@
  * stylesheet, driven by live engine state in game/. Two namespaces:
  *
  *   dfui-*    — the running-game Edge-Vignette chrome (was t1ui-* / t2ui-*).
- *   titleui-* — the title screen + Return/Settings modal (ported verbatim
- *               from the spike's TitleChrome.css).
+ *   titleui-* — the title screen (ported verbatim from the spike's
+ *               TitleChrome.css). Settings and Return: settings.css.
  *
  * Each chrome element carries its own legibility solution (stroke + scrim for
  * digits, blur pill for stats, shadowed bar for consolidation) so the chrome
@@ -910,8 +910,6 @@
   --titleui-bg-deep: #05070D;
   --titleui-bg-grad: #0A0E1A;
   --titleui-fg: #FFFFFF;
-  --titleui-fg-secondary: #8A8A96;
-  --titleui-fg-faint: #4A4D5A;
   --titleui-accent: #D9B56B;
   --titleui-focus: #6EC0D9;
 
@@ -1038,50 +1036,6 @@
   opacity: 1;
 }
 
-/* ─── Title settings gear — top-right, non-functional placeholder ───── */
-
-.titleui-settings {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  pointer-events: auto;
-  opacity: 0;
-  transition: opacity 800ms ease-out;
-  z-index: 3;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.titleui-settings.titleui-visible {
-  opacity: 1;
-}
-
-.titleui-settings svg {
-  width: 16px;
-  height: 16px;
-  stroke: rgba(255, 255, 255, 0.35);
-  stroke-width: 1.25;
-  fill: none;
-  transition: stroke 180ms ease;
-}
-
-.titleui-settings:hover svg {
-  stroke: rgba(255, 255, 255, 0.70);
-}
-
-.titleui-settings:focus-visible {
-  outline: 2px solid var(--titleui-focus);
-  outline-offset: 2px;
-  border-radius: 50%;
-}
-
 /* ─── Cosmological fact slot ────────────────────────────────────────── */
 
 .titleui-fact-slot {
@@ -1118,168 +1072,13 @@
   opacity: 0;
 }
 
-/* ─── Modal — Return / save-code restore + Settings stub ────────────── */
-
-.titleui-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 7, 13, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  pointer-events: auto;
-  animation: titleui-backdrop-in 280ms ease-out;
-}
-
-@keyframes titleui-backdrop-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.titleui-modal {
-  width: 420px;
-  max-width: 88vw;
-  background: #0A0E1A;
-  border: 1px solid #20263A;
-  border-radius: 4px;
-  padding: 32px 28px;
-  pointer-events: auto;
-  animation: titleui-modal-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes titleui-modal-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to   { opacity: 1; transform: scale(1.0); }
-}
-
-.titleui-modal-heading {
-  margin: 0 0 16px;
-  font-family: var(--df-serif);
-  font-weight: 400;
-  font-style: italic;
-  font-size: 22px;
-  letter-spacing: 0.04em;
-  color: var(--titleui-fg);
-}
-
-.titleui-modal-body {
-  margin: 0 0 6px;
-  font-family: var(--df-sans);
-  font-weight: 350;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--titleui-fg-secondary);
-}
-
-.titleui-modal-textarea {
-  width: 100%;
-  background: #05070D;
-  border: 1px solid #20263A;
-  border-radius: 3px;
-  padding: 10px 12px;
-  color: #E8E6DF;
-  font-family: ui-monospace, 'SF Mono', Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.4;
-  resize: vertical;
-  min-height: 88px;
-  box-sizing: border-box;
-  outline: none;
-  transition: border-color 180ms ease;
-}
-
-.titleui-modal-textarea:focus-visible {
-  border-color: var(--titleui-focus);
-}
-
-.titleui-modal-stub {
-  margin-top: 10px;
-  font-family: var(--df-sans);
-  font-weight: 400;
-  font-size: 12px;
-  color: var(--titleui-fg-secondary);
-  font-style: italic;
-  animation: titleui-stub-in 200ms ease-out;
-}
-
-@keyframes titleui-stub-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.titleui-modal-actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.titleui-modal-cancel,
-.titleui-modal-restore {
-  font-family: var(--df-serif);
-  font-weight: 400;
-  font-size: 14px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--titleui-fg-secondary);
-  background: transparent;
-  border: 1px solid var(--titleui-fg-faint);
-  border-radius: 999px;
-  padding: 10px 22px;
-  cursor: pointer;
-  transition:
-    border-color 220ms ease-out,
-    color 220ms ease-out,
-    box-shadow 220ms ease-out,
-    opacity 220ms ease-out,
-    transform 80ms ease-in;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.titleui-modal-cancel:hover {
-  border-color: rgba(255, 255, 255, 0.55);
-  color: var(--titleui-fg);
-}
-
-.titleui-modal-restore:hover:not(:disabled) {
-  border-color: var(--titleui-accent);
-  color: var(--titleui-fg);
-  box-shadow: inset 0 0 24px rgba(217, 181, 107, 0.15);
-}
-
-.titleui-modal-restore:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.titleui-modal-cancel:active,
-.titleui-modal-restore:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.titleui-modal-cancel:focus-visible,
-.titleui-modal-restore:focus-visible {
-  outline: 2px solid var(--titleui-focus);
-  outline-offset: 4px;
-}
-
 /* Chrome elements fade together when the title is leaving. */
 .titleui-root.titleui-fading-out .titleui-title,
 .titleui-root.titleui-fading-out .titleui-cta-cluster,
-.titleui-root.titleui-fading-out .titleui-settings,
+.titleui-root.titleui-fading-out .titleui-wheel,
 .titleui-root.titleui-fading-out .titleui-fact-slot {
   opacity: 0;
   transition: opacity 1000ms ease-in;
-}
-
-@media (max-width: 1023px) and (min-width: 481px) {
-  .titleui-settings {
-    top: 20px;
-    right: 20px;
-  }
 }
 
 @media (max-width: 768px) {
@@ -1309,16 +1108,9 @@
     min-height: 52px;
     font-size: 17px;
   }
-  .titleui-settings {
-    top: 16px;
-    right: 16px;
-  }
   .titleui-fact-slot {
     right: 12px;
     bottom: 12px;
-  }
-  .titleui-modal {
-    padding: 24px 20px;
   }
 }
 
@@ -1350,17 +1142,12 @@
   .titleui-title.titleui-visible .titleui-title-letter {
     filter: none;
   }
-  .titleui-cta-cluster,
-  .titleui-settings {
+  .titleui-cta-cluster {
     transition: opacity 600ms linear;
   }
   .titleui-cta-cluster.titleui-breathing .titleui-cta {
     animation: none;
     opacity: 0.85;
-  }
-  .titleui-modal-backdrop,
-  .titleui-modal {
-    animation: none;
   }
   .titleui-fact {
     transition: opacity 200ms linear;

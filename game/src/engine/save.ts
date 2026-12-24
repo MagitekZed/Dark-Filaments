@@ -15,8 +15,7 @@
 //     natively (SavePayloadV5.game IS the canonical EngineState shape). This is
 //     the genuine simplification the clean break buys (§12.6).
 //   - FNV-1a computeSchemaSig + the `typeof localStorage` guards port verbatim.
-//   - encodeToken / decodeToken port as pure synchronous functions (no
-//     CompressionStream — kept simple per §4.6 so they don't fight typing).
+//   - The save as a text to copy is store/saveCode.ts.
 //
 // SavePayloadV5 shape (scaffold plan §4.6):
 //   {
@@ -203,79 +202,15 @@ export function deserializeState(payload: unknown): DeserializeResult | RefusalR
   return out;
 }
 
-// --- Token codec (encodeToken / decodeToken) ---------------------------
-// Pure, synchronous, no CompressionStream (kept simple per §4.6). Format:
-//   DF5.<base64-of-json>.<crc>
-// A convenience for handing dev saves between machines. localStorage round-trip
-// is the real gate; the token is optional. CRC is a sanity check, not security.
+// localStorage I/O — wrap with try/catch because a browser that keeps no site data +
+// some sandboxed file:// contexts throw on access, even on typeof. Main-thread only (§12.5). `key` says
+// which universe: the one being played, or the one put aside (store/persistence.ts).
 
-function crc32(str: string): string {
-  let crc = 0xffffffff >>> 0;
-  for (let i = 0; i < str.length; i++) {
-    crc ^= str.charCodeAt(i) & 0xff;
-    for (let b = 0; b < 8; b++) {
-      crc = (crc & 1) ? ((crc >>> 1) ^ 0xedb88320) >>> 0 : (crc >>> 1) >>> 0;
-    }
-  }
-  return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
-}
-
-// base64 encode/decode that works in browser, Worker, and Node (no Buffer
-// dependency). btoa/atob handle Latin-1; we percent-encode to survive UTF-8.
-function b64encode(str: string): string {
-  const bytes = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_m, h) =>
-    String.fromCharCode(parseInt(h, 16)),
-  );
-  if (typeof btoa !== 'undefined') return btoa(bytes);
-  // Node fallback (no btoa in older runtimes).
-  return globalThisAsAny().Buffer.from(bytes, 'binary').toString('base64');
-}
-
-function b64decode(b64: string): string {
-  let bytes: string;
-  if (typeof atob !== 'undefined') bytes = atob(b64);
-  else bytes = globalThisAsAny().Buffer.from(b64, 'base64').toString('binary');
-  return decodeURIComponent(
-    bytes.split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''),
-  );
-}
-
-function globalThisAsAny(): AnyState {
-  return globalThis as unknown as AnyState;
-}
-
-export function encodeToken(payload: SavePayloadV5): string {
-  const json = JSON.stringify(payload);
-  const b64 = b64encode(json);
-  return 'DF5.' + b64 + '.' + crc32(json);
-}
-
-export function decodeToken(token: string): SavePayloadV5 | null {
-  if (typeof token !== 'string') return null;
-  const parts = token.split('.');
-  if (parts.length !== 3 || parts[0] !== 'DF5') return null;
-  let json: string;
+export function writeLocalSave(payload: SavePayloadV5, key = LOCAL_KEY): boolean {
   try {
-    json = b64decode(parts[1]);
-  } catch {
-    return null;
-  }
-  if (crc32(json) !== parts[2]) return null;
-  try {
-    return JSON.parse(json) as SavePayloadV5;
-  } catch {
-    return null;
-  }
-}
-
-// localStorage I/O — wrap with try/catch because Safari private mode + some
-// sandboxed file:// contexts throw on access. Main-thread only (§12.5).
-
-export function writeLocalSave(payload: SavePayloadV5): boolean {
-  if (typeof localStorage === 'undefined') return false;
-  try {
+    if (typeof localStorage === 'undefined') return false;
     const json = JSON.stringify(payload);
-    localStorage.setItem(LOCAL_KEY, json);
+    localStorage.setItem(key, json);
     return true;
   } catch (e) {
     console.warn('save.writeLocalSave failed:', e && (e as Error).message);
@@ -283,10 +218,10 @@ export function writeLocalSave(payload: SavePayloadV5): boolean {
   }
 }
 
-export function readLocalSave(): SavePayloadV5 | null {
-  if (typeof localStorage === 'undefined') return null;
+export function readLocalSave(key = LOCAL_KEY): SavePayloadV5 | null {
   try {
-    const json = localStorage.getItem(LOCAL_KEY);
+    if (typeof localStorage === 'undefined') return null;
+    const json = localStorage.getItem(key);
     if (!json) return null;
     const payload = JSON.parse(json);
     return payload as SavePayloadV5;
@@ -296,10 +231,10 @@ export function readLocalSave(): SavePayloadV5 | null {
   }
 }
 
-export function clearLocalSave(): boolean {
-  if (typeof localStorage === 'undefined') return false;
+export function clearLocalSave(key = LOCAL_KEY): boolean {
   try {
-    localStorage.removeItem(LOCAL_KEY);
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.removeItem(key);
     return true;
   } catch (e) {
     console.warn('save.clearLocalSave failed:', e && (e as Error).message);
