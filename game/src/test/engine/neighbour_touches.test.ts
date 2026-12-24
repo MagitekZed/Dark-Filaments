@@ -280,7 +280,7 @@ describe('what falls from there', () => {
   });
 
   it('goes two by two with a partner star, until one of them has landed', () => {
-    const setOut = inPairs((m) => void m.pos.set(3, 0, 0)), one = mote(), two = mote();
+    const setOut = inPairs((m) => (m.pos.set(3, 0, 0), m.vel.set(-0.5, 0, 0))), one = mote(), two = mote();
     setOut(one);
     setOut(two);
     for (let age = 0; age < 3; age += 0.1) {
@@ -293,7 +293,12 @@ describe('what falls from there', () => {
     one.flashStart = 4;
     one.pos.set(0, 0, 0);
     two.carry!(0, 3.1, two.pos);
-    expect(two.pos).toEqual(was);
+    expect(two.pos.distanceTo(was.clone().multiplyScalar(2).sub(before))).toBeLessThan(1e-9);
     expect(two.carriedFor).toBe(0);
   });
 });
+    // The whole burst is as fast as those that lead.
+    expect(two.vel).toEqual(one.vel);
+    const before = two.pos.clone();
+    one.pos.x -= 0.05;
+    two.carry!(0, 3.05, two.pos);

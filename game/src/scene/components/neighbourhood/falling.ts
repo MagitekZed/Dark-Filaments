@@ -130,20 +130,25 @@ export function inPairs(setOut: (mote: Mote) => void): (mote: Mote) => void {
       first = m;
       return;
     }
-    const other = first, { spawnTime } = other, from = Math.random() * TURN, tilt = between(-0.6, 0.6);
+    const other = first, { spawnTime } = other, from = Math.random() * TURN, tilt = between(-0.6, 0.6), step = new THREE.Vector3();
     first = null;
     m.tint = other.tint;
+    m.vel.copy(other.vel);
     m.carriedFor = Infinity;
     m.carry = (_time, age, out) => {
-      // Once the other has landed, this one goes on alone.
-      if (!other.alive || other.spawnTime !== spawnTime || other.flashStart > 0) m.carriedFor = 0;
-      else {
-        const a = from + PAIR_TURNS * TURN * age;
-        out.copy(other.pos);
-        out.x += Math.cos(a) * PAIR_APART;
-        out.y += Math.sin(a) * PAIR_APART;
-        out.z += Math.sin(a) * PAIR_APART * tilt;
+      // Once the other has landed, this one goes on alone, as fast as the two were.
+      if (!other.alive || other.spawnTime !== spawnTime || other.flashStart > 0) {
+        m.carriedFor = 0;
+        out.add(step);
+        return;
       }
     };
+      const a = from + PAIR_TURNS * TURN * age;
+      step.copy(out);
+      out.copy(other.pos);
+      out.x += Math.cos(a) * PAIR_APART;
+      out.y += Math.sin(a) * PAIR_APART;
+      out.z += Math.sin(a) * PAIR_APART * tilt;
+      step.subVectors(out, step);
   };
 }
