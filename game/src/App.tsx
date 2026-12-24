@@ -16,9 +16,8 @@
 // save was restored) lands straight in the game — the dignified, unannounced
 // welcome-back (no menu gate, the counter just reads what it reads). Only a
 // genuinely FRESH start shows the title — the ceremonial first-entry threshold
-// (Begin a new universe / Return to load a save code). The title remains a
-// future on-demand destination (reachable from Settings); save-code load and
-// start-over are rehomed to Settings rather than forced on every return.
+// (Begin a new universe / Return with a save code). Starting over in Settings leads
+// there too: a universe in which nothing has happened yet opens on the title.
 //
 // The scene fills the viewport (CosmicCanvas is position:fixed inset:0). Tapping
 // the scene fires a CLICK + a pull particle (wired in CosmicCanvas); the chrome
@@ -34,10 +33,12 @@
 import { useLayoutEffect } from 'react';
 import { CosmicCanvas } from './scene/CosmicCanvas';
 import { boot } from './store/persistence';
+import { firstView } from './store/bootDecision';
 import { useStore } from './store';
 import { DevRoute } from './dev/DevRoute';
 import { TitleScreen } from './ui/TitleScreen';
 import { GameChrome } from './ui/GameChrome';
+import { tellStylesheets } from './ui/lessMovement';
 
 export default function App() {
   // view lives in the store (uiSlice) so the dev elapsed clock can distinguish
@@ -52,9 +53,12 @@ export default function App() {
   useLayoutEffect(() => {
     const decision = boot();
     if (decision.reason !== 'already-booted') {
-      setView(decision.mode === 'restore' ? 'game' : 'title');
+      setView(firstView(decision));
     }
   }, [setView]);
+
+  const lessMovement = useStore((s) => s.lessMovement);
+  useLayoutEffect(() => tellStylesheets(lessMovement), [lessMovement]);
 
   return (
     <>

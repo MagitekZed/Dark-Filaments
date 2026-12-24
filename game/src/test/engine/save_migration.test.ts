@@ -12,7 +12,7 @@
 //     translation-round-trip assertions that referenced mpsFloor are gone).
 //
 // CHECK-COUNT DELTA (documented per §5.2): the prototype's save_migration_test
-// ran 56 checks. This port runs 66 — a DIFFERENT count, EXPECTED and CORRECT
+// ran 56 checks. This port runs 59 — a DIFFERENT count, EXPECTED and CORRECT
 // for the clean break. What changed vs the prototype's 56:
 //   REMOVED (-3): the v1/v2/v3 pre-retune-refusal loop (prototype iterated
 //     `for v = 1; v < SAVE_VERSION` = 3 refusal checks under v4). No migration
@@ -20,12 +20,11 @@
 //   KEPT, RENAMED: the carry round-trip checks now assert canonical
 //     carryMps/carryMpc/carryAps natively instead of the mpsFloor→carryMps
 //     translation (same count, relic-free fixtures per §12.6).
-//   ADDED (+13): a v5-native version-load check; the `<5` (v1, v4) + `>5`
-//     refusal checks reframed for the clean break; a 7-check token-codec
-//     round-trip group (encodeToken/decodeToken — §4.1 barrel surface, ported
-//     since cheap per §4.6); and a 3-check §12.6 relic-leak guard
-//     (no mpsFloor/mpcFloor/apsFloor in the v5 fixture).
-// Net: 56 - 3 + 13 = 66. The locked count for this ported file is 66.
+//   ADDED (+6): a v5-native version-load check; the `<5` (v1, v4) + `>5`
+//     refusal checks reframed for the clean break; and a 3-check §12.6 relic-leak
+//     guard (no mpsFloor/mpcFloor/apsFloor in the v5 fixture).
+// Net: 56 - 3 + 6 = 59. The locked count for this ported file is 59. The save as a
+// text to copy has its own test, save_code.test.ts.
 //
 // Covers: round-trip parity (canonical carry names), schemaSig stability +
 // sensitivity, version handling (v5 native, <5 refused, >5 refused, missing/
@@ -264,24 +263,6 @@ function syntheticLiveState(): Any {
 }
 
 // -----------------------------------------------------------------------
-// 6. Token codec round-trip (encodeToken / decodeToken; §4.1 barrel surface)
-// -----------------------------------------------------------------------
-{
-  const live = syntheticLiveState();
-  const payload = save.serializeState(live);
-  const token = save.encodeToken(payload);
-  check('token: encodes to DF5.<b64>.<crc>', typeof token === 'string' && token.indexOf('DF5.') === 0 && token.split('.').length === 3);
-  const decoded = save.decodeToken(token);
-  check('token: decodes back', decoded != null);
-  check('token: decoded mass matches', !!decoded && close(decoded.game.mass, live.mass));
-  check('token: decoded levels[SW] matches', !!decoded && eq(decoded.game.levels['Solar Wind'], 17));
-  check('token: tampered token rejected (crc mismatch)',
-    save.decodeToken('DF5.' + token.split('.')[1] + '.deadbeef') === null);
-  check('token: wrong prefix rejected', save.decodeToken('DF4.abc.def') === null);
-  check('token: malformed (not 3 parts) rejected', save.decodeToken('garbage') === null);
-}
-
-// -----------------------------------------------------------------------
 // §12.6 guard: no relic carry names leak into any v5 fixture.
 // -----------------------------------------------------------------------
 {
@@ -297,8 +278,8 @@ function syntheticLiveState(): Any {
 // Surface every collected check as a Vitest test + assert the (new) count.
 // -----------------------------------------------------------------------
 describe('save_migration (ported, clean-break v5; count differs from prototype 56)', () => {
-  it('runs exactly 66 checks (clean-break delta from prototype 56 — see file header)', () => {
-    expect(RESULTS.length).toBe(66);
+  it('runs exactly 59 checks (clean-break delta from prototype 56 — see file header)', () => {
+    expect(RESULTS.length).toBe(59);
   });
   it.each(RESULTS.map((r, i) => [i, r] as const))('%i: %o', (_i, r) => {
     expect(r.ok, r.name + (r.detail ? '  — ' + r.detail : '')).toBe(true);

@@ -65,7 +65,6 @@
   top: 0;
   margin: calc(-1 * var(--edge));
   mask-image: linear-gradient(to left, transparent, rgb(0 0 0 / 0.1) 1.6em, rgb(0 0 0 / 0.5) 4em, rgb(0 0 0 / 0.9) 6.4em, #000 8em);
-  -webkit-mask-image: linear-gradient(to left, transparent, rgb(0 0 0 / 0.1) 1.6em, rgb(0 0 0 / 0.5) 4em, rgb(0 0 0 / 0.9) 6.4em, #000 8em);
 }
 
 .dfui-line-sweep > span {

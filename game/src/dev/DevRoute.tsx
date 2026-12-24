@@ -125,8 +125,9 @@ export function DevRoute() {
   }
 
   if (!panelOpen) {
+    // Under the settings wheel.
     return (
-      <div style={{ position: 'fixed', top: 10, right: 10 + besideMenu, zIndex: 100 }}>
+      <div style={{ position: 'fixed', top: 70, right: 10 + besideMenu, zIndex: 100 }}>
         <Button onClick={() => setPanelOpen(true)} title="dev panel (`)">
           dev
         </Button>

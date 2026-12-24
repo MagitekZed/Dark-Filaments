@@ -18,9 +18,14 @@
 //            front it takes up again, from the other tab's save if there is one.
 //   Versions A save written by a newer version of the game is left alone, and nothing is
 //            written over it. Any other save that cannot be read is cleared at the start.
+//   Another  A save code, or starting over, puts another universe in the place of this one
+//   universe (replaceUniverse). This one is put aside under a key of its own, for one step
+//            back, and the page opens again on the other, as on any visit.
+//   Clearing The browser is asked to keep all this, once something in it is owned.
 //
 // The pure decision logic (decideBoot) is factored out so it is unit-testable in
-// Node without a real localStorage; this file needs a browser.
+// Node without a real localStorage; this file needs a browser. The save as a text to
+// copy is saveCode.ts.
 
 import { DEFAULT_PARAMS } from '../engine';
 import type { SavePayloadV5 } from '../engine';
@@ -28,7 +33,9 @@ import {
   readLocalSave,
   writeLocalSave,
   clearLocalSave,
+  serializeState,
 } from '../engine/save';
+import { freshEngineState } from '../workers/engineCore';
 import {
   startEngine,
   onSave,
@@ -45,9 +52,13 @@ import {
 // The PURE boot decision lives in bootDecision.ts (no DOM / worker / localStorage)
 // so it is Node-testable in isolation; persistence.ts (this file) owns the impure
 // lifecycle around it.
-import { decideBoot, NEWER_SAVE, type BootDecision } from './bootDecision';
+import { decideBoot, firstView, untouched, NEWER_SAVE, type BootDecision } from './bootDecision';
+import type { LessMovement } from './uiSlice';
 
 const AUTOSAVE_INTERVAL_MS = 10_000;
+/** The universe put aside, and what was chosen for less movement. */
+const ASIDE_KEY = 'dark-filaments:save:aside';
+const LESS_MOVEMENT_KEY = 'dark-filaments:less-movement';
 
 // ---------------------------------------------------------------------------
 // Impure lifecycle — main thread; the only localStorage I/O in game/.
@@ -58,6 +69,10 @@ let booted = false;
 let playing = true;
 /** The date of the save this tab last wrote or started from. */
 let ownSave: number | undefined;
+/** Another universe has taken this one's place: it is not written any more. */
+let replaced = false;
+/** Who waits for the present universe (presentSave). */
+const waiting: Array<(save: SavePayloadV5) => void> = [];
 
 // boot — the entry point. Idempotent (guards against StrictMode double-mount).
 // Spawns the worker, starts it from the stored save (or a fresh universe) and binds
@@ -68,6 +83,7 @@ export function boot(): BootDecision {
   }
   booted = true;
 
+  storeApi.setState({ lessMovement: readLessMovement() });
   startEngine();
   onSave(handleSave);
 
@@ -105,11 +121,24 @@ function otherTabsSave(): SavePayloadV5 | null {
 // the payload from the authoritative state; what the narrator remembers is added here.
 function handleSave(fromWorker: SavePayloadV5): void {
   const payload = { ...fromWorker, narrator: storeApi.getState().narrator };
+  for (const give of waiting.splice(0)) give(payload);
+  if (replaced) return;
   // A universe that has not been begun is not kept.
   if (storeApi.getState().appView === 'title') return;
   // Asked for before this tab stepped aside; the other tab has played on since.
   if (!playing && otherTabsSave()) return;
-  if (writeLocalSave(payload)) ownSave = payload.savedAt;
+  if (!writeLocalSave(payload)) return;
+  ownSave = payload.savedAt;
+  if (Object.values(payload.game.levels).some((level) => level > 0)) askToKeep();
+}
+
+// Once a visit. Most browsers answer by themselves. Firefox would put a question to the
+// player, and does not clear saved games as readily, so it is not asked.
+let askedToKeep = false;
+function askToKeep(): void {
+  if (askedToKeep || /Firefox\//.test(navigator.userAgent)) return;
+  askedToKeep = true;
+  navigator.storage?.persist?.().catch(() => undefined);
 }
 
 function requestSave(): void {
@@ -122,8 +151,9 @@ function takeUp(): void {
   const other = otherTabsSave();
   playing = !other || decideBoot(JSON.stringify(other)).mode === 'restore';
   if (other && playing) {
-    startFrom(other);
-    storeApi.getState().setAppView('game');
+    const appView = firstView(startFrom(other));
+    // What is open in Settings speaks of the universe that was here.
+    storeApi.setState({ appView, activeModal: null, ...(appView === 'title' && { menuOpen: false }) });
     // A save asked for earlier may still arrive and be written; this one follows it.
     sendRequestSave();
   }
@@ -176,4 +206,62 @@ export function resetUniverse(): void {
   clearLocalSave();
   storeApi.getState().setNarrator();
   sendInit({ type: 'INIT', state: null, params: DEFAULT_PARAMS, offlineSec: 0 });
+}
+
+/** The universe as it is now, in play or not. */
+export function presentSave(): Promise<SavePayloadV5> {
+  return new Promise((give) => {
+    waiting.push(give);
+    sendRequestSave();
+  });
+}
+
+/** The universe that was put aside last, if this game can read it. */
+export function universeAside(): SavePayloadV5 | null {
+  const aside = readLocalSave(ASIDE_KEY);
+  return aside && decideBoot(JSON.stringify(aside)).state ? aside : null;
+}
+
+export const newUniverse = (): SavePayloadV5 => serializeState(freshEngineState());
+
+// replaceUniverse — `next` takes the place of the universe last saved here, which is put
+// aside. A universe nobody has touched is not worth that: then what was aside stays there,
+// unless it is what comes back. After 'done' the page has to be opened again.
+//   'newer'   a newer version's save is here, and is not touched
+//   'blocked' this browser keeps nothing
+export function replaceUniverse(next: SavePayloadV5): 'done' | 'newer' | 'blocked' {
+  if (replaced) return 'done'; // once: what is here now is already the other one
+  const present = readLocalSave();
+  const { state, reason } = decideBoot(present && JSON.stringify(present));
+  if (reason === NEWER_SAVE) return 'newer';
+  if (!writeLocalSave(next)) return 'blocked';
+  if (present && state && !untouched(state)) {
+    if (!writeLocalSave(present, ASIDE_KEY)) {
+      writeLocalSave(present);
+      return 'blocked';
+    }
+  } else if (universeAside()?.savedAt === next.savedAt) {
+    clearLocalSave(ASIDE_KEY);
+  }
+  replaced = true;
+  return 'done';
+}
+
+// Belongs to the device, so it is in no save.
+function readLessMovement(): LessMovement {
+  try {
+    const chosen = localStorage.getItem(LESS_MOVEMENT_KEY);
+    return chosen === 'on' || chosen === 'off' ? chosen : 'device';
+  } catch {
+    return 'device';
+  }
+}
+
+export function chooseLessMovement(lessMovement: LessMovement): void {
+  storeApi.setState({ lessMovement });
+  try {
+    localStorage.setItem(LESS_MOVEMENT_KEY, lessMovement);
+  } catch {
+    // Not kept, but it holds for this visit.
+  }
 }

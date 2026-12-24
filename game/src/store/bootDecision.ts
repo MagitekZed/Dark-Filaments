@@ -28,6 +28,16 @@ export interface BootDecision {
   reason: string; // human-readable why (for logging / tests)
 }
 
+/** Nothing has happened in this universe yet. It opens on the title, and nobody would miss it. */
+export function untouched(game: EngineState): boolean {
+  return game.currentTier === 1 && game.mass === 0 && game.totalClicks === 0;
+}
+
+/** What the player sees first. */
+export function firstView({ state }: BootDecision): 'title' | 'game' {
+  return state && !untouched(state) ? 'game' : 'title';
+}
+
 // decideBoot — the PURE boot decision (§7 G3 step 1). Given the RAW save string
 // read from localStorage (or null when absent), `now`, and a max-offline
 // ceiling, decide whether to RESTORE the saved universe (with a capped offline
