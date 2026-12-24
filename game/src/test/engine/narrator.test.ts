@@ -1,7 +1,7 @@
 // When the narrator speaks (ui/narrator.ts): after purchases and tier-ups, across a hidden
 // page, and in quiet minutes.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EngineSnapshot } from '../../engine';
+import type { EngineSnapshot, NarratorMemory } from '../../engine';
 import { storeApi } from '../../store';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, heardMs, wordsOf } from '../../ui/narratorQueue';
@@ -118,10 +118,20 @@ describe('a page nobody sees', () => {
     wait(MINUTE);
     expect(heard).toHaveLength(1);
   });
+
+  it('leaves out of a damaged memory what it cannot use', () => {
+    const damaged = (memory: unknown) => storeApi.getState().setNarrator(memory as NarratorMemory);
+    const line = first('Active Nucleus');
+    damaged({ due: [null, line, { of: 3, level: 1 }, 'Subhalo'], quiet: ['4.2', null, 'A whole text.'] });
+    expect(storeApi.getState().narrator).toEqual({ due: [line], quiet: ['4.2'] });
+    damaged({ due: 'Active Nucleus', quiet: 7 });
+    expect(storeApi.getState().narrator).toEqual({ due: [], quiet: [] });
+  });
 });
 
 describe('a quiet minute', () => {
   const LINES = { 4: ['The first made-up line.', 'The second made-up line.', 'The third made-up line.'] };
+  const quiet = () => storeApi.getState().narrator.quiet;
   /** Stays away for so many minutes, comes back, and plays for five. */
   const visit = (n: Narrator, away: number) => {
     n.setPresent(false);
@@ -146,7 +156,46 @@ describe('a quiet minute', () => {
     visit(n, 11);
     visit(n, 11);
     expect(heard).toEqual(LINES[4]);
-    expect(storeApi.getState().narrator.quiet).toEqual(LINES[4]);
+    expect(quiet()).toEqual(['4.1', '4.2', '4.3']);
+  });
+
+  it('does not come while somebody is tapping', () => {
+    tell();
+    const n = start(LINES);
+    for (let i = 0; i < 200; i++) {
+      wait(1000);
+      n.touched();
+    }
+    expect(heard).toEqual([]);
+    wait(25_000);
+    expect(heard).toHaveLength(1);
+  });
+
+  it('makes way for a purchase, and what was cut short comes on another visit', () => {
+    tell();
+    const n = start(LINES);
+    wait(MINUTE + 1000);
+    expect(onScreen?.text).toBe(LINES[4][0]);
+    buy('Dust Lane Density');
+    wait(700);
+    expect(onScreen?.of).toBe('Dust Lane Density');
+    expect(quiet()).toEqual([]);
+    wait(3 * MINUTE);
+    expect(heard).toHaveLength(2);
+    visit(n, 11);
+    expect(heard.slice(2)).toEqual([LINES[4][0]]);
+    expect(quiet()).toEqual(['4.1']);
+  });
+
+  it('makes way for the first purchase, which then has its time', () => {
+    tell();
+    start(LINES);
+    wait(MINUTE + 1000);
+    buy('Dust Lane Density');
+    wait(700);
+    buy('Active Nucleus');
+    wait(700);
+    expect(onScreen).toEqual({ text: wordsOf(first('Dust Lane Density')), of: 'Dust Lane Density' });
   });
 
   it('is counted from the last purchase and the last line', () => {
@@ -167,7 +216,7 @@ describe('a quiet minute', () => {
     wait(8 * MINUTE);
     expect(heard).toHaveLength(13);
     n.touched();
-    wait(5000);
+    wait(25_000);
     expect(heard).toHaveLength(14);
   });
 

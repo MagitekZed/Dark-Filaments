@@ -67,7 +67,8 @@
 
 /* Soft at all four edges, so that no box shows over a bright arm. */
 .dfui-mass-scrim,
-.dfui-stats-scrim {
+.dfui-stats-scrim,
+.dfui-causal-scrim {
   position: absolute;
   inset: -14px -24px;
   backdrop-filter: blur(8px) brightness(0.55);
@@ -208,10 +209,8 @@
 }
 
 .dfui-causal-scrim {
-  position: absolute;
-  inset: -6px -14px;
+  inset: -20px -24px;
   backdrop-filter: blur(8px) brightness(0.70);
-  mask-image: radial-gradient(ellipse 60% 75% at 50% 55%, #000 30%, transparent 100%);
 }
 
 .dfui-causal-text {
@@ -411,10 +410,10 @@
 
 /* Each fades in by itself: a blurred backdrop inside a see-through box is not drawn. */
 .dfui-consolidate > * {
-  animation: dfui-consolidate-in 1400ms ease-out;
+  animation: dfui-fade-in 1400ms ease-out;
 }
 
-@keyframes dfui-consolidate-in {
+@keyframes dfui-fade-in {
   from { opacity: 0; }
 }
 
@@ -432,7 +431,7 @@
   padding: 12px 36px;
   min-height: 44px;
   cursor: pointer;
-  transition: border-color 280ms ease-out, color 280ms ease-out, box-shadow 280ms ease-out, var(--df-wakes);
+  transition: border-color 280ms ease-out, color 280ms ease-out, box-shadow 280ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -482,8 +481,18 @@
   transition: opacity 4s ease-in-out;
 }
 
+/* The letters and the border alone: the dark behind them stays whole, or the stars of a
+   bright arm would shine through between the letters. */
 .dfui-at-rest .dfui-consolidate > .dfui-consolidate-btn {
-  opacity: 0.5;
+  opacity: 1;
+  color: rgba(255, 232, 200, 0.6);
+  border-color: rgba(255, 200, 144, 0.26);
+  transition: color 4s ease-in-out, border-color 4s ease-in-out;
+}
+
+/* The title has just made way: they come as softly as it went. Each by itself, as above. */
+.dfui-begins :is(.dfui-consolidation, .dfui-mass > *, .dfui-stats > *, .dfui-causal > *, .dfui-settings, .dfui-upgrade-hit, .dfui-first-cue) {
+  animation: dfui-fade-in 1000ms ease-out;
 }
 
 /* While the view flies to the center of T5 nothing competes with it. */
@@ -571,14 +580,19 @@
   pointer-events: none;
 }
 
+/* Scrolled cards fade out at its top, which reaches a little past the menu's. */
 .dfui-menu-cards {
+  --df-fades: 18px;
+  --df-past: 10px;
   box-sizing: border-box;
-  height: 100%;
+  margin-top: calc(-1 * var(--df-past));
+  height: calc(100% + var(--df-past));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--df-fades));
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
   gap: 0 24px;
   align-content: start;
-  padding: 0 18px max(14px, env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--df-fades) - 2px) 18px max(14px, env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -619,6 +633,9 @@
     mask-image: linear-gradient(to right, transparent, #000 48px);
   }
   .dfui-menu-cards {
+    margin: 0;
+    height: 100%;
+    mask-image: none; /* it ends where the window does */
     padding: 16px 18px max(14px, env(safe-area-inset-bottom, 0px)) 8px;
   }
 }
@@ -901,8 +918,6 @@
 /* ─── Title screen chrome (titleui-* — ported from spike TitleChrome.css) ─ */
 
 .titleui-root {
-  --titleui-bg-deep: #05070D;
-  --titleui-bg-grad: #0A0E1A;
   --titleui-fg: #FFFFFF;
   --titleui-accent: #D9B56B;
   --titleui-focus: #6EC0D9;
@@ -1089,7 +1104,7 @@
 @media (max-width: 480px) {
   .titleui-title {
     top: 32%;
-    font-size: 48px;
+    font-size: min(48px, 13vw);
   }
   .titleui-cta-cluster {
     top: 68%;

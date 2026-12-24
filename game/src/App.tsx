@@ -30,7 +30,7 @@
 // player-facing build. The grep-the-bundle check in G6 confirms zero dev
 // strings survive in dist/.
 
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { CosmicCanvas } from './scene/CosmicCanvas';
 import { boot } from './store/persistence';
 import { firstView } from './store/bootDecision';
@@ -45,6 +45,7 @@ export default function App() {
   // "on the title menu" from "playing" and count real time only during play.
   const view = useStore((s) => s.appView);
   const setView = useStore((s) => s.setAppView);
+  const [begins, setBegins] = useState(false);
 
   // boot() decides restore-vs-fresh; we land returning players straight in the
   // game and only show the title on a fresh start. useLayoutEffect runs before
@@ -64,9 +65,14 @@ export default function App() {
     <>
       <CosmicCanvas />
       {view === 'title' ? (
-        <TitleScreen onBegin={() => setView('game')} />
+        <TitleScreen
+          onBegin={() => {
+            setBegins(true);
+            setView('game');
+          }}
+        />
       ) : (
-        <GameChrome />
+        <GameChrome begins={begins} />
       )}
       {import.meta.env.DEV && <DevRoute />}
     </>

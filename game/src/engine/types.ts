@@ -191,7 +191,7 @@ export interface DueLine {
 export interface NarratorMemory {
   /** Lines not heard yet, the next one first. */
   due: DueLine[];
-  /** The lines of quiet minutes this universe has heard. */
+  /** The lines of quiet minutes this universe has heard, by tier and number: '4.2'. */
   quiet: string[];
 }
 

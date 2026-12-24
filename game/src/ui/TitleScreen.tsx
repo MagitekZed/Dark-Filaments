@@ -20,7 +20,7 @@ import { useStore } from '../store';
 import './chrome.css';
 
 const TITLE = 'Dark Filaments';
-const TITLE_CHROME_FADEOUT_MS = 900;
+const TITLE_CHROME_FADEOUT_MS = 1000; // chrome.css, .titleui-fading-out
 
 export interface TitleScreenProps {
   /** Called when Begin is clicked — App reveals the running-game chrome. */

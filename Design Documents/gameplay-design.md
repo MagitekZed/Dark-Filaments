@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.7 · Last updated 2026-12-24**
+**Version 0.8 · Last updated 2026-12-24**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.7 (current)** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
+- **0.8 (current)** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
+- **0.7** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
 - **0.6**
   - **2026-12-23 — First-purchase lines of T1-T4 are the user's chosen texts, as in the game.** T1's table lists all seven upgrades.
   - **2026-12-23 — T3 bounded for every way of buying (in-version edit).** Subhalo `maxLevels` 99 → 10, Population II `maxLevels` 99 → 20, synergy B +0.03 → +0.015 per level. A player who simply bought the first lit card took T3 past 10⁴⁰ M☉. Results and the levers compared: §3 Tier 3, "Calibration outcomes".
@@ -148,15 +149,15 @@ This leads players to the named upgrades, which carry the best sights and lines.
 
 ### Unlock structure
 
-Each tier brings 7 to 10 new upgrades. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, when *Consolidate* first appears. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
+Each tier brings 7 to 10 new upgrades. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, in T1, in a line under *Consolidate*. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
 
 ### Tier-ups
 
-A tier-up is not in the upgrade menu. The button *Consolidate* appears when the progress line is full, and a hurried tap does not trigger it. The player chooses when to press it; the game never moves on by itself. (Some players will wait and gather more mass first; this is intentional and fine.)
+A tier-up is not in the upgrade menu. The button *Consolidate* appears when the progress line is full and there is a next tier, and a hurried tap does not trigger it. The player chooses when to press it; the game never moves on by itself. (Some players will wait and gather more mass first; this is intentional and fine.)
 
 ### Autoclickers
 
-Several upgrades pull by themselves. They are seen working: something flows, falls or runs, calmly. Single pulls are not shown; in a finished T4 there are more than fifty every second. On the screen their rate is given as automatic taps per second.
+Several upgrades pull by themselves. They are seen working: something flows, falls or runs, calmly. Single pulls are not shown; in a finished T4 there are more than fifty every second. On the screen their rate stands as *taps/s*.
 
 ### Click multipliers
 
@@ -191,7 +192,7 @@ Counts are rough — some tiers have more, some fewer, depending on what's inter
 
 Light upgrade content. The goal here is to teach the loop: tap, gather mass, buy an upgrade, watch what changes. The first 10 minutes of gameplay live here.
 
-**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, fading in as the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
+**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, when the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
 
 | Upgrade | Type | Effect | First-purchase line |
 |---|---|---|---|
@@ -211,7 +212,7 @@ Progress line: 0.4 + 0.6 = 1.0 (T1 threshold).
 
 The first sense of scale beyond a single star system. Other stars become visible; the player starts to understand they're part of something larger.
 
-**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, fading in as the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
+**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, when the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
 
 **Stackables (5):**
 1. **Stellar Kinematics** — passive, +Mass/sec — *A star passes through our farthest comets and does not stop. That was eighty thousand years ago. Another is coming.*
@@ -273,7 +274,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 - p4 (engaged × thr-rusher)   p50 = 4h 41m (✓ in band)
 - p15 (hyper-onboard × comp-hoarder) DNF 10/10 ✓ (patient universe preserved)
 
-**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13 (see `feedback_strategic-completion-lens.md`), pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is kept for T6 (about even), T10 (Comp clearly faster) and T11. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
+**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13, pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is kept for T6 (about even), T10 (Comp clearly faster) and T11. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
 
 **Reading B interpretation — preserved under iter #24, more comfortably than at iter #23:**
 - **Structural-completion peak (Threshold path, OC purchase) ≈ 950 M☉** → Pleiades-class named scale.
@@ -287,7 +288,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 **Locked 2026-05-13 evening — Step D numerical calibration landed.** New bridge tier at ~10⁵-10⁷ M☉ between T2 Stellar Neighborhood (10³) and T4 Galactic Arm (10¹⁰). The **first patient-universe return tier** — the player ends a session in T3 and returns tomorrow to accumulated mass. Calendar target: 24-48h Engaged Comp / 22-44h Engaged Thr. Defining physics: **dark-matter-dominated** (Draco M/L ~440 — the luminous part is the small part). The tier is where the narrative beat *"almost entirely invisible, almost entirely gravity"* lands (Draco Dwarf); mechanically it's where dark matter first does its work, in the Subhalo upgrade. Numerical values calibrated by sim-tuner Step D iter #10 (2026-05-13 evening) — 10 iterations across one-shot mass costs and the Subhalo cost-growth lever, with α and β at their anchor values. On 2026-12-23 Subhalo and Population II got lower limits and synergy B went from +0.03 to +0.015 per level (see "Calibration outcomes" below).
 
-**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, fading in as the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
+**Two texts per upgrade.** The italic line is the **first-purchase line**: the narrator, once per game, when the upgrade is first bought (visual-design.md §7). The **card text** is the other register, clinical and always on the card. The card texts live in [voice-samples.md](voice-samples.md) §Clinical register.
 
 **Stackables (4):**
 
@@ -467,7 +468,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 *Drafted, and next to be built. The upgrades stand. **The numbers below are a first pass from May 2026, from before the current scale of mass:** simulated players finish the tier in minutes instead of 2 to 4 days, so all of them get new values. The lines are old drafts too. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
 
-After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky (visual-design.md §3). Whether the game shows a black hole is open.
+After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once; that is being tried (visual-design.md §3).
 
 **Stackables (5):**
 

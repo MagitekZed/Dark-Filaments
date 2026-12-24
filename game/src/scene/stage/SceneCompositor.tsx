@@ -86,6 +86,8 @@ interface Move {
   frames: number;
   seconds: number;
   total: number;
+  /** How much of the picture is the new tier's, 0 to 1. */
+  over: number;
   done: boolean;
   nesting: Nesting;
   /** null with reduced motion: a dissolve in which nothing moves. */
@@ -142,8 +144,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     const incoming = incomingId != null ? handles.get(incomingId) : undefined;
 
     const aspect = size.width / Math.max(1, size.height);
-    // A tier-up has the whole window.
-    room.step(delta, current.tier, size.width, size.height, !!incoming);
+    room.step(delta, current.tier, size.width, size.height, incoming?.tier, moveRef.current?.over);
     for (const h of incoming ? [current, incoming] : [current]) {
       if (h.camera.aspect !== aspect) h.camera.aspect = aspect;
       room.apply(h.camera, size.width, size.height);
@@ -152,6 +153,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     }
 
     const { layers, bloom, composer } = chain;
+    let shown = 1;
     const from = sceneParamsForTier(current.tier).bloom;
 
     if (!incoming || incomingId == null) {
@@ -181,6 +183,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           frames: 0,
           seconds: 0,
           total: still ? REDUCED_MOTION_SECONDS : nesting.seconds,
+          over: 0,
           done: false,
           nesting,
           placement,
@@ -201,6 +204,8 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
         compiling.then(ready, ready);
         window.setTimeout(ready, COMPILE_TIMEOUT_MS);
       }
+      // Less movement has just been chosen, on the way: the rest is left out.
+      if (move.placement && prefersReducedMotion()) move.seconds = move.total;
       const warm = move.compiled && move.frames >= WARMUP_FRAMES;
       if (warm) move.seconds += Math.min(delta, MAX_STEP_SECONDS);
       else if (move.compiled) move.frames++;
@@ -213,13 +218,16 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       let blend: number;
 
       if (!placement) {
-        blend = smootherstep(p);
+        // The finished picture goes dark and comes back as the other one. Laid over each
+        // other they would share one bloom, and the suns of the weaker one would lose their
+        // glow and stand there as brown balls.
+        blend = p < 0.5 ? 0 : 1;
+        shown = Math.abs(1 - 2 * smootherstep(p));
         restSky(oldScene, current.camera);
         restSky(newScene, incoming.camera);
-        draws.push({ scene: oldScene, camera: current.camera, part: 'all', weight: 1 - blend });
-        if (blend > 0 || move.compiled) {
-          draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: blend });
-        }
+        if (!blend) draws.push({ scene: oldScene, camera: current.camera, part: 'all', weight: 1 });
+        // Unseen while it warms up.
+        if (blend || (move.compiled && !warm)) draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: blend });
         aim(oldCamera, poseOf(current.camera), current.camera, current.camera.far);
         aim(newCamera, poseOf(incoming.camera), incoming.camera, incoming.camera.far);
       } else {
@@ -286,9 +294,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       bloom.strength = lerp(from.strength, to.strength, blend);
       bloom.radius = lerp(from.radius, to.radius, blend);
       bloom.threshold = lerp(from.threshold, to.threshold, blend);
-      // The threshold is a hard cut applied after a dissolve has dimmed both
-      // scenes, so there it has to dim with them or every halo dies early.
-      if (!placement) bloom.threshold *= Math.max(blend, 1 - blend);
+      move.over = blend;
 
       if (p >= 1 && !move.done) {
         move.done = true;
@@ -296,6 +302,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       }
     }
 
+    gl.domElement.style.opacity = `${shown}`;
     composer.render(delta);
   }, 1);
 

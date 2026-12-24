@@ -1,8 +1,9 @@
 // ui/quietLines.ts — what the narrator says when nothing has been bought. The facts behind
-// the lines: voice-samples.md. Where there is no line the narrator keeps silent.
+// the lines: science-glossary.md. Where there is no line the narrator keeps silent.
 
 /** By tier: spoken after a quiet minute, at most one per visit, each only once in a universe
- *  and in this order (narrator.ts). */
+ *  and in this order (narrator.ts). A save remembers them by tier and number, '4.2': new ones
+ *  go to the end of a tier. */
 export const QUIET_LINES: Readonly<Record<number, readonly string[]>> = {
   1: [
     'A light comes to us from every side at once. It is older than any star. We were born in it.',

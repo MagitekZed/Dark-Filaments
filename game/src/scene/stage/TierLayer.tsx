@@ -10,7 +10,7 @@
 import { useLayoutEffect, useMemo } from 'react';
 import { createPortal, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { CameraDrift, CameraSway, StaticCamera, DevOrbitControls } from '../cameraRig';
+import { CameraDrift, CameraSway, DevOrbitControls } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
 import { neighbourhoodFraming, sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
@@ -68,9 +68,8 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
     <TapOwnershipProvider value={handle.taps}>
       <SceneComponent />
       {/* Per-tier camera: a bounded sway (cameraSway) > a captured inclined
-          orbit (cameraDrift) > a static hold (cameraTarget) > the generic
-          viewport-aware drift. All stand down while dev free-orbit has the
-          camera. */}
+          orbit (cameraDrift) > the generic viewport-aware drift. All stand
+          down while dev free-orbit has the camera. */}
       {params.cameraSway ? (
         <CameraSway active={!freeOrbit} framing={params.cameraSway} />
       ) : params.cameraDrift ? (
@@ -79,17 +78,10 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
           framing={params.cameraDrift}
           initialAzimuth={params.cameraDrift.initialAzimuth}
         />
-      ) : params.cameraTarget ? (
-        <StaticCamera
-          active={!freeOrbit}
-          position={params.cameraPosition}
-          target={params.cameraTarget}
-          fov={params.cameraFov}
-        />
       ) : (
         <CameraDrift active={!freeOrbit} framing={tier === 2 ? neighbourhoodFraming : undefined} />
       )}
-      {newest && <DevOrbitControls />}
+      {import.meta.env.DEV && newest && <DevOrbitControls />}
     </TapOwnershipProvider>,
     handle.scene,
     { camera: handle.camera },

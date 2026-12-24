@@ -2,14 +2,14 @@
 // (scaffold §6.3 #2 + §6.4).
 //
 // Camera philosophy (NOTES.md "Camera/interaction philosophy decision"):
-// curated camera by default; free orbit reserved for dev/authoring and the
-// future Inventory artifact. This module owns:
+// the view belongs to the game, and the player cannot turn it; free orbit is for
+// authoring, in dev builds only. This module owns:
 //   - CameraDrift: slow curated azimuthal drift around the system center
-//     (folded from the spike's MainScene CameraDrift), with a graceful decay
-//     so a transition into free-orbit doesn't jolt.
-//   - DevOrbitControls: drei <OrbitControls> mounted ONLY when devSlice.freeOrbit
-//     is true. This is the single place OrbitControls is mounted in the shipped
-//     tree, so the drei ref-type mismatch is solved exactly once here.
+//     (folded from the spike's MainScene CameraDrift).
+//   - CameraSway: a bounded swing, for a tier composed from one side.
+//   - DevOrbitControls: drei <OrbitControls>, mounted ONLY when devSlice.freeOrbit
+//     is true. TierLayer has it behind `import.meta.env.DEV`, so none of it is in
+//     the shipped game.
 //   - useOrbitControlsRef(): the typed ref hook, against three-stdlib's actual
 //     OrbitControlsImpl element type (the type drei forwards its ref to). This
 //     replaces the per-file hand-rolled `type OrbitControlsImpl = { reset(): void }`
@@ -27,7 +27,7 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { prefersReducedMotion } from './stage/reducedMotion';
-import { DRIFT_RAD_PER_SEC, pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
+import { orbitPlace, orbitSpeed, pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
 
 // The one true OrbitControls ref type. drei's <OrbitControls> forwards its ref
 // to three-stdlib's OrbitControlsImpl (see drei core/OrbitControls.d.ts), so a
@@ -45,11 +45,8 @@ const wideness = (aspect: number) => MathUtils.smoothstep(aspect, 0.5, 1.5);
 // ─── Curated drift ──────────────────────────────────────────────────────
 //
 // Slow azimuthal rotation around the system center, no translation. Folded
-// from MainScene's CameraDrift. `decayStartMs` (wall-clock) optionally decays
-// the drift rate to zero over DRIFT_DECAY_MS so a hand-off into OrbitControls
-// (free-orbit) or a transition tween doesn't jolt the camera.
+// from MainScene's CameraDrift.
 
-const DRIFT_DECAY_MS = 1400;
 const ORIGIN = [0, 0] as const;
 
 // Default starting azimuth for the curated drift.
@@ -57,8 +54,6 @@ const DEFAULT_DRIFT_AZIMUTH = 0.7;
 
 interface CameraDriftProps {
   active: boolean;
-  /** Wall-clock ms at which to begin decaying the drift to zero. null = no decay. */
-  decayStartMs?: number | null;
   /** Override framing, fixed or by aspect ratio; defaults to pickDriftFraming. */
   framing?: DriftFraming | ((aspect: number) => DriftFraming);
   /** Initial azimuth (radians). */
@@ -67,7 +62,6 @@ interface CameraDriftProps {
 
 export function CameraDrift({
   active,
-  decayStartMs = null,
   framing: framingOverride,
   initialAzimuth = DEFAULT_DRIFT_AZIMUTH,
 }: CameraDriftProps) {
@@ -91,22 +85,9 @@ export function CameraDrift({
 
   useFrame((_state, delta) => {
     if (!active) return;
-    let rateScale = prefersReducedMotion() ? 0 : 1;
-    if (decayStartMs != null) {
-      const elapsed = performance.now() - decayStartMs;
-      rateScale *= Math.max(0, 1 - elapsed / DRIFT_DECAY_MS);
-    }
-    if (rateScale > 0) {
-      const rate = framing.radPerSec ?? DRIFT_RAD_PER_SEC;
-      azimuthRef.current += rate * delta * 60 * rateScale;
-    }
-    const a = azimuthRef.current;
-    const r = framing.baseDistance;
-    // Inclined orbit: bob above/below the planetary plane as the azimuth advances
-    // (verticalAmp 0/undefined → flat ring, the original behavior).
-    const y = framing.height + (framing.verticalAmp ?? 0) * Math.sin(a);
+    if (!prefersReducedMotion()) azimuthRef.current += orbitSpeed(framing) * delta;
     const [cx, cz] = framing.center ?? ORIGIN;
-    camera.position.set(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r);
+    camera.position.set(...orbitPlace(framing, azimuthRef.current));
     camera.lookAt(cx, framing.lookAtY, cz);
   });
 
@@ -176,40 +157,6 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
   return null;
 }
 
-// ─── Static curated camera ───────────────────────────────────────────────
-//
-// A fixed curated camera that HOLDS an exact composed framing (no drift), for
-// tiers whose sceneParams define a cameraTarget — the "captured default view"
-// workflow (compose in dev free-look, paste position/target/fov into
-// sceneParams). Snaps the camera to the framing on mount and whenever it
-// re-activates (e.g. after dev free-orbit is turned off, which leaves the camera
-// wherever the orbit ended). Disabled while free-orbit is on so they don't
-// fight for the camera. Nothing else moves the camera on a static tier, so a
-// one-shot set holds in steady state.
-interface StaticCameraProps {
-  active: boolean;
-  position: [number, number, number];
-  target: [number, number, number];
-  fov: number;
-}
-
-export function StaticCamera({ active, position, target, fov }: StaticCameraProps) {
-  const { camera } = useThree();
-  const [px, py, pz] = position;
-  const [tx, ty, tz] = target;
-  useLayoutEffect(() => {
-    if (!active) return;
-    const persp = camera as PerspectiveCamera;
-    camera.position.set(px, py, pz);
-    if (persp.isPerspectiveCamera && persp.fov !== fov) {
-      persp.fov = fov;
-      persp.updateProjectionMatrix();
-    }
-    camera.lookAt(tx, ty, tz);
-  }, [active, camera, px, py, pz, tx, ty, tz, fov]);
-  return null;
-}
-
 // ─── Free-look camera reporter (dev capture) ──────────────────────────────
 //
 // While free-look is active, sample the live camera (position, the OrbitControls
@@ -253,7 +200,7 @@ function CameraReporter({
 //
 // drei <OrbitControls> mounted ONLY when devSlice.freeOrbit is true (§6.4).
 // Shipped gameplay never mounts this — the curated camera is the experience.
-// The dev camera tools (G6) and the future Inventory artifact flip freeOrbit.
+// The dev camera tools (G6) flip freeOrbit.
 export function DevOrbitControls() {
   const freeOrbit = useStore((s) => s.freeOrbit);
   return freeOrbit ? <FreeLook /> : null;

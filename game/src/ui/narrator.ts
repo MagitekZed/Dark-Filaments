@@ -6,8 +6,9 @@
 //   with the universe, until it has stood long enough to be read. So a line that a tier-up,
 //   a hidden page or the end of a visit cuts short comes again.
 //   An arrival belongs to the move that is playing, so it does not wait: the line on screen
-//   makes way for it.
-//   After a quiet minute, once per visit, one of the lines for that (quietLines.ts).
+//   makes way for it. A line nobody asked for makes way for a purchase, too.
+//   After a quiet minute, with the hands still, one of the lines for that (quietLines.ts), at
+//   most once per visit.
 
 import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
@@ -15,10 +16,11 @@ import { shellAwaited } from '../scene/components/solar/solarNow';
 import { CENTER, useFlight, wanted } from '../scene/flight/flightState';
 import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, RETURN_LINES } from './quietLines';
+import { NEW_VISIT_AFTER_MS } from './visit';
 
 export interface Said {
   text: string;
-  /** What it speaks of: an upgrade, an arrival, or nothing in particular. */
+  /** What it speaks of: an upgrade, an arrival, or nothing in particular (UNASKED). */
   of: string;
   /** Set once it goes: how long that takes, in ms. */
   leaves?: number;
@@ -31,10 +33,13 @@ const PAUSE_MS = 1200, FIRST_PAUSE_MS = 2500;
 const ARRIVES_MS = 600;
 /** Magnetosphere speaks of the shell around the Earth, which rises once the Earth is in the
  *  picture. Its line waits for that, but not for ever. */
-const OF_THE_EARTH = 'Magnetosphere', LOOK_AGAIN_MS = 250, WAIT_AT_MOST_MS = 18000;
+const OF_THE_EARTH = 'Magnetosphere', LOOK_AGAIN_MS = 250, WAIT_AT_MOST_MS = 30_000;
 
 const MINUTE = 60_000;
-const QUIET_FOR = MINUTE, SEEN_WITHIN = 3 * MINUTE, NEW_VISIT_AFTER = 10 * MINUTE;
+/** A quiet minute has no purchase, tier-up or line in it, and at its end nobody is tapping,
+ *  but somebody was not long ago. */
+const QUIET_FOR = MINUTE, HANDS_STILL_FOR = 20_000, SEEN_WITHIN = 3 * MINUTE;
+const GREETING = 'greeting', QUIET = 'quiet', UNASKED = [GREETING, QUIET];
 const AWAY_SEC = 60, LONG_AWAY_SEC = 12 * 60 * 60;
 
 export class Narrator {
@@ -47,9 +52,8 @@ export class Narrator {
 
   /** What this narrator itself last put into the store. */
   private kept: NarratorMemory | null = null;
-  /** The line on screen, and its entry in the store as long as it is unheard. */
+  /** The line on screen. */
   private said: Said | null = null;
-  private unheard: DueLine | null = null;
   private saidAt = 0;
   /** Speaking, or pausing between two lines. */
   private busy = false;
@@ -84,7 +88,7 @@ export class Narrator {
     this.present = present;
     if (present) {
       this.lastTouch = this.lastEvent = Date.now();
-      if (Date.now() - this.leftAt >= NEW_VISIT_AFTER) this.spokeUnasked = false;
+      if (Date.now() - this.leftAt >= NEW_VISIT_AFTER_MS) this.spokeUnasked = false;
       this.later(FIRST_PAUSE_MS, this.next);
     } else {
       this.leftAt = Date.now();
@@ -113,12 +117,16 @@ export class Narrator {
     if (!wordsOf(line)) return;
     this.keep(({ due }) => ({ due: addLine(due, line) }));
     if (!this.present) return;
-    if (line.of !== ARRIVAL) {
-      // Whether the view flies to what it speaks of is known in a moment.
-      if (!this.busy && line.of === CENTER) this.later(LOOK_AGAIN_MS, this.next);
-      else if (!this.busy) this.next();
-    } else if (this.said) this.leave(MAKES_WAY_MS, ARRIVES_MS - MAKES_WAY_MS);
-    else this.pause(ARRIVES_MS);
+    if (this.said && this.makesWay(this.said, line)) this.leave(MAKES_WAY_MS, ARRIVES_MS - MAKES_WAY_MS);
+    else if (line.of === ARRIVAL) this.pause(ARRIVES_MS);
+    // Whether the view flies to what it speaks of is known in a moment.
+    else if (!this.busy && line.of === CENTER) this.later(LOOK_AGAIN_MS, this.next);
+    else if (!this.busy) this.next();
+  }
+
+  private makesWay(said: Said, line: DueLine): boolean {
+    if (line.of === ARRIVAL) return true;
+    return UNASKED.includes(said.of) && said.leaves !== MAKES_WAY_MS && !this.mustWait(line);
   }
 
   private readonly next = (): void => {
@@ -129,22 +137,18 @@ export class Narrator {
     const { narrator } = storeApi.getState();
     if (!narrator.due.some((d) => d.of === OF_THE_EARTH)) this.waitsSince = 0;
     const line = this.greeting ? undefined : narrator.due.find((d) => !this.mustWait(d));
-    if (line) this.unheard = line;
-    if (this.greeting) this.speak(this.greeting, 'greeting');
-    else if (line) this.speak(wordsOf(line), line.of);
+    if (this.greeting) this.speak(this.greeting, GREETING);
+    else if (line) this.speak(wordsOf(line), line.of, ({ due }) => ({ due: due.filter((d) => d !== line) }));
     else if (narrator.due.length > 0) this.later(LOOK_AGAIN_MS, this.next);
     this.greeting = '';
   };
 
-  private speak(text: string, of: string): void {
+  /** `heard`: what is remembered once it has stood long enough. */
+  private speak(text: string, of: string, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>): void {
     this.busy = true;
     this.show((this.said = { text, of }));
     this.saidAt = Date.now();
-    this.later(heardMs(text), () => {
-      const heard = this.unheard;
-      this.unheard = null;
-      if (heard) this.keep(({ due }) => ({ due: due.filter((d) => d !== heard) }));
-    });
+    if (heard) this.later(heardMs(text), () => this.keep(heard));
     this.later(waveMs(text) + staysMs(text), () => this.leave(FADE_MS, PAUSE_MS));
   }
 
@@ -163,7 +167,6 @@ export class Narrator {
       this.lastEvent = Date.now();
       this.show((this.said = null));
     }
-    this.unheard = null;
     this.busy = false;
   }
 
@@ -187,7 +190,7 @@ export class Narrator {
 
   private mustWait(line: DueLine): boolean {
     const { stage } = useFlight.getState();
-    if (wanted.flight === 'first' && line.of === CENTER) return true;
+    if (wanted.flight && line.of === CENTER) return true;
     if (stage) return stage === 'in' || line.of !== CENTER;
     if (line.of !== OF_THE_EARTH || !shellAwaited()) return false;
     this.waitsSince ||= Date.now();
@@ -197,12 +200,13 @@ export class Narrator {
   private readonly breakSilence = (): void => {
     const now = Date.now(), { narrator, snapshot } = storeApi.getState();
     if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0 || useFlight.getState().stage) return;
-    if (now - this.lastEvent < QUIET_FOR || now - this.lastTouch > SEEN_WITHIN) return;
-    const text = this.quietLines[snapshot?.currentTier ?? 0]?.find((line) => !narrator.quiet.includes(line));
-    if (!text) return;
+    const still = now - this.lastTouch;
+    if (now - this.lastEvent < QUIET_FOR || still < HANDS_STILL_FOR || still > SEEN_WITHIN) return;
+    const tier = snapshot?.currentTier ?? 0, lines = this.quietLines[tier] ?? [];
+    const numbers = lines.map((_, i) => `${tier}.${i + 1}`), next = numbers.findIndex((n) => !narrator.quiet.includes(n));
+    if (next < 0) return;
     this.spokeUnasked = true;
-    this.keep(({ quiet }) => ({ quiet: [...quiet, text] }));
-    this.speak(text, 'quiet');
+    this.speak(lines[next], QUIET, ({ quiet }) => ({ quiet: [...quiet, numbers[next]] }));
   };
 
   private keep(change: (memory: NarratorMemory) => Partial<NarratorMemory>): void {

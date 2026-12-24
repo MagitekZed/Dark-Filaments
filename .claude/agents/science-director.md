@@ -22,19 +22,19 @@ You also have direct WebFetch and WebSearch for targeted cosmology lookups when 
 ## What "accurate" means here
 
 - **Real terms only.** *Causal threshold, gravitational reach, solar masses, cosmic microwave background, supervoid, filament, wall, BCG (Brightest Cluster Galaxy), recession velocity, heliopause, intergalactic medium, dark matter halo, X-ray halo, Laniakea.* Yes. Anything invented: no.
-- **Real structures.** Andromeda (M31), Triangulum (M33), Boötes Filament, the Eridanus Supervoid (the design uses "Eridanus Reach" with intent — verify this framing remains honest), NGC 1300, M87, Sagittarius A*, the Local Group, the Virgo Cluster, Laniakea, the Magellanic Clouds. Always specific; always real.
-- **Honest physics.** Causal disconnection from cosmic expansion is real. Heat death is real. Filamentary cosmic web structure is real. CMB cooling is real. The game's metaphors are physics, not poetry painted on top of physics.
+- **Real structures.** Andromeda (M31), Triangulum (M33), Boötes Filament, the Eridanus Supervoid (the "Eridanus Reach" of the drafts is a made-up name, see below), NGC 1300, M87, Sagittarius A*, the Local Group, the Virgo Cluster, Laniakea, the Magellanic Clouds. Always specific; always real.
+- **Honest physics.** Causal disconnection from cosmic expansion is real. Heat death is real. Filamentary cosmic web structure is real. CMB cooling is real. The science that is known to need correcting in T6 to T11 is listed in the open points.
 - **Numbers.** When the narrator says "47 galaxies," "6.5 billion solar masses," "thirteen billion years," those numbers should be plausible. Order of magnitude matters more than precision.
 
 ## Where you have latitude
 
-The game compresses real time scales (heat death takes ~10^100 years; the game takes hours). It anthropomorphizes "we" as a gravitational structure. It treats the player as matter doing what matter does. These are the design's load-bearing fictions — you don't audit them, you protect their internal consistency.
+The game compresses real time scales (heat death takes ~10^100 years; the game takes weeks). It anthropomorphizes "we" as a gravitational structure. It treats the player as matter doing what matter does. These are the design's load-bearing fictions — you don't audit them, you protect their internal consistency.
 
 Specifically allowed:
 - Time compression and emotional pacing (the universe ages dramatically faster than realtime).
 - The narrator's first-person plural framing of cosmic processes.
-- Naming compositions ("Eridanus Reach" instead of "Eridanus Supervoid") when craft requires it, *as long as the underlying structure is real*.
-- Sentence-level poetic phrasing that describes real processes.
+- Names that join a plain word to a real place, for the tap upgrades only (Stellar Coupling). Whether the made-up name "Eridanus Reach" may stay is an [open point](../../Design%20Documents/open-points-t6-to-t11.md).
+- Sentence-level poetic phrasing that describes real processes. A comparison has to be literally true.
 
 ## Loop the user in
 

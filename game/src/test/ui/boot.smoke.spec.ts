@@ -17,7 +17,8 @@
 //
 // In a run of quick taps, those that land on Consolidate go through it to the scene.
 //
-// Everything on the screen dims when nobody touches it, and the first tap brings it back.
+// Everything on the screen dims when nobody touches it, and the first tap brings it back,
+// but does not consolidate.
 //
 // The scene goes on taking taps beside the open menu, a finished card shrinks to one row,
 // and the keyboard closes the menu.
@@ -251,6 +252,18 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   await expect(consolidateBtn).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600); // it takes no taps while the menu moves
   await expect(page.locator('.dfui-consolidate-note')).toBeVisible();
+  // The line on screen fades where it stands, though the menu closes beside it.
+  await page.evaluate(() => {
+    const places = ((window as unknown as { places: string[] }).places = []) as string[];
+    const line = document.querySelector('.dfui-line:not(.dfui-ruler)');
+    const look = () => {
+      if (!line?.isConnected) return;
+      const { x, y } = line.getBoundingClientRect();
+      places.push(`${Math.round(x)} ${Math.round(y)}`);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await consolidateBtn.click();
   // The move to the next tier has the whole window.
   await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'false');
@@ -259,6 +272,7 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
 
   // Its line does not wait for the one on screen.
   await expect(narrator).toContainText('There are others.', { timeout: 5_000 });
+  expect(await page.evaluate(() => new Set((window as unknown as { places: string[] }).places).size)).toBeLessThanOrEqual(1);
 
   // After the tier-up the engine advances to T2. The clearest engine-truth
   // assertion available to the smoke is the T2 upgrade slate: re-open the menu
@@ -308,9 +322,18 @@ test('half a minute without a touch dims the screen, but not the open menu', asy
   await page.mouse.click(200, 200);
   await page.clock.fastForward(31_000);
   await expect(mass).toHaveCSS('opacity', '0.14', { timeout: 15_000 });
-  await expect(consolidate).toHaveCSS('opacity', '0.5');
+  await expect(consolidate).toHaveCSS('color', 'rgba(255, 232, 200, 0.6)');
 
-  // The tap that wakes it still does what it was for.
+  // The tap that wakes it does not consolidate: the line that says what is lost was dim.
+  const button = (await consolidate.boundingBox())!;
+  await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+  await expect(mass).toHaveCSS('opacity', '1');
+  await page.waitForTimeout(500);
+  await expect(consolidate).toBeVisible();
+
+  // Any other button still does what it was tapped for.
+  await page.clock.fastForward(31_000);
+  await expect(mass).toHaveCSS('opacity', '0.14', { timeout: 15_000 });
   await page.locator('.dfui-upgrade-hit').click();
   await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'true');
   await expect(mass).toHaveCSS('opacity', '1');

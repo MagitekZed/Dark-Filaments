@@ -258,14 +258,12 @@ Italic flavor text shown beneath each upgrade. Part of what's being playtested �
 - **Heliopause:** *Our wind ends here. Our pull does not. Beyond this edge, the rest of the galaxy waits.*
 - **First Photons:** *Light, finally, at our surface. It set out from the core more than a hundred thousand years ago. The Earth is eight minutes away.*
 
-**Tier 2** (mirrors `data.js`. Roche Lobe Overflow's two synergy-variant lines live in a `synergyVariants: [{ provider, text }]` array — see section 9b for the resolution rule.)
+**Tier 2** (mirrors `data.js`.)
 
 - **Stellar Kinematics:** *A star passes through our farthest comets and does not stop. That was eighty thousand years ago. Another is coming.*
 - **Local Bubble:** *Old supernovae carved this cavity, and we drifted in later. Iron from exploded stars falls to us even now, a few atoms at a time.*
 - **Microlensing:** *One star brightens for nine months, then fades. A black hole of seven solar masses has passed in front of it, alone.*
 - **Roche Lobe Overflow (base):** *The lighter star was once the heavier. It has been emptying into the other for millions of years. We know which one we are.*
-- **Roche Lobe Overflow (Synergy B variant — Local Bubble buff active):** *Mass that crosses the Lagrange point does not all reach the companion star. The remainder enters the bubble, and the bubble is patient.*
-- **Roche Lobe Overflow (Synergy C variant — Brown Dwarf buff active):** *Unseen mass disturbs the pair. Each perturbation tightens the orbit a little. The Roche lobe is filled, then filled again.*
 - **Brown Dwarf:** *Seven light-years away is a neighbor that never became a star. It is colder than a room, and still cooling.*
 - **Binary Partner:** *Two suns circle a point where there is nothing. Each is held by the other.*
 - **Peculiar Velocity:** *Every star has a velocity. Most of ours is the galaxy's, more than two hundred kilometers a second. Eighteen are our own.*
@@ -284,11 +282,10 @@ Italic flavor text shown beneath each upgrade. Part of what's being playtested �
 - **Draco Dwarf:** *Draco is almost entirely invisible, almost entirely gravity. Its stars only show where it is. So do ours.*
 - **Sagittarius Stream:** *A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path.*
 
-**Tier 4 — Galactic Arm** *(was Tier 3 pre-2026-05-13 renumber; locked design-doc lines; landed in `data.js` `desc` fields. Galactic Bulge's per-level arc lives in a `descByLevel: [string]` array, and HII Region's Synergy D variant lives in a `synergyVariants: [{ provider, text }]` array — see section 9b for both resolution rules.)*
+**Tier 4 — Galactic Arm** *(was Tier 3 pre-2026-05-13 renumber; locked design-doc lines; landed in `data.js` `desc` fields. Galactic Bulge's per-level arc lives in a `descByLevel: [string]` array — see section 9b.)*
 
 - **Dust Lane Density:** *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.*
 - **HII Region (base):** *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.*
-- **HII Region (Synergy D variant — Local Bubble buff active):** *The cavity's edge sweeps the medium ahead of it. What collapses there becomes the next generation of stars. The bubble is older than us, and it has been preparing our nurseries.*
 - **Proper Motion:** *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.*
 - **Spiral Density Wave:** *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.*
 - **High-Velocity Cloud:** *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.*
@@ -1254,25 +1251,14 @@ For upgrades with `consolidation > 0 && maxLevels > 1` (the Galactic Bulge shape
 
 **Per-level consolidation tooltip.** Any upgrade matching the `consolidation > 0 && maxLevels > 1` condition gets a row-level `title=` tooltip reading `"+X.XX consolidation / level"` (e.g., `"+0.30 consolidation / level"` for Galactic Bulge). Set in `buildUpgrades` and never updated, so it follows the upgrade's static `consolidation` field. Generalized — any future tiered-consolidation upgrade picks it up automatically. Today's only match is Galactic Bulge.
 
-**Per-level flavor arc (`descByLevel`) and synergy-variant flavor (`synergyVariants`).** Two optional flavor-extension fields on upgrade entries:
+**A line for each level (`descByLevel`).** An upgrade can have an array of lines, one per level. Only Galactic Bulge does (7 lines). `core.getUpgradeFlavor(upgrade, level)` gives the line to show:
 
-- `descByLevel: [string]` — array of per-level flavor lines. Used today only by Galactic Bulge (7 lines, one per level).
-- `synergyVariants: [{ provider: string, text: string }]` — array of variant lines that swap in when a named provider is owned (`state.levels[provider] > 0`). Used today by **T2 Roche Lobe Overflow** (variants B / C — Local Bubble / Brown Dwarf) and **T3 HII Region** (variant D — Local Bubble cross-tier). The locked text for all three lives in `data.js` and mirrors `gameplay-design.md` §6 / §T3.
+- with `descByLevel`: the line of the owned level. Before the first purchase it is the first one, past the end the last one.
+- without it: `desc`.
 
-Resolution rule lives in `core.getUpgradeFlavor(upgrade, level, state)`. Order of checks:
+`playtest.js` asks it when it builds the cards (level 0) and on every `render()` (the owned level). `Prototype/src/test/flavor_smoke.js` checks it. The Parameters tab edits `desc` directly.
 
-1. **Synergy variant.** If `state` is provided AND `synergyVariants` is non-empty AND any entry's `provider` has `state.levels[provider] > 0`, return that variant's `text`. First match wins if multiple providers are owned simultaneously, so the array order is the priority order. (For Roche Lobe Overflow, Brown Dwarf is listed first — once both providers are owned in a Completion run, the C variant supersedes the B variant. Reorderable if the design intent ends up being the opposite.)
-2. **Per-level arc.** Else, fall through to `descByLevel`:
-   - `level === 0` (not yet purchased): returns `descByLevel[0]` if present (preview of the L1 line), else `desc`.
-   - `level >= 1`: returns `descByLevel[level - 1]` if present and in range, else `desc`.
-   - Out-of-range `level` clamps to the last line (defensive — can't actually happen since the buy path enforces `maxLevels`).
-3. **Flat desc.** Upgrades without `descByLevel` always return `desc`.
-
-`state` is optional — pass `null` from contexts without a live state (simulator card hover, design-doc previews). When `state` is null only rules 2 and 3 apply, preserving the pre-synergy-variant behavior.
-
-`playtest.js` calls the helper for both initial render (in `buildUpgrades`, with level=0) and every `render()` tick (current owned level), passing `state` in both cases so per-level arcs and synergy-variant swaps stay in sync. The upgrade's `desc` field still carries the base / L1 line as a fallback for any path that doesn't go through the helper (the Parameters tab dev tool reads `desc` directly when editing — that surface is dev-only).
-
-The base data fields are unchanged (numerical mechanics in `core.js` / `strategy.js` consume `synergies`, not `synergyVariants` — the variant array is purely display-layer). `validate.js` 60/100 cpm still PASS, 150 still pre-existing FAIL; `t3_calibrate.js` numbers unchanged.
+*Until 2026-12-24 an upgrade could also have second lines that took over while a named other upgrade was owned (`synergyVariants`, on Roche Lobe Overflow and HII Region). The owner dropped them in the design review; lines, field and rule are gone from the code. The synergies themselves are unchanged.*
 
 ### Session report extensions
 
@@ -1301,7 +1287,7 @@ Six follow-ups to the report panel landed after the first full T1+T2 playthrough
 
 ### Known follow-ups
 
-- ~~HII Region Synergy D variant (Local Bubble buff active) flavor is **locked** in `gameplay-design.md` and section 2 of this doc, but **not stored in code yet**. T2's Roche Lobe Overflow Synergy B/C variants are in the same situation (design-doc-only). Proposed convention when the runtime swap lands: a `synergyVariants: [{ provider: "Local Bubble", text: "..." }]` field on the target upgrade entry, with the consumer keying off `state.levels[provider] > 0`. Surfaced as a question; not invented unilaterally.~~ **Resolved 2026-05-10.** `synergyVariants: [{ provider, text }]` field landed in `data.js` for all three locked variants; resolution rule lives in `core.getUpgradeFlavor(upgrade, level, state)`; smoke harness at `Prototype/src/test/flavor_smoke.js` covers the four resolution branches per upgrade. See the per-level-flavor-arc paragraph above for the full schema and resolution order. Open sub-question deferred for design pass: priority order when both Roche Lobe Overflow providers (Local Bubble + Brown Dwarf) are owned — currently C-variant (Brown Dwarf) wins by being listed first; reorder in `data.js` if the design intent is the opposite.
+- ~~Second lines for upgrades whose synergy is active (`synergyVariants`).~~ **Landed 2026-05-10, dropped 2026-12-24** in the design review (section 9b).
 - ~~Awaiting first real T3 playtest data to ground the bot's HVC purchase timing (Completion-handoff Completion gap is currently +57.9% — slightly below the +65–75% target band; sensitive to HVC `initCost` bistability, where a small cost change can flip whether HVC level 2 buys before or after Active Nucleus).~~ **Resolved 2026-05-10 carry-composition pass.** The pre-fix +57.9% Comp-handoff gap was an artifact of a `runSimulation` chaining bug: the runner computed each tier's carry from `computeCarryover(prior_finalState, prior_tier_upgrades_only)`, silently dropping T1's flat additives and `allMps` multipliers from T3's seed (~4.5% under-count at the Comp handoff, growing each tier). The live `transitionToNextTier` was always correct. Fix: new `composeCarryChain` helper walks every prior tier and accumulates floors/allMults — used by `runSimulation`'s tier-seed and by the tier-skip dev tool. Post-fix gaps at 100 cpm: **Comp-handoff +70.2%**, **Thr-handoff +73.1%** — both inside the +65–75% band. To land back in band, `High-Velocity Cloud` `costGrowth` was eased 2.28 → 2.10 (initCost 10.5M unchanged), softening the within-stack progression while preserving the first-level sticker shock. Open the band check on first real T3 playtest.
 - ~~Awaiting first real T3 playtest data to validate the post-fix calibration (HVC progression at growth 2.10, +70/+73% Completion-vs-Threshold gaps) against an engaged human player.~~ **Resolved 2026-05-10 evening — first real T3 playtest landed; playtest-informed retune followed.** First real T3 playtest at 100 cpm (Completion handoff): Threshold 24:20, Completion 41:42 — sim bot times match to the second (the playtest was the bot output, used as ground truth to confirm the deterministic chain). Beyond the timing, the playtest surfaced two engagement problems: (a) clicking invisible (1% income share at full autoclicker load — 30:1 autoclicker:player rate ratio), (b) curve perceived as "WAY too backloaded" (long flat-feeling middle, GC save at 70% of runtime creates a 4+ minute dead-zone where the bot only saves). Retune landed:
   - **Click rebalance.** PM `addMpc` 40 → 80 (click value 2x). SDW `addAps` 2.0 → 1.0 (cut autoclicker rate). HVC `addAps` 4.0 → 2.0 (cut completionist autoclicker). Net: autoclicker:player ratio 30:1 → 15:1; click income share 0.6% → 1.2% (Comp), 2.6% → 4.8% (Thr). Autoclicker still dominant by design but clicks visibly contribute now.

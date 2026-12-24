@@ -1,6 +1,6 @@
 # Dark Filaments — Engineering Plan: Long-Burn v1 (Dev-Tool Remodel)
 
-> **Status:** Canonical for its scope. Authored 2026-05-12; status note updated 2026-05-21. The **core calibration apparatus is complete and in active use** (E1 / E3 / S1 / S2 / S3 / S4 landed — the harness drives every tier retune). The remaining dev-tooling phases are **deferred**: E2 (token codec), E4 (dev time-skip), E5 (token UX), S5 (top-down tooling), S6 (baseline calibration sweep). The engineering workstream has moved to the real `game/` scaffold ([engineering-plan-scaffold-v0.1.md](engineering-plan-scaffold-v0.1.md)) — a separate track, NOT a wholesale replacement of this plan. The deferred phases remain revivable on the `Prototype/` calibration tool if wanted.
+> **Status (2026-12-24): carried out as far as needed.** The tuning tools of the prototype work and are used for every tier (E1, E3, E4, S1 to S4). E2, E5, S5 and S6 were never built, so `saves.js` and `devtools.js` do not exist. The plan is from May 2026, before a tier was inserted: its T3 and T4 are today's T4 and T5, and the old test scripts for them now end in `_legacy`. The game has its own save code (`game/src/store/saveCode.ts`).
 
 > **Scope (load-bearing):** v1 is a **dev-tool remodel**, not a shippable build. Everything here is calibration infrastructure. Player-facing polish lands in a later pass when we move toward shipping.
 

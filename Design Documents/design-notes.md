@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for weeks.
 
-**Version 0.15 · Last updated 2026-12-24**
+**Version 0.16 · Last updated 2026-12-24**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.15 (current)** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
+- **0.16 (current)** — 2026-12-24: the black hole of T5 is being tried; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
+- **0.15** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
 - **0.14** — **2026-05-25 menu/start music audio note (creative-director audio consultation).** §12 Tone & Atmosphere gained a new "Menu / start music" subsection directly beneath the Audio chain block: the title/menu track is the warm head of the slow-crossfading ambient chain — the CMB hum at its warmest and most present, before the descent; the title is the ceremonial first-entry threshold for a new universe (returning players land straight in the game, per the 2026-05-22 return-straight-in decision); instrumental space-ambient drone, no beat/melody/resolution, loopable under the ~2-min crossfade; must hold warmth + patient awe only, never telegraph cooling/sadness/resolution/peak-swell. Includes a "Generation prompt (Suno)" block (working title *The Oldest Light* + alternates + the exact style prompt, so the artifact is reproducible) and a forward-pointer proposing the recurring CMB-hum sonic motif as a deliberate authoring constraint across the Suno chain (to scope with engineering-director when the audio chain is built). Noted lightly as the seed for a future consolidated "Audio" section. No prose or slate changes elsewhere.
 - **0.13** — **2026-05-21 React 19 lock (rules-guardian-vetted tech-stack revision; same-day sibling to the WebGL2 renderer lock).** §13 Tech Stack UI line changed from "React 18 + TypeScript" to "React 19 + TypeScript". React 19 matches the proven scene experiment (`experiments/galaxy-spike/` running React 19 + React Three Fiber 9 + drei 10 + three 0.184, hardware-verified on a Samsung S22 Ultra) and supersedes the original React-18 pin; React Three Fiber 9 targets React 19. rules-guardian confirmed no load-bearing rule depends on React 18 — renderer/version-only revision, no design intent changed. (Captured scaffold gotcha unaffected: `@react-three/postprocessing` 3.0.4 is incompatible with R3F 9 + React 19; the spike ships a hand-rolled bloom workaround instead — see engineering-plan-scaffold-v0.1.md.)
 - **0.12** — **2026-05-21 renderer lock to WebGL2 (rules-guardian-vetted tech-stack revision).** §13 Tech Stack renderer line changed from "Three.js with WebGPU/TSL" to "Three.js (WebGL2) via React Three Fiber" with the conditional framing (WebGPU/TSL reserved for graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path maintained). §16 Risks: the "WebGPU adoption / test the WebGL fallback path" item rewritten as resolved — single-renderer decision makes the fallback-test risk moot; WebGL2's ~97-98% mobile reach removes the adoption risk. "Three.js's logarithmic depth buffer" language in §13 kept verbatim (WebGL2-native feature). No design intent changed; renderer-API-only revision.
@@ -57,7 +58,7 @@ Mass accumulates continuously while the player is away. The progress line does n
 ### What this changes structurally
 
 - Forward-pointing narrator lines now point across real time (days, not minutes). The high point (T6) lands days into play, and the first great loss days after it. The narrator's voice gets the temporal distance it was always written for.
-- Save codes are part of the model: the universe persists across browser sessions, devices, and absences. Closing the tab is closing a door, not ending a run.
+- A save code is part of the model: the universe persists across browser sessions, devices, and absences. Closing the tab is closing a door, not ending a run.
 - Speedrun, idle-skip, and accelerated-time modes are not first-class. Any player-facing "faster path" undermines the thesis — the universe's death takes time. Dev tooling (tier-skip, fast-forward, debug speed multipliers) remains in scope under the existing dev-tooling carve-out; the constraint is on player-facing surfaces only.
 
 ---
@@ -232,7 +233,7 @@ The universe then fades, very slowly, over many minutes. The text never fades. T
 
 No traditional prestige. Each save is one universe, finite and final.
 
-Players can start a new universe whenever they want. Starting again brings no bonus. A finished universe isn't a failed run — it's a completed one, and it should be kept. How finished universes are kept and shown is an [open point](open-points-t6-to-t11.md); today the game holds one.
+Players can start a new universe whenever they want. Starting again brings no bonus. A finished universe isn't a failed run — it's a completed one, and it should be kept. How finished universes are kept and shown is an [open point](open-points-t6-to-t11.md). Today the game holds one, and puts the one it replaces aside for one step back.
 
 Optional cross-universe thread (a memory-fragment carried between saves): **deferred**. Adds emotional weight but breaks the self-contained-universe principle.
 
@@ -256,7 +257,7 @@ Optional cross-universe thread (a memory-fragment carried between saves): **defe
 
 Two kinds of upgrades — **stackable** (many levels) and **one-shot** (bought once, named, memorable). A few named ones are built in steps, like Galactic Bulge.
 
-Each tier brings 7 to 10 new upgrades. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. What was not bought by then is gone for good; the game says so once, when *Consolidate* first appears. The past keeps working, quietly, while attention moves to what's new.
+Each tier brings 7 to 10 new upgrades. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. What was not bought by then is gone for good; the game says so once, in T1, in a line under *Consolidate*. The past keeps working, quietly, while attention moves to what's new.
 
 Tier-ups are not in the upgrade menu and cost nothing. The button *Consolidate* appears when the progress line is full. The player chooses when to press it; the game never moves on by itself.
 
@@ -327,7 +328,7 @@ Write in this order:
 3. **The pivot — Eridanus Reach** — second most important line in the game.
 4. **Through-line CMB lines** (~15–20) — write across the full arc together so the narrator's growing comprehension reads as a single thread.
 5. **Named-connection breaks** (~30–50) — Act 2's heartbeat. Mood batches.
-6. **Unprompted lines** (~30–50) — with one per visit nearly enough for the whole game; 20 to 25 of them for T1 to T5.
+6. **Unprompted lines** — the thirty for T1 to T5 are in the game; the later tiers need theirs. One per visit at most.
 7. **Purchase lines** — T1 to T4 are done, each chosen by the owner; T5 next.
 8. **Endgame** (~5–10).
 
@@ -467,7 +468,7 @@ The "Causal Horizon" of the final tier refers specifically to the cosmological *
 
 ## 17. Open Questions
 
-- **A black hole.** Whether, where and how the game shows one. The owner wants to discuss it, because our galaxy has one in its center and T5 shows that center.
+- **The black hole.** The owner agreed to a trial in T5: when Sagittarius A* is bought, the view goes in to it once and shows it as it really is (visual-design.md §3). Whether it stays is decided by playing it.
 - **Everything about T6 to T11:** [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---

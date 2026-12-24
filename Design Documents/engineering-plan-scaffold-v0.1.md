@@ -1,6 +1,6 @@
 # Dark Filaments — Engineering Plan: Scaffold v0.1 (Real Build Stand-Up)
 
-> **Status (2026-12-24): carried out in May 2026.** It is kept because it explains how `game/` is built; §4, §5, §11 and §12 are the parts still worth reading. Its lists of what is missing are of that time. Where it describes the upgrade sheet, the click word, card counts or other things on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
+> **Status (2026-12-24): carried out in May 2026.** Read §3 (what is where), §4 (the contracts), §11 (what a new tier has to supply) and §12 (traps): they say what is true now. The rest is the plan of May and explains why things are as they are. Where it describes something on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
 
 > **Status in May 2026:** locked plan for the next several sessions of engineering work. Stands up the real React + TypeScript + Three.js game build, ports the tuned engine in headless, absorbs the WebGL2 scene experiment, and structures everything so unbuilt tiers and surfaces attach incrementally on top. Authored 2026-05-21. Built on the 8 ratified architecture decisions (locked — not re-litigated here).
 
@@ -15,7 +15,7 @@
 - A new `game/` directory: a real **React 19 + TypeScript + Vite** application, sibling to `Prototype/` and `experiments/` in the existing monorepo.
 - The tuned T1–T4 engine (`data / core / runner / strategy / offline / save / sweep`) ported in as **pure, headless TypeScript** under `game/src/engine/`, with state shapes and function signatures kept **byte-identical** to the prototype so the calibration harnesses port over and prove parity.
 - The engine running on a **Web Worker**, with a defined `postMessage` contract; the main thread reflects clicks optimistically for zero-latency tap feel.
-- **Zustand**, sliced (`engine` / `ui` / `dev` / `audio`), with narrow selectors so engine ticks don't re-render the world.
+- **Zustand**, sliced (`engine` / `ui` / `narrator` / `dev` / `audio`), with narrow selectors so engine ticks don't re-render the world.
 - A **clean-break save** (SAVE_VERSION 5, no migration from the prototype's v4) in localStorage.
 - The `experiments/galaxy-spike` WebGL2 scene (title→T1 cinematic, procgen solar system, T2 scene, click-feedback pull particles) **absorbed and refactored** into `game/src/scene/`, wired to read engine state, with the named-one-shot-on-purchase and stackable-particle-density content hooks **stubbed** for later authoring.
 - **Vitest** for the ported engine harnesses (same fixtures, same assertions), **Playwright** for one UI smoke, **GitHub Actions CI** (typecheck + Vitest + Playwright + bundle-size budget).
@@ -58,10 +58,10 @@ Six systems compose v0.1. They connect through one boundary contract: the **Work
 |---|---|---|
 | Headless engine | `game/src/engine/*` | Pure TS port of the tuned sim. Zero React/DOM/Three knowledge. Byte-identical to prototype. |
 | Tick scheduler | `game/src/workers/engine.worker.ts` + `game/src/workers/engineClient.ts` | Engine ticks at 1 Hz inside the Worker; posts display snapshots at a few Hz; consumes purchase/click/skip actions. |
-| State store | `game/src/store/*` | Zustand, sliced (`engine` / `ui` / `dev` / `audio`). Hydrates `engine` from Worker snapshots; UI subscribes via narrow selectors. |
+| State store | `game/src/store/*` | Zustand, sliced (`engine` / `ui` / `narrator` / `dev` / `audio`). Hydrates `engine` from Worker snapshots; UI subscribes via narrow selectors. |
 | Save | `game/src/engine/save.ts` (codec) + `game/src/store/persistence.ts` (lifecycle) | SAVE_VERSION 5, localStorage, clean break from v4. |
 | Cosmic scene | `game/src/scene/*` | R3F/WebGL2 scene absorbed from galaxy-spike; reads engine state via selectors; named-one-shot + stackable-density hooks stubbed. |
-| UI chrome | `game/src/ui/*` | Edge-Vignette chrome, prose-first upgrade sheet, narrator surfaces, title screen. Ported from the spike's `*UIChrome` work. |
+| UI chrome | `game/src/ui/*` | Everything that stands over the scene: readouts, upgrade menu, the narrator's lines, settings, title screen. |
 
 ### The connective tissue
 
@@ -71,117 +71,62 @@ This is the load-bearing boundary of v0.1. Get the snapshot shape and the action
 
 ---
 
-## 3. Target file tree for `game/`
+## 3. What is where in `game/`
 
 ```
 game/
-  package.json
-  tsconfig.json                       project-references root
-  tsconfig.app.json                   app + engine + scene + ui + store
-  tsconfig.node.json                  vite.config, scripts
-  tsconfig.worker.json                worker (webworker lib, no DOM)
-  vite.config.ts                      react plugin + worker format 'es' + bundle-size note
-  vitest.config.ts                    node environment for engine harnesses
-  playwright.config.ts                one UI smoke; webServer = vite preview
-  eslint.config.js                    ported from spike, tightened
-  index.html
-  .gitignore
-  public/
-
+  index.html              dark from the first moment
+  eslint.config.js        also guards the borders between the folders
+  scripts/bundle-budget.mjs
+  vite.shaders.ts         the build leaves out the comments inside the shaders
   src/
-    main.tsx                          React root mount
-    App.tsx                           top-level: title vs running-game route + dev route gate
-
-    engine/                           ── PURE. zero React/DOM/Three imports ──
-      data.ts                         UPGRADES, DEFAULT_PARAMS, SAVE_VERSION, TIER metadata
-      core.ts                         computeRates, selfContrib, synergyMult, cost, getUpgradeFlavor
-      runner.ts                       runSimulation, composeCarryChain, computeCarryover, upgradesForTier, TIER_CONFIGS
-      strategy.ts                     decideAction, classify, stackableVpc, oneShotVpc
-      offline.ts                      reconstructFromOfflineWindow  (the patient-universe accrual)
-      sweep.ts                        sweep core (shared by harness + future in-app dev sweep)
-      save.ts                         serializeState / deserializeState / encode / decode / schemaSig
-      types.ts                        EngineState, SavePayloadV5, Upgrade, Carry, Params, EngineSnapshot, Action
-      index.ts                        public barrel — the engine's entire export surface
-
+    main.tsx  App.tsx     title or game; the dev panel only in development
+    engine/               PURE: no React, no DOM, no Three
+      data.ts             UPGRADES with the purchase lines, DEFAULT_PARAMS, SAVE_VERSION, TIERS
+      core.ts  runner.ts  strategy.ts  offline.ts  sweep.ts  profiles.ts  save.ts
+      types.ts  index.ts
     workers/
-      engine.worker.ts                owns the live engine; tick loop; message handler
-      protocol.ts                     postMessage message types (both directions) — SHARED by worker + client
-      engineClient.ts                 main-thread wrapper: spawns worker, sends actions, dispatches snapshots to store
-
+      engine.worker.ts    owns the live engine and its clock
+      engineCore.ts       what it does, without a worker; unit-tested
+      protocol.ts  engineClient.ts
     store/
-      index.ts                        create + combine slices; selector exports
-      engineSlice.ts                  snapshot hydration (set by engineClient on each snapshot)
-      uiSlice.ts                      view, sheet open, active modal
-      devSlice.ts                     debug toggles, time-skip params, free-orbit toggle
-      audioSlice.ts                   mute, master volume (no audio engine yet — slice only)
-      selectors.ts                    narrow selectors (mass, rates, tier, levels, consolidation, affordable set)
-      persistence.ts                  boot-restore + autosave lifecycle; calls engineClient + save.ts
-
-    scene/                            ── R3F / WebGL2 ──
-      CosmicCanvas.tsx                the single <Canvas>; standard depth buffer (log-depth reverted, see §12.4); Bloom; camera rig
-      sceneParams.ts                  per-tier scene constants (spin, tilt, radii, camera) — fixes spike's magic-number duplication
-      cameraRig.tsx                   curated drift + transition tweens; free-orbit gated to dev/Inventory
-      tiers/
-        T1SolarSystem.tsx             absorbed from spike T1Scene/MainScene composition
-        T2StellarNeighborhood.tsx     absorbed from spike T2Scene composition
-        T5Galaxy.tsx                  absorbed from spike Galaxy/T5Scene (out-of-arc reference for now)
-        registry.ts                   tier → scene component map (the attach point for T3,T4,T6–T11)
-      transitions/
-        T1ToT2.tsx                    absorbed from spike T1ToT2Transition + transitionTimeline
-        transitionRegistry.ts         (fromTier,toTier) → cinematic; default crossfade fallback
-      components/                     all reusable scene primitives, absorbed from spike
-        Star.tsx Planet.tsx Galaxy.tsx Nebula.tsx PlasmaArcs.tsx Heliopause.tsx
-        DeepStarfield.tsx MidStarfield.tsx MilkyWayBand.tsx AsteroidBelt.tsx Comet.tsx
-        ZodiacalLight.tsx FieldStarSystem.tsx WolfRayetPlumes.tsx OpenCluster.tsx
-        Microlensing.tsx RocheLobeOverflow.tsx StellarKinematics.tsx MovingGroup.tsx
-        BrownDwarfs.tsx LocalBubble.tsx Bloom.tsx Starfield.tsx DustHaze.tsx
-        BackgroundGalaxies.tsx BlackHole*.tsx MiniPlanet.tsx TwinklingStars.tsx
-        discTexture.ts                procedural sprite textures
-      feedback/
-        PullParticles.tsx             click-feedback dust burst (absorbed)
-        pullEvents.ts                 click → world-space spawn bus
-        clock.ts                      nowSeconds() = performance.now()/1000  (the spike's clickBoost.ts time helper, salvaged)
-      hooks/
-        useNamedOneShots.ts           STUB: subscribe to owned one-shots → mount/unmount scene markers (CD-7)
-        useEngineScene.ts             useSceneLevels(): the owned upgrade levels a tier scene reads
-
+      index.ts            five slices: engine, ui, narrator, dev, audio
+      selectors.ts
+      persistence.ts      when the game saves; the only file that touches localStorage
+      bootDecision.ts     what to do with a stored save
+      saveCode.ts         a universe as a short text
+    scene/
+      CosmicCanvas.tsx    the one canvas, and the taps
+      sceneParams.ts  cameraRig.tsx  layerState.ts
+      whereabouts.ts      where on the screen the things are that the narrator speaks of
+      stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
+                          bloom chain, the sky, nested tiers, room for the menu, less movement
+      tiers/              T1 to T5, and registry.ts
+      transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
+      components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/, and what tiers share
+      feedback/           taps: what is under the finger, motes, light
+      hooks/              owned levels, named one-shots, gliding to a new value
     ui/
-      TitleScreen.tsx                 absorbed from spike TitleScene + TitleChrome
-      GameChrome.tsx                  the running-game Edge-Vignette chrome shell
-      MassReadout.tsx                 mass + stats line (MPS·MPC·AC/s) with scrim
-      ConsolidationBar.tsx            top-edge progress bar
-      CausalConnections.tsx           unlabeled static 13-digit number (Act 1 = literal constant)
-      UpgradeSheet.tsx                bottom-rising prose-first sheet
-      UpgradeCard.tsx                 4 fields only: name / clinical desc / cost / level (+ affordability glow)
-      NarratorSurface.tsx             ephemeral fade-in (tier-up + first-purchase) — Two-voice fading register
-      ClickVerb.tsx                   the tap word, at each tap (Pull/Bind/Gather/Hold/Reach)
-      SettingsGear.tsx                top-right glyph (modal stub)
-      ReturnSurface.tsx               quiet welcome-back line (absorbed/reshaped from spike ReturnModal)
-      chrome.css                      shared Edge-Vignette styles (consolidates spike's *UIChrome.css)
-      fonts.css                       Cormorant Garamond + Inter
-
-    dev/                              ── env-gated: only mounted when import.meta.env.DEV ──
-      DevRoute.tsx                    /dev panel mount (tree-shaken from prod build)
-      TierSkip.tsx                    jump to tier N
-      FastForward.tsx                 dev time-skip via reconstructFromOfflineWindow
-      ParamOverrides.tsx              live param edits (cpm, engagement, baseMpc…)
-      SnapshotInspector.tsx           raw EngineSnapshot view
-      SceneSwitcher.tsx              force-mount any tier scene + free-orbit toggle (authoring camera)
-      devActions.ts                   typed dev-only Worker actions
-
-    test/
-      engine/
-        save_migration.test.ts        ported (clean-break: v5 round-trip; refuses <5 and >5)
-        validate_offline.test.ts      ported byte-identical
-        validate_subhalo.test.ts      ported byte-identical
-        profiles_smoke.test.ts        ported byte-identical
-        parity.test.ts                NEW: TS engine vs prototype JS engine, byte-for-byte
-      ui/
-        boot.smoke.spec.ts            Playwright: title→T1, purchase fires, save round-trips, tier transition
-
-  .github/workflows/
-    ci.yml                            typecheck + vitest + playwright + bundle-size budget
+      GameChrome.tsx      everything that stands over the scene
+      UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
+      CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  format.ts
+      visit.ts            when a new visit begins
+      heldKeys.ts         a key held down counts once
+      narrator.ts         when the narrator speaks
+      narratorQueue.ts    which lines, in what order, how long
+      linePlace.ts        where a line stands
+      NarratorSurface.tsx  narrator.css   how it looks
+      narratorLines.ts    arrival lines
+      quietLines.ts       lines for quiet minutes and for coming back
+      clinicalDescriptions.ts   card texts
+      TitleScreen.tsx  SettingsGear.tsx  SettingsPanel.tsx  lessMovement.ts
+      chrome.css  settings.css  fonts.css
+    dev/                  the dev panel; not in the finished game
+    test/engine/          Vitest
+    test/ui/              Playwright, against the built game
 ```
+
+CI is `.github/workflows/ci.yml` in the root of the repository.
 
 ---
 
@@ -189,7 +134,7 @@ game/
 
 ### 4.1 The engine's public surface (`game/src/engine/index.ts`)
 
-The barrel re-exports exactly what the Worker and harnesses need. **No other module in `game/` imports from `engine/` except the Worker and the test files.** (The store reads snapshots, not the engine; the scene reads the store.) This is the seam that keeps the engine pure.
+The barrel re-exports exactly what the others need. **Only the Worker and the tests run the engine.** The store and the UI read its tables and pure helpers (`UPGRADES`, `TIERS`, `cost`) and its types; the scene reads only the store. This is the seam that keeps the engine pure.
 
 ```ts
 // engine/index.ts — the complete public surface
@@ -197,7 +142,7 @@ export {
   UPGRADES, DEFAULT_PARAMS, SAVE_VERSION, TIERS,   // data.ts (TIERS = new tier metadata table, §4.7)
 } from './data';
 export {
-  selfContrib, synergyMult, computeRates, cost, getUpgradeFlavor,
+  selfContrib, synergyMult, computeRates, cost,
   // computeMpc/Mps/Aps retained as named exports for harness parity even though
   // computeRates is the live path — the prototype exports them and parity asserts on them.
   computeMpc, computeMps, computeAps,
@@ -210,11 +155,11 @@ export {
 } from './strategy';
 export { reconstructFromOfflineWindow } from './offline';
 export {
-  serializeState, deserializeState, encodeToken, decodeToken, computeSchemaSig,
+  serializeState, deserializeState, computeSchemaSig,
 } from './save';
 export type {
   EngineState, SavePayloadV5, Upgrade, Carry, Params, EngineSnapshot,
-  Action, TierMeta, BuyLogEntry, Milestone,
+  Action, TierMeta, BuyLogEntry, Milestone, DueLine, NarratorMemory,
 } from './types';
 ```
 
@@ -235,8 +180,7 @@ export interface Upgrade {
   synergies: Array<{ target: string; multiplier: number; kind?: 'additive' }>;
   carryMpsMult?: number;                 // hidden channel (Subhalo, T3)
   completionist: boolean;
-  desc?: string; descByLevel?: string[];
-  synergyVariants?: Array<{ provider: string; text: string }>;
+  desc?: string; descByLevel?: string[];   // the narrator's purchase line, or one for each level
 }
 
 export interface Carry {
@@ -276,18 +220,20 @@ export interface Params {             // mirrors DEFAULT_PARAMS
 // The snapshot the Worker posts. Display-shaped — derived, not the raw state.
 export interface EngineSnapshot {
   seq: number;                         // monotonic; client drops stale snapshots
+  tapsCounted: number;                 // taps already in `mass`; the client adds the ones it has sent since
   mass: number;
   mps: number; mpc: number; aps: number;
   currentTier: number;
   consolidation: number;
   consolidationThreshold: number;
-  consolidationReady: boolean;         // consolidation >= threshold (tier-up gate open)
+  consolidationReady: boolean;         // the gate is open, and there is a next tier
   levels: Record<string, number>;
   affordable: string[];                // upgrade names the player can afford right now
-  recentPurchase: { name: string; tier: number; level: number } | null;   // for first-purchase narrator + scene marker
+  recentPurchase: { name: string; tier: number; level: number } | null;   // for the narrator
   recentTierUp: { fromTier: number; toTier: number } | null;
   causalConnections: number;           // static placeholder in Act 1
   paused: boolean;
+  tickCount: number; tierStartSec: number;   // for the dev panel's clock
   // Welcome-back, on one snapshot after time away (closed, hidden or frozen page):
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }
@@ -309,6 +255,7 @@ type Action =
   | { type: 'SET_PARAMS'; patch: Partial<Params> }   // dev param overrides
   | { type: 'TIER_UP' }                          // commit consolidation gate → next tier (carry recompose)
   | { type: 'SKIP_TO_TIER'; tier: number }       // dev only
+  | { type: 'FINISH_TIER' }                      // dev only: buy what the tier still needs
   | { type: 'TIME_SKIP'; seconds: number; profileParams: ProfileParams }  // dev fast-forward
   | { type: 'PAUSE'; paused: boolean }
   | { type: 'REQUEST_SAVE' }                     // worker replies with SAVE payload (authoritative state)
@@ -344,7 +291,7 @@ The Worker holds the only mutable engine state. Its loop mirrors the prototype's
 
 ### 4.5 Zustand slices (`game/src/store/`)
 
-Sliced so an engine tick touching `mass` doesn't re-render the upgrade sheet.
+Sliced so an engine tick touching `mass` doesn't re-render the upgrade menu.
 
 ```ts
 // engineSlice — hydrated by engineClient on each SNAPSHOT
@@ -354,11 +301,17 @@ interface EngineSlice {
   tapsSent: number;                               // taps sent to the Worker since the page opened
   reflectClick(count: number): void;              // counts them, before they are posted
 }
-// uiSlice — which view, sheet and modal are open (narrator lines queue in ui/narratorQueue.ts)
+// uiSlice — which view, menu and panel are open
 interface UiSlice {
-  sheetOpen: boolean; activeModal: 'settings' | null;
+  menuOpen: boolean;
+  menuCover: { right: number; bottom: number };     // pixels the open menu takes
+  activeModal: 'settings' | 'return' | null;
+  lessMovement: 'off' | 'on' | 'device';            // kept on the device, not in the save
   appView: 'title' | 'game';
 }
+// narratorSlice — what the narrator still owes, and which quiet lines it has said.
+// Saved with the universe. Who speaks when: ui/narrator.ts
+interface NarratorSlice { narrator: { due: DueLine[]; quiet: string[] }; }
 // devSlice — only meaningful on the dev route
 interface DevSlice {
   showInspector: boolean; freeOrbit: boolean; forcedTier: number | null;
@@ -391,11 +344,16 @@ interface SavePayloadV5 {
   savedAt: number;
   schemaSig: string;                  // FNV-1a over UPGRADES (tier:name|…), same algorithm as prototype
   game: EngineState;                  // canonical names throughout — no relic translation
+  narrator?: NarratorMemory;          // added by persistence.ts; older saves have none
   meta: { appBuild: string; lastTier: number; };
 }
 ```
 
-Token codec (`encodeToken`/`decodeToken`, `DF5.{base64}.{crc}`) ports from the prototype's planned E2 shape but is **optional for v0.1** — localStorage round-trip is the gate; the token is a convenience for handing dev saves between machines. Keep it if the port is cheap (it is — pure functions), drop to a follow-up if it fights `CompressionStream` typing.
+**The save code** (`store/saveCode.ts`) is the whole save as a text: `DF5.<length>.<the save, compressed, in base64>.<checksum>`. New fields in the save are carried without extra work. `readSaveCode` tells apart a text that is no code, one that is cut, changed, older or newer.
+
+**Another universe** takes the place of this one only through `replaceUniverse` (`store/persistence.ts`). It puts the present one aside under a key of its own, for one step back, and never touches the save of a newer version. The page then opens again on the other universe.
+
+**Keeping it:** once something is owned, the game asks the browser once per visit not to clear its data. Firefox would put a question to the player, so it is not asked.
 
 ### 4.7 New tier metadata table (`TIERS` in `data.ts`)
 
@@ -416,8 +374,6 @@ export const TIERS: Record<number, TierMeta> = {
   11:{ name: 'Causal Horizon',        act: 2, peak: false },   // final
 };
 ```
-
-(Tier 8/9 display names should be confirmed against `gameplay-design.md` §1 during E1 — I'm reading them from the renumber bullets in CLAUDE.md and have not cross-checked the §1 table. Flag for verification, not a blocker.)
 
 ---
 
@@ -470,7 +426,7 @@ The galaxy-spike is further along than a "spike" — it has a full T1 solar syst
 2. **Extract `sceneParams.ts` per tier.** NOTES.md flags the magic-number duplication explicitly (spin rate duplicated across `Galaxy.tsx`/`TwinklingStars.tsx`; the `rotation={[Math.PI/2.3, 0.18, 0]}` repeated across 5 BlackHole components). Pull every "must-match-across-components" constant into `sceneParams.ts` keyed by tier. This is the NOTES.md "couplings to fix in the real scaffold" task, done during absorption.
 3. **Components move verbatim** into `scene/components/` (they're already clean R3F). The seeded-RNG + primitive-`useMemo`-deps pattern (NOTES.md "Bugs hit and fixed") is already in `Nebula.tsx`/`OpenCluster.tsx` — preserve it; it's the codebase pattern.
 4. **Tier scenes** (`T1Scene`/`T2Scene`/`T5Scene` + `MainScene`'s composition) become `scene/tiers/T1SolarSystem.tsx` etc. `MainScene` and `T1Scene` overlap heavily (MainScene is the title→T1 unified canvas); fold MainScene's title-phase logic into `cameraRig.tsx` + `TitleScreen.tsx` and keep one T1 scene composition.
-5. **Transitions:** `T1ToT2Transition.tsx` + `transitionTimeline.ts` → `scene/transitions/T1ToT2.tsx`, registered in `transitionRegistry.ts`. Other (fromTier,toTier) pairs fall back to a default crossfade until authored.
+5. **Transitions:** one camera move through one space for every tier-up, in `scene/transitions/nestedMove.ts` and `nestings.ts` (§11). It has replaced the film that was made for T1 to T2 alone.
 
 ### 6.2 Wire to engine state (the key change)
 
@@ -478,7 +434,7 @@ Today the spike scenes drive themselves from mock controls (`T2Controls`, dev pa
 
 - **Tier mounting:** `CosmicCanvas` reads `selectTier` → mounts `registry[tier]`. A `TRANSITION` worker message (or `recentTierUp` on the snapshot) triggers the cinematic via `transitionRegistry`.
 - **Conditional upgrade components → `useNamedOneShots` hook (STUB).** The spike already mounts upgrade visuals conditionally (Wolf-Rayet activation, Microlensing, etc.). In `game/`, `useNamedOneShots.ts` subscribes to `selectLevels`, diffs against owned one-shots, and returns a mount/unmount list with a `freshStart` flag (the NOTES.md activation pattern). v0.1 wires the **mechanism** (purchase a one-shot → its scene component mounts with `freshStart=true`) and stubs the **content** (which component maps to which one-shot beyond the handful the spike already built). The CD-7 rule ("named one-shots are universe events") is satisfied structurally; per-tier content attaches later.
-- **Stackable density.** Each tier scene reads the owned levels and maps them to its own look; no two tiers thicken in the same way. `useShownLevels` holds a purchase back until the upgrade sheet has closed and says what was there when the scene opened, `Swell` and `useGlide` let it arrive instead of pop (T2 is the example); `useSceneLevels` is the plain owned state.
+- **Stackable density.** Each tier scene reads the owned levels and maps them to its own look; no two tiers thicken in the same way. `useShownLevels` says what was there when the scene opened, `Swell` and `useGlide` let the rest arrive instead of pop (T2 is the example); `useSceneLevels` is the plain owned state.
 - **Click feedback:** `PullParticles` + `pullEvents` move over; the tap handler calls `engineClient.send({type:'CLICK'})` AND `store.reflectClick(count)` (optimistic) AND fires a `pullEvents` spawn — the visual is independent of the authoritative income, so tap feel is instant.
 
 ### 6.3 TS-error cleanup (Decision 8 wants `tsc` passing in CI)
@@ -528,7 +484,7 @@ Phases written top-down so a fresh session executes in order. Owner column: `app
 **Estimate:** 1 session. **Prereqs:** G1 (save.ts), G2 (engineClient). **Blocks:** the patient-universe return + welcome-back.
 - `persistence.ts`: boot-restore (read localStorage → INIT worker with `offlineSec = now - savedAt`, pure-idle accrual) + 10 s autosave (REQUEST_SAVE → write) + saves on hide, on `beforeunload`, and after every purchase and tier-up.
 - Hidden, frozen and second tabs (§4.3).
-- `offlineReturn` surfaced on the snapshot → `ReturnSurface.tsx` (quiet, unannounced — load-bearing welcome-back rule).
+- `offlineReturn` surfaced on the snapshot → the narrator (`ui/narrator.ts`; quiet, unannounced — load-bearing welcome-back rule).
 - **Verify:** buy upgrades, refresh → state restored; close tab for a measured gap, reopen → mass accrued matches a hand-computed pure-idle window; `save_migration.test.ts` green; refusing a `version: 4` save starts fresh.
 
 ### Phase G4 — Scene absorption
@@ -593,8 +549,8 @@ G2/G3 → G6 (parallel with G5)
 | Engine math | Vitest (`parity.test.ts`) | The TS port drifting from the tuned JS engine. Exact byte-equality across a scenario battery. The single most important test in the build. |
 | Engine harnesses | Vitest (4 ported) | The T1–T4 numerical lock. Same fixtures, same assertions (56/38/28/396, with the documented `save_migration` clean-break delta). |
 | Worker/offline duality | Vitest (`validate_offline.test.ts` + re-INIT handoff assert) | Mass double-counting at the offline→live handoff (§4.3 risk). |
-| Save round-trip | Vitest (`save_migration.test.ts`) | v5 round-trip; `<5`/`>5` refusal. |
-| UI smoke | Playwright (`boot.smoke.spec.ts`) | Boot → tap → buy → save → tier-transition end-to-end. One test, not a suite. |
+| Save round-trip | Vitest (`save_migration.test.ts`, `persistence_boot.test.ts`, `save_code.test.ts`) | v5 round-trip; `<5`/`>5` refusal; what happens at the start; damaged save codes. |
+| Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Nine walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
 | Import purity | ESLint (`no-restricted-imports`) | `engine/**` accidentally importing React/Three/Zustand — the seam that keeps the engine portable. |
 | Bundle size | CI budget check | Three.js + R3F bloat creeping past a ceiling. |
 | Visual feel | **Human only** | Camera, click feedback, narrator timing, chrome legibility. The agent explicitly cannot verify feel — this is called out per phase. |
@@ -647,24 +603,56 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ---
 
-## 11. Out-of-scope (explicit — attach later)
+## 11. What a new tier has to supply
 
-Mark these so a fresh session does not pull them into v0.1. Each names where it attaches.
+### Numbers and texts
 
-- **Content authoring — flavor text.** Clinical upgrade-card one-liners (~50–90 lines), first-purchase narrator lines beyond what the spike mocked, tier-up lines T4–T11. Attach: `data.ts` desc fields (narrator register) + `game/src/ui/clinicalDescriptions.ts` (clinical register) + `NarratorSurface` content. *(T1–T3 first-purchase + tier-up lines exist in the spike's `T2NarratorSurface` and can ride along where already authored.)* **Update (2026-06-02): the T1–T3 clinical card one-liners are now DONE** — 25 lines written + wired UI-side at `game/src/ui/clinicalDescriptions.ts`, locked in voice-samples.md §Clinical register. T4+ clinical lines remain TO-WRITE; tier-up lines T4–T11 still pending.
-- **T5–T11 numerical calibration.** The engine ports with the current data.js values (T1–T4 locked, T5+ stale-pending-retune). v0.1 plays the T1–T2 arc; higher tiers mount scenes but are not numerically tuned. Attach: the existing sim-tuner workflow against the `Prototype/` tool, then port locked numbers into `game/src/engine/data.ts` (and re-run parity). *(Update 2026-06-02: T3 Dwarf Spheroidal is the first authored scene attached after the absorbed spike scenes — engine T3 was already parity-locked, so that was render/visual work only; it made the `useNamedOneShots`/`useStackableDensity` hooks real. T4 scene + T5+ numerical retunes remain pending.)*
-- *(Update 2026-12-23: **T4 Galactic Arm attached**, scene + card lines + arrival line, and the transition layer rebuilt. Each tier now renders in its own THREE.Scene (`scene/stage/TierLayer.tsx`), composited by one permanent bloom chain (`stage/SceneCompositor.tsx`, `LayerPass.ts`). Which layers exist is the pure reducer `scene/layerState.ts`. This replaces `DefaultCrossfade`. **A move is one camera in one space:** the old scene has a placement inside the new one (`transitions/nestings.ts`: spot, scale, angle), one pose travels from the old rig to the new (pure math in `transitions/nestedMove.ts`), and each scene is drawn through that pose in its own coordinates. A new tier needs: a scene in `tiers/registry.ts` (its backdrop in a `SkyBackdrop` that is a direct child of the scene; slow setup in `PREWARM`); a `sceneParams` entry; a `nestings` entry; `ONE_SHOT_NAMES`; taps that answer to what they touch (a `touches.ts` of its own, on top of `scene/feedback/touch.ts` and `mote.ts`); and a copy of what the previous tier built, at that same placement, in a group named `NESTED_NAME` (`stage/nested.ts`), which takes over as the old scene goes. Build both from the same seeded data so they are the same objects (`dwarfStars.ts`, `openClusterStars.ts`, `galaxyArmPoint`); where one component can draw both, it is exact (`SolarSystem.tsx`, with `sameThing` in its nesting). T1→T2 works this way too: the authored cinematic, its registry and the camera hand-off are gone. Two traps: sprites grow without limit when the camera passes among them (cap them with `distantPoints`, or `NEAREST` in the arm shaders), and slow drifts must run on the shared clock, not from mount, or they hop at the hand-over.)*
-- **Audio.** `audioSlice` is a slice with no engine behind it. No Web Audio / Tone / Howler in v0.1. Attach: a future `game/src/audio/` chain wired to tier/event signals.
-- **The 13-digit Causal Connections value.** Renders the placeholder `8,419,302,776,043`, static. The scientifically-sound value is a separate TO-DO. Attach: `data.ts` constant + `CausalConnections.tsx`.
-- **Aesthetic-direction lock.** The scene absorbs the spike's current look; this is not an aesthetic-finalization pass. Color/palette/bloom/typography refinement attach later via creative-director direction.
-- **Act 2 named-connection-break system.** The `causalConnections` decrement, the *Causal Connections* label fade-in, dim-points-on-loss — none of this is built. v0.1 holds the number static (correct for Act 1). Attach: an Act-2 event system reading authored break beats.
-- **Inventory artifact.** Final-tier reveal, dim-points scroll, free-orbit. v0.1 reserves `freeOrbit` in `cameraRig` and the dev route uses it for authoring; the Inventory surface itself is later.
-- **Save token UX, QR, multi-universe, Settings page functionality.** Token codec ports as pure functions if cheap; the UX around it (download/.dfsave/drop-import) is later. Settings gear is a stub.
-- **Hosting / deploy / DNS.** Local-only (Vite dev + Cloudflare quick tunnel). Cloudflare Pages and darkfilaments.io are deferred.
-- **WebGPU/TSL.** Reserved for a proven-unbuildable WebGL2 need. None identified.
-- **The prototype's calibration UI.** Stays in `Prototype/`. Not ported.
+1. **Its upgrades** in `engine/data.ts`, and the same ones in `Prototype/src/sim/data.js`: the parity tests compare the two word for word. The purchase line is `desc`; an upgrade with a line for each level has `descByLevel`. Add the tier to `TIERS_IMPLEMENTED` in `engine/runner.ts` and in the prototype's `runner.js`. *Consolidate* is offered in the tier before as soon as this one has upgrades.
+2. **Its arrival line** in `ui/narratorLines.ts`, its **quiet lines** in `ui/quietLines.ts` (spoken in the order in which they stand there), its **card texts** in `ui/clinicalDescriptions.ts`.
 
-Anything in this list that surfaces during the build is **not** v0.1 scope — surface it to the user as a deferred attach-later item.
+### The scene
+
+3. **A scene** in `tiers/registry.ts`. Its sky goes into a `SkyBackdrop` that is a direct child of the scene. Slow setup goes into `PREWARM` there, in small steps.
+4. **Camera and bloom** in `sceneParams.ts`. With less movement the camera stands where its circle begins, or at `stillFrom` in its framing if that is the better place.
+5. **The place of the tier before inside it** in `transitions/nestings.ts`: spot, size, angle. The new scene holds a copy of what that tier built, at that same place, in a group named `NESTED_NAME` (`stage/nested.ts`), which takes over as the old scene goes. Build both from the same seeded data, so that they are the same objects (`dwarfStars.ts`, `openClusterStars.ts`, `galaxyArmPoint`). Where one component can draw both, it is exact (`SolarSystem.tsx`, with `sameThing` in its nesting).
+6. **Its named one-shots** in `ONE_SHOT_NAMES` (`hooks/oneShotReconcile.ts`).
+7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
+8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view beside the open menu.
+9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off.
+10. **Taps** that answer to what they touch: a `touches.ts` of its own, on top of `feedback/touch.ts` and `feedback/mote.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
+
+### Rules for whatever is drawn
+
+- **Fixed seeds** (`components/seeded.ts`), never `Math.random`, for everything that has a place.
+- **Less movement:** ask `prefersReducedMotion()`. The view stands still, new things fade in where they are, a tap brings light and sends nothing across the picture.
+- **Flashing:** many lights at once share their brightness, and what is drawn in large numbers twinkles no faster than about 2.5 times a second. Measure with 40 taps a second: less than a quarter of the picture may flash.
+- **Points and the menu:** the open menu can make the picture smaller. three gives points their size by distance alone, so `room.ts` tells its point materials the scale. A point shader of one's own that does not use `projectionMatrix[1][1]` has to multiply its size by `uLens[0]`.
+- **Sprites grow without limit** when the camera passes among them during a tier-up. Cap them with `distantPoints`, or `NEAREST` in the arm's shaders.
+- **Slow drifts** run on the shared clock, not from the moment something is mounted, or they hop at the hand-over.
+
+### Tests that know the tiers
+
+`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts`.
+
+### How a tier-up works
+
+Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together by one permanent bloom chain (`stage/SceneCompositor.tsx`, `LayerPass.ts`). Which layers exist is decided by the pure reducer `layerState.ts`. One camera pose travels from the old view to the new (pure math in `transitions/nestedMove.ts`), and each scene is drawn through that pose in its own coordinates. The progress line uses the same time and easing.
+
+### What leans on what
+
+- The narrator finds the numbers by their classes `.dfui-mass` and `.dfui-stats`. The places of *Consolidate*, *Upgrades*, the long number and the wheel it takes for granted: whoever moves one of them changes `around()` in `NarratorSurface.tsx`.
+- `handleSave` in `persistence.ts` adds the narrator's memory to a save before anything else, so that a save code holds the waiting lines too.
+- `.dfui-root` ends where the open menu begins (`menuCover` in the store). What stands at an edge of the screen belongs inside it.
+
+### Still to come
+
+- The numbers of T5 to T11 (`sim-tuner`, with the tool in `Prototype/`)
+- The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
+- The trial of the black hole in T5 (visual-design.md §3)
+- Sound: `store/audioSlice.ts` holds mute and volume, and nothing plays yet
+- The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it
+- The losses of Act 2, the way back, the list of what was lost, more than one universe
+- Hosting
 
 ---
 

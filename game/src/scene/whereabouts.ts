@@ -16,8 +16,8 @@ import { OPEN_CLUSTER } from './components/openClusterStars';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
 import { EARTH, orbitAngle } from './components/solar/planets';
 import { BELTS } from './components/solar/touches';
-import { DRIFT_RAD_PER_SEC, GALAXY_VIEW_TILT, neighbourhoodFraming, sceneParamsForTier, SUN_IN_NEIGHBOURHOOD } from './sceneParams';
 import { sightOnScreen } from './flight/flightState';
+import { GALAXY_VIEW_TILT, neighbourhoodFraming, orbitPlace, orbitSpeed, sceneParamsForTier, SUN_IN_NEIGHBOURHOOD } from './sceneParams';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { roomFor } from './stage/room';
 
@@ -116,20 +116,23 @@ function lookAhead(seconds: number, aspect: number): void {
   eye.updateProjectionMatrix();
   const drift = tier === 2 ? neighbourhoodFraming(aspect) : sceneParamsForTier(tier).cameraDrift;
   if (drift && !prefersReducedMotion()) {
-    const [x, z] = ('center' in drift && drift.center) || [0, 0], { x: dx, z: dz } = eye.position.clone().sub({ x, y: 0, z });
-    const a = Math.atan2(dx, dz) + (drift.radPerSec ?? DRIFT_RAD_PER_SEC) * 60 * seconds, out = Math.hypot(dx, dz);
-    eye.position.set(x + Math.sin(a) * out, drift.height + (drift.verticalAmp ?? 0) * Math.sin(a), z + Math.cos(a) * out);
+    const [x, z] = drift.center ?? [0, 0], azimuth = Math.atan2(eye.position.x - x, eye.position.z - z);
+    eye.position.set(...orbitPlace(drift, azimuth + orbitSpeed(drift) * seconds));
     eye.lookAt(x, drift.lookAtY, z);
   }
   eye.updateMatrixWorld();
 }
 
 const LATER = [4, 8, 12];
+/** As a share of the window's height: about what the sun of T1 has around it as the move to
+ *  T2 begins. */
+const LEFT_BEHIND = 0.06;
 
 /** Where the thing is that a line has to stand beside, where it will be while the line stands,
  *  and what the line should rather not cover in that time. `of`: an upgrade, or anything else
- *  for a line about nothing in particular. */
-export function whereabouts(of: string, width: number, height: number): Record<'thing' | 'later' | 'heart', Circle[]> {
+ *  for a line about nothing in particular. `arriving`: the camera is on its way out, and what
+ *  is left behind shrinks from the middle of the picture into its place. */
+export function whereabouts(of: string, width: number, height: number, arriving = false): Record<'thing' | 'later' | 'heart', Circle[]> {
   if (!looking) return { thing: [], later: [], heart: [] };
   if (sightOnScreen.ring) return { thing: [sightOnScreen.ring], later: [], heart: [sightOnScreen.ring, ...sightOnScreen.stars] };
   const { tier, clock } = looking, cover = storeApi.getState().menuCover;
@@ -143,6 +146,7 @@ export function whereabouts(of: string, width: number, height: number): Record<'
       return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
     });
   });
-  const thing = THINGS[tier]?.[of];
-  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart: seen(HEART[tier], [0, ...LATER]) };
+  const thing = THINGS[tier]?.[of], heart = seen(HEART[tier], [0, ...LATER]);
+  if (arriving) heart.push({ x: (width / 2) * room.scale + room.x, y: (height / 2) * room.scale + room.y, r: LEFT_BEHIND * height * room.scale });
+  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart };
 }

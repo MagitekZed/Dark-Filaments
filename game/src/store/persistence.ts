@@ -69,6 +69,8 @@ let booted = false;
 let playing = true;
 /** The date of the save this tab last wrote or started from. */
 let ownSave: number | undefined;
+/** The browser did not take the last save: its storage is full, or closed to the game. */
+let refused = false;
 /** Another universe has taken this one's place: it is not written any more. */
 let replaced = false;
 /** Who waits for the present universe (presentSave). */
@@ -127,7 +129,8 @@ function handleSave(fromWorker: SavePayloadV5): void {
   if (storeApi.getState().appView === 'title') return;
   // Asked for before this tab stepped aside; the other tab has played on since.
   if (!playing && otherTabsSave()) return;
-  if (!writeLocalSave(payload)) return;
+  refused = !writeLocalSave(payload);
+  if (refused) return;
   ownSave = payload.savedAt;
   if (Object.values(payload.game.levels).some((level) => level > 0)) askToKeep();
 }
@@ -215,6 +218,9 @@ export function presentSave(): Promise<SavePayloadV5> {
     sendRequestSave();
   });
 }
+
+/** Whether this universe goes on only until the page closes. As of the last save asked for. */
+export const saveRefused = (): boolean => refused;
 
 /** The universe that was put aside last, if this game can read it. */
 export function universeAside(): SavePayloadV5 | null {

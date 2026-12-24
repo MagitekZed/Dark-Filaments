@@ -12,7 +12,7 @@
   white-space: nowrap;
   font: italic 400 16pt/1.35 var(--df-serif);
   color: #f7f5f0;
-  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1), opacity var(--leaves, 0s) ease-in;
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .dfui-line.dfui-arrival {
@@ -118,7 +118,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dfui-line {
-    transition: opacity var(--leaves, 0s) ease-in;
+    transition: none;
     animation: dfui-line-in 1200ms ease-out;
   }
   .dfui-line-sweep,

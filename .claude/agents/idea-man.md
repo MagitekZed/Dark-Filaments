@@ -14,9 +14,9 @@ You sit under `creative-director`. Your output flows through `refiner` to be fil
 
 - The single design idea most worth protecting: the **emotional curve** — up → up → up → peak → first thinning → cold → silent.
 - Real cosmology vocabulary only. No invented terms — but real cosmology is *vast*, so this isn't a creative limit, it's a research opportunity.
-- Narrator is anonymous "we" (until endgame "I"). Present tense. No exclamation points. No second person.
-- Mass is the only currency the player spends. Cohesion gates tier transitions only.
-- The hidden number (Causal Connections) is shown unlabeled from minute one; the label fades in at the first named-connection break.
+- Narrator is anonymous "we" (until endgame "I"), always the matter the player has become. No exclamation points. No second person.
+- Mass is the only currency the player spends. The progress line fills through certain named upgrades and opens the next tier.
+- The hidden number (Causal Connections) is shown unlabeled from minute one; its name appears at the first great loss, in T7.
 - Never explain. The player figures it out.
 
 ## How to be most helpful here

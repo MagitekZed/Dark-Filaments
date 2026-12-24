@@ -1,5 +1,6 @@
 // scene/stage/room.ts — while the upgrade menu is open, the picture moves into the part of
-// the window the menu leaves free, and a little back if it has to.
+// the window the menu leaves free, and a little back if it has to. So it does during a
+// tier-up, if the menu is opened then: the narrator's lines count on it (whereabouts.ts).
 //
 // Only the lens is told (setViewOffset), never the place the camera stands, so nothing in
 // the scene turns or shifts against anything else. Taps are read through the same lens and
@@ -71,11 +72,18 @@ export function roomFor(tier: number, width: number, height: number, { right, bo
 export class RoomForMenu {
   private open = 0;
   private readonly room: Room = { scale: 1, x: 0, y: 0 };
+  private readonly next: Room = { scale: 1, x: 0, y: 0 };
 
-  /** `wholeWindow`: the menu does not count, for a tier-up. */
-  step(dt: number, tier: number, width: number, height: number, wholeWindow: boolean): void {
-    const cover = storeApi.getState().menuCover, wanted = !wholeWindow && cover.right + cover.bottom > 0;
-    if (wanted) roomFor(tier, width, height, cover, this.room);
+  /** During a tier-up the room goes over from this tier's to that of the `next`: `share` of
+   *  the way, 0 to 1. */
+  step(dt: number, tier: number, width: number, height: number, next = tier, share = 0): void {
+    const cover = storeApi.getState().menuCover, wanted = cover.right + cover.bottom > 0;
+    if (wanted) {
+      const room = roomFor(tier, width, height, cover, this.room), to = roomFor(next, width, height, cover, this.next);
+      room.scale += (to.scale - room.scale) * share;
+      room.x += (to.x - room.x) * share;
+      room.y += (to.y - room.y) * share;
+    }
     const step = prefersReducedMotion() ? 1 : Math.min(dt, 0.05) / SECONDS;
     this.open = Math.min(1, Math.max(0, this.open + (wanted ? step : -step)));
   }

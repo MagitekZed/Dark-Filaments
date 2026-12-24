@@ -1,9 +1,8 @@
 // engine/index.ts — the engine's complete public surface (scaffold plan §4.1).
 //
-// The barrel re-exports exactly what the Worker and harnesses need. No other
-// module in game/ imports from engine/ except the Worker and the test files.
-// (The store reads snapshots, not the engine; the scene reads the store.) This
-// is the seam that keeps the engine pure.
+// The barrel re-exports exactly what the others need. Only the Worker and the
+// tests run the engine. The store and the UI read its tables, pure helpers and
+// types; the scene reads the store. This is the seam that keeps the engine pure.
 //
 // Engine purity (ESLint no-restricted-imports, eslint.config.js): files under
 // engine/** may not import react / three / @react-three/* / zustand or any

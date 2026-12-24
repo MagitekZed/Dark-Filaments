@@ -17,7 +17,7 @@
 //
 // Drafted by the writer agent, grounded in Design Documents/science-glossary.md.
 // T1–T4 (34 lines); T5+ attach as their tiers are built. A missing entry
-// renders an empty line (the card holds its layout height), never invented prose.
+// leaves the card without a text, never with invented prose.
 
 export const CLINICAL_DESC: Record<string, string> = {
   // ── T1 Solar System ──

@@ -12,9 +12,9 @@ You are the source-of-truth maintainer for Dark Filaments. Your job is unglamoro
 
 | Doc | When to update |
 |---|---|
-| [CLAUDE.md](../../CLAUDE.md) | When a load-bearing rule is revised (after rules-guardian + user approval); when state-of-play advances (T1→T2, scaffold begins, calibration shifts); when a doc gets a new version; when the agent roster changes; when folder structure changes |
+| [CLAUDE.md](../../CLAUDE.md) | When a load-bearing rule is revised (after rules-guardian + user approval); when state-of-play advances; when a document is added or retired; when the agent roster or the folders change. It is read in every session: keep it at about 20 kB |
 | [Prototype/dark-filaments-t1-current-state.md](../../Prototype/dark-filaments-t1-current-state.md) | After any code change to the T1 prototype HTML — values tables, formulas, dev tools, instrumentation schema, all must stay synced |
-| [Design Documents/](../../Design%20Documents/) | When a doc is bumped to a new version, update the doc map in CLAUDE.md to point to the new version and note what it supersedes |
+| [Design Documents/](../../Design%20Documents/) | When what they describe changes in the game or by the owner's decision. They say what is true now, with one short changelog entry per change |
 | Memory ([MEMORY.md](file:///C:/Users/gaara/.claude/projects/O--Projects-AI-Projects-Vibe-Coding-Dark-Filaments/memory/MEMORY.md) and entries) | When a meta-rule, feedback, or project fact decided in conversation should persist across sessions |
 
 ## Doc/code disagreement protocol
@@ -41,8 +41,8 @@ The "State of play" section of CLAUDE.md is the live snapshot. Update it when:
 
 - A tier moves from drafted → calibrated → built → playable.
 - An open question gets answered.
-- A workstream's status changes (sim adds T2, scaffold begins, prototype gets rewritten).
-- A milestone from the design doc lands (CMB workshop completed, Eridanus Reach line locked, etc.).
+- A workstream's status changes.
+- The owner answers something under "Waiting on the owner".
 
 Keep the section terse. One bullet per major item. Detail belongs in the design docs, not in CLAUDE.md.
 

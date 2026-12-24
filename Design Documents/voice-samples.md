@@ -4,13 +4,14 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.8 · Last updated 2026-12-24**
+**Version 0.9 · Last updated 2026-12-24**
 
 The purchase lines of T1 to T4 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.8 (current)** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
+- **0.9 (current)** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
+- **0.8** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
 - **0.7** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
 - **0.6** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
 - **0.5** — **2026-05-14 UX workstream closing pass.** New §Clinical register section added near the end of the doc as a TO-WRITE placeholder under the **Two-voice UI** load-bearing rule (CLAUDE.md); the section is the canonical reference for clinical-voice samples once written. New §Writing Backlog section added near the end of the doc, enumerating tracked writing TO-WRITE items in approximate dependency order (clinical card descriptions T1-T3 first, T4+ tier-by-tier; T3 Dwarf Spheroidal scene description for visual-design.md §3; T5-T11 tier-up flavor lines; named-connection break lines for T4+ named one-shots; CMB through-line ~15-20 lines; welcome-back narrator lines; endgame "I" passage lock; clinical card descriptions T5-T11). **No existing narrator-voice content modified.**
@@ -120,7 +121,7 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 ## Unprompted lines — when nothing happens
 
-At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24; the facts behind them are in the [science glossary](science-glossary.md). Those after T5 are drafts.
+At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T5 are drafts.
 
 ### T1 — Solar System
 > A light comes to us from every side at once. It is older than any star. We were born in it. \*
@@ -274,7 +275,7 @@ T1 to T4 are in the game (34 lines, chosen by the owner). T5 is drafted and chec
 
 > A persistent card line states what the named object or phenomenon IS, in present tense, as a field-guide caption would — real cosmology only, with one concrete measurement or mechanism where it adds precision rather than clutter. No first or second person, no agency (it never describes the player pulling, holding, or reaching), no editorializing or feeling, and no metaphor that isn't literal physics. The quiet beauty is carried entirely by accurate specifics — a temperature, a velocity, a mass-to-light ratio — never by sentiment.
 
-These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields hold the *narrator's* purchase lines, not these). On the card they stand in Inter, the name above them in Cormorant Garamond. A missing entry renders an empty line (the card holds its layout height); never invented prose.
+These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields hold the *narrator's* purchase lines, not these). On the card they stand in Inter, the name above them in Cormorant Garamond. An upgrade without an entry shows no text on its card, as in T5 today; the game never invents one.
 
 ### T1 to T3
 
@@ -347,9 +348,10 @@ These lines are the persistent upgrade-card description (the card's clinical one
 In the order in which they are needed:
 
 **With T5**
-- The arrival line of T5 and its purchase lines (new; the old drafts use figures of speech). One quiet shadow among them, as Sagittarius Stream is for T3 and Active Nucleus for T4.
+- The purchase line of Sagittarius A*, before the others: it is spoken while the view is at the black hole, if that trial convinces (visual-design.md §3).
+- The arrival line of T5 and its other purchase lines (new; the old drafts use figures of speech). One quiet shadow among them, as Sagittarius Stream is for T3 and Active Nucleus for T4.
 - The ten card texts of T5: drafted above, to be put into the game.
-- A handful of **return lines** for players who come back: quiet, never bad news first.
+- The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for weeks. So either they bear that, or there have to be more of them, or they come more rarely.
 
 **When T6 to T11 are planned**
 - The thread about the oldest light, 15 to 20 lines, as one piece ([design-notes.md](design-notes.md) §6)
