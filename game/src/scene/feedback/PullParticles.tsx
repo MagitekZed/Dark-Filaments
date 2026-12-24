@@ -9,6 +9,7 @@ import { MoteTrails, Trails } from './MoteTrails'
 import { discTexture } from '../components/discTexture'
 import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
+import { LENS } from '../stage/room'
 import { BLUE_WHITE, GOLD, stepCarried, type Mote, type Rgb, type TapPower, type Tint } from './mote'
 
 const PLAIN: TapPower = { more: 0, trail: 0, size: 1, flash: 1, flashes: Infinity, together: 0 }
@@ -113,12 +114,12 @@ const FLASH_SIZE_MAX_MUL = 15      // largest flash = 15× the in-fall particle 
 const FLASH_VERT = /* glsl */`
   attribute vec3 color;
   attribute float aSize;
-  uniform float uScale, uNearest;
+  uniform float uScale, uNearest, uLens[1];
   varying vec3 vColor;
   void main() {
     vColor = color;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * (uScale / max(-mvPos.z, uNearest));
+    gl_PointSize = aSize * uLens[0] * (uScale / max(-mvPos.z, uNearest));
     gl_Position = projectionMatrix * mvPos;
   }
 `
@@ -253,7 +254,7 @@ export function PullParticles({
   // roughly viewport.height / 2; we match it so 1.0 world unit appears
   // at the same pixel size as a non-custom point. Updated on resize.
   const flashUniforms = useMemo(
-    () => ({ uScale: { value: size.height / 2 }, uNearest: { value: nearest } }),
+    () => ({ uScale: { value: size.height / 2 }, uNearest: { value: nearest }, uLens: LENS }),
     // size.height is captured initially; the uniforms-uScale-value prop keeps it live.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

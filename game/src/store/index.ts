@@ -1,7 +1,7 @@
 // store/index.ts — create + combine the sliced Zustand store (§4.5).
 //
 // Four slices: engine / ui / dev / audio. Sliced so an engine tick touching
-// mass does not re-render the upgrade sheet — components subscribe via the
+// mass does not re-render the upgrade menu — components subscribe via the
 // narrow selectors in selectors.ts. The store imports snapshot/action TYPES
 // from the engine barrel (type-only via the slices); it never imports engine
 // runtime modules. Engine purity holds.

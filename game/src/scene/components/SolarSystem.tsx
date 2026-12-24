@@ -27,6 +27,7 @@ import { SHELLS } from './solar/shells';
 import { solarNow, view } from './solar/solarNow';
 import { ANSWERS, BELTS } from './solar/touches';
 import { RESONANCE_SECONDS, type SolarProgress } from './solar/progress';
+import { acrossFreePart } from '../stage/room';
 import { smootherstep } from '../transitions/nestedMove';
 
 const KUIPER_COLORS = ['#b8c8d8', '#c8d4e0', '#a8b4c4', '#9ca0b4', '#b0bcc8', '#9a9aae'];
@@ -55,8 +56,8 @@ const ARCS = [['#c8b8a8', 0.024], ['#ffe2a8', 0.028], ['#a8ccff', 0.028], ['#ff9
 const { lerp } = MathUtils;
 const EARTH_PATH = roundPath(EARTH.orbitRadius);
 const at = new Vector3();
-/** Half of the picture's width, less a margin; and the seconds the Earth has to stay
- *  within it for the shell around it to be worth starting. */
+/** Half of the picture's width beside the menu, less a margin; and the seconds the Earth has
+ *  to stay within it for the shell around it to be worth starting. */
 const IN_PICTURE = 0.9, LONG_ENOUGH = 5;
 
 interface SolarSystemProps {
@@ -86,10 +87,10 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
     [sunAt, scale, segments, swell],
   );
 
-  useFrame(({ scene, clock, gl, camera }, dt) => {
+  useFrame(({ scene, clock, gl, camera, size }, dt) => {
     if (!all.current) return;
     swell.value = scene.userData.starSwell ?? sunRadius;
-    all.current.localToWorld(pointOn(EARTH_PATH, orbitAngle(EARTH, clock.elapsedTime), at)).project(camera);
+    acrossFreePart(all.current.localToWorld(pointOn(EARTH_PATH, orbitAngle(EARTH, clock.elapsedTime), at)).project(camera), size.width, size.height);
     const soon = at.x + ((at.x - earthWas.current) / Math.max(dt, 1e-3)) * LONG_ENOUGH;
     view.earth = Math.max(Math.abs(at.x), Math.abs(soon)) < IN_PICTURE;
     earthWas.current = at.x;

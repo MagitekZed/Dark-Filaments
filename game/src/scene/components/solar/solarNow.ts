@@ -6,15 +6,13 @@ import * as THREE from 'three';
 import { useStore } from '../../../store';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { smootherstep } from '../../transitions/nestedMove';
-import { startProgress, stepProgress, type SolarProgress, type Unseen } from './progress';
+import { startProgress, stepProgress, type SolarProgress } from './progress';
 import { orbitAngle } from './planets';
 import { SHELLS } from './shells';
 import { stepAnswers } from './touches';
 
 /** Slower frames than this do not carry an arrival further (a hitch, a hidden tab). */
 const MAX_DT = 0.1;
-/** Seconds after the sheet has closed before anything starts. */
-const AFTER_SHEET = 0.25;
 /** Nobody has looked for this long: whatever is owned is simply there. */
 const UNSEEN_SECONDS = 5;
 
@@ -51,10 +49,8 @@ const LEAVES_AT = 2.2 / 9, LIGHT_SPEED = 4.2;
  *  picture and about to stay there, and the angle that lies straight behind the sun. */
 export const view = { earth: true, behindSun: 0 };
 
-const unseen: Unseen = { covered: false, earth: false };
 let progress: SolarProgress | null = null;
 let time = -Infinity;
-let sinceCovered = Infinity;
 
 /** True while the shell around the Earth is owned but has yet to begin, because the Earth
  *  is out of the picture. The narrator's line about it waits as well. */
@@ -64,16 +60,13 @@ export const shellAwaited = () => progress?.magnetosphere === 0 && !!useStore.ge
 export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProgress | null {
   const now = clock.elapsedTime;
   if (now === time) return progress;
-  const { snapshot, sheetOpen } = useStore.getState();
+  const { snapshot } = useStore.getState();
   if (!snapshot) return null;
   const since = now - time, dt = THREE.MathUtils.clamp(since, 0, MAX_DT);
   time = now;
-  sinceCovered = sheetOpen ? 0 : sinceCovered + dt;
   if (!progress || since < 0 || since >= UNSEEN_SECONDS) progress = startProgress(snapshot.levels);
   const sweeping = progress.sweep < 1;
-  unseen.covered = sinceCovered < AFTER_SHEET;
-  unseen.earth = !view.earth;
-  stepProgress(progress, snapshot.levels, unseen, dt);
+  stepProgress(progress, snapshot.levels, view.earth, dt);
   stepAnswers(dt);
 
   FRAME.uTime.value = now;

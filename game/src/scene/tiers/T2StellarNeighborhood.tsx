@@ -3,9 +3,8 @@
 //
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera.
 //
-// What each upgrade adds is mounted from the owned levels, once the upgrade sheet is out
-// of the way (useShownLevels). What was not there when the scene opened is `fresh`: it
-// comes in gradually.
+// What each upgrade adds is mounted from the owned levels (useShownLevels). What was not
+// there when the scene opened is `fresh`: it comes in gradually.
 //
 // A tap answers to what it touches (neighbourhood/touches.ts), and to the upgrades that
 // strengthen it: Microlensing gives more motes, with longer trails, and bends light around

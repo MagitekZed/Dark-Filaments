@@ -195,7 +195,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     cameraPosition: [-0.5, 48, 72],
     cameraFov: 64.5,
     cameraSway: {
-      // Tall keeps the center above the open upgrade sheet: the bulge and the named
+      // Tall keeps the center above the open upgrade menu: the bulge and the named
       // structures are bought from it. Wide keeps it below the mass readout.
       tall: { position: [-0.5, 48, 72], target: [10.5, -21.5, 27.5], fov: 64.5 },
       wide: { position: [-13, 32, 91], target: [23.5, -12, 16], fov: 26.5 },

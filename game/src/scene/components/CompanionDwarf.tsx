@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useStore } from '../../store'
 import { sparkTexture } from './discTexture'
 import { COMPANIONS, companionStars } from './dwarfStars'
 import { tidal } from './dwarf/answering'
@@ -38,8 +37,6 @@ const FADE_IN_SECONDS = 6
 export function CompanionDwarf({ name, freshStart = false }: CompanionDwarfProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const matRef = useRef<THREE.PointsMaterial>(null)
-  // Behind the open upgrade sheet it waits: arriving there it would go unseen.
-  const covered = useStore((s) => s.sheetOpen)
   const elapsed = useRef(0)
   const { pos: positions, col: colors } = useMemo(() => companionStars(COMPANIONS[name]), [name])
   const patch = useMemo(() => tidal(name), [name])
@@ -47,7 +44,7 @@ export function CompanionDwarf({ name, freshStart = false }: CompanionDwarfProps
 
   useFrame((_, delta) => {
     if (!matRef.current) return
-    if (!covered) elapsed.current += delta
+    elapsed.current += delta
     const t = freshStart ? Math.min(1, elapsed.current / FADE_IN_SECONDS) : 1
     SHOWN.companions[name] = t * t * (3 - 2 * t)
     matRef.current.opacity = 0.9 * SHOWN.companions[name]

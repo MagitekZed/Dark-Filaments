@@ -73,7 +73,8 @@ export function DevRoute() {
   const setForcedTier = useStore((s) => s.setForcedTier);
   const setLiveSpeed = useStore((s) => s.setLiveSpeed);
   const setAppView = useStore((s) => s.setAppView);
-  const setSheetOpen = useStore((s) => s.setSheetOpen);
+  const setMenuOpen = useStore((s) => s.setMenuOpen);
+  const besideMenu = useStore((s) => s.menuCover.right);
   const [confirmReset, setConfirmReset] = useState(false);
   // Changes with every Restart, for the tool that keeps a draft of its own.
   const [restarts, setRestarts] = useState(0);
@@ -119,13 +120,13 @@ export function DevRoute() {
     setRestarts((n) => n + 1);
     setForcedTier(null);
     setLiveSpeed(1);
-    setSheetOpen(false);
+    setMenuOpen(false);
     setConfirmReset(false);
   }
 
   if (!panelOpen) {
     return (
-      <div style={{ position: 'fixed', top: 10, right: 10, zIndex: 100 }}>
+      <div style={{ position: 'fixed', top: 10, right: 10 + besideMenu, zIndex: 100 }}>
         <Button onClick={() => setPanelOpen(true)} title="dev panel (`)">
           dev
         </Button>

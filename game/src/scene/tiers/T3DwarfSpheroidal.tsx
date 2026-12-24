@@ -10,8 +10,8 @@
 // gravitational center (the dark matter well at the origin).
 //
 // Engine wiring:
-//   • useShownLevels() says how far each stackable has got, once the upgrade sheet is out
-//     of the way, and what was there when the scene opened: the rest comes in gradually.
+//   • useShownLevels() says how far each stackable has got, and what was there when the
+//     scene opened: the rest comes in gradually.
 //   • useNamedOneShots(3) drives the named tidal-stream / companion-dwarf
 //     structures via a name→component registry (T3_ONE_SHOTS).
 //

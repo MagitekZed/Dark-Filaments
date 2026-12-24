@@ -1,0 +1,132 @@
+// ui/UpgradeMenu.tsx — the upgrade menu: a low list on a phone, a column at the side of a
+// wide window (chrome.css decides which).
+//
+// Lists the CURRENT tier's upgrades in UPGRADES array order (author-curated by
+// narrative position, matching gameplay-design §3). NO sort controls, no filter,
+// no best-buy reordering — the prose-first rule forbids player-facing sort. At its
+// top stands the name of the place, and nowhere else in the game.
+//
+// The scene stays in use beside it: the menu says how much of the window it takes
+// (menuCover), and the picture and all that stands at the edges make room. "Upgrades"
+// and Escape close it (GameChrome). It never closes by itself after a purchase.
+//
+// Object/array selectors via useShallow (Zustand v5 guard).
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { TIERS, UPGRADES, upgradesForTier } from '../engine';
+import { useStore } from '../store';
+import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
+import { NO_COVER } from '../store/uiSlice';
+import { UpgradeCard } from './UpgradeCard';
+
+// Taps closer together than this are one run of tapping.
+const PAUSE_MS = 400;
+// A finished card shrinks once the hand has rested this long.
+const RESTED_MS = 1200;
+// The cards below it take this long to move up (chrome.css), and a tap on its way
+// meanwhile, or right after, was aimed at what was there before.
+const MOVES_MS = 450 + 300;
+
+/** Tells the scene and the chrome how much of the window the open menu takes. */
+function useMenuCover(menuOpen: boolean) {
+  const menu = useRef<HTMLElement>(null);
+  const setMenuCover = useStore((s) => s.setMenuCover);
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!menuOpen || !el) return;
+    const measure = () => {
+      const { offsetWidth: right, offsetHeight: bottom } = el;
+      setMenuCover(right < window.innerWidth ? { right, bottom: 0 } : { right: 0, bottom });
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    measure();
+    return () => {
+      watch.disconnect();
+      setMenuCover(NO_COVER);
+    };
+  }, [menuOpen, setMenuCover]);
+  return menu;
+}
+
+export function UpgradeMenu() {
+  const menuOpen = useStore((s) => s.menuOpen);
+  const tier = useStore(selectTier);
+  const levels = useStore(useShallow(selectLevels));
+  const affordable = useStore(useShallow(selectAffordable));
+  const menu = useMenuCover(menuOpen);
+  const cards = useRef<HTMLDivElement>(null);
+
+  // Current-tier slate, in UPGRADES order. upgradesForTier preserves array
+  // order, so the curated narrative ordering is intact.
+  const slate = useMemo(() => upgradesForTier(UPGRADES, tier), [tier]);
+
+  // Finished cards shrink, all at once, when no tap has come for a while. Out of sight
+  // they need not wait.
+  const finished = slate.filter((u) => (levels[u.name] ?? 0) >= u.maxLevels).map((u) => u.name).join();
+  const [small, setSmall] = useState('');
+  const [taps, setTaps] = useState(0);
+  const moved = useRef({ until: 0, from: new Map<Element, DOMRect>() });
+  useEffect(() => {
+    if (small === finished) return;
+    const wait = window.setTimeout(() => {
+      if (menuOpen) {
+        const from = new Map([...cards.current!.children].map((card) => [card, card.getBoundingClientRect()]));
+        moved.current = { until: performance.now() + MOVES_MS, from };
+      }
+      setSmall(finished);
+    }, menuOpen ? RESTED_MS : PAUSE_MS);
+    return () => window.clearTimeout(wait);
+  }, [small, finished, menuOpen, taps]);
+
+  // Taps nobody meant for a card buy nothing:
+  // - The menu rises under the finger that opened it. Until the tapping pauses once,
+  //   nothing is bought: a double tap on Upgrades is not a purchase.
+  // - While cards move up, a tap counts only for a card that was under it before, too.
+  const lastTap = useRef(-Infinity);
+  useEffect(() => {
+    if (menuOpen) lastTap.current = performance.now();
+  }, [menuOpen]);
+  const stopStrayTaps = (e: MouseEvent) => {
+    if (e.detail === 0) return; // from the keyboard
+    const stillOpening = e.timeStamp - lastTap.current < PAUSE_MS;
+    lastTap.current = stillOpening ? e.timeStamp : -Infinity;
+    const card = (e.target as Element).closest('.dfui-card');
+    const was = card && e.timeStamp < moved.current.until ? moved.current.from.get(card) : undefined;
+    const slidUnder = was && (e.clientY < was.top || e.clientY > was.bottom);
+    if (stillOpening || slidUnder) e.stopPropagation();
+  };
+
+  // One press, one level: a key held down does not go on buying.
+  const stopHeldKeys = (e: KeyboardEvent) => {
+    if (e.repeat && e.key === 'Enter') e.preventDefault();
+  };
+
+  return (
+    <section
+      id="upgrade-menu"
+      ref={menu}
+      className={`dfui-menu ${menuOpen ? 'dfui-open' : ''}`}
+      aria-label="Upgrades"
+      data-ui
+      onPointerDownCapture={() => setTaps((n) => n + 1)}
+      onClickCapture={stopStrayTaps}
+      onKeyDown={stopHeldKeys}
+    >
+      {/* Keyed by tier so a new tier's list opens at its top, not where the last one was left. */}
+      <div key={tier} ref={cards} className="dfui-menu-cards">
+        <h2 className="dfui-menu-place">{TIERS[tier]?.name}</h2>
+        {slate.map((u) => (
+          <UpgradeCard
+            key={u.name}
+            upgrade={u}
+            level={levels[u.name] ?? 0}
+            affordable={affordable.includes(u.name)}
+            small={small.split(',').includes(u.name)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

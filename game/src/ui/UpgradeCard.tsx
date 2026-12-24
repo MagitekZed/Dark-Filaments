@@ -7,6 +7,8 @@
 //                      second person, no editorializing, no agency.
 //   3. cost          — cost of the NEXT purchase (or "Maxed" / "Owned").
 //   4. level         — current owned level.
+// A finished card shrinks to one row, its name and that word, and keeps its place
+// (UpgradeMenu says when).
 // FORBIDDEN (exhaustively): efficiency badges, MPS/MPC/AC summaries, ROI,
 // speed multipliers, completion %, sort/best-buy/recommended markers, synergy
 // indicators, max-buy/multi-buy buttons, tooltips revealing numeric effects.
@@ -25,8 +27,7 @@
 // card. The persistent clinical one-liners live in ui/clinicalDescriptions.ts
 // (the CLINICAL register — no first/second person, no agency) and are rendered
 // here. The two registers do not cross. T1–T4 are written; an upgrade with no
-// clinical entry renders an empty line (CSS min-height holds the layout height
-// so cards stay uniform) — we never invent prose or borrow the narrator line.
+// clinical entry shows no text — we never invent prose or borrow the narrator line.
 //
 // Tapping an affordable card fires sendBuy(name). A maxed/owned card is inert.
 
@@ -40,9 +41,11 @@ interface UpgradeCardProps {
   upgrade: Upgrade;
   level: number;
   affordable: boolean;
+  /** Finished, and shrunk to one row. */
+  small: boolean;
 }
 
-export function UpgradeCard({ upgrade, level, affordable }: UpgradeCardProps) {
+export function UpgradeCard({ upgrade, level, affordable, small }: UpgradeCardProps) {
   const maxed = level >= upgrade.maxLevels;
   const oneShot = upgrade.maxLevels === 1;
   const nextCost = maxed ? null : cost(upgrade, level);
@@ -59,7 +62,7 @@ export function UpgradeCard({ upgrade, level, affordable }: UpgradeCardProps) {
   }
 
   // Only an affordable, non-maxed card is interactive. A maxed card is inert
-  // (it stays in the sheet until tier transition per the terminal-state rule).
+  // (it stays in the menu until tier transition per the terminal-state rule).
   const interactive = affordable && !maxed;
 
   const onBuy = () => {
@@ -70,27 +73,24 @@ export function UpgradeCard({ upgrade, level, affordable }: UpgradeCardProps) {
     <button
       type="button"
       data-ui
-      className={`dfui-card ${affordable && !maxed ? 'dfui-affordable' : ''}`}
+      className={`dfui-card ${interactive ? 'dfui-affordable' : ''} ${small ? 'dfui-small' : ''}`}
       onClick={onBuy}
       // Not `disabled`: that would drop keyboard focus when a purchase puts the
       // next level out of reach.
       aria-disabled={!interactive}
     >
       {/* 1. name */}
-      <div className="dfui-card-name">{upgrade.name}</div>
-
+      <span className="dfui-card-name">{upgrade.name}</span>
+      <span className="dfui-card-row">
+        {/* 4. current level */}
+        <span className="dfui-card-level">Level {level}</span>
+        {/* 3. cost (or terminal Maxed/Owned) */}
+        <span className={`dfui-card-cost ${terminal ? 'dfui-terminal' : ''}`}>{costText}</span>
+      </span>
       {/* 2. clinical description — the persistent CLINICAL register (Two-voice
           UI). Distinct from the narrator's fading "we" flavor, which relocates
-          to the one-time first-purchase fade-in via NarratorSurface. A missing
-          entry renders empty (the slot holds its layout height). */}
-      <div className="dfui-card-desc">{clinicalDescFor(upgrade.name)}</div>
-
-      <div className="dfui-card-row">
-        {/* 3. cost (or terminal Maxed/Owned) */}
-        <div className={`dfui-card-cost ${terminal ? 'dfui-terminal' : ''}`}>{costText}</div>
-        {/* 4. current level */}
-        <div className="dfui-card-level">L{level}</div>
-      </div>
+          to the one-time first-purchase fade-in via NarratorSurface. */}
+      <span className="dfui-card-desc"><span>{clinicalDescFor(upgrade.name)}</span></span>
     </button>
   );
 }

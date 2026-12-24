@@ -87,10 +87,6 @@ const ECHO_SECONDS = 4;
 // ── how long changes take ──
 const EASE_SECONDS = 1.2;
 const BULGE_EASE_SECONDS = 2.5;
-// The upgrade sheet covers most of a phone, the near part of the arm with it. What the
-// stackables add waits until it has been closed for this long. The bulge and the named
-// structures stand clear above it there and do not wait.
-const RELEASE_DELAY = 0.25;
 
 // ── motion, in seconds per cycle ──
 const CROSS_SECONDS = 120; // a star passing through the arm
@@ -108,7 +104,7 @@ const BLUE_LAG = 18;
 // distance s along it, on its own clock. The periods share no factors, so five
 // clouds never fall into a rhythm.
 const CLOUDS: ReadonlyArray<{ at: Vec3; s: number; every: number }> = [
-  // All in frame at every window shape, the first above a phone's open sheet.
+  // All in frame at every window shape.
   { at: [22, 6.5, 31], s: 50, every: 19 },
   { at: [26, 6, 13], s: 85, every: 23 },
   { at: [12, 6.5, 46], s: 30, every: 29 },
@@ -140,8 +136,6 @@ export interface ArmFrame {
   /** The clock every scene shares, for what T5 shows too. */
   sceneClock: number;
   levels: Record<string, number>;
-  /** The upgrade sheet is open over the scene. */
-  covered: boolean;
   /** Drawing-buffer height and device pixels per CSS pixel, for sprite sizes. */
   bufferHeight: number;
   pixelRatio: number;
@@ -342,7 +336,6 @@ export function createArm(): Arm {
   // ── state that eases from frame to frame ──
   const now: ArmLook = { ...armLook({}), bulge: { ...BULGE_STATES[0] } };
   let settled = false; // the first frame is set, not eased: a restored arm is simply there
-  let sinceUncovered = Infinity;
   let sinceNucleus = 0;
   let clock = 0; // slow wavering only, kept on the CPU
   let flicker = 0; // phase of what flickers or twinkles when tapped
@@ -351,13 +344,10 @@ export function createArm(): Arm {
   const falling = CLOUDS.map(() => -1); // seconds into a fall, or -1
   const fallTakes = CLOUDS.map(() => FALL_SECONDS);
 
-  function ease(target: ArmLook, covered: boolean, dt: number): void {
-    sinceUncovered = covered ? 0 : sinceUncovered + dt;
-    if (!settled || sinceUncovered >= RELEASE_DELAY) {
-      const k = settled ? 1 - Math.exp(-dt / EASE_SECONDS) : 1;
-      for (const key of STACKED) now[key] += (target[key] - now[key]) * k;
-      now.clouds = target.clouds;
-    }
+  function ease(target: ArmLook, dt: number): void {
+    const k = settled ? 1 - Math.exp(-dt / EASE_SECONDS) : 1;
+    for (const key of STACKED) now[key] += (target[key] - now[key]) * k;
+    now.clouds = target.clouds;
     const kb = settled ? 1 - Math.exp(-dt / BULGE_EASE_SECONDS) : 1;
     for (const key of Object.keys(now.bulge) as Array<keyof typeof now.bulge>) {
       now.bulge[key] += (target.bulge[key] - now.bulge[key]) * kb;
@@ -437,9 +427,9 @@ export function createArm(): Arm {
   return {
     group,
 
-    update({ dt, sceneClock, levels, covered, bufferHeight, pixelRatio }) {
+    update({ dt, sceneClock, levels, bufferHeight, pixelRatio }) {
       const target = armLook(levels);
-      ease(target, covered, dt);
+      ease(target, dt);
       halfHeight.value = bufferHeight / 2;
       density.value = pixelRatio;
       clock += dt;

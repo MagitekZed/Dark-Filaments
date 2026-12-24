@@ -4,11 +4,10 @@ import { startProgress, stepProgress, WIND_END, type SolarProgress } from '../..
 import { heliopauseRadius, NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from '../../scene/components/solar/orbits';
 import { FLOW, hollowRadius, windLines } from '../../scene/components/solar/magnetopause';
 
-const SEEN = { covered: false, earth: false };
 /** What `from` has become some seconds later. */
-const run = (from: SolarProgress, levels: Record<string, number>, seconds: number, unseen = SEEN) => {
+const run = (from: SolarProgress, levels: Record<string, number>, seconds: number, earthInView = true) => {
   const now = { ...from };
-  for (let t = 0; t < seconds; t += 0.05) stepProgress(now, levels, unseen, 0.05);
+  for (let t = 0; t < seconds; t += 0.05) stepProgress(now, levels, earthInView, 0.05);
   return now;
 };
 const NOTHING = startProgress({});
@@ -28,13 +27,8 @@ describe('stepProgress', () => {
     expect(later).toMatchObject({ ...THERE, resonance: 0 });
   });
 
-  it('holds everything back while the sheet covers the scene', () => {
-    const now = run(NOTHING, OWNED, 20, { covered: true, earth: false });
-    expect(now).toMatchObject({ wind: 0, belt: 0, beltNext: 0, magnetosphere: 0, heliopause: 0 });
-  });
-
   it('raises the shell around the Earth only once the Earth is in the picture', () => {
-    const away = run(NOTHING, OWNED, 20, { covered: false, earth: true });
+    const away = run(NOTHING, OWNED, 20, false);
     expect(away).toMatchObject({ wind: 7, magnetosphere: 0 });
     expect(run(away, OWNED, 1).magnetosphere).toBeGreaterThan(0);
   });

@@ -48,7 +48,6 @@ export function T4GalacticArm() {
   // Until the first engine snapshot nothing is known to be owned, which is not
   // the same as owning nothing: easing from there would replay every purchase.
   const hydrated = useStore((s) => s.snapshot !== null);
-  const covered = useStore((s) => s.sheetOpen);
   const plain = useStore((s) => s.plainTaps);
   const taps = useTapOwnership();
   const { camera, size, gl } = useThree();
@@ -94,7 +93,7 @@ export function T4GalacticArm() {
     }
 
     const dt = Math.min(delta, MAX_DT);
-    arm.update({ dt, sceneClock: clock.elapsedTime, levels, covered, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
+    arm.update({ dt, sceneClock: clock.elapsedTime, levels, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
   });
 
   return (

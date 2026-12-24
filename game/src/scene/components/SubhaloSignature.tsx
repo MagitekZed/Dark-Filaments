@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useStore } from '../../store'
 import { ANSWERS, SHOWN, type CompanionName } from './dwarf/touches'
 
 // Subhalo — the T3 hidden-channel visual (SD-2: dark matter is inferred, not
@@ -91,8 +90,6 @@ export function SubhaloSignature({
 }: SubhaloSignatureProps) {
   const { camera } = useThree()
   const groupRef = useRef<THREE.Group>(null)
-  // Behind the open upgrade sheet it holds: growing there it would go unseen.
-  const covered = useStore((s) => s.sheetOpen)
 
   const material = useMemo(() => ({
     defines: { FLEXES },
@@ -114,7 +111,7 @@ export function SubhaloSignature({
   const intensity = useRef(freshStart ? 0 : targetIntensity)
 
   useFrame(({ clock }, delta) => {
-    intensity.current += (targetIntensity - intensity.current) * Math.min(1, (covered ? 0 : delta) * 1.5)
+    intensity.current += (targetIntensity - intensity.current) * Math.min(1, delta * 1.5)
     material.uniforms.uIntensity.value = intensity.current
     material.uniforms.uTime.value = clock.elapsedTime
     // Face the camera so the arcs stay tangential to the line of sight.

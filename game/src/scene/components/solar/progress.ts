@@ -42,13 +42,6 @@ const MORE_ARCS_SETTLE = 2;
 const FIRST_SWEEP_SECONDS = 6;
 const NEXT_SWEEP_SECONDS = 2;
 
-/** What keeps a purchase waiting: the upgrade sheet over the scene; or, for the shell
- *  around the Earth, the Earth being out of the picture, or about to leave it. */
-export interface Unseen {
-  covered: boolean;
-  earth: boolean;
-}
-
 export function startProgress(levels: Levels): SolarProgress {
   const level = (name: string) => levels[name] ?? 0;
   const named = (name: string) => (level(name) ? 1 : 0);
@@ -60,32 +53,32 @@ export function startProgress(levels: Levels): SolarProgress {
   };
 }
 
-/** Carries `now` on by dt seconds. */
-export function stepProgress(now: SolarProgress, levels: Levels, unseen: Unseen, dt: number): void {
-  const step = unseen.covered ? 0 : dt;
+/** Carries `now` on by dt seconds. The shell around the Earth begins only while the Earth
+ *  is in the picture and about to stay there. */
+export function stepProgress(now: SolarProgress, levels: Levels, earthInView: boolean, dt: number): void {
   const windBefore = now.wind, couplingBefore = now.coupling;
   for (const [key, name] of EASED) {
     const goal = levels[name] ?? 0, from = now[key];
-    if (key === 'magnetosphere' && from === 0 && unseen.earth) continue;
-    now[key] = Math.min(goal, from + step * Math.max((goal - from) / MORE_LEVELS_SECONDS, 1 / FIRST_LEVEL_SECONDS));
+    if (key === 'magnetosphere' && from === 0 && !earthInView) continue;
+    now[key] = Math.min(goal, from + dt * Math.max((goal - from) / MORE_LEVELS_SECONDS, 1 / FIRST_LEVEL_SECONDS));
   }
   now.reaching = Math.min(1, (levels['Stellar Coupling'] ?? 0) - now.coupling);
-  const standOut = now.coupling > couplingBefore ? step / ARCS_RISE_SECONDS : -step / (now.coupling > 1 ? MORE_ARCS_SETTLE : FIRST_ARCS_SETTLE);
+  const standOut = now.coupling > couplingBefore ? dt / ARCS_RISE_SECONDS : -dt / (now.coupling > 1 ? MORE_ARCS_SETTLE : FIRST_ARCS_SETTLE);
   now.couplingNew = Math.min(1, Math.max(0, now.couplingNew + standOut));
-  for (const [key, name, seconds] of NAMED) now[key] = Math.min(levels[name] ? 1 : 0, now[key] + step / seconds);
+  for (const [key, name, seconds] of NAMED) now[key] = Math.min(levels[name] ? 1 : 0, now[key] + dt / seconds);
 
   const belt = levels[BELT] ?? 0;
   if (belt < now.beltNext) {
     now.belt = now.beltNext = belt;
     now.sweep = 1;
-  } else if (now.sweep >= 1 && belt > now.belt && step > 0) {
+  } else if (now.sweep >= 1 && belt > now.belt && dt > 0) {
     now.beltNext = belt;
     now.sweep = 0;
   }
-  now.sweep = Math.min(1, now.sweep + step / (now.belt === 0 ? FIRST_SWEEP_SECONDS : NEXT_SWEEP_SECONDS));
+  now.sweep = Math.min(1, now.sweep + dt / (now.belt === 0 ? FIRST_SWEEP_SECONDS : NEXT_SWEEP_SECONDS));
   if (now.sweep >= 1) now.belt = now.beltNext;
 
-  const out = step * GUST_SPEED;
+  const out = dt * GUST_SPEED;
   now.windFront = now.wind <= 0 ? 0 : Math.min(WIND_END, now.windFront + out);
   // A level at rest is a whole number: one more sends the next gust.
   now.gust = now.wind > windBefore && Number.isInteger(windBefore) ? 0 : Math.min(WIND_END, now.gust + out);

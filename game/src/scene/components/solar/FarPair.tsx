@@ -30,7 +30,7 @@ const PLUTO_BODY: PlanetProps = {
 const NEPTUNE_PATH = roundPath(NEPTUNE.radius);
 
 // The worlds come into view, then both paths are drawn, each from where it passes
-// nearest the middle of the picture. They stand out for some seconds before they settle.
+// nearest the sun in the picture. They stand out for some seconds before they settle.
 const seconds = (now: SolarProgress) => now.resonance * RESONANCE_SECONDS;
 const seen = (now: SolarProgress) => smootherstep(seconds(now) / 2.2);
 /** 0..1, how far the two paths stand out from everything else drawn along an orbit. */
@@ -43,16 +43,17 @@ const isDrawn = (now: SolarProgress) => now.resonance >= 1 || prefersReducedMoti
 const drawn = (now: SolarProgress) => Math.PI * 2 * (isDrawn(now) ? 1 : smoothstep(seconds(now), 0.4, 8));
 const drawing = (now: SolarProgress) => (isDrawn(now) ? 0 : 1 - smoothstep(seconds(now), 7.8, 9));
 
-const at = new Vector3();
+const at = new Vector3(), sun = new Vector3();
 /** In half heights of the picture; T1's sun is a tenth of one. */
 const CLEAR_OF_SUN = 0.15;
 
-/** The angle at which a path passes nearest the middle of the picture, clear of the sun. */
-function nearestMiddle(path: Path, system: Group, camera: Camera, aspect: number): number {
+/** The angle at which a path is seen to pass nearest the sun, and clear of it. */
+function nearestSun(path: Path, system: Group, camera: Camera, aspect: number): number {
   let best = 0, least = Infinity;
+  sun.setFromMatrixPosition(system.matrixWorld).project(camera);
   for (let e = 0; e < Math.PI * 2; e += 0.05) {
     system.localToWorld(pointOn(path, e, at)).project(camera);
-    const away = Math.hypot(at.x * aspect, at.y);
+    const away = Math.hypot((at.x - sun.x) * aspect, at.y - sun.y);
     if (at.z < 1 && away > CLEAR_OF_SUN && away < least) [best, least] = [e, away];
   }
   return best;
@@ -78,8 +79,8 @@ export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
     const now = solarNow(clock, gl), t = clock.elapsedTime;
     if (!now || !system.current || !neptune.current || !pluto.current) return;
     if (now.resonance > 0 && !begun) {
-      neptuneFrom.value = nearestMiddle(NEPTUNE_PATH, system.current, camera, size.width / size.height);
-      plutoFrom.value = nearestMiddle(PLUTO_PATH, system.current, camera, size.width / size.height);
+      neptuneFrom.value = nearestSun(NEPTUNE_PATH, system.current, camera, size.width / size.height);
+      plutoFrom.value = nearestSun(PLUTO_PATH, system.current, camera, size.width / size.height);
     }
     begun = now.resonance > 0;
     neptune.current.visible = pluto.current.visible = begun;

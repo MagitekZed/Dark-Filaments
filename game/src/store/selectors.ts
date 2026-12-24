@@ -2,7 +2,7 @@
 //
 // Components subscribe with useStore(selectMass) etc. — narrow slices, no
 // whole-snapshot subscriptions, so an engine tick that changes mass does not
-// re-render the upgrade sheet.
+// re-render the upgrade menu.
 
 import type { GameStore } from './index';
 
@@ -40,6 +40,9 @@ export const selectConsolidation = (s: GameStore): { value: number; threshold: n
 });
 
 export const selectAffordable = (s: GameStore): string[] => s.snapshot?.affordable ?? [];
+
+/** Something is within reach that has never been bought. */
+export const selectSomethingNew = (s: GameStore): boolean => !!s.snapshot?.affordable.some((name) => !s.snapshot!.levels[name]);
 
 export const selectCausalConnections = (s: GameStore): number => s.snapshot?.causalConnections ?? 0;
 

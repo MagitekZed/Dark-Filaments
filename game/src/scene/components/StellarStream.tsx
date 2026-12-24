@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useStore } from '../../store'
 import { sparkTexture } from './discTexture'
 import { STREAMS, streamLength, streamStars } from './dwarfStars'
 import { rippling } from './dwarf/answering'
@@ -40,8 +39,6 @@ const FADE_IN_SECONDS = 7
 export function StellarStream({ name, freshStart = false }: StellarStreamProps) {
   const texture = useMemo(() => sparkTexture(), [])
   const matRef = useRef<THREE.PointsMaterial>(null)
-  // Behind the open upgrade sheet it waits: arriving there it would go unseen.
-  const covered = useStore((s) => s.sheetOpen)
   const elapsed = useRef(0)
   const { pos: positions, col: colors, cells } = useMemo(() => {
     const { along, ...stars } = streamStars(STREAMS[name]), cellsLong = streamLength(STREAMS[name]) / CELL
@@ -53,7 +50,7 @@ export function StellarStream({ name, freshStart = false }: StellarStreamProps) 
   // Fade in on fresh purchase; restored streams start at full opacity.
   useFrame((_, delta) => {
     if (!matRef.current) return
-    if (!covered) elapsed.current += delta
+    elapsed.current += delta
     const t = freshStart ? Math.min(1, elapsed.current / FADE_IN_SECONDS) : 1
     SHOWN.streams[name] = t * t * (3 - 2 * t)
     matRef.current.opacity = 0.9 * SHOWN.streams[name]

@@ -1,6 +1,6 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Four tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// Five tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
 // `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
@@ -9,10 +9,13 @@
 // return-straight-in rule), then the whole player loop runs:
 //   1. boot → T1 game chrome is visible, no title
 //   2. a tap on the scene raises the mass readout
-//   3. opening the upgrade sheet and buying an affordable card increments its
-//      level (L0 → L1) and drops mass
+//   3. opening the upgrade menu and buying an affordable card increments its
+//      level (0 → 1) and drops mass
 //   4. reload restores the owned level (exercises G3 persistence)
 //   5. the Consolidate gate fires a T1 → T2 tier transition
+//
+// The scene goes on taking taps beside the open menu, a finished card shrinks to one row,
+// and the keyboard closes the menu.
 //
 // A purchase outlives a page that is thrown away, and an older tab goes on from it.
 // A save it cannot read it leaves alone, and keeps its own universe on screen.
@@ -40,7 +43,7 @@ import type { SavePayloadV5, EngineState } from '../../engine';
 
 const LOCAL_KEY = 'dark-filaments:save:v1';
 
-// A buyable T1 stackable we assert L0 → L1 on. Solar Wind is the cheapest T1
+// A buyable T1 stackable we assert level 0 → 1 on. Solar Wind is the cheapest T1
 // upgrade (initCost 0.012) and starts at level 0 in the seed.
 const BUY_UPGRADE = 'Solar Wind';
 
@@ -168,8 +171,8 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
     .poll(async () => readMass(page), { timeout: 10_000, message: 'mass should rise after taps' })
     .toBeGreaterThan(massBefore);
 
-  // ---- 3. a purchase increments a level (L0 → L1) and spends mass --------
-  // Quick taps on Upgrades open the sheet, and buy nothing as a card rises under them.
+  // ---- 3. a purchase increments a level (0 → 1) and spends mass ----------
+  // Quick taps on Upgrades open the menu, and buy nothing as a card rises under them.
   // The taps carry their own times, 100 ms apart, so a slow machine cannot spread them out.
   const label = (await page.locator('.dfui-upgrade-hit').boundingBox())!;
   await page.evaluate(
@@ -186,26 +189,23 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   );
   const card = cardNamed(page, BUY_UPGRADE);
   await expect(card).toBeVisible({ timeout: 10_000 });
-  // Pre-buy: every level reads L0.
-  await page.waitForTimeout(600); // a purchase would show by now, and the sheet takes taps again
-  await expect(page.locator('.dfui-card-level')).toHaveText(Array(7).fill('L0'));
+  // Pre-buy: every level reads 0.
+  await page.waitForTimeout(600); // a purchase would show by now, and the menu takes taps again
+  await expect(page.locator('.dfui-card-level')).toHaveText(Array(7).fill('Level 0'));
 
   const massBeforeBuy = await readMass(page);
   await card.click();
 
-  // Post-buy: level reads L1 — the AUTHORITATIVE proof of purchase (the worker
+  // Post-buy: level reads 1 — the AUTHORITATIVE proof of purchase (the worker
   // validated cost, decremented mass, incremented the level, and the snapshot
   // reconciled it). This is the load-bearing purchase assertion.
-  await expect(card.locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });
+  await expect(card.locator('.dfui-card-level')).toHaveText('Level 1', { timeout: 10_000 });
 
   // Mass spend: the displayed counter must NOT rise after the buy. We do not tap
   // post-buy, and Solar Wind L1 passive income (mps 0.00013/s) is far below the
   // 0.001 display precision over the wait, so the value drops or holds.
   await page.waitForTimeout(1500);
   expect(await readMass(page)).toBeLessThanOrEqual(massBeforeBuy);
-
-  // Close the sheet before reloading (tidy; the close-zone is the scrim).
-  await page.locator('.dfui-sheet-close-zone').click();
 
   // ---- 4. reload restores the owned level --------------------------------
   // A purchase is saved at once, not at the next autosave (10 s).
@@ -222,43 +222,64 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
             return -1;
           }
         }, LOCAL_KEY),
-      { timeout: 2_000, message: 'the purchase (Solar Wind L1) should be saved already' },
+      { timeout: 2_000, message: 'the purchase (Solar Wind level 1) should be saved already' },
     )
     .toBe(1);
 
   await page.reload();
   await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
 
-  // Re-open the sheet → the owned level persisted (L1, not reset to L0).
+  // Re-open the menu → the owned level persisted (1, not reset to 0).
   await page.locator('.dfui-upgrade-hit').click();
   const cardAfter = cardNamed(page, BUY_UPGRADE);
-  await expect(cardAfter.locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });
-  await page.locator('.dfui-sheet-close-zone').click();
+  await expect(cardAfter.locator('.dfui-card-level')).toHaveText('Level 1', { timeout: 10_000 });
 
   // ---- 5. a forced consolidation fires a T1 → T2 tier transition ---------
   // The seed put consolidation at threshold, so the Consolidate affordance is
   // present. (Buying Solar Wind adds 0 consolidation, so the gate stays open.)
   const consolidateBtn = page.locator('.dfui-consolidate-btn');
   await expect(consolidateBtn).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600); // it takes no taps while the menu moves
   await consolidateBtn.click();
+  // The move to the next tier has the whole window.
+  await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'false');
 
   // After the tier-up the engine advances to T2. The clearest engine-truth
-  // assertion available to the smoke is the T2 upgrade slate: re-open the sheet
+  // assertion available to the smoke is the T2 upgrade slate: re-open the menu
   // and assert a T2-only upgrade card appears (Stellar Kinematics is the first
   // T2 stackable; it never exists in the T1 slate). Its presence proves the
   // worker recomposed carry and switched the active tier to 2.
-  await expect
-    .poll(
-      async () => {
-        // Re-open the sheet each poll (a tier transition may re-render / the
-        // sheet may have been left closed); the hit target is idempotent.
-        const hit = page.locator('.dfui-upgrade-hit');
-        if (await hit.isVisible()) await hit.click();
-        return cardNamed(page, 'Stellar Kinematics').count();
-      },
-      { timeout: 15_000, message: 'T2 slate (Stellar Kinematics) should appear after consolidation' },
-    )
-    .toBeGreaterThan(0);
+  await page.locator('.dfui-upgrade-hit').click();
+  await expect(cardNamed(page, 'Stellar Kinematics')).toBeVisible({ timeout: 15_000 });
+});
+
+test('beside the open menu the scene takes taps, a finished card shrinks, and Escape closes it', async ({ page }) => {
+  await seedSave(page);
+  await page.goto('/');
+  await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
+  const upgrades = page.locator('.dfui-upgrade-hit');
+  // Nothing has been bought yet, and most of it is within reach.
+  await expect(upgrades).toHaveClass(/dfui-something-new/);
+  await upgrades.click();
+  await expect(page.getByRole('heading', { name: 'Solar System' })).toBeVisible();
+
+  const massBefore = await readMass(page);
+  for (let i = 0; i < 20; i++) await page.mouse.click(120, 200);
+  await expect.poll(async () => readMass(page), { timeout: 10_000 }).toBeGreaterThan(massBefore);
+  await expect(upgrades).toHaveAttribute('aria-expanded', 'true');
+
+  const card = cardNamed(page, 'Orbital Resonance'); // bought once
+  await card.click();
+  await expect(card.locator('.dfui-card-cost')).toHaveText('Owned', { timeout: 10_000 });
+  const whole = (await card.boundingBox())!.height;
+  await expect(card).toHaveClass(/dfui-small/, { timeout: 10_000 });
+  await expect(card.locator('.dfui-card-desc')).toBeHidden();
+  expect((await card.boundingBox())!.height).toBeLessThan(whole * 0.7);
+
+  await page.keyboard.press('Escape');
+  await expect(upgrades).toHaveAttribute('aria-expanded', 'false');
+  await expect(upgrades).toBeFocused();
+  await expect(card).toBeHidden();
 });
 
 test('a purchase outlives a page thrown away, and an older tab goes on from it', async ({ context }) => {
@@ -274,13 +295,13 @@ test('a purchase outlives a page thrown away, and an older tab goes on from it',
   await newer.goto('/');
   await newer.locator('.dfui-upgrade-hit').click();
   await cardNamed(newer, BUY_UPGRADE).click();
-  await expect(level(newer)).toHaveText('L1', { timeout: 10_000 });
+  await expect(level(newer)).toHaveText('Level 1', { timeout: 10_000 });
   // Closes without an unload event, as a phone does.
   await newer.close();
 
   await setVisibility(older, 'visible');
   await older.locator('.dfui-upgrade-hit').click();
-  await expect(level(older)).toHaveText('L1', { timeout: 10_000 });
+  await expect(level(older)).toHaveText('Level 1', { timeout: 10_000 });
 
   // A newer version of the game has been played in another tab meanwhile.
   await setVisibility(older, 'hidden');
@@ -291,7 +312,7 @@ test('a purchase outlives a page thrown away, and an older tab goes on from it',
   }, LOCAL_KEY);
   await setVisibility(older, 'visible');
   await cardNamed(older, BUY_UPGRADE).click();
-  await expect(level(older)).toHaveText('L2', { timeout: 10_000 });
+  await expect(level(older)).toHaveText('Level 2', { timeout: 10_000 });
   await older.waitForTimeout(500);
   const kept = await older.evaluate((key) => window.localStorage.getItem(key), LOCAL_KEY);
   expect(JSON.parse(kept!)).toMatchObject({ version: 6 });
@@ -307,7 +328,7 @@ test("a newer version's save survives a visit from this one", async ({ page }) =
   for (let i = 0; i < 12; i++) await page.mouse.click(200, 200);
   await page.locator('.dfui-upgrade-hit').click();
   await cardNamed(page, BUY_UPGRADE).click();
-  await expect(cardNamed(page, BUY_UPGRADE).locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });
+  await expect(cardNamed(page, BUY_UPGRADE).locator('.dfui-card-level')).toHaveText('Level 1', { timeout: 10_000 });
   await page.waitForTimeout(500);
   expect(await page.evaluate((key) => window.localStorage.getItem(key), LOCAL_KEY)).toBe(theirs);
 });

@@ -19,6 +19,7 @@ import { sceneParamsForTier } from '../sceneParams';
 import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type Nesting, type Placement, type Pose } from '../transitions/nestedMove';
 import { nestingFor } from '../transitions/nestings';
 import { prefersReducedMotion } from './reducedMotion';
+import { RoomForMenu } from './room';
 
 // Before the move starts the incoming scene's shaders are compiled off the main
 // thread, then it is drawn unseen for a couple of frames to upload its buffers.
@@ -68,6 +69,7 @@ function aim(camera: THREE.PerspectiveCamera, pose: Pose, rig: THREE.Perspective
   camera.quaternion.copy(pose.quaternion);
   camera.fov = pose.fov;
   camera.aspect = rig.aspect;
+  camera.view = rig.view;
   camera.near = rig.near;
   camera.far = far;
   camera.updateProjectionMatrix();
@@ -124,6 +126,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   );
 
   const moveRef = useRef<Move | null>(null);
+  const room = useMemo(() => new RoomForMenu(), []);
   const tmp = useMemo(
     () => ({
       pose: makePose(), oldPose: makePose(),
@@ -138,8 +141,11 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     const incoming = incomingId != null ? handles.get(incomingId) : undefined;
 
     const aspect = size.width / Math.max(1, size.height);
+    // A tier-up has the whole window.
+    room.step(delta, current.tier, size.width, size.height, !!incoming);
     for (const h of incoming ? [current, incoming] : [current]) {
       if (h.camera.aspect !== aspect) h.camera.aspect = aspect;
+      room.apply(h.camera, size.width, size.height);
       h.camera.updateProjectionMatrix();
       h.camera.updateMatrixWorld();
     }

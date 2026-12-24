@@ -8,8 +8,6 @@
 //
 // freshStart: a structure bought while the scene is on screen fades in; one
 // restored from a save is simply there. The rule lives in oneShotReconcile.ts.
-// What is bought is reported a moment after the upgrade sheet has closed
-// (useUncovered.ts).
 //
 // Engine-import seam (§4.1): the scene keeps its own catalog of one-shot NAMES
 // (in oneShotReconcile.ts) rather than importing UPGRADES from the engine
@@ -18,7 +16,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { useSceneLevels } from './useEngineScene';
-import { useUncovered } from './useUncovered';
 import { ONE_SHOT_NAMES, reconcileOneShots, type OneShotLedger, type OneShotMount } from './oneShotReconcile';
 
 export type { OneShotMount };
@@ -31,7 +28,6 @@ export function useNamedOneShots(tier: number): OneShotMount[] {
   // yet, not because nothing is owned. Looking then would make a restored save's
   // structures seem newly bought a moment later.
   const hydrated = useStore((s) => s.snapshot !== null);
-  const uncovered = useUncovered();
   const names = useMemo(() => ONE_SHOT_NAMES[tier] ?? EMPTY_NAMES, [tier]);
 
   const ledgerRef = useRef<OneShotLedger>(null);
@@ -44,12 +40,11 @@ export function useNamedOneShots(tier: number): OneShotMount[] {
       ledgerRef.current = null;
       tierRef.current = tier;
     }
-    if (ledgerRef.current && !uncovered) return;
     const owned = names.filter((n) => (levels[n] ?? 0) >= 1);
     const next = reconcileOneShots(ledgerRef.current, owned);
     ledgerRef.current = next;
     setMounts([...next].map(([name, freshStart]) => ({ name, freshStart })));
-  }, [tier, levels, names, hydrated, uncovered]);
+  }, [tier, levels, names, hydrated]);
 
   return mounts;
 }

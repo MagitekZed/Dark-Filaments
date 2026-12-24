@@ -49,9 +49,6 @@ const UNDER_READOUTS = 'var(--df-under-readouts)';
 const ARRIVAL_TOP = `clamp(${UNDER_READOUTS}, 15%, 160px)`;
 // How fast a purchase line leaves when a tier arrival needs the surface.
 const YIELD_FADE_MS = 500;
-// Purchase lines wait for the upgrade sheet to close, on every screen: what they speak
-// of comes into the scene then (useNamedOneShots.ts).
-const AFTER_SHEET_MS = 250;
 // Magnetosphere speaks of a shell around the Earth, which rises once the Earth comes
 // into the picture. Its line waits for that, but not for ever.
 const WAITS_FOR_THE_EARTH = 'Magnetosphere';
@@ -62,7 +59,7 @@ const WAIT_AT_MOST_MS = 18000;
 // readouts, like the arrival lines; the others are centered on their height, unless
 // that would lift them into the readouts. Each upgrade hashes deterministically to one
 // slot. Slots are EDGE-PINNED (a margin in from the left or right edge, text aligned to
-// that edge) and the width is capped in vw, so the whole line is on screen at any width.
+// that edge) and the width is capped, so the whole line is on screen at any width.
 const CENTERED_BELOW_READOUTS = (percent: number) => ({
   top: `${percent}%`,
   transform: `translateY(max(-50%, calc(${UNDER_READOUTS} - ${percent}dvh)))`,
@@ -87,6 +84,10 @@ const HAS_ITS_OWN_PLACE: Record<string, (typeof FP_POSITIONS)[number]> = {
   'Wolf-Rayet Star': HANGS_AT(27),
   'Globular Cluster': HANGS_AT(36),
 };
+
+// Above the open menu on a phone the picture has moved up to where the slots are: there
+// every line hangs from right under the readouts.
+const OVER_THE_MENU = { top: UNDER_READOUTS, transform: undefined };
 
 function slotForKey(key: string): number {
   let h = 2166136261 >>> 0;
@@ -115,6 +116,7 @@ export function NarratorSurface() {
   const timersRef = useRef<number[]>([]);
   const waitingSinceRef = useRef<number | null>(null);
 
+  const { right: besideMenu, bottom: overMenu } = useStore((s) => s.menuCover);
   const [active, setActive] = useState<NarratorLine | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const activeRef = useRef<NarratorLine | null>(null);
@@ -130,16 +132,12 @@ export function NarratorSurface() {
   const playNextRef = useRef<() => void>(() => {});
 
   const playNext = useCallback(() => {
-    const covered = storeApi.getState().sheetOpen;
     const waits = (line: NarratorLine) => {
-      if (line.kind === 'arrival') return false;
-      if (covered) return true;
       if (line.source !== WAITS_FOR_THE_EARTH || !shellAwaited()) return false;
       waitingSinceRef.current ??= Date.now();
       return Date.now() - waitingSinceRef.current < WAIT_AT_MOST_MS;
     };
-    // Under the sheet the shell cannot begin either, so that time does not count.
-    if (covered || !queueRef.current.some((line) => line.source === WAITS_FOR_THE_EARTH)) waitingSinceRef.current = null;
+    if (!queueRef.current.some((line) => line.source === WAITS_FOR_THE_EARTH)) waitingSinceRef.current = null;
     const next = queueRef.current.find((line) => !waits(line));
     if (!next) {
       playingRef.current = false;
@@ -147,7 +145,7 @@ export function NarratorSurface() {
       setActive(null);
       setPhase('idle');
       clearTimers();
-      if (!covered && queueRef.current.length > 0) {
+      if (queueRef.current.length > 0) {
         timersRef.current.push(window.setTimeout(() => playNextRef.current(), LOOK_AGAIN_MS));
       }
       return;
@@ -189,16 +187,6 @@ export function NarratorSurface() {
     },
     [playNext, clearTimers],
   );
-
-  // The sheet closed: anything it was holding back can start.
-  const sheetOpen = useStore((st) => st.sheetOpen);
-  useEffect(() => {
-    if (sheetOpen) return;
-    const t = window.setTimeout(() => {
-      if (!playingRef.current && queueRef.current.length > 0) playNextRef.current();
-    }, AFTER_SHEET_MS);
-    return () => window.clearTimeout(t);
-  }, [sheetOpen]);
 
   // Another universe has taken this one's place (its clock went back), or the scene has
   // been cut to another tier (no tier-up came with it): the lines still waiting, and the
@@ -255,7 +243,7 @@ export function NarratorSurface() {
     if (!el || !active) return;
     const arrival = active.kind === 'arrival';
     const fadeTo = (opacity: number, ms: number, ease: string) => {
-      el.style.transition = `opacity ${ms}ms ${ease}`;
+      el.style.transition = `opacity ${ms}ms ${ease}, top var(--df-menu-moves), transform var(--df-menu-moves)`;
       el.style.opacity = String(opacity);
     };
     if (phase === 'fading-in') {
@@ -273,7 +261,8 @@ export function NarratorSurface() {
   if (!active) return null;
 
   const tierUp = active.kind === 'arrival';
-  const pos = tierUp ? null : (HAS_ITS_OWN_PLACE[active.source] ?? FP_POSITIONS[slotForKey(active.source)]);
+  const slot = HAS_ITS_OWN_PLACE[active.source] ?? FP_POSITIONS[slotForKey(active.source)];
+  const pos = tierUp ? null : overMenu ? { ...slot, ...OVER_THE_MENU } : slot;
   // The size of an arrival line depends on the window (chrome.css).
   const arrivalClass = active.text.length > 120 ? 'dfui-arrival dfui-arrival-long' : 'dfui-arrival';
 
@@ -281,13 +270,13 @@ export function NarratorSurface() {
     <div
       style={{
         position: 'fixed',
-        inset: 0,
+        inset: `0 ${besideMenu}px 0 0`,
         pointerEvents: 'none',
-        // Under the chrome (4), so an opening sheet slides over a line, not under it.
-        zIndex: 3,
+        zIndex: 3, // under the chrome (4)
         userSelect: 'none',
         WebkitUserSelect: 'none',
       }}
+      className={`dfui-narrator ${besideMenu ? 'dfui-beside-menu' : ''}`}
       aria-hidden
     >
       <div
@@ -299,7 +288,7 @@ export function NarratorSurface() {
           left: tierUp ? '50%' : pos!.side === 'left' ? '6%' : undefined,
           right: tierUp ? undefined : pos!.side === 'right' ? '6%' : undefined,
           transform: tierUp ? 'translateX(-50%)' : pos!.transform,
-          maxWidth: tierUp ? '720px' : 'min(340px, 62vw)',
+          maxWidth: tierUp ? '720px' : 'min(340px, 62%)',
           width: tierUp ? '92%' : undefined,
           textAlign: tierUp ? 'center' : pos!.side,
           fontFamily: "'Cormorant Garamond', 'Cormorant', Georgia, serif",

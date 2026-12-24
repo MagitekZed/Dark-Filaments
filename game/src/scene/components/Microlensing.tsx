@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
-import { useStore } from '../../store'
+import { acrossFreePart } from '../stage/room'
 
 export interface MicrolensTarget {
   /** World-space position of a potential lens star. */
@@ -31,14 +31,13 @@ interface MicrolensingProps {
 // distributed gaps), pick a random lens star in view, and send a mote of
 // light around it that swells and fades over ~2.5s. Idle time between
 // events shrinks with level: 45s average at first, L14 → ~24s, L25 → 18s,
-// L99 → ~9s. One always plays soon after a level is bought, once the
-// upgrade sheet is out of the way.
+// L99 → ~9s. One always plays right after a level is bought.
 
 const EVENT_DURATION = 2.5  // seconds
 const BASELINE_IDLE = 18.0  // seconds between events at L25
 const LONGEST_IDLE = 45.0
-const AFTER_PURCHASE_S = 1.5 // time for the sheet to slide away
-const IN_VIEW = 0.85        // of the half-width and half-height of the picture
+const AFTER_PURCHASE_S = 0.2
+const IN_VIEW = 0.85        // of the half-width and half-height of the picture beside the menu
 
 interface MicrolensEvent {
   id: number
@@ -60,19 +59,19 @@ function peakOpacityForLevel(level: number): number {
 }
 
 export function Microlensing({ lensStars, level }: MicrolensingProps) {
-  const { camera } = useThree()
-  const sheetOpen = useStore((s) => s.sheetOpen)
+  const camera = useThree((s) => s.camera), get = useThree((s) => s.get)
   const [events, setEvents] = useState<MicrolensEvent[]>([])
   const nextIdRef = useRef(0)
   const shownLevelRef = useRef(0)
 
   useEffect(() => {
-    if (level <= 0 || sheetOpen) return
+    if (level <= 0) return
     let next = 0
 
     const play = () => {
+      const { width, height } = get().size
       const inView = lensStars
-        .map((lens) => ({ lens, at: new THREE.Vector3().fromArray(lens.position).project(camera) }))
+        .map((lens) => ({ lens, at: acrossFreePart(new THREE.Vector3().fromArray(lens.position).project(camera), width, height) }))
         .filter(({ at }) => at.z < 1 && Math.abs(at.x) < IN_VIEW && Math.abs(at.y) < IN_VIEW)
         .sort((a, b) => Math.hypot(a.at.x, a.at.y) - Math.hypot(b.at.x, b.at.y))
       if (inView.length > 0) {
@@ -108,7 +107,7 @@ export function Microlensing({ lensStars, level }: MicrolensingProps) {
 
     schedule()
     return () => window.clearTimeout(next)
-  }, [level, lensStars, sheetOpen, camera])
+  }, [level, lensStars, camera, get])
 
   if (level <= 0 || events.length === 0) return null
 
