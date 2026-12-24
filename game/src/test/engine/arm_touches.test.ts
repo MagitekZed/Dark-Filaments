@@ -199,7 +199,7 @@ describe('the answers', () => {
 });
 
 describe('the motes', () => {
-  const PLAIN = { motion: 0, born: 0, reach: 1 }, FULL = { motion: 1, born: 1, reach: 1 };
+  const PLAIN = { motion: 0, born: 0 }, FULL = { motion: 1, born: 1 };
   const HERE = new Vector3(...armPoint(30));
   const sent = (touch: Touch, power = PLAIN) => {
     const m = new ArmMotes();

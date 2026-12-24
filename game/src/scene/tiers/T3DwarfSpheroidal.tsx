@@ -67,8 +67,6 @@ const FIRST_TRAIL = 0.07, LONGER_TRAIL = 0.17
 const BEAT = 1.15
 /** A clear blue, which no star here has. */
 const MOTE: Rgb = [0.42, 1.0, 2.1], LANDING: Rgb = [0.8, 1.25, 2.0]
-/** Share of the way things move for someone who has asked for less of that. */
-const STILLER = 0.2
 
 /** What T3 makes of a tap: it answers to what it touches (dwarf/touches.ts), and to the two
  *  upgrades that strengthen it. RR Lyrae gives more motes with longer trails, whose light
@@ -79,7 +77,7 @@ function useTaps(pulsators: number, stream: boolean) {
   const plain = useStore((s) => s.plainTaps)
   const owned = useRef({ pulsators, stream })
   useEffect(() => void (owned.current = { pulsators, stream }), [pulsators, stream])
-  useFrame((_, delta) => stepAnswers(Math.min(delta, 0.1), prefersReducedMotion() ? STILLER : 1))
+  useFrame((_, delta) => stepAnswers(Math.min(delta, 0.1), prefersReducedMotion() ? 0 : 1))
   return useMemo(() => {
     if (plain) return {}
     const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) =>

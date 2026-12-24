@@ -34,6 +34,8 @@ export const FRAME = {
    *  y: how far around it has got. z: how bright the rock behind it still is, brightest
    *  the first time. w: how much of the new rock is there. */
   uSweep: { value: new THREE.Vector4() },
+  /** 1, or 0 for rocks that a tap lights up but does not move. */
+  uGives: { value: 1 },
   /** xyz: a planet the wind goes around. w: how far in front of it. */
   uHollows: { value: SHELLS.map(() => new THREE.Vector4()) },
 };
@@ -77,6 +79,7 @@ export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProg
     FRAME.uHollows.value[i].set(Math.cos(a) * planet.orbitRadius, 0, Math.sin(a) * planet.orbitRadius, size * Math.min(1, 4 * strength(progress)));
   }
   const still = prefersReducedMotion();
+  FRAME.uGives.value = still ? 0 : 1;
   const { photons, heliopause, sweep } = progress;
   light.set(photons >= 1 || still ? 1e3 : Math.max(0, photons - LEAVES_AT) * 9 * LIGHT_SPEED, still ? smootherstep(photons) : photons > LEAVES_AT ? 1 : 0);
   // An edge that comes out past the planets, fast, then settles back a little from where

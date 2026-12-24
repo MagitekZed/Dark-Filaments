@@ -50,7 +50,7 @@ export function leanTo(at: Vector3, reach: number): void {
   press(lean);
 }
 
-/** @param moves 1, or less to keep everything nearer its place */
+/** @param moves 1, or 0 to light the stars up where they are */
 export function stepLeans(dt: number, moves: number): void {
   const swings = leans.map((l) => {
     stepSpot(l, SWINGS, dt);

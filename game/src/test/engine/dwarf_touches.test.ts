@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Quaternion, ShaderLib, Vector2, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 import { alongStream, COMPANIONS, STREAMS, streamLength } from '../../scene/components/dwarfStars';
 import { rippling, tidal } from '../../scene/components/dwarf/answering';
-import { leaningPoints, leanOf, leanTo } from '../../scene/components/dwarf/lean';
+import { leaningPoints, leanOf, LEANS_NOW, leanTo } from '../../scene/components/dwarf/lean';
 import { CELL, Ripples } from '../../scene/components/dwarf/ripples';
 import { ANSWERS, DRACO_BENDS, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
 import { arcsAt } from '../../scene/components/dwarf/arcs';
@@ -158,16 +158,16 @@ describe('the old stars', () => {
     for (const s of stars) expect(leanOf(s, s, eye.position, new Vector3()).y).toBeLessThan(-0.08);
   });
 
-  it('move less for someone who has asked for that', () => {
+  it('light up where they are for someone who has asked for less movement', () => {
     const star = new Vector3(0, 3, 0);
     leanTo(new Vector3(), 5);
-    let most = 0;
+    let light = 0;
     for (let i = 0; i < 120; i++) {
-      stepAnswers(1 / 60, 0.2);
-      most = Math.max(most, leanOf(star, star, eye.position, new Vector3()).length());
+      stepAnswers(1 / 60, 0);
+      light = Math.max(light, ...LEANS_NOW.uLeanHow.value.map((how) => how.w));
+      expect(leanOf(star, star, eye.position, new Vector3()).length()).toBe(0);
     }
-    expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThan(0.12);
+    expect(light).toBeGreaterThan(0.5);
   });
 });
 

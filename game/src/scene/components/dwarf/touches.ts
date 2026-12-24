@@ -148,7 +148,7 @@ export const ANSWERS = {
   crowd: 0,
 };
 
-/** Carries every answer on by dt seconds. */
+/** Carries every answer on by dt seconds.  @param moves 1, or 0 to answer with light alone */
 export function stepAnswers(dt: number, moves = 1): void {
   ANSWERS.moves.value = moves;
   stepLeans(dt, moves);

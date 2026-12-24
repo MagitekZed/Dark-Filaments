@@ -10,6 +10,7 @@ import { discTexture } from '../components/discTexture'
 import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
 import { LENS } from '../stage/room'
+import { prefersReducedMotion } from '../stage/reducedMotion'
 import { BLUE_WHITE, GOLD, stepCarried, type Mote, type Rgb, type TapPower, type Tint } from './mote'
 
 const PLAIN: TapPower = { more: 0, trail: 0, size: 1, flash: 1, flashes: Infinity, together: 0 }
@@ -99,7 +100,8 @@ interface PullParticlesProps {
 // Particles never time out — they're only removed when (a) they touch
 // the Sun's photosphere or (b) the alive count exceeds softCapAlive,
 // in which case the oldest particle fades out gracefully to free its
-// pool slot.
+// pool slot. Except with less movement set: then they only light up where
+// they would set out from, and go out.
 
 const FLASH_DURATION = 0.10        // 100ms ramp from absorption to despawn
 const FLASH_PEAK_BRIGHTNESS = 7.0  // additive RGB peak — bloom will catch this
@@ -148,6 +150,8 @@ const TRAIL_LIGHT = 0.8, TRAIL_WIDTH = 0.32
 const TINT_LIGHT = 1.7
 // Enough that the fastest tapping never cuts a glow short.
 const GLOW_SLOTS = 16
+/** The way of a mote that stays where it is. */
+const STAYS = () => {}
 
 export function PullParticles({
   sunPosition = [0, 0, 0],
@@ -367,6 +371,7 @@ export function PullParticles({
         for (const mote of burst) TMP_DIR.addScaledVector(mote.vel, 1 / count)
         for (const mote of burst) if (!mote.carry) mote.vel.lerp(TMP_DIR, strength.together)
       }
+      if (prefersReducedMotion()) for (const mote of burst) Object.assign(mote, { carry: STAYS, carriedFor: fadeDuration, fadeStart: now })
     }
 
     // 2. Soft-cap fade trigger: when too many particles are alive, mark

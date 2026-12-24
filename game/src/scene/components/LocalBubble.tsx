@@ -127,7 +127,8 @@ export function LocalBubble({ level, center, fresh }: LocalBubbleProps) {
 
   useFrame((_, delta) => {
     if (!mesh.current) return
-    mesh.current.scale.setScalar(Math.max(1e-3, radiusNow(delta)))
+    const now = radiusNow(delta)
+    mesh.current.scale.setScalar(prefersReducedMotion() ? radius : Math.max(1e-3, now))
     const { uIntensity, uRings, uReached, uRinging } = mesh.current.material.uniforms
     uIntensity.value = intensityNow(delta)
     uRinging.value = ring(uRings.value, uReached.value)

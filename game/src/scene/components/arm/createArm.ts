@@ -439,10 +439,10 @@ export function createArm(): Arm {
       inflowPhase.value = wrap(inflowPhase.value + dt / INFLOW_SECONDS);
 
       const { dust: d, hii: h, motion: m, wave: w, bulge: b } = now;
-      const calm = prefersReducedMotion() ? 0.3 : 1;
-      answers.step(dt, calm);
+      const moves = prefersReducedMotion() ? 0 : 1;
+      answers.step(dt, moves);
       const swelling = answers.center.value;
-      spin.value = wrap(spin.value + (dt * (b.pace + 4 * calm * swelling)) / SPIN_SECONDS);
+      spin.value = wrap(spin.value + (dt * (b.pace + 4 * moves * swelling)) / SPIN_SECONDS);
 
       dust.value = d;
       dustReveal.value = 0.34 + 0.72 * d;
@@ -509,15 +509,16 @@ export function createArm(): Arm {
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, hit, {
         look: now, regions: hiiReveal.value - 0.03, clouds: cloudAt.value, tails: TAILS, globular: globularPlace.value, dwarf: presence >= 1,
       });
-      const from = standsAt(touch, hit);
+      const from = standsAt(touch, hit), still = prefersReducedMotion();
       answers.answer(touch, hit);
       let into = s;
       if (touch.what === 'cloud') {
-        fall(touch.cloud, TAPPED_FALL_SECONDS);
+        if (!still) fall(touch.cloud, TAPPED_FALL_SECONDS);
         into = CLOUDS[touch.cloud].s;
       } else if (RIPPLE[touch.what]) waves.tap('s' in touch ? touch.s : s, RIPPLE[touch.what]);
-      else if (touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') arrivals.push({ wait: MOTES_LAND_AFTER, s });
-      motes.tap(touch, from, into, { motion: now.motion, born: smooth(now.sgrB2), reach: prefersReducedMotion() ? 0.35 : 1 });
+      else if (!still && touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') arrivals.push({ wait: MOTES_LAND_AFTER, s });
+      // With less movement set, the light under the finger and what it lights up are the whole answer.
+      if (!still) motes.tap(touch, from, into, { motion: now.motion, born: smooth(now.sgrB2) });
       const slot = glows.tap(from);
       tapFrom.value[slot].set(from.x, from.y, from.z, glows.strength[slot]);
       tapTint.value[slot].set(...GLOW[touch.what], 0);

@@ -56,7 +56,7 @@ const VERT = /* glsl */`
   attribute vec2 aTilt;  // how far its orbit is tilted, and which way
   attribute vec3 aColor;
   attribute vec2 aLook;  // size, and a random number
-  uniform float uTime, uSize, uSettled, uRadius;
+  uniform float uTime, uSize, uSettled, uRadius, uGives;
   uniform vec4 uSweep;
   uniform vec4 uKnocks[${KNOCKS}];
   varying vec4 vColor;
@@ -74,7 +74,7 @@ const VERT = /* glsl */`
       vec2 off = vec2((mod(a - k.x + 9.42478, 6.28319) - 3.14159) * r, r - uRadius);
       float hit = k.w * exp(-dot(off, off) * 1.5), gone = k.z / ${FARTHEST_AT.toFixed(2)};
       float back = 1.0 - smoothstep(${(0.6 * KNOCKED_FOR).toFixed(2)}, ${KNOCKED_FOR.toFixed(2)}, k.z);
-      float thrown = hit * gone * exp(1.0 - gone) * back * (0.5 + aLook.y);
+      float thrown = uGives * hit * gone * exp(1.0 - gone) * back * (0.5 + aLook.y);
       vec2 away = off / (length(off) + 0.12);
       a += away.x * thrown * 0.7 / r;
       r += away.y * thrown * 0.7;

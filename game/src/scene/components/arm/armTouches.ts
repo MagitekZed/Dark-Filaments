@@ -165,7 +165,7 @@ export class ArmAnswers {
     }
   }
 
-  /** @param reach 1, or less to keep the nucleus's light nearer to it */
+  /** @param reach 1, or 0 for no front of light running out from the nucleus */
   step(dt: number, reach = 1): void {
     for (const key of ['center', 'sgrB2', 'dwarf', 'nucleus'] as const) stepLit(this[key], dt, FADES[key], RISES);
     stepAged(this.globular, dt, FADES.globular);
