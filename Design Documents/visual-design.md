@@ -4,11 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.5 · Last updated 2026-12-23**
+**Version 0.6 · Last updated 2026-12-24**
+
+The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.5 (current)** — 2026-12-23: §3 Tier 4 — Galactic Arm rewritten to the scene as built (per-upgrade visuals, tap, camera, and the closer framing the user asked for); §3 Tier 5 — Galaxy rewritten to its new shape, checked against real barred spirals; and a new §3 passage on how one tier becomes the next. First cuts, awaiting the user's playtest.
+- **0.6 (current)** — 2026-12-24: the owner's decisions from the rules review are in: menu, word at the finger, progress line, how lines appear, the screen at rest, streaks, taps answered with light in every tier. §4, §6 to §8 and §10 to §13 rewritten.
+- **0.5** — 2026-12-23: §3 Tier 4 — Galactic Arm rewritten to the scene as built (per-upgrade visuals, tap, camera, and the closer framing the user asked for); §3 Tier 5 — Galaxy rewritten to its new shape, checked against real barred spirals; and a new §3 passage on how one tier becomes the next. First cuts, awaiting the user's playtest.
 - **0.4 (rolling)** — *(In-version edit 2026-06-02, T3 Dwarf Spheroidal scene landed — game/ scaffold "work the tiers" phase: §3 Tier 3 — Dwarf Spheroidal replaced its "scene + tap reactivity specs deferred" stub with the implemented v0.1 scene + tap-reactivity spec — a pressure-supported diffuse Population II swarm held by an inferred dark-matter well; the SD-2 decision that visible density is driven by the luminous population ONLY (Subhalo surfaces only as a strengthening lensing signature, never visible stars); per-upgrade visuals for RR Lyrae / Velocity Dispersion / Subhalo / Orphan + Sagittarius Streams / Sculptor + Draco companion dwarfs; recorded as a first cut, NOT a final aesthetic-direction lock (Subhalo lensing-ring legibility remains an open call). First authored scene after the absorbed spike scenes; the `useNamedOneShots` (CD-7 generic) + `useStackableDensity` hooks are now REAL here. No design intent changed; this records the implemented v0.1 scene against the existing SD-2 + CD-7 rule framing.)* — *(In-version edit 2026-05-22, return-straight-in decision — game/ scaffold post-G7 phase: §6 gained an "Entry & welcome-back (return-straight-in)" subsection — a restored save lands straight in the game (the dignified, unannounced welcome-back; affirms the existing rule, not a revision), only a fresh start shows the title (ceremonial first-entry threshold), the title is reserved as a future on-demand Settings destination, and save-code load + a player-facing Start-over are rehomed to Settings; the rejected every-return title gate is recorded. §6 Settings & meta gained a one-line tie-in. The Settings modal + save-token UX remain deferred / out of v0.1 scaffold scope.)* Closing pass after 2026-05-14 UX workstream. §9 Inventory artifact subsection rewritten as the hybrid surface (dim points + scroll, brightness-as-recency, curated spiral layout, two-line anchored-to-loss tap reveal with survivor revision, implicit-by-default activation, persistence semantics, Fork C composition note). §7 gained the first-purchase flavor-line paragraph (sibling pattern to drift-and-fade ambient interjections). §6 added a one-line reference to the new Prose-first upgrade cards rule in CLAUDE.md. §11 example numbers refreshed from current data.js engine state. *(In-version edit 2026-05-21, renderer lock to WebGL2: §1 "GLSL/TSL shader work" → "GLSL shader work" — GLSL is the WebGL2 register. Renderer-agnostic phrases ("GPU-driven", "shader work degrades gracefully") left untouched; no design intent changed.)*
 - **0.3** — 2026-05-14 peak-tier renumber pass. The 2026-05-13 ladder reshape moved the peak from T5 → T6 (Local Group), the filament tier from T8 → T9, and the final tier from T10 → T11; this doc had been written under the prior 10-tier ladder. All ordinal tier references rephrased using the renumber-proof pattern from CLAUDE.md (named-scene first, "the PEAK tier" / "the final tier" instead of bare tier numbers where appropriate; bare ordinals shifted to the new ladder where they remain useful). §1 anchor-visuals bullets, §2 color-language tier references, §3 dark-matter rule, §3 per-tier headings (T3 Galactic Arm → T4; T4 Galaxy → T5; T5 Local Group → T6 PEAK; T6 → T7; T7 → T8; T8 Filament → T9; T9 → T10; T10 Causal Horizon → T11; new T3 Dwarf Spheroidal stub entry added pending future design pass), §4 click-feedback-curve table rows, §5 click-verb tier ranges, §6 tier-transition camera reference, §7 line-types table peak-line label + surface-taxonomy table peak entry + Inventory artifact T10→final-tier + CMB through-line 10→11 tiers, §10 tier-reuse-strategy three anchors + variants, §11 PEAK-tier-inflection subhead + body (T1–T5 → T1–T6; T5→T6 → T6→T7; T6–T10 → T7–T11) + Active Nucleus T3 → T4 + Galactic Bulge T3 → T4 + Andromeda Bound T5 → T6 PEAK + T4→T5 camera pull → T5→T6 into the PEAK + T10 final-tier reference relaxed. §13 open-question Tier 4→5 camera-framing reference updated. **No design intent changed.** Anchor scenes locked to named structures (Galaxy, Local Group, Filament); only the ordinal labels and reach-of-rule phrasing renumber-proofed.
 - **0.2** — Long-burn design philosophy lock 2026-05-11. §3 gained the named-one-shot-in-scene intent (CD-7): every one-shot upgrade with a real-cosmology name corresponds to a visible structure that appears in the scene on purchase and remains until a named-connection break removes it. §3 also gained the dark-matter rendering rule (SD-2): dark matter is rendered through gravitational signatures (lensing distortion, orbital velocities, gas pooling), not direct luminosity — the T4 Dark Matter Halo is the first implementation case. §7 (no-log) sharpened: the scene is the universe, not a log; structures disappearing on named-connection breaks are the loss itself, not a record of it; the Inventory is the only post-completion textual record and is canonical. §9 gained the Inventory presentation note: chronological scroll, persistent past the final fade, returnable indefinitely. §11 verified accurate under long-burn (expanding bar, asymptotic 40% entry ratio, T5 motion inflection all hold).
@@ -16,42 +19,36 @@ This document covers what the player sees and how it moves. It is the companion 
 
 ---
 
-## 1. Visual Direction (locked)
+## 1. Visual Direction
 
-**Procedural realism, schematic where it serves clarity.**
+**It looks like a telescope image:** true to science, and a little more beautiful than the real thing. Bright points on real black. Not photoreal, and not flat. The structures look *correct*.
 
-The aesthetic is bright points on darkness. The screen is mostly empty. The bright things are crafted — particle systems, custom shaders, real-physics-inspired motion — and they look like a stylized telescope image. Not photoreal. Not flat. Somewhere closer to a scientifically-grounded fever dream of cosmology, where the structures look *correct* but slightly more beautiful than reality.
+The game draws everything itself, with its own shaders, without photos or painted images.
 
-This direction is locked despite the implementation challenge: procedural visuals require GLSL shader work, and the team is new to shaders. The bet is that the cosmic-particle/nebula/starfield genre is one of the most well-trodden in WebGL — Three.js community examples, Shadertoy demos, fifteen years of open-source space scenes — and that Claude Code can carry most of the load. The path is well-lit even when the work is hard.
+**Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist.
 
-**Scope hedge: anchor visuals.** Rather than trying to make all eleven tiers equally polished, the project commits to **three "anchor" looks** that get disproportionate craft investment:
+**Light that no eye can see** may be shown, thin and pale: the Local Bubble, the shell around the Earth, later the Fermi Bubbles and the Hot Coronal Halo. Dark matter gives off no light at all and is never drawn (§3).
 
-- **Galaxy tier (T5)** — the first true masterpiece moment
-- **The PEAK tier (Local Group, T6)** — the peak, the most visually overwhelming moment in the game
-- **Filament tier (T9)** — where the title's meaning lands and the descent visually accelerates
+**One clear picture per tier.** Every tier can be recognized at a glance: a sun with planets, our star among others, a round cloud of old stars, one arm, the whole galaxy. A tier shows what comes next only as faint points in its sky.
 
-Other tiers reuse these anchor assets at different scales, with appropriate adjustments. The peak anchor (Local Group) absorbs the most polish budget of any single visual moment in the project.
+**Where the work goes.** Every tier is finished to the same standard before the next one begins. T6 still gets the most work.
 
 ---
 
-## 2. Color Language
+## 2. Color and Fullness
 
-The cosmic palette is restricted on purpose. The full spectrum is reserved for the peak; the descent uses progressively less of it.
+**True colors.** Old stars are gold, amber and red. Young stars are blue-white. Gas where stars are born is pink. The sky is black in every tier, with stars in it.
 
-**Act 1 ramp:**
-- Backgrounds: pure black, deepening to a faint indigo-violet at scale extremes
-- Bright points: warm whites with golden undertones for stars; soft blues for younger stellar populations; deep red-pinks for nebulae and nurseries
-- Bloom halos: warm, generous, large at small scales (a single sun fills a quarter of the screen with bloom in Tier 1)
+**Full, then empty.** The picture fills up to T6 and empties again from T7 on, so that the emptiness means something when it comes.
 
-**The PEAK tier (Local Group):** the full palette, all at once. Warm gold, cool blue, deep magenta, the works. The single brightest, most chromatic moment of the game.
+- **T4** is full and colorful and stays as it is. Almost nothing in its picture is black.
+- **T5** is calm: pale gold, soft blue and a wide black sky, even when everything is bought.
+- **T6, the high point,** is fuller, brighter and more colorful than T4. No single color is saved for it; it has the most of everything at once.
+- **From T7 on** the picture empties and its color goes, until T11 is almost all black. In which order the colors leave is an [open point](open-points-t6-to-t11.md).
 
-**Act 2 descent:**
-- Saturation drops slowly across tiers
-- Warm tones leave first — by the Filament tier the palette is cool blue and white only
-- By the Cosmic Web tier, only white-on-black remains
-- Endgame: white and black. No color survives.
+**Light.** The sun of T1 is the brightest single thing in the game, and its glow never hides what stands next to it. T6 may have more light in all, but not one brighter thing.
 
-This is the *visual* expression of the audio chain shape. Sight thins on the same curve as sound.
+This is the visual side of the course of the game. Sight thins on the same curve as sound.
 
 ---
 
@@ -59,33 +56,35 @@ This is the *visual* expression of the audio chain shape. Sight thins on the sam
 
 What you see at each scale, and what it does when you tap.
 
-### Named one-shots in the scene (CD-7, load-bearing)
+### Every purchase changes the picture (CD-7, load-bearing)
 
-Every one-shot upgrade with a real-cosmology name corresponds to a **visible structure that appears in the 3D scene on purchase** and remains until a named-connection break removes it. The scene is the universe assembling itself in Act 1 and unmaking itself in Act 2. The visual mechanic IS the emotional mechanic.
+Every purchase changes the picture, and one can see what changed. The scene is the universe putting itself together in Act 1 and coming apart in Act 2.
 
-- **Stackables** contribute to aggregate scene density (more particles, more glow, more medium) but do not get individual markers — they are the universe's body, not its landmarks. Except where a level is itself one real object: Brown Dwarf, Wolf-Rayet Star and High-Velocity Cloud show one object per level.
-- **One-shots** get named, persistent visual presence. Buying Sagittarius A* places Sagittarius A* in the scene; buying Galactic Bulge grows the bulge tier-by-tier as the upgrade levels up; buying Andromeda Bound (PEAK tier — Local Group, T6) places the Andromeda Galaxy beside the player's own.
-- **Tiered consolidation upgrades** (Galactic Bulge T4, plus reserved tiered devices in the post-PEAK descent) visibly grow per level. Each level of Galactic Bulge thickens the central bulge in the scene; the seven physical-arc flavor lines correspond to seven visual states.
-- **Named-connection breaks** remove the visual structure from the scene at the moment the break lands. The gap remains visible (see §7's anchored-to-loss register).
+- **A named thing appears as itself.** Buying Open Cluster brings an open cluster.
+- **More levels give more of the same.** Where a level is one real object, each level shows one: Brown Dwarf, Wolf-Rayet Star, High-Velocity Cloud.
+- **What is built in steps grows with each step.** The seven levels of Galactic Bulge are seven states of the center, matching its seven lines.
+- **Nothing appears suddenly.** What is bought grows or fades in at once, in full view, while the menu stays open. What a save brings along is simply there.
+- **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why.
+- **What was not bought is not marked.** No gap in the scene points to something that is missing.
+- **Always the same.** A named thing looks the same for every player and on every visit. Only small movements in it are left to chance.
+- **What works by itself works calmly.** Upgrades that pull by themselves are seen working: something flows, falls or runs. Single automatic pulls are not shown.
 
-Concrete designer specs (asset list, fade-in timing, position-in-scene logic, break-removal animation) are **deferred** until the React/Three.js scaffold begins. What's locked here is the design intent: scene is universe, not log.
+The scene is a universe, not a log. What can be lost in Act 2, and how a loss looks, is an [open point](open-points-t6-to-t11.md).
 
-### Dark matter — inferred, not rendered (SD-2, load-bearing)
+### Dark matter is never drawn (SD-2, load-bearing)
 
-Dark matter is gravitationally important but not luminous. **Any visual representation must work through gravitational signatures** — lensing distortion, orbital velocities, gas pooling — rather than direct luminosity. We infer its presence from what flows along it.
+Dark matter gives off no light. It shows only by what it does: it bends light, and it holds fast stars together. The bent light can be seen from the first level on by whoever looks, and each level bends it a little more. It stays thin and grey, never a bright object. The rates on the screen always include what dark matter adds.
 
-The **Galaxy-tier (T5) Dark Matter Halo** is the first implementation case. When Dark Matter Halo is purchased, the visual response is not a brightening — it is a **subtle distortion of light from background galaxies**, a faint warping near the disk's edge that suggests mass without showing it, and the orbital velocities of outer-disk material visibly stabilizing at distances where Keplerian physics would slow them. The disk holds together more visibly. The halo itself is never drawn.
-
-This rule extends to all dark-matter-related upgrades in the PEAK tier and beyond (when they appear in the redesigned post-PEAK tier slates).
+T3 is the first case (Subhalo, below). For the **Dark Matter Halo of T5** the plan is the same: light from far galaxies is slightly bent near the edge of the disc, steadily and not set off by a tap, and the outer stars keep a speed at which the visible matter alone could not hold them. The halo itself is never drawn.
 
 ### Tier 1 — Solar System
-**Scene:** A bright central star, generous bloom. A few planets in real elliptical orbits, slow. A field of asteroids and dust visible as fine particles drifting toward the center.
+**Scene:** A bright central star, generous bloom. A few planets in real elliptical orbits, slow. A field of asteroids and dust visible as fine particles drifting toward the center. The camera goes around once in about one and a half minutes, rising above the planets' plane and sinking below it.
 
-**The sun is never still** (user, 2026-12-23): cells of plasma well up and sink back, small flares flash and fade every few seconds, light runs outward through the rays, loops of plasma climb and stretch away. It begins orange and restless, as a star does before it burns hydrogen; First Photons turns it, through one white flash, into a much brighter gold-white star whose face can still be read.
+**The sun is never still** (owner, 2026-12-23): cells of plasma well up and sink back, small flares flash and fade every few seconds, light runs outward through the rays, loops of plasma climb and stretch away. It begins orange and restless, as a star does before it burns hydrogen; First Photons turns it, through one white flash, into a much brighter gold-white star whose face can still be read.
 
 **Tap reactivity:** Bright motes start under the finger, curve around the sun and fall into it over the next few seconds, each ending in a small flash that the sun gains a little light from. Reactive and personal — it is plain to see what the tap did.
 
-What is touched answers (user, 2026-12-23):
+What is touched answers (owner, 2026-12-23):
 - *The sun* — a flare bursts where it was touched and throws matter up, which falls back.
 - *A planet* — it lights up, its air glows all the way around, and the motes circle it once or so before they peel off toward the sun. Earth, Jupiter and Saturn, which have magnetic fields, show their auroras; the shell around Earth and Jupiter lights up too, once Magnetosphere has raised it.
 - *Either belt* — the rocks near the finger are knocked out of line, catch the light and drift back, and a few fall inward.
@@ -112,25 +111,25 @@ What is touched answers, as in T1:
 What strengthens a tap shows in it: Microlensing adds motes and lengthens their trails, and bends the light of a star far behind around whatever star was touched, into arcs that close to a ring and open again. With Binary Partner the motes travel two by two, one circling the other. Each Wolf-Rayet Star turns them hotter, from gold to blue-white. With Moving Group they travel side by side, except those that circle a planet or leave the cluster. A tap's mass is the same whatever it touches.
 
 **What each upgrade does:**
-- *Stellar Kinematics* — a faint blue-white beam from every star along its own motion, no two alike, longer with each level.
+- *Stellar Kinematics* — a short, soft streak behind every star along its own motion, no two alike, longer with each level.
 - *Local Bubble* — a thin blue shell around the sun and the stars closest to it, wider and clearer with each level, while the dust between the stars thins.
 - *Microlensing* — now and then a point of light swells, swings around a star and fades; more often with each level.
-- *Roche Lobe Overflow* — one neighbour turns out to have a close companion, with gas streaming between them, denser with each level. Once Binary Partner is owned, a second stream runs between it and the sun.
+- *Roche Lobe Overflow* — one neighbor turns out to have a close companion, with gas streaming between them, denser with each level. Once Binary Partner is owned, a second stream runs between it and the sun.
 - *Brown Dwarf* — one dim red ember per level, the first beside the sun.
 - *Wolf-Rayet Star* — one star per level turns hotter and larger, then throws out great plumes of its own wind; the first is just above the sun.
 - *Binary Partner* — a second star beside the sun.
-- *Peculiar Velocity* — one long rose-violet beam from the sun, along its own motion.
+- *Peculiar Velocity* — the sun leaves a streak of its own, along its own motion.
 - *Open Cluster* — some dozens of young blue-white stars coming out one by one, with a little blue cloud among them.
-- *Moving Group* — seven of the stars show pale green beams that all point the same way.
+- *Moving Group* — seven of the stars are known by streaks that all point the same way.
 
-Nothing pops in. What is bought waits for the upgrade sheet to close, then arrives over two to four seconds: beams grow out of their stars, the bubble opens around the sun, the partner star swells from a point, brown dwarfs come out of the dark, gas streams brighten. What a save brings along is simply there.
+Nothing pops in. What is bought arrives over two to four seconds: streaks grow out of their stars, the bubble opens around the sun, the partner star swells from a point, brown dwarfs come out of the dark, gas streams brighten.
 
-### Tier 3 — Dwarf Spheroidal *(implemented v0.1 scene — first cut, not a final aesthetic lock)*
+### Tier 3 — Dwarf Spheroidal
 **Scene:** A diffuse, gas-poor swarm of old, metal-poor Population II stars — warm reds and ambers, no nebula glow (an ancient population), low surface brightness. The cloud is **pressure-supported, not rotating**: it does not spin like a disc or galaxy, it is *held*, breathing almost imperceptibly. At this scale the structure IS the player (the T3 "embedding" tier-up line — *the stars we can count are the small part; the rest holds*). The dark-matter well sits at the origin; the visible swarm is the small luminous part of a much larger inferred mass.
 
 **Tap reactivity:** Clear blue motes start under the finger and fall into the cloud's gravitational center, the dark-matter well at the origin, each ending in a small flash. They are blue because a gold one would be lost among the old stars. The light is the falling matter's; the dark mass itself never brightens. Quiet, but plain to see from the first tap.
 
-What is touched answers, mostly with light and hardly with movement (user, 2026-12-24: the cloud must not warp under a tap):
+What is touched answers, mostly with light and hardly with movement (owner, 2026-12-24: the cloud must not warp under a tap):
 - *The old stars* — those near the finger light up and lean toward it just a little, swing back and settle, each in its own time, as stars held by gravity alone would. However fast the taps, the cloud keeps its shape. The neighbors of T2, among them now, go with them.
 - *An RR Lyrae star* — it pulses at once, higher than by itself, with its fast rise and slow fall, and the stars around it light up.
 - *Sculptor or Draco* — the dwarf brightens, is drawn out a little toward the well and away from it by the tides, and loses a few stars to us. Draco's own arcs of bent light widen with it.
@@ -140,33 +139,30 @@ What is touched answers, mostly with light and hardly with movement (user, 2026-
 
 What strengthens a tap shows in it: each level of RR Lyrae adds motes and lengthens the trails behind them, and gives their light the variables' own beat, a fast rise and a slow fall about once a second; Orphan Stream sends them down one path, as one thin stream that goes past the well once, turns back and ends in it, except from a stream or the arcs, along which they run both ways first. The faster the taps, the fewer motes each one gets, so that all of them reach the well and the crowded center stays a crowd of stars. A tap's mass is the same whatever it touches.
 
-**SD-2 in this tier (load-bearing decision):** the visible cloud density is driven by the **luminous old population (Population II) only.** Buying **Subhalo** — the dark-matter stackable — never adds visible stars; the dominant Subhalo investment surfaces only as a strengthening **lensing signature** (a faint, non-luminous Einstein-ring distortion). This makes the tier thesis literal: the stars you can count stay the small part, and the rest is inferred, not rendered.
+**Dark matter in this tier:** the visible cloud thickens with the **luminous old population (Population II) only.** Buying **Subhalo** never adds stars; it shows only as bent light. That makes the thought of the tier literal: the stars one can count stay the small part.
 
-**Per-upgrade visuals (all real cosmology):**
-- **RR Lyrae** — pulsating standard-candle variables embedded in the cloud.
-- **Velocity Dispersion** — isotropic stellar-motion vectors (the dark-matter smoking gun), drawn as kinematic tracers.
-- **Subhalo** — a faint, non-luminous Einstein-ring lensing signature (SD-2 inferred-not-rendered; deliberately subtle — it is the hidden channel).
-- **Orphan Stream** and **Sagittarius Stream** — cold tidal stellar streams as long thin arcs; Sagittarius is the grand wrapping one (the T3→T4 gate one-shot, foreshadowing the arm).
-- **Sculptor Dwarf** and **Draco Dwarf** — companion dwarfs; Draco is dark-dominated, rendered as a sparse star scatter with its own faint lensing halo ("almost entirely invisible, almost entirely gravity").
-
-This tier is the first authored scene in the `game/` scaffold after the absorbed spike scenes (committed 2026-06-02; engine T3 was already parity-locked, so this is render/visual work only). Named one-shots appear through `useNamedOneShots` and a name→component registry (CD-7); the levels of stackables are read with `useShownLevels`, so what is bought waits for the upgrade sheet to close and then comes in gradually.
-
-**Status (honest):** accepted as a strong **first cut** ("it looks good") and the work moved on; this is **not** a final aesthetic-direction lock for the tier (that remains out of v0.1 scope). The **Subhalo lensing ring is deliberately subtle** (it is the hidden channel) and its legibility-vs-subliminal balance remains an open call. The first patient-universe-return tier; the scene rewards returning calmly to find the structure quietly there.
+**What each upgrade does:**
+- *Population II* — more of the old stars.
+- *RR Lyrae* — pulsating stars in the cloud, more with each level.
+- *Velocity Dispersion* — stars leave short, soft streaks in every direction, on more of them with each level.
+- *Subhalo* — thin grey arcs of bent light around the cloud, to be found from the first level on, a little more with each level.
+- *Orphan Stream* and *Sagittarius Stream* — cold streams of stars as long thin arcs. Sagittarius is the grand one that wraps around, and it opens the way to T4.
+- *Sculptor Dwarf* and *Draco Dwarf* — two small galaxies beside the cloud. Draco is mostly dark matter: a sparse scatter of stars with faint arcs of its own.
 
 ### How one tier becomes the next
 Every tier-up is one idea: the camera pulls back until everything the player built is a small part of something larger. It is one camera moving through one space, never two pictures dissolved into each other. The old scene really sits inside the new one, at a fixed place, size and angle, and whatever the player owned there is still there afterwards:
 
-- **T1→T2:** the whole solar system, planets, belts, comet and all, ends up small beside its neighbours. It is the same thing drawn in both tiers, so the planets are on the same orbits before and after. The neighbours begin as points in T1's sky. Every star is drawn larger than true scale from out here (from far away a star is its glare), so the sun shrinks less than its planets do.
-- **T2→T3:** the player's sun, its neighbours, and (if owned) its partner star and the open cluster with its blue cloud end up among the dwarf's old stars, off to one side.
+- **T1→T2:** the whole solar system, planets, belts, comet and all, ends up small beside its neighbors. It is the same thing drawn in both tiers, so the planets are on the same orbits before and after. The neighbors begin as points in T1's sky. Every star is drawn larger than true scale from out here (from far away a star is its glare), so the sun shrinks less than its planets do.
+- **T2→T3:** the player's sun, its neighbors, and (if owned) its partner star and the open cluster with its blue cloud end up among the dwarf's old stars, off to one side.
 - **T3→T4:** the dwarf, with its streams and companions, becomes a knot of old amber stars just above the arm.
-- **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The globular cluster and Sagittarius B2 stay where they were, small. The second arm fills in across the disc. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
+- **T4→T5:** the arm *is* one of the galaxy's two arms, on the same curve, with its pink regions in the same places. The globular cluster and Sagittarius B2 stay where they were, small. The second arm fills in across the disc. The bright point of the Active Nucleus still shines when T5 begins and goes quiet when Sagittarius A* is bought. Nothing extra is drawn that would have to fade out, and the camera stays above the disc throughout.
 
-Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With reduced motion set, a tier-up is a short dissolve.
+Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With less movement set, a tier-up is a short blend.
 
 ### Tier 4 — Galactic Arm
-*(As built 2026-12-23. A first cut awaiting the user's playtest, not a final aesthetic lock.)*
+*(As built. The owner has decided that T4 stays as it is.)*
 
-**Scene:** One stretch of one spiral arm, seen from just above it: a river of young blue-white stars, split lengthwise by a dark dust lane and beaded with pink star-forming regions, curving away around a quiet amber center in the upper left corner. Between the arm and the center lies the old disc, dim and threaded with trailing dust, never black. Only this one arm is ever drawn, and no bar; the whole galaxy is T5's reveal. The second arm would start in front of the center and curl around its left and far sides, so the frame stops short of both: seen from here it would really be there, and an empty place where it belongs reads as a mistake (user, 2026-12-23). Where T3 was round, warm and still, T4 has direction. The camera sways a few degrees and never orbits, because the picture only works from this side. On a phone the center stays above the open upgrade sheet, since the Bulge and the named structures are bought from it.
+**Scene:** One stretch of one spiral arm, seen from just above it: a river of young blue-white stars, split lengthwise by a dark dust lane and beaded with pink star-forming regions, curving away around a quiet amber center in the upper left corner. Between the arm and the center lies the old disc, dim and threaded with trailing dust, never black. Only this one arm is ever drawn, and no bar; the whole galaxy is T5's reveal. The second arm would start in front of the center and curl around its left and far sides, so the frame stops short of both: seen from here it would really be there, and an empty place where it belongs reads as a mistake (owner, 2026-12-23). Where T3 was round, warm and still, T4 has direction. The camera sways a few degrees and never orbits, because the picture only works from this side.
 
 **The physics it follows:** a trailing arm inside corotation, wound the same way as the T5 galaxy. Across it from the inner edge: dust, then pink, then blue. Stars pass through the arm; the arm is a pattern, not a thing. Nebulae, clusters and clouds are far larger than life so they can be seen.
 
@@ -181,9 +177,9 @@ Each move takes 9 seconds. Nothing cuts, snaps, flares or bursts outward. With r
 - *Globular Cluster* — a tight old ball of stars above the disc.
 - *Active Nucleus* — one steady point of warm white light, the only thing at the center allowed to glare. Seconds later its light crosses Sagittarius B2.
 
-**Tap reactivity:** Motes burst out from under the finger, are drawn into the arm and run along it both ways, while a brightening travels ahead of them, gentler as the arm fills so its colors survive. The arm draws in across its width, too little to notice by itself. Bigger and more diffuse than in T1 to T3: everything around the finger answers, not one body. *(The earlier spec had the arm's curve tighten; winding tighter is the thing real spiral arms do not do.)*
+**Tap reactivity:** Motes burst out from under the finger, are drawn into the arm and run along it both ways, while a brightening travels ahead of them, gentler as the arm fills so its colors survive. The arm draws in across its width, too little to notice by itself. Bigger and more diffuse than in T1 to T3: everything around the finger answers, not one body. *(The arm's curve never tightens: that is the thing real spiral arms do not do.)*
 
-What is touched answers with light, and hardly with movement: nothing is pulled out of its shape, and nothing races (user, 2026-12-24):
+What is touched answers with light, and hardly with movement: nothing is pulled out of its shape, and nothing races (owner, 2026-12-24):
 - *A pink region* — it deepens in color, a blue-white star lights in it, and a ragged shell of glowing gas slowly spreads from there, as real ones do around a new hot star. Both fade back over a few seconds.
 - *The dust lane* — it darkens, a little narrower, and a few new stars light along it: red at first, the way dust reddens them, then blue-white.
 - *Anywhere else on the arm* — the wave and the motes alone.
@@ -197,159 +193,153 @@ What is touched answers with light, and hardly with movement: nothing is pulled 
 
 What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns those drawn in from the arm, its dust, its nebulae, the disc and Sagittarius B2 itself from gold to the deep pink of newborn stars' gas, and each of these ends as a blue-white star; old stars stay old. Fast tapping shares out the light, so it never burns the picture out or fogs the dark disc. A tap's mass is the same whatever it touches.
 
-### Tier 5 — Galaxy *(anchor visual)*
-*(Shape as built 2026-12-23. Bar Structure and Sagittarius A* are drawn; the other upgrades, taps and the new numbers are still to come.)*
+### Tier 5 — Galaxy
+*(The shape is built, and Bar Structure and Sagittarius A* are drawn. The other upgrades, taps and new numbers are still to come.)*
 
-**Scene:** The whole galaxy from outside, three-quarters from above, slowly turning: a glowing disc, pale toward the center and blue toward the rim, with two main arms, dark dust along their inner edges, pink star-forming regions, blue knots on the outer edges, and two faint broken arms between them. This is the first visual moment that should make players *stop and look*. They have been inside one arm; suddenly they are outside a galaxy, and that arm is one of its two.
+**Scene:** The whole galaxy from outside, three-quarters from above, slowly turning: a glowing disc, pale toward the center and blue toward the rim, with two main arms, dark dust along their inner edges, pink star-forming regions, blue knots on the outer edges, and two faint broken arms between them. This is a moment that should make players *stop and look*. They have been inside one arm; suddenly they are outside a galaxy, and that arm is one of its two.
+
+**Calm on purpose.** T5 keeps its pale gold, its soft blue and its wide black sky even when everything is bought. The missing upgrades must not fill that sky. The Fermi Bubbles and the Hot Coronal Halo shine only in light no eye can see, so they are drawn thin and pale.
+
+**Its sky** is always the same. Other galaxies are what T6 is there to show, so here they are only faint smudges at their true places.
 
 **The physics it follows** (checked against measurements of real barred spirals, 26 sources):
 - The gaps between the arms are about a third as bright as the arms, not black. The arms hold only about a fifth of a galaxy's light; the rest is disc, bulge and bar.
 - The player's arm keeps T4's curve exactly (20 degrees, typical of galaxies of this type). The far arm winds differently and ends sooner: in real pairs the two never match.
 - Arms leave the ends of the bar and dissolve outward; they do not start or stop.
-- **There is no black hole to be seen, and no jets.** At this scale its disc and shadow are millions of times too small, and Sagittarius A* has no confirmed jet. (The old scene's ring was drawn about 700 million times too large.) If it is ever shown up close, that needs its own view.
+- **No jets.** Sagittarius A* has no confirmed jet.
+- **The black hole is an open question.** At this scale its disc and shadow are millions of times too small to be seen, so today only the stars around it show that it is there. Our galaxy does have one in its center, though, and the owner wants to discuss whether and where the game shows one ([open points](open-points-t6-to-t11.md)). Up close it would need a view of its own.
 
 **What each upgrade does so far:**
 - *Before anything is bought* — a complete unbarred spiral, as about a quarter of real ones are. Its round bulge is the one built in T4, and both arms wind on into it.
 - *Bar Structure* — over ten seconds the bulge's own stars draw out into a bar, its two dust lanes straighten and run on into the arms, and then a small ring of new stars lights at the center, fed by the bar.
-- *Sagittarius A** — a handful of stars circling something that cannot be seen, fastest when closest: how it was really found. Drawn far larger than life.
+- *Sagittarius A** — a handful of stars circling a point where nothing can be seen, fastest when closest: how it was really found. Drawn far larger than life. The bright point of the Active Nucleus, which shines until then, goes quiet.
 
-**Tap reactivity (not built yet):** Tap triggers a wave of brightening that travels through the disk. Stars shimmer along the wave. The whole galaxy rotates one degree. Outer-arm material visibly drifts inward.
+**Tap reactivity (not built yet):** A tap sends a wave of light through the disc, and what was touched lights up. Nothing turns faster and nothing is pulled out of shape. Until this is built, the word at the finger shows at every tap.
 
-### Tier 6 — Local Group *(THE PEAK — anchor visual, top polish budget)*
-**Scene:** Andromeda and the Milky Way and Triangulum, plus dozens of smaller galaxies, suspended in 3D space. The camera can see them all at once. Each one is a real procedural galaxy at this scale, but smaller than at the Galaxy tier. Filaments of intergalactic medium connect them — faint shader-driven volumetric light.
+### Tiers 6 to 11 — notes for the planning step
 
-The peak palette: full chromatic range, maximum bloom, maximum particle counts the device can handle.
+T6 to T11 are planned together on paper after T5. What follows are the older ideas for their pictures, to start from. What is certain: T6 is fuller, brighter and more colorful than T4; from T7 on the picture empties; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
 
-**Tier transition:** when the player advances *into* this tier, the camera does the longest, most dramatic pull-out of the entire game. The Galaxy-tier galaxy they were managing becomes one of the bright points in this new scene. *(Every tier-up is now one 9-second move, see "How one tier becomes the next"; this one should be the longest.)* Audio swells to its peak track. The peak flavor line fades in.
+### Tier 6 — Local Group *(the high point; gets the most work)*
+**Scene:** Andromeda, the Milky Way and Triangulum, plus dozens of smaller galaxies, close enough together to fill the picture. The camera can see them all at once. Each one is a real galaxy with its own shape and colors, smaller than the one in T5. Faint threads of gas run between them.
 
-**Tap reactivity:** Entire galaxies drift slightly toward each other on each tap. The reaction is *scale-changing*. This is the tier where every tap feels enormous. The intergalactic filaments pulse with light.
+**The move into it** should be the longest of the game. The galaxy the player has just built becomes one of the bright points in the new scene. The sound reaches its fullest track, and the line of the high point appears.
 
 ### Tier 7 — Galactic Cluster
-**Scene:** A thousand galaxies as bright points, organized in a roughly spherical halo. Larger structures still visible as resolved spirals near the camera; distant ones reduce to bloom-haloed points. The intergalactic medium is more visible here — wisps of shader volume between groups.
-
-**Tap reactivity:** Pull rate is high — the cluster's center grows brighter on each tap. But the *visible* movement is smaller relative to scale. The first hint of diminishing physical feedback.
+**Scene:** A thousand galaxies as bright points in a roughly spherical swarm. The larger ones near the camera can still be seen as spirals; far ones are only points with a soft glow. Wisps of gas hang between the groups.
 
 ### Tier 8 — Supercluster
-**Scene:** Laniakea-scale structure. Galaxies as points, organized along visible filaments stretching across the field. The cosmic web is now visible. The spaces between filaments are large — large enough that the camera can see emptiness.
+**Scene:** Galaxies as points, lined up along threads that stretch across the picture, a structure the size of Laniakea. The spaces between the threads are large enough for the camera to see emptiness.
 
-**Visual descent begins:** saturation has dropped slightly. Warm tones are beginning to leave.
+### Tier 9 — Filament *(the title explains itself)*
+**Scene:** The camera looks down the length of a single cosmic filament, hundreds of millions of light-years long: a glowing thread of galaxies and gas against vast empty regions.
 
-**Tap reactivity:** Filaments brighten along their length on each tap. Galaxies migrate toward filament intersections. The motion is grand but *slower*.
-
-### Tier 9 — Filament *(anchor visual — title resonance)*
-**Scene:** The camera is looking down the length of a single cosmic filament — hundreds of millions of light-years long, depicted as a glowing thread of galaxies and intergalactic medium against vast empty regions. The filament itself is the protagonist of this scene.
-
-This is where the title clicks open. The player is *inside* a dark filament — they *are* a dark filament. The scene depicts them.
-
-**Tap reactivity:** The filament pulses along its length with each tap. Galaxies along the thread shimmer. But the visible motion is small — the universe has thinned to the point where the filament can no longer pull material from outside itself. There is no outside left.
+This is where the title clicks open. The player *is* a dark filament, and the scene shows them.
 
 ### Tier 10 — Cosmic Web
-**Scene:** Multiple filaments visible, intersecting at nodes. Most of the screen is empty. The web is more *gaps* than threads now. Color is mostly gone — white and cool blue only.
-
-**Tap reactivity:** Filaments stretch and *don't quite reach*. The visual feedback is *resistance* — taps produce strain, not motion. The universe can no longer be drawn together. Same input, smaller response.
+**Scene:** Several filaments, meeting at nodes. Most of the screen is empty. The web is more *gaps* than threads now, and color is mostly gone.
 
 ### Tier 11 — Causal Horizon
-**Scene:** Most of the screen is black. Small isolated bright pockets — galaxies, groups — float in their own areas, each with a faint glow halo, none touching. The fragmentation is visible.
-
-**Tap reactivity:** Taps produce almost nothing. A faint pulse at the contact point that doesn't propagate. The screen is mostly listening, not doing.
+**Scene:** Most of the screen is black. Small bright places, galaxies and groups, each alone with a faint glow around it, none touching.
 
 ---
 
-## 4. The Click Feedback Curve
+## 4. How Taps Answer
 
-The physical satisfaction of tapping diminishes across the descent. This is its own descent system, parallel to the audio thinning and the narrator's quieting.
+**With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot.
 
-| Tier | Tap response | Feel |
-|---|---|---|
-| 1–3 | Strong, local, personal | thumb has weight |
-| 4–5 | Bigger, more diffuse | thumb is moving a galaxy |
-| 6 (PEAK) | Scale-changing | thumb is moving the universe |
-| 7–8 | Grand but slower | first hint of resistance |
-| 9 | Pulses along filament length, small motion | something is wrong |
-| 10 | Strain, not motion | the universe is not responding |
-| 11 | Almost nothing | thumb has lost its weight |
+- Fast tapping moves nothing further than one tap does, and never turns the picture white or fogs the dark. Many taps at once share their light, and no answer is cut off.
+- No large part of the picture flashes more than three times a second, however fast someone taps.
+- With less movement set, taps are answered with light alone.
 
-The game never says this is happening. The player just feels it.
+**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. T1 to T4 are built (§3). For the later tiers the review proposed to measure a tap by how far its light reaches. That is settled together with T6 to T11:
 
----
-
-## 5. The Click Verb at the Tap Point
-
-**The current click verb appears at the tap location each time you tap, then fades.**
-
-- Tier 1–3: the word *Pull* fades up at the contact point, drifts upward by ~20px, fades out over ~600ms
-- Tier 4–5: the word *Bind*
-- Tier 6–7: the word *Gather*
-- Tier 8–9: the word *Hold*
-- Tier 10–11: the word *Reach*
-
-The verb is small (~13pt), serif, white with the same dark glow used for flavor text (see §7). It does not announce itself. It is just *there*, where the player's finger is: on a touch screen it starts just above the fingertip, which would hide it. Where it would cross the Consolidate button or the hidden number, it starts just above them instead. Quick taps share a word about once a second, so it never smears or flickers. With reduced motion it fades without drifting.
-
-The verb's appearance at the post-Eridanus-pivot transition is its own quiet moment — the first time *Hold* appears under your finger, the player may pause. That pause is the descent introducing itself.
-
-There is no other UI label for the verb. The button does not exist. The play area is the click target.
-
-**One word per action, never shared.** *Consolidate* belongs to the tier-up button alone, in every tier, and shows only when the tier is ready. *Upgrades* is a small fixed label at the bottom edge that opens the sheet. (User, 2026-12-23; whether the word at every tap is too much is to be judged in play.)
+| Tier | How far the light of a tap reaches |
+|---|---|
+| 1–3 | What was touched answers |
+| 4–5 | It runs through the whole picture |
+| 6 | *Proposal:* from galaxy to galaxy, and all of them answer |
+| 7–9 | *Proposal:* it travels more slowly and stops sooner |
+| 10 | *Proposal:* it sets out and fades before it arrives |
+| 11 | *Proposal:* it stays under the finger |
 
 ---
 
-## 6. UI Architecture
+## 5. The Word at the Finger
 
-### The play area
-The 3D scene fills the entire screen at all times. There is no fixed "play area" with borders. The cosmos is the interface.
+A small word says what the tap does. It appears at the finger, drifts up a little and fades.
 
-### Persistent UI elements
-A small, low-weight set of elements overlaying the cosmos:
+| Tiers | Word |
+|---|---|
+| 1–3 | *Pull* |
+| 4–5 | *Bind* |
+| 6–7 | *Gather* |
+| 8–9 | *Hold* |
+| 10–11 | *Reach* |
 
-- **Mass counter** — top-left, small serif numeral with current value. No label. The player figures out what it is from context. Updates with subtle particle-pulse on increase.
-- **Consolidation counter** — beside Mass when it exists. Slightly different typographic weight to distinguish. Same no-label treatment. (See §11 for the expanding-progress-bar that lives alongside this counter and visualizes consolidation toward each tier transition.)
-- **The hidden number** — opposite corner from the resource counters. Bottom-right or top-right. Small. Never labeled until the reveal moment, when *Causal Connections* fades in beside it.
-- **Upgrades label** — the word *Upgrades*, small, at the bottom edge, always there. Low visual weight. Tap it to open the upgrade menu. Persistent gesture: swipe-up from bottom edge also opens the menu (mobile-native pattern).
+**When it shows:** at the first few taps of a visit, at the first few taps in a new tier, and again after a pause. Otherwise light alone answers. A word seen thousands of times is no longer read; a rare one is noticed when it changes. In T5, where a tap has no other answer yet, it shows at every tap until that is built.
 
-That's the entire persistent UI. Five elements. No HUD. No status bars. No notifications.
+Nothing points out the change from one word to the next. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
 
-### Upgrade menu (popup/popdown)
-Bottom sheet pattern. Drag up from the bottom edge or tap the upgrades icon. The sheet slides up over the bottom ~60% of the screen. The play area remains visible above it — the player can still see what their gravity is doing while shopping.
+The word is small, serif and white, with the same dark glow as the narrator's lines (§7). On a touch screen it starts just above the fingertip, which would hide it. Where it would cross the Consolidate button or the long number, it starts just above them. With less movement set it fades without drifting.
 
-Sheet contents:
-- Available upgrades, named with real cosmological terminology (*Orbital Resonance*, *Tidal Streams*, *Gravitational Lensing*)
-- Each upgrade shows: name, brief description (one line, clinical register per the Two-voice UI rule), cost, current level
-- Tap an upgrade to purchase. No confirmation dialog — speed of interaction matters in idle games
-- Drag the sheet down or tap outside to dismiss
+There is no button for tapping. The whole picture is what one taps.
 
-Card surface composition is governed by the **Upgrade cards are prose-first** load-bearing rule in CLAUDE.md (four content fields only: name, clinical one-line description, cost, level; affordability-glow carve-out applies; author-curated order; max-level cards show "Maxed" or "Owned" until tier transition).
+**One word per action, never shared.** *Consolidate* belongs to the tier-up button alone, in every tier. *Upgrades* is a small fixed label at the bottom edge that opens and closes the menu.
 
-The game does not pause when the menu is open. Passive accumulation continues. Time still passes. The universe doesn't pause for shopping. Pausing would be the universe granting a mercy it doesn't grant.
+---
 
-### Tier transition
-Not a UI screen. A 3D camera pull-out (9 seconds; §3). The play area transforms continuously. Audio crossfades to the next track. The peak flavor line fades in *during* the camera move, not after.
+## 6. The Screen
 
-The Galaxy → Local Group transition (T5→T6, the PEAK) is given the longest and most dramatic camera move in the game.
+The 3D scene fills the whole screen at all times. There is no frame around it. The cosmos is the interface.
 
-### Entry & welcome-back (return-straight-in)
+### What is always there
+A few quiet things lie over the scene:
 
-The title screen is a **ceremonial first-entry threshold, not a return gate.** Entry behavior splits on the boot decision:
+- **The mass** — top left, with its unit, large numbers in words. Below it stand the rates: per second, per tap, and automatic taps per second, each so that one understands it without an explanation.
+- **The progress line** — one thin line along the top edge, without a number (§11).
+- **The long number** — in the opposite corner, small, without a name. Nothing points at it. Its name, *Causal Connections*, appears beside it at the first great loss.
+- ***Upgrades*** — a small word at the bottom edge. A touch on it opens and closes the menu.
+- **The settings icon** — small, in a corner.
 
-- **Returning player** (a valid save was restored on boot) lands **straight in the game.** No menu, no gate, no "Continue" button. The counter just reads what it reads. This is the *dignified, unannounced* welcome-back (load-bearing rule: *"Welcome-back locked: dignified, unannounced"*) — the patient universe was always running; the player simply re-enters it. (Decided 2026-05-22; **affirms** the existing rule, not a revision.)
-- **Fresh start** (no valid save) shows the title — the ceremonial first-entry threshold, with *Begin a new universe* and *Return* (load a save code).
+*Consolidate* joins them when the tier is ready. That is all: no second number, no sparks, no status bars, no notifications.
 
-The **rejected alternative** was a title-screen gate on every return (Continue / Start-Over, plus a save-code submenu). It was rejected because it breaks the dignified/unannounced welcome-back and the patient-universe continuity illusion, and because surfacing "Start Over" on every return invites a runs/roguelike framing alien to the one-way entropy meditation.
+Text that stays on the screen is factual: no "we", no "you", no exclamation points. Nothing is there that does not work yet, and nothing one cannot understand: no unexplained short forms.
 
-The title is reserved as a **future on-demand destination** — reachable from the Settings modal, rendering the live tier behind it — rather than a screen the player must pass through. Save-code load and a player-facing Start-over are **rehomed to Settings.** The Settings modal and the save-token UX are deferred and out of v0.1 scaffold scope; this records the plan, not a built surface.
+### At rest
+After about half a minute without a touch, everything on the screen dims until it is barely there, the long number too. If that number alone stayed bright, the game would point at it. Any touch brings everything back at once. When a tier is ready, *Consolidate* stays clear enough to be noticed.
 
-### Settings & meta
-A single small icon in a corner — gear or similar — opens a modal for audio levels, particle quality (auto-detected but tunable), saved-universes list, restart confirmation, and credits. Standard idle-game settings UX. Visually present but unobtrusive. Settings is also the home for the **on-demand title destination, save-code load, and a player-facing Start-over** (see *Entry & welcome-back* above) — all deferred, recorded as plan; the modal is currently a stub in the v0.1 scaffold.
+### The upgrade menu
+- **Shape:** a low list on a phone, a column at the side on a wide window. The picture moves over a little and stays whole. The word *Upgrades*, the long number and *Consolidate* stand beside the menu, never under it.
+- **Buying:** one tap, one level. No question first, no holding, no "buy many". What is bought appears at once in the scene, with its line, while the menu stays open.
+- **The scene stays alive.** One can go on tapping it while the menu is open. Time does not pause for shopping.
+- ***Upgrades* opens and closes it.** It never closes by itself.
+- **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line. It stands nowhere else.
+- **A card** shows four things: the name, one factual sentence, the cost, the level. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
+- **Finished cards** shrink to one row and keep their place.
+- Only the upgrades of the current tier are in it. What was not bought before a tier-up is gone for good.
 
-### What is *not* in the UI
-- No achievement notifications
-- No "new upgrade available!" popups
-- No tutorial overlays after the very first session
-- No daily/login-streak rewards
-- No notification badges
-- No tooltips
-- No onboarding walkthrough beyond the first 60 seconds
+### Something new within reach
+When something the player has never bought can be bought, the thin line above *Upgrades* takes on the quiet warm tone of the cards. It does not blink, count or name anything.
 
-The game trusts the player to find things. It does not nag.
+### Consolidate
+The button appears when the progress line is full. The game never moves on by itself. Because the step cannot be undone, a hurried tap does not trigger it. The first time it appears, one plain line stands under it: "What is not bought here stays behind." After that the game never mentions it again.
+
+A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11), and the sound blends into the next track.
+
+### Beginning and coming back
+- **A new universe** begins at the title screen. It appears only then.
+- **Coming back** leads straight into the game, without a menu in front of it and without a message about what was earned. The mass reads what it reads. The universe was always running, and the player simply enters it again. The narrator says one quiet line.
+
+A gate at every return ("Continue / Start over") was considered and rejected: it breaks the feeling that the universe simply went on, and it invites players to think in runs.
+
+### Settings
+A small icon in a corner opens them. They hold only what works and is needed: a save code, starting over (with a clear question first, because a universe must never be lost by accident), sound as soon as there is sound, and credits. A list of finished universes belongs to the ending ([open points](open-points-t6-to-t11.md)).
+
+The **save code** protects a universe: some browsers delete the saved game of a page that was not opened for a week. It also carries a universe to another device.
+
+### What is not on the screen
+No achievements, no pop-up messages, no "new upgrade available", no badges, no daily rewards, no explanations on hover, no long introduction. The game trusts the player to find things. It does not nag.
 
 ---
 
@@ -358,42 +348,43 @@ The game trusts the player to find things. It does not nag.
 The flavor text is the narrator's voice rendered as light in the dark. It is not UI. It is part of the cosmos.
 
 ### Typography
-- **Serif** — humanist, slightly imperfect. Candidates: *Cormorant Garamond*, *EB Garamond*, *Crimson Pro*. The serif gives the words *weight* — the narrator is a witness, and witnesses use letterforms with history.
-- **Pure white** (#FFFFFF) — the same color as the brightest stars. The text is part of the cosmic light.
-- **Variable size** by line type (see §7.4 below)
-- **Generous letter-spacing** — the narrator does not crowd their words
+- **Cormorant Garamond** for the narrator, the numbers and the names. The narrator is a witness, and witnesses use letterforms with history. **Inter** for factual text.
+- **White**, the color of the brightest stars. The text is part of the cosmic light.
+- **Size** varies by the kind of line (see the table below).
 
-### Readability over the cosmic field
-Not a stroke. Not a shadow box. **A subtle dark radial glow** beneath the text — inverted bloom. The text *displaces light* around itself, the way a gravitational lens does. This keeps the text readable against bright stars without ever looking like UI.
+### Readable over any background
+Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. The text *displaces light* around itself. Over black sky the glow is hardly visible; it shows itself where the text lies over something bright. Every line must be readable over any background, also over the bright arm of T4 and the galaxy of T5.
 
-The radial glow extends ~1.5x the height of the letterforms in soft black falloff. The effect is barely visible against pure black space; it asserts itself only when the text overlaps a bright region.
+### How lines appear, stay and go
+**Every line lights up in one soft wave from left to right,** about as fast as one reads. It must be one wave of light. Letter after letter would look like typing.
 
-### Variable fade-in patterns
+**Only the line about the first great loss is suddenly there, whole.** It is the narrator interrupting themselves, and it can only be noticed because every other line comes in the wave.
 
-This is the system that makes the text feel *authored* rather than *delivered*. Every line uses one of several fade-in patterns, varied by line type and (for idle interjections) randomized:
+**A line stays long enough to be read twice.** There is no way to call it back.
 
-- **Left-to-right** — letters fade in sequentially, ~30ms apart. Like a wave passing through.
-- **Top-to-bottom** — for multi-line text, lines fade in from top down. Like settling.
-- **Inside-out** — text fades in from the center outward. Like coalescence.
-- **Patchy** — letters fade in in a randomized order, like matter clumping.
-- **All-at-once** — for the Eridanus Reach pivot only. The line *appears*, fully formed. The narrator interrupting themselves.
+**It goes more slowly than it came.** The text does not snap away; it *dissolves*, the same way the structures it describes dissolve.
 
-The pattern variation is gravitational in feel: each pattern echoes a physical process the universe of the game is doing. The text writes itself the way the universe assembles itself.
+**Lines stand still.** Only the small word at a tap drifts.
 
-**Hold time** is long. Long enough to read twice. Players will want to.
+### Kinds of lines
 
-**Fade-out** is slower than fade-in. 4–6 seconds for milestone lines. 2–3 for idle interjections. The text doesn't snap away; it *dissolves*, the same way the structures it describes dissolve.
+| Kind | Place | Size | How it goes |
+|---|---|---|---|
+| **Arrival in a tier** | Centered, high in the picture, in the sky above what it announces | Large (24–28pt); down to 18pt where the window is low | Slowly |
+| **The line of the high point (T6)** | Center | Largest in the game (32pt), and the longest there | Most slowly |
+| **Purchase line** | Beside what it speaks of, never covering it; if that has no place of its own, in the upper third | 16pt | Slowly |
+| **Unprompted line** | Off to the side | Small (14–16pt) | Slowly |
+| **The first great loss** | Center | Large (28pt) | Slowly; it is the only one that is there at once, whole |
+| **Any other loss** | Where the lost thing was | Medium (18–22pt) | In place |
+| **The last words** | Center | Medium-large (24pt) | Never (see §9) |
 
-### Line types and presentation
+### Purchase lines
 
-| Line type | Position | Size | Fade-in | Hold | Fade-out |
-|---|---|---|---|---|---|
-| **Tier-up flavor** | Center, slightly above midline | Large (24–28pt); down to 18pt where the window is low, so that the line stays in the sky above what it announces | Inside-out or top-to-bottom | 8–10s | 5s |
-| **Peak line (PEAK tier — Local Group)** | Center | Largest in the game (32pt) | Inside-out, slow (~4s) | 12s | 6s |
-| **Eridanus Reach pivot** | Center | Large (28pt) | All-at-once | 12s | 6s |
-| **Named-connection break** | Positioned at the location of the broken structure | Medium (18–22pt) | Left-to-right or patchy | 8s | 4s |
-| **Idle interjection** | Off-center, peripheral, randomized | Small (14–16pt) | Random pattern, slow | 6–8s | 3s |
-| **Endgame singular voice** | Center | Medium-large (24pt) | Inside-out, very slow | Persistent (see §9) | Does not fade |
+Every line written for a purchase gets its time on the screen once: at the first purchase of its upgrade, and for Galactic Bulge at each of its seven levels. More levels of the same upgrade do not speak again. There are no second versions of lines.
+
+- **A line and its thing belong together.** The line comes when the thing it speaks of comes. (Magnetosphere's waits a little for the Earth to come into the picture.)
+- **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another.
+- **Order:** named things speak before upgrades with many levels. An arrival line does not wait.
 
 ### Named-connection breaks — text occupies the loss
 
@@ -403,66 +394,39 @@ This is one of the most important small touches in the entire game. It is the di
 
 ### No log, no history (CD-4, load-bearing)
 
-Flavor text fades and is not stored. There is no scrollback. Lines the player misses are gone. Some players will hate this. But it is the only behavior consistent with the game's theme — connections lost cannot be recovered. A scrollback log of past flavor text would be a *causal record* of things that have left, and the game cannot have that.
+What the narrator says fades and is not stored. There is no way to scroll back. Some players will hate this. But it is the only behavior that fits the theme: what is gone cannot be called back, and a list of past lines would be a record of things that have left.
 
-**The scene is the universe — it is not a log.** Structures disappearing on named-connection breaks are the loss itself, not a record of it. The 3D scene is exempt from "no-log" for the same reason a real universe is: things visibly appear and visibly leave; the universe doesn't keep notes on what it used to contain.
+**The scene is the universe — it is not a log.** Things appear in it and leave it, and it keeps no notes on what it used to contain.
 
-Known exceptions:
-- The endgame "I" lines persist forever (see §9).
-- The **Inventory artifact** (final-tier reveal): a chronological scroll of every named structure the game has mentioned, with their break-lines preserved. The Inventory persists past the final fade and is returnable to indefinitely. **It is the only post-completion textual record in the entire game and is canonical.** (See §9 below.)
-- **Named one-shot structures in the 3D scene on purchase** (per §3 above): the scene is universe, not log.
+Two things stay:
+- The last words (§9).
+- The **list of what was lost**, after the end (§9). It is the only record in the game.
 
-### Surface taxonomy (canonical)
+### Fewer kinds on the way down
 
-All flavor text in the game lives on one of six surfaces. Each surface gets exactly one of four registers. The line-type table above (§7.4) specifies sizes and timings for each line; the taxonomy below organizes those line types into registers, so the *physical behavior* of text is consistent across the game.
+Act 1 has the full range of lines: some large and centered, some beside a thing, some off to the side. In Act 2 the differences disappear one by one, and at the end there is one kind left: text that no longer fades.
 
-| Surface | Register | Behavior |
-|---|---|---|
-| Upgrade card prose | Inline-persistent | Lives in the upgrade menu while open; fades when dismissed. Not rendered in the void. *Specs TBD.* |
-| Tier-up flavor lines | Centered-and-paused | Long hold, slow fade, no drift. (Per §7.4: 8–10s hold, 5s fade.) |
-| PEAK-tier line (Local Group, specifically) | Centered-and-paused (max) | Largest size, longest hold, slowest fade. Time-stopping treatment. (Per §7.4: 32pt, 12s hold, 6s fade.) |
-| Ambient narrator interjections | Drift-and-fade | Off-center, peripheral, gentle vertical drift toward the cosmic background as the line fades. **The only surface that drifts.** (Per §7.4: 14–16pt, 6–8s hold, 3s fade.) |
-| Named-connection breaks | Anchored-to-loss-and-fade | Text appears at the location of the lost structure, holds, fades in place. The gap remains visible. (Per §7.4: 18–22pt, 8s hold, 4s fade.) |
-| Eridanus Reach pivot | Anchored-to-loss-and-fade (centered) | Same register, centered because this is the systemic break. (Per §7.4: 28pt, all-at-once fade-in, 12s hold, 6s fade.) |
-| Endgame "I" lines + Inventory reveal | No fade, ever | Persistent. The universe fades around them. (Per §9.) |
+### The thread about the oldest light
 
-### First-purchase flavor lines
-
-Existing narrator-voice flavor text authored for each upgrade fires as a one-time ephemeral fade-in on the player's first purchase of that upgrade, in the drift-and-fade register (off-center, peripheral, 16pt, 3s fade). The hold follows the length: 6s, or 0.3s a word when that is longer. The arrival lines hold by the same rule from 8s. The line waits for the upgrade sheet to close, on every screen: what it speaks of comes into the scene then. (T4's center is the exception: it stands above the open sheet, so what is bought there begins at once and the line follows.) The line fires once per upgrade per game; repurchases of stackables (including additional levels of max-N completionists) do not fire it. The one exception is Galactic Bulge, whose seven levels each have their own line. Event-driven, not cadence-scheduled — the engine queue/dedups against idle interjection scheduling so the two surfaces never overlap. Sibling pattern to ambient interjections (same register, different trigger). Honors the Two-voice UI rule (narrator on a fading surface only) and CD-7 (each named purchase gets its own narrator moment).
-
-### Editorial principle — registers collapse with the curve
-
-All flavor text is ephemeral (per the no-log rule), but ephemerality has registers. Drift-and-fade is reserved for ambient interjections — applying drift universally would flatten the emotional curve by giving routine and load-bearing lines the same physical behavior. The descent of the curve is partly carried by registers progressively collapsing: Act 1 holds the full range (drift, hold, anchor); Act 2 sheds variety; the endgame is one register — text that no longer fades.
-
-### CMB through-line register
-
-~15–20 lines spread across all 11 tiers. Same drift-and-fade behavior as ambient interjections (intentionally indistinguishable from ordinary ambient text on first encounter), with one near-invisible signature: **all-at-once fade-in** (no progressive reveal). This rhymes with the Eridanus Reach pivot's fade-in pattern, so the pivot lands as a callback to a hum the player has been near the whole game without quite noticing. The lines self-identify by content (*hum, oldest light, everywhere*), not by visual register.
-
-### Open design ideas
-
-> **Click-accelerated fade-out.** Active clicking subtly accelerates the fade-out rate of any flavor text currently on screen. Thematically: the active player accelerates the dissolution; the clicker's own engagement makes the text vanish faster. Rate not yet specified — likely small per-click increment (~0.1% range or similar). Mark for prototyping; not committed.
+Fifteen to twenty lines spread over all eleven tiers. They look and behave like any other unprompted line, so that nobody notices the thread at first. One recognizes them only by what they speak of. How they are written is an [open point](open-points-t6-to-t11.md).
 
 ---
 
-## 8. Idle Interjection Scheduling
+## 8. When Nothing Happens
 
-Cadence is tied to the progression math with small random variance, so the rhythm naturally tracks the emotional curve without separately authoring it.
+**At most one unprompted line per visit,** after a quiet minute, and never the same line twice in one universe. A rare line is listened to, and the planned lines last for the whole game.
 
-**Rough targets:**
-- Act 1 (wonder): one interjection every 60–180 seconds during active play
-- Mid-Act 2 (grief): every 90–240 seconds
-- Late Act 2 (exhaustion): every 180–360 seconds — sparser, heavier
-- Endgame: very rare, near-silence
+**Only to a present player.** The narrator never performs to an empty room. If nobody is there, the line waits.
 
-**Active-detection requirement:** interjections only appear when the player is currently in the game. Browser visibility events (`document.visibilitychange`) plus a "recent input" heuristic (last tap or upgrade purchase within ~2 minutes) gate the system. If the player is not present, the line is held until they return.
-
-**A hidden mercy:** if the player has been away for a long time and returns to a universe that has lost many connections in their absence, the next idle interjection is one of the *quieter* lines. The narrator does not greet a returning player with the worst news. The narrator waits.
+**A hidden mercy:** whoever comes back after a long time is met by one of the *quieter* lines. The narrator does not greet a returning player with the worst news. The narrator waits.
 
 ---
 
 ## 9. The Endgame Visual Landing
 
 This is the single most important moment in the entire visual design, and it inverts every rule the game has established.
+
+*This is the plan from May 2026. The swap of what stays and what fades is its core and holds. Three things in it are [open](open-points-t6-to-t11.md): whether a button ends it, whether the picture turns fully black (the end is approached, never reached), and whether the last words stand alone.*
 
 Throughout the game, **the universe has been (apparently) permanent and the text has been ephemeral.** Stars persist. Galaxies persist. Filaments persist. The text fades.
 
@@ -472,7 +436,7 @@ At the endgame, this relationship swaps.
 
 1. The last named connection breaks. The standard breaking-text appears, fades.
 2. Brief pause — perhaps 30 seconds of true silence. No narrator. No music. The fragmented universe holds its breath.
-3. The narrator speaks for the last time, in singular voice. The text fades in extremely slowly — inside-out, over ~6 seconds:
+3. The narrator speaks for the last time, in singular voice. The text lights up from left to right like every line, but far more slowly:
 
    > *I remain.*
    > *I do not know for whom I am still recording this.*
@@ -494,131 +458,86 @@ At the endgame, this relationship swaps.
 - The player has nothing to *do* during the fade. They watch. This is the vigil the game has been preparing them for since the first idle interjection.
 - The "Goodnight" of the narrator is the universe's actual goodnight. Soft. Final. Not a verdict — a benediction.
 
-This is the only persistent text in the entire game. The single exception to the no-log rule. A mercy. The universe takes everything else; it leaves the words.
+Apart from the list of what was lost, these are the only words of the narrator that stay. A mercy. The universe takes everything else; it leaves the words. They are also the only place in the game where the narrator says "you".
 
-### The Inventory artifact (post-completion presentation — hybrid)
+### The way back, and the list of what was lost
 
-After the endgame fade settles, the **Inventory** becomes available — the only player-facing surface that survives the universe. It is **a hybrid composition**: dim points are the visual signature (atmosphere); a quiet scrollable text list lives alongside as the reading surface. Both surfaces exist; neither replaces the other.
+**Decided:** during the game the view belongs to the game, and there is no way back. After the end the way back opens. The player can travel in again through all the places, down to the first sun. Every place really sits inside the next one, so the journey is the tier-ups played the other way.
 
-- **Dim points.** Persist permanently at the 3D scene positions where the lost named structures used to be. ~50-70 dim points total across the full game (rough estimate; exact count depends on final upgrade slate counts T4-T11).
-- **Curated spiral layout.** The cosmological time-arc is encoded spatially: T1 near screen center (oldest), T11 at periphery (newest). Constraint: structures that already appeared in scene at purchase keep their original positions — the spiral is authored to accommodate them, not override them. (x,y,z) tuples are static authoring data (~50-70 tuples; trivial save-file footprint).
-- **Brightness-as-recency.** Dim points are not equally dim. Recent losses (last session, last ~10 broken) are less dim. Older losses fade further into the deep field. The eye picks out the most recent layer first; the deep field is there but does not compete. Solves the mobile tap-target problem and decorates the artifact with the cosmological time-arc temporally as well as spatially.
-- **Two-line anchored-to-loss register on tap.** Break-line first, left-to-right fade-in per §7.4's anchored-to-loss specs (18-22pt, 8s hold, 4s fade) at the dim point's location. Appearance-line second, starts fading in as the break-line begins to fade out, 14-16pt stacked below. Both lines are in the anchored-to-loss register; the size hierarchy distinguishes them as moments, not as voices. Both are quoted narrator on a persistent surface (carved out under the Two-voice UI rule's Inventory exception). **Survivor revision:** one-shots that lasted to endgame (no break-line preserved) get their appearance-line at the full break-line size (18-22pt), alone. Solitude reads as quiet, not diminishment.
-- **Implicit-by-default activation.** No glyph, no "enter Inventory mode" button. After the universe fade completes and the "I" lines persist on pure black, the dim points bloom up to dim visibility over ~10s (inside-out fade-in, matching endgame text register). The framing banner — *"We name what we remember. Names are the smallest acts of holding."* — fades in once with the dim points, holds 15-20s, fades out with the same long curve as the universe. After that, the screen is silent. Tapping a dim point activates its two-line reveal. The screen IS the Inventory. There is no separate mode.
-- **Scroll surface.** A quiet scrollable text list lives alongside the dim points. Chronological, no filter, no search, no sort beyond chronological. Banner line at top (same line as above; appears once per Inventory entry). Each scroll entry: structure name (clinical), preserved break-line (anchored-to-loss register, quoted narrator), preserved appearance-line if available. The scroll is accessible via a small gesture/icon (specs deferred to scaffold time).
-- **Pinch-to-zoom** on the dim-points field is available as a standard mobile gesture for the spatially curious, but not load-bearing — the recent-layer-plus-scroll covers the navigation case without it.
-- **Persistence semantics.** The dim points are a separate render layer that is invisible during the 5-10 minute universe fade. After the universe has fully faded and only the "I" lines persist on pure black, the dim points bloom up to dim visibility over ~10s. From that moment forward they persist indefinitely. The framing line appears only on the player's first-ever entry; from the second entry on, the dim points alone are the surface (the scroll's banner repeats the line at the top of the scroll, which is allowed because the scroll is structured text rather than ambient atmosphere).
-- **Composition with the single mystery number (Fork C).** One number, synchronized visual changes. During live play: each named-connection break ticks the big number down, dims the structure in the scene, and leaves a dim point at its position. After the endgame fade: the dim points remain. **The universe at completion IS the artifact.** The mystery number's final value at zero or near-zero is implicitly the count of dim points the player can see — the same fact, two presentations, separated by the endgame fade.
-- **Returnable indefinitely.** The player can open and close the Inventory as often as they want, weeks or months after the universe ended. The save persists. This is part of the long-burn shape — the artifact outlasts the play.
+**Decided earlier, and still valid:** after the end a list of everything that was lost appears (called the *Inventory* in older texts). It stays for ever and can be opened again weeks or months later. A lost place is a dim point in the dark. Touching it brings back its last line, and under it the line with which it once appeared. Once, a line stands over it all: *"We name what we remember. Names are the smallest acts of holding."* There is no button and no separate mode; the dark screen itself is the list. A quiet list for reading, in the order of the losses, without filter or search, can stand beside it.
 
-Concrete designer specs (spiral coordinate authoring, brightness-as-recency curve values, pinch-to-zoom thresholds, mobile tap-target sizing, scroll-surface visual layout, icon design where applicable) are deferred until the React/Three.js scaffold begins.
+**Open:** where the points stand, how the way back and the list work together, whether the list holds only what was lost, and how the last value of the long number fits. See the [open points](open-points-t6-to-t11.md). The plan from May put the points into a made-up spiral with T1 in the middle; since all places sit inside each other, that is no longer needed.
 
 ---
 
-## 10. Tier-Reuse Strategy
+## 10. What Tiers Share
 
-Not every tier gets bespoke art. The three anchors (Galaxy T5, Local Group T6 PEAK, Filament T9) absorb the major shader and particle craft. Other tiers are constructed from those building blocks:
+Every tier gets a scene of its own and is finished to the same standard before the next one begins. Tiers share only what really is the same thing: the sky, the lights of a tap, and each tier's place inside the next. T10 can grow out of T9's thread, because it is the same thing thinning out.
 
-- **Tier 1–4** can share a "small-scale solar/stellar/sub-galactic" visual system, with parameters tuned per tier (number of bodies, distance, dust density). The Dwarf Spheroidal tier (T3) adds the inferred-dark-matter signature treatment introduced in §3.
-- **Tier 7–8** are variants of the PEAK anchor at different scales — galaxies-as-points distributed in increasingly large volumes, with progressively larger empty space.
-- **Tier 10–11** are variants of the Filament anchor — first with multiple filaments visible, then with mostly empty space and isolated pockets.
-
-This is the pragmatic version of "every tier is its own masterpiece." The player feels coherence across tiers because the visual systems share DNA. The PEAK tier (Local Group) is the only tier that gets unique, top-budget treatment; everything else inherits.
+T6 gets the most work.
 
 ---
 
-## 11. Consolidation bar — HUD philosophy
+## 11. The Progress Line
 
-The Consolidation counter (introduced in §6 alongside the Mass counter) is accompanied by a single expanding-progress-bar that visualizes accumulated consolidation across all tiers. This section is the canonical reference for what the bar *is* and what it *does*. Designer motion specs are deferred until the React/Three.js game prototype begins; what's locked here is the design intent.
+One thin line along the top edge of the screen shows how far the player is on the way to the next tier. It has no number beside it. It fills only through the named upgrades that count for it.
 
-### Core concept
+### It never empties
 
-A single horizontal progress bar sits in the HUD alongside the Mass and Consolidation counters (top-left, low visual weight, integrated typography). The bar **never resets**.
+At a tier-up the filled part shrinks to the left, and new room opens on the right. A new tier begins about a third full. It says the same as the camera: what was built becomes a small part of something larger, and it stays. An empty line would say that the past is gone.
 
-At each tier transition, the filled portion compresses leftward and the bar extends rightward, ending at the new tier's entry fill ratio.
+The line shows everything built since T1 against everything needed for the next step. The needed amount grows by 2.5 per tier (1.0, 2.5, 6.25, 15.625 and so on), which gives:
 
-Math of the asymptote (from current engine state — `DEFAULT_PARAMS.consolidationThreshold: 1.0`, `consolidationGrowth: 2.50` in `Prototype/src/sim/data.js`):
+| Tier begins at | |
+|---|---|
+| T1 | empty |
+| T2 | 1.0 of 3.5, about 29 percent |
+| T3 | 3.5 of 9.75, about 36 percent |
+| T4 | 9.75 of 25.375, about 38 percent |
+| later tiers | close to 40 percent |
 
-- T1 entry: 0 / 1.0 (empty bar at the start of the game; T1→T2 gate is 1.0)
-- T2 entry: 1.0 / 3.5 (~29%) — bar extends by T2→T3 gate (2.5); cumulative = 1.0 + 2.5
-- T3 entry: 3.5 / 9.75 (~36%) — bar extends by T3→T4 gate (6.25); cumulative = 3.5 + 6.25
-- T4 entry: 9.75 / 25.375 (~38%) — bar extends by T4→T5 gate (15.625); cumulative = 9.75 + 15.625 *(T4 retune is locked 2026-05-14; T5+ retunes still in queue)*
-- **Asymptotes to ~40% from T3 onward** (= 1 / consolidationGrowth = 1 / 2.5)
+There are no marks between tiers. That the part of T1 shrinks to almost nothing is right: it is small compared with what came after, but it is still there. A scale that gives every tier the same width would take away the feeling of growing room, which is the point of the line.
 
-The bar shows one continuous fill. **No segment dividers.** T1's segment shrinking to a vanishingly small fraction of bar width at the final tier is correct: the early universe IS small compared to what came after, but it's still there in the fill.
+### At a tier-up
 
-**Log-scale rejected.** A logarithmic axis would normalize each tier's segment to comparable visual width and would remove the physical sensation of expansion that is the whole point of the bar.
+The line is full. The player presses *Consolidate*. During the camera move the filled part shrinks and the room opens, while the arrival line appears. The scene grows, the line grows, the narrator speaks: one breath.
 
-### Tier-up motion beat
+### After T6
 
-The compress-and-extend at a tier transition is *one* motion, owned by the tier-up beat. Sequence:
+The same movement, but it hesitates: slower, cooler, with less color from tier to tier. That is only noticed because it always moved the same way before. How exactly is settled with T6 to T11. The line goes with the universe at the end, not with the words.
 
-1. Bar hits 100% on the consolidation-bearing transition purchase (Active Nucleus at T4, etc.).
-2. Tier-up flavor line fades in centered (per §7.4's centered-and-paused register; 8–10s hold).
-3. The bar extends and refills to its new entry ratio **during** the flavor line's hold — not after.
-4. Camera pull-out (the long pull at T5→T6 into the PEAK, etc.) happens simultaneously.
+### Small cases
 
-The scene grows, the bar grows, the narrator speaks — one breath.
+- **Galactic Bulge** and other upgrades built in steps add a little with each level.
+- **The first great loss** does nothing to the line. The long number carries that moment.
+- **Buying everything or only what is needed** makes no difference to the line.
 
-### PEAK-tier inflection (the key refinement)
+### Why
 
-Through T1–T6, the motion is crisp and triumphant: clean compress, clean extend, the bar's growth amplifies the player's accomplishment.
-
-At the PEAK → post-PEAK transition (T6→T7), the same compress-and-extend motion **visibly hesitates**. The same vocabulary, slowed and chilled. New empty space comes in cooler.
-
-The motion itself signals descent. Nothing on the bar says "the universe is dying"; the motion does. This rhymes with the registers-collapse principle in §7 — Act 1 holds the full motion vocabulary, Act 2 progressively drains it of energy.
-
-### Through T7–T11 (descent)
-
-The bar continues to extend and fill. The player keeps achieving — consolidation thresholds still get met, transitions still fire.
-
-- Fill color cools toward white-on-black like everything else (§2's palette curve).
-- Motion speed and energy continue to drop through each subsequent transition.
-- The bar's *innocence* — it doesn't editorialize, doesn't accuse — is part of the game's voice. The system doesn't accuse; the player concludes.
-
-### Endgame composition with §9
-
-The bar fades with the universe, not with the text. By the time only the "I" lines ("*I remain.*" / "*Goodnight.*") persist, the bar is gone. The bar is part of the cosmos, not part of the text.
-
-### Edge cases (explicit, for future implementer)
-
-- **Eridanus Reach pivot.** Nothing special on the bar. The pivot is a narrator moment; the bar is structural. The hidden number (§4 of design notes) is what carries the reveal.
-- **Galactic Bulge and other tiered consolidation upgrades.** Each level adds a small visible tick of fill to the bar — no special accommodation needed. The same compress-and-extend vocabulary handles partial-level fills.
-- **Threshold vs. Completion paths.** Identical bar. Both paths fill to 100%; they just take different times to get there. The bar does not branch.
-- **Tier transitions.** The compress-and-extend motion is one motion, owned by the tier-up beat above. No separate "tier-cleared" animation.
-
-### Why this visualization (the design principle)
-
-The bar inherits the game's signature trick: the *same artifact* reads differently in Act 1 than Act 2 because the *player* has changed, not the artifact.
-
-It makes the carry-over rule legible without ever explaining it. The player sees their T1 fill carried across as a permanent floor; they don't need to be told "stats persist between tiers."
-
-It is the only design surface where the visual is *naive* — it doesn't know it's also describing entropy. The bar's innocence is what makes it work.
+The line does not know that it also describes the end. It never comments and never accuses. The same thing reads differently in Act 2 than in Act 1 because the *player* has changed.
 
 ---
 
-## 12. Mobile Considerations
+## 12. Phones, and Less Movement
 
-- **Portrait orientation primary.** Visual compositions framed for a vertical aspect ratio. The cosmic field uses the full vertical space; UI lives in unobtrusive corners and a bottom sheet.
-- **Particle counts auto-tune** based on detected device performance. The shader work degrades gracefully — quality drops, presence remains.
-- **Touch targets** for the upgrade icon are generous (44px minimum). Swipe-up from bottom edge for upgrade sheet is the primary mobile gesture.
-- **Act 2 fragmentation on portrait** uses 3–6 visible fragments at a time. Additional fragments are accessed via swipe-pan (the player can drag horizontally to see other isolated pockets). This is a real piece of UX work and worth real attention during prototyping.
-- **Tap verb display** is sized for thumb obstruction — appears slightly *above* the tap point, not at it, so the player can read it.
+- **The upright phone comes first.** The picture uses the full height; text and buttons keep to the corners and the edges. A wide screen gets its own view where it needs one.
+- **Every phone shows the same things.** If a phone is too slow, the picture becomes less sharp. Nothing is left out: in this game fewer stars means loss, and a slow phone must not say that by accident.
+- **Buttons** are large enough for a thumb (44px or more).
+- **The menu** opens with a touch on *Upgrades*. There is no swipe from the bottom edge; on most phones that leaves the app.
+
+**Less movement.** If someone has set their device to show less movement, the game follows: the view stands still, a tier-up is a short blend, new things fade in where they are, and taps are answered with light alone. The slow circling of the whole picture is what makes some people unwell.
 
 ---
 
 ## 13. Open Visual Questions
 
-A short list of things to resolve as we prototype:
+1. **A black hole.** Whether, where and how the game shows one (§3, Tier 5).
+2. **The move into T6** is the most important camera move. Sketch it step by step before building it.
+3. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
+4. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
 
-1. **Final font choice.** Cormorant Garamond is the current front-runner. Worth typesetting all the sample lines in 2–3 candidates and seeing which carries.
-2. **Mass and Consolidation counter typography.** Same serif as flavor text? Or a numerical face for clarity? A good readable old-style figures serif (like Cormorant's tabular variant) might do both.
-3. **Camera framing for the peak.** The Galaxy → Local Group transition (T5→T6, into the PEAK) is the most important camera move. Storyboard it before implementing.
-4. **The endgame fade duration.** 5–10 minutes is a guess. Real number comes from playtesting — long enough to feel deliberate, short enough that players don't think it's broken.
-5. **Color of the hidden number before its label.** Is it the same white as everything else? Slightly dimmer? Slightly cooler? Worth thinking about whether the number *looks* different before and after its reveal.
-6. **What the upgrade icon looks like.** Has to be unobtrusive enough to fade into the cosmos, recognizable enough to be discovered. Possibly a simple geometric glyph rather than any conventional menu icon.
-7. **Tier transition between Act 1 and Act 2 visuals.** The shift from warm-saturated to cool-thinning is gradual. Does it correspond to specific tier transitions, or is it a continuous curve mapped to the hidden number? (Probably the latter, for consistency with the audio chain.)
+Everything else that is open belongs to T6 to T11: [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---
 
-*This document is the visual companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md). When all three are in alignment, the project is ready for the scaffolding milestone.*
+*Companions: [design notes](design-notes.md), [voice samples](voice-samples.md), [gameplay design](gameplay-design.md).*
