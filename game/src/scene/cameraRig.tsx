@@ -25,7 +25,7 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { prefersReducedMotion } from './stage/reducedMotion';
-import { pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
+import { DRIFT_RAD_PER_SEC, pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
 
 // The one true OrbitControls ref type. drei's <OrbitControls> forwards its ref
 // to three-stdlib's OrbitControlsImpl (see drei core/OrbitControls.d.ts), so a
@@ -47,9 +47,6 @@ const wideness = (aspect: number) => MathUtils.smoothstep(aspect, 0.5, 1.5);
 // the drift rate to zero over DRIFT_DECAY_MS so a hand-off into OrbitControls
 // (free-orbit) or a transition tween doesn't jolt the camera.
 
-// Per-frame the drift advances azimuth by `radPerSec * delta * 60`, so the
-// steady angular velocity is `radPerSec * 60` rad/s.
-const DRIFT_RAD_PER_SEC = 0.0008;
 const DRIFT_DECAY_MS = 1400;
 const ORIGIN = [0, 0] as const;
 

@@ -10,9 +10,10 @@
 //   1. boot → T1 game chrome is visible, no title
 //   2. a tap on the scene raises the mass readout
 //   3. opening the upgrade menu and buying an affordable card increments its
-//      level (0 → 1) and drops mass
-//   4. reload restores the owned level (exercises G3 persistence)
-//   5. the Consolidate gate fires a T1 → T2 tier transition
+//      level (0 → 1) and drops mass, and the narrator speaks of it
+//   4. reload restores the owned level (exercises G3 persistence), and the line that
+//      was cut short
+//   5. the Consolidate gate fires a T1 → T2 tier transition, with its own line
 //
 // The scene goes on taking taps beside the open menu, a finished card shrinks to one row,
 // and the keyboard closes the menu.
@@ -200,6 +201,9 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   // validated cost, decremented mass, incremented the level, and the snapshot
   // reconciled it). This is the load-bearing purchase assertion.
   await expect(card.locator('.dfui-card-level')).toHaveText('Level 1', { timeout: 10_000 });
+  // The narrator speaks of it at once, with the menu open.
+  const narrator = page.locator('[aria-live]');
+  await expect(narrator).toContainText('A wind blows from us');
 
   // Mass spend: the displayed counter must NOT rise after the buy. We do not tap
   // post-buy, and Solar Wind L1 passive income (mps 0.00013/s) is far below the
@@ -233,6 +237,8 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   await page.locator('.dfui-upgrade-hit').click();
   const cardAfter = cardNamed(page, BUY_UPGRADE);
   await expect(cardAfter.locator('.dfui-card-level')).toHaveText('Level 1', { timeout: 10_000 });
+  // The line was cut short, so it comes again.
+  await expect(narrator).toContainText('A wind blows from us', { timeout: 10_000 });
 
   // ---- 5. a forced consolidation fires a T1 → T2 tier transition ---------
   // The seed put consolidation at threshold, so the Consolidate affordance is
@@ -243,6 +249,9 @@ test('a saved universe: boot → tap → buy → reload → consolidate (T1 → 
   await consolidateBtn.click();
   // The move to the next tier has the whole window.
   await expect(page.locator('.dfui-upgrade-hit')).toHaveAttribute('aria-expanded', 'false');
+
+  // Its line does not wait for the one on screen.
+  await expect(narrator).toContainText('There are others.', { timeout: 5_000 });
 
   // After the tier-up the engine advances to T2. The clearest engine-truth
   // assertion available to the smoke is the T2 upgrade slate: re-open the menu

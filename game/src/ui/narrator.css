@@ -1,0 +1,129 @@
+/* ui/narrator.css — the narrator's lines: serif, italic, lit by one soft wave from left to
+ * right, row after row. NarratorSurface.tsx breaks a line into rows and places it. */
+
+.dfui-line {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3; /* under the chrome (4) */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  font: italic 400 16pt/1.35 var(--df-serif);
+  color: #f7f5f0;
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1), opacity var(--leaves, 0s) ease-in;
+}
+
+.dfui-line.dfui-arrival {
+  font-size: 26pt;
+}
+
+/* On a phone the sky above what a tier-up line announces is as high as the window allows, so
+   the letters follow the height, and more so in a long line. */
+@media (max-width: 620px) {
+  .dfui-line.dfui-arrival {
+    font-size: clamp(18pt, 3.8dvh, 26pt);
+  }
+  .dfui-line.dfui-long {
+    font-size: clamp(18pt, 3dvh, 26pt);
+  }
+}
+
+@media (max-height: 500px) {
+  .dfui-line.dfui-arrival {
+    font-size: 18pt;
+  }
+}
+
+/* The rows it would break into, measured before it is shown. */
+.dfui-ruler {
+  visibility: hidden;
+  width: max-content;
+  white-space: normal;
+  text-wrap: balance; /* no word left alone on a last row */
+}
+
+.dfui-ruler span {
+  white-space: nowrap;
+}
+
+.dfui-line-row {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* The wave: a row is seen through a wide soft edge that slides over it. The edge and the
+   letters behind it move against each other by the same amount, so the letters stand still
+   and the browser only has finished pictures to shift. */
+.dfui-line-sweep {
+  --edge: 0.4em; /* of room for the letters' long strokes */
+  --from: -100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: calc(-1 * var(--edge));
+  mask-image: linear-gradient(to left, transparent, rgb(0 0 0 / 0.1) 1.6em, rgb(0 0 0 / 0.5) 4em, rgb(0 0 0 / 0.9) 6.4em, #000 8em);
+  -webkit-mask-image: linear-gradient(to left, transparent, rgb(0 0 0 / 0.1) 1.6em, rgb(0 0 0 / 0.5) 4em, rgb(0 0 0 / 0.9) 6.4em, #000 8em);
+}
+
+.dfui-line-sweep > span {
+  --from: 100%;
+  display: block;
+  padding: var(--edge) calc(8em + var(--edge)) var(--edge) var(--edge);
+}
+
+.dfui-line-sweep,
+.dfui-line-sweep > span {
+  will-change: transform;
+  animation: dfui-line-sweep var(--takes) linear var(--after) backwards;
+}
+
+/* Under all the letters, and coming with them: the dark that keeps them readable over a
+   bright arm. Close around the words, then a soft cloud along the row that thins out into
+   the picture. */
+.dfui-line-dark {
+  --edge: 2.4em;
+  color: transparent;
+  text-shadow: 0 0 0.25em #000, 0 0 0.6em #000, 0 0 0.6em #000;
+}
+
+.dfui-line-dark > span::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--edge) + 0.35em) calc(8em + var(--edge) + 0.1em) calc(var(--edge) + 0.25em) calc(var(--edge) + 0.1em);
+  border-radius: 0.5em;
+  background: rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 1.5em 0.6em rgb(0 0 0 / 0.4);
+}
+
+@keyframes dfui-line-sweep {
+  from { transform: translateX(var(--from)); }
+}
+
+@keyframes dfui-line-in {
+  from { opacity: 0; }
+}
+
+/* Heard once by a screen reader, seen by nobody. */
+.dfui-line-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dfui-line {
+    transition: opacity var(--leaves, 0s) ease-in;
+    animation: dfui-line-in 1200ms ease-out;
+  }
+  .dfui-line-sweep,
+  .dfui-line-sweep > span {
+    animation: none;
+  }
+}

@@ -8,12 +8,13 @@
 // written exactly as if they had the canvas to themselves.
 
 import { useLayoutEffect, useMemo } from 'react';
-import { createPortal } from '@react-three/fiber';
+import { createPortal, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CameraDrift, CameraSway, StaticCamera, DevOrbitControls } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
 import { neighbourhoodFraming, sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
+import { lookThrough } from '../whereabouts';
 import { useStore } from '../../store';
 
 export interface LayerHandle {
@@ -55,6 +56,11 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
       if (handles.get(id) === handle) handles.delete(id);
     };
   }, [handles, id, handle]);
+
+  const clock = useThree((s) => s.clock);
+  useLayoutEffect(() => {
+    if (newest) lookThrough({ tier, camera: handle.camera, clock });
+  }, [newest, tier, handle, clock]);
 
   const SceneComponent = sceneForTier(tier);
 

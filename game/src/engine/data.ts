@@ -233,20 +233,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,      allAps: 1.0,
     synergies: [{ target: "Local Bubble", multiplier: 1.05 }],
     completionist: false,
-    desc: "The lighter star was once the heavier. It has been emptying into the other for millions of years. We know which one we are.",
-    // Synergy-variant flavor swaps (locked text from gameplay-design.md
-    // §6). Resolution rule lives in core.getUpgradeFlavor — first match wins.
-    // Both providers can be owned simultaneously in a Completion run (Local
-    // Bubble lands early, Brown Dwarf is a max-5 completionist that lands
-    // later). The design doc does not specify a priority. The order below is
-    // a deliberate display choice: Brown Dwarf first, so the C variant takes
-    // over once Brown Dwarf is on the board — letting the later-tier line
-    // supersede the earlier one. Reorder if the design intent ends up being
-    // the opposite (B persists, C never displays once both are owned).
-    synergyVariants: [
-      { provider: "Brown Dwarf",  text: "Unseen mass disturbs the pair. Each perturbation tightens the orbit a little. The Roche lobe is filled, then filled again." },
-      { provider: "Local Bubble", text: "Mass that crosses the Lagrange point does not all reach the companion star. The remainder enters the bubble, and the bubble is patient." },
-    ] },
+    desc: "The lighter star was once the heavier. It has been emptying into the other for millions of years. We know which one we are." },
   { name: "Brown Dwarf",        tier: 2, initCost: 37, costGrowth: 2.28, maxLevels:  5, consolidation: 0.0,
     baseMps: 0,   addMps: 0.0741, selfMps: 1.0,
     baseMpc: 0,   addMpc: 0.000,  selfMpc: 1.0,
@@ -682,13 +669,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    desc: "Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.",
-    // Synergy D variant — locked text from current-state.md §2 / design-doc
-    // T3 entry. Fires once the cross-tier provider Local Bubble (T2) is owned
-    // at any level. Resolution lives in core.getUpgradeFlavor.
-    synergyVariants: [
-      { provider: "Local Bubble", text: "The cavity's edge sweeps the medium ahead of it. What collapses there becomes the next generation of stars. The bubble is older than us, and it has been preparing our nurseries." },
-    ] },
+    desc: "Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows." },
   { name: "Proper Motion",     tier: 4, initCost: 450000, costGrowth: 1.34,  maxLevels: 99, consolidation: 0.0,
     baseMps: 0,   addMps: 0.000, selfMps: 1.0,
     baseMpc: 0,   addMpc: 160.000, selfMpc: 1.0,
@@ -722,9 +703,7 @@ export const UPGRADES: Upgrade[] = [
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
     completionist: false,
-    // L1 line is the fallback for any path that doesn't go through the
-    // getUpgradeFlavor helper; descByLevel carries the locked 7-line arc.
-    desc: "The center thickens. Gas falls inward on long orbits. Most of it misses the first time, and falls again.",
+    // A line for each level.
     descByLevel: [
       "The center thickens. Gas falls inward on long orbits. Most of it misses the first time, and falls again.",
       "Stars form in the dense rush. The heaviest will be gone before the lightest have begun to burn.",

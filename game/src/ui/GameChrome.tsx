@@ -13,7 +13,7 @@
 //   SettingsGear (top-right) · the Upgrades label (bottom-center, always there) ·
 //   the Consolidate button (when the gate is ready) · UpgradeMenu. Beside the open menu
 //   the root is as much smaller as the menu is large, so nothing at its edges is ever
-//   under it. The fading narrator (NarratorSurface, ReturnSurface) is outside the root.
+//   under it. The fading narrator (NarratorSurface) is outside the root.
 //
 // One word per action (Two-voice UI rule): the tap word shows only at a tap,
 // Consolidate is only the tier-up button, Upgrades is the label that opens and closes
@@ -38,7 +38,6 @@ import { ClickVerb } from './ClickVerb';
 import { SettingsGear } from './SettingsGear';
 import { UpgradeMenu } from './UpgradeMenu';
 import { NarratorSurface } from './NarratorSurface';
-import { ReturnSurface } from './ReturnSurface';
 import './chrome.css';
 
 const ONBOARDING_TAP_BREATHE = 3;
@@ -79,6 +78,11 @@ export function GameChrome() {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen, openMenu]);
 
+  const onUpgrades = () => {
+    // On a slow phone it is still under the finger at the second of two quick taps.
+    if (performance.now() - menuMoved.current >= MENU_MOVES_MS) openMenu(!menuOpen);
+  };
+
   const onConsolidate = useCallback(() => {
     // It passes under the finger that has just closed the menu.
     if (performance.now() - menuMoved.current < MENU_MOVES_MS) return;
@@ -109,7 +113,7 @@ export function GameChrome() {
           data-ui
           aria-expanded={menuOpen}
           aria-controls="upgrade-menu"
-          onClick={() => openMenu(!menuOpen)}
+          onClick={onUpgrades}
         >
           <span className="dfui-upgrade-hairline" />
           Upgrades
@@ -134,9 +138,7 @@ export function GameChrome() {
         <UpgradeMenu />
       </div>
 
-      {/* Fading narrator surfaces — fixed, each at its own height. */}
       <NarratorSurface />
-      <ReturnSurface />
     </>
   );
 }

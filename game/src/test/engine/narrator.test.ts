@@ -1,0 +1,179 @@
+// When the narrator speaks (ui/narrator.ts): after purchases and tier-ups, across a hidden
+// page, and in quiet minutes.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EngineSnapshot } from '../../engine';
+import { storeApi } from '../../store';
+import { Narrator, type Said } from '../../ui/narrator';
+import { ARRIVAL, heardMs, wordsOf } from '../../ui/narratorQueue';
+
+const first = (of: string) => ({ of, level: 1 });
+const MINUTE = 60_000;
+let narrator: Narrator | undefined;
+let heard: string[], onScreen: Said | null, seq: number;
+
+const show = (said: Said | null) => {
+  if (said && said.text !== onScreen?.text) heard.push(said.text);
+  onScreen = said;
+};
+function start(...args: [quietLines?: Record<number, string[]>]) {
+  narrator = new Narrator(show, ...args);
+  return narrator;
+}
+/** What the engine tells the page. */
+const tell = (news: Partial<EngineSnapshot> = {}) => {
+  seq += 1;
+  storeApi.getState().applySnapshot({ seq, currentTier: 4, levels: {}, recentPurchase: null, recentTierUp: null, offlineReturn: null, ...news } as EngineSnapshot);
+};
+const buy = (name: string, level = 1) => tell({ recentPurchase: { name, tier: 4, level } });
+const wait = (ms: number) => vi.advanceTimersByTime(ms);
+const due = () => storeApi.getState().narrator.due;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  heard = [];
+  onScreen = null;
+  seq = storeApi.getState().lastSeq;
+  storeApi.getState().setNarrator();
+});
+afterEach(() => {
+  narrator?.stop();
+  vi.useRealTimers();
+});
+
+describe('purchases', () => {
+  it('speaks at once, and keeps the line until it can have been read', () => {
+    start();
+    buy('Dust Lane Density');
+    const line = first('Dust Lane Density'), text = wordsOf(line);
+    expect(onScreen).toEqual({ text, of: line.of });
+    wait(heardMs(text) - 100);
+    expect(due()).toEqual([line]);
+    wait(200);
+    expect(due()).toEqual([]);
+    expect(onScreen?.text).toBe(text);
+  });
+
+  it('speaks all seven lines of a bulge bought in one go, one after another', () => {
+    start();
+    for (let level = 1; level <= 7; level++) buy('Galactic Bulge', level);
+    wait(4 * MINUTE);
+    expect(heard).toEqual([1, 2, 3, 4, 5, 6, 7].map((level) => wordsOf({ of: 'Galactic Bulge', level })));
+    expect(onScreen).toBeNull();
+    expect(due()).toEqual([]);
+  });
+
+  it('says nothing for a later level, or for a tier without a line, and is not cut short by one', () => {
+    start();
+    buy('Dust Lane Density', 2);
+    wait(MINUTE);
+    expect(heard).toEqual([]);
+    buy('HII Region');
+    tell({ currentTier: 9, recentTierUp: { fromTier: 8, toTier: 9 } });
+    expect(onScreen?.leaves).toBeUndefined();
+    wait(MINUTE);
+    expect(heard).toEqual([wordsOf(first('HII Region'))]);
+    expect(due()).toEqual([]);
+  });
+});
+
+describe('a tier-up', () => {
+  it('is spoken of first, and what it cut short comes again', () => {
+    start();
+    buy('Sagittarius B2');
+    buy('HII Region');
+    wait(1000);
+    tell({ currentTier: 5, recentTierUp: { fromTier: 4, toTier: 5 } });
+    expect(onScreen?.leaves).toBeLessThan(1000);
+    wait(3 * MINUTE);
+    const [cloud, region] = ['Sagittarius B2', 'HII Region'].map((name) => wordsOf(first(name)));
+    expect(heard).toEqual([cloud, wordsOf({ of: ARRIVAL, level: 5 }), cloud, region]);
+  });
+});
+
+describe('a page nobody sees', () => {
+  it('is silent, and goes on afterwards with what was cut short', () => {
+    const n = start();
+    buy('Dust Lane Density');
+    wait(1000);
+    n.setPresent(false);
+    expect(onScreen).toBeNull();
+    buy('HII Region');
+    wait(MINUTE);
+    expect(heard).toHaveLength(1);
+    n.setPresent(true);
+    wait(MINUTE);
+    expect(heard.slice(1)).toEqual([wordsOf(first('Dust Lane Density')), wordsOf(first('HII Region'))]);
+  });
+
+  it('speaks what a saved universe still had to say, and stops for another universe', () => {
+    storeApi.getState().setNarrator({ due: [first('Something renamed'), first('Active Nucleus'), first('HII Region')], quiet: [] });
+    start();
+    expect(onScreen).toBeNull();
+    wait(5000);
+    expect(onScreen?.of).toBe('Active Nucleus');
+    expect(due()).toHaveLength(2);
+    storeApi.getState().setNarrator();
+    expect(onScreen).toBeNull();
+    wait(MINUTE);
+    expect(heard).toHaveLength(1);
+  });
+});
+
+describe('a quiet minute', () => {
+  const LINES = { 4: ['The first made-up line.', 'The second made-up line.', 'The third made-up line.'] };
+  /** Stays away for so many minutes, comes back, and plays for five. */
+  const visit = (n: Narrator, away: number) => {
+    n.setPresent(false);
+    wait(away * MINUTE);
+    n.setPresent(true);
+    for (let i = 0; i < 10; i++) {
+      wait(MINUTE / 2);
+      n.touched();
+    }
+  };
+
+  it('brings one line per visit, and never the same twice', () => {
+    tell();
+    const n = start(LINES);
+    wait(0.9 * MINUTE);
+    expect(heard).toEqual([]);
+    wait(4 * MINUTE);
+    expect(heard).toEqual(LINES[4].slice(0, 1));
+    visit(n, 5); // too short to make it another visit
+    expect(heard).toHaveLength(1);
+    visit(n, 11);
+    visit(n, 11);
+    visit(n, 11);
+    expect(heard).toEqual(LINES[4]);
+    expect(storeApi.getState().narrator.quiet).toEqual(LINES[4]);
+  });
+
+  it('is counted from the last purchase and the last line', () => {
+    start(LINES);
+    wait(0.8 * MINUTE);
+    buy('Dust Lane Density');
+    wait(0.8 * MINUTE);
+    buy('Dust Lane Density', 2);
+    wait(0.9 * MINUTE);
+    expect(heard).toHaveLength(1);
+    wait(0.3 * MINUTE);
+    expect(heard).toHaveLength(2);
+  });
+
+  it('is only one while somebody is there', () => {
+    const n = start(LINES);
+    for (const name of ['Dust Lane Density', 'HII Region', 'Proper Motion', 'Spiral Density Wave', 'High-Velocity Cloud', 'Globular Cluster', 'Active Nucleus', 'Sagittarius B2', 'Open Cluster', 'Subhalo', 'RR Lyrae', 'Heliopause', 'Solar Wind']) buy(name);
+    wait(8 * MINUTE);
+    expect(heard).toHaveLength(13);
+    n.touched();
+    wait(5000);
+    expect(heard).toHaveLength(14);
+  });
+
+  it('stays silent without lines', () => {
+    tell();
+    start();
+    wait(30 * MINUTE);
+    expect(heard).toEqual([]);
+  });
+});

@@ -22,8 +22,6 @@
   /* The dark glow of visual-design §7: nothing over black sky, and what keeps small
      white letters whole over a bright arm or galaxy. */
   --df-glow: 0 0 0.3em rgba(0, 0, 0, 0.9), 0 0 0.8em rgba(0, 0, 0, 0.7), 0 0 1.5em rgba(0, 0, 0, 0.5);
-  /* The mass and rate readouts end above this height. */
-  --df-under-readouts: 120px;
   /* The upgrade menu, and what makes room for it. */
   --df-menu-moves: 360ms cubic-bezier(0.22, 1, 0.36, 1);
   --df-card-shrinks: 450ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -788,12 +786,6 @@
     letter-spacing: 0.02em;
   }
 }
-/* Wide enough for them to need only the one row. */
-@media (max-height: 500px) and (min-width: 640px) {
-  :root {
-    --df-under-readouts: 62px;
-  }
-}
 /* Beside the open menu they are smaller, to share a row still. */
 @media (max-height: 500px) {
   .dfui-beside-menu .dfui-readouts {
@@ -816,11 +808,6 @@
   }
 }
 /* On the smallest phones they cannot, and the long number stands above Consolidate. */
-@media (max-height: 500px) and (max-width: 759px) {
-  .dfui-beside-menu {
-    --df-under-readouts: 88px;
-  }
-}
 @media (max-height: 500px) and (max-width: 639px) {
   .dfui-beside-menu .dfui-causal {
     bottom: 106px;
@@ -828,79 +815,6 @@
   .dfui-beside-menu .dfui-stats {
     flex-wrap: wrap;
     row-gap: 0;
-  }
-}
-
-/* ─── Narrator lines ───────────────────────────────────────────────── */
-
-.dfui-narrator {
-  transition: inset var(--df-menu-moves); /* makes room for the upgrade menu */
-}
-
-/* ─── Arrival lines: the size of NarratorSurface's tier-up lines ───── */
-/* They hang in the sky above what they announce. On a phone that sky is as high as the
-   window allows, so the letters follow the height, and more so in a long line. */
-
-.dfui-arrival {
-  font-size: 26pt;
-}
-
-@media (max-width: 620px) {
-  .dfui-arrival {
-    font-size: clamp(18pt, 3.8dvh, 26pt);
-  }
-  .dfui-arrival-long {
-    font-size: clamp(18pt, 3dvh, 26pt);
-  }
-}
-
-@media (max-height: 500px) {
-  .dfui-arrival {
-    font-size: 18pt;
-  }
-}
-
-/* ─── Return surface — quiet welcome-back line ─────────────────────── */
-/*
- * Load-bearing welcome-back rule: dignified, unannounced. No "+X while away"
- * popup, no scroll animation. A single quiet held line, fading. Narrator
- * register (serif, italic). It does NOT report numbers.
- */
-
-.dfui-return {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  transform: translate(-50%, -50%);
-  max-width: 640px;
-  width: 86%;
-  text-align: center;
-  font-family: var(--df-serif);
-  font-weight: 400;
-  font-style: italic;
-  font-size: 22pt;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.88);
-  -webkit-text-stroke: 0.4px rgba(0, 0, 0, 0.5);
-  paint-order: stroke fill;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0;
-}
-
-.dfui-return.dfui-return-in {
-  opacity: 1;
-  transition: opacity 1600ms ease-out;
-}
-
-.dfui-return.dfui-return-out {
-  opacity: 0;
-  transition: opacity 4000ms ease-in;
-}
-
-@media (max-width: 480px) {
-  .dfui-return {
-    font-size: 17pt;
   }
 }
 

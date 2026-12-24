@@ -1,0 +1,144 @@
+// scene/whereabouts.ts — where on the screen the things the narrator speaks of are, so that
+// a line can stand beside its thing (ui/linePlace.ts). Asked once per line, not per frame.
+//
+// The camera of T1 to T3 goes on circling and the planets go on along their paths while a
+// line stands still, so a thing is given at every place it will have until then.
+
+import * as THREE from 'three';
+import { storeApi } from '../store';
+import { CLOUDS } from './components/arm/createArm';
+import { armLook } from './components/arm/armLook';
+import { armPoint, globularAt, SGR_B2 } from './components/arm/armMath';
+import { alongStream, COMPANIONS, DSPH_RADIUS, STREAMS } from './components/dwarfStars';
+import { DISC } from './components/galaxy/galaxyMath';
+import { BROWN_DWARFS, FIELD_STARS, PARTNER, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from './components/neighbours';
+import { OPEN_CLUSTER } from './components/openClusterStars';
+import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
+import { EARTH, orbitAngle } from './components/solar/planets';
+import { BELTS } from './components/solar/touches';
+import { DRIFT_RAD_PER_SEC, GALAXY_VIEW_TILT, neighbourhoodFraming, sceneParamsForTier, SUN_IN_NEIGHBOURHOOD } from './sceneParams';
+import { prefersReducedMotion } from './stage/reducedMotion';
+import { roomFor } from './stage/room';
+
+/** In pixels of the window. */
+export interface Circle {
+  x: number;
+  y: number;
+  r: number;
+}
+/** Where a thing is, and how far around that it reaches, in units of its scene. */
+type Ball = readonly [at: THREE.Vector3, reach: number];
+type Things = (clock: number) => Ball[];
+
+const at = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const ball = (place: readonly [number, number, number], reach: number): Ball => [at(...place), reach];
+const ring = (radius: number, reach: number, count = 24): Ball[] =>
+  Array.from({ length: count }, (_, i) => [at(Math.cos((i / count) * 2 * Math.PI) * radius, 0, Math.sin((i / count) * 2 * Math.PI) * radius), reach]);
+
+const earth: Things = (t) => [[pointOn(roundPath(EARTH.orbitRadius), orbitAngle(EARTH, t), at(0, 0, 0)), 1.1]];
+const sun: Things = () => [ball([0, 0, 0], 2.4)];
+const cloud: Things = () => [ball([0, 0, 0], 0.72 * DSPH_RADIUS)];
+const stream = (name: keyof typeof STREAMS): Things => () => Array.from({ length: 14 }, (_, i) => [alongStream(STREAMS[name], i / 13, at(0, 0, 0)), STREAMS[name].width]);
+const companion = (name: keyof typeof COMPANIONS): Things => () => [[at(...COMPANIONS[name].center), COMPANIONS[name].radius]];
+const OUR_SUN = SUN_IN_NEIGHBOURHOOD.position;
+const cluster: Things = () => [ball(OPEN_CLUSTER.center, 0.6 * OPEN_CLUSTER.radius)];
+const levels = () => storeApi.getState().snapshot?.levels ?? {};
+const owned = (name: string): boolean => levels()[name] >= 1;
+const bulge: Things = () => [ball([0, 0, 0], armLook(levels()).bulge.radius)];
+const arm: Things = () => Array.from({ length: 24 }, (_, i): Ball => {
+  const s = -30 + i * 5;
+  return [at(...armPoint(s, 0.2)), 0.125 * (58 - s * 0.34)];
+});
+const TILT = new THREE.Euler(...GALAXY_VIEW_TILT);
+const disc: Things = () => [ball([0, 0, 0], 2.2), ...ring(3.6, 1.1), ...ring(DISC.end - 1.4, 1)].map(([p, r]): Ball => [p.applyEuler(TILT), r]);
+
+/** What the line of an upgrade speaks of, by the tier it is bought in. The rest have no one
+ *  place in the picture. */
+const THINGS: Record<number, Record<string, Things>> = {
+  1: {
+    'Solar Wind': sun, 'First Photons': sun,
+    'Asteroid Belt': () => ring(BELTS[0].radius, 0.6),
+    'Stellar Coupling': earth, Magnetosphere: earth,
+    'Orbital Resonance': (t) => [
+      [pointOn(roundPath(NEPTUNE.radius), neptuneAngle(t), at(0, 0, 0)), 0.6],
+      [pointOn(PLUTO_PATH, plutoAnomaly(t), at(0, 0, 0)), 0.4],
+    ],
+  },
+  2: {
+    'Binary Partner': () => [ball(PARTNER.position, 0.5)],
+    'Roche Lobe Overflow': () => [ball(FIELD_STARS[ROCHE_LOBE_HOST].position, 1.6)],
+    'Brown Dwarf': () => [ball(BROWN_DWARFS[0], 0.35)],
+    'Peculiar Velocity': () => [ball(OUR_SUN, 1.2), ball([-4.2, 3.2, 3], 0.4), ball([-2.6, 5, 2.1], 0.4)],
+    'Open Cluster': cluster,
+    'Wolf-Rayet Star': () => [ball(FIELD_STARS[WOLF_RAYET_HOSTS[0]].position, 0.55)],
+  },
+  3: {
+    'Population II': cloud, 'RR Lyrae': cloud, 'Velocity Dispersion': cloud, Subhalo: cloud,
+    'Orphan Stream': stream('Orphan Stream'), 'Sagittarius Stream': stream('Sagittarius Stream'),
+    'Sculptor Dwarf': companion('Sculptor Dwarf'), 'Draco Dwarf': companion('Draco Dwarf'),
+  },
+  4: {
+    'Dust Lane Density': arm, 'HII Region': arm, 'Proper Motion': arm, 'Spiral Density Wave': arm,
+    'High-Velocity Cloud': () => [ball(CLOUDS[0].at, 3)],
+    'Galactic Bulge': bulge, 'Active Nucleus': bulge,
+    'Sagittarius B2': () => [ball(SGR_B2, 2.2)],
+    'Globular Cluster': (t) => [ball(globularAt(t), 2.8)],
+  },
+  5: { 'Bar Structure': disc, 'Sagittarius A*': disc },
+};
+/** The brightest and fullest part of a tier's picture. A line keeps off it if it can. */
+const HEART: Record<number, Things> = {
+  1: sun,
+  2: (t) => [
+    ball(OUR_SUN, 1), ball(PARTNER.position, 0.5), ball(BROWN_DWARFS[0], 0.35), ...(owned('Open Cluster') ? cluster(t) : []),
+    ...FIELD_STARS.map((s) => ball(s.position, 0.2 + 2 * s.radius)),
+  ],
+  // Every third part of a stream: it is thin, and a line may cross one if it has to.
+  3: (t) => [
+    ball([0, 0, 0], 0.5 * DSPH_RADIUS),
+    ...[...Object.keys(STREAMS), ...Object.keys(COMPANIONS)].filter(owned).flatMap((name) => THINGS[3][name](t).filter((_, i) => i % 3 === 0)),
+  ],
+  4: (t) => [...bulge(t), ...arm(t), ...(owned('Globular Cluster') ? [ball(globularAt(t), 2.2)] : [])],
+  5: disc,
+};
+
+/** The newest layer's camera and clock. */
+let looking: { tier: number; camera: THREE.PerspectiveCamera; clock: THREE.Clock } | null = null;
+export const lookThrough = (now: typeof looking): void => { looking = now; };
+
+const eye = new THREE.PerspectiveCamera();
+/** Stands where the camera will be in so many seconds, and shows the whole window. */
+function lookAhead(seconds: number, aspect: number): void {
+  const { tier, camera } = looking!;
+  eye.copy(camera);
+  eye.view = null;
+  eye.updateProjectionMatrix();
+  const drift = tier === 2 ? neighbourhoodFraming(aspect) : sceneParamsForTier(tier).cameraDrift;
+  if (drift && !prefersReducedMotion()) {
+    const [x, z] = ('center' in drift && drift.center) || [0, 0], { x: dx, z: dz } = eye.position.clone().sub({ x, y: 0, z });
+    const a = Math.atan2(dx, dz) + (drift.radPerSec ?? DRIFT_RAD_PER_SEC) * 60 * seconds, out = Math.hypot(dx, dz);
+    eye.position.set(x + Math.sin(a) * out, drift.height + (drift.verticalAmp ?? 0) * Math.sin(a), z + Math.cos(a) * out);
+    eye.lookAt(x, drift.lookAtY, z);
+  }
+  eye.updateMatrixWorld();
+}
+
+const AHEAD = [0, 4, 8, 12];
+
+/** What a line has to stand beside, and what it should rather not cover, for as long as it
+ *  stands. `of`: an upgrade, or anything else for a line about nothing in particular. */
+export function whereabouts(of: string, width: number, height: number): { thing: Circle[]; heart: Circle[] } {
+  if (!looking) return { thing: [], heart: [] };
+  const { tier, clock } = looking, cover = storeApi.getState().menuCover;
+  const room = cover.right + cover.bottom > 0 ? roomFor(tier, width, height, cover) : { scale: 1, x: 0, y: 0 };
+  const seen = (things: Things | undefined): Circle[] => !things ? [] : AHEAD.flatMap((seconds) => {
+    lookAhead(seconds, width / height);
+    return things(clock.elapsedTime + seconds).flatMap(([p, reach]) => {
+      const depth = -p.clone().applyMatrix4(eye.matrixWorldInverse).z;
+      if (depth <= 0) return [];
+      const { x, y } = p.clone().project(eye), unit = (eye.projectionMatrix.elements[5] * height) / 2 / depth;
+      return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
+    });
+  });
+  return { thing: seen(THINGS[tier]?.[of]), heart: seen(HEART[tier]) };
+}
