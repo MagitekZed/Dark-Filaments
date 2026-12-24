@@ -73,15 +73,16 @@ export class ArmWaves {
   tight = 0;
   private tightGoal = 0;
 
-  tap(s: number): void {
+  /** @param strength 1, or less where what was touched has an answer of its own */
+  tap(s: number, strength = 1): void {
     this.tightGoal = Math.min(0.04, this.tightGoal + 0.008);
     const latest = this.ripples[this.newest];
     if (latest && this.sinceTap < TAP_GAP) {
-      latest.peak = Math.min(TAP_AMPLITUDE_MAX, latest.peak + TAP_BOOST);
+      latest.peak = Math.max(latest.peak, Math.min(TAP_AMPLITUDE_MAX * strength, latest.peak + TAP_BOOST));
       return;
     }
     this.newest = (this.newest + 1) % TAP_RIPPLES;
-    this.ripples[this.newest] = { s0: s, age: 0, peak: TAP_AMPLITUDE };
+    this.ripples[this.newest] = { s0: s, age: 0, peak: TAP_AMPLITUDE * strength };
     this.sinceTap = 0;
   }
 

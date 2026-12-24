@@ -27,6 +27,11 @@ export const CLOUD_SLOTS = 5;
 export const TAP_SLOTS = 20;
 /** Across the glow under the finger, in units. */
 export const TAP_GLOW = 9;
+/** How many answers of each kind can go on at once (armTouches.ts). */
+export const PINCH_SLOTS = 6;
+export const SWELL_SLOTS = 8;
+export const RING_SLOTS = 4;
+export const REGIONS = 40;
 
 // Interstellar dust removes blue before red, so thin edges turn brown and only
 // the thick middle goes black.
@@ -35,7 +40,7 @@ export const EXTINCTION = 'vec3(0.62, 0.86, 1.12)';
 // armPos mirrors armPoint() in armMath.ts. waveAt is whatever is passing through;
 // uLag is how far behind a density-wave crest this layer answers, uBehind how
 // long it takes to settle, uAnswer how strongly the whole arm answers.
-const ARM_GLSL = /* glsl */ `
+export const ARM_GLSL = /* glsl */ `
 uniform float uTight, uLag, uBehind, uAnswer;
 uniform vec4 uRipple[${RIPPLE_SLOTS}];
 uniform vec2 uCrest[${CREST_SLOTS}];
@@ -69,7 +74,7 @@ float ends(float s) {
 }
 `;
 
-const SPRITE_GLSL = /* glsl */ `
+export const SPRITE_GLSL = /* glsl */ `
 attribute vec3 aCol;
 attribute vec4 aD;
 varying vec3 vC;
@@ -103,16 +108,53 @@ vec4 spun() {
 }
 `;
 
+/** How far the dust near s is drawn together by taps, 0..1. */
+const PINCH_GLSL = /* glsl */ `
+uniform vec2 uPinch[${PINCH_SLOTS}];
+float pinchAt(float s) {
+  float sum = 0.0;
+  for (int i = 0; i < ${PINCH_SLOTS}; i++) {
+    float d = (s - uPinch[i].x) / 4.5;
+    sum += uPinch[i].y * exp(-d * d);
+  }
+  return min(sum, 1.0);
+}`;
+
+/** How tightly a swell of light in the disc is wound at most: radians round the center to
+ *  each time the radius grows by a factor e. */
+const SWELL_WOUND = 1.2;
+/** Light a tap raises in the disc. The disc turns faster the farther in, which draws a
+ *  round swell out into a short trailing arc, the way spiral arms begin. It is drawn out so
+ *  far and no farther: one that is tapped again and again would leave the finger, and one
+ *  near the center would wind into a whole spiral, which is T5's to show. */
+export const SWELL_GLSL = /* glsl */ `
+float swellAt(vec2 x, vec4 swell) {
+  float r = max(length(x), 4.0), r0 = max(length(swell.xy), 4.0);
+  float age = 1.9 * (1.0 - exp(-swell.w / 1.5));
+  float wound = 34.0 * age / r0;
+  wound /= sqrt(1.0 + wound * wound / ${f(SWELL_WOUND ** 2)});
+  float back = wound * log(r0 / r), c = cos(back), k = sin(back);
+  vec2 d = (vec2(x.x * c - x.y * k, x.y * c + x.x * k) - swell.xy) / (4.5 + 2.2 * age);
+  return swell.z * exp(-dot(d, d));
+}`;
+
 // ── sprites on the arm ────────────────────────────────────────────────────────
 //
 // CROSSING: stars pass through the arm. It is a pattern, not a thing: each star
 // enters on the concave side, lights up, and fades out beyond the convex side.
-// BREATHE: each HII region swells a little on its own slow cycle.
+// BREATHE: each HII region swells a little on its own slow cycle, and flares when tapped.
+// DUST: drawn together where the lane is tapped.
 
 const armSprites = (color: string) => /* glsl */ `
 ${ARM_GLSL}
 ${SPRITE_GLSL}
 uniform float uWaveGain, uSqueeze, uFar, uCross, uBreath;
+#ifdef BREATHE
+uniform vec2 uRegion[${REGIONS}];
+#endif
+#ifdef DUST
+${PINCH_GLSL}
+#endif
 void main() {
   float s = position.x, n = position.y, life = 1.0;
   #ifdef CROSSING
@@ -125,6 +167,11 @@ void main() {
   #endif
   #ifdef BREATHE
   life = 1.0 + 0.12 * sin(6.283 * ((12.0 + floor(aD.y * 10.0)) * uBreath + aD.y * 7.0));
+  float flare = uRegion[int(aD.y * ${REGIONS}.0 + 0.5)].x;
+  #endif
+  #ifdef DUST
+  float pinch = pinchAt(s);
+  n = mix(n, -0.26, 0.45 * pinch);
   #endif
   float w = waveAt(s);
   // A passing wave draws the arm together across its width.
@@ -139,9 +186,12 @@ void main() {
   emit(projectionMatrix * mv, clamp(px, uMinPx, uMaxPx * uDensity), vis);
 }`;
 
-export const VS_ARM = armSprites('vC = aCol * uGain * vis * k * k * (1.0 + uWaveGain * w) * far;');
+const LIT = 'vC = aCol * uGain * vis * k * k * (1.0 + uWaveGain * w) * far;';
+export const VS_ARM = armSprites(LIT);
+/** A tapped region glows a deeper pink. Brighter alone, it would burn to white. */
+export const VS_HII = armSprites(`${LIT} vC *= mix(vec3(1.0), vec3(1.35, 0.42, 0.85), flare); px *= 1.0 + 0.3 * flare;`);
 export const VS_ARM_DUST = armSprites(
-  `vC = 1.0 - exp(-aCol.r * uGain * vis * far * (1.0 + uWaveGain * w) * ${EXTINCTION});`,
+  `vC = 1.0 - exp(-aCol.r * uGain * vis * far * (1.0 + uWaveGain * w) * (1.0 + 1.2 * pinch) * ${EXTINCTION});`,
 );
 
 // ── sprites placed in the world ───────────────────────────────────────────────
@@ -172,23 +222,42 @@ export const VS_FREE_DUST = freeSprites(...AT_OFFSET, DARKEN);
 // rides with the arm, and inside corotation every star overtakes the arm, so none
 // of them stands still.
 export const VS_DISC_STARS = freeSprites(
-  'uniform float uDisc;',
+  `uniform float uDisc; uniform vec4 uSwell[${SWELL_SLOTS}]; ${SWELL_GLSL}`,
   /* glsl */ `
   float r = length(position.xz);
   float a = 6.283185 * clamp(floor(63.0 / max(r, 1.0) - 0.5), 1.0, 7.0) * uDisc;
-  vec3 P = vec3(position.x * cos(a) + position.z * sin(a), position.y, position.z * cos(a) - position.x * sin(a));`,
+  vec3 P = vec3(position.x * cos(a) + position.z * sin(a), position.y, position.z * cos(a) - position.x * sin(a));
+  float swell = 0.0;
+  for (int i = 0; i < ${SWELL_SLOTS}; i++) swell += swellAt(P.xz, uSwell[i]);`,
+  'vC = aCol * uGain * vis * k * k * (1.0 + 3.0 * min(swell, 1.0));',
 );
 
 // Sagittarius B2's embers. uEcho runs 0..1 after the nucleus lights: a pale front
 // crosses the cloud from the side facing the center (aD.w = 0) and leaves a dim
 // rim. Real: Sgr B2 still reflects an old flare from Sagittarius A* in X-rays.
+// uStir: how strongly a tap makes them flicker, each on its own beat, and the phase.
 export const VS_EMBERS = freeSprites(
-  'uniform vec3 uOffset; uniform float uEcho;',
+  'uniform vec3 uOffset; uniform float uEcho; uniform vec2 uStir;',
   'vec3 P = position + uOffset;',
   /* glsl */ `
   float since = uEcho * 1.9 - aD.w;
   float lit = smoothstep(0.0, 0.12, since) * (0.07 + 0.75 * exp(-since * 4.0));
-  vC = (aCol + vec3(1.0, 0.79, 0.58) * lit) * uGain * vis * k * k;`,
+  float beat = 0.5 + 0.5 * sin(6.283 * (uStir.y * (4.0 + floor(aD.z * 7.0)) + aD.w * 9.0));
+  vC = (aCol * (1.0 + uStir.x * (0.6 + 2.6 * beat * beat)) + vec3(1.0, 0.79, 0.58) * lit) * uGain * vis * k * k;`,
+);
+
+// The globular cluster. uSpark: how strongly a tap stirs it, the seconds since, and the
+// phase its stars twinkle by. The light runs outward from its core, and its stars swing out
+// a little and fall back.
+export const VS_GLOBULAR = freeSprites(
+  'uniform vec3 uOffset, uSpark;',
+  /* glsl */ `
+  float edge = 1.0 - aD.y;
+  vec3 P = position * (1.0 + 0.3 * uSpark.x * smoothstep(0.0, 0.5, uSpark.y)) + uOffset;`,
+  /* glsl */ `
+  float front = (edge - 1.1 * uSpark.y) / 0.22;
+  float twinkle = 0.5 + 0.5 * sin(6.283185 * uSpark.z * (9.0 + floor(14.0 * fract(aD.y * 57.0))) + aD.y * 91.0);
+  vC = aCol * uGain * vis * k * k * (1.0 + uSpark.x * (3.0 * exp(-front * front) + 1.6 * twinkle * smoothstep(0.1, 0.5, edge)));`,
 );
 
 // Gas sliding toward the center along two curved streams, from uSpan.x to uSpan.y.
@@ -261,15 +330,16 @@ export const VS_FALL = freeSprites(
 // A tap: a soft glow where it landed, and a few motes drawn into the arm, each taking
 // its own 1.0 to 1.6 s. uTapFrom.w is the glow's strength (feedback/tapGlows.ts):
 // where fast tapping already keeps a spot lit, the motes are dimmer too. uTapTo.w is
-// seconds since the tap.
-const TAPS = `uniform vec4 uTapFrom[${TAP_SLOTS}]; uniform vec4 uTapTo[${TAP_SLOTS}];`;
+// seconds since the tap. uTapTint is the glow's color, and in w whether these motes go
+// with it: a tap answered by what it touches sends its own (armTapShaders.ts).
+const TAPS = `uniform vec4 uTapFrom[${TAP_SLOTS}]; uniform vec4 uTapTo[${TAP_SLOTS}]; uniform vec4 uTapTint[${TAP_SLOTS}];`;
 export const VS_TAP_GLOW = freeSprites(
   TAPS,
   /* glsl */ `
   int c = int(position.x + 0.5);
   float age = uTapTo[c].w;
   vec3 P = uTapFrom[c].xyz;`,
-  `vis *= uTapFrom[c].w * ${GLOW_FADE}; vC = aCol * uGain * vis;`,
+  `vis *= uTapFrom[c].w * ${GLOW_FADE}; vC = aCol * uTapTint[c].rgb * uGain * vis;`,
 );
 export const VS_TAP_MOTES = freeSprites(
   TAPS,
@@ -279,7 +349,7 @@ export const VS_TAP_MOTES = freeSprites(
   vec3 loose = (vec3(aD.z, aD.w, position.z) - 0.5) * 3.0;
   vec3 P = mix(uTapFrom[c].xyz + loose, uTapTo[c].xyz + loose * 0.15, t * t * (3.0 - 2.0 * t));`,
   /* glsl */ `
-  vis *= smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t)) * mix(0.4, 1.0, uTapFrom[c].w);
+  vis *= smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t)) * mix(0.4, 1.0, uTapFrom[c].w) * uTapTint[c].w;
   vC = aCol * uGain * vis * k * k;`,
 );
 
@@ -362,16 +432,18 @@ void main() {
 
 export const VS_SHEET = /* glsl */ `
 ${ARM_GLSL}
+${PINCH_GLSL}
 uniform float uY, uFar;
 uniform vec2 uNear;
 varying vec3 vP;
-varying float vW;
+varying float vW, vPinch;
 void main() {
   float s = mix(${f(ARM.sOuter)}, ${f(ARM.sInner)}, position.x);
   vec4 mv = modelViewMatrix * vec4(armPos(s, position.y, uY), 1.0);
   float z = -mv.z;
   vP = vec3(position.x, position.y, ends(s) * smoothstep(uNear.x, uNear.y, z) * mix(1.0, uFar, smoothstep(55.0, 140.0, z)));
   vW = waveAt(s);
+  vPinch = pinchAt(s);
   gl_Position = projectionMatrix * mv;
 }`;
 
@@ -379,7 +451,7 @@ const SHEET_GLSL = /* glsl */ `
 uniform sampler2D uNoise;
 uniform float uGain, uShift;
 varying vec3 vP;
-varying float vW;
+varying float vW, vPinch;
 `;
 
 export const FS_LIGHT = /* glsl */ `
@@ -401,7 +473,8 @@ void main() {
 }`;
 
 // The lane on the concave edge, a thinner companion inside it, and feathers that
-// leave the lane and cross the bright side.
+// leave the lane and cross the bright side. Where it is tapped (vPinch) the lane is drawn
+// together: narrower and darker.
 export const FS_DUST = /* glsl */ `
 ${SHEET_GLSL}
 uniform float uDust;
@@ -412,7 +485,7 @@ void main() {
   // Where the lane runs strays broadly (blurred lookup); its raggedness comes from
   // the finer noise in its depth, below.
   float d = n + 0.24 - (texture2D(uNoise, vec2(t * 4.0, n * 0.17 + uShift), 3.0).b - 0.5) * 0.95 - (b.b - 0.5) * 0.16;
-  float w = 0.11 + 0.13 * uDust;
+  float w = (0.11 + 0.13 * uDust) * (1.0 - 0.3 * vPinch);
   float lane = exp(-d * d / (w * w)) * (0.35 + 0.95 * b.g);
   float e = (d + 0.34) / (w * 0.55);
   float inner = exp(-e * e) * smoothstep(0.45, 0.8, a.g) * 0.8;
@@ -420,7 +493,7 @@ void main() {
   float feather = smoothstep(0.62 - 0.14 * uDust, 0.95, r.a) * smoothstep(-0.1, 0.15, d) * exp(-n * n * 0.7);
   vec4 g = texture2D(uNoise, vec2(t * 31.0, n * 1.15));
   float tau = (lane * 2.6 + inner * 1.8 + feather * 1.25 * (0.4 + 0.8 * b.g)) * (0.65 + 0.7 * g.r);
-  tau *= (0.40 + 0.85 * uDust) * uGain * vP.z * (1.0 + 0.35 * vW) * (1.0 - smoothstep(1.4, 2.4, abs(n)));
+  tau *= (0.40 + 0.85 * uDust) * uGain * vP.z * (1.0 + 0.35 * vW) * (1.0 + 1.6 * vPinch) * (1.0 - smoothstep(1.4, 2.4, abs(n)));
   gl_FragColor = vec4(1.0 - exp(-tau * ${EXTINCTION}), 1.0);
 }`;
 
