@@ -13,7 +13,7 @@
 
 import * as THREE from 'three';
 import { armLook, BULGE_STATES, type ArmLook } from './armLook';
-import { ARM_HOME, armPoint, globularAt, SGR_B2 } from './armMath';
+import { ARM_HOME, armPoint, globularAt, SGR_B2, wavering } from './armMath';
 import { ArmMotes } from './armMotes';
 import { ArmAnswers, whatIsTouched, type Touch, type Touched } from './armTouches';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
@@ -477,10 +477,9 @@ export function createArm(): Arm {
       spark.value.set(answers.globular.value, answers.globular.age, flicker);
       globularPlace.value.set(...globularAt(sceneClock));
 
-      // Gas first, then the point of light, then a slow uneven waver.
+      // Gas first, then the point of light, then its waver.
       feeding.value = 0.012 * smooth((now.nucleus * ARRIVE.nucleus) / 2);
-      const waver = 0.05 * Math.sin((clock / 7) * 6.283) + 0.04 * Math.sin((clock / 11) * 6.283 + 1) + 0.03 * Math.sin((clock / 17) * 6.283 + 2);
-      nucleus.value = smooth((now.nucleus - 0.2) / 0.8) * (1 + waver + 0.7 * answers.nucleus.value);
+      nucleus.value = smooth((now.nucleus - 0.2) / 0.8) * (wavering(sceneClock) + 0.7 * answers.nucleus.value);
 
       for (const r of remnants) r.gain.value = !r.upgrade || (levels[r.upgrade] ?? 0) >= 1 ? presence * (1 + (r.upgrade ? 0 : 1.1) * answers.dwarf.value) : 0;
 

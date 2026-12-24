@@ -99,6 +99,10 @@ export function armCoordinates(x: number, z: number): { s: number; n: number } {
 
 /** Named structures bought in T4, where they stand. T5 keeps them. */
 export const SGR_B2: readonly [number, number, number] = [4.4, 0.4, 6.4];
+/** How brightly the Active Nucleus shines from moment to moment: a slow, uneven waver. T5
+ *  keeps that too. */
+export const wavering = (seconds: number): number =>
+  1 + 0.05 * Math.sin((seconds / 7) * 6.283) + 0.04 * Math.sin((seconds / 11) * 6.283 + 1) + 0.03 * Math.sin((seconds / 17) * 6.283 + 2);
 /** The globular cluster, about thirty times too large. Its slow drift stands in for an
  *  orbit far too long to see. From the shared clock, so T4 and T5 agree on it. */
 export function globularAt(clock: number): [number, number, number] {
