@@ -4,11 +4,14 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.7 · Last updated 2026-12-23**
+**Version 0.8 · Last updated 2026-12-24**
+
+The purchase lines of T1 to T4 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.7 (current)** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
+- **0.8 (current)** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
+- **0.7** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
 - **0.6** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
 - **0.5** — **2026-05-14 UX workstream closing pass.** New §Clinical register section added near the end of the doc as a TO-WRITE placeholder under the **Two-voice UI** load-bearing rule (CLAUDE.md); the section is the canonical reference for clinical-voice samples once written. New §Writing Backlog section added near the end of the doc, enumerating tracked writing TO-WRITE items in approximate dependency order (clinical card descriptions T1-T3 first, T4+ tier-by-tier; T3 Dwarf Spheroidal scene description for visual-design.md §3; T5-T11 tier-up flavor lines; named-connection break lines for T4+ named one-shots; CMB through-line ~15-20 lines; welcome-back narrator lines; endgame "I" passage lock; clinical card descriptions T5-T11). **No existing narrator-voice content modified.**
 - **0.4** — **2026-05-13 evening post-audit — T2 Stellar Neighborhood tier-up refreshed.** Writer-audit pass landed the one outstanding T1-T3 voice fix: *"Twelve solar masses, gathered"* → *"A thousand solar masses, gathered"* — Pleiades-class T2 end mass is ~10³ M☉, the original literal undersold the named scale by two orders of magnitude under the CD-1 M☉ unit lock. Three-sentence rhythm preserved; the "X solar masses, gathered" pattern parallels T4's "Ten billion suns" and T5's "Two hundred billion stars" across the tier-up spine. "A thousand" over "One thousand" keeps the soft vowel-opening and conversational register. Load-bearing third sentence "We are no longer just one sun" preserved verbatim. The REVISIT bracket from v0.2 is now resolved and removed.
@@ -20,50 +23,48 @@ The narrator never identifies themselves. They are durable enough to have watche
 
 ---
 
-## Long-burn voice considerations (2026-05-11)
+## What weeks of play mean for the voice
 
-The long-burn pacing shift changes how the narrator's forward-pointing language lands in player time.
-
-- **Forward-pointing lines now point across real time (days, not minutes).** When the T5 Galaxy tier-up says *"We can feel the next gravity already,"* the next gravity is days away in active play, weeks in idle play. The narrator's voice gets the **temporal distance it was always written for**.
-- **The peak (T6 Local Group) lands days into the play.** Engaged Completion calendar target ~5-7 days; the peak line is the most polished line in the game, partly because it has to carry awe across a relationship that has lasted real days.
-- **The Eridanus Reach pivot lands days after the peak.** T7 Galactic Cluster Engaged Completion calendar is ~4-6 days after the peak. The narrator confessing *"We had not been counting"* lands a long time after the player stopped paying attention to the hidden number — the not-counting itself is real-time-scale.
-- **Idle interjections (CD-5).** The narrator does not perform to an empty room. Accumulated narrator events are held until return; on return, the narrator greets the player with a quieter line, never the loudest. The narrator's voice is calibrated to a present player, not to a queue of missed beats.
+- **Lines that point forward point across real time (days, not minutes).** When the T5 Galaxy tier-up says *"We can feel the next gravity already,"* the next gravity is days away in active play, weeks in idle play. The narrator's voice gets the **temporal distance it was always written for**.
+- **The high point (T6 Local Group) lands days into the play.** Its line is the most polished line in the game, partly because it has to carry awe across a relationship that has lasted real days.
+- **The first great loss, the Eridanus Reach, lands days after it.** The narrator confessing *"We had not been counting"* lands a long time after the player stopped paying attention to the hidden number — the not-counting itself is real-time-scale.
+- **The narrator speaks to a present player (CD-5).** Lines that are due wait until the player is back. On return comes one of the quieter lines, never the loudest.
 - **Heat death is asymptotic (SD-5).** The late voice implies approach, not arrival. *"Goodnight"* is the narrator's act, not the universe's; the universe continues, infinitely slowly, after the screen fades.
 
 ## Cosmological time-arc note (SD-3, SD-4, SD-5)
 
 For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real cosmological epochs (see design-notes §16.5). Three constraints:
 
-- **Event horizon, not particle horizon (SD-3).** "Causal Horizon" (the final tier — T11 under the 2026-05-13 11-tier renumber) and "causal threshold" (Eridanus Reach pivot) refer specifically to the cosmological **event horizon** — what we can ever reach — not the particle horizon (what we've seen). In a Λ-dominated universe these diverge; the design specifically commits to event horizon as the player's true horizon. Avoid prose that conflates the two.
-- **CMB cools monotonically (SD-4).** The through-line registers a monotonically decreasing temperature across the arc. The hum cools; the light fades; the photon energy density falls below detectability by the final tier (Causal Horizon, T11). **CMB temperature only goes down, never bounces.** A line like *"the microwave hum has cooled by a fraction"* is on-line; a line that suggests warming or rebound is not.
+- **Event horizon, not particle horizon (SD-3).** "Causal Horizon" (the final tier, T11) and "causal threshold" (Eridanus Reach pivot) refer specifically to the cosmological **event horizon** — what we can ever reach — not the particle horizon (what we've seen). Avoid prose that conflates the two.
+- **The oldest light only gets colder (SD-4).** **Its temperature only goes down, never bounces.** A line that suggests warming or rebound is wrong. When it can no longer be detected is an [open point](open-points-t6-to-t11.md).
 - **Heat death is asymptotic (SD-5).** The late voice implies approach, not arrival. Avoid prose that frames heat death as an event ("when heat death arrives," "at the heat death"). Prefer *approach* language ("the hum fades," "the last warmth thins," "what remains continues, infinitely slowly").
 
 ---
 
-## Act 1 — Tier-up flavor lines
+## Act 1 — Arrival lines
 
-### Tier 2 — Stellar Neighborhood *(stays at this name; gets the day-1-bridge calendar slot 2-8h)*
+### Tier 2 — Stellar Neighborhood
 > There are others. A thousand solar masses of stars, within sixty light-years. We are no longer just one sun.
 
 *(A thousand solar masses is the scale of a cluster like the Pleiades, and about what the stars within sixty light-years of the Sun add up to. The third sentence is the one the rest leads to.)*
 
-### Tier 3 — Dwarf Spheroidal *(NEW 2026-05-13 afternoon)*
+### Tier 3 — Dwarf Spheroidal
 > We are inside something we cannot see. The stars we can count are the small part. The rest holds.
 
-*(Locked 2026-05-13 evening. Candidate 1 of three from the writer pass — "embedding" register. Three short sentences; verb-agency clean — physics-as-actor in sentences 2-3. Leaves Draco Dwarf, inside the tier, its own beat: *almost entirely invisible, almost entirely gravity*. Does the bridge T2 → T4 work: T2's "no longer just one sun" (recognition of being-among) → T3 (recognition of being-embedded-in-something-invisible) → T4's "part of a larger turning" (recognition of being-part-of-a-structure). First patient-universe-return tier — sentence terseness lets the line land on a calendar return without overwhelming.)*
+*(Three short sentences, and in the second and third the physics acts. Draco Dwarf, inside the tier, keeps its own beat: *almost entirely invisible, almost entirely gravity*. The line leads from T2's "no longer just one sun" to T4's "part of a larger turning": among others, inside something, part of a shape.)*
 
-### Tier 4 — Galactic Arm *(formerly T3)*
+### Tier 4 — Galactic Arm
 > The arm turns. We are part of a larger turning now. Ten billion suns, quietly held.
 
-### Tier 5 — Galaxy *(formerly T4)*
+### Tier 5 — Galaxy *(in the game, but an old draft)*
 > The pinwheel takes shape. Two hundred billion stars and the dust between them. From the inside, a galaxy looks like home. We can feel the next gravity already.
 
-*(Fourth sentence added 2026-05-11 with the T4 design-slate lock. The first three sentences are preserved verbatim from the earlier draft. The new fourth sentence is the load-bearing inhale before the peak's exhale — "next gravity" names nothing the peak tier owns but points unambiguously forward.)*
+*("The pinwheel takes shape" is a figure of speech. T5 gets a new line, chosen by the owner. What should stay is the last sentence: the breath before the high point. It names nothing that belongs to T6 but points forward.)*
 
-### Tier 6 — Local Group *(THE PEAK — formerly T5 — most polished line in the game)*
+### Tier 6 — Local Group *(the high point — the most polished line in the game)*
 > Andromeda answers. The Triangulum Galaxy answers. Fifty-four galaxies, after thirteen billion years apart, find the same gravity. We are the largest thing we have ever been. We are not yet what we will be.
 
-### Tier 7 — Galactic Cluster *(first quiet line — formerly T6 — the descent has begun, the player just doesn't know)*
+### Tier 7 — Galactic Cluster *(first quiet line — the descent has begun, the player just doesn't know)*
 > The cluster gathers. A thousand galaxies, give or take. We are growing into a shape we cannot see the edges of. There is more universe than there used to be in our reach. There is also less.
 
 ---
@@ -76,23 +77,27 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 >
 > We had not been counting.
 
-*(Three sentences instead of two. The third one is the new addition — the narrator confessing they hadn't been keeping track. Implies they should have been. The reveal isn't just mechanical anymore; it's the narrator realizing, at the same moment as the player, what has been happening.)*
+*(The third sentence is the narrator confessing they hadn't been keeping track. It implies they should have been. The narrator realizes, at the same moment as the player, what has been happening. This is the only line in the game that is suddenly there, whole; every other one lights up from left to right. When exactly it comes in T7, and whether the made-up name may stay, is an [open point](open-points-t6-to-t11.md).)*
 
 ---
 
-## Act 2 — Tier-up flavor lines
+## Act 2 — Arrival lines *(drafts)*
 
-### Tier 8 — Supercluster *(formerly T7)*
+### Tier 8 — Supercluster
 > Laniakea consolidates around us. One hundred thousand galaxies, bound. So much of the universe, here. So much of what we cannot see, gone.
 
-### Tier 9 — Filament *(title resonance — formerly T8 — the player IS a dark filament now)*
+*(Not true as it stands: Laniakea is not held together and will come apart.)*
+
+### Tier 9 — Filament *(the player IS a dark filament now)*
 > We are a thread, hundreds of millions of light-years long. A vein of matter through a thinning dark. Every galaxy along us was once a separate thing. Every galaxy not along us is becoming one.
 
-### Tier 10 — Cosmic Web *(INVERSION TIER — formerly T9)*
+### Tier 10 — Cosmic Web
 > The web takes shape, or what is left of it. We can see ourselves now — we are one strand of many, and the spaces between us are larger than any of us. We were always going to be this.
 
-### Tier 11 — Causal Horizon *(formerly T10 — the final tier, the asymptote)*
+### Tier 11 — Causal Horizon *(the final tier)*
 > There is nothing further to gather. What remains within our reach is everything within our reach.
+
+*(Sentences should get shorter on the way down. The drafts for T8 to T10 do not do this yet.)*
 
 ---
 
@@ -104,14 +109,18 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 ### mid Act 2
 > M87 has fallen out of contact. Six and a half billion solar masses, drifting. Its central black hole — older than most of the matter still within our reach — is now a private silence.
 
+*(T7 is modeled on the cluster that has M87 at its center. Either we are not that cluster, or this line needs another galaxy.)*
+
 ### late Act 2 — the narrator is grieving openly now
 > A galaxy whose name was never recorded leaves the observable universe at this moment. There is no one left who would have called it anything. We say the names we know. The ones we never learned, we cannot say goodbye to.
 
+*("Leaves the observable universe" goes against the rule: what counts is what can still be reached.)*
+
 ---
 
-## Idle interjections — fill the space between
+## Unprompted lines — when nothing happens
 
-These play at internally scheduled intervals during quiet stretches. They have no mechanical trigger; they are the narrator's voice in the dead air.
+At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. All of these are drafts.
 
 ### Act 1 — wonder, slow
 > A planet forms in our reach today. We will not see who walks on it.
@@ -119,6 +128,12 @@ These play at internally scheduled intervals during quiet stretches. They have n
 > The cosmic microwave background hums. It has hummed for thirteen billion years. It is the oldest light there is, and it is everywhere, and it is fading.
 
 > Somewhere in our gravity, a star is being born. Somewhere else, an older one is dying. The numbers, on average, are equal. They will not always be.
+
+*(The second one belongs to the thread about the oldest light. Light does not hum; that has to be solved for the whole thread.)*
+
+> Three million kelvin. We can almost feel the warmth, two hundred kiloparsecs out.
+
+*(For T5, about the Hot Coronal Halo.)*
 
 ### transitional — first quiet doubt
 > We have been gathering for a long time. We have only recently begun to wonder what the gathering is for.
@@ -158,57 +173,56 @@ These play at internally scheduled intervals during quiet stretches. They have n
 >
 > Goodnight.
 
-*(The "I" is doing the entire work of the ending. The earlier "we" is revealed in retrospect to have always been one voice, speaking on behalf of everything that could no longer speak for itself. The game does not name the narrator. It does not have to.)*
+*(The "I" is doing the entire work of the ending. The earlier "we" is revealed in retrospect to have always been one voice, speaking on behalf of everything that could no longer speak for itself. The game does not name the narrator. It does not have to. The "you" is here on purpose: it is the only one in the game.)*
 
 ---
 
 ## What the voice is doing — the rules behind the lines
 
-For when we scale this up to 100+ lines and need consistency:
-
-- **First-person plural throughout, until the very end.** *We, us, our.* No exceptions until the final monologue.
-- **Present tense, even for deep time.** The narrator is always *here, now*, watching.
-- **Numbers are weapons in Act 2, decorations in Act 1.** *"Twelve solar masses"* in Act 1 is a flourish. *"6.5 billion solar masses, drifting"* in Act 2 is an obituary.
-- **Specific names whenever possible.** *Andromeda, Eridanus, NGC 1300, M87, Boötes.* Real things. Real losses.
-- **Sentences shorten as the game descends.** Compare Tier 6 (the peak) to Tier 11 (Causal Horizon). The narrator runs out of breath.
+- **Fact and feeling.** Every line holds a true, exact fact and a feeling, with "we" inside the fact or in the turn at the end. If it could hang in a museum, or has no fact in it, it is not finished. The science is checked first, then the prose, and the owner picks the final text.
+- **First-person plural until the very end.** *We, us, our.* No exceptions until the last words.
+- **What "we" is.** Always the matter the player has become: the sun in T1, the small galaxy in T3, the arm in T4. It is never people.
+- **The narrator stands in the present.** What is over is told as over, and the line ends in what is now or still to come. *"This star burned steadily for ten billion years. Now it brightens and dims within a day."* The step from "was" to "now" is where many lines get their feeling.
+- **Numbers are weapons in Act 2, decorations in Act 1.** *"A thousand solar masses"* in Act 1 is a flourish. *"6.5 billion solar masses, drifting"* in Act 2 is an obituary.
+- **Everything described is real.** It is named when the name does something for the line, and otherwise only described. Lines full of names read too much like facts, and few names now make each one count when it is lost.
+- **Sentences shorten as the game descends.** The narrator runs out of breath.
 - **No exclamation points. Ever.** The narrator is too old for exclamation points.
-- **No second person.** The narrator never says *you*. The player is part of the *we* or they are not addressed at all.
-- **No metaphors that aren't physics.** The narrator describes things as they are. The grief is in the description, not in the figurative language.
-- **Real cosmological vocabulary only.** *Causal threshold. Gravitational reach. Solar masses. Cosmic horizon.* No invented terms.
-- **The narrator confesses, never accuses.** *"We had not been counting"* — the narrator is implicated, not the player. Player feels guilty by inclusion in the *we*, never by direct address.
+- **No second person.** The narrator never says *you*. The player is part of the *we* or they are not addressed at all. The one exception is the last words of the game.
+- **No figures of speech.** The narrator describes things as they are. A comparison is allowed only if it is literally true. The grief is in the description.
+- **Real names, real facts.** *Causal threshold. Solar masses. Cosmic horizon.* No invented terms.
+- **The narrator confesses, never accuses.** *"We had not been counting"* — the narrator is implicated, not the player.
+- **One line per upgrade.** There are no second versions. Galactic Bulge has one for each of its seven levels.
 - **Verb-agency check.** When the narrator says *we*, the verb decides whether *we* reads as a structure (consequence of gravity) or as actors (a civilization with intent). If the sentence works with physics in the subject slot — *"the pull deepens"*, *"what was scattered keeps the same beat"* — prefer that. Reserve transitive acquisitive verbs (*pull, keep, catch, hold, take*) with *we* as subject for moments where the structural reading is intended (the late-tier collapse into *"we are the largest thing we have ever been"*). Stellar Coupling is the reference: *"Every second, the Earth falls three millimeters toward us"* — the falling is the Earth's; *we* is only where it falls.
 
 ---
 
 ## Authoring strategy for the full text
 
-Now that the voice is locked, the 100–150 lines fall into batches that can be written sequentially:
-
-1. **Tier-up lines** (~10) — the most polished. These are the spine. Write these first.
-2. **The peak line** (Local Group, Tier 6 under the 2026-05-13 11-tier renumber; was Tier 5) — the single most important line. Polish indefinitely.
-3. **The pivot — Eridanus Reach** — the second most important line. Polish indefinitely.
-4. **Named-connection breaks** (~30–50) — Act 2's heartbeat. Each one names something specific that is being lost. These can be written in batches by mood: early-Act-2 (precise), mid-Act-2 (mournful), late-Act-2 (depleted).
-5. **Idle interjections** (~30–50) — the connective tissue. Smaller, quieter, more frequent. These can be authored last because they're the most flexible — they fill in gaps once the structural lines are set.
-6. **Upgrade descriptions** (~30–50) — same voice, applied to mechanics. The hardest to keep consistent because mechanics tempt straightforward language. Write these last, when the voice is fully internalized.
+1. **Arrival lines** (~10) — the most polished. These are the spine.
+2. **The line of the high point** (T6) — the single most important line. Polish indefinitely.
+3. **The first great loss, the Eridanus Reach** — the second most important line. Polish indefinitely.
+4. **The other losses** (~30–50) — Act 2's heartbeat. Each one names something specific that is being lost. These can be written in batches by mood: early (precise), middle (mournful), late (depleted).
+5. **Purchase lines** — T1 to T4 are done; T5 comes with its tier, and so on.
+6. **Unprompted lines** (~30–50), among them the thread about the oldest light, which is written in one go.
 7. **Endgame** (~5–10) — the singular voice, the goodnight. Most of these already drafted above.
 
-Write in this order. Voice consistency is much easier when the most important lines exist first and the rest are calibrated against them.
+Voice consistency is much easier when the most important lines exist first and the rest are calibrated against them.
 
 ---
 
-## Clinical register *(LOCKED for T1-T3 2026-06-02; T4 written and wired 2026-12-23)*
+## Clinical register (card texts)
 
-Under the **Two-voice UI** load-bearing rule (CLAUDE.md), persistent UI prose lives in a **clinical register** — real-cosmology terminology, no first or second person, no editorializing, no agency. The narrator's "we" does not appear here. The two registers (fading narrator prose vs persistent clinical prose) do not cross.
+Text that stays on the screen is factual: what a thing is, without "we", without "you", without feeling and without advice. The narrator's voice does not appear in it.
 
-This section is the canonical reference for clinical-voice samples. **T1-T3 (25 lines) are locked below**, followed by T4 (9 lines, in the game) and T5 (10 lines, drafted and fact-checked, not in the game yet). T6+ batches follow as each tier is built (see §Writing Backlog).
+T1 to T4 are in the game (34 lines, chosen by the owner). T5 is drafted and checked (10 lines). T6 and later follow as each tier is built.
 
-### Locked calibration note (writer agent, 2026-06-02)
+### How a card text is written
 
 > A persistent card line states what the named object or phenomenon IS, in present tense, as a field-guide caption would — real cosmology only, with one concrete measurement or mechanism where it adds precision rather than clutter. No first or second person, no agency (it never describes the player pulling, holding, or reaching), no editorializing or feeling, and no metaphor that isn't literal physics. The quiet beauty is carried entirely by accurate specifics — a temperature, a velocity, a mass-to-light ratio — never by sentiment.
 
-These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields stay parity-clean — those are the OTHER register, the narrator's fading "we" prose, which relocates to the one-time first-purchase fade-in). On the card they render in sans (Inter), distinct from the serif-italic upgrade name. A missing entry renders an empty line (the card holds its layout height); never invented prose.
+These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields hold the *narrator's* purchase lines, not these). On the card they stand in Inter, the name above them in Cormorant Garamond. A missing entry renders an empty line (the card holds its layout height); never invented prose.
 
-### T1-T3 lines (verbatim, locked)
+### T1 to T3
 
 **Tier 1 — Solar System**
 - **Solar Wind** — Charged particles streaming outward from the stellar corona at roughly four hundred kilometers per second.
@@ -243,9 +257,7 @@ These lines are the persistent upgrade-card description (the card's clinical one
 
 *(Draco Dwarf: the card says "hundreds" because published mass-to-light ratios run from about 60 to 440.)*
 
-### T4 lines (in the game, 2026-12-23; awaiting the user's playtest)
-
-Written by the writer agent, then checked line by line by the science-director agent against current sources.
+### T4
 
 **Tier 4 — Galactic Arm**
 - **Dust Lane Density** — Interstellar grains mixed with molecular gas along a spiral arm, dense enough to block visible light.
@@ -260,7 +272,7 @@ Written by the writer agent, then checked line by line by the science-director a
 
 *(Galactic Bulge is bought in seven levels, so its line has to be true at every one of them.)*
 
-### T5 lines (drafted and fact-checked 2026-12-23; wire in with the T5 pass)
+### T5 (drafted and checked, not in the game yet)
 
 **Tier 5 — Galaxy**
 - **Galactic Rotation** — The differential orbital motion of a galactic disk, inner stars completing each circuit sooner than outer ones.
@@ -274,20 +286,23 @@ Written by the writer agent, then checked line by line by the science-director a
 - **Hot Coronal Halo** — The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic disk.
 - **Dark Matter Halo** — The extended gravitating mass that encloses a galaxy, inferred from orbital speeds its visible matter cannot account for.
 
-T6+ clinical card descriptions remain TO-WRITE (see §Writing Backlog).
-
 ---
 
 ## Writing Backlog
 
-Tracked writing tasks. Each item lands in its appropriate target doc once authored. Priority is ordered roughly by build/calibration dependency.
+In the order in which they are needed:
 
-- **Clinical card descriptions for T1-T3 upgrades** (~25 lines; clinical register per §Clinical register above) — **DONE 2026-06-02.** All 25 lines locked verbatim in §Clinical register above; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` and rendering on the prose-first upgrade card. Calibration note locked.
-- **Clinical card descriptions for T4 upgrades** — **DONE 2026-12-23.** Nine lines, above and in `game/src/ui/clinicalDescriptions.ts`. The T5 ten are drafted and fact-checked above, ready to wire in.
-- **T3 Dwarf Spheroidal scene description for visual-design.md §3** (real authoring gap surfaced during 2026-05-14 doc-keeper renumber verification; needs creative-director + writer pass; specifically how the inferred-dark-matter signature SD-2 manifests in a dwarf spheroidal scene given Draco/Sculptor are textbook DM-dominated cases — the player sees the bound stars and infers the mass that holds them).
-- **T5-T11 tier-up flavor lines** (one per tier; T1-T3 locked, T4 retune-locked with its line in place, T5-T11 pending tier calibration).
-- **Named-connection break lines for all T4+ named one-shots** (T1-T3 break-lines either locked or N/A; T4+ pending tier calibration). Anchored-to-loss register per visual-design.md §7.4.
-- **CMB through-line** (~15-20 short lines spread across all 11 stages; needs focused authoring session — see design-notes.md §6; drift-and-fade register with all-at-once fade-in signature per visual-design.md §7 "CMB through-line register").
-- **Welcome-back narrator lines** (the quieter held lines for returning players per CD-5 "the universe is patient" — the narrator does not perform to an empty room; a player returning after a long absence is greeted by a quieter line, never the loudest).
-- **Endgame "I" passage lock** (the four-line sketch *"I remain. I do not know for whom I am still recording this. If you are reading these words, then somewhere, against everything, a connection has held. Goodnight."* needs deliberate locking as the most important four lines in the game; currently in draft above under §Endgame).
-- **Additional clinical card descriptions for T6-T11** (~40-60 lines total across the post-peak tiers; lands tier-by-tier with each tier's calibration).
+**With T5**
+- The arrival line of T5 and its purchase lines (new; the old drafts use figures of speech). One quiet shadow among them, as Sagittarius Stream is for T3 and Active Nucleus for T4.
+- The ten card texts of T5: drafted above, to be put into the game.
+- A handful of **return lines** for players who come back: quiet, never bad news first.
+- **Unprompted lines** for T1 to T5, about 20 to 25, among them the first warm lines of the thread about the oldest light.
+
+**When T6 to T11 are planned**
+- The thread about the oldest light, 15 to 20 lines, as one piece ([design-notes.md](design-notes.md) §6)
+- The arrival lines of T6 to T11, sentences getting shorter from T7 on
+- The lines for what is lost
+- The last words: four sentences, the most important in the game, to be settled for good
+
+**With each later tier**
+- Its purchase lines and card texts

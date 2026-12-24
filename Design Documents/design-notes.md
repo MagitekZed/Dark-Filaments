@@ -2,11 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for weeks.
 
-**Version 0.13 · Last updated 2026-05-21**
+**Version 0.15 · Last updated 2026-12-24**
+
+The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.14 (current)** — **2026-05-25 menu/start music audio note (creative-director audio consultation).** §12 Tone & Atmosphere gained a new "Menu / start music" subsection directly beneath the Audio chain block: the title/menu track is the warm head of the slow-crossfading ambient chain — the CMB hum at its warmest and most present, before the descent; the title is the ceremonial first-entry threshold for a new universe (returning players land straight in the game, per the 2026-05-22 return-straight-in decision); instrumental space-ambient drone, no beat/melody/resolution, loopable under the ~2-min crossfade; must hold warmth + patient awe only, never telegraph cooling/sadness/resolution/peak-swell. Includes a "Generation prompt (Suno)" block (working title *The Oldest Light* + alternates + the exact style prompt, so the artifact is reproducible) and a forward-pointer proposing the recurring CMB-hum sonic motif as a deliberate authoring constraint across the Suno chain (to scope with engineering-director when the audio chain is built). Noted lightly as the seed for a future consolidated "Audio" section. No prose or slate changes elsewhere.
+- **0.15 (current)** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
+- **0.14** — **2026-05-25 menu/start music audio note (creative-director audio consultation).** §12 Tone & Atmosphere gained a new "Menu / start music" subsection directly beneath the Audio chain block: the title/menu track is the warm head of the slow-crossfading ambient chain — the CMB hum at its warmest and most present, before the descent; the title is the ceremonial first-entry threshold for a new universe (returning players land straight in the game, per the 2026-05-22 return-straight-in decision); instrumental space-ambient drone, no beat/melody/resolution, loopable under the ~2-min crossfade; must hold warmth + patient awe only, never telegraph cooling/sadness/resolution/peak-swell. Includes a "Generation prompt (Suno)" block (working title *The Oldest Light* + alternates + the exact style prompt, so the artifact is reproducible) and a forward-pointer proposing the recurring CMB-hum sonic motif as a deliberate authoring constraint across the Suno chain (to scope with engineering-director when the audio chain is built). Noted lightly as the seed for a future consolidated "Audio" section. No prose or slate changes elsewhere.
 - **0.13** — **2026-05-21 React 19 lock (rules-guardian-vetted tech-stack revision; same-day sibling to the WebGL2 renderer lock).** §13 Tech Stack UI line changed from "React 18 + TypeScript" to "React 19 + TypeScript". React 19 matches the proven scene experiment (`experiments/galaxy-spike/` running React 19 + React Three Fiber 9 + drei 10 + three 0.184, hardware-verified on a Samsung S22 Ultra) and supersedes the original React-18 pin; React Three Fiber 9 targets React 19. rules-guardian confirmed no load-bearing rule depends on React 18 — renderer/version-only revision, no design intent changed. (Captured scaffold gotcha unaffected: `@react-three/postprocessing` 3.0.4 is incompatible with R3F 9 + React 19; the spike ships a hand-rolled bloom workaround instead — see engineering-plan-scaffold-v0.1.md.)
 - **0.12** — **2026-05-21 renderer lock to WebGL2 (rules-guardian-vetted tech-stack revision).** §13 Tech Stack renderer line changed from "Three.js with WebGPU/TSL" to "Three.js (WebGL2) via React Three Fiber" with the conditional framing (WebGPU/TSL reserved for graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path maintained). §16 Risks: the "WebGPU adoption / test the WebGL fallback path" item rewritten as resolved — single-renderer decision makes the fallback-test risk moot; WebGL2's ~97-98% mobile reach removes the adoption risk. "Three.js's logarithmic depth buffer" language in §13 kept verbatim (WebGL2-native feature). No design intent changed; renderer-API-only revision.
 - **0.11** — **2026-05-14 UX workstream closing pass.** §18 5th idea-capture entry added: "Dim points + Fork C as one design idea" — the Causal Connections mystery number and the Inventory artifact reframed as one composition presented in two parts, separated by the endgame fade; canonical presentation surface is visual-design.md §9 hybrid composition. §16.5 cosmological time-arc subsection gained a forward pointer to visual-design.md §9: the time-arc gains a presentation surface in the Inventory's curated spiral layout (T1 near screen center, T11 at periphery), encoded spatially (radial position by tier) and temporally (brightness-as-recency across the deep field of dim points). No other prose or slate changes.
@@ -26,9 +29,9 @@ The first is a competent, satisfying, completely normal idle clicker about cosmi
 
 The second is what's actually happening. By pulling matter together into ever-larger clumps, you're emptying the spaces between them — and those empty regions, the supervoids, are growing. The cosmic web is *real physics*: matter clumps along thinning filaments, and the gaps inflate. Eventually the filaments become too thin to hold. Galaxies, star groups, finally individual stars become **causally disconnected** — separated by so much expanding space that no light or signal can ever pass between them again. The universe doesn't end with a bang. It ends with everything being alone forever.
 
-The player learns this gradually, through a single dropping number they didn't notice for the first hour — and they realize, looking back, that the most triumphant moment of the game was already the moment when too much had been pulled together.
+The player learns this gradually, through a single number that stood still for weeks and then begins to fall — and they realize, looking back, that the most triumphant moment of the game was already the moment when too much had been pulled together.
 
-The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the store page, like atmospheric sci-fi. By the Filament tier (T9 under the 2026-05-13 11-tier ladder) it means something specific: the cosmic web's threads — the structures of matter the player has spent the whole game becoming, and which are unraveling around them.
+The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the store page, like atmospheric sci-fi. By the Filament tier (T9) it means something specific: the cosmic web's threads — the structures of matter the player has spent the whole game becoming, and which are unraveling around them.
 
 ---
 
@@ -36,25 +39,25 @@ The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the s
 
 Dark Filaments is a long-burn idle clicker that occupies cosmological deep-time. Not an evening's entertainment — an artifact the player keeps with them for weeks. The universe runs whether watched or not; the player checks in, makes a decision or two, watches a structure that did not exist this morning appear in the scene. Days later, watches one disappear. The arc of play is the arc of a relationship with something dying slowly enough that the dying becomes the relationship.
 
-Calibration targets are **calendar time at engagement profile**, not continuous active minutes. The Engaged profile (3× check-ins/day at 15 min — ~45 min daily active) completes a Completion playthrough in **~5-6 weeks**; a Threshold playthrough in **~7-8 weeks**. The Casual profile (1× check-in/day at 15 min) extends to ~7-8 weeks Comp / ~9-10 weeks Thr. The Drift profile (2-3× per week at 10 min) runs ~10-12+ weeks and may not finish. Total active engagement across an engaged Completion playthrough is **~25-30 hours**; ~15-20 hours for Threshold. Per-tier calendar targets under the 2026-05-13 11-tier ladder (Engaged Comp baseline): T1 Solar System 8-15min · **T2 Stellar Neighborhood 2-8h (day-1 bridge)** · **T3 Dwarf Spheroidal 24-48h (first patient-universe return)** · T4 Galactic Arm 1-2 days · T5 Galaxy 3-4 days · **T6 Local Group PEAK 5-7 days** · T7 Galactic Cluster 4-6 days · T8 Supercluster 5-7 days · T9 Filament 4-6 days · **T10 Cosmic Web 3-4 days (INVERSION)** · T11 Causal Horizon 2-3 days. See `gameplay-design.md` §1.6 for the investment-amplification mechanic underneath: active sessions compound into idle yield, and Completion's inversion at T10 falls out of that math naturally.
+Calibration targets are **calendar time at engagement profile**, not continuous active minutes. The Engaged profile (3× check-ins/day at 15 min — ~45 min daily active) completes a Completion playthrough in **~5-6 weeks**; a Threshold playthrough in **~7-8 weeks**. The Casual profile (1× check-in/day at 15 min) extends to ~7-8 weeks Comp / ~9-10 weeks Thr. The Drift profile (2-3× per week at 10 min) runs ~10-12+ weeks and may not finish. Total active engagement across an engaged Completion playthrough is **~25-30 hours**; ~15-20 hours for Threshold. Calendar targets per tier (engaged player who buys everything): T1 Solar System 8-15min · **T2 Stellar Neighborhood 2-8h (day-1 bridge)** · **T3 Dwarf Spheroidal 24-48h (first patient-universe return)** · T4 Galactic Arm 1-2 days · T5 Galaxy 3-4 days · **T6 Local Group PEAK 5-7 days** · T7 Galactic Cluster 4-6 days · T8 Supercluster 5-7 days · T9 Filament 4-6 days · **T10 Cosmic Web 3-4 days (buying everything has become the faster way)** · T11 Causal Horizon 2-3 days. How long the second half really is will be settled with T6 to T11. See `gameplay-design.md` §1.6 for the investment-amplification mechanic underneath: active sessions compound into idle yield, and Completion's inversion at T10 falls out of that math naturally.
 
-### Two paths, two endings
+### Two ways to play
 
-Both paths are first-class. The split is the point.
+Both are right, and the game never says so. What one sees that is different, and what a player in between gets, is an [open point](open-points-t6-to-t11.md).
 
-- **Threshold path → contemplative ending.** ~7-8 weeks at the Engaged profile. Reach each tier's consolidation threshold and advance. *"We are still here, barely."* The slow meditation. The player watches the universe thin without trying to fill it.
-- **Completion path → catastrophic ending.** ~5-6 weeks at the Engaged profile, with compressed post-peak descent. Reach each tier's Consolidation gate AND complete every completionist upgrade. *"You gathered every scrap; now the collapse is yours."* The Act 2 inversion — Completion finishes faster than Threshold by the INVERSION tier — is the mechanical instantiation of the central theme. The better you played, the faster the universe ended. *(CD-2/NEW-1 reframe locked 2026-05-13: the split's real value is felt opportunity cost on a single playthrough, not measured asymmetry across compared playthroughs. The thesis lands at the INVERSION tier specifically — the pre-peak curve need not be calibrated to a tight Comp-vs-Threshold ratio.)*
+- **Buying only what is needed (Threshold) → a slow, quiet ending.** ~7-8 weeks for an engaged player. *"We are still here, barely."* The slow meditation. The player watches the universe thin without trying to fill it.
+- **Buying everything (Completion) → a fast, hard ending.** ~5-6 weeks for an engaged player, with a compressed descent. It is slower at first and has become the faster way by T10. That turn is the central thought of the game made measurable: the better one plays, the sooner the universe ends. It has to be felt by one player in one game, as things that go faster than they should. Nobody plays twice side by side. So numbers are tuned tightly only at T6 (about even), T10 and T11; before T6 the extras must only feel like a real cost.
 
 The same upgrade tree produces both endings. The player chooses with their purchases. The game does not signal which is "correct."
 
 ### The patient universe (offline model)
 
-Mass accumulates continuously while the player is away. Consolidation does not advance without active purchase decisions — purchase is the only mechanism that converts stored mass into structural progress. A player who checks in once a day finds a richer mass pool waiting; they decide what to do with it. The narrator does not perform to an empty room: accumulated narrator events are held until return, then delivered as transient lines on return rather than as a readable queue. A player who returns after a long absence is greeted by a quieter line, never the loudest.
+Mass accumulates continuously while the player is away. The progress line does not move without a purchase. A player who checks in once a day finds a richer mass pool waiting; they decide what to do with it. The narrator does not perform to an empty room: lines that are due wait until the player is back. A player who returns after a long absence is greeted by a quieter line, never the loudest.
 
 ### What this changes structurally
 
-- Forward-pointing narrator lines now point across real time (days, not minutes). The peak (T6 Local Group, under the 2026-05-13 11-tier renumber) lands days into play; the Eridanus pivot at T7 lands days after the peak. The narrator's voice gets the temporal distance it was always written for.
-- Save tokens are part of the model (Cookie Clicker idiom): the universe persists across browser sessions, devices, and absences. Closing the tab is closing a door, not ending a run.
+- Forward-pointing narrator lines now point across real time (days, not minutes). The high point (T6) lands days into play, and the first great loss days after it. The narrator's voice gets the temporal distance it was always written for.
+- Save codes are part of the model: the universe persists across browser sessions, devices, and absences. Closing the tab is closing a door, not ending a run.
 - Speedrun, idle-skip, and accelerated-time modes are not first-class. Any player-facing "faster path" undermines the thesis — the universe's death takes time. Dev tooling (tier-skip, fast-forward, debug speed multipliers) remains in scope under the existing dev-tooling carve-out; the constraint is on player-facing surfaces only.
 
 ---
@@ -93,19 +96,21 @@ If only one design idea from this document survives every revision: it's this cu
 
 ## 4. The Hidden Number
 
-A single, unlabeled, 13-digit number sits somewhere unobtrusive in the UI from the very first minute.
+A single, unlabeled, 13-digit number sits somewhere unobtrusive on the screen from the very first minute.
 
-It is enormous. It does not move for a long time. Players will assume it's flavor, a placeholder, a future endgame target, or some kind of cosmic statistic. They will ignore it.
+It is enormous. It never moves in the first half of the game. Players will assume it's flavor, a placeholder, a future endgame target, or some kind of cosmic statistic. They will ignore it. Nothing in the game points at it, and it dims with everything else when nobody touches the screen.
 
-It represents the number of **causal connections** remaining in the universe. (Players never see this label until the reveal.)
+It represents the number of **causal connections** remaining in the universe.
 
-For roughly the first act, the number is functionally static. Then, somewhere around when the player starts merging large structures, it begins to drop. Then drop faster:
+**It moves for the first time at the first great loss, in T7.** A great loss (a *named-connection break* in older texts) is a written event of Act 2: a named place, far away, falls out of reach for ever because space grows. It is not the loss of an upgrade. At that moment, and never before, the number falls by one, and its name fades in beside it: *Causal Connections.* The naming is itself the reveal.
 
-> **The better you play, the faster it drops.**
+From then on it falls, and
 
-There is no upgrade that slows it. There is no resource you can spend to halt it. The clicker rewards optimization with a steeper descent.
+> **the better you play, the sooner it is over.**
 
-**Label strategy:** the number is **completely unlabeled** until the moment of the first named-connection break. At that exact moment, a label fades in beside it: *Causal Connections.* The naming is itself the reveal.
+There is no upgrade that slows it. There is no resource you can spend to halt it. Players who look for a way out find none, and that is part of the story.
+
+How it falls after the first loss, whether it reaches nothing, and what its true value should be are [open points](open-points-t6-to-t11.md). The value on the screen today is a stand-in.
 
 ---
 
@@ -113,7 +118,7 @@ There is no upgrade that slows it. There is no resource you can spend to halt it
 
 Every line of flavor text is spoken by a single anonymous voice. **First-person plural — "we"** — until the very end of the game, when it shifts to "I."
 
-**Who they are:** never identified. Durable enough to have watched from before the first stars and to be present at the last. Not a god. They grieve. The "we" is the universe speaking through whatever observer happens to be present — the player included.
+**Who they are:** never identified. Durable enough to have watched from before the first stars and to be present at the last. Not a god. They grieve. **"We" is always the matter the player has become:** the sun in T1, the small galaxy in T3, the arm in T4. It is never people.
 
 **Why it matters structurally:** the Act 1 → Act 2 tonal shift becomes *character development*, not a voice change. Same diarist. Different chapter of grief. This solves a real authoring problem: instead of writing two voices and trying to blend them, we write one character whose mood evolves.
 
@@ -127,7 +132,7 @@ The earlier "we" reveals itself, in retrospect, to have always been one voice sp
 
 ---
 
-## 6. The Cosmological Through-Line *(NEW — needs further fleshing-out)*
+## 6. The Thread About the Oldest Light *(a sketch, to be written in one go)*
 
 A subset of the flavor text — roughly 15–20 lines out of the ~150 total — follows a recurring observational thread that runs the entire length of the game. **The thread is the cosmic microwave background (CMB).**
 
@@ -139,11 +144,11 @@ The CMB is, in a literal physical sense, the universe's only universal voice. It
 
 ### The arc of the through-line
 
-The narrator returns to the CMB across all ten tiers, with the *register* of the references following the emotional curve:
+The narrator returns to the CMB across all eleven tiers, with the *register* of the references following the emotional curve:
 
 - **Early Act 1** — the CMB is mentioned as ambient warmth. *"The cosmic microwave background hums. It has hummed for thirteen billion years. It is the oldest light there is."* Curiosity, casual reverence.
 - **Mid Act 1** — the CMB is mentioned as a thing that connects everything. *"Every part of the universe shares this one signal. We are not alone in hearing it."* Optimism.
-- **The peak (Tier 6, Local Group — was Tier 5 pre-2026-05-13 renumber)** — the CMB is mentioned at maximum amplitude, full and rich. *"It fills every cubic centimeter of us. We are bathed in the universe's first morning."* Awe.
+- **The high point (T6, Local Group)** — the CMB is mentioned at maximum amplitude, full and rich. *"It fills every cubic centimeter of us. We are bathed in the universe's first morning."* Awe.
 - **Early Act 2** — the narrator notes, almost in passing, that the CMB is colder than it used to be. *"The microwave hum has cooled by a fraction. We had not noticed when."* The first time the narrator implicates themselves in not-noticing.
 - **Mid Act 2** — the CMB has thinned. *"What was warm is becoming faint. Soon the only universal signal will not reach us either."*
 - **Late Act 2** — the CMB is barely detectable. *"We strain to hear it. The first light is dying back into the dark."*
@@ -153,13 +158,13 @@ The reader who follows the CMB across the game watches the narrator *learn cosmo
 
 ### How to find the through-line
 
-The thread is **not legible on first encounter.** Most players reading their first CMB line will register *cool detail* and move on. Only the player who reads carefully, or who looks back at the upgrade tree and Inventory after their universe ends, will piece together that the narrator was tracking one specific thing the entire time.
+The thread is **not legible on first encounter.** Most players reading their first CMB line will register *cool detail* and move on. Only the player who reads carefully, or who reads the list of what was lost after the end, will piece together that the narrator was tracking one specific thing the entire time.
 
 This is the right shape for the game's whole design ethos: rewards for close attention, never demanded.
 
 ### What still needs work
 
-Treat this section as a sketch, not a spec. Open questions:
+Treat this section as a sketch, not a spec. Two things in it are already known to be wrong: light does not "hum", and by the time table of §16.5 this light can no longer be detected at T8, not T11 ([open points](open-points-t6-to-t11.md)). The first warm lines belong in T1 to T5. Open questions:
 
 - **Exact line count.** "15–20" is a rough guess. Could be tighter (10–12) or looser (25–30) depending on how often the thread should surface.
 - **Placement strategy.** Should the CMB lines fall at consistent intervals, or cluster around certain emotional beats? Probably a mix — some scheduled, some opportunistic.
@@ -167,9 +172,7 @@ Treat this section as a sketch, not a spec. Open questions:
 - **One thread or several?** The CMB is the chosen spine. But other secondary motifs (recession velocity / cosmic expansion, specific recurring named structures like M104 or Boötes, the narrator's own relationship to time) might appear lightly underneath. To be decided. **Probably keep singular for v1** to make the writing tractable; revisit for v2.
 - **Should the narrator ever explicitly *connect* the CMB to the game's mechanics?** I.e., should there be a late-game line that says, in effect, *"the signal that connects us is fading because we have pulled everything too tightly"?* This would close the loop neatly — too neatly. The game doesn't explain itself anywhere else; the through-line probably shouldn't either. Likely no.
 
-This is one of the few sections of the design doc explicitly marked as needing more work. Worth a focused workshop session before the writing-in-volume phase begins.
-
-**Priority elevated 2026-05-11 under the long-burn shift.** Act 2 is the witness-phase: no new strategic mechanics, no completionist upgrades, no path-distinguishing investments. That leaves Act 2 with exactly three content channels: **named-connection breaks**, **baseline progress**, and the **CMB through-line**. The through-line is now load-bearing for the witness-phase's emotional shape, not optional flavor. The workshop is the next major writing milestone after the design corpus settles.
+Act 2 has no new choices, so it lives from three things: the great losses, the progress that goes on, and this thread. The thread carries weight. It is not optional flavor.
 
 ---
 
@@ -177,42 +180,41 @@ This is one of the few sections of the design doc explicitly marked as needing m
 
 The game has no chapter breaks. The player crosses from Act 1 to Act 2 without being told. Some players will notice the moment. Others will look back and not be sure when it happened.
 
-The acts are also two phases of player agency. **Act 1 (T1 through the PEAK tier) is the decision-phase** — the player is buying, choosing, optimizing, watching their universe assemble. Strategic choice peaks at the peak tier, then locks. **Act 2 (post-peak through the final tier) is the witness-phase** — no new strategic mechanics, no completionist upgrades, no path-distinguishing investments after the peak. The player witnesses what they built; they do not negotiate with it. The absence of choice in Act 2 IS the emotional content of Act 2. (Under the 2026-05-13 11-tier ladder: Act 1 = T1-T6, Act 2 = T7-T11.)
+The acts are also two phases of player agency. **Act 1 (T1 through the PEAK tier) is the decision-phase** — the player is buying, choosing, optimizing, watching their universe assemble. Strategic choice peaks at the peak tier, then locks. **Act 2 (post-peak through the final tier) is the witness-phase** — no new strategic mechanics, no completionist upgrades, no path-distinguishing investments after the peak. The player witnesses what they built; they do not negotiate with it. The absence of choice in Act 2 IS the emotional content of Act 2. (Act 1 is T1 to T6, Act 2 is T7 to T11.)
 
-### Act 1 — Ascent / decision-phase (T1 through the PEAK tier — T1-T6 under the 11-tier ladder)
+### Act 1 — Ascent / decision-phase (T1 to T6)
 
 A confident, polished, fun idle clicker that *gets grander as it goes*. The genre conventions are *played straight*:
 
-- Punchy click feedback, satisfying upgrade trees, short-term goals every few minutes
-- Tier transitions feel like accomplishments — visual fanfare, sound stings, clear progression — and these escalate
+- Every tap is answered with light, and every purchase can be seen. There is a new goal every few minutes in T1 and on the first evening, and every few hours from T3 on
+- A tier-up is one calm camera move of nine seconds. It grows by what it shows, not by noise: everything built so far becomes a small part of something larger
 - Flavor text is grand, embodied, and physical
 - UI is clean, readable, energizing
-- The hidden number sits there. Doing nothing visible.
+- The hidden number sits there and does not move
 
 The act of playing this section well is what *causes* Act 2. The choice to take the Completion path in Act 1 commits the player to the compressed Act 2 (and the catastrophic ending).
 
-### Act 2 — Descent / witness-phase (post-peak through the final tier — T7-T11 under the 11-tier ladder)
+### Act 2 — Descent / witness-phase (T7 to T11)
 
 Nothing announces the shift. What changes:
 
-- The hidden number is now noticeably ticking
 - The narrator's voice quiets. Same "we." Different mood.
-- Clicks feel infinitesimally less responsive
+- The light of a tap reaches a little less far each time
 - The first **named connection breaks.** *"The Eridanus Reach has fallen below causal threshold..."* The hidden number drops by one, and the player suddenly knows what the number is.
-- From here, named breaks accelerate, the audio bed thins, the playfield begins to fragment
-- **Idle interjections** start landing in dead air — the narrator's quiet observations, including some of the through-line CMB lines
+- From here, losses come faster, the sound thins, and the picture empties
+- The narrator's **unprompted lines**, at most one per visit, turn from wonder to grief. Some of them belong to the thread about the oldest light
 
 There is no boss, no climax, no triumph. Act 2 is a vigil.
 
 ### Endgame
 
-The number approaches zero. The screen is mostly black, with a few small bright pockets in their own corners. Audio has thinned to near-silence.
+The screen is mostly black, with a few small bright pockets in their own corners. Audio has thinned to near-silence.
 
 The final connections fall. The narrator shifts to "I."
 
-**The End mechanic:** in the final tier (Causal Horizon), the player has access to a one-shot called *The End* — a button that severs the last remaining connections at the player's choosing. It is **not required.** The universe will reach the same state on its own eventually. The button just lets the player choose when. (To revisit during prototyping — both versions have a real feel and the right answer is probably the one that works in playtesting.)
+Whether the player ends it with a button called *The End*, or the last connection breaks by itself once somebody is there, is an [open point](open-points-t6-to-t11.md).
 
-When the last connection falls — by player choice or natural progression — the game shows:
+When the last connection falls, the game shows:
 
 > *The last bridge has fallen. Everything that exists now exists alone.*
 >
@@ -222,7 +224,7 @@ When the last connection falls — by player choice or natural progression — t
 >
 > *Goodnight.*
 
-The universe then fades, very slowly, over many minutes, until only the text remains. The text never fades. The save persists indefinitely.
+The universe then fades, very slowly, over many minutes. The text never fades. The save persists indefinitely. The end is approached and never reached: "Goodnight" is the narrator's act, not the universe's. After it, the way back through all the places opens (visual-design.md §9).
 
 ---
 
@@ -230,9 +232,9 @@ The universe then fades, very slowly, over many minutes, until only the text rem
 
 No traditional prestige. Each save is one universe, finite and final.
 
-Players can start a new universe whenever they want. The old save isn't a failed run — it's a completed one. The main menu lists past universes as records.
+Players can start a new universe whenever they want. Starting again brings no bonus. A finished universe isn't a failed run — it's a completed one, and it should be kept. How finished universes are kept and shown is an [open point](open-points-t6-to-t11.md); today the game holds one.
 
-Optional cross-universe thread (a memory-fragment carried between saves): **deferred**. Adds emotional weight but breaks the self-contained-universe principle. Revisit post-launch.
+Optional cross-universe thread (a memory-fragment carried between saves): **deferred**. Adds emotional weight but breaks the self-contained-universe principle.
 
 ---
 
@@ -240,59 +242,47 @@ Optional cross-universe thread (a memory-fragment carried between saves): **defe
 
 ### The loop
 
-**Active:** Click anywhere in the play area to exert gravitational pull.
+**Active:** Tap anywhere on the scene to pull matter in.
 **Passive:** Your structure attracts matter on its own at a rate set by upgrades.
-**Idle:** Offline progress applies. In Act 2, coming back means coming back to find more connections lost in your absence — not a punishment, just the universe doing what it does without you.
+**Away:** Mass keeps growing. What happens to the losses of Act 2 while nobody is there is an [open point](open-points-t6-to-t11.md).
 
-### Resources (locked)
+### Mass is the only currency
 
-- **Mass** — primary currency. Accumulated from every click and from passive gravitational pull. Spent on most upgrades.
-- **Consolidation** — secondary. Earned in small amounts from one-shot upgrades and larger amounts from tier transitions. Spent only on tier transitions and a small number of high-impact one-shots.
+**Mass** is gathered by tapping and by itself, and it pays for every upgrade. It is the only thing the player spends.
 
-This keeps Consolidation feeling significant — not grindable, only earned through meaningful progression. The economy steers players toward the named one-shots, which carry the strongest writing and lore.
+**Consolidation** is not a second currency. It is how far the progress line at the top is filled. It grows only when certain named upgrades are bought, and it cannot be spent or collected in any other way. This leads players to the named upgrades, which carry the best sights and lines.
 
 ### Upgrade structure
 
-Three kinds of upgrades — **stackable** (buy multiple), **one-shot** (buy once, named, memorable), and **tier transitions** (special one-shots that advance scale).
+Two kinds of upgrades — **stackable** (many levels) and **one-shot** (bought once, named, memorable). A few named ones are built in steps, like Galactic Bulge.
 
-Each tier unlocks 4–8 new upgrades. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. No repurchase, no relevel; the past keeps working, quietly, while attention moves to what's new.
+Each tier brings 7 to 10 new upgrades. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. What was not bought by then is gone for good; the game says so once, when *Consolidate* first appears. The past keeps working, quietly, while attention moves to what's new.
 
-Tier transitions are not in the upgrade menu. They appear as a separate prompt when the player has accumulated enough Consolidation to take them. The player chooses when to advance; auto-advance is never forced.
+Tier-ups are not in the upgrade menu and cost nothing. The button *Consolidate* appears when the progress line is full. The player chooses when to press it; the game never moves on by itself.
 
 **No upgrade affects the hidden Causal Connections counter.** Players who comb the upgrade tree looking for one find nothing. That absence is part of the reveal.
 
 The complete upgrade tree is detailed in the [gameplay design doc](gameplay-design.md). This doc references but does not duplicate it.
 
-### Hidden mechanics as a Dark Filaments signature pattern *(NEW 2026-05-13)*
+### What cannot be seen
 
-The game is called *Dark Filaments*. The title commits to a design pattern: **mechanical effects whose source is not luminous, not shown in the stats panel, and not represented in the 3D scene as a body — only inferred from gravitational consequence on what is shown.**
+The game is called *Dark Filaments*, and much of what moves the universe gives off no light: dark matter, and later the growing of space. Such things are never drawn as things. They show by what they do. **Dark matter** bends light and holds fast stars together, and whoever looks can find that from the first level of Subhalo on.
 
-First instance: T3 Dwarf Spheroidal **Subhalo** stackable — a "hidden-channel" upgrade that multiplies prior-tier MPS carry only, contributes nothing visible on MPS/MPC/APS stat lines, places no marker in the scene. The player perceives its existence as a discrepancy: the mass counter runs faster than the stats line predicts. Honors SD-2 (dark matter inferred, not rendered) at the tier whose defining physics (Draco M/L ~440) most clearly demands it.
+**The numbers never hide anything.** The rates on the screen are always right and include what dark matter adds. A bent arc of light around an empty place says it better than a wrong number, which some players would take for a mistake.
 
-This pattern should **recur in other forms** through the game wherever the cosmological subject demands it — dark matter, dark energy, vacuum-energy pressure, the underlying physics that does load-bearing work without revealing itself directly. Each occurrence should be **mechanically distinct from the others** (no repeat of the carry-multiplier shape after T3) but **conceptually unified** under the title's commitment. Candidate future instances to design when their tier lands:
-- **Late Act 1 / early Act 2 dark-matter-halo dynamics** — beyond T3's substructure, the smooth halo dominates galaxy-scale and cluster-scale physics. T5 Galaxy / T6 Local Group / T7 Galactic Cluster could each carry an upgrade whose effect is inferred-only.
-- **Vacuum / dark-energy acceleration** at T10 Cosmic Web / T11 Causal Horizon — the cosmological constant doing its expansive work without being shown. Could manifest as a *reduction* of effective income from distant prior-tier contributions (causal-horizon erosion mechanic) — the player loses what they had without seeing what took it.
-- **Inferred fields** in connection-break events: a named connection breaks not because of a visible event but because cumulative dark-energy pressure has driven it past the causal threshold. The break is rendered; the cause is not.
+### The list of what was lost (the Inventory)
 
-The pattern is the title earning its keep. *Dark Filaments* shouldn't be just the name of a thing in T9; it should be the name of how the game thinks. **Anchor rule for the pattern:** the player must always be able to **measure** the hidden effect (a delta they can verify against the stats line, a counter that drifts, a structure that disappears with a date) even when they can't see its source. The hidden is *honest about being there*; what stays mysterious is *what it is*.
+After the end the player can look at everything that was lost: each place with its name and its lines. The list stays when the universe is gone, and can be opened again weeks or months later. It is the only record in the game.
 
-UX surfacing for the T3 Subhalo specifically is a **named parallel workstream** running alongside the T4 numerical retune (promoted from "Phase 2 deferred" 2026-05-13 evening per CD T1-T3 holistic review). At late tiers with huge numbers, a raw counter-vs-stats discrepancy won't be perceptible — some affordance (a "Dark contribution: estimated +X%" readout, a separately-tracked dark-channel total, a periodic narrator beat that names the discrepancy) is needed. This is design tension worth solving once, then reusing across all hidden-mechanic instances. Ideally locked before T5-T6 hidden-channel candidates are designed.
+It gives the player who reached the end a *thing*. It turns the rule that nothing can be read again into a payoff (*you couldn't see what you'd lost, until now*). And it is a place to return to.
 
-### The Inventory — canonical post-completion artifact
-
-A final-tier reveal called *Inventory* surfaces a chronological scroll of every named structure the game has mentioned in flavor text. Each entry preserves the structure's name, its appearance line (when relevant), and its named-connection break line (when applicable). The Inventory **persists past the final fade** — when the universe is gone and only the "I" lines remain, the Inventory is still there, returnable to indefinitely.
-
-For a Threshold playthrough the Inventory holds ~40-60+ named structures; a Completion playthrough holds more (each completionist upgrade and synergy provider adds named structures along the way). Includes structures that were lost while the player was idle.
-
-This is the only post-completion textual record in the entire game and is **canonical**. It serves four functions: rewarding endgame attainment with a *thing*; transforming the no-log rule from a limitation into a payoff (*you couldn't see what you'd lost, until now*); giving the second playthrough deeper texture (a player will recognize names from a previous universe); and providing the long-burn player a place to return to weeks or months after the universe has ended.
-
-A small mercy. The only one in the game large enough to outlast the universe.
+A small mercy. The only one in the game large enough to outlast the universe. How it looks and what exactly it holds: visual-design.md §9 and the [open points](open-points-t6-to-t11.md).
 
 ---
 
 ## 10. The Click — Verbs of Progression (locked)
 
-There is no click button. The word appears at the tap itself and fades (visual-design.md §5), and it has an arc:
+There is no button for tapping. A word appears at the finger and fades: at the first taps of a visit and of a new tier, and after a pause (visual-design.md §5). It has an arc:
 
 | Tier | Click verb |
 |---|---|
@@ -304,9 +294,7 @@ There is no click button. The word appears at the tap itself and fades (visual-d
 
 The word changes at a tier transition, unannounced. The drift from acquisitive to preservational happens while the player isn't watching.
 
-The player's last verb is *Reach.* The first named-connection break is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
-
-Players who play long enough will eventually scroll back through the upgrade history and see the verbs together as a sentence: *Pull, Bind, Gather, Hold, Reach.*
+The player's last verb is *Reach.* The first great loss is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
 
 ---
 
@@ -314,34 +302,33 @@ Players who play long enough will eventually scroll back through the upgrade his
 
 ### Voice rules
 
-- **First-person plural throughout, until the very end.** *We, us, our.*
-- **Present tense, even for deep time.**
+- **Fact and feeling.** Every line holds a true, exact fact and a feeling, with "we" inside the fact or in the turn at the end. If it could hang in a museum, or has no fact in it, it is not finished. The owner picks the final text.
+- **First-person plural until the very end.** *We, us, our*, always the matter the player has become. Then "I".
+- **The narrator stands in the present.** What is over is told as over, and the line ends in what is now or still to come.
+- **Everything described is real.** It is named when the name does something for the line, and otherwise only described.
 - **Numbers are weapons in Act 2, decorations in Act 1.**
-- **Specific names whenever possible.** Real galaxies, real voids, real structures.
 - **Sentences shorten as the game descends.**
 - **No exclamation points. Ever.**
-- **No second person.**
-- **No metaphors that aren't physics.**
-- **Real cosmological vocabulary only.**
-- **The narrator confesses, never accuses.**
+- **No second person, no blame.** The narrator admits its own part. The one "you" is in the last words.
+- **No figures of speech** unless they are literally true.
 
-### Idle interjections — "filling the space between"
+The full reference is [voice-samples.md](voice-samples.md).
 
-The narrator speaks not only at scheduled milestones but during quiet stretches. In Act 1, these are observations of wonder; in Act 2, where the most devastating lines land — because they arrive when the player isn't expecting an event.
+### When nothing happens
 
-Cadence is tied to the progression math with small random variance, so the rhythm naturally tracks the emotional curve. Interjections only appear when the player is currently in the game (browser visibility events plus a "recent input" heuristic).
+The narrator may speak without a purchase or a tier-up, but rarely: at most one line per visit, after a quiet minute, never the same line twice in one universe, and only to a present player. In Act 1 these are observations of wonder; in Act 2 they are where the most devastating lines can land — because they arrive when the player isn't expecting an event.
 
 ### Authoring strategy
 
 Write in this order:
 
-1. **Tier-up lines** (~10) — the spine. Most polished. Write first.
-2. **The peak line** (Local Group, the PEAK tier — Tier 6 under the 2026-05-13 11-tier ladder; was Tier 5) — polish indefinitely.
+1. **Arrival lines** (~10) — the spine. Most polished. Write first.
+2. **The line of the high point** (T6, Local Group) — polish indefinitely.
 3. **The pivot — Eridanus Reach** — second most important line in the game.
 4. **Through-line CMB lines** (~15–20) — write across the full arc together so the narrator's growing comprehension reads as a single thread.
 5. **Named-connection breaks** (~30–50) — Act 2's heartbeat. Mood batches.
-6. **Idle interjections** (~30–50) — connective tissue.
-7. **Upgrade descriptions** (~30–50).
+6. **Unprompted lines** (~30–50) — with one per visit nearly enough for the whole game; 20 to 25 of them for T1 to T5.
+7. **Purchase lines** — T1 to T4 are done, each chosen by the owner; T5 next.
 8. **Endgame** (~5–10).
 
 The CMB through-line in particular should be drafted as a continuous body, then dispersed into placement, rather than written line-by-line in narrative position. Treating it as a single composition first preserves coherence; placement is a separate problem.
@@ -352,14 +339,16 @@ The CMB through-line in particular should be drafted as a continuous body, then 
 
 ### Visual
 
-- **Act 1 ramp:** vibrant, dense cosmic backdrop — particles, drift, deep parallax, bloom-haloed stars.
-- **The peak (Local Group transition):** maximum particles, maximum bloom, longest and most dramatic camera pull.
-- **Act 2:** gradual desaturation, slower particle motion, the 3D scene begins splitting into distinct drifting regions.
+- **Act 1:** the picture fills. T4 is full and colorful, T5 holds its breath with a calm galaxy in a black sky.
+- **The high point (T6):** fuller, brighter and more colorful than anything before, and the longest camera move.
+- **Act 2:** the picture empties and its color goes.
 - **Endgame:** mostly black; small bright pockets in their own areas; nothing connects.
+
+Details: visual-design.md §2.
 
 ### Audio chain
 
-A pre-generated sequence of **~30–100 ambient tracks** from Suno, curated into an ordered chain matching the emotional curve: warm → fuller → grandest → first thinning → cold → silent.
+A pre-generated sequence of **~30–100 ambient tracks** from Suno, curated into an ordered chain matching the emotional curve: warm → fuller → grandest → first thinning → cold → silent. *(The rules review did not look at the plans for sound. Read them once before the sound for T5 is made.)*
 
 Web Audio API crossfades between adjacent tracks over **~2 minutes**. Tone.js + Howler add reactive SFX on top.
 
@@ -383,10 +372,10 @@ Suno style prompt (instrumental; exclude drums/percussion/beat/vocals/melody): "
 
 - **React 19 + TypeScript** for UI
 - **Zustand** for state management
-- **Tailwind** for styling
+- Plain CSS for styling (Tailwind was in the plan and is not used)
 - **Three.js (WebGL2) via React Three Fiber** for the 3D cosmic scene (WebGPU/TSL reserved for specific graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path maintained in the meantime)
-- **Web Audio API** for the slow-crossfading ambient bed
-- **Tone.js + Howler.js** for reactive SFX
+- **Web Audio API** for the slow-crossfading ambient bed (planned with sound)
+- **Tone.js + Howler.js** for reactive SFX (planned with sound)
 - **Vite** as build tool and dev server
 - **Static deployment** to Netlify or Cloudflare Pages
 - **`localStorage`** for save state
@@ -402,9 +391,9 @@ Suno style prompt (instrumental; exclude drums/percussion/beat/vocals/melody): "
 
 Mobile is the primary form factor. Phone-in-pocket-checking-in-on-the-dying-universe is more on-theme than the desktop monitor experience.
 
-### Visual architecture: the scale-tier swap
+### Tiers in one space
 
-Discrete scale tiers, each with its own coordinate system, swapped via crossfade at tier transitions. Three.js's logarithmic depth buffer handles floating-point precision at extreme scales.
+Each tier has its own scene in its own coordinates, and the old scene has a real place, size and angle inside the new one. A tier-up is one calm camera move of nine seconds through that one space, never a blend of two pictures (visual-design.md §3).
 
 ### Why not native engines
 
@@ -424,24 +413,17 @@ The Claude Code workflow is the deciding factor. Web stack means every piece of 
 
 ---
 
-## 15. Milestones
+## 15. Order of Work
 
-1. **Concept doc** — done, this file
-2. **Project scaffold** — React + Vite + Three.js + Tailwind + Zustand + Web Audio + TypeScript boilerplate
-3. **Numerical model in a spreadsheet** — simulate Act 1 progression curve, tier-up timing, descent acceleration
-4. **CMB through-line workshop** — flesh out §6, draft the ~15–20 lines as a continuous body before placement
-5. **Flavor text first batch** — tier-transition lines, the peak, the pivot, 10–15 idle interjections per act
-6. **Act 1 prototype** — playable, ugly, complete first 3 tiers. Most important playtesting milestone.
-7. **Scale-tier transition prototype**
-8. **Audio bed prototype** — first 10 Suno tracks
-9. **Hidden number + first reveal beat** — descent mechanic, Eridanus Reach line, label-fade-in
-10. **Idle interjection system** — scheduled flavor lines during dead air
-11. **Full Act 2 progression** — flavor completion, audio thinning, screen fragmentation
-12. **Endgame** — final vigil, "I" reveal, save settling, new-universe flow, *The End* button decision
-13. **Inventory implementation**
-14. **Polish, additional audio, art pass, ship**
+Each tier is finished completely (numbers, scene, transition, text) and played by the owner before the next one begins.
 
-Solo timeline: 4–8 months of evening work to playable v1.
+1. T1 to T4 — done
+2. T5, with the first sound
+3. T6 to T11 planned together on paper, starting from the [open points](open-points-t6-to-t11.md)
+4. T6, the high point
+5. T7 with the first great losses
+6. T8 to T10
+7. T11 with the ending, the way back and the list of what was lost
 
 ---
 
@@ -453,19 +435,15 @@ Solo timeline: 4–8 months of evening work to playable v1.
 - **One shot per playtester.** Three or four naive testers is what you have.
 - **Voice consistency at scale.** 100–150 lines is real authorial work.
 - **The CMB through-line is unproven.** It's a strong idea on paper; whether it actually surfaces for players in practice depends entirely on placement and writing craft. Marked as needs-fleshing-out for a reason.
-- **Idle interjection scheduling.** New system. Tuning required.
-- **Scale-tier transition feel.** Hardest single piece of code.
-- **Mobile fragmentation choreography.** Second-trickiest piece of code.
+- **The high point after T4.** T4 is already full and colorful. If T6 ends up weaker, the emptying after it will be felt less.
 - **AI audio curation labor.** Real authorial work despite the AI assist.
 - **Filament conflict.** A 2020 Steam puzzle game called *Filament* exists. Manageable but real.
-- **Renderer scope (resolved 2026-05-21).** The renderer is locked to WebGL2 (standard Three.js via React Three Fiber); WebGPU/TSL is reserved only for specific graphical needs that prove unbuildable in WebGL2. No dual-renderer or fallback path is maintained — the prior "test the WebGL fallback path before committing to WebGPU-only effects" risk is moot under the single-renderer decision. WebGL2's ~97-98% mobile reach removes the adoption risk that motivated this item.
-- **Visual ambition vs. shader inexperience.** The visual direction (procedural realism) is the most technically demanding part of the project. Open-source galaxy/nebula shaders exist and Claude Code can carry much of the load, but aesthetic tuning will be the hobbyist team's most consequential skill investment.
 
 ---
 
-## 16.5 Cosmological Time-Arc Per Tier (science-director grounding)
+## 16.5 Cosmological Time-Arc Per Tier
 
-The narrator's voice is anchored in real cosmological time. Each tier corresponds to a real epoch of the universe's evolution:
+The narrator's voice is anchored in real cosmological time. T1 to T5 are now. For T6 to T11 this table is a sketch with known faults: the merger with Andromeda is no longer certain, at the time given for T8 nothing outside our own group can be reached any more, and almost all stars are out by T9 or T10. It has to be planned again together with the colors ([open points](open-points-t6-to-t11.md)).
 
 | Tier | Scale | Cosmic epoch | Approximate time |
 |---|---|---|---|
@@ -474,99 +452,45 @@ The narrator's voice is anchored in real cosmological time. Each tier correspond
 | T3 | Dwarf Spheroidal | Stelliferous, present (dark-matter-dominated relics) | Now (dSphs are the surviving fossils of mergers ~10⁹-10¹⁰ yr ago) |
 | T4 | Galactic Arm | Stelliferous, present | Now to near-future |
 | T5 | Galaxy | Stelliferous, present-to-medium-future | Now to ~10⁹-10¹⁰ yr |
-| T6 | Local Group | Stelliferous, present-to-Andromeda-merger (THE PEAK) | ~4.5 Gyr (Andromeda merger) |
+| T6 | Local Group | Stelliferous (the high point) | Some billions of years |
 | T7 | Galactic Cluster | Stelliferous twilight | ~10¹¹ yr |
 | T8 | Supercluster | Late Stelliferous; most non-LG galaxies past event horizon | ~10¹²-10¹³ yr |
 | T9 | Filament | Stelliferous end / Degenerate begins | ~10¹⁴ yr |
-| T10 | Cosmic Web | Degenerate Era (INVERSION) | ~10¹⁵-10⁴⁰ yr |
+| T10 | Cosmic Web | Degenerate Era | ~10¹⁵-10⁴⁰ yr |
 | T11 | Causal Horizon | Black Hole Era → Dark Era | ~10⁴⁰-10¹⁰⁰⁺ yr |
 
-The narrator's late voice implies approach to heat death, not arrival. Heat death is asymptotic — "Goodnight" works because it is the narrator's act, not the universe's; the universe continues, infinitely slowly, after the screen fades. The CMB cools monotonically across the arc; by the final tier (T11 Causal Horizon) it is below detectability.
+The narrator's late voice implies approach to heat death, not arrival. Heat death is asymptotic — "Goodnight" works because it is the narrator's act, not the universe's; the universe continues, infinitely slowly, after the screen fades. The oldest light only ever gets colder.
 
 The "Causal Horizon" of the final tier refers specifically to the cosmological **event horizon** (what we can ever reach), not the particle horizon (what we've seen). In a Λ-dominated universe these diverge; the design specifically commits to event horizon as the player's true horizon.
-
-The cosmological time-arc gains a presentation surface in the Inventory's curated spiral layout: T1 near screen center, T11 at periphery (visual-design.md §9 hybrid composition). The arc is encoded spatially (radial position by tier) and temporally (brightness-as-recency across the deep field of dim points).
 
 ---
 
 ## 17. Open Questions
 
-A short list:
-
-1. **The End button** — keep it (player chooses when to sever the last connection) or remove it (the universe ends on its own)? Both feel right; revisit during prototyping.
-2. **Endgame fade duration.** 5–10 minutes is a guess. Tune in playtesting.
-3. **CMB through-line placement strategy.** Scheduled, opportunistic, or hybrid? Workshop in milestone #4.
-4. **CMB vocabulary discipline.** Need consistent shorter phrasings ("the first light," "the ancient warmth") that recur and accrete meaning.
-5. **The Inventory's structural prominence.** Is the final-tier *Inventory* upgrade visible in the upgrade tree from the start (creating curiosity), or only revealed when the player reaches the final tier (preserving surprise)?
+- **A black hole.** Whether, where and how the game shows one. The owner wants to discuss it, because our galaxy has one in its center and T5 shows that center.
+- **Everything about T6 to T11:** [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---
 
-## 18. Idea captures *(NEW 2026-05-13 — CD T1-T3 holistic review closing pass)*
+## 18. Ideas Kept for Later
 
-Creative-direction surfaces preserved for future workstreams. Each capture preserves the originating context — the CD's T1-T3 closing review (2026-05-13 evening) — so the workstream that picks one up can see where it came from. None of these are blocking T4 retune; each has a proposed timing window for when it becomes load-bearing.
+### One shadow per tier — a line for T5
 
-### 18.1 "Mass counter rises faster than stats line" as a teachable pattern
+Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path."* The galaxy being lost is like us, and the larger one is what we are about to become. T4 has *feed* (Active Nucleus). T5 should have one quiet line of this kind too, carried by one of its named upgrades.
 
-The Subhalo upgrade prototypes a pattern that §9 commits to as a Dark Filaments signature: mechanical effects whose source is not luminous, not shown in the stats panel, and not represented in the 3D scene — only inferred from gravitational consequence on what is shown.
+### Players with one visit a day
 
-**Open creative question:** should the player's *first* encounter with this asymmetry have a one-time narrator beat? An idle interjection landing on the discrepancy without naming it — registering the surge without explaining the source. Not at T3 (would over-signpost; the design intent is for the asymmetry to be perceived quietly, not announced). Somewhere in T4-T5, after the player has lived with the pattern for a tier or two, a confession line could land — a moment where the narrator notices what the player has already half-noticed.
+Simulated players who look in once a day see fewer purchases and fewer lines per week, and longer stretches of nothing. Once T6 has its numbers, look at whether that reads as *the contemplative way to play* or as *the impoverished one*, and spread the losses and unprompted lines accordingly.
 
-**Proposed workstream:** **CMB through-line workshop scope expansion candidate.** The CMB workshop is already the next major writing milestone after the design corpus settles (per §6 elevated-priority note). The "mass counter vs stats line" beat is a natural sibling to the CMB through-line's "we had not noticed when" register — both are instances of the narrator catching up to what was always there. Workshop scope could expand to include one or two of these inferred-channel beats alongside the ~15-20 CMB lines.
+### Draco, and how old it is
 
-**Originating context:** CD T1-T3 holistic review 2026-05-13 evening, in the new-idea-surfaces section.
-
-### 18.2 One shadow per tier — sibling line for T5 Galaxy
-
-Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path."* The galaxy being lost is like us, and the larger one is what we are about to become.
-
-**The cadence intent:** one quiet shadow per tier through Act 1. T4 has *feed* (Active Nucleus, Fermi Bubbles); T3 has *a galaxy like us is being taken apart* (Sagittarius Stream). T5 — now renamed Galaxy under the 2026-05-13 11-tier renumber — currently has nothing in this register. Surface for the T5 redesign workstream: the tier wants a sibling line in the same shadow register, voiced in keeping with T5's scale (~10¹¹-10¹² M☉, single massive galaxy).
-
-**Proposed workstream:** **T5 Galaxy slate redesign** (queues after T4 retune; T5 numbers were declared stale under the 11-tier renumber and slate redesign is part of the renumber follow-through). Writer + creative-director pass during the slate-design step; one shadow line carried into one named one-shot.
-
-**Originating context:** CD T1-T3 holistic review 2026-05-13 evening, in the new-idea-surfaces section.
-
-### 18.3 Moderate engagement-profile creative-design surface
-
-Sim-tuner's sweep interpretation reads ±15% drift detection as engaged-only — moderate, casual, and drift profiles render `n/a` in drift columns by design (the calibration target is the engaged profile; other profiles inform). The moderate profile (1× check-in/day at 15 min) has a structurally different felt experience from engaged: fewer Subhalo saves per tier, fewer narrator beats per calendar week, longer dark-matter-accumulation phases between visits, fewer named-connection-break encounters in Act 2.
-
-**Open creative question:** after T5-T6 lands and the engaged profile's emotional curve is calibrated, does moderate read as *"the contemplative way to play"* (more space between events, more time with the patient universe, a slower vigil) — or as *"the impoverished way to play"* (the player feels they're missing things, the curve goes flat between visits)? Both are real possibilities. The answer depends on how Act 2's three content channels (named-connection breaks, baseline progress, CMB through-line) cluster in calendar time vs active session time.
-
-**Proposed workstream:** **Capture as future creative-direction workstream after T5-T6 numerical calibration lands.** Pre-T6, this is speculative — the post-peak emotional shape isn't yet on the engine. Once it is, run a moderate-profile sweep and have creative-director read the per-calendar-week emotional trajectory. If "impoverished," tune CMB / narrator beat distribution. If "contemplative," surface as a recommended way to play.
-
-**Originating context:** CD T1-T3 holistic review 2026-05-13 evening, in the new-idea-surfaces section.
-
-### 18.4 Cosmological time-arc weight — Draco Dwarf / Inventory artifact
-
-§16.5 places dwarf spheroidals as fossils of mergers ~10⁹-10¹⁰ yr ago. The current T3 tier-up line — *"We are inside something we cannot see. The stars we can count are the small part. The rest holds."* — correctly stays in the present-tense embedment register; it would over-spend the moment to gesture at temporal depth in the tier-up itself. Draco Dwarf's own line stays in the present as well.
-
-**The capture:** don't touch the locked line. The temporal weight that the live line correctly understates is exactly the kind of accreted meaning the **Inventory artifact** (final-tier reveal, persistent past the final fade, §9) is designed to hold. The Inventory presents named structures chronologically; Draco's entry there can carry the *"older than its visible parts; here when the merger ended; here when the merger that named it ended; here, still"* weight that the live encounter understates by design.
-
-**Proposed workstream:** **Inventory artifact's eventual presentation pass.** Currently §9 commits to chronological scroll + appearance-line + break-line preservation; the presentation pass (when the artifact gets a designed surface) is the moment to decide whether each entry can also carry a short *time-since* or *epoch* annotation, and whether dSph entries specifically (Draco, Sculptor, Ursa Minor, Sextans) get the temporal-depth lift the live tier intentionally avoided. Queues after final-tier T11 design + Inventory UX scoping.
-
-**Originating context:** CD T1-T3 holistic review 2026-05-13 evening, in the new-idea-surfaces section.
-
-### 18.5 Dim points + Fork C as one design idea *(2026-05-14)*
-
-The Causal Connections mystery number and the Inventory artifact are one composition presented in two parts, separated by the endgame fade.
-
-**Live play.** One number ticks; the scene visibly changes in sync; each lost named structure leaves a dim point at its position. No second visible count — Fork C of the Causal Connections discussion locks one number plus synchronized visual changes at each named-connection break (the named structure dims; the dim point persists at its position).
-
-**After the endgame fade.** The universe is gone, the "I" lines persist on pure black, the dim points bloom up on a separate render layer over ~10s. The framing banner — *"We name what we remember. Names are the smallest acts of holding."* — fades in once with the dim points. The scroll lives alongside as the reading surface (chronological, no filter, no search). **The universe at completion IS the artifact.** The mystery number's final near-zero value is implicitly the count of dim points the player can see — the same fact, two presentations.
-
-**Pointer.** Canonical presentation surface for this composition is `visual-design.md` §9 (Inventory artifact — hybrid composition with dim points + scroll, brightness-as-recency, curated spiral layout, two-line anchored-to-loss tap reveal with survivor revision, implicit-by-default activation, persistence semantics, Fork C composition note).
-
-**Originating context:** 2026-05-14 four-item UX workstream — Two-voice UI + Prose-first upgrade cards + Inventory hybrid + Fork C lock.
+Dwarf galaxies like Draco are what is left of mergers billions of years ago. The lines of T3 stay in the present on purpose. The list after the end could give Draco that depth: *older than its visible parts; here when the merger ended; here, still.*
 
 ---
 
 ## Companion documents
 
-- [`voice-samples.md`](voice-samples.md) — current draft of ~25 sample lines covering the full arc; reference for voice consistency
-- [`visual-design.md`](visual-design.md) — stages, UI, flavor text presentation, click feedback curve, endgame fade
-- [`gameplay-design.md`](gameplay-design.md) — complete upgrade tree across all ten tiers, ~50 upgrades
-
-These four documents form the complete pre-production package.
-
----
-
-*Next session candidates: the spreadsheet progression model, the project scaffold, the CMB through-line workshop, or the next batch of flavor lines.*
+- [voice-samples.md](voice-samples.md) — the narrator's lines and the card texts
+- [visual-design.md](visual-design.md) — what one sees, how taps answer, the screen
+- [gameplay-design.md](gameplay-design.md) — the upgrades of all eleven tiers and their numbers
+- [open-points-t6-to-t11.md](open-points-t6-to-t11.md) — what is still to be settled

@@ -1,6 +1,8 @@
 # Dark Filaments — Engineering Plan: Scaffold v0.1 (Real Build Stand-Up)
 
-> **Status:** locked plan for the next several sessions of engineering work. Stands up the real React + TypeScript + Three.js game build, ports the tuned engine in headless, absorbs the WebGL2 scene experiment, and structures everything so unbuilt tiers and surfaces attach incrementally on top. Authored 2026-05-21. Built on the 8 ratified architecture decisions (locked — not re-litigated here).
+> **Status (2026-12-24): carried out in May 2026.** It is kept because it explains how `game/` is built; §4, §5, §11 and §12 are the parts still worth reading. Its lists of what is missing are of that time. Where it describes the upgrade sheet, the click word, card counts or other things on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
+
+> **Status in May 2026:** locked plan for the next several sessions of engineering work. Stands up the real React + TypeScript + Three.js game build, ports the tuned engine in headless, absorbs the WebGL2 scene experiment, and structures everything so unbuilt tiers and surfaces attach incrementally on top. Authored 2026-05-21. Built on the 8 ratified architecture decisions (locked — not re-litigated here).
 
 > **Scope (load-bearing):** v0.1 is the **app scaffold + the pieces already in hand**, not a shippable game. Calibration infrastructure stays in the `Prototype/` JS tool. Authoring gaps (most flavor text, T5–T11 numbers, audio, the 13-digit number, aesthetic-direction lock) are explicitly OUT — they attach onto the running scaffold afterward. This plan covers the structural build only.
 
