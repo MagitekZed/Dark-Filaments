@@ -73,6 +73,30 @@ export function armPoint(s: number, n = 0, y = 0): [number, number, number] {
   return [c * r + ax * across, y * halfWidth, k * r + az * across];
 }
 
+/** Where a place in the disc lies in arm coordinates. Beyond the ends of the arm, s stays
+ *  at the end. */
+export function onArm(x: number, z: number): { s: number; n: number } {
+  const sp = Math.sin(ARM.pitch), cp = Math.cos(ARM.pitch);
+  let s = 0, ahead = 0, across = 0, nearest = Infinity;
+  const look = (at: number) => {
+    const r = Math.max(ARM.r0 - at * sp, 2), phi = ARM.phi0 - (Math.log(ARM.r0 / r) * cp) / sp;
+    const c = Math.cos(phi), k = Math.sin(phi), dx = x - c * r, dz = z - k * r;
+    ahead = dx * (k * cp - c * sp) - dz * (c * cp + k * sp);
+    across = (dx * (c * cp + k * sp) + dz * (k * cp - c * sp)) / (ARM.sigma * r);
+    return Math.hypot(dx, dz);
+  };
+  for (let at: number = ARM.sOuter; at <= ARM.sInner; at += 6) {
+    const away = look(at);
+    if (away < nearest) [s, nearest] = [at, away];
+  }
+  for (let i = 0; i < 5; i++) {
+    look(s);
+    s = Math.min(ARM.sInner, Math.max(ARM.sOuter, s + ahead));
+  }
+  look(s);
+  return { s, n: across - wander(s) };
+}
+
 /** Named structures bought in T4, where they stand. T5 keeps them. */
 export const SGR_B2: readonly [number, number, number] = [4.4, 0.4, 6.4];
 /** The globular cluster, about thirty times too large. Its slow drift stands in for an

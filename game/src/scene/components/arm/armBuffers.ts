@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { ARM, armDensity } from './armMath';
-import { CLOUD_SLOTS, TAP_GLOW, TAP_SLOTS } from './armShaders';
+import { CLOUD_SLOTS, REGIONS, TAP_GLOW, TAP_SLOTS } from './armShaders';
 import { noiseTexture, puffTexture } from './armTextures';
 import { COMPANIONS, companionStars, DSPH_RADIUS, dwarfStars, STREAMS, streamStars } from '../dwarfStars';
 import { gaussian, seeded } from '../seeded';
@@ -196,14 +196,13 @@ function clusterStars(count: number): THREE.BufferGeometry {
 // Star-forming regions sit just downstream of the dust lane, as separate beads.
 // Golden-ratio spacing keeps any number of them evenly spread, so each level adds
 // pink somewhere new. The first eight, there from the start, are the big ones.
-const HII_SITES = 40;
 const PUFFS_PER_SITE = 27;
 const hiiRand = seeded(53);
-export const HII = Array.from({ length: HII_SITES }, (_, i) => ({
+export const HII = Array.from({ length: REGIONS }, (_, i) => ({
   s: toS(0.06 + 0.84 * ((0.13 + 0.61803 * i) % 1)),
   n: 0.08 + gaussian(hiiRand) * 0.1,
   size: i < 8 ? 0.9 + hiiRand() * 0.2 : 0.45 + hiiRand() * 0.4,
-  rank: i / HII_SITES,
+  rank: i / REGIONS,
 }));
 
 /** Regions past the nearest stretch glow from behind the dust; the closest few
@@ -232,7 +231,7 @@ function hiiGas(behindDust: boolean): THREE.BufferGeometry {
 function hiiStars(count: number): THREE.BufferGeometry {
   const rand = seeded(61);
   return buildPoints(count, (i) => {
-    const h = HII[i % HII_SITES];
+    const h = HII[i % REGIONS];
     return {
       at: [h.s + gaussian(rand) * 0.39, h.n + gaussian(rand) * 0.06, 0.08 + Math.abs(gaussian(rand)) * 0.05],
       color: '#d6e6ff',
@@ -242,6 +241,11 @@ function hiiStars(count: number): THREE.BufferGeometry {
     };
   });
 }
+
+/** What a tapped region answers with: the shell of gas it sets glowing. */
+const hiiShells = () => buildQuads(REGIONS, (i) => ({
+  at: [HII[i].s, HII[i].n, 0.1], color: '#ff4f86', bright: 1, size: 7.5 * HII[i].size, rank: HII[i].rank, a: (i * 0.61803) % 1,
+}));
 
 /** Lumps of dust along the lane and the roots of its feathers. */
 function dustPuffs(count: number): THREE.BufferGeometry {
@@ -514,6 +518,7 @@ export const TABLES = {
   hiiBehind: once(() => hiiGas(true)),
   hiiInFront: once(() => hiiGas(false)),
   hiiStars: once(() => hiiStars(300)),
+  hiiShells: once(hiiShells),
   clusterStars: once(() => clusterStars(2400)),
   dustPuffs: once(() => dustPuffs(900)),
   innerDust: once(() => innerDust(700)),

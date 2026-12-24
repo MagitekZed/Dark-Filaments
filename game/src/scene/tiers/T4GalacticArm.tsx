@@ -14,6 +14,11 @@
 // states; Sagittarius B2, the Globular Cluster and the Active Nucleus appear and
 // stay (CD-7).
 //
+// A tap answers to what it touches (arm/armTouches.ts) and sends motes into the arm
+// (arm/armMotes.ts). The two upgrades that strengthen it show in them: Proper Motion gives
+// more motes, with longer trails, carried farther; Sagittarius B2 makes them stars being
+// born, deep pink until each lights up blue-white.
+//
 // Reads the STORE only (§12.7) — no engineClient import.
 
 import { useEffect, useMemo, useRef } from 'react';
@@ -44,6 +49,7 @@ export function T4GalacticArm() {
   // the same as owning nothing: easing from there would replay every purchase.
   const hydrated = useStore((s) => s.snapshot !== null);
   const covered = useStore((s) => s.sheetOpen);
+  const plain = useStore((s) => s.plainTaps);
   const taps = useTapOwnership();
   const { camera, size, gl } = useThree();
 
@@ -71,7 +77,7 @@ export function T4GalacticArm() {
       for (const e of consumePulls()) {
         tmp.ndc.set((e.screenX / size.width) * 2 - 1, 1 - (e.screenY / size.height) * 2);
         tmp.ray.setFromCamera(tmp.ndc, eye);
-        // The stretch of arm nearest the finger ON SCREEN is the one that answers.
+        // The stretch of arm nearest the finger ON SCREEN is the one that takes the motes in.
         const aspect = size.width / size.height;
         let best = ARM_SAMPLES[0], bestD = Infinity;
         for (const sample of ARM_SAMPLES) {
@@ -80,9 +86,10 @@ export function T4GalacticArm() {
           const d = ((tmp.p.x - tmp.ndc.x) * aspect) ** 2 + (tmp.p.y - tmp.ndc.y) ** 2;
           if (d < bestD) { bestD = d; best = sample; }
         }
-        // The glow is where the finger points at the disc; its motes go to the arm.
         const depth = tmp.ray.ray.distanceToPlane(DISC) ?? Infinity;
-        arm.tap(tmp.ray.ray.at(THREE.MathUtils.clamp(depth, NEAREST_TAP, FARTHEST_TAP), tmp.hit), best.s);
+        const hit = tmp.ray.ray.at(THREE.MathUtils.clamp(depth, NEAREST_TAP, FARTHEST_TAP), tmp.hit);
+        if (plain) arm.tap(hit, best.s);
+        else arm.touch(e, eye as THREE.PerspectiveCamera, size.width, size.height, hit, best.s);
       }
     }
 
