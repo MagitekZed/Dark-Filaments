@@ -7,7 +7,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { sparkTexture } from './discTexture';
 import { distantPoints } from './distantPoints';
-import { patches } from './dwarf/answering';
+import { patches } from './pointsPatch';
 import { leanAlong, leaningPoints } from './dwarf/lean';
 import { Nebula } from './Nebula';
 import { clusterClouds, clusterStars, OPEN_CLUSTER, OPEN_CLUSTER_NAME } from './openClusterStars';

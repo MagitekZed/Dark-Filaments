@@ -82,7 +82,7 @@ interface PullParticlesProps {
   fadeDuration?: number
 }
 
-// T1 click feedback: each tap spawns a small burst of particles at the
+// Click feedback: each tap spawns a small burst of particles at the
 // player's tap point. Each particle drifts in its own random direction
 // at its own speed (near orbital), and gravity from the Sun curves its
 // path inward until it's absorbed at the photosphere. Different curves
@@ -91,9 +91,9 @@ interface PullParticlesProps {
 // more times before being captured.
 //
 // Visually this directly enacts the T1 click verb (Pull): the player
-// pulls matter inward, and the Sun draws it in. In T1 the burst starts from
-// whatever was touched (`answer`), and grows with the player's upgrades
-// (`power`).
+// pulls matter inward, and the Sun draws it in. With `answer` the burst
+// starts from whatever was touched, and with `power` it grows with the
+// player's upgrades.
 //
 // Particles never time out — they're only removed when (a) they touch
 // the Sun's photosphere or (b) the alive count exceeds softCapAlive,

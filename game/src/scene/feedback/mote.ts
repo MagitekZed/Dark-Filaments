@@ -3,6 +3,7 @@
 import type * as THREE from 'three'
 
 export type Rgb = readonly [number, number, number]
+export const blend = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 
 /** Of a mote far from what it falls toward, and as it arrives. */
 export interface Tint {
@@ -33,6 +34,10 @@ export interface TapPower {
   /** 0..1, from every mote going its own way to all of a burst side by side. */
   together: number
 }
+
+/** By chance: for how a mote sets out. */
+export const between = (a: number, b: number): number => a + (b - a) * Math.random()
+export const anyWay = (out: THREE.Vector3): THREE.Vector3 => out.set(between(-1, 1), between(-1, 1), between(-1, 1))
 
 export interface Mote {
   alive: boolean

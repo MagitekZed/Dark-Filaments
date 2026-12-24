@@ -73,7 +73,8 @@ const STILLER = 0.2
 /** What T3 makes of a tap: it answers to what it touches (dwarf/touches.ts), and to the two
  *  upgrades that strengthen it. RR Lyrae gives more motes with longer trails, whose light
  *  beats as those stars do, rising fast and falling slowly. Orphan Stream sends them down
- *  one path, as one thin stream. */
+ *  one path, as one thin stream, except from a stream or the arcs, along which they first
+ *  run both ways. */
 function useTaps(pulsators: number, stream: boolean) {
   const plain = useStore((s) => s.plainTaps)
   const owned = useRef({ pulsators, stream })

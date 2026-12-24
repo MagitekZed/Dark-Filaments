@@ -4,7 +4,7 @@
 // wave runs around the wall of the Local Bubble. Whoever draws it reads ANSWERS. PURE.
 
 import * as THREE from 'three';
-import { HELD, least, lit, SPENT, stepLit, type Lit } from '../../feedback/touch';
+import { busy, HELD, lit, slotFor, SPENT, stepLit, type Lit } from '../../feedback/touch';
 import { ROCHE_LOBE_HOST } from '../neighbours';
 import { feedSun } from '../solar/touches';
 import { OURS, PAIR, STREAMS } from './gasStream';
@@ -15,7 +15,8 @@ import type { Touch } from './touches';
 export const WALL_TOUCHES = 5;
 /** Waves in that wall, shells of a Wolf-Rayet star's wind, and surges in one stream of gas,
  *  that can be on their way at once. */
-export const WAVES = 6, SHELLS = 14, SURGES = 4;
+export const WAVES = 6, SHELLS = 14;
+const SURGES = 4;
 /** Seconds a wave and a shell last, and a surge takes from one star to the other. */
 export const WAVE_SECONDS = 2.6, SHELL_SECONDS = 2.4;
 const SURGE_SECONDS = 0.95;
@@ -154,8 +155,8 @@ export function answer(touch: Touch, owned: Owned, places: Places): void {
       break;
     case 'bubble': {
       // The light that is there follows the finger; anywhere else another one comes up.
-      const nearest = least(ANSWERS.wall, (w) => (w.value > SPENT ? w.at.angleTo(touch.at) : Infinity)), dark = least(ANSWERS.wall, (w) => w.value);
-      follow(dark.value > SPENT || (nearest.value > SPENT && nearest.at.angleTo(touch.at) < SAME_WALL) ? nearest : dark, touch.at);
+      const { wall } = ANSWERS;
+      follow(wall[slotFor(wall, (i) => wall[i].at.angleTo(touch.at), SAME_WALL, busy).slot], touch.at);
       const wave = free(ANSWERS.waves, WAVE_SECONDS, NEXT_WAVE, (one) => one.at.angleTo(touch.at) < SAME_WALL);
       if (wave) Object.assign(wave, { age: 0, at: touch.at });
       break;

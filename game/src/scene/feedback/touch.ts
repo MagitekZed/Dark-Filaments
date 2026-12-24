@@ -27,14 +27,14 @@ interface Hit<T> {
   missedBy: number;
 }
 
-const q = new THREE.Vector3(), ndc = new THREE.Vector2();
+const q = new THREE.Vector3(), ndc = new THREE.Vector2(), caster = new THREE.Raycaster();
 
 /** The scene as one tap sees it. `eye` has to be the camera the tier is drawn with at that
  *  moment, or the answer lands away from the finger. */
 export class UnderFinger<T> {
   readonly slack: number;
   /** From the camera through the finger. */
-  readonly ray = new THREE.Raycaster();
+  readonly ray: THREE.Ray;
   private readonly hits: Hit<T>[] = [];
   private readonly eye: THREE.PerspectiveCamera;
   private readonly at: { x: number; y: number; width: number; height: number };
@@ -43,7 +43,8 @@ export class UnderFinger<T> {
     this.eye = eye;
     this.at = { x, y, width, height };
     this.slack = finger ? SLACK.finger : SLACK.mouse;
-    this.ray.setFromCamera(ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2), eye);
+    caster.setFromCamera(ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2), eye);
+    this.ray = caster.ray.clone();
   }
 
   see(v: THREE.Vector3): Seen {
@@ -67,6 +68,23 @@ export class UnderFinger<T> {
   }
 }
 
+/** Whether `s` is hidden by something round, `radius` world units from its middle to its
+ *  edge. */
+export const behind = (s: Seen, cover: Seen, radius: number): boolean => s.depth > cover.depth && Math.hypot(s.sx - cover.sx, s.sy - cover.sy) < radius * cover.unit;
+
+const BALL = new THREE.Sphere();
+/** Which way out from the middle of a ball a ray meets it; the nearest way, if it passes
+ *  just beside. */
+export function wayOut(ray: THREE.Ray, middle: THREE.Vector3, radius: number, out: THREE.Vector3): void {
+  BALL.set(middle, radius);
+  if (!ray.intersectSphere(BALL, out)) ray.closestPointToPoint(middle, out);
+  out.sub(middle).normalize();
+}
+
+const TURN = Math.PI * 2;
+/** From b to a the short way round, in radians. */
+export const angleBetween = (a: number, b: number): number => ((((a - b) % TURN) + TURN * 1.5) % TURN) - Math.PI;
+
 // ── answers ─────────────────────────────────────────────────────────────────
 
 /** 0..1. Set `held` to HELD to light it up; stepLit() does the rest. */
@@ -89,4 +107,18 @@ export function stepLit(l: Lit, dt: number, fades: number): void {
  *  one never is: a new tap then goes to what is already answering nearby. */
 export const SPENT = 0.06;
 
+/** Still shows, or is about to: a second finger may land before the first one's answer has
+ *  taken its first step. */
+export const busy = (l: Lit): boolean => l.value > SPENT || l.held > 0;
+
 export const least = <T>(all: readonly T[], by: (one: T) => number): T => all.reduce((a, b) => (by(b) < by(a) ? b : a));
+
+/** Which of several answers that can go on at once a tap goes to: the one going on closer
+ *  than `same`, else a free one, or if there is none the nearest. `fresh`: it was free, and
+ *  can be put where the tap is. */
+export function slotFor<T>(slots: readonly T[], away: (slot: number) => number, same: number, isBusy: (one: T) => boolean): { slot: number; fresh: boolean } {
+  const all = slots.map((_, i) => i);
+  const nearest = least(all, (i) => (isBusy(slots[i]) ? away(i) : Infinity)), free = all.find((i) => !isBusy(slots[i]));
+  const fresh = free !== undefined && !(isBusy(slots[nearest]) && away(nearest) < same);
+  return { slot: fresh ? free : nearest, fresh };
+}

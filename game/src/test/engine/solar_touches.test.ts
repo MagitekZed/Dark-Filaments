@@ -99,6 +99,13 @@ describe('the answers', () => {
     expect(Math.max(...ANSWERS.sun.map((s) => s.value))).toBeLessThanOrEqual(1);
   });
 
+  it('flares under each of two fingers that land at the same moment', () => {
+    const fingers = [new Vector3(1, 0, 0), new Vector3(0, 0, 1)];
+    for (const at of fingers) touched({ what: 'sun', at }, 0, 1, 0);
+    for (let i = 0; i < 6; i++) stepAnswers(1 / 60);
+    for (const at of fingers) expect(ANSWERS.sun.filter((s) => s.value > 0.8 && s.at.angleTo(at) < 0.01)).toHaveLength(1);
+  });
+
   it('never cuts an answer short, wherever a fast finger goes', () => {
     /** How far out the rocks at each place are, and how bright each flare. */
     const rocks = () => Array.from({ length: 60 }, (_, i) => ANSWERS.knocks[0].value.reduce((sum, k) => sum + k.w * thrown(k.z) * Math.exp(-(((k.x - i * 0.1) * 8.55) ** 2) * 1.5), 0));

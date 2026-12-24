@@ -11,7 +11,6 @@
 
 import { useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
-import { MathUtils } from 'three';
 import { SolarSystem } from '../components/SolarSystem';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
@@ -21,10 +20,8 @@ import { solarNow } from '../components/solar/solarNow';
 import { feedSun, touched, whatIsTouched } from '../components/solar/touches';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
-import { BLUE_WHITE, GOLD, type Rgb, type Tint } from '../feedback/mote';
+import { blend, BLUE_WHITE, GOLD, type Rgb, type Tint } from '../feedback/mote';
 import { useStore } from '../../store';
-
-const { lerp } = MathUtils;
 
 /** Seconds of path behind a mote: before any Stellar Coupling, and what all its levels
  *  can add. */
@@ -34,7 +31,6 @@ const HALF_AT = 6;
 
 /** Before the sun is lit there is only its glow to heat a mote. */
 const EMBER: Tint = { far: [1.70, 0.80, 0.28], near: [1.50, 1.00, 0.52] }, EMBER_FLASH: Rgb = [1.00, 0.60, 0.28];
-const blend = (a: Rgb, b: Rgb, k: number): Rgb => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 
 /** What T1 makes of a tap. */
 function useTaps() {

@@ -4,7 +4,7 @@
 // How it answers: answers.ts. What then falls into the sun: falling.ts.
 
 import * as THREE from 'three';
-import { UnderFinger, type Seen } from '../../feedback/touch';
+import { behind, UnderFinger, wayOut, type Seen } from '../../feedback/touch';
 import { STAR_SWELL } from '../../sceneParams';
 import { whatIsTouched as whatOfTheSolarSystem, type Touch as SolarTouch } from '../solar/touches';
 import type { SolarProgress } from '../solar/progress';
@@ -38,11 +38,11 @@ const v = new THREE.Vector3(), into = new THREE.Matrix4();
 
 /** @param swell how many times its own size the sun is drawn, STAR_SWELL at rest */
 export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number, finger: boolean, owned: Owned, places: Places, swell: number, now: SolarProgress | null, t: number): Touch {
-  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under.ray;
+  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under;
   const grown = swell / STAR_SWELL;
   // The two that are large enough to hide what is behind them.
   const covers = [SUN_LIGHT, PARTNER_LIGHT].filter((light) => light === SUN_LIGHT || owned.partner).map((light) => ({ ...under.see(lightAt(light, t, v)), radius: radiusOf(light, owned) * grown }));
-  const hidden = (s: Seen) => covers.some((c) => s.depth > c.depth && Math.hypot(s.sx - c.sx, s.sy - c.sy) < c.radius * c.unit);
+  const hidden = (s: Seen) => covers.some((c) => behind(s, c, c.radius));
   const consider = (touch: Touch, s: Seen, reach: number) => {
     if (!hidden(s)) under.consider(touch, s, reach);
   };
@@ -63,14 +63,14 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
 
   // The player's own solar system answers as it does in T1, except that a planet too small
   // to see in front of the sun does not take the tap from it.
-  const onSun = sun && ({ what: 'solar', touch: { what: 'sun', at: best.at.transformDirection(into.copy(places.solar).invert()).multiplyScalar(swell) } } as const);
+  const onSun = sun && ({ what: 'solar', touch: { what: 'sun', at: best.at.transformDirection(into.copy(places.solar).invert()) } } as const);
   if (onSun && under.see(SUN).away < covers[0].radius * covers[0].unit) return onSun;
   const touch = now && whatOfTheSolarSystem(fromTheSolarSystem(eye, places.solar), width, height, x, y, finger, swell, now, t);
   if (touch) return { what: 'solar', touch };
   if (onSun) return onSun;
 
-  if (owned.cluster && places.cluster) {
-    const { cluster } = places;
+  const { cluster } = places;
+  if (cluster) {
     const near = Array.from({ length: MEMBER_COUNT }, (_, member) => ({ member, ...under.see(memberAt(member, cluster, v)) })).sort((a, b) => a.away - b.away);
     if (near[0].away < under.slack + CLUSTER_SLACK) {
       return { what: 'cluster', members: near.slice(0, CLUSTER_ANSWERS).filter((s, i) => i === 0 || s.away < CLUSTER_NEAR * s.unit).map((s) => s.member) };
@@ -84,15 +84,6 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   }
   const hit = ray.intersectPlane(PLANE, v), far = ray.origin.distanceTo(SUN);
   return { what: 'nothing', from: ray.clone(), start: THREE.MathUtils.clamp(hit ? hit.distanceTo(ray.origin) : far, START_FROM * far, START_TO * far) };
-}
-
-const BALL = new THREE.Sphere();
-/** Which way out from the middle of a ball a ray meets it; the nearest way, if it passes
- *  just beside. */
-function wayOut(ray: THREE.Ray, middle: THREE.Vector3, radius: number, out: THREE.Vector3): void {
-  BALL.set(middle, radius);
-  if (!ray.intersectSphere(BALL, out)) ray.closestPointToPoint(middle, out);
-  out.sub(middle).normalize();
 }
 
 const solarEye = new THREE.PerspectiveCamera(), turned = new THREE.Quaternion(), size = new THREE.Vector3();

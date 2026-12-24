@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { sparkTexture } from './discTexture'
 import { dwarfStars } from './dwarfStars'
 import { distantPoints } from './distantPoints'
-import { patches } from './dwarf/answering'
+import { patches } from './pointsPatch'
 import { leaningPoints } from './dwarf/lean'
 import { BODY_NAME } from '../stage/nested'
 

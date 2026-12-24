@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { HII } from '../../scene/components/arm/armBuffers';
 import { armLook } from '../../scene/components/arm/armLook';
-import { ARM_HOME, armPoint, globularAt, onArm, SGR_B2 } from '../../scene/components/arm/armMath';
+import { armCoordinates, ARM_HOME, armPoint, globularAt, SGR_B2 } from '../../scene/components/arm/armMath';
 import { ArmMotes, MOTES } from '../../scene/components/arm/armMotes';
 import { ArmAnswers, laneAt, whatIsTouched, type Touch, type Touchable } from '../../scene/components/arm/armTouches';
 import { TIER_SCENE_PARAMS } from '../../scene/sceneParams';
@@ -28,7 +28,7 @@ const pointedAt = (x: number, y: number) => {
 const ALL = armLook({ 'HII Region': 95, 'High-Velocity Cloud': 5, 'Galactic Bulge': 7, 'Sagittarius B2': 1, 'Globular Cluster': 1, 'Active Nucleus': 1 });
 const CLOUD = new Vector3(12, 6.5, 46);
 const seen = (look = ALL, more: Partial<Touchable> = {}): Touchable => ({
-  look, regions: 0.2, clouds: [new Vector4(CLOUD.x, CLOUD.y, CLOUD.z, look.clouds ? 1 : 0)], tails: [new Vector3(-2, 1, 0)], dwarf: true, sceneClock: 5, ...more,
+  look, regions: 0.2, clouds: [new Vector4(CLOUD.x, CLOUD.y, CLOUD.z, look.clouds ? 1 : 0)], tails: [new Vector3(-2, 1, 0)], globular: place(globularAt(5)), dwarf: true, ...more,
 });
 const tap = (at: Vector3 | [number, number], now = seen(), finger = false) => {
   const [x, y] = at instanceof Vector3 ? onScreen(at) : at;
@@ -36,11 +36,11 @@ const tap = (at: Vector3 | [number, number], now = seen(), finger = false) => {
 };
 const place = (p: readonly [number, number, number]) => new Vector3(...p);
 
-describe('onArm', () => {
+describe('armCoordinates', () => {
   it('finds the arm coordinates of any place on the arm', () => {
     for (const s of [-50, -12, 0, 33, 70, 100]) {
       for (const n of [-0.9, -0.2, 0, 0.6, 1.3]) {
-        const [x, , z] = armPoint(s, n), found = onArm(x, z);
+        const [x, , z] = armPoint(s, n), found = armCoordinates(x, z);
         expect(found.s).toBeCloseTo(s, 0);
         expect(found.n).toBeCloseTo(n, 1);
       }

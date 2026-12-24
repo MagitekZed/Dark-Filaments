@@ -6,8 +6,9 @@
 // vertex shader; leanOf() is the same for the few things here that are not points.
 
 import { Vector3, Vector4, type Object3D, type Vector2 } from 'three';
-import type { PointsPatch } from './answering';
-import { press, spot, spotFor, stepSpot, type Spot } from './bound';
+import { slotFor } from '../../feedback/touch';
+import type { PointsPatch } from '../pointsPatch';
+import { press, spot, stepSpot, stirs, type Spot } from './bound';
 
 interface Lean extends Spot {
   /** Where the stars lean to, and where the finger is by now. */
@@ -40,7 +41,7 @@ const UNIFORMS = {
 
 /** Tugs on the stars around a place, in the scene's own units. */
 export function leanTo(at: Vector3, reach: number): void {
-  const { spot: lean, fresh } = spotFor(leans, (l) => l.aim.distanceTo(at), SAME_PLACE * reach);
+  const { slot, fresh } = slotFor(leans, (i) => leans[i].aim.distanceTo(at), SAME_PLACE * reach, stirs), lean = leans[slot];
   lean.aim.copy(at);
   if (fresh) {
     lean.at.copy(at);

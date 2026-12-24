@@ -19,7 +19,7 @@ const BOW = 0.35;
 const UP = new Vector3(0, 1, 0);
 
 /** From just outside the one star to just outside the other. */
-export function streamPath(donor: Vec3, donorRadius: number, accretor: Vec3, accretorRadius: number): StreamPath {
+function streamPath(donor: Vec3, donorRadius: number, accretor: Vec3, accretorRadius: number): StreamPath {
   const from = new Vector3(...donor), to = new Vector3(...accretor), dir = to.clone().sub(from).normalize();
   const start = from.addScaledVector(dir, donorRadius * 1.05), end = to.addScaledVector(dir, -accretorRadius * 1.05);
   const dist = start.distanceTo(end);

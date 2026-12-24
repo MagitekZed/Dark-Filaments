@@ -67,8 +67,8 @@ void main() {
   gl_FragColor = vec4(light, 1.0);
 }
 `;
-const QUAD = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]);
-const CORNERS = new Uint16Array([0, 1, 2, 0, 2, 3]);
+/** The square each light is drawn on. */
+export const QUAD = new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), CORNERS = new Uint16Array([0, 1, 2, 0, 2, 3]);
 const at = new THREE.Vector3();
 /** Of its flare, next to those of the other stars: the sun is a glare already, and a brown
  *  dwarf no star. */

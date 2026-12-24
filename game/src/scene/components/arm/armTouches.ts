@@ -8,10 +8,10 @@
 // Unit-tested in src/test/engine/arm_touches.test.ts.
 
 import * as THREE from 'three';
-import { HELD, least, lit, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
+import { busy, HELD, lit, slotFor, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
 import { CLOUD_SIZES, HII } from './armBuffers';
 import type { ArmLook } from './armLook';
-import { ARM, ARM_HOME, armPoint, globularAt, onArm, SGR_B2 } from './armMath';
+import { ARM, armCoordinates, ARM_HOME, armPoint, SGR_B2 } from './armMath';
 import { CLOUD_SLOTS, PINCH_SLOTS, RING_SLOTS, SWELL_SLOTS } from './armShaders';
 import { noiseTexture } from './armTextures';
 
@@ -33,9 +33,10 @@ export interface Touchable {
   clouds: readonly THREE.Vector4[];
   /** From each to the end of its tail. */
   tails: readonly THREE.Vector3[];
+  /** Where the globular cluster is. */
+  globular: THREE.Vector3;
   /** The dwarf we were is drawn by this scene, not by the one being left. */
   dwarf: boolean;
-  sceneClock: number;
 }
 
 /** What has arrived this far can be touched. */
@@ -53,7 +54,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   const { look } = now;
   if (look.nucleus > THERE) under.consider({ what: 'nucleus' }, under.see(p.set(0, 0, 0)), 1.5);
   if (look.sgrB2 > THERE) under.consider({ what: 'sgrB2' }, under.see(p.set(...SGR_B2)), 1.8);
-  if (look.globular > THERE) under.consider({ what: 'globular' }, under.see(p.set(...globularAt(now.sceneClock))), 2.2);
+  if (look.globular > THERE) under.consider({ what: 'globular' }, under.see(now.globular), 2.2);
   if (now.dwarf) under.consider({ what: 'dwarf' }, under.see(p.set(...ARM_HOME)), 1.9);
   now.clouds.forEach((c, cloud) => {
     if (c.w > THERE) under.consider({ what: 'cloud', cloud }, under.see(p.set(c.x, c.y, c.z).addScaledVector(now.tails[cloud], 0.3)), 1.9 * CLOUD_SIZES[cloud]);
@@ -65,7 +66,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   if (best) return best;
 
   if (Math.hypot(hit.x, hit.z) < look.bulge.radius * 1.25) return { what: 'center' };
-  const { s, n } = onArm(hit.x, hit.z);
+  const { s, n } = armCoordinates(hit.x, hit.z);
   if (s <= ARM.sOuter + 4 || s >= ARM.sFade + 8) return { what: 'disc' };
   if (Math.abs(n - laneAt(s)) < THREE.MathUtils.lerp(THIN_LANE, THICK_LANE, look.dust)) return { what: 'dust', s };
   return n > ARM_FROM && n < ARM_TO ? { what: 'arm', s } : { what: 'disc' };
@@ -149,25 +150,16 @@ export class ArmAnswers {
         this.rings.find((r) => r.x === 0)?.set(0.01, 0);
         return;
       case 'dust': {
-        const slot = this.slotFor(this.pinchLit, (i) => Math.abs(this.pinches[i].x - touch.s), SAME_DUST);
-        if (!busy(this.pinchLit[slot])) this.pinches[slot].x = touch.s;
+        const { slot, fresh } = slotFor(this.pinchLit, (i) => Math.abs(this.pinches[i].x - touch.s), SAME_DUST, busy);
+        if (fresh) this.pinches[slot].x = touch.s;
         return hold(this.pinchLit[slot]);
       }
       case 'disc': {
-        const slot = this.slotFor(this.swellLit, (i) => Math.hypot(this.swells[i].x - hit.x, this.swells[i].y - hit.z), SAME_SWELL);
-        if (!busy(this.swellLit[slot])) this.swells[slot].set(hit.x, hit.z, 0, 0);
+        const { slot, fresh } = slotFor(this.swellLit, (i) => Math.hypot(this.swells[i].x - hit.x, this.swells[i].y - hit.z), SAME_SWELL, busy);
+        if (fresh) this.swells[slot].set(hit.x, hit.z, 0, 0);
         return hold(this.swellLit[slot]);
       }
     }
-  }
-
-  /** The answer going on within `same` of the place, else a dark slot; with none left, the
-   *  nearest, whose answer then goes on. */
-  private slotFor(slots: readonly Lit[], away: (slot: number) => number, same: number): number {
-    const all = slots.map((_, i) => i);
-    const nearest = least(all, (i) => (busy(slots[i]) ? away(i) : Infinity));
-    const free = all.find((i) => !busy(slots[i]));
-    return free === undefined || (busy(slots[nearest]) && away(nearest) < same) ? nearest : free;
   }
 
   /** @param reach 1, or less to keep the nucleus's light nearer to it */
@@ -207,8 +199,6 @@ export class ArmAnswers {
 }
 
 const hold = (l: Lit): void => { l.held = HELD; };
-/** Still shows, or is about to. */
-const busy = (l: Lit): boolean => l.value > SPENT || l.held > 0;
 
 function stepAged(l: Aged, dt: number, fades: number): void {
   // Lit again from dark, it starts over.

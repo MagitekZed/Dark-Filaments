@@ -6,14 +6,12 @@
 //
 // Unit-tested in src/test/engine/arm_touches.test.ts.
 
-import { MathUtils, Vector3 } from 'three';
-import type { Rgb } from '../../feedback/mote';
+import { Vector3 } from 'three';
+import { between, blend, type Rgb } from '../../feedback/mote';
 import { gaussian } from '../seeded';
 import { HII } from './armBuffers';
 import { armPoint } from './armMath';
 import { laneAt, type Touch } from './armTouches';
-
-const { lerp } = MathUtils;
 
 /** Enough for the fastest tapping with everything owned. */
 export const MOTES = 460;
@@ -29,17 +27,16 @@ const OLD_STAR: Rgb = [1.7, 0.92, 0.32], CLOUD_GAS: Rgb = [0.35, 0.85, 1.7], RED
 const INTO_ARM = 0, ROUND_CENTER = 1, IN_PLACE = 2;
 
 /** What the player's upgrades make of a tap. */
-export interface TapPower {
+export interface ArmPower {
   /** 0..1, Proper Motion: more motes, carried farther. */
   motion: number;
-  /** 0..1, Sagittarius B2: they are stars being born, in the pink of their own gas. */
+  /** 0..1, Sagittarius B2: those of the arm, the disc and Sagittarius B2 itself are stars
+   *  being born, in the pink of their own gas. Old stars stay old. */
   born: number;
   /** 1, or less for reduced motion. */
   reach: number;
 }
 
-const between = (a: number, b: number) => a + (b - a) * Math.random();
-const blend = (a: Rgb, b: Rgb, k: number): Rgb => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const out = new Vector3();
 
 export class ArmMotes {
@@ -71,7 +68,7 @@ export class ArmMotes {
   }
 
   /** Everything one tap sends out from `hit`. `s`: the stretch of arm that takes it in. */
-  tap(touch: Touch, hit: Vector3, s: number, power: TapPower): void {
+  tap(touch: Touch, hit: Vector3, s: number, power: ArmPower): void {
     const count = 9 + Math.round(9 * power.motion);
     const tint = blend(EMBER, NEWBORN, power.born);
     const births = this.untilStars <= 0 && (touch.what === 'region' || touch.what === 'dust');
@@ -110,7 +107,7 @@ export class ArmMotes {
 
   /** Into the arm at s, and along it: most of them inward, the way the wave of a tap runs
    *  both ways. */
-  private along(count: number, from: Vector3, s: number, tint: Rgb, { motion, reach }: TapPower, born: number): void {
+  private along(count: number, from: Vector3, s: number, tint: Rgb, { motion, reach }: ArmPower, born: number): void {
     for (let i = 0; i < count; i++) {
       const slot = this.free();
       if (slot < 0) return;
@@ -122,7 +119,7 @@ export class ArmMotes {
 
   /** Round the center, the way everything there goes, ending `inward` of the way out they
    *  started. */
-  private around(count: number, from: Vector3, tint: Rgb, { reach }: TapPower, inward: number, born: number): void {
+  private around(count: number, from: Vector3, tint: Rgb, { reach }: ArmPower, inward: number, born: number): void {
     for (let i = 0; i < count; i++) {
       const slot = this.free();
       if (slot < 0) return;

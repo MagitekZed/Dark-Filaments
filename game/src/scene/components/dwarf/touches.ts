@@ -5,15 +5,13 @@
 // cloud itself. What the tap pulls down to the well starts from there. PURE.
 
 import * as THREE from 'three';
-import type { Mote, Rgb } from '../../feedback/mote';
-import { HELD, lit, stepLit, UnderFinger, type Seen } from '../../feedback/touch';
-import { press, spot, spotFor, stepSpot, type Spot } from './bound';
+import { anyWay, between, type Mote, type Rgb } from '../../feedback/mote';
+import { angleBetween, behind, HELD, lit, slotFor, stepLit, UnderFinger, type Seen } from '../../feedback/touch';
+import { press, spot, stepSpot, stirs, type Spot } from './bound';
 import { leanTo, stepLeans } from './lean';
 import { MAX_PULSATORS, pulsatorStars } from './pulsators';
 import { CELL, Ripples } from './ripples';
 import { alongStream, COMPANIONS, DSPH_RADIUS, STREAMS, streamLength } from '../dwarfStars';
-
-const TURN = Math.PI * 2;
 
 export type CompanionName = keyof typeof COMPANIONS;
 export type StreamName = keyof typeof STREAMS;
@@ -76,7 +74,7 @@ const ring = new THREE.Plane();
 
 /** Everything is in the scene's own units, with the well at the origin. */
 export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number, finger: boolean, t: number): Touch {
-  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under.ray;
+  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under;
   const well = under.see(WELL);
   const level = Math.max(NOT_NEARER, -ray.origin.dot(ray.direction)), at = ray.at(level, new THREE.Vector3());
   const from = ray.at(Math.max(NOT_NEARER, level - Math.sqrt(Math.max(0, FALLS_FROM ** 2 - at.lengthSq()))), new THREE.Vector3());
@@ -101,8 +99,7 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     for (let k = Math.ceil(cells * 0.07); k < cells * 0.92; k++) {
       const s = under.see(alongStream(STREAMS[name], k / cells, p));
       // Behind the bright core it cannot be made out.
-      const lost = s.depth > well.depth && Math.hypot(s.sx - well.sx, s.sy - well.sy) < CORE * well.unit;
-      if (!lost && s.away < (best?.away ?? Infinity)) [best, cell] = [s, k];
+      if (!behind(s, well, CORE) && s.away < (best?.away ?? Infinity)) [best, cell] = [s, k];
     }
     // A long thing to miss: half the slack is enough.
     if (best) under.consider({ what: 'stream', name, cell, ...here }, best, 0.6 * wide - under.slack / 2 / best.unit);
@@ -171,7 +168,6 @@ export function stepAnswers(dt: number, moves = 1): void {
   ANSWERS.busy *= Math.exp(-dt / LATELY);
   ANSWERS.crowd += (ANSWERS.busy - ANSWERS.crowd) * (1 - Math.exp(-dt / 1.5));
 }
-const angleBetween = (a: number, b: number) => ((((a - b) % TURN) + TURN * 1.5) % TURN) - Math.PI;
 
 /** One mote has reached the well: a little more mass, and the light bends a little more. */
 export function feedWell(): void {
@@ -188,7 +184,7 @@ function answer(touch: Touch): void {
     case 'companion': press(ANSWERS.companions[touch.name]); break;
     case 'stream': ANSWERS.streams[touch.name].tap(touch.cell); break;
     case 'lens': {
-      const { spot: s, fresh } = spotFor(ANSWERS.lens.spots, (one) => Math.abs(angleBetween(one.aim, touch.angle)), SAME_ARC);
+      const { spots } = ANSWERS.lens, { slot, fresh } = slotFor(spots, (i) => Math.abs(angleBetween(spots[i].aim, touch.angle)), SAME_ARC, stirs), s = spots[slot];
       s.aim = touch.angle;
       if (fresh) s.angle = touch.angle;
       press(s);
@@ -213,9 +209,6 @@ export const TOO_MANY = 220;
  *  that none has to be given up before it reaches the well, and they do not run together
  *  into one white light. */
 export const roomForMotes = (): number => (MOST_MOTES * LATELY) / (FALLS * (1 + ANSWERS.busy));
-
-const between = (a: number, b: number) => a + (b - a) * Math.random();
-const anyWay = (out: THREE.Vector3) => out.set(between(-1, 1), between(-1, 1), between(-1, 1));
 
 /** Where a mote is `seconds` after it left, on the way every mote here falls. */
 function fallOn(m: Mote, seconds: number): void {
@@ -243,7 +236,8 @@ function pastTheWell(from: THREE.Vector3, eye: THREE.Vector3): THREE.Vector3 {
 }
 
 /** Lets what was touched answer. Returns how each mote of the tap sets out from it.
- *  @param stream all of them on one path, one behind the other */
+ *  @param stream all of them on one path, one behind the other, except those that first run
+ *  along a stream or the arcs */
 export function touched(touch: Touch, eye: THREE.Vector3, stream: boolean): (mote: Mote) => void {
   answer(touch);
   ANSWERS.busy++;

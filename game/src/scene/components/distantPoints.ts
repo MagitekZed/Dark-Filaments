@@ -7,13 +7,13 @@
 // Choose a `nearest` closer than anything gets at rest and it changes nothing
 // there.
 
-import type { WebGLProgramParametersWithUniforms } from 'three';
+import type { PointsPatch } from './pointsPatch';
 
 const ATTENUATION = 'scale / - mvPosition.z';
 
-export function distantPoints(nearest: number) {
+export function distantPoints(nearest: number): PointsPatch {
   return {
-    onBeforeCompile(shader: WebGLProgramParametersWithUniforms) {
+    onBeforeCompile(shader) {
       shader.vertexShader = shader.vertexShader.replace(
         ATTENUATION,
         `scale / max( - mvPosition.z, ${nearest.toFixed(1)} )`,

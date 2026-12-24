@@ -10,7 +10,8 @@
 // A tap answers to what it touches (neighbourhood/touches.ts), and to the upgrades that
 // strengthen it: Microlensing gives more motes, with longer trails, and bends light around
 // the star that is touched; Binary Partner sends them out in pairs; Wolf-Rayet Star turns
-// them from gold to blue-white, and Moving Group has them travel side by side.
+// them from gold to blue-white, and Moving Group has them travel side by side, except those
+// that circle a planet or leave the open cluster.
 //
 // Reads the STORE only (§12.7) — no engineClient import.
 
@@ -47,7 +48,7 @@ import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
 import { PullParticles } from '../feedback/PullParticles';
-import { BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower } from '../feedback/mote';
+import { blend, BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower } from '../feedback/mote';
 import { Swell } from '../components/Swell';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 import { useShownLevels } from '../hooks/useShownLevels';
@@ -72,10 +73,11 @@ const MOTES = 9, TRAIL = 0.15, MORE_MOTES = 14, LONGER_TRAIL = 0.13;
 const HALF_AT = 8, WITH_PARTNER = 1.5;
 /** The motes of the hottest stars' winds, and their flashes. */
 const HOT = { far: [0.42, 0.66, 1.35], near: [0.86, 0.97, 1.16], flash: [0.62, 0.80, 1.25] } satisfies Record<string, Rgb>;
-/** Motes of a tap before any are added, and about how many seconds they fall for. */
-const PER_TAP = 9, FALL_FOR = 1.2;
-/** As many motes as may be in the air at full light, those of one strong tap. More of them
- *  share it, or fast tapping would drown the sun in white and the dark sky in grey. */
+/** Motes of a tap before any are added, and the seconds in which the count of those sent
+ *  lately dies down to a third. Most fall for far longer than that. */
+const PER_TAP = 9, LATELY = 1.2;
+/** As many motes as may have been sent lately at full light, those of one strong tap. More
+ *  of them share it, or fast tapping would drown the sun in white and the dark sky in grey. */
 const AT_FULL_LIGHT = 30;
 /** How much brighter a tap on it makes the wind of a Wolf-Rayet star. */
 const GUST = 1.4;
@@ -83,7 +85,6 @@ const GUST = 1.4;
  *  bright the flash there is: small next to the sun. */
 const LANDS_AT = 0.62, LANDING = 0.45;
 
-const blend = (a: Rgb, b: Rgb, k: number): Rgb => [0, 1, 2].map((c) => THREE.MathUtils.lerp(a[c], b[c], k)) as unknown as Rgb;
 const dim = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k];
 
 function tapPower(microlensing: number, partner: boolean, wolfRayet: number, movingGroup: boolean) {
@@ -107,6 +108,7 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
   now.current = { owned, strength };
   return useMemo(() => {
     if (plain) return { depthRange: [13, 20] as const };
+    /** How many were sent lately, and when they were last counted. */
     const crowd = { motes: 0, at: 0 };
     /** How much of its light each mote has left. */
     const share = () => Math.min(1, Math.sqrt(AT_FULL_LIGHT / Math.max(1, crowd.motes)));
@@ -133,12 +135,12 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
       // While the tier begins, everything here is still as small next to the sun as it was
       // in T1.
       const grown = (scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL;
-      crowd.motes *= Math.exp(-Math.max(0, t - crowd.at) / FALL_FOR);
+      crowd.motes *= Math.exp(-Math.max(0, t - crowd.at) / LATELY);
       crowd.at = t;
       const light = share();
       return { ...strength, size: strength.size * grown, trail: strength.trail * grown, tint: { far: dim(strength.tint.far, light), near: dim(strength.tint.near, light) } };
     };
-    return { answer: respond, power, onLand: feedSun, absorbRadius: LANDS_AT, flash: LANDING, drag: 0.5, nearest: 14, maxParticles: 700, softCapAlive: 400 };
+    return { answer: respond, power, onLand: feedSun, particlesPerTap: PER_TAP, absorbRadius: LANDS_AT, flash: LANDING, drag: 0.5, nearest: 14, maxParticles: 700, softCapAlive: 400 };
   }, [plain, clock, gl, scene]);
 }
 
@@ -161,10 +163,10 @@ export function T2StellarNeighborhood() {
   const movingGroup = owned('Moving Group');
 
   const inSight: Owned = {
-    partner: binaryPartner, streams: rocheLobeOverflow > 0, dwarfs: brownDwarf, wolfRayets: wolfRayet, cluster: !!openCluster,
+    partner: binaryPartner, streams: rocheLobeOverflow > 0, dwarfs: brownDwarf, wolfRayets: wolfRayet,
   };
   const plainTaps = useStore((s) => s.plainTaps);
-  const taps = useTaps(plainTaps, inSight, useMemo(() => tapPower(microlensing, binaryPartner, wolfRayet, movingGroup), [microlensing, binaryPartner, wolfRayet, movingGroup]));
+  const taps = useTaps(plainTaps, inSight, tapPower(microlensing, binaryPartner, wolfRayet, movingGroup));
 
   // Local Bubble thins the base dust haze as it stacks.
   const dustDensity = 1.0 - Math.min(localBubble / 99, 1) * 0.7;

@@ -6,8 +6,8 @@
 // is not answered here.
 
 import * as THREE from 'three';
-import type { Mote, Rgb } from '../../feedback/mote';
-import { HELD, least, lit, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
+import { between, type Mote, type Rgb } from '../../feedback/mote';
+import { angleBetween, behind, busy, HELD, least, lit, slotFor, SPENT, stepLit, UnderFinger, wayOut, type Lit } from '../../feedback/touch';
 import { COMET, NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './orbits';
 import { orbitAngle, PLANETS } from './planets';
 import type { SolarProgress } from './progress';
@@ -27,6 +27,7 @@ export const NEPTUNE_INDEX = PLANETS.length, PLUTO_INDEX = PLANETS.length + 1;
 export const BELTS = [{ radius: 8.55, spread: 0.33, seconds: 160 }, { radius: 15.8, spread: 0.55, seconds: 680 }] as const;
 
 export type Touch =
+  /** `at`: which way out from its middle. */
   | { what: 'sun'; at: THREE.Vector3 }
   | { what: 'body'; body: number }
   | { what: 'belt'; belt: 0 | 1; angle: number }
@@ -39,11 +40,11 @@ const BELT_SAMPLES = 180;
 const COMET_FROM = 11;
 
 const p = new THREE.Vector3(), q = new THREE.Vector3();
-const BALL = new THREE.Sphere(new THREE.Vector3(), 1), RINGS = new THREE.Plane();
+const RINGS = new THREE.Plane();
 
 /** Everything is in the solar system's own units, with the sun at the origin. */
 export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, height: number, x: number, y: number, finger: boolean, swell: number, now: SolarProgress, t: number): Touch | null {
-  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under.ray;
+  const under = new UnderFinger<Touch>(eye, width, height, x, y, finger), { ray } = under;
   const sun = under.see(p.set(0, 0, 0));
 
   BODIES.forEach((b, body) => {
@@ -53,15 +54,14 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     const onRings = b.rings > 0 && ray.distanceSqToPoint(p) < b.rings ** 2
       && !!ray.intersectPlane(RINGS.setFromNormalAndCoplanarPoint(q.set(0, Math.cos(b.tilt), Math.sin(b.tilt)), p), q) && q.distanceTo(p) < b.rings;
     if (onRings) s.away = 0;
-    const behindSun = s.depth > sun.depth && Math.hypot(s.sx - sun.sx, s.sy - sun.sy) < sun.unit * swell;
-    if (!behindSun) under.consider({ what: 'body', body }, s, b.radius);
+    if (!behind(s, sun, swell)) under.consider({ what: 'body', body }, s, b.radius);
   });
   const c = under.see(cometAt(t, p));
   if (c.depth > COMET_FROM) under.consider({ what: 'comet' }, c, 0.12);
   under.consider({ what: 'sun', at: new THREE.Vector3() }, sun, swell);
 
   const best = under.best();
-  if (best?.what === 'sun') onTheSun(ray, swell, best.at);
+  if (best?.what === 'sun') wayOut(ray, p.set(0, 0, 0), swell, best.at);
   if (best) return best;
 
   // A belt seen nearly from the side is two lines, one behind the other: the near one is
@@ -77,12 +77,6 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     }
   });
   return belt;
-}
-
-/** Where a ray meets the sun; at its rim, if it passes just beside. */
-function onTheSun(ray: THREE.Ray, swell: number, out: THREE.Vector3): void {
-  BALL.radius = swell;
-  if (!ray.intersectSphere(BALL, out)) ray.closestPointToPoint(BALL.center, out).normalize();
 }
 
 const cometAt = (t: number, out: THREE.Vector3) => pointOn(COMET.path, COMET.startAngle + (t / COMET.seconds) * TURN, out);
@@ -139,23 +133,19 @@ export function feedSun(): void {
 /** How far out rocks struck so long ago are, 1 at the farthest. As in AsteroidBelt.tsx. */
 export const thrown = (seconds: number) => (seconds / FARTHEST_AT) * Math.exp(1 - seconds / FARTHEST_AT) * (1 - THREE.MathUtils.smoothstep(seconds, 0.6 * KNOCKED_FOR, KNOCKED_FOR));
 
-/** Taps closer together than this on the star (the cosine of the angle) or along a belt
- *  are one place, whose answer goes on. */
-const SAME_SPOT = 0.94, SAME_ROCKS = 0.8;
+/** Taps closer together than this on the star (in radians) or along a belt are one place,
+ *  whose answer goes on. */
+const SAME_SPOT = 0.35, SAME_ROCKS = 0.8;
 
 /** @param turned how far the sun has turned about its axis */
 function answer(touch: Touch, turned: number): void {
   if (touch.what === 'sun') {
-    const at = touch.at.clone().normalize().applyAxisAngle(UP, -turned);
-    const nearest = least(ANSWERS.sun, (s) => (s.value > SPENT ? -s.at.dot(at) : 2)), free = least(ANSWERS.sun, (s) => s.value);
-    if ((nearest.value > SPENT && nearest.at.dot(at) > SAME_SPOT) || free.value > SPENT) {
-      // The flare that is there follows the finger.
-      nearest.at.lerp(at, 0.3).normalize();
-      nearest.held = HELD;
-    } else {
-      free.at.copy(at);
-      free.held = HELD;
-    }
+    const at = touch.at.clone().normalize().applyAxisAngle(UP, -turned), { sun } = ANSWERS;
+    const { slot, fresh } = slotFor(sun, (i) => sun[i].at.angleTo(at), SAME_SPOT, busy);
+    // The flare that is there follows the finger.
+    if (fresh) sun[slot].at.copy(at);
+    else sun[slot].at.lerp(at, 0.3).normalize();
+    sun[slot].held = HELD;
   } else if (touch.what === 'body') ANSWERS.bodies[touch.body].held = HELD;
   else if (touch.what === 'comet') ANSWERS.comet.held = HELD;
   else {
@@ -171,7 +161,6 @@ function answer(touch: Touch, turned: number): void {
     Object.assign(lit[value.indexOf(free)], { value: 0, held: HELD });
   }
 }
-const angleBetween = (a: number, b: number) => ((((a - b) % TURN) + TURN * 1.5) % TURN) - Math.PI;
 
 // ── what falls from there ───────────────────────────────────────────────────
 
@@ -181,8 +170,6 @@ const ROCK: Rgb = [0.86, 0.60, 0.40], ICE: Rgb = [0.66, 0.84, 1.0];
 const BODY_TINTS: Rgb[] = [
   [0.80, 0.72, 0.64], [1.0, 0.84, 0.52], [0.56, 0.80, 1.0], [1.0, 0.56, 0.36], [1.0, 0.78, 0.54], [1.0, 0.88, 0.62], [0.50, 0.72, 1.0], [0.92, 0.80, 0.68],
 ];
-
-const between = (a: number, b: number) => a + (b - a) * Math.random();
 
 /** Lets what was touched answer, `t` on the shared clock. Returns how each mote of the tap
  *  sets out from it. `swell`: how many times its own size the sun is drawn. `room`: how

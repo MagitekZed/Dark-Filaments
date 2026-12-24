@@ -2,7 +2,7 @@
 // (touches.ts), before they fall into the player's sun. PURE.
 
 import * as THREE from 'three';
-import type { Mote, Rgb } from '../../feedback/mote';
+import { anyWay, between, blend, type Mote, type Rgb } from '../../feedback/mote';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../../sceneParams';
 import { FIELD_STARS, PARTNER } from '../neighbours';
 import { touched as solarTouched } from '../solar/touches';
@@ -16,7 +16,6 @@ const TURN = Math.PI * 2;
 // ── colours ─────────────────────────────────────────────────────────────────
 
 const RED: Rgb = [1.0, 0.30, 0.10], AMBER: Rgb = [1.0, 0.66, 0.26], BLUE: Rgb = [0.52, 0.72, 1.25];
-const blend = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 /** The colour of each light's flare, stronger than that of its face: a flare is seen
  *  against its own star. */
@@ -34,8 +33,6 @@ const GAS: Rgb = [1.0, 0.58, 0.22], WALL: Rgb = [0.34, 0.64, 1.25], YOUNG: Rgb =
 const PLANET_ROOM = 2;
 
 const v = new THREE.Vector3(), w = new THREE.Vector3();
-const between = (a: number, b: number) => a + (b - a) * Math.random();
-const anyWay = (out: THREE.Vector3) => out.set(between(-1, 1), between(-1, 1), between(-1, 1));
 
 /** Matter thrown up from a place `out` from the middle of something, the way `way` or, where
  *  that would hide it, more to the side as seen from `eye`. */

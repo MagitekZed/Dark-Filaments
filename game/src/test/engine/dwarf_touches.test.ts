@@ -2,10 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Quaternion, ShaderLib, Vector2, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 import { alongStream, COMPANIONS, STREAMS, streamLength } from '../../scene/components/dwarfStars';
-import { patches, rippling, swelling, tidal } from '../../scene/components/dwarf/answering';
+import { rippling, tidal } from '../../scene/components/dwarf/answering';
 import { leaningPoints, leanOf, leanTo } from '../../scene/components/dwarf/lean';
 import { CELL, Ripples } from '../../scene/components/dwarf/ripples';
 import { ANSWERS, arcsAt, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
+import { patches, swelling } from '../../scene/components/pointsPatch';
 import type { Mote } from '../../scene/feedback/mote';
 
 const W = 1280, H = 720;
@@ -136,6 +137,14 @@ describe('the old stars', () => {
     }
     expect(farthest).toBeGreaterThan(1);
     expect(farthest).toBeLessThan(6);
+  });
+
+  it('come toward each of two fingers that land at the same moment', () => {
+    const left = new Vector3(0, 0, -7), right = new Vector3(0, 0, 7), stars = [left, right].map((at) => at.clone().add(new Vector3(0, 2, 0)));
+    leanTo(left, 5);
+    leanTo(right, 5);
+    for (let i = 0; i < 20; i++) stepAnswers(1 / 60);
+    for (const s of stars) expect(leanOf(s, s, eye.position, new Vector3()).y).toBeLessThan(-0.3);
   });
 
   it('move less for someone who has asked for that', () => {

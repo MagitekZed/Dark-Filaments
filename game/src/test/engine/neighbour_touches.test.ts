@@ -13,8 +13,8 @@ import { startProgress } from '../../scene/components/solar/progress';
 import { neighbourhoodFraming, STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
 import type { Mote } from '../../scene/feedback/mote';
 
-const NOTHING_OWNED: Owned = { partner: false, streams: false, dwarfs: 0, wolfRayets: 0, cluster: false };
-const ALL: Owned = { partner: true, streams: true, dwarfs: 5, wolfRayets: 3, cluster: true };
+const NOTHING_OWNED: Owned = { partner: false, streams: false, dwarfs: 0, wolfRayets: 0 };
+const ALL: Owned = { partner: true, streams: true, dwarfs: 5, wolfRayets: 3 };
 const NOW = startProgress({});
 
 const placesWith = (turned = new Quaternion(), bubble = 7.4): Places => ({
@@ -22,7 +22,7 @@ const placesWith = (turned = new Quaternion(), bubble = 7.4): Places => ({
   cluster: new Matrix4().makeRotationY(0.4).setPosition(...OPEN_CLUSTER.center),
   bubble,
 });
-const PLACES = placesWith(), NO_BUBBLE = placesWith(undefined, 0);
+const PLACES = placesWith(), NO_BUBBLE = placesWith(undefined, 0), BARE: Places = { ...NO_BUBBLE, cluster: null };
 
 /** The camera part of the way around its circle, on a phone or a monitor. */
 function view(around: number, phone = false) {
@@ -91,7 +91,7 @@ describe('whatIsTouched', () => {
         expect(sun).toMatchObject({ what: 'solar', touch: { what: 'sun' } });
         // The place is on the side that faces the camera.
         const at = (sun.touch as { at: Vector3 }).at;
-        expect(at.length()).toBeCloseTo(swell, 5);
+        expect(at.length()).toBeCloseTo(1, 5);
         expect(at.clone().transformDirection(places.solar).dot(eye.position.clone().sub(SUN).normalize())).toBeGreaterThan(0.99);
         const SATURN = 5, a = orbitAngle(PLANETS[SATURN], 5), r = PLANETS[SATURN].orbitRadius;
         const saturn = new Vector3(Math.cos(a) * r, 0, Math.sin(a) * r).applyMatrix4(places.solar);
@@ -133,10 +133,10 @@ describe('whatIsTouched', () => {
 
   it('finds stars of the open cluster, the nearest first', () => {
     const { tap } = view(2, true), member = memberAt(7, PLACES.cluster!, new Vector3());
-    const touch = tap(member, { ...NOTHING_OWNED, cluster: true });
+    const touch = tap(member, NOTHING_OWNED);
     expect(touch.what).toBe('cluster');
     expect((touch as Extract<Touch, { what: 'cluster' }>).members[0]).toBe(7);
-    expect(tap(member, NOTHING_OWNED, 0, NO_BUBBLE).what).toBe('nothing');
+    expect(tap(member, NOTHING_OWNED, 0, BARE).what).toBe('nothing');
   });
 
   it('still finds a star of the cluster from so far away that a finger covers all of it', () => {
@@ -146,7 +146,7 @@ describe('whatIsTouched', () => {
     eye.updateMatrixWorld();
     let found = 0;
     for (let x = 580; x < 700; x += 4) {
-      const touch = whatIsTouched(eye, 1280, 720, x, 360, true, { ...NOTHING_OWNED, cluster: true }, NO_BUBBLE, STAR_SWELL, null, 0);
+      const touch = whatIsTouched(eye, 1280, 720, x, 360, true, NOTHING_OWNED, NO_BUBBLE, STAR_SWELL, null, 0);
       if (touch.what !== 'cluster') continue;
       expect(touch.members.length).toBeGreaterThan(0);
       found++;
@@ -244,6 +244,13 @@ describe('the answers', () => {
     }
     expect(lit(beside)).toBeGreaterThan(0.8);
     expect(ANSWERS.wall.filter((w) => w.value > 0.7)).toHaveLength(1);
+  });
+
+  it('light the wall under each of two fingers that land at the same moment', () => {
+    const fingers = [new Vector3(1, 0, 0), new Vector3(-1, 0, 0)];
+    for (const at of fingers) answer({ what: 'bubble', at }, ALL, PLACES);
+    run(0.1);
+    for (const at of fingers) expect(ANSWERS.wall.filter((w) => w.value > 0.8 && w.at.angleTo(at) < 0.01)).toHaveLength(1);
   });
 
   it('let the stars of the cluster sparkle one after the other', () => {

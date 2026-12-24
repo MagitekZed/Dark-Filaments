@@ -75,7 +75,7 @@ export function armPoint(s: number, n = 0, y = 0): [number, number, number] {
 
 /** Where a place in the disc lies in arm coordinates. Beyond the ends of the arm, s stays
  *  at the end. */
-export function onArm(x: number, z: number): { s: number; n: number } {
+export function armCoordinates(x: number, z: number): { s: number; n: number } {
   const sp = Math.sin(ARM.pitch), cp = Math.cos(ARM.pitch);
   let s = 0, ahead = 0, across = 0, nearest = Infinity;
   const look = (at: number) => {

@@ -16,8 +16,8 @@
 //
 // A tap answers to what it touches (arm/armTouches.ts) and sends motes into the arm
 // (arm/armMotes.ts). The two upgrades that strengthen it show in them: Proper Motion gives
-// more motes, with longer trails, carried farther; Sagittarius B2 makes them stars being
-// born, deep pink until each lights up blue-white.
+// more motes, with longer trails, carried farther; Sagittarius B2 makes those of the arm, the
+// disc and Sagittarius B2 itself stars being born, deep pink until each lights up blue-white.
 //
 // Reads the STORE only (§12.7) — no engineClient import.
 

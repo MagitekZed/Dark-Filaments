@@ -142,8 +142,9 @@ float swellAt(vec2 x, vec4 swell) {
 //
 // CROSSING: stars pass through the arm. It is a pattern, not a thing: each star
 // enters on the concave side, lights up, and fades out beyond the convex side.
-// BREATHE: each HII region swells a little on its own slow cycle, and flares when tapped.
-// DUST: drawn together where the lane is tapped.
+// BREATHE (VS_HII): each HII region swells a little on its own slow cycle, and flares when
+// tapped.
+// DUST (VS_ARM_DUST): drawn together where the lane is tapped.
 
 const armSprites = (color: string) => /* glsl */ `
 ${ARM_GLSL}
@@ -189,10 +190,12 @@ void main() {
 const LIT = 'vC = aCol * uGain * vis * k * k * (1.0 + uWaveGain * w) * far;';
 export const VS_ARM = armSprites(LIT);
 /** A tapped region glows a deeper pink. Brighter alone, it would burn to white. */
-export const VS_HII = armSprites(`${LIT} vC *= mix(vec3(1.0), vec3(1.35, 0.42, 0.85), flare); px *= 1.0 + 0.3 * flare;`);
-export const VS_ARM_DUST = armSprites(
-  `vC = 1.0 - exp(-aCol.r * uGain * vis * far * (1.0 + uWaveGain * w) * (1.0 + 1.2 * pinch) * ${EXTINCTION});`,
-);
+export const VS_HII = `
+#define BREATHE
+${armSprites(`${LIT} vC *= mix(vec3(1.0), vec3(1.35, 0.42, 0.85), flare); px *= 1.0 + 0.3 * flare;`)}`;
+export const VS_ARM_DUST = `
+#define DUST
+${armSprites(`vC = 1.0 - exp(-aCol.r * uGain * vis * far * (1.0 + uWaveGain * w) * (1.0 + 1.2 * pinch) * ${EXTINCTION});`)}`;
 
 // ── sprites placed in the world ───────────────────────────────────────────────
 

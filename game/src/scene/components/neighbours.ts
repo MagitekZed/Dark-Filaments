@@ -88,12 +88,10 @@ export const WOLF_RAYET_SWELL = 1.55;
 /** The star whose close companion Roche Lobe Overflow gives away. */
 export const ROCHE_LOBE_HOST = 13;
 
-/** Just above the sun, in frame from every side on every screen shape. */
-export const FIRST_BROWN_DWARF: [number, number, number] = [-1.9, 3.4, 5.2];
-
-/** One per level. The others are farther out, so a narrow screen meets them as it circles. */
+/** One per level. The first is in frame from every side on every screen shape. The others are
+ *  farther out, so a narrow screen meets them as it circles. */
 export const BROWN_DWARFS: [number, number, number][] = [
-  FIRST_BROWN_DWARF, // just above the sun
+  [-1.9, 3.4, 5.2], // just above the sun
   [11, 7, 4], // upper right
   [-15, -3, 6], // lower left
   [-10, 6, 10], // upper left
@@ -115,7 +113,8 @@ export function pseudoRandom(seed: number, salt: number): number {
 }
 
 /** How far a field star strays from its place, and the seconds each way takes. */
-export const BOB = 0.18, BOB_SECONDS = [45, 63, 81] as const;
+export const BOB = 0.18;
+const BOB_SECONDS = [45, 63, 81] as const;
 
 /** Where a star that drifts to and fro about `anchor` is at a time on the shared clock:
  *  three slow swings that never fall into step, each star in its own time. */

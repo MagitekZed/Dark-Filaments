@@ -20,7 +20,6 @@ export interface Owned {
   streams: boolean;
   dwarfs: number;
   wolfRayets: number;
-  cluster: boolean;
 }
 
 export function isThere(light: number, owned: Owned): boolean {

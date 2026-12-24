@@ -121,8 +121,8 @@ const FIRST_FALL = CLOUD_ARRIVE + 3;
 const FALL_SECONDS = 4, TAPPED_FALL_SECONDS = 2.2;
 
 // ── what a tap adds to what it touches ──
-/** Color and light of the glow under the finger, as a share of a tap's own on the dark
- *  disc. Whatever lights up by itself needs less of it, or none. */
+/** Color and light of the glow under the finger, as a share of the plain tap's. Whatever
+ *  lights up by itself needs less of it, or none. */
 const GLOW: Record<Touched, Rgb> = {
   disc: [0.6, 0.6, 0.6], arm: [0.45, 0.55, 0.8], dust: [0.5, 0.2, 0.1], region: [0.2, 0.01, 0.06], center: [0.9, 0.6, 0.28],
   nucleus: [0, 0, 0], sgrB2: [0.4, 0.1, 0.08], globular: [0, 0, 0], cloud: [0.1, 0.16, 0.26], dwarf: [0.5, 0.34, 0.16],
@@ -187,10 +187,10 @@ export function createArm(): Arm {
     order: number, geometry: THREE.BufferGeometry, vertex: string, fragment: string, uniforms: Uniforms,
     kind: Kind = 'light', defines: Record<string, string> = {},
   ): void {
-    const quads = geometry instanceof THREE.InstancedBufferGeometry;
-    const m = material(vertex, fragment, uniforms, kind, quads ? { ...defines, QUAD: '' } : defines);
+    const instanced = geometry instanceof THREE.InstancedBufferGeometry;
+    const m = material(vertex, fragment, uniforms, kind, instanced ? { ...defines, QUAD: '' } : defines);
     disposables.add(geometry).add(m);
-    add(quads ? new THREE.Mesh(geometry, m) : new THREE.Points(geometry, m), order);
+    add(instanced ? new THREE.Mesh(geometry, m) : new THREE.Points(geometry, m), order);
   }
 
   // ── the old disc between the arms ──
@@ -202,10 +202,9 @@ export function createArm(): Arm {
 
   // The light a tap raises in it, and the light the nucleus sends out through it.
   const swells = quads([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]), swellNow = each(swells, 'aSwell', new Float32Array(G.SWELL_SLOTS * 4), 4);
-  const swellLight = material(Tap.VS_SWELL, Tap.FS_SWELL, { uNoise: noise }, 'light');
+  sprites(1.05, swells, Tap.VS_SWELL, Tap.FS_SWELL, { uNoise: noise });
   const rings = material(Tap.VS_RINGS, Tap.FS_RINGS, { uNoise: noise, uRing: val(answers.rings) }, 'light');
-  disposables.add(swells).add(swellLight).add(rings);
-  add(new THREE.Mesh(swells, swellLight), 1.05);
+  disposables.add(rings);
   add(new THREE.Mesh(discPlane, rings), 1.05);
 
   // ── the bulge ──
@@ -277,14 +276,14 @@ export function createArm(): Arm {
     // Barely answers a tap: any more and its cores burn through pink to white.
     uFar: val(0.2), uWaveGain: val(0.35), uSqueeze: val(0.1),
   });
-  sprites(5, T.hiiBehind(), G.VS_HII, G.FS_PUFF, hiiLight(), 'light', { BREATHE: '' });
-  sprites(6.8, T.hiiInFront(), G.VS_HII, G.FS_PUFF, hiiLight(), 'light', { BREATHE: '' });
+  sprites(5, T.hiiBehind(), G.VS_HII, G.FS_PUFF, hiiLight());
+  sprites(6.8, T.hiiInFront(), G.VS_HII, G.FS_PUFF, hiiLight());
   sprites(6.9, T.hiiShells(), Tap.VS_SHELL, Tap.FS_SHELL, { ...onArm(), uRegion: region, uNoise: noise, uGain: val(0.5), uReveal: hiiReveal, uMinPx: val(2), uMaxPx: val(260), uNear: near(12, 30) });
 
   sheet(6, G.FS_DUST, { ...onArm(), uY: val(0), uGain: val(1), uShift: val(0), uFar: val(0.85), uDust: dust, uNear: near(8, 24) }, 'dust');
   sheet(6.1, G.FS_DUST, { ...onArm(), uY: val(0.07), uGain: val(0.45), uShift: val(0.05), uFar: val(0.85), uDust: dust, uNear: near(8, 24) }, 'dust');
   const dustReveal = val(0), dustGain = val(0);
-  sprites(6.2, T.dustPuffs(), G.VS_ARM_DUST, G.FS_PUFF, { ...onArm(), uPuff: puff, uGain: dustGain, uReveal: dustReveal, uMinPx: val(2), uMaxPx: val(130), uNear: near(6, 16), uFar: val(0.85), uWaveGain: val(0.35), uSqueeze: val(0.15) }, 'dust', { DUST: '' });
+  sprites(6.2, T.dustPuffs(), G.VS_ARM_DUST, G.FS_PUFF, { ...onArm(), uPuff: puff, uGain: dustGain, uReveal: dustReveal, uMinPx: val(2), uMaxPx: val(130), uNear: near(6, 16), uFar: val(0.85), uWaveGain: val(0.35), uSqueeze: val(0.15) }, 'dust');
   sprites(6.3, T.innerDust(), G.VS_FREE_DUST, G.FS_PUFF, { ...inWorld(), uOffset: val(new THREE.Vector3()), uPuff: puff, uGain: val(0.55), uMinPx: val(2), uMaxPx: val(36), uNear: near(6, 16) }, 'dust');
 
   sprites(7, T.starsAbove(), G.VS_ARM, G.FS_STAR, starLight(), 'light', CROSSING);
@@ -336,18 +335,15 @@ export function createArm(): Arm {
     each(moteQuads, 'aLook', motes.look, 4), each(moteQuads, 'aTime', motes.time, 4),
   ];
   const moteAge = each(moteQuads, 'aAge', motes.age, 1);
-  const moteLight = material(Tap.VS_MOTES, Tap.FS_MOTES, { ...onArm(), uTrail: moteTrail, uShare: moteShare }, 'mote');
-  disposables.add(moteQuads).add(moteLight);
-  add(new THREE.Mesh(moteQuads, moteLight), 9.1);
+  sprites(9.1, moteQuads, Tap.VS_MOTES, Tap.FS_MOTES, { ...onArm(), uTrail: moteTrail, uShare: moteShare }, 'mote');
   /** Seconds until motes reach the arm, and where. */
-  const landings: Array<{ wait: number; s: number }> = [];
+  const arrivals: Array<{ wait: number; s: number }> = [];
 
   // ── state that eases from frame to frame ──
   const now: ArmLook = { ...armLook({}), bulge: { ...BULGE_STATES[0] } };
   let settled = false; // the first frame is set, not eased: a restored arm is simply there
   let sinceUncovered = Infinity;
   let sinceNucleus = 0;
-  let shared = 0; // the clock every scene shares, for where the globular cluster is
   let clock = 0; // slow wavering only, kept on the CPU
   let flicker = 0; // phase of what flickers or twinkles when tapped
   const cloudAge = CLOUDS.map(() => -1); // -1: not owned
@@ -447,7 +443,6 @@ export function createArm(): Arm {
       halfHeight.value = bufferHeight / 2;
       density.value = pixelRatio;
       clock += dt;
-      shared = sceneClock;
       cross.value = wrap(cross.value + dt / CROSS_SECONDS);
       disc.value = wrap(disc.value + dt / DISC_SECONDS);
       breath.value = wrap(breath.value + dt / BREATH_SECONDS);
@@ -506,8 +501,8 @@ export function createArm(): Arm {
       tight.value = 1 - waves.tight;
       // A full arm is bright enough that the same wave would bleach it.
       answer.value = 1 - 0.6 * h;
-      for (const l of landings) l.wait -= dt;
-      while (landings.length && landings[0].wait <= 0) waves.tap(landings.shift()!.s, 0.8);
+      for (const a of arrivals) a.wait -= dt;
+      while (arrivals.length && arrivals[0].wait <= 0) waves.tap(arrivals.shift()!.s, 0.8);
       answers.swells.forEach((v, i) => v.toArray(swellNow.array, i * 4));
       swellNow.needsUpdate = true;
       motes.step(dt);
@@ -523,7 +518,7 @@ export function createArm(): Arm {
 
     touch(tap, eye, width, height, hit, s) {
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, hit, {
-        look: now, regions: hiiReveal.value - 0.03, clouds: cloudAt.value, tails: TAILS, dwarf: presence >= 1, sceneClock: shared,
+        look: now, regions: hiiReveal.value - 0.03, clouds: cloudAt.value, tails: TAILS, globular: globularPlace.value, dwarf: presence >= 1,
       });
       const from = standsAt(touch, hit);
       answers.answer(touch, hit);
@@ -532,7 +527,7 @@ export function createArm(): Arm {
         fall(touch.cloud, TAPPED_FALL_SECONDS);
         into = CLOUDS[touch.cloud].s;
       } else if (RIPPLE[touch.what]) waves.tap('s' in touch ? touch.s : s, RIPPLE[touch.what]);
-      else if (touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') landings.push({ wait: MOTES_LAND_AFTER, s });
+      else if (touch.what !== 'center' && touch.what !== 'nucleus' && touch.what !== 'sgrB2') arrivals.push({ wait: MOTES_LAND_AFTER, s });
       motes.tap(touch, from, into, { motion: now.motion, born: smooth(now.sgrB2), reach: prefersReducedMotion() ? 0.35 : 1 });
       const slot = glows.tap(from);
       tapFrom.value[slot].set(from.x, from.y, from.z, glows.strength[slot]);

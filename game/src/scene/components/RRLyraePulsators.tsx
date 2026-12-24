@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { diffractionTexture } from './discTexture'
-import { patches, swelling } from './dwarf/answering'
 import { leaningPoints } from './dwarf/lean'
 import { countForLevel, lightCurve, MAX_PULSATORS } from './dwarf/pulsators'
 import { ANSWERS, PULSATORS, SHOWN } from './dwarf/touches'
+import { patches, swelling } from './pointsPatch'
 
 // RR Lyrae — the T3 click upgrade visual.
 //

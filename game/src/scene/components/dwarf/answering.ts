@@ -1,29 +1,10 @@
 // dwarf/answering.ts — the points of T3 that answer a tap, as changes to three's own points
 // shader. At rest every one of them draws exactly what the plain shader would. PURE.
 
-import { Euler, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
+import { Euler, Vector3 } from 'three';
 import { COMPANIONS, STREAMS } from '../dwarfStars';
+import type { PointsPatch } from '../pointsPatch';
 import { ANSWERS, type CompanionName, type StreamName } from './touches';
-
-export interface PointsPatch {
-  onBeforeCompile(shader: WebGLProgramParametersWithUniforms): void;
-  customProgramCacheKey(): string;
-}
-
-/** Several changes as one. */
-export const patches = (...all: PointsPatch[]): PointsPatch => ({
-  onBeforeCompile: (shader) => all.forEach((p) => p.onBeforeCompile(shader)),
-  customProgramCacheKey: () => all.map((p) => p.customProgramCacheKey()).join('+'),
-});
-
-/** Points with a size of their own each, in aSwell. */
-export const swelling: PointsPatch = {
-  onBeforeCompile(shader) {
-    shader.vertexShader = `attribute float aSwell;\n${shader.vertexShader}`
-      .replace('gl_PointSize = size;', 'gl_PointSize = size;\n\tgl_PointSize *= aSwell;');
-  },
-  customProgramCacheKey: () => 'swelling',
-};
 
 /** A companion's stars: lit, and drawn out toward the well (which is at the origin) and away
  *  from it on the far side. */
