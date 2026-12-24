@@ -26,13 +26,22 @@ export type { Action, EngineSnapshot, SavePayloadV5 };
 // Worker → Main. Snapshots flow at snapshotHz; discrete events (TRANSITION,
 // PURCHASE_OK, PURCHASE_REJECTED) post immediately, out of snapshot cadence,
 // so the scene reacts on the same frame as the player action (§4.3).
+// JUMPED answers every dev jump and skip, after the snapshot that shows it.
 export type WorkerMessage =
   | { type: 'SNAPSHOT'; snapshot: EngineSnapshot }
   | { type: 'SAVE'; payload: SavePayloadV5 }
   | { type: 'TRANSITION'; fromTier: number; toTier: number }
   | { type: 'PURCHASE_OK'; upgrade: string; level: number }
   | { type: 'PURCHASE_REJECTED'; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' }
+  | { type: 'JUMPED'; skip: SkipReport | null }
   | { type: 'ERROR'; message: string };
+
+/** What a TIME_SKIP did: the game seconds that passed, and the mass on either side. */
+export interface SkipReport {
+  seconds: number;
+  massBefore: number;
+  massAfter: number;
+}
 
 // Cadence defaults (§4.3): core 1 Hz, snapshot ~4 Hz. A hidden page (set via
 // SET_TICK_HZ on visibilitychange) is told only every 5 s; time runs on as ever.

@@ -322,6 +322,7 @@ type WorkerMessage =
   | { type: 'TRANSITION'; fromTier: number; toTier: number }  // discrete event: drives scene cinematic
   | { type: 'PURCHASE_OK'; upgrade: string; level: number }   // reconciles optimistic main-thread click/buy
   | { type: 'PURCHASE_REJECTED'; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' }
+  | { type: 'JUMPED'; skip: SkipReport | null }         // dev only: a jump or skip is over; for a skip, the seconds and mass
   | { type: 'ERROR'; message: string };
 ```
 
@@ -635,7 +636,7 @@ All dev tooling lives under `game/src/dev/` and mounts only when `import.meta.en
 | Tool | Worker action | Purpose |
 |---|---|---|
 | TierSkip | `SKIP_TO_TIER` | Jump to tier N to author/test higher-tier scenes without a full playthrough. |
-| FastForward | `TIME_SKIP` (via `reconstructFromOfflineWindow`) | Math-based dev time-skip — the patient-universe rule's dev-tooling carve-out. |
+| FastForward | `TIME_SKIP` (`applyTimeSkip`; purchases via `reconstructFromOfflineWindow`) | Math-based dev time-skip — the patient-universe rule's dev-tooling carve-out. |
 | ParamOverrides | `SET_PARAMS` | Live-edit cpm/engagement/baseMpc for feel-tuning. |
 | SnapshotInspector | — (reads store) | Raw `EngineSnapshot` view for debugging. |
 | SceneSwitcher | (local) | Force-mount any tier scene + free-orbit toggle — the scene-authoring camera. |

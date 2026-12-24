@@ -309,31 +309,57 @@ export interface TimeSkipResult {
   bought: boolean;
 }
 
-// applyTimeSkip — PURE dev fast-forward, through the same accrual the offline path
-// uses. That code stamps tiers reached inside the window in seconds from the
-// window's own start; here they are put on the universe's clock, so "time in this
-// tier" stays right afterwards.
+// applyTimeSkip — PURE dev fast-forward. Every second asked for passes.
+//
+// With purchases it goes through the calibration's own play (reconstructFromOfflineWindow),
+// which plays at most a month at a time and stops at the last tier's open gate. That
+// code stamps tiers reached inside a window in seconds from the window's own start;
+// here they are put on the universe's clock, so "time in this tier" stays right.
+// Once there is nothing left to buy the rest is waiting, as all of it is without
+// purchases.
 export function applyTimeSkip(
   s: EngineState,
   seconds: number,
   profileParams: ProfileParams,
 ): TimeSkipResult {
-  const r = reconstructFromOfflineWindow(s, seconds, profileParams);
-  const state = r.newState as EngineState;
-  const startMs = s.tickCount * 1000;
-  state.tierSnapshots.forEach((snap, i) => {
-    const before = s.tierSnapshots[i];
-    if (!before && typeof snap.startMs === 'number') snap.startMs += startMs;
-    if (before?.endMs == null && typeof snap.endMs === 'number') snap.endMs += startMs;
-  });
-  return {
-    state,
-    tierUps: r.milestones
-      .filter((m) => m.kind === 'tier-up')
+  const end = s.tickCount + Math.floor(seconds);
+  const tierUps: TimeSkipResult['tierUps'] = [];
+  let state = s;
+  let bought = false;
+  let buying = !!profileParams.allowPurchases;
+  while (buying && state.tickCount < end) {
+    const from = state;
+    const r = reconstructFromOfflineWindow(from, end - from.tickCount, profileParams);
+    state = r.newState as EngineState;
+    const startMs = from.tickCount * 1000;
+    state.tierSnapshots.forEach((snap, i) => {
+      const before = from.tierSnapshots[i];
+      if (!before && typeof snap.startMs === 'number') snap.startMs += startMs;
+      if (before?.endMs == null && typeof snap.endMs === 'number') snap.endMs += startMs;
+    });
+    for (const m of r.milestones) {
+      if (m.kind !== 'tier-up') continue;
       // At the last tier the engine reports the tier itself, not a next one.
-      .map((m) => ({ atSec: m.tick, finished: m.name === 'max-tier-reached' ? m.tier : m.tier - 1 })),
-    bought: r.buyLog.some((e) => e.action === 'buy'),
-  };
+      const finished = m.name === 'max-tier-reached' ? m.tier : m.tier - 1;
+      tierUps.push({ atSec: from.tickCount - s.tickCount + m.tick, finished });
+    }
+    const boughtNow = r.buyLog.some((e) => e.action === 'buy');
+    bought ||= boughtNow;
+    buying = boughtNow && r.endReason !== 'max-tier-reached';
+  }
+  if (state.tickCount < end) state = wait(state, end - state.tickCount, profileParams);
+  return { state, tierUps, bought };
+}
+
+// Time in which nothing is bought: the rates stay as they are, so it is one step,
+// however long. The player taps as often as in the calibration's own play.
+function wait(s: EngineState, seconds: number, { cpm = 0, engagement = 1 }: ProfileParams): EngineState {
+  const state = cloneEngineState(s);
+  const active = activeUpgradesFor(state.currentTier);
+  const taps = (cpm / 60) * engagement * DEFAULT_PARAMS.perTierEngagement[state.currentTier] * seconds;
+  applyTick(state, active, DEFAULT_PARAMS, seconds);
+  applyClick(state, active, DEFAULT_PARAMS, taps);
+  return state;
 }
 
 // The player the dev jumps play as: one tap a second while playing, buys everything.

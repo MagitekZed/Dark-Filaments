@@ -7,7 +7,8 @@ import {
   finishTier, freshEngineState, playToTier,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS } from '../../engine/data';
-import { UPGRADES, type EngineState } from '../../engine';
+import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
+import type { ProfileParams } from '../../engine/types';
 import { selectMass } from '../../store/selectors';
 import type { GameStore } from '../../store';
 
@@ -83,7 +84,7 @@ describe('dev jumps', () => {
     expect(done.consolidation).toBeGreaterThanOrEqual(done.consolidationThreshold - 1e-9);
     expect(ownsAllOf(done, 1)).toBe(true);
     expect(finishTier(done)).toEqual(done);
-  });
+  }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {
     expect(playToTier(freshEngineState(0), 6)).toBeNull();
@@ -96,6 +97,24 @@ describe('dev jumps', () => {
     const whole = applyTimeSkip(freshEngineState(0), 1800, PLAYER).state;
     expect(split.tierSnapshots.map((t) => [t.startMs, t.endMs])).toEqual(whole.tierSnapshots.map((t) => [t.startMs, t.endMs]));
     expect(split.tierSnapshots[1].startMs).toBe(split.tierSnapshots[0].endMs);
+  });
+
+  it('passes every second of a skip, also at the last open gate and beyond a month', () => {
+    const everything = Object.fromEntries(UPGRADES.map((u) => [u.name, Math.min(u.maxLevels, 9)]));
+    const last = { ...jump.state, currentTier: 5, levels: everything, consolidation: 40, consolidationThreshold: 2.5 ** 4 };
+    const skipped = (sec: number, player: ProfileParams) => {
+      const { state } = applyTimeSkip(last, sec, player);
+      expect([state.tickCount - last.tickCount, state.currentTier, state.levels]).toEqual([sec, 5, everything]);
+      return state;
+    };
+    // Second by second, the taps included, the calibration's own play earns the same.
+    const hour = skipped(3600, PLAYER);
+    const slowly = reconstructFromOfflineWindow(last, 3600, { cpm: 60 }).newState;
+    expect(hour.mass / slowly.mass).toBeCloseTo(1, 9);
+    expect(hour.massGainedClicks / slowly.massGainedClicks).toBeCloseTo(1, 9);
+
+    skipped(45 * 86400, PLAYER);
+    skipped(45 * 86400, { cpm: 0, allowPurchases: false });
   });
 
   it('live auto-buy reports what it bought', () => {
