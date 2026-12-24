@@ -15,19 +15,3 @@ body {
 #root {
   min-height: 100vh;
 }
-
-.boot-shell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-}
-
-.boot-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-weight: 400;
-  font-size: clamp(2rem, 8vw, 4.5rem);
-  letter-spacing: 0.04em;
-  margin: 0;
-  opacity: 0.92;
-}

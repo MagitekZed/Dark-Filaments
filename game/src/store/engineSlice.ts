@@ -27,7 +27,6 @@ export interface EngineSlice {
   reflectClick(count: number): void;
   setTransition(t: { fromTier: number; toTier: number }): void;
   setRejection(r: { upgrade: string; reason: string }): void;
-  clearRejection(): void;
 }
 
 export const createEngineSlice: StateCreator<EngineSlice, [], [], EngineSlice> = (set, get) => ({
@@ -54,9 +53,5 @@ export const createEngineSlice: StateCreator<EngineSlice, [], [], EngineSlice> =
 
   setRejection(r) {
     set({ lastRejection: r });
-  },
-
-  clearRejection() {
-    set({ lastRejection: null });
   },
 });

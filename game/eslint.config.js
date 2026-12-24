@@ -74,16 +74,11 @@ export default defineConfig([
       'no-useless-assignment': 'off',
     },
   },
-  // UI chrome layer (scaffold §7 G5). The chrome is absorbed from the galaxy-
-  // spike's *UIChrome work and is event-driven off engine snapshots. Two of the
-  // eslint-plugin-react-hooks v7 React-Compiler rules over-flag legitimate
-  // chrome idioms — the same rules the scene layer relaxes for the same reason:
-  //   - react-hooks/set-state-in-effect: the narrator/return/modal surfaces
-  //     synchronize React state TO an external system (the engine snapshot
-  //     stream, a modal open/close, a one-shot welcome-back fire). Reacting to a
-  //     snapshot rider by enqueueing a fading line, or resetting modal fields on
-  //     close, is exactly the external-system synchronization effects are for;
-  //     the compiler heuristic cannot tell it apart from a cascading render.
+  // UI chrome layer (scaffold §7 G5). Two of the eslint-plugin-react-hooks v7
+  // React-Compiler rules over-flag legitimate chrome idioms:
+  //   - react-hooks/set-state-in-effect: Consolidate stops taking taps the moment
+  //     the menu moves or the screen goes to rest, and starts a timer for when it
+  //     takes them again.
   //   - react-hooks/purity: CosmologicalFacts is absorbed verbatim and seeds its
   //     shuffle with Math.random() in a useMemo (a once-per-mount session seed) —
   //     the same seeded-RNG idiom the scene components use.
@@ -95,7 +90,6 @@ export default defineConfig([
     rules: {
       'react-hooks/purity': 'off',
       'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/immutability': 'off',
       'react-refresh/only-export-components': 'off',
     },
   },

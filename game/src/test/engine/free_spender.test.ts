@@ -22,7 +22,7 @@ const PLAYERS: Record<string, Pick> = {
 };
 
 // An hour to begin with, then a quarter of an hour every six; one tap and one look at
-// the sheet a second. Goes on to the next tier when it can, but not before `stay` hours in T3.
+// the menu a second. Goes on to the next tier when it can, but not before `stay` hours in T3.
 function play(pick: Pick, stay = 0) {
   const s = freshEngineState(0);
   const entered: Record<number, number> = { 1: 0 };

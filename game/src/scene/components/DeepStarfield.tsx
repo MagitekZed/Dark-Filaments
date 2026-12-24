@@ -6,7 +6,7 @@ import { softStars } from './softPoints'
 // A dense layer of very dim deep-background pinpoints — the soft
 // "everywhere a little bit of light" feeling of a Hubble deep field.
 // Tiny, sizeAttenuation: false so they stay legible at any zoom, scattered
-// across a much wider shell than the regular Starfield.
+// across a shell far outside the scene.
 
 const COUNT = 6000
 const INNER = 100
