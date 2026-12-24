@@ -7,12 +7,12 @@ import { GLOW_FALLOFF, type TapGlows } from './tapGlows'
 
 const VERT = /* glsl */`
   attribute float aLight;
-  uniform float uHalfH, uWidth;
+  uniform float uHalfH, uWidth, uNearest;
   varying float vLight;
   void main() {
     vLight = aLight;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = uWidth * projectionMatrix[1][1] * uHalfH / -mv.z;
+    gl_PointSize = uWidth * projectionMatrix[1][1] * uHalfH / max(-mv.z, uNearest);
     gl_Position = aLight > 0.002 ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0);
   }
 `
@@ -32,9 +32,11 @@ interface TapLightProps {
   width: number
   /** Linear colour times brightness. */
   color: readonly [number, number, number]
+  /** A glow grows no larger on screen than it is this far from the camera. */
+  nearest: number
 }
 
-export function TapLight({ glows, width, color }: TapLightProps) {
+export function TapLight({ glows, width, color, nearest }: TapLightProps) {
   const gl = useThree((s) => s.gl)
   const points = useRef<THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>>(null)
   const { at, light } = useMemo(
@@ -42,8 +44,13 @@ export function TapLight({ glows, width, color }: TapLightProps) {
     [glows],
   )
   const uniforms = useMemo(
-    () => ({ uHalfH: { value: 1 }, uWidth: { value: width }, uColor: { value: new THREE.Color(...color) } }),
-    [width, color],
+    () => ({
+      uHalfH: { value: 1 },
+      uWidth: { value: width },
+      uNearest: { value: nearest },
+      uColor: { value: new THREE.Color(...color) },
+    }),
+    [width, color, nearest],
   )
 
   useFrame((_, delta) => {

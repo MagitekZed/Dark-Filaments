@@ -6,6 +6,7 @@ import { useTapOwnership } from './tapOwner'
 import { TapGlows } from './tapGlows'
 import { TapLight } from './TapLight'
 import { discTexture } from '../components/discTexture'
+import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
 
 type Rgb = readonly [number, number, number]
@@ -21,8 +22,9 @@ interface PullParticlesProps {
   gravity?: number
   /** Particles inside this radius around the Sun are absorbed (despawn). */
   absorbRadius?: number
-  /** Minimum spawn distance from Sun — clicks landing inside this radius
-   *  are pushed outward so particles have visible runway. */
+  /** Minimum spawn distance from the target, so that a tap on it leaves the
+   *  particles somewhere to fall from: with depthRange they are pushed outward to
+   *  it, otherwise the burst starts nearer the camera on the same line of sight. */
   minSpawnRadius?: number
   /** Initial speed range, units/sec. Random per-particle inside [min, max].
    *  Values near orbital speed (~sqrt(gravity * radius)) produce particles
@@ -41,6 +43,9 @@ interface PullParticlesProps {
   /** World-space size of each particle. With sizeAttenuation they shrink
    *  naturally with camera distance. */
   particleSize?: number
+  /** Nothing of a tap grows any larger on screen than it is this far from the
+   *  camera. For a tier whose camera starts out in the middle of it. */
+  nearest?: number
   /** Per-particle depth variance along the camera ray, in world units.
    *  Spreads spawn points "into" the scene around the screen tap point so
    *  the burst reads as occupying 3D space, not a single 2D screen point.
@@ -120,12 +125,12 @@ const FLASH_SIZE_MAX_MUL = 15      // largest flash = 15× the in-fall particle 
 const FLASH_VERT = /* glsl */`
   attribute vec3 color;
   attribute float aSize;
-  uniform float uScale;
+  uniform float uScale, uNearest;
   varying vec3 vColor;
   void main() {
     vColor = color;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * (uScale / -mvPos.z);
+    gl_PointSize = aSize * (uScale / max(-mvPos.z, uNearest));
     gl_Position = projectionMatrix * mvPos;
   }
 `
@@ -163,6 +168,7 @@ export function PullParticles({
   speedMax = 4.75,
   drag = 0.30,
   particleSize = 0.11,
+  nearest = 0,
   depthSpread = 3.5,
   depthRange,
   tint = GOLD,
@@ -176,6 +182,7 @@ export function PullParticles({
   const geomRef = useRef<THREE.BufferGeometry>(null)
   const flashGeomRef = useRef<THREE.BufferGeometry>(null)
   const texture = useMemo(() => discTexture(), [])
+  const patch = useMemo(() => distantPoints(nearest), [nearest])
   const sunPos = useMemo(
     () => new THREE.Vector3(sunPosition[0], sunPosition[1], sunPosition[2]),
     [sunPosition],
@@ -242,7 +249,7 @@ export function PullParticles({
   // roughly viewport.height / 2; we match it so 1.0 world unit appears
   // at the same pixel size as a non-custom point. Updated on resize.
   const flashUniforms = useMemo(
-    () => ({ uScale: { value: size.height / 2 } }),
+    () => ({ uScale: { value: size.height / 2 }, uNearest: { value: nearest } }),
     // size.height is captured initially; the uniforms-uScale-value prop keeps it live.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -481,7 +488,7 @@ export function PullParticles({
     // positions. We're updating positions every frame anyway, so the
     // frustum cull saves nothing — just disable it.
     <>
-      {glow && glows && <TapLight glows={glows} {...glow} />}
+      {glow && glows && <TapLight glows={glows} nearest={nearest} {...glow} />}
       {/* In-fall particles — small additive points. */}
       <points frustumCulled={false}>
         <bufferGeometry ref={geomRef}>
@@ -497,6 +504,7 @@ export function PullParticles({
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           transparent
+          {...patch}
         />
       </points>
       {/* Absorption-flash particles — same pool, custom ShaderMaterial

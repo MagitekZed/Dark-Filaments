@@ -146,8 +146,9 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       lookAtY: 0,
       verticalAmp: 6.0,
       radPerSec: 0.0009,
-      // Opens where a phone has both companions whole.
-      initialAzimuth: 2.0,
+      // Opens where a phone has both companions whole and the Sagittarius Stream is
+      // a loop: a little further round, one looks straight along its bright head.
+      initialAzimuth: 1.65,
     },
     bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
   },

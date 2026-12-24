@@ -41,6 +41,7 @@ export const DSPH_CENTER: [number, number, number] = [0, 0, 0]
 const TAP = {
   particlesPerTap: 7,
   particleSize: 0.6,
+  nearest: DSPH_NEAREST,
   speedMin: 1.5,
   speedMax: 5,
   gravity: 13,
