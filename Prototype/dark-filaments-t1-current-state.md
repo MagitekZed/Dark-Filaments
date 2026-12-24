@@ -4,13 +4,13 @@
 
 > Whenever this doc and the code disagree, **flag it explicitly** before assuming which is canonical.
 
-> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 (see §1 Tier 3 below); T4 / T5 numerical values remain PHASE-2-CONSOLIDATION-RESCALE interim scaffolding under the renumber and queue for T4 / T5 retune workstreams. SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
+> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values remain PHASE-2-CONSOLIDATION-RESCALE interim scaffolding under the renumber and queue for the T5 retune workstream. SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
 
 ---
 
 ## 1. Upgrade parameters
 
-> **2026-05-13 ladder renumber + T3 Step D landed.** The engine now implements the 11-tier ladder (T3 Dwarf Spheroidal inserted between T2 Stellar Neighborhood and the renumbered T4 Galactic Arm). The T3 Dwarf Spheroidal sub-section below carries its locked Step D iter #10 numerical values. The T4 (was T3) / T5 (was T4) sub-sections below describe the **pre-renumber** slates with the original consolidation values; under the renumber, consolidation values are rescaled × 2.5 per renumber step in `data.js` (T4 budget 6.25 → 15.625; T5 budget 15.625 → 39.0625) so the engine formula `1.0 × consolidationGrowth^(n-1)` with `consolidationGrowth = 2.5` continues to drive the gates. Mass costs and income values on the renumbered T4 / T5 slates are PHASE-2-CONSOLIDATION-RESCALE interim and queue for T4 / T5 retune workstreams (under Reading B + the 1-2d Engaged Comp / 3-4d Engaged Comp calendar targets respectively).
+> **2026-05-13 ladder renumber + T3 Step D landed.** The engine now implements the 11-tier ladder (T3 Dwarf Spheroidal inserted between T2 Stellar Neighborhood and the renumbered T4 Galactic Arm). The T3 Dwarf Spheroidal sub-section below carries its locked Step D iter #10 numerical values. The T4 (was T3) sub-section carries the values locked 2026-05-14. The T5 (was T4) sub-section below describes the **pre-renumber** slate with the original consolidation values; under the renumber, consolidation values are rescaled × 2.5 per renumber step in `data.js` (T4 budget 6.25 → 15.625; T5 budget 15.625 → 39.0625) so the engine formula `1.0 × consolidationGrowth^(n-1)` with `consolidationGrowth = 2.5` continues to drive the gates. Mass costs and income values on the renumbered T5 slate are PHASE-2-CONSOLIDATION-RESCALE interim and queue for the T5 retune workstream (under Reading B + the 3-4d Engaged Comp calendar target).
 
 Values shown to 3 decimals to match the simulation spreadsheet. AC/sec fields (autoclicker income) are present in the schema; T1 entries have `0 / 0 / 1.000` for them (no autoclicker upgrades at T1) and those columns are omitted from the T1 table for readability. T2 introduces the first AC/sec channel (Roche Lobe Overflow `addAps: 0.090`); T3 adds two more APS channels (Spiral Density Wave, High-Velocity Cloud). T2 + T3 sub-tables include the AC/sec column where it carries data.
 
@@ -99,7 +99,7 @@ Iter #24 sweep at bot-100cpm (flat costGrowth=1.00, addMpc=0.025; T1 handoff mat
 
 ### Tier 3 — Dwarf Spheroidal (Step D iter #10, 2026-05-13; caps and synergy B 2026-12-23)
 
-NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numerical values landed by sim-tuner Step D iter #10. Calendar target: 24-48h Engaged Comp / 18-36h Engaged Thr. On 2026-12-23 Subhalo's `maxLevels` went from 99 to 10, Population II's from 99 to 20 and synergy B from +0.03 to +0.015 per level, because a player who buys whatever is lit took T3 past 10⁴⁰ M☉. Median T3 of the four engaged pairings (100 runs): p1 30.8 h, p2 36.5 h, p3 32.6 h, p4 30.7 h. Peak mass ≈ 5×10⁶ M☉ on the Threshold path, ≈ 4×10⁷ on the Completion path. Full results: gameplay-design.md §3, Tier 3, "Calibration outcomes".
+NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numerical values landed by sim-tuner Step D iter #10. Calendar target: 24-48h Engaged Comp / 22-44h Engaged Thr. On 2026-12-23 Subhalo's `maxLevels` went from 99 to 10, Population II's from 99 to 20 and synergy B from +0.03 to +0.015 per level, because a player who buys whatever is lit took T3 past 10⁴⁰ M☉. Median T3 of the four engaged pairings (100 runs): p1 30.8 h, p2 36.5 h, p3 32.6 h, p4 30.7 h. Peak mass ≈ 5×10⁶ M☉ on the Threshold path, ≈ 4×10⁷ on the Completion path. Full results: gameplay-design.md §3, Tier 3, "Calibration outcomes".
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec ×self | M/click +/lvl | AC/sec +/lvl | carryMpsMult | × all M/sec | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -126,7 +126,7 @@ NEW tier inserted 2026-05-13 afternoon under the 11-tier ladder reshape; numeric
 
 **Felt investment (Subhalo levels at T3 exit, 100 runs):** both paths end at the maximum of 10 in the median; the Threshold path between 5 and 10. The cap is reached 18 to 24 h into the tier.
 
-**Verification (post-Step-D):** save_migration_test 56/56 (up from 53/53; added v1/v2/v3 refused-load checks across SAVE_VERSION 2→3→4 bumps); validate_offline 38/38; validate_subhalo 28/28 NEW (identity, L1/L2/L3 parity, B/C synergy compounding, T3→T4 transition persistence, stat-display contract, offline integration, edge cases, purity, strategy VPC parity); profiles_smoke 396/396. T1/T2 byte-identical preserved (T1 11m 40s, T2 1h 8m at p17 bot-60cpm × comp-hoarder seed=1). T3 bot baseline: 11h 41m. T4 / T5 chains reachable with placeholder T4 / T5 numbers (bot T4 9h 47m, bot T5 9h 48m — both still need their own retune workstreams).
+**Verification (post-Step-D):** save_migration_test 56/56 (up from 53/53; added v1/v2/v3 refused-load checks across SAVE_VERSION 2→3→4 bumps); validate_offline 38/38; validate_subhalo 28/28 NEW (identity, L1/L2/L3 parity, B/C synergy compounding, T3→T4 transition persistence, stat-display contract, offline integration, edge cases, purity, strategy VPC parity); profiles_smoke 396/396. T1/T2 byte-identical preserved (T1 11m 40s, T2 1h 8m at p17 bot-60cpm × comp-hoarder seed=1). T3 bot baseline: 11h 41m. T4 / T5 chains were reachable with the placeholder T4 / T5 numbers of that day (bot T4 9h 47m, bot T5 9h 48m); T4 was retuned the day after (below), T5 still needs its own retune workstream.
 
 **Report path:** `Simulator/reports/2026-05-13T20-44-37-276Z/` (raw.csv + report.md + step-d-landing.md).
 
@@ -382,7 +382,7 @@ The walk uses providers (the full owned-upgrades list, not the active-tier slice
 | Long-save tolerance | **1.05** | `DEFAULT_PARAMS.longSaveTolerance`. Max with/without save-time ratio for accepting a non-completionist stackable interleave during a long completionist save. ~5% extension permitted. |
 | Engagement (global ×) | **1.0** | `DEFAULT_PARAMS.engagement`. Multiplier applied on top of the per-tier curve. |
 | Default scenario | **completion** | `DEFAULT_PARAMS.scenario` (Phase 4). `'completion'` or `'threshold'`. |
-| Per-tier engagement | T1=0.90, T2=0.25, T3=0.08, T4=0.05, T5=0.04, T6=0.03, T7=0.025, T8=0.02, T9=0.015, T10=0.01 | `DEFAULT_PARAMS.perTierEngagement`. **2026-05-12 retune:** retired the prior curve (1.00 / 0.85 / 0.80 / 0.70 / 0.50 / 0.45 / 0.40 / 0.35 / 0.30 / 0.30) and replaced with the steep witness-phase shape — T1 hyper-present (player is learning what every click does), falling sharply through T2-T3 as offline accrual takes over the mass flow, bottoming at T10 where the player is almost-not-playing. Mechanically encodes the shift from active onboarding to passive witnessing across the arc. The runner uses `perTierEngagement[scenario.tier] × engagement` for per-tick click income. Multiplies in-session cpm during check-ins; offline windows are pure-idle regardless (engineering plan §10 #5). |
+| Per-tier engagement | T1=0.90, T2=0.25, T3=0.15, T4=0.08, T5=0.05, T6=0.04, T7=0.03, T8=0.025, T9=0.02, T10=0.015, T11=0.01 | `DEFAULT_PARAMS.perTierEngagement`. **2026-05-12 retune:** retired the prior curve (1.00 / 0.85 / 0.80 / 0.70 / 0.50 / 0.45 / 0.40 / 0.35 / 0.30 / 0.30) and replaced with the steep witness-phase shape — T1 hyper-present (player is learning what every click does), falling sharply through T2-T3 as offline accrual takes over the mass flow, bottoming at the final tier where the player is almost-not-playing. **2026-05-13:** T3 Dwarf Spheroidal came in at 0.15 and every later tier moved up one place. Mechanically encodes the shift from active onboarding to passive witnessing across the arc. The runner uses `perTierEngagement[scenario.tier] × engagement` for per-tick click income. Multiplies in-session cpm during check-ins; offline windows are pure-idle regardless (engineering plan §10 #5). |
 | Save schema version | **4** | `DEFAULT_PARAMS.SAVE_VERSION` (also exposed on `DF.sim.data`). Lineage: v1 → v2 (2026-05-12 M☉ retune, unit-scale shift), v2 → v3 (2026-05-13 ladder renumber, T3 Dwarf Spheroidal insertion), v3 → v4 (2026-05-13 consolidation rename, every `cohesion*` engine identifier → `consolidation*`). All prior versions refused at load; affected players start a fresh universe. |
 | Cost display | `fmtCost(c)` adaptive | Replaced `Math.ceil(cost)` in the 2026-05-12 retune — sub-M☉ T1 costs (0.012, 0.40, 0.96) were collapsing to "1". Now: scientific below 1e-3, 3 decimals below 1, 2 decimals below 100, integer + thousands below 1e5, scientific above. |
 | Mass display | `fmtMass(n)` adaptive | Replaced `fmt(n, 1)` in the 2026-05-12 retune — early-T1 click values were rendering as "0.0". Same magnitude buckets as `fmtCost`. |
@@ -588,8 +588,8 @@ Prototype/
                                T3-T10 values shifted up). DEFAULT_PARAMS.
                                baseMpc 1.0 → 0.00120 (T1 retune). T1 + T2
                                numerical fields unchanged from iter #24 lock
-                               (byte-identical preserved); T3 / T4 / T5 numbers
-                               STALE pending future retunes.
+                               (byte-identical preserved); T3 and T4 are
+                               retuned, T5 numbers STALE pending theirs.
       core.js                  pure math (cost, MPC, MPS, APS, synergies)
       store.js                 tiny pub/sub matching Zustand's contract,
                                plus the shared params-store singleton
@@ -748,9 +748,8 @@ Prototype/
                                chain across the four handoff/mode permutations
                                and prints headline times. Stale-pending-T4-
                                retune (pre-renumber +73.4 / +75.1% gap band
-                               no longer comparable; the chain now includes
-                               new-T3 Dwarf Spheroidal placeholder values
-                               before reaching T4).
+                               no longer comparable; the chain now goes
+                               through T3 Dwarf Spheroidal before T4).
       t5_calibrate_legacy.js   Legacy T5 (was T4) calibration harness. Renamed
                                from t4_calibrate.js on 2026-05-13. Runs the
                                full T1→T2→T3→T4→T5 chain. Stale-pending-T5-

@@ -109,7 +109,7 @@ game/
     store/
       index.ts                        create + combine slices; selector exports
       engineSlice.ts                  snapshot hydration (set by engineClient on each snapshot)
-      uiSlice.ts                      sheet open, active modal, focus, narrator queue
+      uiSlice.ts                      view, sheet open, active modal
       devSlice.ts                     debug toggles, time-skip params, free-orbit toggle
       audioSlice.ts                   mute, master volume (no audio engine yet — slice only)
       selectors.ts                    narrow selectors (mass, rates, tier, levels, consolidation, affordable set)
@@ -141,8 +141,7 @@ game/
         clock.ts                      nowSeconds() = performance.now()/1000  (the spike's clickBoost.ts time helper, salvaged)
       hooks/
         useNamedOneShots.ts           STUB: subscribe to owned one-shots → mount/unmount scene markers (CD-7)
-        useStackableDensity.ts        STUB: owned stackable levels → aggregate particle density (CD-7)
-        useEngineScene.ts             selector bundle the scene reads (tier, levels, recent purchase)
+        useEngineScene.ts             useSceneLevels(): the owned upgrade levels a tier scene reads
 
     ui/
       TitleScreen.tsx                 absorbed from spike TitleScene + TitleChrome
@@ -349,13 +348,13 @@ Sliced so an engine tick touching `mass` doesn't re-render the upgrade sheet.
 interface EngineSlice {
   snapshot: EngineSnapshot | null;
   applySnapshot(s: EngineSnapshot): void;        // drops stale seq; sets snapshot
-  optimisticMass: number;                         // main-thread click reflection
-  reflectClick(mpc: number): void;                // bumps optimisticMass immediately
+  tapsSent: number;                               // taps sent to the Worker since the page opened
+  reflectClick(count: number): void;              // counts them, before they are posted
 }
-// uiSlice — sheet/modal/focus/narrator queue
+// uiSlice — which view, sheet and modal are open (narrator lines queue in ui/narratorQueue.ts)
 interface UiSlice {
   sheetOpen: boolean; activeModal: 'settings' | null;
-  narratorQueue: NarratorLine[]; pushNarrator(l: NarratorLine): void; shiftNarrator(): void;
+  appView: 'title' | 'game';
 }
 // devSlice — only meaningful on the dev route
 interface DevSlice {
@@ -369,7 +368,7 @@ interface AudioSlice { muted: boolean; masterVolume: number; }
 **Hydration:** `engineClient` calls `store.getState().applySnapshot(snapshot)` on each `SNAPSHOT` message. Selectors (`selectors.ts`) read `snapshot.*`:
 
 ```ts
-export const selectMass         = (s) => s.optimisticMass > (s.snapshot?.mass ?? 0) ? s.optimisticMass : s.snapshot?.mass ?? 0;
+export const selectMass         = ({ snapshot, tapsSent }) => snapshot ? snapshot.mass + Math.max(0, tapsSent - snapshot.tapsCounted) * snapshot.mpc : 0;
 export const selectRates        = (s) => ({ mps: s.snapshot?.mps ?? 0, mpc: s.snapshot?.mpc ?? 0, aps: s.snapshot?.aps ?? 0 });
 export const selectTier         = (s) => s.snapshot?.currentTier ?? 1;
 export const selectLevels       = (s) => s.snapshot?.levels ?? {};
@@ -377,7 +376,7 @@ export const selectConsolidation= (s) => ({ value: s.snapshot?.consolidation ?? 
 export const selectAffordable   = (s) => s.snapshot?.affordable ?? [];
 ```
 
-Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` bumps `optimisticMass`; when the next snapshot's `mass` exceeds it, `selectMass` falls back to authoritative. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
+Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` counts a tap as sent; each snapshot says how many of them its `mass` already includes (`tapsCounted`), and `selectMass` adds the rest at the current mass per tap. So a tap shows at once, no snapshot takes it back, and spending shows with the snapshot that follows it. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
 
 ### 4.6 Save v5 payload (`SavePayloadV5`)
 
@@ -476,8 +475,8 @@ Today the spike scenes drive themselves from mock controls (`T2Controls`, dev pa
 
 - **Tier mounting:** `CosmicCanvas` reads `selectTier` → mounts `registry[tier]`. A `TRANSITION` worker message (or `recentTierUp` on the snapshot) triggers the cinematic via `transitionRegistry`.
 - **Conditional upgrade components → `useNamedOneShots` hook (STUB).** The spike already mounts upgrade visuals conditionally (Wolf-Rayet activation, Microlensing, etc.). In `game/`, `useNamedOneShots.ts` subscribes to `selectLevels`, diffs against owned one-shots, and returns a mount/unmount list with a `freshStart` flag (the NOTES.md activation pattern). v0.1 wires the **mechanism** (purchase a one-shot → its scene component mounts with `freshStart=true`) and stubs the **content** (which component maps to which one-shot beyond the handful the spike already built). The CD-7 rule ("named one-shots are universe events") is satisfied structurally; per-tier content attaches later.
-- **Stackable density → `useStackableDensity` hook (STUB).** Reads stackable levels → returns aggregate particle-count/glow scalars the background components consume. v0.1 wires the plumbing for T1/T2 (the spike's economy already drives some of this); higher tiers attach later.
-- **Click feedback:** `PullParticles` + `pullEvents` move over; the tap handler calls `engineClient.send({type:'CLICK'})` AND `store.reflectClick(mpc)` (optimistic) AND fires a `pullEvents` spawn — the visual is independent of the authoritative income, so tap feel is instant.
+- **Stackable density.** Each tier scene reads the owned levels with `useSceneLevels` and maps them to its own look; no two tiers thicken in the same way.
+- **Click feedback:** `PullParticles` + `pullEvents` move over; the tap handler calls `engineClient.send({type:'CLICK'})` AND `store.reflectClick(count)` (optimistic) AND fires a `pullEvents` spawn — the visual is independent of the authoritative income, so tap feel is instant.
 
 ### 6.3 TS-error cleanup (Decision 8 wants `tsc` passing in CI)
 
@@ -671,12 +670,12 @@ Anything in this list that surfaces during the build is **not** v0.1 scope — s
 Not re-litigating — surfacing real gotchas to handle during execution.
 
 1. **Worker + offline duality (Decision 2).** Two paths advance mass (live tick, boot from a save). They must agree, and the handoff between them is where double-counting hides. *Mitigation:* §4.3 boundary-second discipline + a dedicated handoff parity assertion in `validate_offline.test.ts`. **Highest-attention item in the build.**
-2. **Optimistic click vs authoritative snapshot (Decision 2/3).** If the optimistic `optimisticMass` and the authoritative `snapshot.mass` desync (e.g. a buy spends mass on the Worker but the optimistic value didn't account for it), the counter can visibly jump backward. *Mitigation:* optimistic reflection covers clicks only (additive, monotonic); BUY waits for `PURCHASE_OK`. `selectMass` takes `max(optimistic, authoritative)` so it never jumps down from a click; a BUY's mass decrement always comes from the authoritative snapshot. Watch for the case where a click and a buy race.
+2. **Optimistic click vs authoritative snapshot (Decision 2/3).** The counter must rise at once with a tap, never jump back from one, and still come down when mass is spent. *Mitigation:* the store keeps no mass of its own, only how many taps it has sent. The snapshot says how many of those it has counted, and `selectMass` adds the difference to the authoritative mass. A purchase is never guessed at: it shows with the next snapshot. A tap and a purchase that race come out right either way, because the taps are counted, not their mass. (Showing the larger of two masses kept the counter up after spending.)
 3. **React 19 lock (Decision 8/stack) — RESOLVED 2026-05-21.** The earlier React-18-vs-19 tension is gone: the tech stack now locks **React 19** (rules-guardian-vetted), matching the working spike (React 19 + R3F 9). *Residual gotcha to honor during execution:* R3F 9 targets React 19, so pin the spike's proven versions; do not downgrade to R3F 8 / React 18. Note the captured incompatibility — `@react-three/postprocessing` 3.0.4 throws an invalid-hook error under R3F 9 + React 19, so the spike (and v0.1) use a hand-rolled bloom pass instead (see §12.4 + NOTES.md). That is a postprocessing-library gotcha, not a reason to revisit the React 19 lock.
 4. **`logarithmicDepthBuffer` — REVERTED 2026-05-22 (Decision 8 §12.4 amendment).** Decision 8 originally specced `logarithmicDepthBuffer: true` for forward-looking extreme-scale depth precision; G4 enabled it and re-verified bloom (the gotcha originally tracked here). It is now **OFF** (`CosmicCanvas.tsx` → `gl={{ antialias: true }}`). **Root cause:** the absorbed scenes use custom `ShaderMaterial`s (Star/Planet, hand-written GLSL) that do NOT implement the log-depth chunks, while built-in materials (e.g. the solar-prominence `pointsMaterial`) DO — two incompatible depth encodings in one buffer broke depth tests (prominences rendered on top of a planet transiting the sun). **Rationale for disabling rather than patching every shader:** the scenes are stylized and bounded per tier; the truly extreme scale span is handled ACROSS tiers via separate scenes + transitions, never as one frame, so standard depth is correct-by-default and needs no per-shader cooperation (the spike ran fine without it). Keeping log-depth would force every current AND future custom shader to remember the log-depth chunks or silently reintroduce the bug — a recurring footgun plus a `gl_FragDepth` perf cost for precision nothing currently uses. **If a future scene genuinely needs single-frame extreme precision, re-introduce log-depth SCOPED to that scene and make its shaders log-depth-aware then.** Engineering decision (engineering-director domain), user-approved; no load-bearing design rule depends on it, so no rules-guardian pass. The hand-rolled `UnrealBloomPass` via `useFrame` priority is unaffected by the revert.
 5. **Engine purity vs `localStorage` in `save.ts` (Decision 1).** `save.ts` touches `localStorage`, which doesn't exist in a Worker or Node. The prototype already guards with `typeof localStorage === 'undefined'`. *Gotcha:* keep that guard; the codec functions (`encode/decode/serialize/deserialize`) stay pure and the I/O functions (`writeLocalSave` etc.) are the only impure ones — and persistence runs on the **main thread**, not the Worker, so the Worker never calls them. Be deliberate about which side owns localStorage I/O: **main thread (`persistence.ts`) owns it; the Worker only produces/consumes the `SavePayloadV5` object via `REQUEST_SAVE`/`SAVE` messages.**
 6. **Clean-break carry-name simplification (Decision 4).** Dropping the `mpsFloor→carryMps` translation is correct and simpler, but it means `offline.ts` and the harnesses (which already speak canonical `carry.*`) port unchanged while `save.ts` loses code. *Gotcha:* make sure no ported test fixture asserts on the relic names — grep the harnesses for `mpsFloor`/`mpcFloor`/`apsFloor` during G1 and confirm none leak into v5 fixtures.
-7. **Scene reads store, never Worker (Decision 3/8).** Easy to accidentally pass `engineClient` into a scene component for "convenience." *Mitigation:* `useEngineScene.ts` is the only scene→state hook; it reads selectors. No scene component imports `engineClient`. Consider an ESLint rule blocking `workers/` imports from `scene/**`.
+7. **Scene reads store, never Worker (Decision 3/8).** Easy to accidentally pass `engineClient` into a scene component for "convenience." *Mitigation:* the scene reads selectors only. No scene component imports `engineClient`; an ESLint rule blocks `workers/` imports from `scene/**`, with `CosmicCanvas` the one exception.
 8. **Snapshot coalescing vs scene reactivity (Decision 2).** At ~4 Hz snapshots, a fast tap-buy might land between snapshots and feel laggy in the scene (the chrome is optimistic, but a one-shot's scene marker mounts off `recentPurchase` which only arrives on a snapshot). *Mitigation:* discrete events (`PURCHASE_OK`, `TRANSITION`) post immediately out-of-cadence (§4.3) so scene markers and cinematics fire on the action frame, not the next snapshot tick.
 
 ---

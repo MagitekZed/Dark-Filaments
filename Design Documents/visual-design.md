@@ -63,7 +63,7 @@ What you see at each scale, and what it does when you tap.
 
 Every one-shot upgrade with a real-cosmology name corresponds to a **visible structure that appears in the 3D scene on purchase** and remains until a named-connection break removes it. The scene is the universe assembling itself in Act 1 and unmaking itself in Act 2. The visual mechanic IS the emotional mechanic.
 
-- **Stackables** contribute to aggregate scene density (more particles, more glow, more medium) but do not get individual markers — they are the universe's body, not its landmarks.
+- **Stackables** contribute to aggregate scene density (more particles, more glow, more medium) but do not get individual markers — they are the universe's body, not its landmarks. Except where a level is itself one real object: Brown Dwarf, Wolf-Rayet Star and High-Velocity Cloud show one object per level.
 - **One-shots** get named, persistent visual presence. Buying Sagittarius A* places Sagittarius A* in the scene; buying Galactic Bulge grows the bulge tier-by-tier as the upgrade levels up; buying Andromeda Bound (PEAK tier — Local Group, T6) places the Andromeda Galaxy beside the player's own.
 - **Tiered consolidation upgrades** (Galactic Bulge T4, plus reserved tiered devices in the post-PEAK descent) visibly grow per level. Each level of Galactic Bulge thickens the central bulge in the scene; the seven physical-arc flavor lines correspond to seven visual states.
 - **Named-connection breaks** remove the visual structure from the scene at the moment the break lands. The gap remains visible (see §7's anchored-to-loss register).
@@ -81,12 +81,24 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 ### Tier 1 — Solar System
 **Scene:** A bright central star, generous bloom. A few planets in real elliptical orbits, slow. A field of asteroids and dust visible as fine particles drifting toward the center.
 
-**Tap reactivity:** Tap creates a small bright pulse at the contact point. Nearby asteroids and dust visibly *jerk* toward the center. Planets shift slightly closer to the star. Reactive and personal — you can see exactly what your tap did.
+**Tap reactivity:** A few bright motes start where the finger points at the plane of the planets, curve around the sun and fall into it over the next few seconds, each ending in a small flash. Reactive and personal — it is plain to see what the tap did.
 
 ### Tier 2 — Stellar Neighborhood
 **Scene:** Your star is now a single bright point with bloom halo, off-center. Several other stars hang nearby in 3D space. A faint gas medium connects them — interstellar dust as a translucent shader-driven volume.
 
-**Tap reactivity:** Tap creates a gravitational ripple visible in the gas medium — a subtle distortion radiating outward. Nearby stars shimmer and edge fractionally toward the central group.
+**Tap reactivity:** As in T1: motes start under the finger and fall into the player's own sun, which now sits off to one side.
+
+**What each upgrade does:**
+- *Stellar Kinematics* — a faint blue-white beam from every star along its own motion, no two alike, longer with each level.
+- *Local Bubble* — a thin blue shell around the sun and the stars closest to it, wider and clearer with each level, while the dust between the stars thins.
+- *Microlensing* — now and then a point of light swells, swings around a star and fades; more often with each level.
+- *Roche Lobe Overflow* — one neighbour turns out to have a close companion, with gas streaming between them, denser with each level. Once Binary Partner is owned, a second stream runs between it and the sun.
+- *Brown Dwarf* — one dim red ember per level, the first beside the sun.
+- *Wolf-Rayet Star* — one star per level turns hotter and larger, then throws out great plumes of its own wind; the first is just above the sun.
+- *Binary Partner* — a second star beside the sun.
+- *Peculiar Velocity* — one long rose-violet beam from the sun, along its own motion.
+- *Open Cluster* — some dozens of young blue-white stars coming out one by one, with a little blue cloud among them.
+- *Moving Group* — seven of the stars show pale green beams that all point the same way.
 
 ### Tier 3 — Dwarf Spheroidal *(implemented v0.1 scene — first cut, not a final aesthetic lock)*
 **Scene:** A diffuse, gas-poor swarm of old, metal-poor Population II stars — warm reds and ambers, no nebula glow (an ancient population), low surface brightness. The cloud is **pressure-supported, not rotating**: it does not spin like a disc or galaxy, it is *held*, breathing almost imperceptibly. At this scale the structure IS the player (the T3 "embedding" tier-up line — *the stars we can count are the small part; the rest holds*). The dark-matter well sits at the origin; the visible swarm is the small luminous part of a much larger inferred mass.
@@ -100,9 +112,9 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 - **Velocity Dispersion** — isotropic stellar-motion vectors (the dark-matter smoking gun), drawn as kinematic tracers.
 - **Subhalo** — a faint, non-luminous Einstein-ring lensing signature (SD-2 inferred-not-rendered; deliberately subtle — it is the hidden channel).
 - **Orphan Stream** and **Sagittarius Stream** — cold tidal stellar streams as long thin arcs; Sagittarius is the grand wrapping one (the T3→T4 gate one-shot, foreshadowing the arm).
-- **Sculptor Dwarf** and **Draco Dwarf** — companion dwarfs; Draco is dark-dominated, rendered as a sparse star scatter with its own faint lensing halo ("the dark matter has a name").
+- **Sculptor Dwarf** and **Draco Dwarf** — companion dwarfs; Draco is dark-dominated, rendered as a sparse star scatter with its own faint lensing halo ("almost entirely invisible, almost entirely gravity").
 
-This tier is the first authored scene in the `game/` scaffold after the absorbed spike scenes (committed 2026-06-02; engine T3 was already parity-locked, so this is render/visual work only). It generalizes the T1/T2 pattern: the two scene content hooks — `useNamedOneShots` (named one-shot upgrades appear as scene structures on purchase; the CD-7 mechanism made generic via a name→component registry) and `useStackableDensity` (stackables drive aggregate scene density) — are now REAL here, having been STUBs through G4-G5.
+This tier is the first authored scene in the `game/` scaffold after the absorbed spike scenes (committed 2026-06-02; engine T3 was already parity-locked, so this is render/visual work only). Named one-shots appear through `useNamedOneShots` and a name→component registry (CD-7); the levels of stackables are read with `useSceneLevels`.
 
 **Status (honest):** accepted as a strong **first cut** ("it looks good") and the work moved on; this is **not** a final aesthetic-direction lock for the tier (that remains out of v0.1 scope). The **Subhalo lensing ring is deliberately subtle** (it is the hidden channel) and its legibility-vs-subliminal balance remains an open call. The first patient-universe-return tier; the scene rewards returning calmly to find the structure quietly there.
 
@@ -367,7 +379,7 @@ All flavor text in the game lives on one of six surfaces. Each surface gets exac
 
 ### First-purchase flavor lines
 
-Existing narrator-voice flavor text authored for each upgrade fires as a one-time ephemeral fade-in on the player's first purchase of that upgrade, in the drift-and-fade register (off-center, peripheral, 16pt, 3s fade). The hold follows the length: 6s, or 0.3s a word when that is longer. The arrival lines hold by the same rule from 8s. On a phone the line waits for the upgrade sheet to close. The line fires once per upgrade per game; repurchases of stackables (including additional levels of max-N completionists) do not fire it. Event-driven, not cadence-scheduled — the engine queue/dedups against idle interjection scheduling so the two surfaces never overlap. Sibling pattern to ambient interjections (same register, different trigger). Honors the Two-voice UI rule (narrator on a fading surface only) and CD-7 (each named purchase gets its own narrator moment).
+Existing narrator-voice flavor text authored for each upgrade fires as a one-time ephemeral fade-in on the player's first purchase of that upgrade, in the drift-and-fade register (off-center, peripheral, 16pt, 3s fade). The hold follows the length: 6s, or 0.3s a word when that is longer. The arrival lines hold by the same rule from 8s. The line waits for the upgrade sheet to close, on every screen: what it speaks of comes into the scene then. The line fires once per upgrade per game; repurchases of stackables (including additional levels of max-N completionists) do not fire it. The one exception is Galactic Bulge, whose seven levels each have their own line. Event-driven, not cadence-scheduled — the engine queue/dedups against idle interjection scheduling so the two surfaces never overlap. Sibling pattern to ambient interjections (same register, different trigger). Honors the Two-voice UI rule (narrator on a fading surface only) and CD-7 (each named purchase gets its own narrator moment).
 
 ### Editorial principle — registers collapse with the curve
 

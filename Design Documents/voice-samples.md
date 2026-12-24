@@ -50,7 +50,7 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 ### Tier 3 — Dwarf Spheroidal *(NEW 2026-05-13 afternoon)*
 > We are inside something we cannot see. The stars we can count are the small part. The rest holds.
 
-*(Locked 2026-05-13 evening. Candidate 1 of three from the writer pass — "embedding" register. Three short sentences; verb-agency clean — physics-as-actor in sentences 2-3. Stays clear of Draco Dwarf's "name" beat (the locked one-shot inside the tier carries that). Does the bridge T2 → T4 work: T2's "no longer just one sun" (recognition of being-among) → T3 (recognition of being-embedded-in-something-invisible) → T4's "part of a larger turning" (recognition of being-part-of-a-structure). First patient-universe-return tier — sentence terseness lets the line land on a calendar return without overwhelming.)*
+*(Locked 2026-05-13 evening. Candidate 1 of three from the writer pass — "embedding" register. Three short sentences; verb-agency clean — physics-as-actor in sentences 2-3. Leaves Draco Dwarf, inside the tier, its own beat: *almost entirely invisible, almost entirely gravity*. Does the bridge T2 → T4 work: T2's "no longer just one sun" (recognition of being-among) → T3 (recognition of being-embedded-in-something-invisible) → T4's "part of a larger turning" (recognition of being-part-of-a-structure). First patient-universe-return tier — sentence terseness lets the line land on a calendar return without overwhelming.)*
 
 ### Tier 4 — Galactic Arm *(formerly T3)*
 > The arm turns. We are part of a larger turning now. Ten billion suns, quietly held.
