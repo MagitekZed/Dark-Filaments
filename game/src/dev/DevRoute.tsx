@@ -129,7 +129,7 @@ export function DevRoute() {
     <div
       style={{
         position: 'fixed', top: 10, right: 10, zIndex: 100,
-        width: 360, maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
+        boxSizing: 'border-box', width: 388, maxWidth: 'calc(100vw - 20px)', maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',
         backdropFilter: 'blur(6px)', border: '1px solid #1d2839',
