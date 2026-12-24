@@ -12,7 +12,7 @@ import { LIGHT_GLSL, POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solar
 // and it fades before it can pass close to the camera. Everything is placed from the
 // shared clock, so it is the same comet in whichever scene shows it.
 
-const DUST = 700
+const DUST = 1600
 /** How far from its middle the haze around the head reaches. */
 const HAZE = 0.3
 
@@ -20,11 +20,12 @@ const COMET_GLSL = /* glsl */`
   uniform float uTime;
   uniform vec3 uComet;
   ${LIGHT_GLSL}
-  // What it sends back of the sunlight that reaches it, as seen from here.
+  // What it sends back of the sunlight that reaches it, as seen from here: never as much
+  // as shows on the face of the sun.
   vec3 reflected() {
     float r = length(uComet), unit = length(modelMatrix[0].xyz);
     float away = length((modelViewMatrix * vec4(uComet, 1.0)).xyz) / unit;
-    return sunlight(r) * (1.0 + 2.5 * lightFront(r)) * min(1.0, 25.0 / (r * r)) * smoothstep(8.0, 18.0, away)
+    return 0.5 * sunlight(r) * (1.0 + 2.5 * lightFront(r)) * min(1.0, 25.0 / (r * r)) * smoothstep(8.0, 18.0, away)
       * (0.88 + 0.12 * sin(uTime * 3.7) * sin(uTime * 1.3));
   }
 `
@@ -36,10 +37,10 @@ const TAIL_VERT = /* glsl */`
   ${POINT_GLSL}
   void main() {
     float r = length(uComet), life = fract(aSeed.x + aSeed.y * uTime);
-    vec3 at = uComet + uComet / r * life * 5.0 * (0.85 + 0.3 * min(1.0, 3.0 / r)) + position * (1.0 + 1.4 * life);
+    vec3 at = uComet + uComet / r * life * 5.0 * (0.85 + 0.3 * min(1.0, 3.0 / r)) + position * (1.0 + 5.0 * life);
     vec4 seen = modelViewMatrix * vec4(at, 1.0);
     gl_Position = projectionMatrix * seen;
-    vColor = mix(vec3(0.92, 0.96, 1.0), vec3(0.62, 0.76, 1.0), life) * (1.0 - life) * 0.5 * reflected() * speck(0.05, seen);
+    vColor = mix(vec3(0.92, 0.96, 1.0), vec3(0.62, 0.76, 1.0), life) * (1.0 - life) * 0.26 * reflected() * speck(0.05, seen);
   }
 `
 

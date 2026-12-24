@@ -33,7 +33,7 @@ const seconds = (now: SolarProgress) => now.resonance * RESONANCE_SECONDS;
 const seen = (now: SolarProgress) => smootherstep(seconds(now) / 2.2);
 /** 0..1, how far the two paths stand out from everything else drawn along an orbit. */
 export const standsOut = (now: SolarProgress) => smoothstep(seconds(now), 0, 1.5) * (1 - smoothstep(seconds(now), 14, 18));
-const pathLight = (now: SolarProgress) => 0.85 * seen(now) * (1 + 1.2 * standsOut(now));
+const pathLight = (now: SolarProgress) => 0.85 * seen(now);
 // With reduced motion the whole path comes up at once.
 const isDrawn = (now: SolarProgress) => now.resonance >= 1 || prefersReducedMotion();
 const drawn = (now: SolarProgress) => Math.PI * 2 * (isDrawn(now) ? 1 : smoothstep(seconds(now), 0.4, 8));
@@ -55,7 +55,7 @@ function nearestMiddle(path: Path, system: Group, camera: Camera, aspect: number
 const CLEAR_OF_SUN = 0.15;
 
 // Chosen as the paths begin, by whichever scene is drawing them, and the same for both.
-const neptuneFrom = { value: 0 }, plutoFrom = { value: 0 };
+const neptuneWhole = { from: { value: 0 }, lift: standsOut }, plutoWhole = { from: { value: 0 }, lift: standsOut };
 let begun = false;
 
 interface FarPairProps {
@@ -74,8 +74,8 @@ export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
     const now = solarNow(clock, gl), t = clock.elapsedTime;
     if (!now || !system.current || !neptune.current || !pluto.current) return;
     if (now.resonance > 0 && !begun) {
-      neptuneFrom.value = nearestMiddle(NEPTUNE_PATH, system.current, camera, size.width / size.height);
-      plutoFrom.value = nearestMiddle(PLUTO_PATH, system.current, camera, size.width / size.height);
+      neptuneWhole.from.value = nearestMiddle(NEPTUNE_PATH, system.current, camera, size.width / size.height);
+      plutoWhole.from.value = nearestMiddle(PLUTO_PATH, system.current, camera, size.width / size.height);
     }
     begun = now.resonance > 0;
     neptune.current.visible = pluto.current.visible = begun;
@@ -87,8 +87,8 @@ export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
 
   return (
     <group ref={system}>
-      <OrbitLight path={NEPTUNE_PATH} color="#6f98dc" width={0.024} swell={swell} from={neptuneFrom} head={neptuneAngle} reach={drawn} brightness={pathLight} tip={drawing} />
-      <OrbitLight path={PLUTO_PATH} color="#c8a888" width={0.024} swell={swell} from={plutoFrom} head={plutoAnomaly} reach={drawn} brightness={pathLight} tip={drawing} />
+      <OrbitLight path={NEPTUNE_PATH} color="#6f98dc" width={0.024} swell={swell} whole={neptuneWhole} head={neptuneAngle} reach={drawn} brightness={pathLight} tip={drawing} />
+      <OrbitLight path={PLUTO_PATH} color="#c8a888" width={0.024} swell={swell} whole={plutoWhole} head={plutoAnomaly} reach={drawn} brightness={pathLight} tip={drawing} />
       <group ref={neptune}><Planet {...NEPTUNE_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
       <group ref={pluto}><Planet {...PLUTO_BODY} sunAt={sunAt} scale={scale} segments={segments} /></group>
     </group>

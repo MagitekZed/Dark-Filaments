@@ -56,7 +56,7 @@ void main() {
   float thin;
   gl_Position = line(at, along(when + 0.004, row, turn), position.y, 0.012, thin);
   // Nor does any streak past the camera.
-  lit *= uWind * smoothstep(12.0, 22.0, gl_Position.w / length(modelMatrix[0].xyz));
+  lit *= uWind * smoothstep(15.0, 25.0, gl_Position.w / length(modelMatrix[0].xyz));
   vColor = mix(vec3(0.62, 0.66, 0.80) * 0.45, vec3(0.42, 0.44, 1.0) * 2.2, close) * lit * uLit * thin;
   if (lit * uLit <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }

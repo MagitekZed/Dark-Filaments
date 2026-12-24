@@ -32,8 +32,8 @@ export const FRAME = {
   /** How far out the first of the wind, and its latest gust, have got. */
   uWindFront: { value: new THREE.Vector2() },
   /** The light that brings new rock into the asteroid belt. x: the angle it starts from.
-   *  y: how far around it has got. z: how bright the rock behind it still is. w: how
-   *  much of the new rock is there. */
+   *  y: how far around it has got. z: how bright the rock behind it still is, brightest
+   *  the first time. w: how much of the new rock is there. */
   uSweep: { value: new THREE.Vector4() },
   /** xyz: a planet the wind goes around. w: how far in front of it. */
   uHollows: { value: SHELLS.map(() => new THREE.Vector4()) },
@@ -88,7 +88,7 @@ export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProg
   FRAME.uSweep.value.set(
     sweep < 1 && !sweeping ? view.behindSun : FRAME.uSweep.value.x,
     still ? AROUND : AROUND * swept,
-    there * (1 - smootherstep((sweep - SWEPT_BY) / (1 - SWEPT_BY))),
+    (progress.belt === 0 ? 1 : 0.4) * there * (1 - smootherstep((sweep - SWEPT_BY) / (1 - SWEPT_BY))),
     there,
   );
   return progress;

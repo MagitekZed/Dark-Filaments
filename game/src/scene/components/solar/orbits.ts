@@ -50,7 +50,7 @@ export const COMET = {
     Math.sin(COMET_NEAREST_AT + u) * Math.cos(COMET_TILT),
   ]),
   seconds: 220,
-  startAngle: 1.4,
+  startAngle: -1.2,
 };
 
 // ── Neptune and Pluto ───────────────────────────────────────────────────────
