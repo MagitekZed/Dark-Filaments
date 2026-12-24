@@ -8,16 +8,16 @@
 //
 // The dev tools map onto Worker actions per the §10 dev-tooling table:
 //   TierSkip       → SKIP_TO_TIER, FINISH_TIER
-//   FastForward    → TIME_SKIP (via the engine's reconstructFromOfflineWindow)
+//   FastForward    → TIME_SKIP
 //   ParamOverrides → SET_PARAMS
 //   SnapshotInspector → none (reads the store)
 //   SceneSwitcher  → none (devSlice.forcedTier / freeOrbit, local store state)
 //
-// TIME_SKIP is the patient-universe carve-out: it advances mass through the
-// SAME reconstructFromOfflineWindow the calibration runs use, never an ad-hoc
-// multiplier. Pure-idle (allowPurchases:false) accrues at current rates with no
-// purchases; with-auto-buy (allowPurchases:true) runs strategy.decideAction with
-// a buyer profile so the dev can fast-forward real tier progression.
+// TIME_SKIP is the patient-universe carve-out: it advances mass through the engine's
+// own accrual, never an ad-hoc multiplier. Pure-idle (allowPurchases:false) accrues at
+// current rates with no purchases; with-auto-buy (allowPurchases:true) runs
+// strategy.decideAction with a buyer profile so the dev can fast-forward real tier
+// progression.
 
 import {
   sendSkipToTier,
@@ -28,6 +28,7 @@ import {
   sendSetTickHz,
 } from '../workers/engineClient';
 import { DEFAULT_CORE_HZ, DEFAULT_SNAPSHOT_HZ } from '../workers/protocol';
+import { storeApi } from '../store';
 import { resetUniverse } from '../store/persistence';
 import { BUYER_PROFILES, type BuyerProfile } from '../engine/profiles';
 import type { Params } from '../engine';
@@ -52,10 +53,12 @@ export const TIME_SKIP_PRESETS: ReadonlyArray<{ label: string; seconds: number }
 // Both play the real game through in one go (engineCore.playToTier / finishTier), so
 // what you arrive with is what a player would have.
 export function devSkipToTier(tier: number): void {
+  storeApi.getState().startJump('jump');
   sendSkipToTier(tier);
 }
 
 export function devFinishTier(): void {
+  storeApi.getState().startJump('jump');
   sendFinishTier();
 }
 
@@ -70,7 +73,7 @@ export function devTimeSkipIdle(seconds: number): void {
     cpm: 0,
     allowPurchases: false,
   };
-  sendTimeSkip(seconds, profileParams);
+  skip(seconds, profileParams);
 }
 
 // With-auto-buy: run strategy.decideAction over the window using a buyer profile
@@ -89,6 +92,11 @@ export function devTimeSkipAutoBuy(
     mode: buyer?.path ?? 'completion',
     saveVpcThreshold: buyer?.saveVpcThreshold ?? 1.5,
   };
+  skip(seconds, profileParams);
+}
+
+function skip(seconds: number, profileParams: ProfileParams): void {
+  storeApi.getState().startJump('skip');
   sendTimeSkip(seconds, profileParams);
 }
 

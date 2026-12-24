@@ -9,7 +9,8 @@
 
 import { useStore } from '../store';
 import { devSetSpeed } from './devActions';
-import { section, sectionTitle, btn, btnActive, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, row, note } from './devStyles';
 
 const SPEEDS = [1, 5, 20, 60];
 
@@ -22,13 +23,13 @@ export function LiveSpeed() {
       <p style={sectionTitle}>Live speed</p>
       <div style={row}>
         {SPEEDS.map((m) => (
-          <button
+          <Button
             key={m}
-            style={liveSpeed === m ? btnActive : btn}
+            active={liveSpeed === m}
             onClick={() => { setLiveSpeed(m); devSetSpeed(m); }}
           >
             {m}×
-          </button>
+          </Button>
         ))}
       </div>
       <p style={note}>

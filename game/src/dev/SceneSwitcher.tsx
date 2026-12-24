@@ -16,7 +16,8 @@
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { TIERS } from '../engine';
-import { section, sectionTitle, btn, btnActive, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, row, note } from './devStyles';
 
 const TIER_NUMBERS = Object.keys(TIERS).map(Number).sort((a, b) => a - b);
 
@@ -30,21 +31,21 @@ export function SceneSwitcher() {
       <p style={sectionTitle}>View tier (engine at T{engineTier})</p>
 
       <div style={row}>
-        <button
-          style={forcedTier == null ? btnActive : btn}
+        <Button
+          active={forcedTier == null}
           onClick={() => setForcedTier(null)}
         >
           Follow engine
-        </button>
+        </Button>
         {TIER_NUMBERS.map((t) => (
-          <button
+          <Button
             key={t}
-            style={forcedTier === t ? btnActive : btn}
+            active={forcedTier === t}
             title={TIERS[t]?.name}
             onClick={() => setForcedTier(t)}
           >
             T{t}
-          </button>
+          </Button>
         ))}
       </div>
 

@@ -12,7 +12,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import { selectTier, selectForcedTier } from '../store/selectors';
 import { TIERS } from '../engine';
-import { section, sectionTitle, btn, btnActive, row, note, input } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, row, note, input } from './devStyles';
 
 function vec(v: [number, number, number]): string {
   return `[${v[0]}, ${v[1]}, ${v[2]}]`;
@@ -53,12 +54,12 @@ export function CameraTools() {
     <div style={section}>
       <p style={sectionTitle}>Camera</p>
       <div style={row}>
-        <button style={!freeOrbit ? btnActive : btn} onClick={() => setFreeOrbit(false)}>
+        <Button active={!freeOrbit} onClick={() => setFreeOrbit(false)}>
           Gameplay
-        </button>
-        <button style={freeOrbit ? btnActive : btn} onClick={() => setFreeOrbit(true)}>
+        </Button>
+        <Button active={freeOrbit} onClick={() => setFreeOrbit(true)}>
           Free-look
-        </button>
+        </Button>
       </div>
 
       {freeOrbit && (
@@ -78,9 +79,9 @@ export function CameraTools() {
                 }}
               />
               <div style={row}>
-                <button style={btn} onClick={copy}>
+                <Button onClick={copy}>
                   {copied ? 'copied' : 'Copy'}
-                </button>
+                </Button>
               </div>
             </>
           ) : (

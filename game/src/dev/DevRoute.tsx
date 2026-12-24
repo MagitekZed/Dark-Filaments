@@ -22,7 +22,7 @@
 // This is a developer instrument — exempt from the two-voice / prose-first
 // chrome rules under the dev-tooling carve-out. It is deliberately utilitarian.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import {
@@ -45,7 +45,8 @@ import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SnapshotInspector } from './SnapshotInspector';
-import { section, sectionTitle, btn, btnActive, label, row } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, label, row } from './devStyles';
 
 function fmt(n: number): string {
   if (!Number.isFinite(n)) return '—';
@@ -68,24 +69,28 @@ export function DevRoute() {
   // Store-side resets that accompany a Restart (the engine/save reset lives in
   // devResetUniverse → persistence.resetUniverse).
   const clearParamPatch = useStore((s) => s.clearParamPatch);
+  const forgetJump = useStore((s) => s.forgetJump);
   const setForcedTier = useStore((s) => s.setForcedTier);
   const setLiveSpeed = useStore((s) => s.setLiveSpeed);
   const setAppView = useStore((s) => s.setAppView);
   const setSheetOpen = useStore((s) => s.setSheetOpen);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Changes with every Restart, for the tool that keeps a draft of its own.
+  const [restarts, setRestarts] = useState(0);
 
   // Both run whether or not the panel is open.
   useAutoClicker();
   const clock = usePlayClock();
 
-  // Closed by default. Backtick toggles. Ignored when typing
-  // into the panel's own inputs.
+  // Closed by default. Backtick toggles, also from the panel's own fields: none of
+  // them can use one. In a field of the game it is typed.
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== '`') return;
-      const t = e.target as HTMLElement | null;
-      const tag = t?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const t = e.target as HTMLElement;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && !panelRef.current?.contains(t)) return;
+      e.preventDefault();
       togglePanel();
     }
     window.addEventListener('keydown', onKey);
@@ -100,6 +105,7 @@ export function DevRoute() {
   const affordable = useStore(useShallow(selectAffordable));
   const causal = useStore(selectCausalConnections);
   const paused = useStore(selectPaused);
+  const onTitle = useStore((s) => s.appView === 'title');
   const offlineReturn = useStore(useShallow((s) => s.snapshot?.offlineReturn ?? null));
 
   function doRestart() {
@@ -109,6 +115,8 @@ export function DevRoute() {
     setAppView('title');
     // Every dev setting goes back too, so what is seen is what a new player sees.
     clearParamPatch();
+    forgetJump();
+    setRestarts((n) => n + 1);
     setForcedTier(null);
     setLiveSpeed(1);
     setSheetOpen(false);
@@ -118,15 +126,16 @@ export function DevRoute() {
   if (!panelOpen) {
     return (
       <div style={{ position: 'fixed', top: 10, right: 10, zIndex: 100 }}>
-        <button style={btn} onClick={() => setPanelOpen(true)} title="dev panel (`)">
+        <Button onClick={() => setPanelOpen(true)} title="dev panel (`)">
           dev
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
     <div
+      ref={panelRef}
       style={{
         position: 'fixed', top: 10, right: 10, zIndex: 100,
         boxSizing: 'border-box', width: 388, maxWidth: 'calc(100vw - 20px)', maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
@@ -145,7 +154,7 @@ export function DevRoute() {
         >
           Dark Filaments — dev tools
         </h2>
-        <button style={btn} onClick={() => setPanelOpen(false)} title="hide (`)">×</button>
+        <Button onClick={() => setPanelOpen(false)} title="hide (`)">×</Button>
       </div>
 
       {/* ── State ──────────────────────────────────────────────────── */}
@@ -177,24 +186,24 @@ export function DevRoute() {
         <div style={row}>
           {confirmReset ? (
             <>
-              <button style={btnActive} onClick={doRestart}>Confirm restart</button>
-              <button style={btn} onClick={() => setConfirmReset(false)}>cancel</button>
+              <Button active onClick={doRestart}>Confirm restart</Button>
+              <Button onClick={() => setConfirmReset(false)}>cancel</Button>
             </>
           ) : (
-            <button style={btn} onClick={() => setConfirmReset(true)} title="fresh T1 universe + clear save → home screen">
+            <Button onClick={() => setConfirmReset(true)} title="fresh T1 universe + clear save → home screen">
               Restart
-            </button>
+            </Button>
           )}
-          <button style={btn} onClick={() => tapScene()}>Tap</button>
-          <button style={btn} onClick={() => { if (affordable.length) sendBuy(affordable[0]); }} disabled={!affordable.length}>
+          <Button onClick={() => tapScene()} disabled={onTitle}>Tap</Button>
+          <Button onClick={() => sendBuy(affordable[0])} disabled={!affordable.length}>
             Buy
-          </button>
-          <button style={btn} onClick={() => sendTierUp()} disabled={!consolidation.ready}>
+          </Button>
+          <Button onClick={() => sendTierUp()} disabled={!consolidation.ready}>
             Tier up
-          </button>
-          <button style={btn} onClick={() => devSetPause(!paused)}>
+          </Button>
+          <Button onClick={() => devSetPause(!paused)}>
             {paused ? 'Resume' : 'Pause'}
-          </button>
+          </Button>
         </div>
         <span style={{ ...label, fontSize: 10 }}>
           affordable: {affordable.length ? affordable.join(', ') : '(none)'}
@@ -205,7 +214,7 @@ export function DevRoute() {
       <LiveSpeed />
       <FastForward />
       <TierSkip />
-      <ParamOverrides />
+      <ParamOverrides key={restarts} />
 
       {/* ── Scene & inspection ────────────────────────────────────────── */}
       <p style={groupTitle}>Scene &amp; inspection</p>

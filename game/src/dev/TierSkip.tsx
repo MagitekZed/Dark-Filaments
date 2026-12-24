@@ -14,7 +14,8 @@ import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { TIERS, UPGRADES } from '../engine';
 import { devFinishTier, devSkipToTier } from './devActions';
-import { section, sectionTitle, btn, btnActive, row, note } from './devStyles';
+import { Button } from './Button';
+import { section, sectionTitle, row, note } from './devStyles';
 
 // Tiers that can be played: the ones with upgrades.
 const PLAYABLE = [...new Set(UPGRADES.map((u) => u.tier))].sort((a, b) => a - b);
@@ -22,15 +23,8 @@ const PLAYABLE = [...new Set(UPGRADES.map((u) => u.tier))].sort((a, b) => a - b)
 export function TierSkip() {
   const currentTier = useStore(selectTier);
   const setForcedTier = useStore((s) => s.setForcedTier);
-  // The snapshot the engine had when a jump was asked for. It is busy until a new one.
-  const seq = useStore((s) => s.snapshot?.seq ?? 0);
-  const tickCount = useStore((s) => s.snapshot?.tickCount ?? 0);
-  const [asked, setAsked] = useState<{ tickCount: number; seq: number } | null>(null);
+  const jumping = useStore((s) => s.jumping);
   const [confirming, setConfirming] = useState<number | null>(null);
-
-  // A jump moves game time by minutes or more; a few ordinary snapshots may still
-  // arrive first. A tier already finished moves nothing, so give up waiting too.
-  const busy = asked !== null && Math.abs(tickCount - asked.tickCount) < 60 && seq < asked.seq + 8;
 
   useEffect(() => {
     if (confirming === null) return;
@@ -41,7 +35,6 @@ export function TierSkip() {
   function run(jump: () => void) {
     setConfirming(null);
     setForcedTier(null);
-    setAsked({ tickCount, seq });
     jump();
   }
 
@@ -52,26 +45,25 @@ export function TierSkip() {
         {PLAYABLE.map((t) => {
           const onward = t > currentTier;
           return (
-            <button
+            <Button
               key={t}
-              style={t === currentTier ? btnActive : btn}
-              disabled={busy}
+              active={t === currentTier}
+              disabled={!!jumping}
               title={onward ? TIERS[t]?.name : `${TIERS[t]?.name}, in a new universe`}
               onClick={() => (onward || confirming === t ? run(() => devSkipToTier(t)) : setConfirming(t))}
             >
               {confirming === t ? `T${t}: start over?` : `T${t}`}
-            </button>
+            </Button>
           );
         })}
-        <button
-          style={btn}
-          disabled={busy}
+        <Button
+          disabled={!!jumping}
           title="buy everything in this tier and stop at its Consolidate button"
           onClick={() => run(devFinishTier)}
         >
           Finish this tier
-        </button>
-        {busy && <span style={note}>playing…</span>}
+        </Button>
+        {jumping === 'jump' && <span style={note}>playing…</span>}
       </div>
       <p style={note}>
         Plays the real game through in one go (60 taps a minute, buying everything),

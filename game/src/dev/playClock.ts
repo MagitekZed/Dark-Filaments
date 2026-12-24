@@ -8,7 +8,8 @@ import { storeApi } from '../store';
 export interface PlayClock {
   /** Real seconds of play: the game on screen, not the title, not paused. */
   realSec: number;
-  /** Game seconds that passed in the same stretch, skips included. */
+  /** Game seconds that passed in the same stretch, skips included. The universe also
+   *  ages behind the title; that counts on neither side. */
   gameSec: number;
 }
 
@@ -27,7 +28,9 @@ export function usePlayClock(): PlayClock {
         if (from === null || snapshot.tickCount < tick) {
           from = snapshot.tickCount;
           realMs = 0;
-        } else if (appView === 'game' && !snapshot.paused) {
+        } else if (appView === 'title') {
+          from += snapshot.tickCount - tick;
+        } else if (!snapshot.paused) {
           realMs += now - last;
         }
         tick = snapshot.tickCount;
