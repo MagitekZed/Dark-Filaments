@@ -19,7 +19,7 @@ export class Trails {
 const VERT = /* glsl */ `
 attribute vec3 aHead, aTail, aColor;
 uniform vec2 uHalf;
-uniform float uWidth;
+uniform float uWidth, uNearest;
 varying vec3 vColor;
 varying vec2 vAt;
 void main() {
@@ -27,7 +27,7 @@ void main() {
   vec4 head = projectionMatrix * modelViewMatrix * vec4(aHead, 1.0), tail = projectionMatrix * modelViewMatrix * vec4(aTail, 1.0);
   bool dark = dot(aColor, aColor) < 1e-6 || min(head.w, tail.w) < 0.5;
   vec2 along = (head.xy / head.w - tail.xy / tail.w) * uHalf;
-  float px = uWidth * projectionMatrix[1][1] * uHalf.y / head.w, drawn = max(px, 1.5);
+  float px = uWidth * projectionMatrix[1][1] * uHalf.y / max(head.w, uNearest), drawn = max(px, 1.5);
   vColor = aColor * px / drawn;
   vec4 at = mix(tail, head, position.x);
   at.xy += vec2(-along.y, along.x) / max(length(along), 1e-3) * position.y * drawn / uHalf * at.w;
@@ -46,14 +46,15 @@ void main() {
 const QUAD = new Float32Array([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0])
 const CORNERS = new Uint16Array([0, 2, 1, 1, 2, 3])
 
-export function MoteTrails({ trails, width }: { trails: Trails; width: number }) {
+/** @param nearest a trail grows no wider on screen than it is this far from the camera */
+export function MoteTrails({ trails, width, nearest }: { trails: Trails; width: number; nearest: number }) {
   const gl = useThree((s) => s.gl)
   const geometry = useRef<THREE.InstancedBufferGeometry>(null)
   const material = useMemo(() => ({
     vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { uHalf: { value: new THREE.Vector2(1, 1) }, uWidth: { value: width } },
+    uniforms: { uHalf: { value: new THREE.Vector2(1, 1) }, uWidth: { value: width }, uNearest: { value: nearest } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  }), [width])
+  }), [width, nearest])
 
   useFrame(() => {
     material.uniforms.uHalf.value.set(gl.domElement.width / 2, gl.domElement.height / 2)
