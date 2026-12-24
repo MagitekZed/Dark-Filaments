@@ -44,7 +44,7 @@ const arcReach = ({ coupling }: SolarProgress) => Math.PI * 2 * (0.97 * coupling
 const arcLift = (now: SolarProgress) => smootherstep(now.couplingNew);
 /** Short arcs add up to little edge-on; long ones would be a beam. */
 const arcEdgeOn = (now: SolarProgress) => lerp(0.45, 0.12, Math.min(1, now.coupling / 6)) * (1 + arcLift(now));
-/** They step back for the two far paths, furthest while those are being drawn. */
+/** The arcs step back for the two far paths, furthest while those are being drawn. */
 const arcBrightness = (now: SolarProgress) =>
   Math.min(1, now.coupling) * (0.75 + (0.15 * now.coupling) / (now.coupling + 8)) * (1 + 0.6 * arcLift(now)) * lerp(1 - 0.4 * Math.min(1, now.resonance * RESONANCE_SECONDS), 0.3, standsOut(now));
 const reaching = (now: SolarProgress) => 0.5 * now.reaching;
