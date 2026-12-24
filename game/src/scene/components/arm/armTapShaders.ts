@@ -46,9 +46,11 @@ vec3 wayAt(float age) {
   return armPos(s, n, aPath.w) + away * (1.0 - gathered) + loose;
 }
 void main() {
+  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  // Its life is over, or no tap has sent it yet and it has none.
+  if (aAge >= aTime.x) return;
   float q = aAge / aTime.x;
   float shows = smoothstep(0.0, 0.07, aAge) * (1.0 - smoothstep(aTime.z > 1.5 ? 0.3 : 0.78, 1.0, q));
-  gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   if (shows <= 0.0) return;
   // Newborn, it shines blue-white, larger, and twinkles, and leaves its trail behind.
   vStar = aTime.w * smoothstep(0.45, 0.7, q);

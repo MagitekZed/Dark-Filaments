@@ -246,16 +246,17 @@ export const VS_EMBERS = freeSprites(
   vC = (aCol * (1.0 + uStir.x * (0.6 + 2.6 * beat * beat)) + vec3(1.0, 0.79, 0.58) * lit) * uGain * vis * k * k;`,
 );
 
-// The globular cluster. uSpark: how strongly a tap stirs it, and the seconds since. The
-// light runs outward from its core, and its stars swing out a little and fall back.
+// The globular cluster. uSpark: how strongly a tap stirs it, the seconds since, and the
+// phase its stars twinkle by. The light runs outward from its core, and its stars swing out
+// a little and fall back.
 export const VS_GLOBULAR = freeSprites(
-  'uniform vec3 uOffset; uniform vec2 uSpark;',
+  'uniform vec3 uOffset, uSpark;',
   /* glsl */ `
   float edge = 1.0 - aD.y;
   vec3 P = position * (1.0 + 0.3 * uSpark.x * smoothstep(0.0, 0.5, uSpark.y)) + uOffset;`,
   /* glsl */ `
   float front = (edge - 1.1 * uSpark.y) / 0.22;
-  float twinkle = 0.5 + 0.5 * sin(uSpark.y * (9.0 + 14.0 * fract(aD.y * 57.0)) + aD.y * 91.0);
+  float twinkle = 0.5 + 0.5 * sin(6.283185 * uSpark.z * (9.0 + floor(14.0 * fract(aD.y * 57.0))) + aD.y * 91.0);
   vC = aCol * uGain * vis * k * k * (1.0 + uSpark.x * (3.0 * exp(-front * front) + 1.6 * twinkle * smoothstep(0.1, 0.5, edge)));`,
 );
 

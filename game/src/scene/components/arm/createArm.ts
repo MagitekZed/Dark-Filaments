@@ -300,7 +300,7 @@ export function createArm(): Arm {
   sprites(6.5, T.cocoonDust(), G.VS_FREE_DUST, G.FS_PUFF, { ...inWorld(), uOffset: atB2, uPuff: puff, uGain: cocoonGain, uMinPx: val(2), uMaxPx: val(80) }, 'dust');
   sprites(6.6, cocoonEmbers(46, [-SGR_B2[0], -SGR_B2[1], -SGR_B2[2]]), G.VS_EMBERS, G.FS_GLOW, { ...inWorld(), uOffset: atB2, uGain: emberGain, uEcho: echo, uStir: stir, uMinPx: val(2), uMaxPx: val(40) });
 
-  const globularReveal = val(0), globularPlace = val(new THREE.Vector3()), spark = val(new THREE.Vector2());
+  const globularReveal = val(0), globularPlace = val(new THREE.Vector3()), spark = val(new THREE.Vector3());
   sprites(8, T.globularStars(), G.VS_GLOBULAR, G.FS_STAR, { ...inWorld(), uOffset: globularPlace, uSpark: spark, uGain: val(0.75), uReveal: globularReveal, uMinPx: val(2), uMaxPx: val(9) });
 
   const nucleus = val(0);
@@ -349,6 +349,7 @@ export function createArm(): Arm {
   let sinceNucleus = 0;
   let shared = 0; // the clock every scene shares, for where the globular cluster is
   let clock = 0; // slow wavering only, kept on the CPU
+  let flicker = 0; // phase of what flickers or twinkles when tapped
   const cloudAge = CLOUDS.map(() => -1); // -1: not owned
   const untilFall = CLOUDS.map(() => 0);
   const falling = CLOUDS.map(() => -1); // seconds into a fall, or -1
@@ -485,9 +486,10 @@ export function createArm(): Arm {
       cocoonGain.value = 0.5 * smooth(now.sgrB2 / 0.58);
       emberGain.value = smooth((now.sgrB2 - 0.42) / 0.58);
       echo.value = now.sgrB2 > 0 ? Math.min(1, Math.max(0, (sinceNucleus - ECHO_DELAY) / ECHO_SECONDS)) : 0;
-      stir.value.set(Math.max(answers.sgrB2.value, answers.shoneOn(Math.hypot(SGR_B2[0], SGR_B2[2]))), wrap(stir.value.y + dt / 6));
+      flicker = wrap(flicker + dt / 6);
+      stir.value.set(Math.max(answers.sgrB2.value, answers.shoneOn(Math.hypot(SGR_B2[0], SGR_B2[2]))), flicker);
       globularReveal.value = now.globular * 1.07;
-      spark.value.set(answers.globular.value, answers.globular.age);
+      spark.value.set(answers.globular.value, answers.globular.age, flicker);
       globularPlace.value.set(...globularAt(sceneClock));
 
       // Gas first, then the point of light, then a slow uneven waver.

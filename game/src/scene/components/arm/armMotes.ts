@@ -78,16 +78,16 @@ export class ArmMotes {
     if (births) this.untilStars = BIRTH_GAP;
     switch (touch.what) {
       case 'center':
-        return this.around(count, hit, OLD_STAR, power, 1);
+        return this.around(count, hit, OLD_STAR, power, 1, 0);
       case 'nucleus':
         // Gas from around it, falling in.
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2, r = between(4, 8);
-          this.around(1, out.set(Math.cos(a) * r, between(-0.4, 0.8), Math.sin(a) * r), tint, power, 0.08);
+          this.around(1, out.set(Math.cos(a) * r, between(-0.4, 0.8), Math.sin(a) * r), tint, power, 0.08, 0);
         }
         return;
       case 'sgrB2':
-        return this.around(count, hit, tint, power, 0.75);
+        return this.around(count, hit, tint, power, 0.75, power.born);
       case 'region': {
         const h = HII[touch.region];
         if (births) this.star(armPoint(h.s + between(-0.7, 0.7) * h.size, h.n + between(-0.12, 0.12) * h.size, 0.1), HOT_STAR, 0, 0.8, 0, 3.6);
@@ -122,12 +122,12 @@ export class ArmMotes {
 
   /** Round the center, the way everything there goes, ending `inward` of the way out they
    *  started. */
-  private around(count: number, from: Vector3, tint: Rgb, { reach }: TapPower, inward: number): void {
+  private around(count: number, from: Vector3, tint: Rgb, { reach }: TapPower, inward: number, born: number): void {
     for (let i = 0; i < count; i++) {
       const slot = this.free();
       if (slot < 0) return;
       const r = Math.hypot(from.x, from.z) + between(-0.6, 0.6);
-      this.write(slot, from, tint, between(0.28, 0.42), between(1.7, 2.6), 0, ROUND_CENTER, reach);
+      this.write(slot, from, tint, between(0.28, 0.42), between(1.7, 2.6), born, ROUND_CENTER, reach);
       this.path.set([r, r * inward * between(0.75, 1), Math.atan2(from.z, from.x), between(1.3, 2.6) * reach], slot * 4);
     }
   }

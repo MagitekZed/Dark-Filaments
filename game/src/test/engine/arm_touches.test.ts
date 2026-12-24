@@ -167,6 +167,15 @@ describe('the answers', () => {
     expect(together()).toBeGreaterThan(0.8);
   });
 
+  it('count the seconds only as long as anything depends on them', () => {
+    const a = new ArmAnswers();
+    a.answer({ what: 'globular' }, HERE);
+    run(a, 3);
+    expect(a.globular.age).toBeCloseTo(3, 1);
+    run(a, 60);
+    expect(a.globular.age).toBe(10);
+  });
+
   it('send the light of the nucleus outward, front after front, each to its end', () => {
     const a = new ArmAnswers();
     let before = a.rings.map((r) => r.x), left = 0, shone = 0;
@@ -214,6 +223,12 @@ describe('the motes', () => {
       expect(m.time[i * 4 + 3]).toBe(1);
     }
     expect(sent({ what: 'arm', s: 30 }).time[3]).toBe(0);
+  });
+
+  it('are newborn stars from Sagittarius B2, but not from the old center', () => {
+    expect(sent({ what: 'sgrB2' }, FULL).time[3]).toBe(1);
+    expect(sent({ what: 'center' }, FULL).time[3]).toBe(0);
+    expect(sent({ what: 'nucleus' }, FULL).time[3]).toBe(0);
   });
 
   it('light new stars in a tapped region and in the dust, but not without end', () => {

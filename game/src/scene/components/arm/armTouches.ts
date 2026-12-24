@@ -102,6 +102,8 @@ const FADES = { region: 1.1, dust: 1.1, swell: 0.8, center: 0.9, sgrB2: 1.0, glo
 /** Taps closer together than this, along the arm or in the disc, are one place, whose
  *  answer goes on. In units. */
 const SAME_DUST = 4, SAME_SWELL = 5;
+/** Seconds after which nothing about an answer depends on its age any more. */
+const AGED = 10;
 
 /** The light the nucleus sends out: how fast its front crosses the disc, in units a
  *  second, how far it is seen, and how long after one the next can leave. */
@@ -210,6 +212,6 @@ const busy = (l: Lit): boolean => l.value > SPENT || l.held > 0;
 
 function stepAged(l: Aged, dt: number, fades: number): void {
   // Lit again from dark, it starts over.
-  l.age = l.held > 0 && l.value <= SPENT ? 0 : l.age + dt;
+  l.age = l.held > 0 && l.value <= SPENT ? 0 : Math.min(AGED, l.age + dt);
   stepLit(l, dt, fades);
 }
