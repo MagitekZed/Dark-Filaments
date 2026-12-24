@@ -5,7 +5,7 @@ import { gaussian, seeded } from './seeded'
 import { FRAME, solarNow } from './solar/solarNow'
 import { LIGHT_GLSL, POINT_GLSL, SUN_FACE_GLSL } from './solar/solarShaders'
 import type { SolarProgress } from './solar/progress'
-import { KNOCKS } from './solar/touches'
+import { FARTHEST_AT, KNOCKED_FOR, KNOCKS } from './solar/touches'
 
 interface AsteroidBeltProps {
   /** Where the belt is densest, and how it thins out to both sides (one sigma). */
@@ -56,7 +56,7 @@ const VERT = /* glsl */`
   attribute vec2 aTilt;  // how far its orbit is tilted, and which way
   attribute vec3 aColor;
   attribute vec2 aLook;  // size, and a random number
-  uniform float uTime, uSize, uSettled;
+  uniform float uTime, uSize, uSettled, uRadius;
   uniform vec4 uSweep;
   uniform vec4 uKnocks[${KNOCKS}];
   varying vec4 vColor;
@@ -70,14 +70,16 @@ const VERT = /* glsl */`
     float up = sin(a + aTilt.y) * aTilt.x * r, struck = 0.0;
     for (int i = 0; i < ${KNOCKS}; i++) {
       vec4 k = uKnocks[i];
-      vec2 off = vec2((mod(a - k.x + 9.42478, 6.28319) - 3.14159) * r, r - k.y);
-      float hit = k.w * exp(-dot(off, off) * 1.5);
-      float thrown = hit * 2.72 * (k.z / 0.55) * exp(-k.z / 0.55) * (0.5 + aLook.y);
+      if (k.w <= 0.0) continue;
+      vec2 off = vec2((mod(a - k.x + 9.42478, 6.28319) - 3.14159) * r, r - uRadius);
+      float hit = k.w * exp(-dot(off, off) * 1.5), gone = k.z / ${FARTHEST_AT.toFixed(2)};
+      float back = 1.0 - smoothstep(${(0.6 * KNOCKED_FOR).toFixed(2)}, ${KNOCKED_FOR.toFixed(2)}, k.z);
+      float thrown = hit * gone * exp(1.0 - gone) * back * (0.5 + aLook.y);
       vec2 away = off / (length(off) + 0.12);
       a += away.x * thrown * 0.7 / r;
       r += away.y * thrown * 0.7;
       up += thrown * 1.1 * sin(aLook.y * 91.0);
-      struck += hit * exp(-k.z / 0.9) * smoothstep(0.0, 0.08, k.z);
+      struck += hit * k.y * back;
     }
     struck = min(struck, 1.0);
     vec4 seen = modelViewMatrix * vec4(cos(a) * r, up, sin(a) * r, 1.0);
@@ -154,12 +156,12 @@ export function AsteroidBelt({
     const material: THREE.ShaderMaterialParameters = {
       vertexShader: VERT,
       fragmentShader: FRAG,
-      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSwell: swell, uKnocks: knocks, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
+      uniforms: { ...FRAME, uSize: { value: particleSize }, uSettled: before, uSwell: swell, uKnocks: knocks, uRadius: { value: radius }, uSweep: sweeps ? FRAME.uSweep : NO_SWEEP },
       transparent: true,
       depthWrite: false,
     }
     return { before, material }
-  }, [particleSize, sweeps, swell, knocks])
+  }, [particleSize, sweeps, swell, knocks, radius])
 
   useFrame(({ clock, gl }) => {
     const now = solarNow(clock, gl)

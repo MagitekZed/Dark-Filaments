@@ -30,8 +30,11 @@ const FLARE_EVERY = [9, 13, 17], FLARE_UP = 0.35, FLARE_DOWN = 1.6;
 const BOILS = 1.25, BOILS_STILL = 0.15;
 /** How far the sun has turned about its axis by a time on the shared clock. */
 export const sunTurned = (t: number) => t * 0.05;
-/** How bright the flare of a tap is, next to its own. */
-const TOUCHED = 1.5;
+/** How bright the flares of taps are next to its own, before First Photons and after, and
+ *  how many at full light all of them together may come to. */
+const TOUCHED = { ember: 1.4, gold: 1.2 }, TOUCHED_MOST = 1;
+/** Lit, it has less to gain from what falls in. */
+const FED = { ember: 1, gold: 0.25 };
 
 /** Where flare `i` is at `now`, on the star itself, and in w how bright. */
 function flareAt(i: number, now: number, out: Vector4): void {
@@ -77,7 +80,9 @@ export function Sun({ scale, swell, detail }: SunProps) {
     // From far off a star is its glare; an ember has the more to gain.
     const glare = (swell.value - 1) / (STAR_SWELL - 1);
     const unsteady = flares ? 1 + 0.035 * Math.sin(1.3 * now) + 0.025 * Math.sin(2.3 * now + 1) : 1;
-    const fed = ANSWERS.fed.value;
+    const fed = ANSWERS.fed.value * lerp(FED.ember, FED.gold, lit);
+    const all = ANSWERS.sun.reduce((sum, s) => sum + s.value, 0);
+    const touched = lerp(TOUCHED.ember, TOUCHED.gold, lit) * Math.min(1, TOUCHED_MOST / Math.max(all, 1e-3));
     own.brightness.value = (lerp(EMBER.brightness, GOLD.brightness, lit) + 0.4 * glare) * (unsteady + fed) + flare;
     own.corona.lerpColors(EMBER.corona, GOLD.corona, lit).multiplyScalar((1 + glare * lerp(1.4, 0.3, lit)) * (unsteady + 2 * fed) + flare);
     own.rays.value = lerp(EMBER.rays, GOLD.rays, lit) + 0.5 * flare + 0.3 * glare * (1 - lit);
@@ -86,7 +91,7 @@ export function Sun({ scale, swell, detail }: SunProps) {
       const spot = own.flares.value[i];
       if (i >= OWN_FLARES) {
         const touch = ANSWERS.sun[i - OWN_FLARES];
-        spot.set(touch.at.x, touch.at.y, touch.at.z, TOUCHED * touch.value);
+        spot.set(touch.at.x, touch.at.y, touch.at.z, touched * touch.value);
       } else if (flares) flareAt(i, now, spot);
       const { x, z } = spot, cos = Math.cos(angle), sin = Math.sin(angle);
       own.turned.value[i].set(x * cos + z * sin, spot.y, z * cos - x * sin, spot.w);

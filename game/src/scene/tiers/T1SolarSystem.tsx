@@ -48,9 +48,10 @@ function useTaps() {
         size: 1.15 + 0.25 * strong,
         heat: photons,
         flash: 0.85 + 0.35 * photons,
+        flashes: 1.2,
       };
     };
-    return { answer, power, onLand: feedSun, softCapAlive: 150 };
+    return { answer, power, onLand: feedSun, softCapAlive: 260 };
   }, [plain, clock, gl, scene]);
 }
 
@@ -73,7 +74,7 @@ export function T1SolarSystem() {
         <DeepStarfield />
       </SkyBackdrop>
       <SolarSystem />
-      <PullParticles sunPosition={[0, 0, 0]} depthRange={[13, 20]} {...useTaps()} />
+      <PullParticles sunPosition={[0, 0, 0]} depthRange={[13, 20]} maxParticles={420} {...useTaps()} />
     </>
   );
 }

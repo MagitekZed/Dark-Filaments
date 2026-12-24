@@ -14,6 +14,9 @@ export interface TapPower {
   /** 0..1, from embers to the full colour and flash. */
   heat: number
   flash: number
+  /** As many flashes as may be at full light at once. More of them share it, or fast
+   *  tapping would burn the target out. */
+  flashes: number
 }
 
 export interface Mote {
@@ -27,8 +30,8 @@ export interface Mote {
   fadeStart: number
   /** 0 when not flashing. When a particle reaches absorbRadius it
    *  transitions to a flash state instead of immediately vanishing —
-   *  position locks, gravity stops, brightness ramps up to a bright
-   *  blue-white peak, then the particle despawns at the end of
+   *  position locks, gravity stops, brightness ramps up to a peak,
+   *  then the particle despawns at the end of
    *  FLASH_DURATION. */
   flashStart: number
   /** Per-particle scintillation phase (radians) so adjacent particles

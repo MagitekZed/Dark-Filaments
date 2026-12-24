@@ -4,7 +4,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { startProgress } from '../../scene/components/solar/progress';
 import { NEPTUNE, neptuneAngle } from '../../scene/components/solar/orbits';
 import { orbitAngle, PLANETS } from '../../scene/components/solar/planets';
-import { ANSWERS, NEPTUNE_INDEX, stepAnswers, touched, whatIsTouched, type Touch } from '../../scene/components/solar/touches';
+import { ANSWERS, KNOCKED_FOR, NEPTUNE_INDEX, stepAnswers, thrown, touched, whatIsTouched, type Touch } from '../../scene/components/solar/touches';
 import type { Mote } from '../../scene/feedback/mote';
 
 const W = 1280, H = 720;
@@ -44,6 +44,16 @@ describe('whatIsTouched', () => {
     const [x, y] = onScreen(touch.at);
     expect(x).toBeCloseTo(W / 2 + 12, 1);
     expect(y).toBeCloseTo(H / 2 - 9, 1);
+  });
+
+  it('takes the edge of the sun for the sun, and the ends of its rings for Saturn', () => {
+    const rim = [...Array(24).keys()].map((k) => tap([W / 2 + Math.cos(k) * 38, H / 2 + Math.sin(k) * 38], 0)?.what);
+    expect(rim.filter((what) => what === 'sun').length).toBeGreaterThan(16);
+    const SATURN = 5, { planetRadius, rings } = PLANETS[SATURN];
+    for (const side of [-1, 1]) {
+      const tip = planet(SATURN, 40).add(new Vector3(side * 0.95 * planetRadius! * rings!.outerRadius, 0, 0));
+      expect(tap(onScreen(tip), 40)).toEqual({ what: 'body', body: SATURN });
+    }
   });
 
   it('finds the belt where nothing else is, at the angle it was touched', () => {
@@ -89,11 +99,33 @@ describe('the answers', () => {
     expect(Math.max(...ANSWERS.sun.map((s) => s.value))).toBeLessThanOrEqual(1);
   });
 
-  it('throws rocks that are still in the air less', () => {
-    for (let i = 0; i < 4; i++) touched({ what: 'belt', belt: 0, angle: 1 }, 0, 1, 0);
-    const hard = ANSWERS.knocks[0].value.map((k) => k.w * (k.z < 0.1 ? 1 : 0)).filter((w) => w > 0);
-    expect(hard).toHaveLength(4);
-    expect(hard.reduce((a, b) => a + b)).toBeLessThan(2);
+  it('never cuts an answer short, wherever a fast finger goes', () => {
+    /** How far out the rocks at each place are, and how bright each flare. */
+    const rocks = () => Array.from({ length: 60 }, (_, i) => ANSWERS.knocks[0].value.reduce((sum, k) => sum + k.w * thrown(k.z) * Math.exp(-(((k.x - i * 0.1) * 8.55) ** 2) * 1.5), 0));
+    const flares = () => ANSWERS.sun.map((s) => s.value);
+    let before = { rocks: rocks(), flares: flares() }, thrownAtAll = 0;
+    for (let frame = 0; frame < 900; frame++) {
+      if (frame % 6 === 0) {
+        const step = frame / 6;
+        touched({ what: 'belt', belt: 0, angle: 3 + Math.sin(step * 0.7) * 1.4 }, 0, 1, 0);
+        touched({ what: 'sun', at: new Vector3(Math.sin(step), Math.cos(step * 0.6), 0.8) }, 0, 1, 0);
+      }
+      const tapped = { rocks: rocks(), flares: flares() };
+      tapped.rocks.forEach((r, i) => expect(Math.abs(r - before.rocks[i])).toBeLessThan(0.08));
+      tapped.flares.forEach((f, i) => expect(f).toBeGreaterThan(before.flares[i] - 0.08));
+      stepAnswers(1 / 60);
+      before = { rocks: rocks(), flares: flares() };
+      thrownAtAll = Math.max(thrownAtAll, ...before.rocks);
+    }
+    expect(thrownAtAll).toBeGreaterThan(0.7);
+  });
+
+  it('puts every rock back in the end', () => {
+    touched({ what: 'belt', belt: 1, angle: 1 }, 0, 1, 0);
+    expect(ANSWERS.knocks[1].value.some((k) => k.w > 0)).toBe(true);
+    settle();
+    expect(ANSWERS.knocks[1].value.every((k) => k.w === 0)).toBe(true);
+    expect(thrown(KNOCKED_FOR)).toBe(0);
   });
 
   it('starts every mote outside the sun, near what was touched', () => {

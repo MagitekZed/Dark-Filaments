@@ -11,7 +11,7 @@ import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
 import type { Mote, Rgb, TapPower } from './mote'
 
-const PLAIN: TapPower = { more: 0, trail: 0, size: 1, heat: 1, flash: 1 }
+const PLAIN: TapPower = { more: 0, trail: 0, size: 1, heat: 1, flash: 1, flashes: Infinity }
 
 interface PullParticlesProps {
   /** World-space gravity target. T1 = the Sun at origin. */
@@ -91,9 +91,9 @@ interface PullParticlesProps {
 // more times before being captured.
 //
 // Visually this directly enacts the T1 click verb (Pull): the player
-// pulls matter inward, and the Sun draws it in. Reuses the warm-gold
-// zodiacal palette so the burst feels like part of the existing dust
-// medium, not a sticker pasted on the scene.
+// pulls matter inward, and the Sun draws it in. In T1 the burst starts from
+// whatever was touched (`answer`), and grows with the player's upgrades
+// (`power`).
 //
 // Particles never time out — they're only removed when (a) they touch
 // the Sun's photosphere or (b) the alive count exceeds softCapAlive,
@@ -147,6 +147,9 @@ const EMBER = { far: [1.70, 0.80, 0.28], near: [1.50, 1.00, 0.52] } as const
 const FLASH_COLOR = { ember: [1.00, 0.60, 0.28], full: [0.82, 0.94, 1.05] } as const
 /** A trail's light, as a share of its mote's; and its width, of the mote's. */
 const TRAIL_LIGHT = 0.8, TRAIL_WIDTH = 0.32
+/** Far out, motes of a colour of their own are this much brighter than it: they start
+ *  among stars and rocks. */
+const TINT_LIGHT = 1.7
 /** No mote leaves what carried it faster than this. */
 const FASTEST_START = 6
 // Enough that the fastest tapping never cuts a glow short.
@@ -212,6 +215,7 @@ export function PullParticles({
 
   const trails = useMemo(() => (power ? new Trails(maxParticles) : null), [power, maxParticles])
   const sizeRef = useRef<THREE.PointsMaterial>(null)
+  const flashShare = useRef(1)
 
   // Parallel buffers: in-fall particles render via the first <points>
   // (small, additive, soft texture), flashing particles via a second
@@ -381,6 +385,8 @@ export function PullParticles({
     // 3. Step every live particle: gravity toward Sun, integrate position,
     //    check for absorption + fade completion.
     const dt = Math.min(delta, 0.1)
+    const flashing = particles.reduce((n, p) => n + (p.flashStart > 0 ? 1 : 0), 0)
+    flashShare.current += (Math.min(1, strength.flashes / Math.max(1, flashing)) - flashShare.current) * Math.min(1, dt * 12)
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i]
       trails?.color.fill(0, i * 3, i * 3 + 3)
@@ -403,7 +409,7 @@ export function PullParticles({
         // Ease-in quadratic — slow start, snap to peak. Reads as a
         // sharp "spark" rather than a uniform ramp.
         const flashCurve = ft * ft
-        const b = flashCurve * FLASH_PEAK_BRIGHTNESS * flash
+        const b = flashCurve * FLASH_PEAK_BRIGHTNESS * flash * flashShare.current
         positionsFlash[i * 3]     = p.pos.x
         positionsFlash[i * 3 + 1] = p.pos.y
         positionsFlash[i * 3 + 2] = p.pos.z
@@ -422,7 +428,7 @@ export function PullParticles({
       const age = now - p.spawnTime
       if (p.carry) {
         TMP_HIT.copy(p.pos)
-        p.carry(clock.elapsedTime, age, p.pos)
+        p.carry(clock.elapsedTime, Math.min(age, p.carriedFor), p.pos)
         p.vel.copy(p.pos).sub(TMP_HIT).divideScalar(Math.max(dt, 1e-3)).clampLength(0, FASTEST_START)
         if (age >= p.carriedFor) p.carry = null
       }
@@ -491,7 +497,7 @@ export function PullParticles({
       const brightness = (0.55 + closeFactor * 1.10) * attack * fadeFactor * twinkle
       const own = p.tint ?? tint
       for (let c = 0; c < 3; c++) {
-        const far = p.tint ? own.far[c] : THREE.MathUtils.lerp(EMBER.far[c], own.far[c], strength.heat)
+        const far = p.tint ? own.far[c] * TINT_LIGHT : THREE.MathUtils.lerp(EMBER.far[c], own.far[c], strength.heat)
         const near = THREE.MathUtils.lerp(EMBER.near[c], own.near[c], strength.heat)
         colors[i * 3 + c] = brightness * THREE.MathUtils.lerp(far, near, closeFactor)
       }

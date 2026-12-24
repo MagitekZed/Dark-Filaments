@@ -85,19 +85,19 @@ This rule extends to all dark-matter-related upgrades in the PEAK tier and beyon
 
 **Tap reactivity:** Bright motes start under the finger, curve around the sun and fall into it over the next few seconds, each ending in a small flash that the sun gains a little light from. Reactive and personal — it is plain to see what the tap did.
 
-What is touched answers (user, 2026-12-24):
+What is touched answers (user, 2026-12-23):
 - *The sun* — a flare bursts where it was touched and throws matter up, which falls back.
 - *A planet* — it lights up, its air glows all the way around, and the motes circle it once or so before they peel off toward the sun. Earth, Jupiter and Saturn, which have magnetic fields, show their auroras; the shell around Earth and Jupiter lights up too, once Magnetosphere has raised it.
 - *Either belt* — the rocks near the finger are knocked out of line, catch the light and drift back, and a few fall inward.
 - *The comet* — it flares up and sheds ice, as real ones now and then do.
 - *Nothing in particular* — the motes alone.
 
-What strengthens a tap shows in it: each level of Stellar Coupling adds motes and lengthens the trails behind them, and First Photons turns them from ember orange to white-gold, with brighter landings. A tap's mass is the same whatever it touches.
+What strengthens a tap shows in it: Stellar Coupling adds motes and, with each level, lengthens the trails behind them, and First Photons turns them from ember orange to white-gold, with brighter landings. A tap's mass is the same whatever it touches.
 
 ### Tier 2 — Stellar Neighborhood
 **Scene:** Your star is now a single bright point with bloom halo, off-center. Several other stars hang nearby in 3D space. A faint gas medium connects them — interstellar dust as a translucent shader-driven volume.
 
-**Tap reactivity:** As in T1: motes start under the finger and fall into the player's own sun, which now sits off to one side.
+**Tap reactivity:** Gold motes start under the finger, curve around the player's own sun, which now sits off to one side, and fall into it. (Answers to what is touched, as in T1, are still to come.)
 
 **What each upgrade does:**
 - *Stellar Kinematics* — a faint blue-white beam from every star along its own motion, no two alike, longer with each level.
