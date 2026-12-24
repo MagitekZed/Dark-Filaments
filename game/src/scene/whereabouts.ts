@@ -16,7 +16,7 @@ import { OPEN_CLUSTER } from './components/openClusterStars';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
 import { EARTH, orbitAngle } from './components/solar/planets';
 import { BELTS } from './components/solar/touches';
-import { sightOnScreen } from './flight/flightState';
+import { atTheHole } from './flight/flightState';
 import { GALAXY_VIEW_TILT, neighbourhoodFraming, orbitPlace, orbitSpeed, sceneParamsForTier, SUN_IN_NEIGHBOURHOOD } from './sceneParams';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { roomFor } from './stage/room';
@@ -127,14 +127,19 @@ const LATER = [4, 8, 12];
 /** As a share of the window's height: about what the sun of T1 has around it as the move to
  *  T2 begins. */
 const LEFT_BEHIND = 0.06;
+/** The ring around the hole is as high as a wide window, and a line about it would else hang
+ *  up in the corner. */
+const BESIDE_THE_HOLE = 1 / 3;
 
 /** Where the thing is that a line has to stand beside, where it will be while the line stands,
  *  and what the line should rather not cover in that time. `of`: an upgrade, or anything else
  *  for a line about nothing in particular. `arriving`: the camera is on its way out, and what
- *  is left behind shrinks from the middle of the picture into its place. */
-export function whereabouts(of: string, width: number, height: number, arriving = false): Record<'thing' | 'later' | 'heart', Circle[]> {
+ *  is left behind shrinks from the middle of the picture into its place. `level`: see
+ *  ui/linePlace.ts. */
+export function whereabouts(of: string, width: number, height: number, arriving = false): Record<'thing' | 'later' | 'heart', Circle[]> & { level?: number } {
   if (!looking) return { thing: [], later: [], heart: [] };
-  if (sightOnScreen.ring) return { thing: [sightOnScreen.ring], later: [], heart: [sightOnScreen.ring, ...sightOnScreen.stars] };
+  const there = atTheHole.places?.(width, height);
+  if (there) return { thing: [there.ring], later: [], heart: [there.ring, ...there.stars], level: BESIDE_THE_HOLE };
   const { tier, clock } = looking, cover = storeApi.getState().menuCover;
   const room = cover.right + cover.bottom > 0 ? roomFor(tier, width, height, cover) : { scale: 1, x: 0, y: 0 };
   const seen = (things: Things | undefined, when: readonly number[]): Circle[] => !things ? [] : when.flatMap((seconds) => {

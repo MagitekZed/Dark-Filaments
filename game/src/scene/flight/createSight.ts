@@ -13,9 +13,12 @@ import * as G from './sightShaders';
 const DEG = Math.PI / 180;
 const { lerp } = THREE.MathUtils;
 
-/** Where the view comes to rest: how far from the hole, and through what lens. On a narrow
- *  window the ring has to fit across. */
-export const restingAt = (wide: number) => ({ distance: lerp(24, 16, wide), fov: lerp(68, 49, wide) });
+/** Where the view comes to rest in a window so many times wider than high: how far from the
+ *  hole, and through what lens. On a narrow one the ring has to fit across. */
+export function restingAt(aspect: number): { distance: number; fov: number } {
+  const wide = THREE.MathUtils.smoothstep(aspect, 0.5, 1.5);
+  return { distance: lerp(24, 16, wide), fov: lerp(68, 49, wide) };
+}
 
 /** The turn of the camera at rest: half above the gas, a little tipped. */
 export const ARRIVAL = (() => {
@@ -66,30 +69,15 @@ export const CIRCLING = 6;
 /** And a few more that stand still beyond it: where in the picture they would be without the
  *  hole when the view leaves, in half heights from its middle, how bright, how large their
  *  glare. The last is all but behind it: one sees it twice, and both glide round the dark as
- *  the view swings on. For a wide window and for a tall one. */
+ *  the view swings on. For a wide window and for a tall one, where they go up and down its
+ *  sides: above the ring stands the line. */
 type Beyond = readonly [x: number, y: number, light: number, glare: number];
 const BEYOND: Record<'wide' | 'tall', readonly Beyond[]> = {
   wide: [[0.98, -0.3, 1.3, 0.56], [-0.88, 0.37, 0.6, 0.4], [0.2, 0.12, 0.3, 0.45]],
-  tall: [[0.27, -0.53, 1.1, 0.52], [-0.13, -0.4, 0.5, 0.36], [0.095, 0.065, 0.3, 0.45]],
+  tall: [[0.27, -0.53, 1.1, 0.52], [-0.13, -0.4, 0.5, 0.36], [-0.04, -0.06, 0.3, 0.45]],
 };
 const HOW_FAR_BEYOND = 80;
-/** Where they appear, bent, while the line stands, and the last where it glides to and passes
- *  on its way: the line keeps off them. A test compares the two tables. */
-export const STARS_THERE = {
-  wide: [[1.44, -0.46], [-1.46, 0.57], [0.68, 0.64], [0.85, 0.51]],
-  tall: [[0.34, -0.74], [-0.26, -0.65], [0.4, 0.28]],
-} as const;
 const NEAR_STARS = CIRCLING + BEYOND.wide.length;
-/** About where a circling star appears when the view is about to leave, in half heights from
- *  the middle, or null if it is behind the eye by then. The hole bends its light as a thin
- *  lens would. */
-export function seenAtRest(star: THREE.Vector3, { distance, fov }: ReturnType<typeof restingAt>): readonly [number, number] | null {
-  const { x, y, z } = star.clone().applyQuaternion(ARRIVAL.clone().invert()), ahead = distance - z, aside = Math.max(1e-6, Math.hypot(x, y));
-  if (ahead <= 0) return null;
-  const from = Math.atan2(aside, ahead), look = 0.5 * (from + Math.sqrt(from ** 2 + (8 * Math.max(0, -z)) / (ahead * distance)));
-  const far = Math.tan(Math.min(look, 1.5)) / Math.tan((fov / 2) * DEG) / aside;
-  return [x * far, y * far];
-}
 
 // ── the scene ─────────────────────────────────────────────────────────────────
 
@@ -132,7 +120,12 @@ export interface Sight {
   /** Everything with a shader in it, to compile. */
   scenes: readonly THREE.Scene[];
   drawSky(gl: THREE.WebGLRenderer): void;
-  compose(wide: boolean): void;
+  /** Puts the stars beyond the hole where they belong in a window of that shape. */
+  compose(aspect: number): void;
+  /** Where from `eye` each star near the hole appears, bent as SEEN bends it (sightShaders.ts):
+   *  first the circling ones, then those beyond. In half heights from the middle of the window,
+   *  or null if it is behind the eye. `lens`: what the lens makes of a slope. */
+  appear(view: Pick<View, 'eye' | 'turn' | 'circling'>, lens: number): (readonly [x: number, y: number] | null)[];
   /** Draws the gas, and readies the scene to be drawn. */
   update(gl: THREE.WebGLRenderer, view: View): void;
   /** Takes everything out of T5's scene again. */
@@ -166,7 +159,8 @@ export function* createSight(): Generator<void, Sight> {
   const target = (width: number, height: number, wrapS: THREE.Wrapping) =>
     own(new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, wrapS, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }));
 
-  const from = new EyeAt(light!), camera = new THREE.PerspectiveCamera();
+  // `later`: for where the eye is going to be, without touching what is being drawn.
+  const from = new EyeAt(light!), later = new EyeAt(light!), camera = new THREE.PerspectiveCamera();
   const uFrom = val(texture(from.paths, PATHS, 1)), uImages = val(texture(from.images, DIRECTIONS, 1));
   const uEye = val(new THREE.Vector3(0, 0, 20)), uDistance = val(20), uPixel = val(1), uLook = val(new THREE.Matrix3()), uTurn = val(new THREE.Matrix3());
   const uRound = val(new THREE.Matrix3());
@@ -213,7 +207,7 @@ export function* createSight(): Generator<void, Sight> {
   const uAs = val(0), uGlare = val(1), uCircling = val(0), uOthers = val(0), uViewport = val(new THREE.Vector2(1, 1));
   add(all, 102, new THREE.Mesh(quads, material(G.VS_NEAR, G.FS_NEAR, { ...bent, uGain: uCircling, uAs, uGlare, uOthers, uPx, uViewport }, THREE.OneFactor)));
 
-  const flat = new THREE.Camera(), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), m = new THREE.Matrix4();
+  const flat = new THREE.Camera(), v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), down = new THREE.Vector3(), m = new THREE.Matrix4();
   const put = (i: number, p: THREE.Vector3) => {
     places.setXYZ(i, p.x, p.y, p.z);
     places.setXYZ(i + NEAR_STARS, p.x, p.y, p.z);
@@ -225,17 +219,34 @@ export function* createSight(): Generator<void, Sight> {
       gl.setRenderTarget(sky);
       gl.render(skyScene, flat);
     },
-    compose(wide) {
-      const { distance, fov } = restingAt(wide ? 1 : 0), half = Math.tan((fov / 2) * DEG);
+    compose(aspect) {
+      const { distance, fov } = restingAt(aspect), half = Math.tan((fov / 2) * DEG);
       for (const other of [0, 1]) {
         for (let i = 0; i < CIRCLING; i++) kinds.setXYZW(i + other * NEAR_STARS, other, 0, 1, 1.7);
-        BEYOND[wide ? 'wide' : 'tall'].forEach(([x, y, bright, glare], i) => {
+        BEYOND[aspect >= 1 ? 'wide' : 'tall'].forEach(([x, y, bright, glare], i) => {
           const k = CIRCLING + i;
           kinds.setXYZW(k + other * NEAR_STARS, other, 30 * glare, 0, bright);
           put(k, v.set(x * half, y * half, -1).setLength(HOW_FAR_BEYOND).add({ x: 0, y: 0, z: distance }).applyQuaternion(ARRIVAL));
         });
       }
       kinds.needsUpdate = true;
+    },
+    appear({ eye, turn, circling }, lens) {
+      const r = eye.length(), toView = turn.clone().invert(), { images } = later;
+      down.copy(eye).divideScalar(-r);
+      later.update(r);
+      const beyond = BEYOND.wide.map((_, i) => new THREE.Vector3().fromBufferAttribute(places, CIRCLING + i));
+      return [...circling, ...beyond].map((star) => {
+        const to = star.clone().sub(eye), ahead = to.dot(down), angle = Math.acos(ahead / to.length());
+        const side = to.addScaledVector(down, -ahead).normalize(), less = Math.sqrt(1 - r / Math.max(ahead, r));
+        let look = angle;
+        if (less > 1e-4 && angle < 3.1 * less) {
+          const at = Math.sqrt(angle / less / Math.PI) * (DIRECTIONS - 1), i = Math.floor(at);
+          look = less * lerp(images[i * 4], images[i * 4 + 4], at - i);
+        }
+        const { x, y, z } = side.multiplyScalar(Math.sin(look)).addScaledVector(down, Math.cos(look)).applyQuaternion(toView);
+        return z < 0 ? [(lens * x) / -z, (lens * y) / -z] as const : null;
+      });
     },
     update(gl, view) {
       const r = view.eye.length();

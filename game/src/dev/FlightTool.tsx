@@ -59,7 +59,8 @@ export function FlightTool() {
       <p style={note}>
         This panel hides meanwhile. A tap turns it round, and the galaxy is back within five seconds, except the first
         time, right after buying it: that one is seen to its end. Once it is owned, a single tap on the middle of the
-        galaxy flies there too, if there was no other tap for a few seconds.
+        galaxy flies there too, if there was no other tap for a few seconds. If the view stays there for less than four
+        seconds, its line waits for the galaxy, or nobody could read it.
       </p>
     </div>
   );

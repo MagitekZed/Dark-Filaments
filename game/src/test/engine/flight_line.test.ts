@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
 import { LINE_BEFORE } from '../../scene/flight/flightPath';
-import { CENTER, flyToCenter, useFlight, wanted } from '../../scene/flight/flightState';
+import { atTheHole, CENTER, flyToCenter, useFlight, wanted } from '../../scene/flight/flightState';
 import { storeApi } from '../../store';
 import { Narrator, type Said } from '../../ui/narrator';
 import { wordsOf } from '../../ui/narratorQueue';
@@ -20,8 +20,9 @@ const buy = (name: string) => {
   seq += 1;
   storeApi.getState().applySnapshot({ seq, currentTier: 5, levels: {}, recentPurchase: { name, tier: 5, level: 1 }, recentTierUp: null, offlineReturn: null } as unknown as EngineSnapshot);
 };
-const stage = (now: 'in' | 'there' | 'out' | null) => {
+const stage = (now: 'in' | 'there' | 'out' | null, stays = STAYS) => {
   wanted.flight = null;
+  atTheHole.stays = stays / 1000;
   useFlight.setState({ stage: now });
 };
 
@@ -88,6 +89,23 @@ it('comes again in T5 if a tap has turned the view round before it can have been
   stage('out');
   vi.advanceTimersByTime(4600);
   expect(onScreen).toBeNull();
+  stage(null);
+  vi.advanceTimersByTime(300);
+  expect(onScreen?.text).toBe(line(CENTER));
+});
+
+it('waits for T5 if it can no longer be read before the view leaves', () => {
+  buy(CENTER);
+  stage('in');
+  narrator.setPresent(false);
+  stage('there');
+  atTheHole.stays = 2;
+  narrator.setPresent(true);
+  vi.advanceTimersByTime(3000);
+  expect(onScreen).toBeNull();
+  stage('out');
+  vi.advanceTimersByTime(5000);
+  expect(heard).toEqual([]);
   stage(null);
   vi.advanceTimersByTime(300);
   expect(onScreen?.text).toBe(line(CENTER));

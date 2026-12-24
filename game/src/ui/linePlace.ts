@@ -27,6 +27,9 @@ export interface Around {
   thing: readonly Circle[];
   later: readonly Circle[];
   heart: readonly Circle[];
+  /** How far down its middle should rather be, as a share. If nothing is said, as high as it
+   *  can. */
+  level?: number;
   /** Where it stands already. It moves only for a place that is so much better. */
   from?: { x: number; y: number } | null;
 }
@@ -64,7 +67,7 @@ export interface Place<Shape> {
 }
 
 /** Of the shapes a line can be set in, the one that finds the best place, and that place. */
-export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, later, heart, from }: Around): Place<Shape> {
+export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, taken, thing, later, heart, level = 0, from }: Around): Place<Shape> {
   // What is out of the picture has no beside, unless it comes in.
   const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(free, c) < 0));
   const near = now.length ? now : soon, everywhere = [...thing, ...later];
@@ -79,7 +82,7 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
         const down = (y + height / 2 - free.y) / free.height, aside = Math.abs(x + width / 2 - middle) / free.width;
         const beside = near.length ? (90 * Math.max(0, nearest(box, near) - GAP)) / diagonal : 5 * Math.abs(down - UPPER);
         const moved = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
-        const wish = beside + aside + 0.6 * down + height / free.height + moved;
+        const wish = beside + aside + 0.6 * Math.abs(down - level) + height / free.height + moved;
         if (wish >= least) continue; // what it covers only makes it worse
         const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 0.1 * reaches(box, heart, 0);
         const cost = wish + covers + 0.1 * reaches(box, everywhere, GAP);

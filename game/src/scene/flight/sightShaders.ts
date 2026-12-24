@@ -159,6 +159,7 @@ void main() {
 // from: where the light comes from that is seen in this direction. The clouds are not
 // endlessly far behind the hole, so on the way in they grow as well.
 // wide, edge: how wide a pixel is at the hole, and how many of them the dark's edge is away.
+// outside: nothing of the sky is seen through the hole, also from where no gas shows yet.
 export const FS_SIGHT = /* glsl */ `
 ${PATH}
 ${UNFOLD}
@@ -186,7 +187,8 @@ void main() {
   float from = min((look - bent * (1.0 + cos(look)) / past) * (1.0 + uDistance / ${f(SKY_FAR)}), 3.0);
   vec3 light = textureLod(uSky, toSquare(sin(from) * side - cos(from) * up), 0.0).rgb * uSkyLight;
 
-  float wide = uPixel * uDistance * down * down * down, edge = (b - ${BC}) / wide;
+  float wide = uPixel * uDistance * down * down * down, edge = (b - ${BC}) / wide, outside = clamp(edge + 0.5, 0.0, 1.0);
+  light *= outside;
   if (uGasLight > 0.0 && b < ${f(GAS_SEEN)}) {
     float turn = atan(dot(side, uRound[1]), dot(side, uRound[0])) * 0.1591549 + 0.5;
     float t = sqrt(max(edge, 0.3) * wide / ${f(GAS_SEEN - CRITICAL)});
@@ -194,7 +196,7 @@ void main() {
     vec4 gas = gasAt(${f(GAS_MAP.dark)} + ${f(1 - GAS_MAP.dark)} * t, turn, lod);
     if (edge < 0.5) {
       vec4 before = gasAt(${f(GAS_MAP.dark)} * (1.0 - sqrt(min(max(-edge, 0.3) * wide / ${BC}, 1.0))), turn, min(lod, 2.0));
-      gas = mix(vec4(before.rgb, 0.0), gas, clamp(edge + 0.5, 0.0, 1.0));
+      gas.rgb = mix(before.rgb, gas.rgb, outside);
     }
     light = light * mix(1.0, gas.a, uGasLight) + gas.rgb * uGasLight;
   }

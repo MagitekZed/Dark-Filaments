@@ -1,37 +1,45 @@
 // What the flight to the center of T5 shows there (scene/flight/createSight.ts), without a
-// graphics card: what the shaders are told, and where the bright stars come to stand.
+// graphics card: what the shaders are told, where the stars appear, and that the line about it
+// finds a place off all of them (onScreen.ts).
 
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { ARRIVAL, CIRCLING, createSight, restingAt, seenAtRest, STARS_THERE, type View } from '../../scene/flight/createSight';
-import { goingIn, SWING } from '../../scene/flight/flightPath';
+import { createGalaxy } from '../../scene/components/galaxy/createGalaxy';
+import { ARRIVAL, CIRCLING, createSight, restingAt, type View } from '../../scene/flight/createSight';
+import { goingIn, LINE_BEFORE, SWING } from '../../scene/flight/flightPath';
 import { useFlight } from '../../scene/flight/flightState';
+import { onScreen } from '../../scene/flight/onScreen';
 import { UNIT } from '../../scene/flight/sightShaders';
 import { sceneParamsForTier } from '../../scene/sceneParams';
+import { placeLine } from '../../ui/linePlace';
 
 const building = createSight();
 let step = building.next();
 while (!step.done) step = building.next();
-const sight = step.value;
+const sight = step.value, galaxy = createGalaxy();
 const { seconds } = useFlight.getState();
 
 const UP = new THREE.Vector3(0, 1, 0);
 const lookFrom = (d: THREE.Vector3) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d, new THREE.Vector3(), UP));
 
-/** The view as it is `t` seconds after the flight began, once it is near. */
-function viewAt(t: number, wide: boolean): View {
-  const live = new THREE.Vector3(...sceneParamsForTier(5).cameraSway![wide ? 'wide' : 'tall'].position), far = live.length();
+/** The view as it is `t` seconds after the flight began, once it is near, in a window of that
+ *  shape. `gone`: how far the circling stars had gone when it began, and round with the galaxy. */
+function viewAt(t: number, aspect: number, gone = 0): View {
+  const live = new THREE.Vector3(...sceneParamsForTier(5).cameraSway![aspect > 1 ? 'wide' : 'tall'].position), far = live.length();
   live.normalize();
   const from = (swing: number) => live.clone().applyAxisAngle(UP, SWING * swing);
   const back = lookFrom(from(1)).multiply(ARRIVAL.clone().invert()).invert();
-  const { distance, fov } = restingAt(wide ? 1 : 0), { way, swing } = goingIn(t, seconds), eye = from(swing);
-  const lens = new THREE.PerspectiveCamera(fov, wide ? 16 / 9 : 412 / 915);
+  const { distance, fov } = restingAt(aspect), { way, swing } = goingIn(t, seconds), eye = from(swing);
+  const lens = new THREE.PerspectiveCamera(fov, aspect);
   lens.updateProjectionMatrix();
   return {
     eye: eye.clone().applyQuaternion(back).multiplyScalar((far / UNIT) * ((distance * UNIT) / far) ** way), turn: back.clone().multiply(lookFrom(eye)), lens, width: 1280, height: 720,
-    circling: [], circlingLight: 0, near: 1, glare: 13, stars: 1, beyond: 1, sky: 1, gas: 0, time: 0, within: null, before: 0,
+    // They are as slow as that while the view is there.
+    circling: galaxy.circling(gone + 0.05 * t).map((p) => p.applyAxisAngle(UP, gone).applyQuaternion(back).divideScalar(UNIT)),
+    circlingLight: 0, near: 1, glare: 13, stars: 1, beyond: 1, sky: 1, gas: 0, time: 0, within: null, before: 0,
   };
 }
+const slope = (view: View) => view.lens.projectionMatrix.elements[5];
 
 const told = (name: string): Record<string, THREE.IUniform> => {
   let found: Record<string, THREE.IUniform> = {};
@@ -42,62 +50,71 @@ const told = (name: string): Record<string, THREE.IUniform> => {
   return found;
 };
 
-/** Where the nth star beyond the hole is seen, from the middle of the window in half heights,
- *  worked out as VS_NEAR does (sightShaders.ts). */
-function seen(n: number, view: View, place?: THREE.Vector3): [number, number] {
-  let stars!: THREE.InstancedBufferGeometry;
-  sight.scene.traverse((o) => {
-    if ((o as THREE.Mesh).geometry instanceof THREE.InstancedBufferGeometry) stars = (o as THREE.Mesh).geometry as THREE.InstancedBufferGeometry;
-  });
-  const { uImages, uEye, uTurn } = told('uImages');
-  const images = (uImages.value as THREE.DataTexture).image.data as Float32Array, eye = uEye.value as THREE.Vector3;
-  const to = (place?.clone() ?? new THREE.Vector3().fromBufferAttribute(stars.getAttribute('aAt'), CIRCLING + n)).sub(eye), r = eye.length();
-  const down = eye.clone().divideScalar(-r), ahead = to.dot(down), from = Math.acos(ahead / to.length());
-  const side = to.clone().addScaledVector(down, -ahead).normalize(), less = Math.sqrt(1 - r / ahead);
-  const at = Math.sqrt(from / less / Math.PI) * (images.length / 4 - 1), i = Math.floor(at);
-  const look = less * THREE.MathUtils.lerp(images[i * 4], images[i * 4 + 4], at - i);
-  const p = down.multiplyScalar(Math.cos(look)).addScaledVector(side, Math.sin(look)).applyMatrix3(uTurn.value as THREE.Matrix3);
-  const lens = view.lens.projectionMatrix.elements[5];
-  return [(p.x / -p.z) * lens, (p.y / -p.z) * lens];
-}
-
 const NO_CARD = {} as THREE.WebGLRenderer;
+const SHAPES = [['wide', 16 / 9], ['tall', 412 / 915]] as const;
 
 describe('the sight at the center', () => {
   it('is drawn for where the eye is, also before there is gas', () => {
     for (const t of [2, 3]) {
-      const view = viewAt(t, true);
+      const view = viewAt(t, 16 / 9);
       sight.update(NO_CARD, view);
       const line = new THREE.Vector3().setFromMatrix3Column(told('uSkyLight').uRound.value as THREE.Matrix3, 2);
       expect(line.distanceTo(view.eye.clone().normalize())).toBeLessThan(1e-9);
     }
   });
 
-  it.each([['wide', true], ['tall', false]] as const)('has its bright stars where the line expects them, on a %s window', (shape, wide) => {
-    sight.compose(wide);
-    const places = [0, 1, 2].map(() => [] as [number, number][]);
-    for (let t = seconds.in; t <= seconds.in + seconds.there; t += 0.5) {
-      const view = viewAt(t, wide);
-      sight.update(NO_CARD, view);
-      places.forEach((all, n) => all.push(seen(n, view)));
-    }
-    // Every place the line keeps off is on the way of its star, and near the middle of it.
-    STARS_THERE[shape].forEach(([x, y], i) => {
-      const way = places[Math.min(i, 2)], off = way.map((p) => Math.hypot(p[0] - x, p[1] - y));
-      expect(Math.min(...off)).toBeLessThan(0.06);
-      if (i < 2) expect(Math.max(...off)).toBeLessThan(0.13);
-    });
-    // And none leaves the window.
-    for (const [x] of places.flat()) expect(Math.abs(x)).toBeLessThan(wide ? 16 / 9 : 412 / 915);
+  it('knows where a star appears: straight ahead if it is before the hole, bent outward if behind, or not at all', () => {
+    const eye = new THREE.Vector3(0, 0, 100), view = { eye, turn: new THREE.Quaternion() };
+    const [before, behind, back] = sight.appear({ ...view, circling: [[3, 4, 50], [0, 1, -100], [5, 5, 140]].map((p) => new THREE.Vector3(...p)) }, 1);
+    expect(before![0]).toBeCloseTo(3 / 50, 6);
+    expect(before![1]).toBeCloseTo(4 / 50, 6);
+    // As far behind the hole as the eye is before it: far from the hole light bends so much.
+    const ring = Math.sqrt(2 / 200), from = 1 / 200, bent = (from + Math.hypot(from, 2 * ring)) / 2;
+    expect(behind![0]).toBeCloseTo(0, 9);
+    expect(behind![1] / bent).toBeGreaterThan(1);
+    expect(behind![1] / bent).toBeLessThan(1.1);
+    expect(back).toBeNull();
   });
 
-  it('knows about where a circling star will appear as the view leaves', () => {
-    const rest = restingAt(1), view = viewAt(seconds.in + seconds.there, true);
-    sight.update(NO_CARD, view);
-    for (const [x, y, z] of [[30, 12, -90], [-20, 25, -60], [35, -20, -5]]) {
-      const star = new THREE.Vector3(x, y, z).applyQuaternion(ARRIVAL), at = seen(0, view, star), about = seenAtRest(star, rest)!;
-      expect(Math.hypot(at[0] - about[0], at[1] - about[1])).toBeLessThan(0.12);
+  it.each(SHAPES)('keeps its bright stars in the window and off the dark, on a %s one', (_, aspect) => {
+    sight.compose(aspect);
+    for (let t = seconds.in - LINE_BEFORE; t <= seconds.in + seconds.there; t += 0.5) {
+      const view = viewAt(t, aspect), dark = (2.6 / view.eye.length()) * slope(view);
+      for (const star of sight.appear(view, slope(view)).slice(CIRCLING)) {
+        expect(Math.abs(star![0])).toBeLessThan(aspect);
+        expect(Math.abs(star![1])).toBeLessThan(1);
+        expect(Math.hypot(...star!)).toBeGreaterThan(1.2 * dark);
+      }
     }
-    expect(seenAtRest(new THREE.Vector3(5, 5, 40).applyQuaternion(ARRIVAL), rest)).toBeNull();
+  });
+});
+
+describe('the line about it', () => {
+  // The rows it breaks into there, and the readouts.
+  const WIDE = { shapes: [{ width: 322, height: 56 }, { width: 247, height: 84 }], readouts: { x: 0, y: 0, width: 420, height: 110 } };
+  const PHONE = { shapes: [{ width: 322, height: 64 }, { width: 193, height: 128 }], readouts: { x: 0, y: 0, width: 230, height: 105 } };
+
+  it.each([[1280, 720, WIDE], [1920, 1080, WIDE], [1366, 650, WIDE], [412, 915, PHONE], [360, 800, PHONE]] as const)('stands beside the ring and off every bright star as long as it is there, at %i x %i', (width, height, { shapes, readouts }) => {
+    const aspect = width / height, begins = seconds.in - LINE_BEFORE, lasts = LINE_BEFORE + seconds.there, half = height / 2;
+    sight.compose(aspect);
+    const appears = (s: number, gone: number) => {
+      const view = viewAt(begins + s, aspect, gone);
+      return sight.appear(view, slope(view));
+    };
+    const always = Array.from({ length: 67 }, (_, i) => i / 10);
+    // On a phone there is one place for it, and the first flight begins so that no circling star
+    // crosses the window then (passing.ts).
+    const crossed = (gone: number) => always.some((s) => appears(s, gone).slice(0, CIRCLING).some((star) => star && Math.abs(star[0]) < aspect && Math.abs(star[1]) < 1));
+    const begun = Array.from({ length: 30 }, (_, i) => 3 * i).filter((gone) => aspect > 1 || !crossed(gone));
+    expect(begun.length).toBeGreaterThan(5);
+    for (const gone of begun) {
+      const { ring, stars } = onScreen(sight, lasts, width, height, (s) => viewAt(begins + s, aspect, gone));
+      const free = { x: 24, y: 24, width: width - 48, height: height - 48 };
+      const line = placeLine(shapes, { free, taken: [readouts], thing: [ring], later: [], heart: [ring, ...stars], level: 1 / 3 });
+      const off = (x: number, y: number) => Math.hypot(Math.max(line.x - x, 0, x - line.x - line.shape.width), Math.max(line.y - y, 0, y - line.y - line.shape.height));
+      expect(off(ring.x, ring.y)).toBeGreaterThan(0.9 * ring.r);
+      expect(off(ring.x, ring.y)).toBeLessThan(1.3 * ring.r);
+      for (const star of always.flatMap((s) => appears(s, gone))) if (star) expect(off(width / 2 + star[0] * half, half - star[1] * half)).toBeGreaterThan(0.05 * half);
+    }
   });
 });

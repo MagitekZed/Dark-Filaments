@@ -74,10 +74,12 @@ export function GameChrome({ begins }: { begins: boolean }) {
     storeApi.getState().setMenuOpen(open);
   }, []);
 
-  // Escape closes the menu and leaves the keyboard where it was opened from.
+  const flying = useFlight((s) => s.stage !== null);
+  // Escape closes the menu and leaves the keyboard where it was opened from. While the view
+  // flies the menu is away, and comes back as it was.
   const upgradesRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen || flying) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || storeApi.getState().activeModal) return;
       openMenu(false);
@@ -85,15 +87,14 @@ export function GameChrome({ begins }: { begins: boolean }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen, openMenu]);
+  }, [menuOpen, flying, openMenu]);
 
-  const flying = useFlight((s) => s.stage !== null);
   useEffect(() => {
     // The menu is back by itself, and Upgrades rises with it, maybe under a finger that taps the scene.
     if (flying) return () => { menuMoved.current = performance.now(); };
   }, [flying]);
   const onUpgrades = () => {
-    if (flying) return; // the menu is away, and will be back as it was
+    if (flying) return;
     // On a slow phone it is still under the finger at the second of two quick taps.
     if (performance.now() - menuMoved.current >= MENU_MOVES_MS) openMenu(!menuOpen);
   };

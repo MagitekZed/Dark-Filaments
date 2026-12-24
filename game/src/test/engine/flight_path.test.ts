@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { restingAt } from '../../scene/flight/createSight';
 import { cutShort, goingIn, goingOut, LINE_BEFORE, wholeWay, type Along } from '../../scene/flight/flightPath';
 import { CENTER, Taps, useFlight } from '../../scene/flight/flightState';
-import { APART, restless, type Moment } from '../../scene/flight/passing';
+import { APART, restless, stillThere, type Moment } from '../../scene/flight/passing';
 import { UNIT } from '../../scene/flight/sightShaders';
 import { sceneParamsForTier } from '../../scene/sceneParams';
 import { waveMs, wordsOf } from '../../ui/narratorQueue';
@@ -23,7 +23,7 @@ function jolt(at: (t: number) => Along, from: number, to: number): number {
 }
 
 const SHAPES = (['wide', 'tall'] as const).map((shape) => {
-  const far = Math.hypot(...sceneParamsForTier(5).cameraSway![shape].position), close = restingAt(shape === 'wide' ? 1 : 0).distance * UNIT;
+  const far = Math.hypot(...sceneParamsForTier(5).cameraSway![shape].position), close = restingAt(shape === 'wide' ? 16 / 9 : 412 / 915).distance * UNIT;
   return { far, distance: (way: number) => far * (close / far) ** way };
 });
 /** How many times larger the picture gets in a second at most, or smaller. */
@@ -133,6 +133,16 @@ describe('the stars that pass', () => {
     const [a, b] = [0.4, 0.2].map((distance) => ({ counted: 0, distance, lens: 1 }));
     const rough = restless([a, b], ({ distance }) => [new Vector3(0, distance === 0.4 ? 0.08 : 5, 0)], 1);
     expect(rough).toBeCloseTo((0.5 - 0.1) / APART + 0.03 / 0.13 + 0.15 * 6, 5);
+  });
+});
+
+describe('the stars that are still in the window before the hole', () => {
+  it('are counted once each, and not those beside it or behind the eye', () => {
+    const moments: Moment[] = [0, 1, 2].map((counted) => ({ counted, distance: 0.02, lens: 1.5 }));
+    const stars = ({ counted }: Moment) => [[0.01, 0, -0.1], [0.3 - 0.13 * counted, 0, -0.1], [0.3, 0, -0.1], [0.001, 0, 0.03]].map((p) => new Vector3(...p));
+    expect(stillThere(moments, stars, 1)).toBe(2);
+    expect(stillThere(moments, stars, 9 / 16)).toBe(2);
+    expect(stillThere(moments.slice(0, 2), stars, 1)).toBe(1);
   });
 });
 

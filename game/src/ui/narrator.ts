@@ -13,7 +13,7 @@
 import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
-import { CENTER, useFlight, wanted } from '../scene/flight/flightState';
+import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
 import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, RETURN_LINES } from './quietLines';
 import { NEW_VISIT_AFTER_MS } from './visit';
@@ -175,8 +175,9 @@ export class Narrator {
   }
 
   /** On the flight to the center of T5 nothing is said on the way in, and there only the line
-   *  about it. That goes as the view leaves, before the light of the galaxy's middle comes up
-   *  behind it. If it cannot have been read by then, it comes again in T5. */
+   *  about it, if it can still be read before the view leaves. As that leaves it goes, before
+   *  the light of the galaxy's middle comes up behind it. If it cannot have been read by then,
+   *  it is spoken in T5. */
   private readonly follow = ({ stage }: { stage: string | null }): void => {
     const { said } = this;
     if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
@@ -187,7 +188,7 @@ export class Narrator {
   private mustWait(line: DueLine): boolean {
     const { stage } = useFlight.getState();
     if (wanted.flight && line.of === CENTER) return true;
-    if (stage) return stage !== 'there' || line.of !== CENTER;
+    if (stage) return stage !== 'there' || line.of !== CENTER || 1000 * atTheHole.stays < heardMs(wordsOf(line));
     if (line.of !== OF_THE_EARTH || !shellAwaited()) return false;
     this.waitsSince ||= Date.now();
     return Date.now() - this.waitsSince < WAIT_AT_MOST_MS;

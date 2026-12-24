@@ -54,6 +54,14 @@ describe('placeLine', () => {
     }
   });
 
+  it('stands at the level that is asked for, still beside its thing', () => {
+    const free = { x: 24, y: 24, width: 1232, height: 672 }, ring = { x: 640, y: 360, r: 330 };
+    const line = place({ free, taken: [], thing: [ring], heart: [ring], level: 1 / 2 });
+    expect(line.y + line.height / 2).toBeCloseTo(360, -1.5);
+    expect(gap(line, ring)).toBeGreaterThan(0);
+    expect(gap(line, ring)).toBeLessThan(30);
+  });
+
   it('stays where it is when it is placed again, and follows its thing when the menu moves the picture', () => {
     // Below the bright cloud there would be room that touches nothing.
     const heart = [{ x: 206, y: 458, r: 105 }], thing = { x: 240, y: 200, r: 80 };

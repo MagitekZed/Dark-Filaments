@@ -23,14 +23,15 @@ export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in
  *  before the stars are lit they can be placed so that they will pass on both sides. */
 export const atTheCenter: { pace: number; flying: boolean; galaxy: Galaxy | null } = { pace: 1, flying: false, galaxy: null };
 
-interface Circle {
+export interface Circle {
   x: number;
   y: number;
   r: number;
 }
-/** Where the ring around the dark is in the window, in pixels, and the bright stars, for as
- *  long as the view is before them. Its line keeps off them. */
-export const sightOnScreen: { ring: Circle | null; stars: Circle[] } = { ring: null, stars: [] };
+/** While the view is before the hole, for its line. `stays`: for so many seconds yet. `places`:
+ *  where in a window of that size, in pixels, the ring around the dark is once the view has
+ *  settled, and all the places where in this time a bright star will be. */
+export const atTheHole: { stays: number; places: ((width: number, height: number) => { ring: Circle; stars: Circle[] }) | null } = { stays: 0, places: null };
 
 /** Tells a tap for a visit from the many for mass, which fall on the center as well. */
 export class Taps {
