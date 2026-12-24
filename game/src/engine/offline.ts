@@ -30,8 +30,8 @@
 //   profileParams   — { cpm, engagement, allowPurchases, mode, saveVpcThreshold,
 //                       longSaveTimeThresholdSec, longSaveTolerance,
 //                       perTierEngagement?, upgrades? }
-//                     - cpm/engagement: per-tick click income scale. Boot-time
-//                       call sets cpm = 0 → click income = 0 across the window.
+//                     - cpm/engagement: per-tick click income scale. cpm = 0 →
+//                       click income = 0 across the window.
 //                     - allowPurchases: false (default) → strategy.decideAction
 //                       is NOT called; mass purely accrues from MPS + APS × MPC.
 //                       Honors the load-bearing rule "Consolidation does not
@@ -55,8 +55,7 @@
 //                     fires inside the window.
 //   buyLog          — Array<{ tick, time_s, action, upgrade?, cost?, target?,
 //                     tier }> — one entry per non-"none"/non-"save" action.
-//                     Boot-time (allowPurchases = false) yields []. Used by the
-//                     harness (S2+) and by E4's dev-time-skip log.
+//                     allowPurchases = false yields [].
 //   milestones      — Array<{ tick, time_s, kind, tier?, name? }> where kind is
 //                     "threshold-hit" | "tier-up" | "completionist".
 //   endReason       — "wallclock-exhausted" (full window simulated),
@@ -267,8 +266,7 @@ export function reconstructFromOfflineWindow(
     // the FIRST tier's threshold-hit (same field semantics as playtest); the
     // tierSnapshots entry's consolidationHitMs gets per-tier-local timestamps.
     // We don't translate to wall-clock ms here — the simTick index is what
-    // we have. The boot-time call site can stamp Date.now() later if needed.
-    // For now, milestones carry simTick + time_s; tierSnapshots consolidationHitMs
+    // we have. Milestones carry simTick + time_s; tierSnapshots consolidationHitMs
     // stays null during offline (E1 freeze semantic: snapshots updated only
     // by player action, not by the offline runner).
 

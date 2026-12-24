@@ -38,13 +38,6 @@ export function startEngine(): Worker {
   return worker;
 }
 
-export function stopEngine(): void {
-  if (worker) {
-    worker.terminate();
-    worker = null;
-  }
-}
-
 // Register a handler for SAVE replies (persistence.ts owns localStorage I/O on
 // the main thread — the Worker only produces the payload, §12.5).
 export function onSave(handler: SaveHandler): void {

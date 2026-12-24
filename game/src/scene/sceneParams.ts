@@ -138,18 +138,13 @@ export const GALAXY_VIEW_TILT: [number, number, number] = [-0.45, 0, 0.18];
 // Tiers without a scene yet use DEFAULT_SCENE_PARAMS below.
 export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
   1: {
-    // Captured framing (2026-05-23, composed in dev free-look) used as the ANCHOR
-    // for a slow INCLINED orbit — not a static hold. The orbit sits at the
-    // captured radius (~26.8) and fov (38) looking at the origin, starting at the
-    // captured azimuth, and rides above/below the planetary plane (verticalAmp)
-    // for varied angles. cameraPosition is just the initial seed before
-    // CameraDrift takes over.
+    // A slow INCLINED orbit that looks at the origin and rides above and below the
+    // planetary plane (verticalAmp) for varied angles. cameraPosition is just the
+    // initial seed before CameraDrift takes over.
     cameraPosition: [7.9, 2.56, -25.63],
     cameraFov: 40,
     cameraDrift: {
-      // Pulled back ~8% on distance (26.8 → 29.0) and widened fov ~5% (38 → 40)
-      // from the original capture, so the sun reads smaller and its bloom no
-      // longer overpowers the frame.
+      // Any closer, and the sun's bloom overpowers the frame.
       fov: 40,
       baseDistance: 29.0,
       height: 2.0,

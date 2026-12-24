@@ -12,8 +12,8 @@
 //   (top-left) · CausalConnections (bottom-right, unlabeled static) ·
 //   SettingsGear (top-right) · the Upgrades label (bottom-center, always there) ·
 //   the Consolidate button (when the gate is ready) · UpgradeSheet
-//   (bottom-rising) · NarratorSurface + ReturnSurface (fading narrator, fixed,
-//   above the chrome root).
+//   (bottom-rising). The fading narrator (NarratorSurface, ReturnSurface) is outside
+//   the root; purchase and arrival lines lie under it, so the sheet slides over them.
 //
 // One word per action (Two-voice UI rule): the tap word shows only at a tap,
 // Consolidate is only the tier-up button, Upgrades is the label that opens the sheet.
@@ -119,7 +119,7 @@ export function GameChrome() {
         <UpgradeSheet />
       </div>
 
-      {/* Fading narrator surfaces — fixed, above the chrome root. */}
+      {/* Fading narrator surfaces — fixed, each at its own height. */}
       <NarratorSurface />
       <ReturnSurface />
     </>

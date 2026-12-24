@@ -415,9 +415,8 @@
   bottom: 0;
   box-sizing: border-box; /* the height is the height, padding included */
   height: 55%;
-  /* Stronger scrim: a bright scene (e.g. the T1 sun's bloom) was washing the
-     middle cards through the old 0.40/blur-12 panel. The darker fill + brightness
-     knockdown keeps card text legible over any background luminance. */
+  /* The dark fill and the dimmed backdrop keep card text legible over any scene,
+     the T1 sun's bloom included. */
   background: rgba(2, 4, 10, 0.64);
   backdrop-filter: blur(16px) brightness(0.5);
   -webkit-backdrop-filter: blur(16px) brightness(0.5);

@@ -26,8 +26,7 @@
 // §12.7 — the scene reads the STORE, never the Worker. THE ONE EXCEPTION is the
 // tap-handler wiring here: CosmicCanvas is the single sanctioned point that
 // imports engineClient (sendClick). Tier/levels/transition all come from the
-// store via useEngineScene. No other scene module imports engineClient (an
-// ESLint rule enforces this).
+// store. No other scene module imports engineClient (an ESLint rule enforces this).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';

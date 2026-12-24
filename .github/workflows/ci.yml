@@ -39,7 +39,7 @@ jobs:
 
       - run: npx tsc -b --noEmit            # typecheck (project references)
 
-      - run: npx vitest run                 # engine harnesses + parity (565)
+      - run: npx vitest run                 # engine harnesses, parity, unit tests
 
       - run: npx playwright install --with-deps chromium
 

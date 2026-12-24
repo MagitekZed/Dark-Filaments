@@ -9,8 +9,8 @@ import { companionStars, type CompanionSpec } from './dwarfStars'
 // one-shots Sculptor Dwarf + Draco Dwarf).
 //
 // Real astronomy: the classical Milky Way dSph satellites. Sculptor (~86 kpc,
-// M/L ~10) is resolvable into individual stars — the first time we look at
-// another galaxy and see the people in it. Draco (~80 kpc) is among the most
+// M/L ~10) is resolved into individual stars, so sparse that one looks straight
+// through it to the galaxies behind. Draco (~80 kpc) is among the most
 // dark-matter-dominated objects known (M/L up to ~440): only a sparse scatter of
 // stars marks a deep, mostly-invisible mass. So `darkDominated` Draco gets FEWER
 // visible stars for its extent — the visible part is the small part. Its dark

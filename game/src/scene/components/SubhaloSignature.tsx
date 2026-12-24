@@ -77,7 +77,6 @@ export function SubhaloSignature({
   // Behind the open upgrade sheet it holds: growing there it would go unseen.
   const covered = useStore((s) => s.sheetOpen)
   const settled = useRef(false)
-  const tmpCenter = useRef(new THREE.Vector3())
 
   const uniforms = useMemo(
     () => ({
@@ -105,10 +104,7 @@ export function SubhaloSignature({
     }
     if (hydrated) settled.current = true
     // Face the camera so the arcs stay tangential to the line of sight.
-    if (groupRef.current) {
-      tmpCenter.current.fromArray(center)
-      groupRef.current.lookAt(camera.position)
-    }
+    groupRef.current?.lookAt(camera.position)
   })
 
   if (level <= 0) return null

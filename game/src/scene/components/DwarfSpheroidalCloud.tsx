@@ -24,17 +24,14 @@ import { BODY_NAME } from '../stage/nested'
 // into beacons. No blue young stars (the RR Lyrae horizontal-branch pulsators
 // are added separately, on top of this base population).
 //
-// Density is engine-driven: `densityScale` comes from useStackableDensity(3)
-// (the aggregate of the tier's stackables, dominated by Population II). At zero
-// levels the cloud sits at its base size; as Population II stacks, more of the
-// old population resolves into view.
+// Population II alone sets `densityScale` and `glowBoost` (T3DwarfSpheroidal.tsx says
+// why). At zero levels the cloud sits at its base size; as Population II stacks, more of
+// the old population resolves into view.
 
 interface DwarfSpheroidalCloudProps {
-  /** Aggregate stackable density scalar from useStackableDensity(3),
-   *  in [1.0, ~2.0]. Maps to the fraction of the old population revealed. */
+  /** 1 to 2: none to all of the rest of the old population revealed. */
   densityScale?: number
-  /** Additive glow boost in [0, ~0.5] from useStackableDensity — a faint
-   *  brightening of the whole cloud as it densifies. */
+  /** A faint brightening of the whole cloud as it densifies, from 0. */
   glowBoost?: number
   /** Cloud center in world space (clicks pull toward this — the DM well). */
   center?: [number, number, number]
@@ -64,7 +61,6 @@ export function DwarfSpheroidalCloud({
   const texture = useMemo(() => sparkTexture(), [])
   const groupRef = useRef<THREE.Group>(null)
   const breatheRef = useRef(0)
-
 
   // Full deterministic star table (positions + colors), baked once. Revealing
   // more stars later just draws more of this stable table — the early stars

@@ -78,8 +78,8 @@ export const STREAMS = {
     center: [0, 0, 0], radius: 22, orientation: [0.5, 0.3, -0.4], arcStart: 1.6, arcSpan: 2.0,
     width: 1.0, count: 700, color: '#c6d0ea', brightness: 0.55, progenitorBias: 0.7, seed: 11,
   },
-  // The grand sweeping stream that wraps the cloud — the T3→T4 gate. The brightest
-  // one-shot: the arm we are about to become, being made from what we are eating.
+  // The grand sweeping stream that wraps the cloud: a dwarf galaxy drawn out all the way
+  // around the Milky Way. The T3→T4 gate, and the brightest one-shot.
   'Sagittarius Stream': {
     center: [0, 0, 0], radius: 30, orientation: [-0.35, 0.8, 0.5], arcStart: 0.2, arcSpan: 4.7,
     width: 2.4, count: 1700, color: '#dfe2f0', brightness: 0.92, progenitorBias: 0.5, seed: 23,
@@ -132,12 +132,10 @@ export interface CompanionSpec {
 }
 
 export const COMPANIONS = {
-  // A resolvable companion dwarf — the first time we look at another galaxy and
-  // see the people in it.
+  // Resolved into single stars, thinly spread.
   'Sculptor Dwarf': { center: [11, 17, -9], radius: 4.5, count: 540, brightness: 0.7, darkDominated: false, seed: 31 },
-  // The most dark-matter-dominated dwarf known: a sparse scatter of stars over a
-  // deep, mostly-invisible mass implied by a faint lensing halo (SD-2). The
-  // dark matter we have been embedded in this whole time has a name.
+  // Among the most dark-matter-dominated objects known: a sparse scatter of stars over
+  // a deep, mostly invisible mass, implied by a faint lensing halo (SD-2).
   'Draco Dwarf': { center: [-10, -16, 12], radius: 5.0, count: 240, brightness: 0.6, darkDominated: true, seed: 41 },
 } satisfies Record<string, CompanionSpec>;
 

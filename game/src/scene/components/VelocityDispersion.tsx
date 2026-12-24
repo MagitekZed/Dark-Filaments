@@ -11,8 +11,7 @@ import { MIN_VISIBLE } from './DwarfSpheroidalCloud'
 // total dynamical mass. In dwarf spheroidals the observed σ (~10 km/s) is FAR
 // higher than the visible stars could produce — the smoking gun for dark matter.
 // And the motion is ISOTROPIC: the stars move every which way (pressure support),
-// not in coherent rotation. That randomness is the content — the number that
-// does not fit is the number we have been looking for.
+// not in coherent rotation.
 //
 // Visual: faint motion vectors on the cloud's brightest stars (mount it inside
 // DwarfSpheroidalCloud, whose stars they are), pointing in RANDOM

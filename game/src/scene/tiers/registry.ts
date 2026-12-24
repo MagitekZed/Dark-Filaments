@@ -20,8 +20,8 @@ import { armPrewarm } from '../components/arm/armBuffers';
 import { galaxyPrewarm } from '../components/galaxy/galaxyBuffers';
 
 // A tier scene is a component that returns INNER Canvas content (no Canvas of
-// its own). It takes no props in v0.1 — it reads engine state via the scene
-// hooks (useEngineScene / useNamedOneShots / useStackableDensity).
+// its own). It takes no props: it reads engine state via the scene hooks
+// (useSceneLevels, useNamedOneShots).
 export type TierScene = ComponentType;
 
 export const TIER_SCENES: Record<number, TierScene> = {

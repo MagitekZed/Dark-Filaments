@@ -1,13 +1,10 @@
 // ui/CosmologicalFacts.tsx — slow rotation of clinical real-cosmology facts.
 //
-// Absorbed verbatim from the galaxy-spike. The fact ribbon on the title screen.
-// Each fact holds ~10-12s with a ~1.5-2s crossfade. CLINICAL register: real
-// constants, no editorializing, no second person. Science-vetted list,
-// firewall-clean (no dark-energy / causal-disconnection spoilers). Under
-// prefers-reduced-motion the crossfade becomes an instant swap.
-//
-// These are real physical constants, not authored prose — they conform to the
-// clinical register as-is (the absorption preserves them; v0.1 authors nothing).
+// The fact ribbon on the title screen. Each fact holds ~10-12s with a ~1.5-2s
+// crossfade. CLINICAL register: real constants and measured values, no editorializing,
+// no second person. Science-vetted list, firewall-clean (no dark-energy /
+// causal-disconnection spoilers). Under prefers-reduced-motion the crossfade becomes an
+// instant swap.
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 

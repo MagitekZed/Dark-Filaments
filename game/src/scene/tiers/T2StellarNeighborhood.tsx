@@ -1,15 +1,10 @@
 // scene/tiers/T2StellarNeighborhood.tsx — the T2 Stellar Neighborhood scene
-// content (absorbed from the spike's T2Scene composition, scaffold §6.1/§6.2).
+// content.
 //
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera.
 //
-// The big change from the spike (§6.2): the conditional upgrade components no
-// longer read a mock `T2Controls` object — they read the ENGINE's owned upgrade
-// levels via useSceneLevels (store selector under useShallow). Buying an upgrade
-// in the running game raises its level in the snapshot; the corresponding scene
-// component mounts. This satisfies CD-7 (named one-shots are universe events)
-// and the stackable-density seam structurally, for the upgrades the spike has
-// visuals for. Click feedback pulls toward the player star.
+// What each upgrade adds is mounted from the levels the engine says are owned
+// (useSceneLevels). Click feedback pulls toward the player star.
 //
 // Reads the STORE only (§12.7) — no engineClient import.
 
@@ -38,7 +33,7 @@ import { useSceneLevels } from '../hooks/useEngineScene';
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 import { useStore } from '../../store';
 
-// ─── Authoring constants (lifted verbatim from the spike's T2Scene) ──────
+// ─── Authoring constants ─────────────────────────────────────────────────
 
 export const PLAYER_STAR_POSITION = SUN_IN_NEIGHBOURHOOD.position;
 export const PLAYER_STAR_RADIUS = SUN_IN_NEIGHBOURHOOD.sunRadius;
@@ -53,7 +48,6 @@ export const PECULIAR_VELOCITY_LENGTH = 6.0;
 export const PECULIAR_VELOCITY_RADIUS = 0.12;
 
 export function T2StellarNeighborhood() {
-  // Engine-driven: owned upgrade levels replace the spike's mock T2Controls.
   const levels = useSceneLevels();
 
   const lvl = (name: string): number => levels[name] ?? 0;
@@ -76,7 +70,7 @@ export function T2StellarNeighborhood() {
   const wolfRayetAtFirst = useRef<number | null>(null);
   if (hydrated) wolfRayetAtFirst.current ??= wolfRayet;
 
-  // Local Bubble thins the base dust haze as it stacks (engine-driven now).
+  // Local Bubble thins the base dust haze as it stacks.
   const dustDensity = 1.0 - Math.min(localBubble / 99, 1) * 0.7;
 
   return (

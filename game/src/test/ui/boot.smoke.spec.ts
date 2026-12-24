@@ -304,7 +304,7 @@ test("a newer version's save survives a visit from this one", async ({ page }) =
   await page.getByRole('button', { name: /begin/i }).click();
   await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
   // Enough for the first Solar Wind; a purchase is saved at once.
-  for (let i = 0; i < 12; i++) await page.locator('canvas').click({ position: { x: 200, y: 200 } });
+  for (let i = 0; i < 12; i++) await page.mouse.click(200, 200);
   await page.locator('.dfui-upgrade-hit').click();
   await cardNamed(page, BUY_UPGRADE).click();
   await expect(cardNamed(page, BUY_UPGRADE).locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });

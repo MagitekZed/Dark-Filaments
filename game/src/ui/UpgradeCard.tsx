@@ -20,11 +20,11 @@
 // fade as the card crosses into affordability, never a loop.
 //
 // CLINICAL DESCRIPTION SOURCE: the engine's `desc` fields are narrator-voice
-// prose ("our wind ends here, our pull does not") — that is the FADING register
+// prose — that is the FADING register
 // and relocates to the first-purchase NarratorSurface line, NOT the persistent
 // card. The persistent clinical one-liners live in ui/clinicalDescriptions.ts
 // (the CLINICAL register — no first/second person, no agency) and are rendered
-// here. The two registers do not cross. T1–T3 are written; an upgrade with no
+// here. The two registers do not cross. T1–T4 are written; an upgrade with no
 // clinical entry renders an empty line (CSS min-height holds the layout height
 // so cards stay uniform) — we never invent prose or borrow the narrator line.
 //

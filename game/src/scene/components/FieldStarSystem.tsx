@@ -104,8 +104,8 @@ export function FieldStarSystem({
   // so the stellar-wind plumes read as the dominant visual signature.
   //
   // Activation transition: when wolfRayetActive flips false→true, the
-  // visible star scales up from `baseRadius` to `effRadius` over
-  // WR_GROWTH_DURATION_S. The plumes are delay-mounted at
+  // visible star scales up from `radius` to `effRadius` between
+  // WR_COLOR_END_S and WR_GROWTH_END_S. The plumes are delay-mounted at
   // WR_PLUME_DELAY_S so they appear a beat after the brightening.
   // Toggling off is instant (no reverse transition needed — the real
   // game has no reverse progress).
@@ -236,7 +236,7 @@ export function FieldStarSystem({
   const palette = useMemo(() => prominencePalette(effTemp), [effTemp])
   // Light prominence budget per star — particle count scales modestly with
   // star size so M dwarfs don't get the same activity as A-types.
-  // When Wolf-Rayet is active, the arc count is bumped 50% on top.
+  // When Wolf-Rayet is active, there are fewer arcs, each much larger (above).
   const promScale = Math.max(0.7, effRadius / 0.4)
   const largeArcs = Math.round(4 * promScale * promArcScale)
   const tightArcs = Math.round(7 * promScale * promArcScale)
@@ -255,9 +255,9 @@ export function FieldStarSystem({
     <group ref={groupRef} position={position}>
       {/* WR scale-animation wrapper. When WR is inactive, scale is 1.0
           and the Star/plumes group renders normally. When WR activates,
-          the wrapper grows from (baseRadius/effRadius) to 1.0 over the
-          first 4 seconds — making the otherwise-instant size jump read
-          as a brightening growth. */}
+          the wrapper grows from (radius/effRadius) to 1.0 between
+          WR_COLOR_END_S and WR_GROWTH_END_S, so that the star swells
+          rather than jumps. */}
       <group ref={wrScaleGroupRef}>
       <Star
         radius={effRadius}

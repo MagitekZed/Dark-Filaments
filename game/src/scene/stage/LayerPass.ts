@@ -32,7 +32,7 @@ const COPY_FRAG = /* glsl */ `
     // One wrong pixel must not reach bloom, which would spread it over half the picture.
     // The limits turn one that is not a number into black (isnan() does not survive every
     // shader compiler), and hold one that is far too bright near the brightest real light,
-    // which stays under 10.
+    // which stays under 25.
     vec3 light = min(max(texture2D(tDiffuse, vUv).rgb, 0.0), 40.0);
     gl_FragColor = vec4(light * uWeight, 1.0);
   }

@@ -346,19 +346,19 @@ export const UPGRADES: Upgrade[] = [
     completionist: true,
     desc: "Every four months, a star like this blows away the mass of the Earth. It goes too fast for us to keep." },
 
-  // ---- Tier 3 — Dwarf Spheroidal *("the dark matter has a name")* ----
+  // ---- Tier 3 — Dwarf Spheroidal *("almost entirely invisible, almost entirely gravity")* ----
   // Inserted 2026-05-13 afternoon under the 11-tier ladder reshape.
   // CALIBRATED slate (2026-05-13 evening, Step D, sim-tuner iter #10):
   // 4 stackables + 4 one-shots + 3 synergies. Numbers locked under Reading B
   // (peak in-tier mass at Consolidation-gate-crossed moment ~3.16M M☉, ±0.5
-  // dex) + 24-48h Engaged Comp / 18-36h Engaged Thr calendar bands. The
+  // dex) + 24-48h Engaged Comp / 22-44h Engaged Thr calendar bands. The
   // slate's structural shape (names, types, completionist flags, synergy
   // topology, consolidation distribution) follows gameplay-design.md §3
   // (Tier 3 — Dwarf Spheroidal).
   //
   // Defining physics: dark-matter-dominated (Draco M/L ~440). The luminous
-  // part is the small part. The tier carries the narrative beat *"the dark
-  // matter we are embedded in has a name"* (the Draco Dwarf completionist
+  // part is the small part. The tier carries the narrative beat *"almost
+  // entirely invisible, almost entirely gravity"* (the Draco Dwarf completionist
   // anchor's flavor line). The Subhalo upgrade is the first hidden-channel
   // mechanic in the game — multiplies prior-tier MPS carry only via the
   // dedicated `carryMpsMult` engine field; contributes nothing visible on
