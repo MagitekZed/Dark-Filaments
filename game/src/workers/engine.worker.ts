@@ -7,24 +7,27 @@
 // engineCore.ts; this shell owns only the timers + the postMessage channel.
 //
 // Cadence (§4.3):
-//   - Core tick: 1 Hz, driven by a self-correcting accumulator against
-//     performance.now() so drift does not accumulate over a long session.
+//   - Core tick: 1 Hz by the wall clock. Every second is counted here and exactly
+//     once, also when the browser slowed or froze the page (see catchUp).
 //   - Snapshot post: ~4 Hz, coalesced — posted on a fixed interval while
 //     unpaused, plus immediately on any discrete event.
 //   - Discrete events (TRANSITION, PURCHASE_OK, PURCHASE_REJECTED) post
 //     IMMEDIATELY, out of snapshot cadence (§4.3 / §12.8).
+//   - Saves: on REQUEST_SAVE, and unasked after every purchase and tier-up, so
+//     that no way of closing the game can lose one.
 //
 // Boundary-second discipline (§4.3 / §12.1): INIT runs the PURE prepareReInit
-// helper to accrue the offline window, then resets the tick accumulator to
-// `now` so the first live tick lands at the NEXT whole second — the boundary
-// second is never double-counted. prepareReInit lives in engineCore.ts and is
-// unit-tested directly (Workers do not exist in Node).
+// helper to accrue the offline window, then starts the next second from `now` —
+// the boundary second is never double-counted. prepareReInit lives in
+// engineCore.ts and is unit-tested directly (Workers do not exist in Node).
 
 import { serializeState } from '../engine/save';
 import { DEFAULT_PARAMS } from '../engine/data';
 import type { Action, EngineState, Params, Upgrade } from '../engine/types';
+import { MAX_OFFLINE_SEC } from '../store/bootDecision';
 import {
   type WorkerMessage,
+  BACKGROUND_SNAPSHOT_HZ,
   DEFAULT_CORE_HZ,
   DEFAULT_SNAPSHOT_HZ,
 } from './protocol';
@@ -49,6 +52,8 @@ import {
 // engineCore.ts's pure helpers are), so this is always a real Worker context.
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
+type Standing = Pick<EngineState, 'tickCount' | 'mass'>;
+
 interface Runtime {
   state: EngineState;
   params: Params;
@@ -61,9 +66,10 @@ interface Runtime {
   recentPurchase: { name: string; tier: number; level: number } | null;
   recentTierUp: { fromTier: number; toTier: number } | null;
   offlineReturn: { elapsedSec: number; massGained: number } | null;
-  // Self-correcting accumulator (ms). nextTickAt is the wall-clock target for
-  // the next 1 Hz core tick; advanced by exactly coreIntervalMs per applied
-  // tick so drift does not accumulate.
+  // How the universe stood when the page was hidden; null while it is in view.
+  leftAt: Standing | null;
+  // When the next core tick is due (wall clock, ms); advanced by exactly
+  // coreIntervalMs per applied tick so drift does not accumulate.
   nextTickAt: number;
   coreIntervalMs: number;
   snapshotIntervalMs: number;
@@ -82,6 +88,7 @@ const rt: Runtime = {
   recentPurchase: null,
   recentTierUp: null,
   offlineReturn: null,
+  leftAt: null,
   nextTickAt: 0,
   coreIntervalMs: 1000 / DEFAULT_CORE_HZ,
   snapshotIntervalMs: 1000 / DEFAULT_SNAPSHOT_HZ,
@@ -89,12 +96,6 @@ const rt: Runtime = {
   snapshotHandle: null,
   initialized: false,
 };
-
-function nowMs(): number {
-  return typeof performance !== 'undefined' && performance.now
-    ? performance.now()
-    : Date.now();
-}
 
 function post(msg: WorkerMessage): void {
   ctx.postMessage(msg);
@@ -113,10 +114,18 @@ function postSnapshot(): void {
   rt.offlineReturn = null;
 }
 
+function postSave(): void {
+  post({
+    type: 'SAVE',
+    payload: serializeState(rt.state, { appBuild: 'scaffold-v0.1', lastTier: rt.state.currentTier }),
+  });
+}
+
 function announcePurchase(name: string, level: number): void {
   rt.recentPurchase = { name, tier: rt.state.currentTier, level };
   post({ type: 'PURCHASE_OK', upgrade: name, level });
   postSnapshot();
+  postSave();
 }
 
 function announceTierUp(fromTier: number, toTier: number): void {
@@ -124,27 +133,44 @@ function announceTierUp(fromTier: number, toTier: number): void {
   rt.recentTierUp = { fromTier, toTier };
   post({ type: 'TRANSITION', fromTier, toTier });
   postSnapshot();
+  postSave();
 }
 
 // Put a universe the dev tools have played elsewhere in place of the live one.
 function adopt(state: EngineState): void {
   rt.state = state;
   rt.activeUpgrades = activeUpgradesFor(state.currentTier);
-  rt.nextTickAt = nowMs() + rt.coreIntervalMs;
+  rt.nextTickAt = Date.now() + rt.coreIntervalMs;
 }
 
-// Core tick driver — self-correcting. A fired interval may catch up multiple
-// whole seconds if the timer was throttled/coalesced, advancing nextTickAt by
-// exactly coreIntervalMs per applied tick. A long backgrounding is NOT trusted
-// here (the authoritative path is a re-INIT with offline accrual from the main
-// thread, §4.3); catch-up is capped so the worker never spins.
-const MAX_CATCHUP_TICKS = 5;
+// tellAway — the page learns what has passed since then, for the quiet line on return.
+function tellAway(since: Standing): void {
+  rt.offlineReturn = {
+    elapsedSec: rt.state.tickCount - since.tickCount,
+    massGained: rt.state.mass - since.mass,
+  };
+}
 
-function coreLoop(): void {
+// catchUp — brings the universe up to the present: every tick due since the last call,
+// counted once. More of them than MAX_LIVE_TICKS means the browser froze the page (a
+// phone in a pocket). Nobody was playing, so that time passes in one step, as time away,
+// and within the same limit.
+const MAX_LIVE_TICKS = 60;
+
+function catchUp(): void {
   if (rt.paused || !rt.initialized) return;
-  const now = nowMs();
-  let applied = 0;
-  while (now >= rt.nextTickAt && applied < MAX_CATCHUP_TICKS) {
+  const now = Date.now();
+  // The device's clock was set back: the next second starts from here.
+  rt.nextTickAt = Math.min(rt.nextTickAt, now + rt.coreIntervalMs);
+  const due = Math.floor((now - rt.nextTickAt) / rt.coreIntervalMs) + 1;
+  rt.nextTickAt += due * rt.coreIntervalMs;
+  if (due > MAX_LIVE_TICKS) {
+    const { tickCount, mass } = rt.state;
+    applyTick(rt.state, rt.activeUpgrades, rt.params, Math.min(due, MAX_OFFLINE_SEC));
+    if (!rt.leftAt) tellAway({ tickCount, mass });
+    return;
+  }
+  for (let i = 0; i < due; i++) {
     applyTick(rt.state, rt.activeUpgrades, rt.params);
     // Live auto-buy ("self-play"): one strategy decision per applied tick. At 1×
     // that is one decision/second; combined with Live speed it plays itself fast.
@@ -157,20 +183,14 @@ function coreLoop(): void {
         announcePurchase(step.bought.name, step.bought.level);
       }
     }
-    rt.nextTickAt += rt.coreIntervalMs;
-    applied += 1;
-  }
-  // Fell far behind (browser froze the worker): snap forward rather than spin.
-  if (now > rt.nextTickAt) {
-    rt.nextTickAt = now + rt.coreIntervalMs;
   }
 }
 
 function startTimers(): void {
   stopTimers();
-  // Core loop runs faster than 1 Hz so the accumulator can self-correct; the
-  // accumulator gate (now >= nextTickAt) decides when a whole second elapses.
-  rt.coreHandle = setInterval(coreLoop, Math.min(rt.coreIntervalMs, 250));
+  // Runs faster than 1 Hz so a tick lands close to its second; catchUp decides
+  // when a whole second has passed.
+  rt.coreHandle = setInterval(catchUp, Math.min(rt.coreIntervalMs, 250));
   rt.snapshotHandle = setInterval(() => {
     if (!rt.initialized || rt.paused) return;
     postSnapshot();
@@ -182,27 +202,20 @@ function stopTimers(): void {
   if (rt.snapshotHandle != null) { clearInterval(rt.snapshotHandle); rt.snapshotHandle = null; }
 }
 
-function buildSavePayload() {
-  return serializeState(rt.state, {
-    appBuild: 'scaffold-v0.1',
-    lastTier: rt.state.currentTier,
-  });
-}
-
 function handleAction(action: Action): void {
   switch (action.type) {
     case 'INIT': {
       // Boundary-second discipline (§4.3 / §12.1): accrue the offline window via
-      // the PURE prepareReInit helper, then reset the accumulator to `now` so
-      // the first live tick lands at the NEXT whole second.
+      // the PURE prepareReInit helper, then start the next second from here.
       const prepared = prepareReInit(action.state, action.offlineSec);
       rt.state = prepared.state;
       rt.params = mergeParams(DEFAULT_PARAMS, action.params || {});
       rt.activeUpgrades = activeUpgradesFor(rt.state.currentTier);
       rt.coreIntervalMs = 1000 / DEFAULT_CORE_HZ;
       rt.snapshotIntervalMs = 1000 / DEFAULT_SNAPSHOT_HZ;
-      rt.nextTickAt = nowMs() + rt.coreIntervalMs;
+      rt.nextTickAt = Date.now() + rt.coreIntervalMs;
       rt.offlineReturn = prepared.offlineReturn;
+      rt.leftAt = null;
       rt.paused = false;
       rt.initialized = true;
       startTimers();
@@ -258,8 +271,7 @@ function handleAction(action: Action): void {
       break;
     }
     case 'TIME_SKIP': {
-      // Dev fast-forward via the patient-universe accrual path — the same
-      // reconstructFromOfflineWindow the boot/offline path uses, with the dev's
+      // Dev fast-forward through reconstructFromOfflineWindow, with the dev's
       // chosen profile params (allowPurchases per a buyer profile, etc.).
       adopt(applyTimeSkip(rt.state, action.seconds, action.profileParams || {}).state);
       postSnapshot();
@@ -268,15 +280,14 @@ function handleAction(action: Action): void {
     case 'PAUSE': {
       rt.paused = !!action.paused;
       if (!rt.paused) {
-        // On resume, reset the accumulator so the paused span is not replayed
-        // as backlog ticks.
-        rt.nextTickAt = nowMs() + rt.coreIntervalMs;
+        // The paused span is not time that passed.
+        rt.nextTickAt = Date.now() + rt.coreIntervalMs;
       }
       postSnapshot();
       break;
     }
     case 'REQUEST_SAVE': {
-      post({ type: 'SAVE', payload: buildSavePayload() });
+      postSave();
       break;
     }
     case 'SET_TICK_HZ': {
@@ -284,7 +295,14 @@ function handleAction(action: Action): void {
       const snapHz = action.snapshotHz > 0 ? action.snapshotHz : DEFAULT_SNAPSHOT_HZ;
       rt.coreIntervalMs = 1000 / coreHz;
       rt.snapshotIntervalMs = 1000 / snapHz;
-      rt.nextTickAt = nowMs() + rt.coreIntervalMs;
+      // A second already under way is not started over.
+      rt.nextTickAt = Math.min(rt.nextTickAt, Date.now() + rt.coreIntervalMs);
+      if (snapHz === BACKGROUND_SNAPSHOT_HZ) {
+        rt.leftAt = { tickCount: rt.state.tickCount, mass: rt.state.mass };
+      } else if (rt.leftAt) {
+        tellAway(rt.leftAt);
+        rt.leftAt = null;
+      }
       if (rt.initialized) startTimers();
       break;
     }
@@ -299,6 +317,8 @@ function handleAction(action: Action): void {
 
 ctx.onmessage = (ev: MessageEvent<Action>) => {
   try {
+    // Whatever is asked, it is asked of the present.
+    catchUp();
     handleAction(ev.data);
   } catch (err) {
     post({ type: 'ERROR', message: err instanceof Error ? err.message : String(err) });

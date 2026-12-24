@@ -14,7 +14,7 @@
 //   SceneSwitcher  → none (devSlice.forcedTier / freeOrbit, local store state)
 //
 // TIME_SKIP is the patient-universe carve-out: it advances mass through the
-// SAME reconstructFromOfflineWindow the boot/offline path uses, never an ad-hoc
+// SAME reconstructFromOfflineWindow the calibration runs use, never an ad-hoc
 // multiplier. Pure-idle (allowPurchases:false) accrues at current rates with no
 // purchases; with-auto-buy (allowPurchases:true) runs strategy.decideAction with
 // a buyer profile so the dev can fast-forward real tier progression.

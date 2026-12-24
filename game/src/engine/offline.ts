@@ -3,13 +3,12 @@
 //
 // Owns `reconstructFromOfflineWindow` — the load-bearing artifact of v1, per
 // engineering-plan-long-burn-v1.md §2. A pure function: same inputs always
-// produce same outputs. Used in three places:
-//   1. App boot (sim/save.js -> ui/playtest.js) when restoring from a save
-//      with a non-zero (now - savedAt) gap.
-//   2. Dev time-skip (sim/devtools — Phase E4).
-//   3. Harness simulation (test/harness.js — Phase S2+) — slices a multi-week
-//      playthrough into engagement-profile windows and calls this function
-//      for each.
+// produce same outputs. Used in two places:
+//   1. Dev time-skip and jumps (workers/engineCore.ts).
+//   2. Harness simulation (sweep.ts) — slices a multi-week playthrough into
+//      engagement-profile windows and calls this function for each.
+// A player's time away needs no purchases, so the game counts it in one step
+// (engineCore's applyTick); validate_offline.test.ts holds the two together.
 //
 // TS port (scaffold plan §5.1): IIFE wrapper + UMD shim stripped; the lazy
 // deps()/require() resolution replaced with plain ES imports. Every numeric
@@ -26,8 +25,8 @@
 //                     consolidationThreshold, consolidationHitMs, totalClicks, sessionStart,
 //                     totalPausedMs, massGainedClicks, massGainedPassive,
 //                     massGainedAuto, tickCount, tierSnapshots. Not mutated.
-//   elapsedSeconds  — window length to simulate (caller applies 24 h cap or
-//                     other policy). Floats are floored to integer ticks.
+//   elapsedSeconds  — window length to simulate. Floats are floored to integer
+//                     ticks.
 //   profileParams   — { cpm, engagement, allowPurchases, mode, saveVpcThreshold,
 //                       longSaveTimeThresholdSec, longSaveTolerance,
 //                       perTierEngagement?, upgrades? }
@@ -83,8 +82,7 @@ import type { ProfileParams, Upgrade } from './types';
 
 type AnyState = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-// 1 Hz safety ceiling. 30 days at 1 s/tick = 2.59M ticks. The boot-time
-// call caps elapsedSeconds at 24 h (= 86400 ticks); the harness will slice
+// 1 Hz safety ceiling. 30 days at 1 s/tick = 2.59M ticks; the harness slices
 // even longer windows into shorter pieces. This is a defensive bound that
 // prevents a malformed elapsedSeconds (e.g. NaN, negative coerced through)
 // from spinning the engine forever.

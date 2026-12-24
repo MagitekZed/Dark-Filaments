@@ -31,6 +31,9 @@ import type {
 
 export const CONSOLIDATION_EPS = 1e-9;
 
+// Ten taps of 0.0012 add up to a hair under a cost of 0.012. Equal to the player is enough.
+const canAfford = (mass: number, cost: number): boolean => mass >= cost * (1 - 1e-9);
+
 // MAX_TIER from the upgrade tree: the highest implemented tier. Mirrors
 // offline.ts's derivation. Auto-expands as new tiers' upgrades land.
 export function maxTierFor(upgrades: Upgrade[]): number {
@@ -108,19 +111,16 @@ export interface PrepareReInitResult {
 // prepareReInit — PURE re-INIT / offline-handoff helper (§4.3 / §12.1).
 //
 // Given an incoming saved state and an offline-window length in seconds, accrue
-// the pure-idle window (cpm 0, allowPurchases false) and return the post-window
-// state plus a welcome-back summary. Boundary-second discipline: the window is
-// the integer-second floor of the gap, and the Worker resets its tick
-// accumulator to `now` AFTER this returns, so the live loop's first accrual
-// lands at the NEXT whole second — the boundary second is counted exactly once,
-// never double-counted across the offline→live handoff (the highest-attention
-// gotcha, §12.1).
+// the window in one step and return the post-window state plus a welcome-back
+// summary. Boundary-second discipline: the window is the integer-second floor of
+// the gap, and the Worker starts its next second AFTER this returns, so the
+// boundary second is counted exactly once across the offline→live handoff (the
+// highest-attention gotcha, §12.1).
 //
 //   state=null       → fresh universe; no accrual; offlineReturn=null.
 //   offlineSec <= 0  → clone-through; no accrual; offlineReturn=null.
-//   offlineSec  > 0  → reconstructFromOfflineWindow pure-idle; offlineReturn
-//                      carries elapsed seconds + mass gained for the dignified
-//                      welcome-back surface (load-bearing return rule).
+//   offlineSec  > 0  → offlineReturn carries elapsed seconds + mass gained for
+//                      the dignified welcome-back surface (load-bearing return rule).
 //
 // validate_offline.test.ts exercises this directly: a continuous 600 s window
 // must equal the same window split into two re-INIT segments within the ≤0.1%
@@ -139,15 +139,10 @@ export function prepareReInit(
     return { state: cloned, offlineReturn: null };
   }
   const massBefore = cloned.mass;
-  const result = reconstructFromOfflineWindow(cloned, sec, {
-    cpm: 0,
-    allowPurchases: false,
-  });
-  const newState = result.newState as EngineState;
-  const massGained = newState.mass - massBefore;
+  applyTick(cloned, activeUpgradesFor(cloned.currentTier), DEFAULT_PARAMS, sec);
   return {
-    state: newState,
-    offlineReturn: { elapsedSec: result.ticks, massGained },
+    state: cloned,
+    offlineReturn: { elapsedSec: sec, massGained: cloned.mass - massBefore },
   };
 }
 
@@ -180,22 +175,24 @@ export function computeLiveRates(
   );
 }
 
-// applyTick — PURE one-second accrual. Mirrors the prototype playtest tick():
+// applyTick — PURE passive accrual. Mirrors the prototype playtest tick():
 //   mass += mps (passive) + aps × mpc (auto)
 // Click income is NOT accrued here — clicks arrive as discrete CLICK actions,
-// the dev auto-clicker's included. Mutates `s`.
+// the dev auto-clicker's included. Only a purchase changes the rates, so any stretch
+// without one, a month as well as a second, is a single step. Mutates `s`.
 export function applyTick(
   s: EngineState,
   activeUpgrades: Upgrade[],
   params: Params,
+  seconds = 1,
 ): EngineState {
   const rates = computeLiveRates(s, activeUpgrades, params);
-  const passInc = rates.mps;
-  const autoInc = rates.aps * rates.mpc;
+  const passInc = rates.mps * seconds;
+  const autoInc = rates.aps * rates.mpc * seconds;
   s.mass += passInc + autoInc;
   s.massGainedPassive += passInc;
   s.massGainedAuto += autoInc;
-  s.tickCount += 1;
+  s.tickCount += seconds;
   return s;
 }
 
@@ -233,8 +230,8 @@ export function applyBuy(
   const level = s.levels[u.name] || 0;
   const c = core.cost(u, level);
   if (c == null) return { ok: false, upgrade: upgradeName, reason: 'maxed' };
-  if (s.mass < c) return { ok: false, upgrade: upgradeName, reason: 'unaffordable' };
-  s.mass -= c;
+  if (!canAfford(s.mass, c)) return { ok: false, upgrade: upgradeName, reason: 'unaffordable' };
+  s.mass = Math.max(0, s.mass - c);
   s.levels[u.name] = level + 1;
   s.consolidation += u.consolidation;
   const snap = s.tierSnapshots[s.currentTier - 1];
@@ -447,7 +444,7 @@ export function deriveSnapshot(
   for (const u of activeUpgrades) {
     const level = s.levels[u.name] || 0;
     const c = core.cost(u, level);
-    if (c != null && s.mass >= c) affordable.push(u.name);
+    if (c != null && canAfford(s.mass, c)) affordable.push(u.name);
   }
   // The current tier's start (sim seconds). tierSnapshots is index-aligned to
   // tier number (index = tier - 1); startMs is in sim-milliseconds (typed via the

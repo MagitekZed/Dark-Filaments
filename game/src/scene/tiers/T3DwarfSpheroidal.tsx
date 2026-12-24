@@ -50,7 +50,7 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   'Draco Dwarf': (fresh) => (
     <Fragment>
       <CompanionDwarf dwarf={COMPANIONS['Draco Dwarf']} freshStart={fresh} />
-      <SubhaloSignature level={28} center={[...COMPANIONS['Draco Dwarf'].center]} radius={7} freshStart={fresh} />
+      <SubhaloSignature level={2.8} center={[...COMPANIONS['Draco Dwarf'].center]} radius={7} freshStart={fresh} />
     </Fragment>
   ),
 }
@@ -71,7 +71,7 @@ export function T3DwarfSpheroidal() {
   // stars they can count stay the small part. The rest holds.
   const density = useStackableDensity(3)
   const populationII = density.byName['Population II'] ?? 0
-  const lumFrac = saturate(populationII, 55) // [0, 1) as Population II stacks
+  const lumFrac = saturate(populationII, 11) // 0 to 0.65 over Population II's 20 levels
   const cloudDensityScale = 1 + lumFrac
   const cloudGlow = 0.35 * lumFrac
 

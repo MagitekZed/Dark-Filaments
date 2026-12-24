@@ -5,9 +5,8 @@
 // localStorage / visibilitychange / worker wiring is NOT tested here: those
 // need a browser (localStorage + page lifecycle do not exist in node) and are
 // flagged for browser verification in the G3 task report. The offline-accrual
-// MATH itself is already covered by validate_offline.test.ts (including the
-// re-INIT handoff parity assertion); this file proves the boot DECISION around
-// it.
+// MATH itself is covered by validate_offline.test.ts (including the re-INIT
+// handoff parity assertion); this file proves the boot DECISION around it.
 //
 // Scope (scaffold plan §7 G3 test mandate):
 //   - a valid v5 save → restore with the correct offlineSec
@@ -99,10 +98,17 @@ describe('persistence.decideBoot — restore vs fresh', () => {
   // -------------------------------------------------------------------------
   // Offline window capped at MAX_OFFLINE_SEC
   // -------------------------------------------------------------------------
-  it('caps the offline window at MAX_OFFLINE_SEC', () => {
+  it('counts all the time away, a long weekend or two weeks', () => {
     const now = 2_000_000_000_000;
-    const savedAt = now - 7 * 24 * 3600 * 1000; // 7 days ago
-    const d = decideBoot(v5SaveString(savedAt), now);
+    for (const days of [3, 14]) {
+      const savedAt = now - days * 24 * 3600 * 1000;
+      expect(decideBoot(v5SaveString(savedAt), now).offlineSec).toBe(days * 24 * 3600);
+    }
+  });
+
+  it('caps the offline window at MAX_OFFLINE_SEC (a clock set years ahead)', () => {
+    const savedAt = 1_000_000_000_000;
+    const d = decideBoot(v5SaveString(savedAt), 2 * savedAt);
     expect(d.mode).toBe('restore');
     expect(d.offlineSec).toBe(MAX_OFFLINE_SEC);
   });
