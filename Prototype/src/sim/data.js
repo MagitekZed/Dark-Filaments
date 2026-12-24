@@ -508,7 +508,7 @@
     // === T4 retune (2026-05-14, Phase 2 iter #9) ===
     // Workflow: replace PHASE-2-PLACEHOLDER + PHASE-2-CONSOLIDATION-RESCALE
     // interim scaffolding with Reading-B-anchored values. Carry-over from T3
-    // Subhalo `carryMpsMult` (α=1.08, β=0.03) propagates into T4 carry-MPS via
+    // Subhalo `carryMpsMult` (α=1.08, β_B=0.015, β_C=0.03) propagates into T4 carry-MPS via
     // core.computeRates's hidden-channel walk — verified by validate_subhalo 28/28.
     //
     // Reading B target (locked 2026-05-12 under M☉ rescale):
@@ -520,21 +520,17 @@
     //   Comp 1-2 days (24-48h) / Thr 1-1.5 days (24-36h). Drift detection
     //   ±15% from midpoint per engineering plan §4 C6.
     //
-    // === Calibrated numerical values (Iter 9, N=50 verified at seed=1) ===
+    // === Calibrated numerical values (Iter 9; results with T3's caps, 100 runs) ===
     // Per-pairing T4 drift (calendar) + mass-band (vs bot reference):
-    //   p1 engaged × comp-hoarder (Comp): T4 dur 27h → drift -24.2% [HIGH-under, but in 24-48h band]
-    //     Mass 3.39e+11 / Ref 1.00e+11 → 3.39× above-band (Comp overshoot expected per CD-2/NEW-1)
-    //     Total drift -12.5% within
-    //   p2 engaged × comp-rusher  (Comp): T4 dur 37h → drift  +2.8% within
-    //     Mass 2.43e+11 / Ref 1.00e+11 → 2.43× above-band
-    //     Total drift  +2.1% within
-    //   p3 engaged × thr-hoarder  (Thr):  T4 dur 29h → drift  -3.3% within
-    //     Mass 4.40e+10 / Ref 2.00e+10 → 2.20× above-band (close to within-band ceiling 2.0)
-    //     Total drift  -0.2% within
-    //   p4 engaged × thr-rusher   (Thr):  T4 dur 34h → drift +16.2% [HIGH-over, but in 24-36h band]
-    //     Mass 4.53e+10 / Ref 2.00e+10 → 2.27× above-band
-    //     Total drift  +9.1% within
-    // T1/T2/T3 byte-identical preserved (p17 bot-60cpm T1 11m 40s, T2 1h 8m, T3 9h 36m).
+    //   p1 engaged × comp-hoarder (Comp): T4 dur 28.8h → drift -20.0% [HIGH-under, but in 24-48h band]
+    //     Mass 3.01e+11 / Ref 1.00e+11 → 3.0× above-band (Comp overshoot expected per CD-2/NEW-1)
+    //   p2 engaged × comp-rusher  (Comp): T4 dur 33.9h → drift  -5.8% within
+    //     Mass 2.34e+11 / Ref 1.00e+11 → 2.3× above-band
+    //   p3 engaged × thr-hoarder  (Thr):  T4 dur 29.9h → drift  -0.3% within
+    //     Mass 4.51e+10 / Ref 2.00e+10 → 2.3× above-band (close to within-band ceiling 2.0)
+    //   p4 engaged × thr-rusher   (Thr):  T4 dur 33.2h → drift +10.7% within
+    //     Mass 4.67e+10 / Ref 2.00e+10 → 2.3× above-band
+    // Bot baseline (p17 bot-60cpm): T1 11m 40s, T2 1h 8m, T3 11h 41m.
     // All 4 locked harnesses pass: save_migration 56/56, validate_offline 38/38,
     //   validate_subhalo 28/28, profiles_smoke 396/396.
     //
@@ -576,11 +572,11 @@
     // CD-2/NEW-1 reframe context: pre-peak Comp-vs-Thr gap is LOOSE; the
     // retired prior +65.6% / +38.6% T4 band targets are NOT load-bearing. Sim-
     // tuner did NOT chase a specific gap. Comp-vs-Thr T4 calendar gap (informational):
-    //   p1 (Comp) vs p3 (Thr) gap at T4: 2d 19h vs 2d 18h = +1.5% (negligible).
-    //   p2 (Comp) vs p4 (Thr) gap at T4: 3d 6h vs 3d 0h = +8.3%.
+    //   p1 (Comp) vs p3 (Thr), T2 to T4: 66h vs 69h = -4%.
+    //   p2 (Comp) vs p4 (Thr), T2 to T4: 77h vs 71h = +8%.
     //
-    // p1 Comp-hoarder note: T4 dur p50 27h is HIGH-under target midpoint 36h
-    // by -24%, but still inside the 24-48h band. The comp-hoarder profile
+    // p1 Comp-hoarder note: T4 dur p50 28.8h is HIGH-under target midpoint 36h
+    // by -20%, but still inside the 24-48h band. The comp-hoarder profile
     // (saveVpcThreshold=2.5) pumps T4 stackables aggressively, so the player
     // completes T4 faster than the comp-rusher (saveVpcThreshold=1.2 saves
     // longer for one-shots). Considered acceptable under loose pre-peak

@@ -346,7 +346,7 @@ Everything else stands: both prices, α = 1.08, synergy C.
 | thr-hoarder | 30.3 | **32.6** | 28.6 | **29.9** |
 | thr-rusher | 30.3 | **30.7** | 34.6 | **33.2** |
 
-On the moderate schedule the two completion buyers become slower: T3 51 → 65 h and 53 → 66 h, T4 25 → 43 h and 32 → 51 h. The two threshold buyers go from 47 → 51 h and 44 → 50 h in T3.
+On the moderate schedule all four become slower, the two completion buyers most: T3 51 → 65 h and 53 → 66 h, T4 25 → 43 h and 32 → 51 h. The two threshold buyers: T3 47 → 51 h and 44 → 50 h, T4 39 → 45 h and 39 → 47 h.
 
 **Free spenders** (same schedule, one tap and at most one purchase a second, on to the next tier as soon as the gate opens; median of 100 runs).
 
@@ -419,28 +419,28 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 **Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (calibration only tightens at PEAK / INVERSION / final tier; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
 
-#### Calibration outcomes (Step D iter #9, 2026-05-14)
+#### Calibration outcomes (prices of iter #9, 2026-05-14; results since T3 was bounded, 2026-12-23)
 
-**Calendar targets — all 4 engaged primary pairings within ±15% drift band** (N=50, seed=1, max-days=14):
+**Calendar targets — all 4 engaged primary pairings inside their band** (median of 100 runs; before T3 was bounded: 27, 37, 29 and 34 h):
 
 | Pairing | T4 calendar p50 | Target | Drift |
 |---|---|---|---|
-| p1 engaged × comp-hoarder | 1d 3h (27h)  | 24-48h Engaged Comp | -24.2% within |
-| p2 engaged × comp-rusher  | 1d 13h (37h) | 24-48h Engaged Comp |  +2.8% within |
-| p3 engaged × thr-hoarder  | 1d 5h (29h)  | 24-36h Engaged Thr  |  -3.3% within |
-| p4 engaged × thr-rusher   | 1d 10h (34h) | 24-36h Engaged Thr  | +16.2% within |
+| p1 engaged × comp-hoarder | 28.8 h | 24-48h Engaged Comp | -20.0% |
+| p2 engaged × comp-rusher  | 33.9 h | 24-48h Engaged Comp |  -5.8% |
+| p3 engaged × thr-hoarder  | 29.9 h | 24-36h Engaged Thr  |  -0.3% |
+| p4 engaged × thr-rusher   | 33.2 h | 24-36h Engaged Thr  | +10.7% |
 
 0% DNF across all 4 primary pairings.
 
 **Reading B mass anchors:**
-- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.4–4.5×10¹⁰ M☉** — ~2× the 10¹⁰ named scale; within ±0.5 dex of the Reading B target. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶⁵.
-- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.4–3.4×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
+- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.5–4.7×10¹⁰ M☉** — ~2× the 10¹⁰ named scale; within ±0.5 dex of the Reading B target. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶⁵.
+- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.3–3.0×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
 
-**Mass-band ratios across pairings: 2.2–3.4× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
+**Mass-band ratios across pairings: 2.3–3.0× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
 
-**Comp-vs-Threshold gap (informational only under CD-2/NEW-1):** +1.5% cumulative (p1 Comp 27h vs p3 Thr 29h); +8.3% on the rusher pairings (p2 vs p4). Negligible at T4 under the loose-pre-peak reframe.
+**Comp-vs-Threshold gap (informational only under CD-2/NEW-1):** -4% cumulative for T2 to T4 on the hoarder pairings (p1 vs p3), +8% on the rusher pairings (p2 vs p4). Negligible at T4 under the loose-pre-peak reframe.
 
-**T1/T2/T3 byte-identical preserved** at canonical seed (p17 bot-60cpm × comp-hoarder seed=1): T1 11m 40s, T2 1h 8m, T3 9h 36m.
+**Bot baseline** at canonical seed (p17 bot-60cpm × comp-hoarder seed=1): T1 11m 40s, T2 1h 8m, T3 11h 41m.
 
 **Locked harnesses (post-Step-D verification):**
 - `save_migration_test`: 56/56 PASS.
