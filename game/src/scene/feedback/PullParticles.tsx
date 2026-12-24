@@ -536,7 +536,7 @@ export function PullParticles({
     // frustum cull saves nothing — just disable it.
     <>
       {glow && glows && <TapLight glows={glows} nearest={nearest} {...glow} />}
-      {trails && <MoteTrails trails={trails} width={particleSize * TRAIL_WIDTH} />}
+      {trails && <MoteTrails trails={trails} width={particleSize * TRAIL_WIDTH} nearest={nearest} />}
       {/* In-fall particles — small additive points. */}
       <points frustumCulled={false}>
         <bufferGeometry ref={geomRef}>

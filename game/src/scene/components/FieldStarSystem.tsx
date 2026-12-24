@@ -5,7 +5,7 @@ import { Star } from './Star'
 import { PlasmaArcs } from './PlasmaArcs'
 import { WolfRayetPlumes } from './WolfRayetPlumes'
 import { MiniPlanet } from './MiniPlanet'
-import type { MiniPlanetProps } from './neighbours'
+import { BOB, bobbing, pseudoRandom, WOLF_RAYET_SWELL, type MiniPlanetProps } from './neighbours'
 import { STAR_SWELL } from '../sceneParams'
 import { Swell } from './Swell'
 import {
@@ -41,6 +41,8 @@ interface FieldStarSystemProps {
   /** False for one that was already blowing when the scene opened: it skips
    *  the change below. */
   wolfRayetFresh?: boolean
+  /** Asked every frame: how much brighter a tap has made its wind, 1 for not at all. */
+  gust?: () => number
   /** Anything else that moves with the star. */
   children?: ReactNode
 }
@@ -51,16 +53,9 @@ interface FieldStarSystemProps {
 // reads as the field being "alive" without becoming proper motion —
 // which is reserved for the Stellar Kinematics upgrade.
 //
-// Periods (45s/63s/81s, irrational ratios) and starting phases are
-// derived from the integer `seed` so the same star always bobs the same
-// way across renders and the systems are clearly not in sync with each
-// other.
-
-function pseudoRandom(seed: number, salt: number): number {
-  // small deterministic hash → [0, 1)
-  const x = Math.sin(seed * 374.761 + salt * 51.937) * 43758.5453
-  return x - Math.floor(x)
-}
+// The path (neighbours.ts, bobbing) is derived from the integer `seed`, so the
+// same star always bobs the same way across renders and the systems are clearly
+// not in sync with each other.
 
 // Wolf-Rayet activation transition timings. Three sequential phases so
 // each beat reads as its own moment:
@@ -95,13 +90,14 @@ export function FieldStarSystem({
   temperature,
   brightness = 1.6,
   seed,
-  bobAmplitude = 0.18,
+  bobAmplitude = BOB,
   planets = [],
   kinematicsLevel = 0,
   kinematicsFresh = false,
   fresh = false,
   wolfRayetActive = false,
   wolfRayetFresh = true,
+  gust,
   children,
 }: FieldStarSystemProps) {
   // Wolf-Rayet modifiers — applied to the star + prominences. The
@@ -118,7 +114,7 @@ export function FieldStarSystem({
   // WR_PLUME_DELAY_S so they appear a beat after the brightening.
   // Toggling off is instant (no reverse transition needed — the real
   // game has no reverse progress).
-  const effRadius = wolfRayetActive ? radius * 1.55 : radius
+  const effRadius = wolfRayetActive ? radius * WOLF_RAYET_SWELL : radius
   const effTemp = wolfRayetActive ? Math.min(1.0, temperature + 0.10) : temperature
   const effBrightness = wolfRayetActive ? brightness * 1.5 : brightness
   const promArcScale = wolfRayetActive ? 0.4 : 1.0   // fewer, more directed
@@ -139,16 +135,6 @@ export function FieldStarSystem({
   const inFrame = useRef<number | null>(null) // seconds in view, during a move
   const framed = useMemo(() => new THREE.Vector3(), [])
 
-  const bobParams = useMemo(() => ({
-    px: pseudoRandom(seed, 1) * Math.PI * 2,
-    py: pseudoRandom(seed, 2) * Math.PI * 2,
-    pz: pseudoRandom(seed, 3) * Math.PI * 2,
-    // amplitude jitter so each star has its own footprint
-    ax: bobAmplitude * (0.8 + pseudoRandom(seed, 4) * 0.5),
-    ay: bobAmplitude * 0.6 * (0.8 + pseudoRandom(seed, 5) * 0.5),
-    az: bobAmplitude * (0.8 + pseudoRandom(seed, 6) * 0.5),
-  }), [seed, bobAmplitude])
-
   const scintParams = useMemo(() => ({
     amplitude: 0.08 + pseudoRandom(seed, 7) * 0.06,  // ±8–14%
     period: 5 + pseudoRandom(seed, 8) * 8,           // 5–13s
@@ -159,17 +145,8 @@ export function FieldStarSystem({
     t.current += delta // age, for its arrival and the Wolf-Rayet phases below
     if (groupRef.current) {
       // From the shared clock, so a star is in the same place whichever scene is
-      // showing it. Offset per star, so they are not in step.
-      const time = clock.elapsedTime + pseudoRandom(seed, 1) * 30
-      // three independent slow sine waves, irrational period ratios
-      const dx = Math.sin((time / 45) * Math.PI * 2 + bobParams.px) * bobParams.ax
-      const dy = Math.sin((time / 63) * Math.PI * 2 + bobParams.py) * bobParams.ay
-      const dz = Math.sin((time / 81) * Math.PI * 2 + bobParams.pz) * bobParams.az
-      groupRef.current.position.set(
-        position[0] + dx,
-        position[1] + dy,
-        position[2] + dz,
-      )
+      // showing it, and where a tap looks for it.
+      bobbing(position, seed, bobAmplitude, clock.elapsedTime, groupRef.current.position)
       // During T1→T2 every star starts as the point it was in T1's sky and swells
       // to the size it is drawn at here, as the player's own sun does.
       let size = (scene.userData.starSwell ?? STAR_SWELL) / STAR_SWELL
@@ -300,6 +277,7 @@ export function FieldStarSystem({
           widthJitter={0.25}
           particleSize={0.36 * effRadius}
           freshStart={wolfRayetFresh}
+          gust={gust}
         />
         )
       ) : (

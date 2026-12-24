@@ -97,7 +97,19 @@ What strengthens a tap shows in it: Stellar Coupling adds motes and, with each l
 ### Tier 2 — Stellar Neighborhood
 **Scene:** Your star is now a single bright point with bloom halo, off-center. Several other stars hang nearby in 3D space. A faint gas medium connects them — interstellar dust as a translucent shader-driven volume.
 
-**Tap reactivity:** Gold motes start under the finger, curve around the player's own sun, which now sits off to one side, and fall into it. (Answers to what is touched, as in T1, are still to come.)
+**Tap reactivity:** White-gold motes with short trails start under the finger, curve around the player's own sun, which now sits off to one side, and fall into it, each ending in a flash that is small next to the sun. A new T2 begins where a finished T1 leaves off, so nothing seems lost at the tier-up.
+
+What is touched answers, as in T1:
+- *The sun* — it flares where it was touched and throws matter up to one side, which falls back. The planets, belts and comet around it still answer as they did in T1, small.
+- *Any other star* — it flares in its own color, and motes of that color are thrown up from it and stream across to our sun, however far away it is.
+- *A Wolf-Rayet star* — a ragged shell of its wind is blown off and thins out as it grows. Quick taps leave several, one outside the other, as around the real WR 140.
+- *A brown dwarf* — it glows up like an ember that is blown on, and dies down again.
+- *The open cluster* — the stars near the finger sparkle one after the other, and each lets go of a few blue-white motes.
+- *Gas between two stars* — it surges along the stream and lights up the star it lands on. So it does when the star that loses it is touched.
+- *The edge of the Local Bubble* — a wave runs around the shell to the far side, and blue motes come off the wall.
+- *Nothing in particular* — the motes alone.
+
+What strengthens a tap shows in it: Microlensing adds motes and lengthens their trails, and bends the light of a star far behind around whatever star was touched, into arcs that close to a ring and open again. With Binary Partner the motes travel two by two, one circling the other. Each Wolf-Rayet Star turns them hotter, from gold to blue-white. With Moving Group they all travel side by side. A tap's mass is the same whatever it touches.
 
 **What each upgrade does:**
 - *Stellar Kinematics* — a faint blue-white beam from every star along its own motion, no two alike, longer with each level.

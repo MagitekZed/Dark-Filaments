@@ -5,14 +5,14 @@ import { sparkTexture } from './discTexture'
 import { Star } from './Star'
 import { Swell } from './Swell'
 import { useGlide } from '../hooks/useGlide'
+import { ANSWERS, surgeAt } from './neighbourhood/answers'
+import { COMPANION, COMPANION_TILT, companionTurned, PAIR, STREAMS } from './neighbourhood/gasStream'
 
 interface RocheLobeOverflowProps {
-  /** Accretor (e.g., the player star) — receives the mass. */
-  accretorPos: [number, number, number]
-  accretorRadius: number
-  /** Donor — overflowing star, source of the mass stream. This component
-   *  draws the stream only, neither of the stars. */
-  donorPos: [number, number, number]
+  /** Which of the two in STREAMS. This component draws the stream only, neither of
+   *  the stars. */
+  stream: number
+  /** Of the overflowing star, the source of the gas. */
   donorRadius: number
   /** Current RLO upgrade level, 0..99. */
   level: number
@@ -40,7 +40,6 @@ const BASE_PARTICLE_COUNT = 900  // particles at L25 baseline (more for vortex d
 const FULL_LENGTH         = 2.3  // of the stream those are for
 const STREAM_FLOW_PERIOD  = 1.4  // seconds per particle traversal
 const COMES_UP_S          = 4    // for new gas to reach its full light
-const STREAM_BOW          = 0.35 // perpendicular curve amount (× binary distance)
 const PARTICLE_SIZE       = [0.12, 0.2] // at level 1 and from level 25
 // Vortex shape: particles disperse around the donor and funnel toward
 // the accretor. Radius starts wide and tapers via (1-t)^TAPER_POWER.
@@ -50,35 +49,10 @@ const VORTEX_TAPER_POWER  = 1.6  // how aggressively the cone narrows
 const VORTEX_SWIRL_HZ     = 0.4  // global rotation rate
 const VORTEX_TWIST        = 2.5  // additional angular sweep per unit t
 
-export function RocheLobeOverflow({
-  accretorPos,
-  accretorRadius,
-  donorPos,
-  donorRadius,
-  level,
-  fresh,
-}: RocheLobeOverflowProps) {
+export function RocheLobeOverflow({ stream, donorRadius, level, fresh }: RocheLobeOverflowProps) {
   const pointsRef = useRef<THREE.Points>(null)
   const texture = useMemo(() => sparkTexture(), [])
-
-  // Geometry of the stream path — recomputed only when star positions change.
-  const path = useMemo(() => {
-    const ap = new THREE.Vector3().fromArray(accretorPos)
-    const dp = new THREE.Vector3().fromArray(donorPos)
-    const dir = new THREE.Vector3().subVectors(ap, dp).normalize()
-    // Start just outside the donor's surface on the side facing accretor.
-    const start = dp.clone().addScaledVector(dir, donorRadius * 1.05)
-    // End just outside the accretor's surface on the side facing donor.
-    const end = ap.clone().addScaledVector(dir, -accretorRadius * 1.05)
-    const dist = start.distanceTo(end)
-    const mid = start.clone().add(end).multiplyScalar(0.5)
-    // Bow direction: perpendicular to binary axis (world-up × dir gives
-    // a perpendicular pointing roughly upward in scene space).
-    const worldUp = new THREE.Vector3(0, 1, 0)
-    const perp = new THREE.Vector3().crossVectors(worldUp, dir).normalize()
-    const control = mid.clone().addScaledVector(perp, dist * STREAM_BOW)
-    return { start, end, control, dist }
-  }, [accretorPos, accretorRadius, donorPos, donorRadius])
+  const path = STREAMS[stream]
 
   // Particle count from level, for as much gas per length however far apart the
   // two are.
@@ -173,6 +147,7 @@ export function RocheLobeOverflow({
     const light = lightNow(delta)
     const material = pointsRef.current.material as THREE.PointsMaterial
     material.size = sizeNow(delta)
+    const surges = ANSWERS.streams[stream]
     const comesUp = Math.min(delta, 0.1) / COMES_UP_S
 
     for (let i = 0; i < particleCount; i++) {
@@ -218,7 +193,7 @@ export function RocheLobeOverflow({
       // (gas heating up as Kepler velocities increase / shock-impact),
       // and per-particle jitter adds bright sparkles in the mix.
       lit[i] = Math.min(1, (lit[i] ?? 0) + comesUp)
-      const brightness = 2.2 * (0.45 + 0.55 * t) * light * THREE.MathUtils.smoothstep(lit[i], 0, 1) * brightnessJitter[i]
+      const brightness = 2.2 * (0.45 + 0.55 * t) * light * THREE.MathUtils.smoothstep(lit[i], 0, 1) * brightnessJitter[i] * surgeAt(surges, t)
       colArr[i * 3 + 0] = 1.00 * brightness
       colArr[i * 3 + 1] = 0.70 * brightness
       colArr[i * 3 + 2] = 0.32 * brightness
@@ -257,35 +232,22 @@ export function RocheLobeOverflow({
   )
 }
 
-const HOST_AT: [number, number, number] = [0, 0, 0]
-const COMPANION_AT: [number, number, number] = [1.25, 0, 0]
-const COMPANION_RADIUS = 0.1
-const CIRCLES_IN_S = 75
-const ORBIT_TILT: [number, number, number] = [0.35, 0, 0.2]
-
 /** The small hot star that circles a swollen one and draws its gas over. Mount it
  *  inside the swollen star's group. */
 export function CloseCompanion({ hostRadius, level, fresh }: { hostRadius: number; level: number; fresh: boolean }) {
   const orbit = useRef<THREE.Group>(null)
   useFrame(({ clock }) => {
-    if (orbit.current) orbit.current.rotation.y = (clock.elapsedTime / CIRCLES_IN_S) * Math.PI * 2
+    if (orbit.current) orbit.current.rotation.y = companionTurned(clock.elapsedTime)
   })
   return (
-    <group rotation={ORBIT_TILT}>
+    <group rotation={COMPANION_TILT}>
       <group ref={orbit}>
-        <group position={COMPANION_AT}>
+        <group position={COMPANION.position}>
           <Swell fresh={fresh}>
-            <Star radius={COMPANION_RADIUS} temperature={0.95} brightness={1.6} />
+            <Star radius={COMPANION.radius} temperature={COMPANION.temperature} brightness={1.6} />
           </Swell>
         </group>
-        <RocheLobeOverflow
-          accretorPos={COMPANION_AT}
-          accretorRadius={COMPANION_RADIUS}
-          donorPos={HOST_AT}
-          donorRadius={hostRadius}
-          level={level}
-          fresh={fresh}
-        />
+        <RocheLobeOverflow stream={PAIR} donorRadius={hostRadius} level={level} fresh={fresh} />
       </group>
     </group>
   )

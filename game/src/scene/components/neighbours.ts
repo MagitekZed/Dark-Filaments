@@ -82,6 +82,8 @@ export const FIELD_STARS: FieldStar[] = [
 /** Each Wolf-Rayet level promotes the next of these: the one beside the sun, which
  *  is small enough not to outshine it, then the two hottest of the far ones. */
 export const WOLF_RAYET_HOSTS = [12, 11, 10];
+/** Each is drawn this much larger than the star it was. */
+export const WOLF_RAYET_SWELL = 1.55;
 
 /** The star whose close companion Roche Lobe Overflow gives away. */
 export const ROCHE_LOBE_HOST = 13;
@@ -89,5 +91,41 @@ export const ROCHE_LOBE_HOST = 13;
 /** Just above the sun, in frame from every side on every screen shape. */
 export const FIRST_BROWN_DWARF: [number, number, number] = [-1.9, 3.4, 5.2];
 
+/** One per level. The others are farther out, so a narrow screen meets them as it circles. */
+export const BROWN_DWARFS: [number, number, number][] = [
+  FIRST_BROWN_DWARF, // just above the sun
+  [11, 7, 4], // upper right
+  [-15, -3, 6], // lower left
+  [-10, 6, 10], // upper left
+  [12, -4, 14], // lower right
+];
+
+/** The star beside the player's own, once Binary Partner is owned. */
+export const PARTNER = { position: [-3.0, 1.4, 3.0] as [number, number, number], radius: 0.28, temperature: 0.30 };
+
 /** The stars that turn out to share one motion. */
 export const MOVING_GROUP = [0, 2, 3, 6, 8, 12, 13];
+
+type Point = { x: number; y: number; z: number };
+
+/** A number in [0, 1), always the same for the same two. */
+export function pseudoRandom(seed: number, salt: number): number {
+  const x = Math.sin(seed * 374.761 + salt * 51.937) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/** How far a field star strays from its place, and the seconds each way takes. */
+export const BOB = 0.18, BOB_SECONDS = [45, 63, 81] as const;
+
+/** Where a star that drifts to and fro about `anchor` is at a time on the shared clock:
+ *  three slow swings that never fall into step, each star in its own time. */
+export function bobbing<Out extends Point>(anchor: readonly [number, number, number], seed: number, amplitude: number, t: number, out: Out): Out {
+  const time = t + pseudoRandom(seed, 1) * 30;
+  const swing = (i: number) => Math.sin((time / BOB_SECONDS[i] + pseudoRandom(seed, i + 1)) * Math.PI * 2) * amplitude * (0.8 + pseudoRandom(seed, i + 4) * 0.5);
+  out.x = anchor[0] + swing(0);
+  out.y = anchor[1] + swing(1) * 0.6;
+  out.z = anchor[2] + swing(2);
+  return out;
+}
+/** Of each star in FIELD_STARS. */
+export const seedOf = (star: number) => star + 1;
