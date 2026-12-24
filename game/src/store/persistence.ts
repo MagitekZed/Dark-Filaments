@@ -15,8 +15,9 @@
 //            the save's own date says how long the universe was alone (decideBoot).
 //   Two tabs Only the tab being played writes. A tab that is hidden, or that sees
 //            another one save while the player is not in it, steps aside. Back in
-//            front it takes up again, from the other tab's save if there is one. A save
-//            it cannot read is a newer version's: it is left alone, and nothing is written.
+//            front it takes up again, from the other tab's save if there is one.
+//   Versions A save written by a newer version of the game is left alone, and nothing is
+//            written over it. Any other save that cannot be read is cleared at the start.
 //
 // The pure decision logic (decideBoot) is factored out so it is unit-testable in
 // Node without a real localStorage; this file needs a browser.
@@ -44,7 +45,7 @@ import {
 // The PURE boot decision lives in bootDecision.ts (no DOM / worker / localStorage)
 // so it is Node-testable in isolation; persistence.ts (this file) owns the impure
 // lifecycle around it.
-import { decideBoot, type BootDecision } from './bootDecision';
+import { decideBoot, NEWER_SAVE, type BootDecision } from './bootDecision';
 
 const AUTOSAVE_INTERVAL_MS = 10_000;
 
@@ -71,8 +72,10 @@ export function boot(): BootDecision {
   onSave(handleSave);
 
   const decision = startFrom(readLocalSave());
-  // A save that cannot be read is cleared, so that it does not pass for another tab's.
-  if (decision.mode === 'fresh') clearLocalSave();
+  // Treated as another tab's: this one has no say over it.
+  if (decision.reason === NEWER_SAVE) playing = false;
+  // Cleared, or it would pass for another tab's too.
+  else if (decision.mode === 'fresh') clearLocalSave();
 
   bindLifecycle();
   return decision;
@@ -81,7 +84,7 @@ export function boot(): BootDecision {
 // startFrom — the universe goes on from this save, with the time it was alone.
 function startFrom(stored: SavePayloadV5 | null): BootDecision {
   const decision = decideBoot(stored && JSON.stringify(stored));
-  ownSave = stored?.savedAt;
+  ownSave = decision.mode === 'restore' ? stored?.savedAt : undefined;
   sendInit({
     type: 'INIT',
     state: decision.state,

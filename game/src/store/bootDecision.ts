@@ -18,6 +18,9 @@ import type { EngineState } from '../engine';
 // device whose clock is wrong by years.
 export const MAX_OFFLINE_SEC = 30 * 24 * 60 * 60; // 30 days
 
+/** The reason given for a save that a newer version of the game has written. */
+export const NEWER_SAVE = 'refused:newer_save_version';
+
 export interface BootDecision {
   mode: 'restore' | 'fresh';
   state: EngineState | null; // restore → the saved game state; fresh → null

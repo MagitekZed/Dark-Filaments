@@ -24,7 +24,7 @@ import { describe, it, expect } from 'vitest';
 // cannot type-check. bootDecision.ts imports only pure engine code, so the test
 // build graph stays DOM-free. (persistence.ts re-exports decideBoot for the
 // app's convenience, but the test goes to the source module.)
-import { decideBoot, MAX_OFFLINE_SEC } from '../../store/bootDecision';
+import { decideBoot, MAX_OFFLINE_SEC, NEWER_SAVE } from '../../store/bootDecision';
 import * as save from '../../engine/save';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -145,6 +145,12 @@ describe('persistence.decideBoot — restore vs fresh', () => {
       expect(d.mode, 'version ' + v + ' must be fresh').toBe('fresh');
       expect(d.state).toBeNull();
     }
+  });
+
+  it('says when the save is a newer version\'s, so that it can be left alone', () => {
+    const reason = (version: number) => decideBoot(JSON.stringify({ ...JSON.parse(v5SaveString(0)), version })).reason;
+    expect(reason(6)).toBe(NEWER_SAVE);
+    expect(reason(4)).not.toBe(NEWER_SAVE);
   });
 
   // -------------------------------------------------------------------------

@@ -3,10 +3,12 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  activeUpgradesFor, applyBuy, applyClick, applyTick, applyTierUp, deriveSnapshot, freshEngineState,
+  activeUpgradesFor, applyBuy, applyClick, applyTick, applyTierUp, computeLiveRates, deriveSnapshot, freshEngineState,
+  prepareReInit,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS as P } from '../../engine/data';
 import { cost } from '../../engine/core';
+import { UPGRADES } from '../../engine';
 import type { EngineState, Upgrade } from '../../engine';
 
 type Pick = (lit: Upgrade[], s: EngineState) => Upgrade;
@@ -53,5 +55,40 @@ describe('a player who buys whatever is lit', () => {
 
   it('cannot make T3 run away by staying three days more', () => {
     expect(play(PLAYERS['the first lit card'], 72).peakT3).toBeLessThan(1e10);
+  });
+});
+
+describe('a save with more levels than can be owned now', () => {
+  const rates = (s: EngineState) => computeLiveRates(s, activeUpgradesFor(s.currentTier), P);
+  const FULL = Object.fromEntries(UPGRADES.filter((u) => u.tier === 3).map((u) => [u.name, u.maxLevels]));
+  const OVER = { ...FULL, 'Population II': 60, Subhalo: 30 };
+  const inT3 = (levels: Record<string, number>): EngineState => {
+    const s = freshEngineState(1);
+    for (const u of UPGRADES) if (u.tier < 3) s.levels[u.name] = Math.min(u.maxLevels, 5);
+    while (s.currentTier < 3) {
+      s.consolidation = s.consolidationThreshold;
+      applyTierUp(s);
+    }
+    return { ...s, consolidation: s.consolidationThreshold, levels: { ...s.levels, ...levels } };
+  };
+
+  it('is cut to the limits, and T3 earns what a full T3 earns', () => {
+    const { state } = prepareReInit(inT3(OVER), 0);
+    expect(state.levels).toEqual(inT3(FULL).levels);
+    expect(rates(state)).toEqual(rates(inT3(FULL)));
+  });
+
+  it('hands on no more than that to T4 either', () => {
+    const over = inT3(OVER), full = inT3(FULL);
+    applyTierUp(over);
+    applyTierUp(full);
+    expect(rates(over).mps).toBeGreaterThan(10 * rates(full).mps);
+    expect(prepareReInit(over, 0).state.carry).toEqual(full.carry);
+  });
+
+  it('changes nothing in any other save', () => {
+    const s = inT3({ Subhalo: 10 });
+    s.carry.carryMps += 1;
+    expect(prepareReInit(s, 0).state).toEqual(s);
   });
 });

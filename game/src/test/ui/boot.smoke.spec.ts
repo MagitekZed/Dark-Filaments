@@ -1,6 +1,6 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Three tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// Four tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
 // `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
@@ -16,6 +16,8 @@
 //
 // A purchase outlives a page that is thrown away, and an older tab goes on from it.
 // A save it cannot read it leaves alone, and keeps its own universe on screen.
+//
+// A newer version's save is still there after this one was opened and played.
 //
 // DETERMINISM: the prod build has NO dev tools (tree-shaken), so we cannot use
 // TIME_SKIP / tier-skip to reach the consolidation gate. Instead we SEED a v5
@@ -293,4 +295,19 @@ test('a purchase outlives a page thrown away, and an older tab goes on from it',
   await older.waitForTimeout(500);
   const kept = await older.evaluate((key) => window.localStorage.getItem(key), LOCAL_KEY);
   expect(JSON.parse(kept!)).toMatchObject({ version: 6 });
+});
+
+test("a newer version's save survives a visit from this one", async ({ page }) => {
+  const theirs = JSON.stringify({ ...seedPayload(Date.now()), version: 6 });
+  await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [LOCAL_KEY, theirs]);
+  await page.goto('/');
+  await page.getByRole('button', { name: /begin/i }).click();
+  await expect(page.locator('.dfui-mass-text').first()).toBeVisible({ timeout: 15_000 });
+  // Enough for the first Solar Wind; a purchase is saved at once.
+  for (let i = 0; i < 12; i++) await page.locator('canvas').click({ position: { x: 200, y: 200 } });
+  await page.locator('.dfui-upgrade-hit').click();
+  await cardNamed(page, BUY_UPGRADE).click();
+  await expect(cardNamed(page, BUY_UPGRADE).locator('.dfui-card-level')).toHaveText('L1', { timeout: 10_000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), LOCAL_KEY)).toBe(theirs);
 });

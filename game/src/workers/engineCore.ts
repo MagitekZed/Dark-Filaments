@@ -103,12 +103,35 @@ export function cloneEngineState(s: EngineState, now: number = Date.now()): Engi
   };
 }
 
+// What every tier below `tier` hands on: the RAW Σ self·syn floors and the cumulative
+// all-mult products, composed from the full levels map (Option C "no frozen floors").
+// The live loop re-multiplies the floors by the live all-mult every tick via
+// core.computeRates, so later-tier multipliers amplify earlier contributions exactly as
+// the load-bearing carry rule demands.
+function carryInto(tier: number, s: EngineState): Carry {
+  const { carry, carryMps, carryMpc, carryAps } = runner.composeCarryChain(
+    { mass: s.mass, levels: s.levels },
+    tier, UPGRADES, { baseMpc: DEFAULT_PARAMS.baseMpc }, core,
+  );
+  return { ...carry, carryMps, carryMpc, carryAps };
+}
+
+// A save can be older than an upgrade's limit. Levels past it cannot be owned, so they
+// go, and with them what they had added to the carry. Mutates s.
+function cutToLimits(s: EngineState): EngineState {
+  const over = UPGRADES.filter((u) => (s.levels[u.name] || 0) > u.maxLevels);
+  for (const u of over) s.levels[u.name] = u.maxLevels;
+  if (over.some((u) => (u.tier ?? 1) < s.currentTier)) s.carry = carryInto(s.currentTier, s);
+  return s;
+}
+
 export interface PrepareReInitResult {
   state: EngineState;
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }
 
-// prepareReInit — PURE re-INIT / offline-handoff helper (§4.3 / §12.1).
+// prepareReInit — PURE re-INIT / offline-handoff helper (§4.3 / §12.1). Every stored
+// universe comes in through here.
 //
 // Given an incoming saved state and an offline-window length in seconds, accrue
 // the window in one step and return the post-window state plus a welcome-back
@@ -133,7 +156,7 @@ export function prepareReInit(
   if (state == null) {
     return { state: freshEngineState(now), offlineReturn: null };
   }
-  const cloned = cloneEngineState(state, now);
+  const cloned = cutToLimits(cloneEngineState(state, now));
   const sec = Math.floor(offlineSec);
   if (!Number.isFinite(sec) || sec <= 0) {
     return { state: cloned, offlineReturn: null };
@@ -249,8 +272,7 @@ export type TierUpOutcome =
   | { ok: false; reason: 'gate-closed' | 'max-tier' };
 
 // applyTierUp — PURE consolidation-gate commit. Recomposes carry across ALL
-// prior tiers via runner.composeCarryChain (the clean cross-tier path, not the
-// prototype's immediate-prior chaining), advances the tier, resets
+// prior tiers (carryInto), advances the tier, resets
 // consolidation, opens a new tier snapshot. Mutates s.
 export function applyTierUp(s: EngineState): TierUpOutcome {
   const maxTier = maxTierFor(UPGRADES);
@@ -268,23 +290,7 @@ export function applyTierUp(s: EngineState): TierUpOutcome {
     oldSnap.massAtEnd = s.mass;
     oldSnap.levelsAtEnd = Object.assign({}, s.levels);
   }
-  // Recompose carry across T1..toTier-1 from the full levels map (Option C
-  // "no frozen floors"): cumulative all-mult products + RAW Σ self·syn floors.
-  // The live loop re-multiplies floors by the live all-mult every tick via
-  // core.computeRates, so later-tier multipliers amplify earlier contributions
-  // exactly as the load-bearing carry rule demands.
-  const cp = runner.composeCarryChain(
-    { mass: s.mass, levels: s.levels },
-    toTier, UPGRADES, { baseMpc: DEFAULT_PARAMS.baseMpc }, core,
-  );
-  s.carry = {
-    allMps: cp.carry.allMps,
-    allMpc: cp.carry.allMpc,
-    allAps: cp.carry.allAps,
-    carryMps: cp.carryMps,
-    carryMpc: cp.carryMpc,
-    carryAps: cp.carryAps,
-  };
+  s.carry = carryInto(toTier, s);
   s.currentTier = toTier;
   s.consolidationThreshold = consolidationThresholdForTier(toTier);
   s.consolidation = 0;
