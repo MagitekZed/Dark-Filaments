@@ -185,7 +185,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
         // Shader variants depend on the bound target, so compile against the one
         // the layer will really be drawn into.
         const bound = gl.getRenderTarget();
-        gl.setRenderTarget(composer.readBuffer);
+        gl.setRenderTarget(layers.target);
         const compiling = gl.compileAsync(incoming.scene, incoming.camera);
         gl.setRenderTarget(bound);
         const ready = () => { started.compiled = true; };

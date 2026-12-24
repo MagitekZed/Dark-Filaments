@@ -80,7 +80,7 @@ varying vec3 vNormal, vToEye;
 varying float vX;
 void main() {
   // Faintest looked straight through, and gone again before the very edge.
-  float flat_on = abs(dot(normalize(vNormal), normalize(vToEye)));
+  float flat_on = min(1.0, abs(dot(normalize(vNormal), normalize(vToEye))));
   float lit = pow(1.0 - flat_on, 3.0) * smoothstep(0.0, 0.5, flat_on) * 0.5 * (1.0 - smoothstep(-0.6, 2.4, vX));
   gl_FragColor = vec4(mix(vec3(0.34, 0.40, 1.0), vec3(0.52, 0.26, 0.95), smoothstep(-1.0, 2.0, vX)) * lit * uLit, 1.0);
 }

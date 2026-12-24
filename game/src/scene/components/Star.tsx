@@ -193,8 +193,9 @@ const CORONA_FRAGMENT = /* glsl */`
 
   void main() {
     vec3 viewDir = normalize(cameraPosition - vPosition);
-    // strongest at the silhouette, fades toward facing-camera surface
-    float fresnel = 1.0 - max(0.0, dot(vNormal, viewDir));
+    // strongest at the silhouette, fades toward facing-camera surface; clamped, since
+    // between the corners a normal can come out a hair too long
+    float fresnel = 1.0 - clamp(dot(vNormal, viewDir), 0.0, 1.0);
     // tighter falloff (pow 3.5 vs 2.5) → narrower corona band hugging
     // the silhouette, leaves more empty space for prominences to read in
     float alpha = pow(fresnel, 3.5);

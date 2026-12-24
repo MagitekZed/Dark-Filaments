@@ -112,7 +112,8 @@ export function CosmicCanvas() {
         dpr={[1, 2]}
         // logarithmicDepthBuffer intentionally OFF (see header note) — standard
         // depth is consistent across built-in + custom-shader materials.
-        gl={{ antialias: true }}
+        // LayerPass smooths the edges; the canvas only gets the finished picture.
+        gl={{ antialias: false }}
       >
         <color attach="background" args={['#000']} />
 
