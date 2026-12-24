@@ -65,6 +65,8 @@ export const arcsAt = (a: number, t: number) => THREE.MathUtils.smoothstep(0.5 +
 /** The cloud's own shape, and how far its stars are drawn to a finger at the distance the
  *  tier is seen from. */
 const CLOUD = new THREE.Vector3(1, 0.72, 0.9).multiplyScalar(0.97 * DSPH_RADIUS), REACH = 5.2, SEEN_FROM = 55;
+/** How far out the cloud is so bright that nothing shows through it. */
+const CORE = 0.35 * DSPH_RADIUS;
 /** Motes start at least so far from the well, or there would be nothing to see of their
  *  fall; and at least so far from the camera, which begins inside the cloud. */
 const FALLS_FROM = 6.5, NOT_NEARER = 7;
@@ -98,9 +100,9 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
     // Both ends thin out to nothing.
     for (let k = Math.ceil(cells * 0.07); k < cells * 0.92; k++) {
       const s = under.see(alongStream(STREAMS[name], k / cells, p));
-      // Its far side can hardly be made out through the cloud.
-      const behind = s.depth > well.depth && Math.hypot(s.sx - well.sx, s.sy - well.sy) < 0.8 * DSPH_RADIUS * well.unit;
-      if (!behind && s.away < (best?.away ?? Infinity)) [best, cell] = [s, k];
+      // Behind the bright core it cannot be made out.
+      const lost = s.depth > well.depth && Math.hypot(s.sx - well.sx, s.sy - well.sy) < CORE * well.unit;
+      if (!lost && s.away < (best?.away ?? Infinity)) [best, cell] = [s, k];
     }
     // A long thing to miss: half the slack is enough.
     if (best) under.consider({ what: 'stream', name, cell, ...here }, best, 0.6 * wide - under.slack / 2 / best.unit);
@@ -125,6 +127,9 @@ const COMPANION_SWINGS = [1.7], LENS_SWINGS = [1.3];
 /** Taps closer together than this along the ring are one place, in radians. */
 const SAME_ARC = 0.3;
 
+/** Seconds over which taps are counted. */
+const LATELY = 0.6;
+
 interface Flex extends Spot { angle: number; aim: number }
 
 export const ANSWERS = {
@@ -140,8 +145,10 @@ export const ANSWERS = {
   fed: new THREE.Vector2(),
   /** 1, or less to keep everything nearer its place. */
   moves: { value: 1 },
-  /** About how many taps still have motes on their way. */
+  /** How many taps there were in the last LATELY seconds, more or less. */
   busy: 0,
+  /** The same, following slowly, as what still falls does. */
+  crowd: 0,
 };
 
 /** Carries every answer on by dt seconds. */
@@ -161,7 +168,8 @@ export function stepAnswers(dt: number, moves = 1): void {
     ANSWERS.lens.value[i].set(s.angle, s.swings[0].x * moves, s.light.value, 0);
   });
   ANSWERS.fed.multiplyScalar(Math.exp(-dt / 0.5));
-  ANSWERS.busy *= Math.exp(-dt / 2.5);
+  ANSWERS.busy *= Math.exp(-dt / LATELY);
+  ANSWERS.crowd += (ANSWERS.busy - ANSWERS.crowd) * (1 - Math.exp(-dt / 1.5));
 }
 const angleBetween = (a: number, b: number) => ((((a - b) % TURN) + TURN * 1.5) % TURN) - Math.PI;
 
@@ -173,7 +181,7 @@ export function feedWell(): void {
 }
 
 function answer(touch: Touch): void {
-  // The streams that cross the cloud pass well in front of it.
+  // A stream crosses the cloud well in front of its stars, or well behind them.
   if (touch.inCloud && touch.what !== 'stream') leanTo(touch.at, touch.reach);
   switch (touch.what) {
     case 'pulsator': ANSWERS.pulsators[touch.star].held = HELD; break;
@@ -196,6 +204,16 @@ const AMBER: Rgb = [1.0, 0.60, 0.26];
 const FILE = 0.055;
 const FALL_STEP = 1 / 60;
 
+/** About as many motes as are on their way at once, if they fall for so many seconds. */
+const MOST_MOTES = 120, FALLS = 4.5;
+/** With more than this on their way, the oldest would be given up. */
+export const TOO_MANY = 220;
+
+/** How many motes the next tap may have. The faster the taps, the fewer each one gets, so
+ *  that none has to be given up before it reaches the well, and they do not run together
+ *  into one white light. */
+export const roomForMotes = (): number => (MOST_MOTES * LATELY) / (FALLS * (1 + ANSWERS.busy));
+
 const between = (a: number, b: number) => a + (b - a) * Math.random();
 const anyWay = (out: THREE.Vector3) => out.set(between(-1, 1), between(-1, 1), between(-1, 1));
 
@@ -208,12 +226,20 @@ function fallOn(m: Mote, seconds: number): void {
   }
 }
 
-/** To one side of the well as the camera sees it, and just so fast that a fall that starts
- *  this way curves once around it. */
+/** From anywhere here, a fall that starts out across it this fast goes past the well once,
+ *  turns back and ends there: three quarters of the way around it, in 2.5 to 6 seconds. A
+ *  little faster, and it would circle on for as long again. */
+const PAST = 4;
+
+/** How far a mote has run along something: off fast, and slower until after `time` seconds it
+ *  leaves it at that speed. */
+const run = (speed: number, age: number, time: number) => (speed - ((speed - PAST) * age) / (2 * time)) * age;
+
+/** Across the fall, to one side of the well as the camera sees it. */
 function pastTheWell(from: THREE.Vector3, eye: THREE.Vector3): THREE.Vector3 {
   const sight = from.clone().sub(eye).normalize(), way = new THREE.Vector3().crossVectors(sight, from);
   if (way.length() < 2.5) way.crossVectors(sight, anyWay(q));
-  return way.setLength(1.6 * Math.sqrt(from.length()) * (Math.random() < 0.5 ? -1 : 1));
+  return way.setLength(Math.random() < 0.5 ? -PAST : PAST);
 }
 
 /** Lets what was touched answer. Returns how each mote of the tap sets out from it.
@@ -248,7 +274,7 @@ export function touched(touch: Touch, eye: THREE.Vector3, stream: boolean): (mot
       const near = middle.clone().addScaledVector(in_, 0.75 * radius);
       // Draco is seen against the cloud, where amber motes would be lost.
       const tint = touch.name === 'Draco Dwarf' ? null : AMBER;
-      if (stream) return inFile(near, pastTheWell(near, eye).multiplyScalar(0.55).addScaledVector(in_, 4), tint);
+      if (stream) return inFile(near, pastTheWell(near, eye).multiplyScalar(0.75).addScaledVector(in_, 4), tint);
       return (m) => {
         m.tint = tint;
         m.pos.copy(middle).addScaledVector(in_, between(0.1, 0.9) * radius).addScaledVector(anyWay(q), 0.35 * radius);
@@ -259,18 +285,18 @@ export function touched(touch: Touch, eye: THREE.Vector3, stream: boolean): (mot
       // With the ripple, along the stream both ways, and off it one by one.
       const spec = STREAMS[touch.name], cells = streamLength(spec) / CELL;
       return (m) => {
-        const way = sent % 2 ? 1 : -1, speed = between(8, 13), aside = anyWay(new THREE.Vector3()).multiplyScalar(0.25 * spec.width), head = sent++ * 0.12;
-        m.carriedFor = between(0.45, 1.15);
-        m.carry = (_, age, out) => void alongStream(spec, (touch.cell + (way * (head + speed * age)) / CELL) / cells, out).add(aside);
+        const way = sent % 2 ? 1 : -1, speed = between(5, 15), time = between(0.45, 1.15), aside = anyWay(new THREE.Vector3()).multiplyScalar(0.25 * spec.width), head = sent++ * 0.12;
+        m.carriedFor = time;
+        m.carry = (_, age, out) => void alongStream(spec, (touch.cell + (way * (head + run(speed, age, time))) / CELL) / cells, out).add(aside);
       };
     }
     case 'lens': {
       // Along the bent light first, on both sides of the finger.
       const facing = SHOWN.lensFacing.clone();
       return (m) => {
-        const way = sent % 2 ? 1 : -1, turns = between(5, 9) / LENS_RADIUS, head = (sent++ * 0.1) / LENS_RADIUS, wide = between(-0.3, 0.3);
-        m.carriedFor = between(0.35, 0.8);
-        m.carry = (_, age, out) => void onRing(touch.angle + way * (head + turns * age), facing, out).multiplyScalar(1 + wide / LENS_RADIUS);
+        const way = sent % 2 ? 1 : -1, speed = between(6, 12), time = between(0.35, 0.8), head = sent++ * 0.1, wide = between(-0.3, 0.3);
+        m.carriedFor = time;
+        m.carry = (_, age, out) => void onRing(touch.angle + (way * (head + run(speed, age, time))) / LENS_RADIUS, facing, out).multiplyScalar(1 + wide / LENS_RADIUS);
       };
     }
     case 'cloud':

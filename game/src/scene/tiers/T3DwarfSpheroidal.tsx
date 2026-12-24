@@ -19,7 +19,6 @@
 
 import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MathUtils } from 'three'
 import { DeepStarfield } from '../components/DeepStarfield'
 import { MidStarfield } from '../components/MidStarfield'
 import { DSPH_NEAREST, DSPH_STAR_SIZE, DwarfSpheroidalCloud } from '../components/DwarfSpheroidalCloud'
@@ -30,7 +29,7 @@ import { SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
 import { lightCurve } from '../components/dwarf/pulsators'
-import { ANSWERS, DRACO_LENS_RADIUS, FALL, feedWell, LENS_RADIUS, stepAnswers, touched, whatIsTouched } from '../components/dwarf/touches'
+import { ANSWERS, DRACO_LENS_RADIUS, FALL, feedWell, LENS_RADIUS, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
 import { COMPANIONS, DSPH_RADIUS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { prefersReducedMotion } from '../stage/reducedMotion'
@@ -60,15 +59,10 @@ const TAP = {
   glow: { width: 16, color: [0.12, 0.155, 0.22] },
 } as const
 
-const { clamp } = MathUtils
-
 /** Levels of RR Lyrae by which half of what it can do to a tap is there. */
 const HALF_AT = 6
 /** Seconds of path behind a mote: before any RR Lyrae, and what all its levels can add. */
 const FIRST_TRAIL = 0.07, LONGER_TRAIL = 0.17
-/** About as many motes as are ever on their way at once. The faster the taps, the fewer
- *  each one gets, or they would run together into one white light. */
-const MOST_MOTES = 80
 /** Seconds from one beat of a tap's light to the next. */
 const BEAT = 1.15
 /** A clear blue, which no star here has. */
@@ -93,9 +87,11 @@ function useTaps(pulsators: number, stream: boolean) {
       const { pulsators, stream } = owned.current, strong = pulsators / (pulsators + HALF_AT)
       const beats = pulsators > 0 ? 0.45 + 0.4 * strong : 0
       // Around the well they are close together: many share their light.
-      const alone = 0.2 + 0.65 * Math.exp(-ANSWERS.busy / 9)
+      const alone = 0.2 + 0.65 * Math.exp(-ANSWERS.crowd / 2.2)
+      const motes = Math.min(TAP.particlesPerTap + 12 * strong, roomForMotes())
       return {
-        more: Math.round(clamp(MOST_MOTES / ANSWERS.busy, 2, TAP.particlesPerTap + 12 * strong)) - TAP.particlesPerTap,
+        // The fastest auto-click leaves less than one to a tap: then some have none.
+        more: Math.floor(motes + Math.random()) - TAP.particlesPerTap,
         // One behind the other, their trails would make a solid line.
         trail: (FIRST_TRAIL + LONGER_TRAIL * strong) * (stream ? 0.45 : 1),
         size: (1.35 + 0.25 * strong) * (stream ? 0.75 : 1),
@@ -107,7 +103,7 @@ function useTaps(pulsators: number, stream: boolean) {
         together: 0,
       }
     }
-    return { answer, power, onLand: feedWell, glow: undefined, softCapAlive: 110 }
+    return { answer, power, onLand: feedWell, glow: undefined, softCapAlive: TOO_MANY }
   }, [plain])
 }
 

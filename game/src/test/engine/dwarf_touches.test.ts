@@ -5,7 +5,7 @@ import { alongStream, COMPANIONS, STREAMS, streamLength } from '../../scene/comp
 import { patches, rippling, swelling, tidal } from '../../scene/components/dwarf/answering';
 import { leaningPoints, leanOf, leanTo } from '../../scene/components/dwarf/lean';
 import { CELL, Ripples } from '../../scene/components/dwarf/ripples';
-import { ANSWERS, arcsAt, FALL, LENS_RADIUS, PULSATORS, SHOWN, stepAnswers, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
+import { ANSWERS, arcsAt, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
 import type { Mote } from '../../scene/feedback/mote';
 
 const W = 1280, H = 720;
@@ -48,20 +48,23 @@ describe('whatIsTouched', () => {
     expect(tap([60, 60]).what).toBe('space');
   });
 
-  it('finds a stream at the place that was touched, but not through the cloud', () => {
+  it('finds a stream at the place that was touched, on both sides of the cloud, but not through its core', () => {
     const name = 'Sagittarius Stream', cells = streamLength(STREAMS[name]) / CELL;
     SHOWN.streams[name] = 1;
-    let found = 0;
-    for (let u = 0.1; u < 0.9; u += 0.05) {
+    let found = 0, farSide = 0;
+    for (let u = 0.1; u < 0.9; u += 0.025) {
       const at = alongStream(STREAMS[name], u, new Vector3()), [x, y] = onScreen(at), touch = tap([x, y]);
-      const behind = at.distanceTo(eye.position) > eye.position.length() && Math.hypot(x - W / 2, y - H / 2) < 150;
-      if (behind) expect(touch.what).not.toBe('stream');
-      if (touch.what !== 'stream') continue;
+      const behind = at.distanceTo(eye.position) > eye.position.length(), out = Math.hypot(x - W / 2, y - H / 2);
+      if (behind && out < 75) expect(touch.what).not.toBe('stream');
+      if (touch.what !== 'stream' || (behind && out < 100)) continue;
+      if (behind && out < 220) farSide++;
       const [sx, sy] = onScreen(alongStream(STREAMS[name], touch.cell / cells, new Vector3()));
-      expect(Math.hypot(sx - x, sy - y)).toBeLessThan(12);
+      // Within half a cell, which is most pixels where the stream comes closest.
+      expect(Math.hypot(sx - x, sy - y)).toBeLessThan(20);
       found++;
     }
-    expect(found).toBeGreaterThan(8);
+    expect(found).toBeGreaterThan(20);
+    expect(farSide).toBeGreaterThan(3);
   });
 
   it('finds the bent light only where it shows', () => {
@@ -218,6 +221,19 @@ describe('the motes', () => {
   const TOUCHES: Partial<Touch>[] = [
     { what: 'pulsator', star: 5 }, { what: 'companion', name: 'Sculptor Dwarf' }, { what: 'stream', name: 'Orphan Stream', cell: 20 }, { what: 'lens', angle: 1 }, { what: 'cloud' }, { what: 'space' },
   ];
+  /** One frame of a fall, as in PullParticles. True once the mote is at the well. */
+  const fall = (m: Mote, age: number, dt = 1 / 60) => {
+    if (m.carry) {
+      const before = m.pos.clone();
+      m.carry(age, Math.min(age, m.carriedFor), m.pos);
+      m.vel.copy(m.pos).sub(before).divideScalar(dt).clampLength(0, 6);
+      if (age >= m.carriedFor) m.carry = null;
+    } else {
+      m.vel.addScaledVector(m.pos, (-FALL.gravity * dt) / m.pos.length()).multiplyScalar(Math.exp(-FALL.drag * dt));
+      m.pos.addScaledVector(m.vel, dt);
+    }
+    return m.pos.length() <= 1.6;
+  };
   const places = { from: new Vector3(0, 8, 0), at: new Vector3(0, 8, 0), inCloud: true, reach: 5 };
 
   it.each([false, true])('set out from what was touched and all reach the well (one stream: %s)', (stream) => {
@@ -225,24 +241,37 @@ describe('the motes', () => {
     for (const what of TOUCHES) {
       const setOut = touched({ ...places, ...what } as Touch, eye.position, stream);
       for (let i = 0; i < 19; i++) {
-        const m = mote(), before = new Vector3();
+        const m = mote();
         setOut(m);
+        m.carry?.(0, 0, m.pos);
         let age = 0;
-        for (; age < 9 && (m.pos.length() > 1.6 || age === 0); age += 1 / 60) {
-          if (m.carry) {
-            before.copy(m.pos);
-            m.carry(age, Math.min(age, m.carriedFor), m.pos);
-            m.vel.copy(m.pos).sub(before).multiplyScalar(60).clampLength(0, 6);
-            if (age >= m.carriedFor) m.carry = null;
-            continue;
-          }
-          m.vel.addScaledVector(m.pos, -FALL.gravity / 60 / m.pos.length()).multiplyScalar(Math.exp(-FALL.drag / 60));
-          m.pos.addScaledVector(m.vel, 1 / 60);
-        }
+        while (age < 8 && !fall(m, age)) age += 1 / 60;
         expect(age).toBeGreaterThan(0.05);
-        expect(age).toBeLessThan(9);
+        expect(age).toBeLessThan(8);
       }
     }
+  });
+
+  it.each([[3, true], [10, true], [50, true], [3, false], [10, false], [50, false]])('are never so many that some are given up on the way (%i taps a second, one stream: %s)', (rate, stream) => {
+    const from = new Vector3(4, -9, 27);
+    let falling: { m: Mote; age: number }[] = [], most = 0, sent = 0;
+    for (let frame = 0; frame < 20 * 60; frame++) {
+      if (frame % Math.round(60 / rate) === 0) {
+        const count = Math.floor(Math.min(19, roomForMotes()) + Math.random()), setOut = touched({ ...places, from, inCloud: false, what: 'space' }, eye.position, stream);
+        for (let i = 0; i < count; i++) {
+          const m = mote();
+          setOut(m);
+          falling.push({ m, age: 0 });
+        }
+        sent += count;
+      }
+      stepAnswers(1 / 60);
+      falling = falling.filter((one) => !fall(one.m, (one.age += 1 / 60)));
+      most = Math.max(most, falling.length);
+    }
+    expect(most).toBeLessThan(TOO_MANY);
+    // By hand, no tap goes without.
+    if (rate <= 10) expect(sent).toBeGreaterThan(20 * rate * 1.5);
   });
 
   it('follow each other down one path once Orphan Stream is owned', () => {
