@@ -9,7 +9,7 @@ import { MoteTrails, Trails } from './MoteTrails'
 import { discTexture } from '../components/discTexture'
 import { distantPoints } from '../components/distantPoints'
 import { nowSeconds } from './clock'
-import { BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower, type Tint } from './mote'
+import { BLUE_WHITE, GOLD, stepCarried, type Mote, type Rgb, type TapPower, type Tint } from './mote'
 
 const PLAIN: TapPower = { more: 0, trail: 0, size: 1, flash: 1, flashes: Infinity, together: 0 }
 
@@ -145,8 +145,6 @@ const TRAIL_LIGHT = 0.8, TRAIL_WIDTH = 0.32
 /** Far out, motes of a colour of their own are this much brighter than it: they start
  *  among stars and rocks. */
 const TINT_LIGHT = 1.7
-/** No mote leaves what carried it faster than this. */
-const FASTEST_START = 6
 // Enough that the fastest tapping never cuts a glow short.
 const GLOW_SLOTS = 16
 
@@ -431,16 +429,12 @@ export function PullParticles({
       sizesFlash[i] = 0
 
       const age = now - p.spawnTime
-      if (p.carry) {
-        TMP_HIT.copy(p.pos)
-        p.carry(clock.elapsedTime, Math.min(age, p.carriedFor), p.pos)
-        p.vel.copy(p.pos).sub(TMP_HIT).divideScalar(Math.max(dt, 1e-3)).clampLength(0, FASTEST_START)
-        if (age >= p.carriedFor) p.carry = null
-      }
+      stepCarried(p, clock.elapsedTime, age, dt)
 
       TMP_GRAV.copy(sunPos).sub(p.pos)
       const distToSun = TMP_GRAV.length()
-      if (distToSun <= absorbAt) {
+      // Not while it still circles something that is itself this close, as Mercury is in T2.
+      if (distToSun <= absorbAt && !(p.carry && p.carriedFor < Infinity)) {
         // Trigger the absorption flash. Lock position at the photosphere
         // boundary so the flash sits where the particle hit, not at the
         // center of the Sun.

@@ -11,7 +11,7 @@ import { OPEN_CLUSTER } from '../../scene/components/openClusterStars';
 import { orbitAngle, PLANETS } from '../../scene/components/solar/planets';
 import { startProgress } from '../../scene/components/solar/progress';
 import { neighbourhoodFraming, STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
-import type { Mote } from '../../scene/feedback/mote';
+import { stepCarried, type Mote } from '../../scene/feedback/mote';
 
 const NOTHING_OWNED: Owned = { partner: false, streams: false, dwarfs: 0, wolfRayets: 0 };
 const ALL: Owned = { partner: true, streams: true, dwarfs: 5, wolfRayets: 3 };
@@ -337,12 +337,14 @@ describe('what falls from there', () => {
     }
     const before = two.pos.clone();
     one.pos.x -= 0.05;
-    two.carry!(0, 3.05, two.pos);
-    const was = two.pos.clone();
+    stepCarried(two, 0, 3.05, 0.05);
+    const was = two.pos.clone(), speed = was.clone().sub(before).divideScalar(0.05);
     one.flashStart = 4;
     one.pos.set(0, 0, 0);
-    two.carry!(0, 3.1, two.pos);
-    expect(two.pos.distanceTo(was.clone().multiplyScalar(2).sub(before))).toBeLessThan(1e-9);
-    expect(two.carriedFor).toBe(0);
+    // From here on it falls by itself, as fast as it was.
+    stepCarried(two, 0, 3.1, 0.05);
+    expect(two.carry).toBeNull();
+    expect(two.pos).toEqual(was);
+    expect(two.vel.distanceTo(speed)).toBeLessThan(1e-9);
   });
 });

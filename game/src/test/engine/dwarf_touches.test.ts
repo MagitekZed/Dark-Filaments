@@ -7,7 +7,7 @@ import { leaningPoints, leanOf, leanTo } from '../../scene/components/dwarf/lean
 import { CELL, Ripples } from '../../scene/components/dwarf/ripples';
 import { ANSWERS, arcsAt, FALL, LENS_RADIUS, PULSATORS, roomForMotes, SHOWN, stepAnswers, TOO_MANY, touched, whatIsTouched, type Touch } from '../../scene/components/dwarf/touches';
 import { patches, swelling } from '../../scene/components/pointsPatch';
-import type { Mote } from '../../scene/feedback/mote';
+import { stepCarried, type Mote } from '../../scene/feedback/mote';
 
 const W = 1280, H = 720;
 const eye = new PerspectiveCamera(46, W / H, 0.1, 1000);
@@ -232,12 +232,8 @@ describe('the motes', () => {
   ];
   /** One frame of a fall, as in PullParticles. True once the mote is at the well. */
   const fall = (m: Mote, age: number, dt = 1 / 60) => {
-    if (m.carry) {
-      const before = m.pos.clone();
-      m.carry(age, Math.min(age, m.carriedFor), m.pos);
-      m.vel.copy(m.pos).sub(before).divideScalar(dt).clampLength(0, 6);
-      if (age >= m.carriedFor) m.carry = null;
-    } else {
+    stepCarried(m, age, age, dt);
+    if (!m.carry) {
       m.vel.addScaledVector(m.pos, (-FALL.gravity * dt) / m.pos.length()).multiplyScalar(Math.exp(-FALL.drag * dt));
       m.pos.addScaledVector(m.vel, dt);
     }
@@ -258,6 +254,20 @@ describe('the motes', () => {
         expect(age).toBeGreaterThan(0.05);
         expect(age).toBeLessThan(8);
       }
+    }
+  });
+
+  it.each(['stream', 'lens'] as const)('leave a %s fast enough to go once past the well', (what) => {
+    SHOWN.lensFacing.copy(new Quaternion());
+    const setOut = touched({ ...places, what, name: 'Orphan Stream', cell: 20, angle: 1 } as Touch, eye.position, true);
+    for (let i = 0; i < 19; i++) {
+      const m = mote();
+      setOut(m);
+      m.carry!(0, 0, m.pos);
+      let age = 0;
+      while (m.carry) stepCarried(m, 0, (age += 1 / 60), 1 / 60);
+      expect(m.vel.length()).toBeGreaterThan(3.5);
+      expect(m.vel.length()).toBeLessThan(4.6);
     }
   });
 

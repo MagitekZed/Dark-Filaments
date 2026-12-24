@@ -1,6 +1,6 @@
 // scene/feedback/mote.ts — one mote of a tap, and what makes a tap stronger.
 
-import type * as THREE from 'three'
+import * as THREE from 'three'
 
 export type Rgb = readonly [number, number, number]
 export const blend = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
@@ -66,4 +66,18 @@ export interface Mote {
    *  clock and its age); after that it falls, with the speed it had. */
   carry: ((time: number, age: number, out: THREE.Vector3) => void) | null
   carriedFor: number
+}
+
+/** No mote leaves what carried it faster than this. */
+const FASTEST_START = 6
+const WAS = new THREE.Vector3()
+
+/** One frame of a mote that is still carried. */
+export function stepCarried(m: Mote, time: number, age: number, dt: number): void {
+  if (!m.carry) return
+  WAS.copy(m.pos)
+  m.carry(time, Math.min(age, m.carriedFor), m.pos)
+  // Let go somewhere within this frame, it falls on as fast as it was in the last whole one.
+  if (age >= m.carriedFor) m.carry = null
+  else m.vel.subVectors(m.pos, WAS).divideScalar(Math.max(dt, 1e-3)).clampLength(0, m.carriedFor < Infinity ? FASTEST_START : Infinity)
 }
