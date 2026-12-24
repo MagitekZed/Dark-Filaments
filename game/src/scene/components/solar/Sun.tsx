@@ -1,5 +1,5 @@
 // solar/Sun.tsx — the player's star: an ember still glowing from its own collapse until
-// First Photons, then gold-white, with the prominences and loops that go with it.
+// First Photons, then gold-white, with the corona and prominences that go with it.
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -14,11 +14,10 @@ import { lightMaterial } from './solarShaders';
 
 const { lerp } = MathUtils;
 const PROMINENCE_SIZE = 0.075;
-const LOOP_SIZE = 0.02;
 
 // Cooler than any star in T2: it has only its own collapse to shine by.
-const EMBER = { temperature: -0.07, brightness: 0.64, corona: new Color('#e2581a').multiplyScalar(0.42), rays: 0.26, flames: new Color('#ff8038'), prominences: 0.32, loops: 0.1 };
-const GOLD = { temperature: 0.38, brightness: 0.62, corona: new Color('#ffbe66').multiplyScalar(0.5), rays: 1, flames: new Color('#ffb890'), prominences: 0.85, loops: 0.35 };
+const EMBER = { temperature: -0.07, brightness: 0.64, corona: new Color('#e2581a').multiplyScalar(0.42), rays: 0.26, flames: new Color('#ff8038'), prominences: 0.32 };
+const GOLD = { temperature: 0.38, brightness: 0.62, corona: new Color('#ffd9a8').multiplyScalar(0.42), rays: 1, flames: new Color('#ffb890'), prominences: 0.85 };
 /** Share of the arrival in which the sun itself changes; its light travels after that. */
 const LIGHTING_UP = 0.36;
 
@@ -59,7 +58,6 @@ interface SunProps {
 export function Sun({ scale, swell, detail }: SunProps) {
   const body = useRef<Group>(null);
   const prominences = useRef<PointsMaterial>(null);
-  const loops = useRef<PointsMaterial>(null);
   const temperature = useRef<number | null>(null);
   const brightness = useRef<number | null>(null);
   const { corona, rays, coronaMaterial } = useMemo(() => {
@@ -83,15 +81,10 @@ export function Sun({ scale, swell, detail }: SunProps) {
 
     body.current?.scale.setScalar(swell.value);
     // These grow by less than the star, or its flames would close up into a ball.
-    const sprite = scale * Math.sqrt(swell.value);
     if (prominences.current) {
-      prominences.current.size = PROMINENCE_SIZE * sprite;
+      prominences.current.size = PROMINENCE_SIZE * scale * Math.sqrt(swell.value);
       prominences.current.opacity = lerp(EMBER.prominences, GOLD.prominences, lit);
       prominences.current.color.lerpColors(EMBER.flames, GOLD.flames, lit);
-    }
-    if (loops.current) {
-      loops.current.size = LOOP_SIZE * sprite;
-      loops.current.opacity = lerp(EMBER.loops, GOLD.loops, lit);
     }
   }, -1);
 
@@ -128,28 +121,6 @@ export function Sun({ scale, swell, detail }: SunProps) {
         lifetimeMax={42}
         textureKind="soft"
         opacity={GOLD.prominences}
-      />
-      {/* Coronal loops */}
-      <PlasmaArcs
-        materialRef={loops}
-        seed={502}
-        arcs={18}
-        particlesPerArc={Math.round(280 * detail)}
-        heightMin={1.22}
-        heightMax={1.55}
-        angularSpanMin={0.10}
-        angularSpanMax={0.40}
-        speedMin={0.10}
-        speedMax={0.18}
-        particleSize={LOOP_SIZE}
-        hotColor="#fff5d6"
-        coolColor="#ffb858"
-        perpJitter={0.005}
-        wobbleAmp={0.018}
-        wobbleFreq={3.5}
-        lifetimeMin={10}
-        lifetimeMax={22}
-        opacity={GOLD.loops}
       />
     </group>
   );

@@ -12,7 +12,7 @@ import { LIGHT_GLSL, POINT_GLSL, SPECK_FRAG, lightMaterial } from './solar/solar
 // and it fades before it can pass close to the camera. Everything is placed from the
 // shared clock, so it is the same comet in whichever scene shows it.
 
-const DUST = 1600
+const DUST = 700
 /** How far from its middle the haze around the head reaches. */
 const HAZE = 0.3
 
@@ -31,16 +31,19 @@ const COMET_GLSL = /* glsl */`
 `
 
 const TAIL_VERT = /* glsl */`
-  attribute vec2 aSeed; // where in its life the clock found it, and its speed
+  attribute float aLife; // where in its life the clock found it
   varying vec3 vColor;
   ${COMET_GLSL}
   ${POINT_GLSL}
   void main() {
-    float r = length(uComet), life = fract(aSeed.x + aSeed.y * uTime);
+    float r = length(uComet), life = fract(aLife + 0.25 * uTime);
     vec3 at = uComet + uComet / r * life * 5.0 * (0.85 + 0.3 * min(1.0, 3.0 / r)) + position * (1.0 + 5.0 * life);
     vec4 seen = modelViewMatrix * vec4(at, 1.0);
     gl_Position = projectionMatrix * seen;
-    vColor = mix(vec3(0.92, 0.96, 1.0), vec3(0.62, 0.76, 1.0), life) * (1.0 - life) * 0.26 * reflected() * speck(0.05, seen);
+    // Dust is far too fine to show as grains: each speck is as wide as the tail is there,
+    // and so faint that they run together.
+    float wide = 0.15 + 0.20 * life;
+    vColor = mix(vec3(0.92, 0.96, 1.0), vec3(0.62, 0.76, 1.0), life) * (1.0 - life) * 0.0017 / (wide * wide) * reflected() * spot(wide, 0.02, seen);
   }
 `
 
@@ -67,12 +70,13 @@ const HEAD_FRAG = /* glsl */`
 `
 
 export function Comet() {
-  const { start, seeds, at, tail, head } = useMemo(() => {
+  const { start, lives, at, tail, head } = useMemo(() => {
     const random = seeded(1007)
     const at = { value: new THREE.Vector3() }
     return {
-      start: Float32Array.from({ length: DUST * 3 }, () => (random() - 0.5) * 0.06),
-      seeds: Float32Array.from({ length: DUST * 2 }, (_, i) => (i % 2 ? 0.16 + 0.19 * random() : random())),
+      start: Float32Array.from({ length: DUST * 3 }, () => (random() - 0.5) * 0.04),
+      // Evenly spread, or it would gather in puffs.
+      lives: Float32Array.from({ length: DUST }, (_, i) => (i + random()) / DUST),
       at,
       tail: lightMaterial(TAIL_VERT, SPECK_FRAG, { uComet: at }),
       head: lightMaterial(HEAD_VERT, HEAD_FRAG, { uComet: at }),
@@ -88,7 +92,7 @@ export function Comet() {
       <points frustumCulled={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[start, 3]} />
-          <bufferAttribute attach="attributes-aSeed" args={[seeds, 2]} />
+          <bufferAttribute attach="attributes-aLife" args={[lives, 1]} />
         </bufferGeometry>
         <shaderMaterial args={[tail]} />
       </points>

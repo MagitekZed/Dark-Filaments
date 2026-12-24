@@ -54,6 +54,9 @@ const ARCS = [['#c8b8a8', 0.024], ['#ffe2a8', 0.028], ['#a8ccff', 0.028], ['#ff9
 const { lerp } = MathUtils;
 const EARTH_PATH = roundPath(EARTH.orbitRadius);
 const at = new Vector3();
+/** Half of the picture's width, less a margin; and the seconds the Earth has to stay
+ *  within it for the shell around it to be worth starting. */
+const IN_PICTURE = 0.9, LONG_ENOUGH = 5;
 
 interface SolarSystemProps {
   /** World size of one unit of it, and where its sun is in the world: sprites and
@@ -68,6 +71,7 @@ interface SolarSystemProps {
 
 export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: SolarSystemProps) {
   const all = useRef<Group>(null);
+  const earthWas = useRef(0);
   const segments = Math.round(20 + 44 * detail);
   // A uniform of this system's own: while T1 dissolves into T2 the two differ.
   const swell = useMemo(() => ({ value: sunRadius }), [sunRadius]);
@@ -81,11 +85,13 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
     [sunAt, scale, segments, swell],
   );
 
-  useFrame(({ scene, clock, gl, camera }) => {
+  useFrame(({ scene, clock, gl, camera }, dt) => {
     if (!all.current) return;
     swell.value = scene.userData.starSwell ?? sunRadius;
     all.current.localToWorld(pointOn(EARTH_PATH, orbitAngle(EARTH, clock.elapsedTime), at)).project(camera);
-    view.earth = Math.abs(at.x) < 0.9;
+    const soon = at.x + ((at.x - earthWas.current) / Math.max(dt, 1e-3)) * LONG_ENOUGH;
+    view.earth = Math.max(Math.abs(at.x), Math.abs(soon)) < IN_PICTURE;
+    earthWas.current = at.x;
     all.current.worldToLocal(at.copy(camera.position));
     view.behindSun = Math.atan2(-at.z, -at.x);
     // Not drawn until it is known what is owned, or a sun that has been lit would show

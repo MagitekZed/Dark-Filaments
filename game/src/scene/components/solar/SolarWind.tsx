@@ -64,7 +64,7 @@ void main() {
   float edge = mix(${WIND_END.toFixed(1)}, heliopause(aDir) * 0.985, smoothstep(0.8, 1.0, uShell.x) * uShell.y);
   float past = (head - uWindFront.y + 1.6) / 1.3;
   float lit = uLit * smoothstep(1.05, 2.2, head) * (1.0 - smoothstep(edge - 2.2, edge, head)) * (1.0 - smoothstep(uWindFront.x - 1.0, uWindFront.x, head))
-    * (1.0 + 3.0 * exp(-past * past))
+    * (1.0 + mix(3.0, 2.0, smoothstep(4.0, 8.0, head)) * exp(-past * past))
     * smoothstep(0.0, 40.0, uThreads - float(gl_InstanceID)) * (0.10 + 3.2 * stream * stream * stream) * gust * (0.5 + aSeed.z) / (1.0 + 0.012 * head * head);
   float thin;
   vec3 at = aDir * mix(tail, head, position.x);

@@ -47,7 +47,7 @@ const AROUND = Math.PI * 2 + 0.5, SWEPT_BY = 0.62;
 const LEAVES_AT = 2.2 / 9, LIGHT_SPEED = 4.2;
 
 /** What the camera sees, by whoever draws the system: whether the Earth is in the
- *  picture, and the angle that lies straight behind the sun. */
+ *  picture and about to stay there, and the angle that lies straight behind the sun. */
 export const view = { earth: true, behindSun: 0 };
 
 const unseen: Unseen = { covered: false, earth: false };

@@ -58,7 +58,7 @@ const AFTER_SHEET_MS = 250;
 // into the picture. Its line waits for that, but not for ever.
 const WAITS_FOR_THE_EARTH = 'Magnetosphere';
 const LOOK_AGAIN_MS = 250;
-const WAIT_AT_MOST_MS = 12000;
+const WAIT_AT_MOST_MS = 18000;
 
 // First-purchase slots — all in the top third, above the open sheet on a wide
 // screen. The top row hangs from under the readouts, like the arrival lines. Each upgrade hashes deterministically to one slot. Slots are EDGE-PINNED
@@ -133,6 +133,8 @@ export function NarratorSurface() {
       waitingSinceRef.current ??= Date.now();
       return Date.now() - waitingSinceRef.current < WAIT_AT_MOST_MS;
     };
+    // Under the sheet the shell cannot begin either, so that time does not count.
+    if (covered || !queueRef.current.some((line) => line.source === WAITS_FOR_THE_EARTH)) waitingSinceRef.current = null;
     const next = queueRef.current.find((line) => !waits(line));
     if (!next) {
       playingRef.current = false;
@@ -146,7 +148,6 @@ export function NarratorSurface() {
       return;
     }
     queueRef.current = queueRef.current.filter((line) => line !== next);
-    if (next.source === WAITS_FOR_THE_EARTH) waitingSinceRef.current = null;
     clearTimers();
     playingRef.current = true;
     activeRef.current = next;

@@ -43,7 +43,7 @@ const FIRST_SWEEP_SECONDS = 6;
 const NEXT_SWEEP_SECONDS = 2;
 
 /** What keeps a purchase waiting: the upgrade sheet over the scene; or, for the shell
- *  around the Earth, the Earth being out of the picture. */
+ *  around the Earth, the Earth being out of the picture, or about to leave it. */
 export interface Unseen {
   covered: boolean;
   earth: boolean;
