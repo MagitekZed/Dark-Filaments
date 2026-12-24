@@ -139,8 +139,8 @@ export function DevRoute() {
     <div
       ref={panelRef}
       style={{
-        position: 'fixed', top: 10, right: 10, zIndex: 100,
-        boxSizing: 'border-box', width: 388, maxWidth: 'calc(100vw - 20px)', maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
+        position: 'fixed', top: 10, right: 10 + besideMenu, zIndex: 100,
+        boxSizing: 'border-box', width: 388, maxWidth: `calc(100vw - ${20 + besideMenu}px)`, maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',
         backdropFilter: 'blur(6px)', border: '1px solid #1d2839',
