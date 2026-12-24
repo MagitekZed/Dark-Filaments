@@ -18,6 +18,7 @@ import { TIERS, UPGRADES, upgradesForTier } from '../engine';
 import { useStore } from '../store';
 import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
 import { NO_COVER } from '../store/uiSlice';
+import { useFlight } from '../scene/flight/flightState';
 import { UpgradeCard } from './UpgradeCard';
 
 // Taps closer together than this are one run of tapping.
@@ -51,11 +52,19 @@ function useMenuCover(menuOpen: boolean) {
 }
 
 export function UpgradeMenu() {
-  const menuOpen = useStore((s) => s.menuOpen);
+  // For a flight to the center of T5 it steps aside, and is back afterwards.
+  const flying = useFlight((s) => s.stage !== null);
+  const menuOpen = useStore((s) => s.menuOpen) && !flying;
   const tier = useStore(selectTier);
   const levels = useStore(useShallow(selectLevels));
   const affordable = useStore(useShallow(selectAffordable));
   const menu = useMenuCover(menuOpen);
+  const held = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    // Whoever bought with the keyboard goes on from the same card.
+    if (flying) held.current = document.activeElement as HTMLElement;
+    else held.current?.focus({ preventScroll: true });
+  }, [flying]);
   const cards = useRef<HTMLDivElement>(null);
 
   // Current-tier slate, in UPGRADES order. upgradesForTier preserves array

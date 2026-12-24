@@ -17,6 +17,7 @@ import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } f
 import { EARTH, orbitAngle } from './components/solar/planets';
 import { BELTS } from './components/solar/touches';
 import { DRIFT_RAD_PER_SEC, GALAXY_VIEW_TILT, neighbourhoodFraming, sceneParamsForTier, SUN_IN_NEIGHBOURHOOD } from './sceneParams';
+import { sightOnScreen } from './flight/flightState';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { roomFor } from './stage/room';
 
@@ -130,6 +131,7 @@ const LATER = [4, 8, 12];
  *  for a line about nothing in particular. */
 export function whereabouts(of: string, width: number, height: number): Record<'thing' | 'later' | 'heart', Circle[]> {
   if (!looking) return { thing: [], later: [], heart: [] };
+  if (sightOnScreen.ring) return { thing: [sightOnScreen.ring], later: [], heart: [sightOnScreen.ring, ...sightOnScreen.stars] };
   const { tier, clock } = looking, cover = storeApi.getState().menuCover;
   const room = cover.right + cover.bottom > 0 ? roomFor(tier, width, height, cover) : { scale: 1, x: 0, y: 0 };
   const seen = (things: Things | undefined, when: readonly number[]): Circle[] => !things ? [] : when.flatMap((seconds) => {

@@ -36,6 +36,7 @@ import { prewarmForTier } from './tiers/registry';
 import { initialLayers, settle, syncLayers } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
 import { firePull } from './feedback/pullEvents';
+import { centerFlight } from './flight';
 import { useStore } from '../store';
 import { useShallow } from 'zustand/react/shallow';
 import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selectors';
@@ -97,6 +98,7 @@ export function CosmicCanvas() {
     if (freeOrbit || appView === 'title') return;
     firePull(e.clientX, e.clientY, e.pointerType === 'touch');
     sendClick(1);
+    centerFlight?.tapped(e.clientX, e.clientY);
   }, []);
 
   const { current, incoming } = stage;

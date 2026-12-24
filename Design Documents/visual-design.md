@@ -214,6 +214,12 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 - *Bar Structure* — over ten seconds the bulge's own stars draw out into a bar, its two dust lanes straighten and run on into the arms, and then a small ring of new stars lights at the center, fed by the bar.
 - *Sagittarius A** — a handful of stars circling a point where nothing can be seen, fastest when closest: how it was really found. Drawn far larger than life. The bright point of the Active Nucleus, which shines until then, goes quiet.
 
+**On trial: the flight to the center** (`game/src/scene/flight`; it stays only if it convinces in play). The moment Sagittarius A* is bought, the view goes in to it, once: 4 seconds in, 4 there, 4 back. The galaxy grows, the bar and its dust slide past, the circling stars come near and pass on both sides, and only then the middle turns out to be dark. Then the view goes back out the same way.
+- *What is seen there* is Sagittarius A* as it is now, quiet and dim: thin gas in an uneven ring, brighter where it comes toward the eye, and the stars behind it bent around the dark. Light runs as it does past a hole that does not turn. No blazing disc, no jet. Sizes are false, as everywhere: the hole is far too large for its distance from the stars.
+- *Nothing competes with it.* The menu steps aside and is back afterwards, the rest of the screen dims, and the only words are its line, beside the dark.
+- *Later* a single tap on the center goes there again, and a tap cuts it short. The first time cannot be cut short. Loading a save plays nothing.
+- *With less movement set* nothing flies: the one picture turns into the other and back.
+
 **Tap reactivity (not built yet):** A tap sends a wave of light through the disc, and what was touched lights up. Nothing turns faster and nothing is pulled out of shape. Until this is built, the word at the finger shows at every tap.
 
 ### Tiers 6 to 11 — notes for the planning step

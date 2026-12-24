@@ -78,9 +78,22 @@ function makeOrbits() {
     };
   });
 }
+type Orbit = ReturnType<typeof makeOrbits>[number];
+
+/** Where a star is on its ellipse, from the center: Kepler's equation, a few steps of it. */
+function onOrbit(o: Orbit, seconds: number, place: THREE.Vector3): THREE.Vector3 {
+  const mean = ((seconds / o.seconds + o.phase) % 1) * Math.PI * 2;
+  let e = mean + o.out * Math.sin(mean);
+  for (let k = 0; k < 3; k++) e -= (e - o.out * Math.sin(e) - mean) / (1 - o.out * Math.cos(e));
+  return place.copy(o.long).multiplyScalar(Math.cos(e) - o.out).addScaledVector(o.wide, Math.sin(e));
+}
 
 export interface Galaxy {
   group: THREE.Group;
+  /** Where the stars around the center will be in so many seconds. */
+  circling(inSeconds: number): THREE.Vector3[];
+  /** Moves them on. Only while they are not lit. */
+  skipAhead(seconds: number): void;
   update(frame: { dt: number; sceneClock: number; look: GalaxyLook; bufferHeight: number }): void;
   dispose(): void;
 }
@@ -158,6 +171,7 @@ export function createGalaxy(): Galaxy {
   near.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(orbits.flatMap(() => [2.2, 3.6, 7])), 3));
   near.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(orbits.map(() => 0.08)), 1));
   points('sagittarius-a-star', 7, near, sgrA);
+  const star = new THREE.Vector3();
   let clock = 0;
 
   // ── what was built in T4, still in its place ──
@@ -203,6 +217,8 @@ export function createGalaxy(): Galaxy {
 
   return {
     group,
+    circling: (inSeconds) => orbits.map((o) => onOrbit(o, clock + inSeconds, new THREE.Vector3())),
+    skipAhead: (seconds) => { clock += seconds; },
     update({ dt, sceneClock, look, bufferHeight }) {
       halfHeight.value = bufferHeight / 2;
       apply(look);
@@ -212,14 +228,7 @@ export function createGalaxy(): Galaxy {
       place.needsUpdate = true;
       if (look.sgrA <= 0) return;
       clock += dt;
-      orbits.forEach((o, i) => {
-        // Where a star is on its ellipse: Kepler's equation, a few steps of it.
-        const mean = ((clock / o.seconds + o.phase) % 1) * Math.PI * 2;
-        let e = mean + o.out * Math.sin(mean);
-        for (let k = 0; k < 3; k++) e -= (e - o.out * Math.sin(e) - mean) / (1 - o.out * Math.cos(e));
-        const x = Math.cos(e) - o.out, z = Math.sin(e);
-        at.setXYZ(i, o.long.x * x + o.wide.x * z, o.long.y * x + o.wide.y * z, o.long.z * x + o.wide.z * z);
-      });
+      orbits.forEach((o, i) => at.setXYZ(i, ...onOrbit(o, clock, star).toArray()));
       at.needsUpdate = true;
     },
     dispose() {

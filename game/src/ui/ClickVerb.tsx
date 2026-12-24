@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { onPull } from '../scene/feedback/pullEvents';
+import { useFlight } from '../scene/flight/flightState';
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { createVerbPacer, startAbove, verbForTier } from './clickVerbs';
@@ -41,7 +42,8 @@ export function ClickVerb() {
     const stopHearing = onPull(({ screenX, screenY, touch }) => {
       const now = performance.now();
       const tier = selectTier(useStore.getState());
-      if (!pacer.says(now, tier)) return;
+      // On the flight to the center of T5 there is no word but the narrator's.
+      if (useFlight.getState().stage || !pacer.says(now, tier)) return;
       const boxes = LETTERED.flatMap((q) => document.querySelector(q)?.getBoundingClientRect() ?? []);
       setWord({
         key: now,

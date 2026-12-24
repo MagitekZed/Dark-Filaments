@@ -20,6 +20,7 @@ import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type
 import { nestingFor } from '../transitions/nestings';
 import { prefersReducedMotion } from './reducedMotion';
 import { RoomForMenu } from './room';
+import { centerFlight } from '../flight';
 
 // Before the move starts the incoming scene's shaders are compiled off the main
 // thread, then it is drawn unseen for a couple of frames to upload its buffers.
@@ -164,7 +165,9 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       bloom.strength = from.strength;
       bloom.radius = from.radius;
       bloom.threshold = from.threshold;
+      centerFlight?.frame(current, layers.draws, bloom, gl, layers.target, delta);
     } else {
+      centerFlight?.interrupt();
       let move = moveRef.current;
       if (move?.incomingId !== incomingId) {
         const nesting = nestingFor(current.tier, incoming.tier);

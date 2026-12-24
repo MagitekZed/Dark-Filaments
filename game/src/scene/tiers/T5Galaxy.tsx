@@ -5,7 +5,8 @@
 // Sagittarius A* (components/Galaxy.tsx). The rest, and taps, are still to come.
 //
 // There is no black hole to be seen: at this scale its disc and shadow are far below
-// a pixel. What shows it is there is the stars that circle it.
+// a pixel. What shows it is there is the stars that circle it. From close by it can be
+// seen: scene/flight goes there.
 //
 // INNER Canvas content only — CosmicCanvas owns renderer/bloom/camera.
 
@@ -14,6 +15,7 @@ import { DeepStarfield } from '../components/DeepStarfield';
 import { Neighbors } from '../components/Neighbors';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { GALAXY_VIEW_TILT } from '../sceneParams';
+import { FlightToTheCenter } from '../flight';
 
 export function T5Galaxy() {
   return (
@@ -26,6 +28,7 @@ export function T5Galaxy() {
       <group rotation={GALAXY_VIEW_TILT}>
         <Galaxy />
       </group>
+      <FlightToTheCenter />
     </>
   );
 }

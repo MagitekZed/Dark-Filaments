@@ -25,6 +25,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
+import { useFlight } from '../scene/flight/flightState';
 import {
   selectMass, selectRates, selectTier, selectConsolidation,
   selectAffordable, selectCausalConnections, selectPaused,
@@ -43,6 +44,7 @@ import { FastForward } from './FastForward';
 import { TierSkip } from './TierSkip';
 import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
+import { FlightTool } from './FlightTool';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SnapshotInspector } from './SnapshotInspector';
 import { Button } from './Button';
@@ -75,6 +77,7 @@ export function DevRoute() {
   const setAppView = useStore((s) => s.setAppView);
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   const besideMenu = useStore((s) => s.menuCover.right);
+  const flying = useFlight((s) => s.stage !== null);
   const [confirmReset, setConfirmReset] = useState(false);
   // Changes with every Restart, for the tool that keeps a draft of its own.
   const [restarts, setRestarts] = useState(0);
@@ -139,7 +142,7 @@ export function DevRoute() {
     <div
       ref={panelRef}
       style={{
-        position: 'fixed', top: 10, right: 10, zIndex: 100,
+        position: 'fixed', top: 10, right: 10, zIndex: 100, visibility: flying ? 'hidden' : 'visible',
         boxSizing: 'border-box', width: 388, maxWidth: 'calc(100vw - 20px)', maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',
@@ -222,6 +225,7 @@ export function DevRoute() {
       <p style={groupTitle}>Scene &amp; inspection</p>
       <CameraTools />
       <TapLook />
+      <FlightTool />
       <SceneSwitcher />
       <SnapshotInspector />
     </div>

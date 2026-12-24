@@ -12,6 +12,7 @@
 import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
+import { CENTER, useFlight, wanted } from '../scene/flight/flightState';
 import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, RETURN_LINES } from './quietLines';
 
@@ -40,6 +41,7 @@ export class Narrator {
   private readonly show: (said: Said | null) => void;
   private readonly quietLines: typeof QUIET_LINES;
   private readonly unsubscribe: () => void;
+  private readonly stopFollowing: () => void;
   private readonly quietCheck: ReturnType<typeof setInterval> | undefined;
   private timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -48,6 +50,7 @@ export class Narrator {
   /** The line on screen, and its entry in the store as long as it is unheard. */
   private said: Said | null = null;
   private unheard: DueLine | null = null;
+  private saidAt = 0;
   /** Speaking, or pausing between two lines. */
   private busy = false;
   private present = true;
@@ -63,12 +66,14 @@ export class Narrator {
     this.show = show;
     this.quietLines = quietLines;
     this.unsubscribe = storeApi.subscribe(this.listen);
+    this.stopFollowing = useFlight.subscribe(this.follow);
     if (Object.keys(quietLines).length > 0) this.quietCheck = setInterval(this.breakSilence, 5000);
     this.later(FIRST_PAUSE_MS, this.next);
   }
 
   stop(): void {
     this.unsubscribe();
+    this.stopFollowing();
     clearInterval(this.quietCheck);
     this.clear();
   }
@@ -109,7 +114,9 @@ export class Narrator {
     this.keep(({ due }) => ({ due: addLine(due, line) }));
     if (!this.present) return;
     if (line.of !== ARRIVAL) {
-      if (!this.busy) this.next();
+      // Whether the view flies to what it speaks of is known in a moment.
+      if (!this.busy && line.of === CENTER) this.later(LOOK_AGAIN_MS, this.next);
+      else if (!this.busy) this.next();
     } else if (this.said) this.leave(MAKES_WAY_MS, ARRIVES_MS - MAKES_WAY_MS);
     else this.pause(ARRIVES_MS);
   }
@@ -132,6 +139,7 @@ export class Narrator {
   private speak(text: string, of: string): void {
     this.busy = true;
     this.show((this.said = { text, of }));
+    this.saidAt = Date.now();
     this.later(heardMs(text), () => {
       const heard = this.unheard;
       this.unheard = null;
@@ -165,7 +173,21 @@ export class Narrator {
     this.later(ms, this.next);
   }
 
+  /** On the flight to the center of T5 nothing is said on the way in, and there only the line
+   *  about it. That goes while the view goes back, once it can have been read. */
+  private readonly follow = ({ stage }: { stage: string | null }): void => {
+    const { said } = this;
+    if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
+    if (stage === 'there' && !said && this.present) this.next();
+    if (stage === 'out' && said?.of === CENTER && !said.leaves) {
+      this.later(Math.max(1000, heardMs(said.text) + 300 - (Date.now() - this.saidAt)), () => this.leave(1900, PAUSE_MS));
+    }
+  };
+
   private mustWait(line: DueLine): boolean {
+    const { stage } = useFlight.getState();
+    if (wanted.flight === 'first' && line.of === CENTER) return true;
+    if (stage) return stage === 'in' || line.of !== CENTER;
     if (line.of !== OF_THE_EARTH || !shellAwaited()) return false;
     this.waitsSince ||= Date.now();
     return Date.now() - this.waitsSince < WAIT_AT_MOST_MS;
@@ -173,7 +195,7 @@ export class Narrator {
 
   private readonly breakSilence = (): void => {
     const now = Date.now(), { narrator, snapshot } = storeApi.getState();
-    if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0) return;
+    if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0 || useFlight.getState().stage) return;
     if (now - this.lastEvent < QUIET_FOR || now - this.lastTouch > SEEN_WITHIN) return;
     const text = this.quietLines[snapshot?.currentTier ?? 0]?.find((line) => !narrator.quiet.includes(line));
     if (!text) return;

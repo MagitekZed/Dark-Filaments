@@ -1,0 +1,80 @@
+// The line of Sagittarius A* and the flight to it (ui/narrator.ts, scene/flight): it is
+// spoken before the dark, once, and what else there is to say waits until the view is back.
+
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { EngineSnapshot } from '../../engine';
+import { CENTER, flyToCenter, useFlight, wanted } from '../../scene/flight/flightState';
+import { storeApi } from '../../store';
+import { Narrator, type Said } from '../../ui/narrator';
+import { wordsOf } from '../../ui/narratorQueue';
+
+const line = (of: string) => wordsOf({ of, level: 1 });
+const OTHER = 'Dust Lane Density';
+let narrator: Narrator, onScreen: Said | null, heard: string[], seq: number;
+
+const buy = (name: string) => {
+  seq += 1;
+  storeApi.getState().applySnapshot({ seq, currentTier: 5, levels: {}, recentPurchase: { name, tier: 5, level: 1 }, recentTierUp: null, offlineReturn: null } as unknown as EngineSnapshot);
+};
+const stage = (now: 'in' | 'there' | 'out' | null) => {
+  wanted.flight = null;
+  useFlight.setState({ stage: now });
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  [onScreen, heard, seq] = [null, [], storeApi.getState().lastSeq];
+  storeApi.getState().setNarrator();
+  narrator = new Narrator((said) => {
+    if (said && said.text !== onScreen?.text) heard.push(said.text);
+    onScreen = said;
+  }, {});
+});
+afterEach(() => {
+  narrator.stop();
+  stage(null);
+  vi.useRealTimers();
+});
+
+it('waits for the view to be there, and goes while it goes back', () => {
+  buy(CENTER);
+  flyToCenter('first');
+  vi.advanceTimersByTime(1000);
+  expect(onScreen).toBeNull();
+  stage('in');
+  vi.advanceTimersByTime(4000);
+  expect(onScreen).toBeNull();
+  stage('there');
+  expect(onScreen?.text).toBe(line(CENTER));
+  vi.advanceTimersByTime(4000);
+  stage('out');
+  vi.advanceTimersByTime(3500);
+  stage(null);
+  expect(onScreen).toBeNull();
+  vi.advanceTimersByTime(60_000);
+  expect(heard).toEqual([line(CENTER)]);
+});
+
+it('makes the line on screen give way, and that one comes again afterwards', () => {
+  buy(OTHER);
+  expect(onScreen?.text).toBe(line(OTHER));
+  vi.advanceTimersByTime(1000);
+  buy(CENTER);
+  stage('in');
+  vi.advanceTimersByTime(4000);
+  expect(onScreen).toBeNull();
+  stage('there');
+  expect(onScreen?.text).toBe(line(CENTER));
+  vi.advanceTimersByTime(4000);
+  stage('out');
+  vi.advanceTimersByTime(4000);
+  stage(null);
+  vi.advanceTimersByTime(5000);
+  expect(heard).toEqual([line(OTHER), line(CENTER), line(OTHER)]);
+});
+
+it('is spoken in T5 if there is no flight', () => {
+  buy(CENTER);
+  vi.advanceTimersByTime(500);
+  expect(onScreen?.text).toBe(line(CENTER));
+});

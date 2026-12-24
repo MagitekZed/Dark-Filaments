@@ -16,7 +16,8 @@
 //   under it. The fading narrator (NarratorSurface) is outside the root.
 //
 // When nobody has touched the game for half a minute all of it dims (useAtRest), and
-// Consolidate less than the rest. The narrator does not.
+// Consolidate less than the rest. The narrator does not. It also dims, at once, while the
+// view flies to the center of T5 (scene/flight).
 //
 // One word per action (Two-voice UI rule): the tap word shows only at a tap,
 // Consolidate is only the tier-up button, Upgrades is the label that opens and closes
@@ -31,6 +32,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { onPull } from '../scene/feedback/pullEvents';
+import { useFlight } from '../scene/flight/flightState';
 import { storeApi, useStore } from '../store';
 import { selectConsolidation, selectSomethingNew } from '../store/selectors';
 import { sendTierUp } from '../workers/engineClient';
@@ -96,12 +98,13 @@ export function GameChrome() {
 
   const notBegun = newUniverse && tapCount === 0;
   const breathing = newUniverse && tapCount >= ONBOARDING_TAP_BREATHE && !menuEverOpened;
-  const atRest = useAtRest() && !menuOpen && !notBegun;
+  const flying = useFlight((s) => s.stage !== null);
+  const atRest = (useAtRest() && !menuOpen && !notBegun) || flying;
 
   return (
     <>
       <div
-        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''}`}
+        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${flying ? 'dfui-flying' : ''}`}
         style={{ inset: `0 ${cover.right}px ${cover.bottom}px 0` }}
         data-ui-root
       >

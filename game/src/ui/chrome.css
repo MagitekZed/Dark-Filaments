@@ -486,6 +486,15 @@
   opacity: 0.5;
 }
 
+/* While the view flies to the center of T5 nothing competes with it. */
+.dfui-flying :is(.dfui-consolidation, .dfui-mass > *, .dfui-stats > *, .dfui-causal > *, .dfui-settings, .dfui-upgrade-hit, .dfui-consolidate > *) {
+  transition-duration: 900ms;
+}
+
+.dfui-flying .dfui-upgrade-hit {
+  pointer-events: none;
+}
+
 /* ─── First-tap onboarding cue — a point with a ring going out from it ── */
 
 .dfui-first-cue {

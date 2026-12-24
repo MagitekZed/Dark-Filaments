@@ -16,6 +16,7 @@ import { useStore } from '../../store';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { smootherstep } from '../transitions/nestedMove';
 import { createGalaxy } from './galaxy/createGalaxy';
+import { atTheCenter } from '../flight/flightState';
 
 // Turned so that T4's camera, riding on arm 0, comes out on the side of the disc
 // this tier is seen from. The disc looks the same from any other angle.
@@ -25,7 +26,7 @@ const START_SPIN = Math.PI - ARM_IN_GALAXY.angle - 0.2;
 const MAX_DT = 0.1;
 
 // Seconds for each to arrive once bought.
-const ARRIVE = { bar: 10, ring: 4, sgrA: 9 };
+const ARRIVE = { bar: 10, ring: 4, sgrA: 9, sgrAFlownTo: 1.6 };
 const RING_AT = 0.9;
 // How far into that of Sagittarius A* the center is quiet, and from where on the stars show.
 const QUIET_AT = 0.7, STARS_FROM = 0.4;
@@ -39,6 +40,12 @@ export function Galaxy() {
   const body = useRef<THREE.Group>(null);
   const gl = useThree((s) => s.gl);
   const galaxy = useMemo(() => createGalaxy(), []);
+  useEffect(() => {
+    atTheCenter.galaxy = galaxy;
+    return () => {
+      atTheCenter.galaxy = null;
+    };
+  }, [galaxy]);
   // Disposed a beat after unmounting, as in T4GalacticArm: React's development
   // double-mount unmounts for an instant, while the shaders may be compiling.
   const pendingDispose = useRef<number | undefined>(undefined);
@@ -50,15 +57,17 @@ export function Galaxy() {
   }, [galaxy]);
 
   useFrame(({ clock }, delta) => {
-    const dt = Math.min(delta, MAX_DT);
+    const { pace, flying } = atTheCenter;
+    const dt = Math.min(delta, MAX_DT) * pace;
     if (body.current) body.current.rotation.y += dt * GALAXY_SPIN_RATE;
     if (!hydrated) return;
-    const bar = levels['Bar Structure'] ? 1 : 0, sgrA = levels['Sagittarius A*'] ? 1 : 0;
+    const bar = levels['Bar Structure'] ? 1 : 0, sgrA = levels['Sagittarius A*'] || flying ? 1 : 0;
     // Restored from a save, they are simply there.
     const now = (here.current ??= { bar, ring: bar, sgrA });
     now.bar = Math.min(bar, now.bar + dt / ARRIVE.bar);
     now.ring = Math.min(bar, now.ring + (now.bar >= RING_AT ? dt / ARRIVE.ring : 0));
-    now.sgrA = Math.min(sgrA, now.sgrA + dt / ARRIVE.sgrA);
+    // Flown to without being owned (the dev panel can), it goes again.
+    now.sgrA = sgrA ? Math.min(1, now.sgrA + dt / (flying ? ARRIVE.sgrAFlownTo : ARRIVE.sgrA)) : Math.max(0, now.sgrA - dt / ARRIVE.sgrA);
     galaxy.update({
       dt,
       sceneClock: clock.elapsedTime,
