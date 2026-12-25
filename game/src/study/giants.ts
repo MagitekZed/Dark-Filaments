@@ -1,8 +1,8 @@
 // study/giants.ts — four of the twelve large galaxies of the Council of Giants, the ones that stand
 // behind ours as seen from beyond Andromeda. Places from their catalog right ascension and
 // declination (J2000), distances 3.5 to 4.6 million parsecs. Each is a flat picture in the plane of
-// the sky as we see it from here; the eye looks from almost the same side. As much larger than life
-// as the other large ones, so they come out truly small: a patch of 50 to 80 points of a wide window.
+// the sky as we see it from here; the eye looks from almost the same side. Nearly as much larger than life
+// as the other large ones, so they come out truly small, and dimmer than anything of ours: they are far behind.
 
 import * as THREE from 'three';
 import { noiseTexture } from '../scene/components/arm/armTextures';
@@ -12,7 +12,7 @@ import { placeOf, skyAxes, type Sky } from './places';
 
 const val = <T>(value: T) => ({ value });
 /** Dimmer than all that is ours, or they look like companions of ours and not like something far behind. */
-const DIM = 0.6;
+const DIM = 1.1;
 /** \`radius\`: half its size on photographs, kpc. \`turn\`: its long axis, degrees from north through east. */
 export const GIANTS: ReadonlyArray<{ name: string; sky: Sky; l: number; b: number; d: number; radius: number; turn: number; kind: number }> = [
   { name: 'NGC 4945', sky: { ra: 196.3637, dec: -49.4679 }, l: 305.27, b: 13.34, d: 3500, radius: 13, turn: 43, kind: 2 },
@@ -66,6 +66,8 @@ void main() {
   c *= 1.0 - 0.45 * exp(-pow((r - 0.52) / 0.06, 2.0)) * smoothstep(-0.05, 0.1, q.y);
   #endif
   c /= 1.0 + dot(c, vec3(0.45, 0.45, 0.1)) * 0.55;
+  // Far behind us: less light and less contrast than anything of ours.
+  c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.05, 0.98, 0.92), c, 0.8) * 0.62;
   gl_FragColor = vec4(c * edge * uGain, 1.0);
 }`;
 export function createGiants(units: number, larger = 1) {

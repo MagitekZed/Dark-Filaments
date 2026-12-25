@@ -43,6 +43,8 @@ export interface DiscSpec {
   most?: number;
   /** How much of the disc's light gives way under the bulge. */
   yields?: number;
+  /** How far out it gives way: smaller is farther. */
+  yieldsTo?: number;
   /** How firmly the brightest parts of the disc are held back from white. */
   keeps?: number;
   /** How much it hides of what stands behind it, 0 to 1 (veil.ts). */
@@ -71,7 +73,7 @@ uniform sampler2D uNoise;
 uniform vec4 uDisc, uArm, uArmTo, uFloc, uRing[3];
 uniform vec3 uInner, uOuter, uYoung;
 uniform vec2 uSplit, uShift, uLop;
-uniform float uGain, uLoose, uCalm, uStreaks, uOpen, uYield, uKeep;
+uniform float uGain, uLoose, uCalm, uStreaks, uOpen, uYield, uYieldTo, uKeep;
 ${SPIRAL_NOISE}
 ${TAP_DISC}
 void main() {
@@ -121,11 +123,12 @@ void main() {
   float early = dot(tint, vec3(0.3, 0.5, 0.2)) * uDisc.z * (0.75 + 0.5 * cloud.r + 0.9 * min(1.0, y));
   float open = smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0));
   c = mix(vec3(0.78, 0.86, 1.0) * early * 0.2 * pale, c, open);
-  // Under a bulge the disc gives way to it, or the two together would run to white.
-  disc *= 1.0 - uYield * exp(-r * r * 20.0);
   c *= disc;
   // Its brightest places keep their color instead of running to white. As at rest: what a tap adds is seen whole.
   c /= 1.0 + uKeep * max(0.0, disc * dot(rest, vec3(0.4, 0.45, 0.15)) - 0.16);
+  // Under a bulge the disc gives way to it, after the line above and not before: that one would even it out again, and
+  // the middle would be a flat plate instead of a light that comes from inside.
+  c *= 1.0 - uYield * exp(-r * r * uYieldTo);
   gl_FragColor = vec4(c * uGain, 1.0);
 }`;
 
@@ -289,7 +292,7 @@ export function createDisc(s: DiscSpec): Drawn {
     uNoise: val(noiseTexture()), uShift: val(new THREE.Vector2(...shift)), uRing: val([0, 1, 2].map(ring)),
     uArm: val(new THREE.Vector4(s.arms.many, 1 / Math.tan(s.arms.pitch * Math.PI / 180), s.arms.phase, s.arms.narrow)),
     uArmTo: val(new THREE.Vector4(s.arms.from, s.arms.to, s.arms.light, s.arms.stray)), uFloc: val(new THREE.Vector4(s.floc.light, s.floc.cot, s.floc.turns, s.floc.from)), uLoose: val(s.loose),
-    uCalm: val(s.calm ?? 0.08), uStreaks: val(s.streaks ?? 1), uOpen: opened, uYield: val(s.yields ?? 0), uKeep: val(s.keeps ?? 0),
+    uCalm: val(s.calm ?? 0.08), uStreaks: val(s.streaks ?? 1), uOpen: opened, uYield: val(s.yields ?? 0), uYieldTo: val(s.yieldsTo ?? 20), uKeep: val(s.keeps ?? 0),
   };
   const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2);
   put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), ...tap })), 1);

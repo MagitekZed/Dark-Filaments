@@ -17,16 +17,16 @@ const m31: Sky = { ra: 10.6847, dec: 41.269 }, m31Lie = lieOf(m31, 37.7, 77, 307
 export const ANDROMEDA: Member = {
   sky: m31, l: 121.17, b: -21.57, d: 776, reach: 23, lie: m31Lie,
   spec: {
-    name: 'andromeda', seed: 31, loose: 0.12, fall: 0.58, ragged: 0.12, inner: '#dea763', outer: '#aea6a8', young: '#78adff', split: [0.12, 0.6], disc: 0.95,
-    calm: 0.12, streaks: 0.5, most: 0.68, yields: 0.8, keeps: 2.25, veil: 0.93,
+    name: 'andromeda', seed: 31, loose: 0.12, fall: 0.58, ragged: 0.12, inner: '#cba079', outer: '#aea6a8', young: '#78adff', split: [0.08, 0.5], disc: 0.95,
+    calm: 0.03, streaks: 0.5, most: 0.88, yields: 0.9, yieldsTo: 7, keeps: 2.25, veil: 0.93,
     arms: { many: 2, pitch: 8.5, phase: 0.6, narrow: 2.2, from: 0.3, to: 0.9, light: 0.22, stray: 0.9 },
     floc: { light: 0.2, cot: 6.2, turns: 3, from: 0.3 },
     rings: [{ at: 0.45, wide: 0.06, light: 1.12, even: 0.12 }, { at: 0.66, wide: 0.055, light: 0.42, even: 0 }, { at: 0.31, wide: 0.05, light: 0.2, even: 0 }],
-    dust: { arm: 0.9, ring: 1.7, web: 1.15 }, lop: [0.04, 2],
+    dust: { arm: 0.9, ring: 1.7, web: 1.4 }, lop: [0.04, 2],
     blobs: [
-      { size: [0.06, 0.055, 0.06], light: 0.36, color: '#ffe0aa' }, { size: [0.28, 0.24, 0.28], light: 0.2, color: '#ffc672' },
-      { size: [0.62, 0.46, 0.52], turn: 0.5, light: 0.25, color: '#fcb866' }, { size: [1.2, 0.56, 1.0], turn: 0.3, light: 0.17, color: '#eea556' },
-      { size: [2.3, 0.32, 2.2], light: 0.052, color: '#dc9e60' },
+      { size: [0.07, 0.065, 0.07], light: 0.36, color: '#ffeccb' }, { size: [0.3, 0.26, 0.3], light: 0.2, color: '#ffdba6' },
+      { size: [0.7, 0.5, 0.6], turn: 0.5, light: 0.3, color: '#ffc684' }, { size: [1.4, 0.6, 1.2], turn: 0.3, light: 0.2, color: '#e8a968' },
+      { size: [2.6, 0.36, 2.5], light: 0.06, color: '#c08c64' },
     ],
     stars: { old: 26000, young: 17000, clouds: 330, pink: 170, bright: 1, warm: 1.0, pinkSize: 0.55, bulge: 7000 },
     // NGC 206, the brightest star cloud, in its south-western arm.
