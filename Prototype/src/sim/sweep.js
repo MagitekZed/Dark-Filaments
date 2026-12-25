@@ -273,6 +273,7 @@
     const massTrace = [{ calendarSec: 0, mass: 0, kind: 'start', tier: 1 }];
 
     let consecutiveZeroProgress = 0;
+    let lastTierDone = false;
     const MAX_ZERO_PROGRESS = 200;
     let firstSession = true;
 
@@ -378,6 +379,15 @@
         });
       }
 
+      // The last tier there is has no next one to enter. It is done when its gate is passed.
+      if (sessionResult.endReason === 'max-tier-reached') {
+        const done = milestones[milestones.length - 1];
+        calendarSec = done.calendarSec;
+        if (done.mass != null) perTierExitMass[state.currentTier] = done.mass;
+        lastTierDone = true;
+        break;
+      }
+
       const tierAdvanced = state.currentTier > tierAtStart;
       const purchaseCount = sessionResult.buyLog.filter(b => b.action === 'buy').length;
       const massDelta = state.mass - massAtStart;
@@ -428,7 +438,7 @@
       }
     }
 
-    const reachedTarget = state.currentTier > targetTier;
+    const reachedTarget = state.currentTier > targetTier || lastTierDone;
     const calendarBudgetExceeded = calendarSec >= maxCalendarSec;
     const playerStopped = !reachedTarget && !calendarBudgetExceeded
       && consecutiveZeroProgress < MAX_ZERO_PROGRESS;

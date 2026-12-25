@@ -4,13 +4,13 @@
 
 > Whenever this doc and the code disagree, **flag it explicitly** before assuming which is canonical.
 
-> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values remain PHASE-2-CONSOLIDATION-RESCALE interim scaffolding under the renumber and queue for the T5 retune workstream. SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
+> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values set 2026-12-24 (see §1 Tier 5 below). SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
 
 ---
 
 ## 1. Upgrade parameters
 
-> **2026-05-13 ladder renumber + T3 Step D landed.** The engine now implements the 11-tier ladder (T3 Dwarf Spheroidal inserted between T2 Stellar Neighborhood and the renumbered T4 Galactic Arm). The T3 Dwarf Spheroidal sub-section below carries its locked Step D iter #10 numerical values. The T4 (was T3) sub-section carries the values locked 2026-05-14. The T5 (was T4) sub-section below describes the **pre-renumber** slate with the original consolidation values; under the renumber, consolidation values are rescaled × 2.5 per renumber step in `data.js` (T4 budget 6.25 → 15.625; T5 budget 15.625 → 39.0625) so the engine formula `1.0 × consolidationGrowth^(n-1)` with `consolidationGrowth = 2.5` continues to drive the gates. Mass costs and income values on the renumbered T5 slate are PHASE-2-CONSOLIDATION-RESCALE interim and queue for the T5 retune workstream (under Reading B + the 3-4d Engaged Comp calendar target).
+> **2026-05-13 ladder renumber + T3 Step D landed.** The engine now implements the 11-tier ladder (T3 Dwarf Spheroidal inserted between T2 Stellar Neighborhood and the renumbered T4 Galactic Arm). The T3 Dwarf Spheroidal sub-section below carries its locked Step D iter #10 numerical values. The T4 (was T3) sub-section carries the values locked 2026-05-14. The T5 (was T4) sub-section carries the values of 2026-12-24.
 
 Values shown to 3 decimals to match the simulation spreadsheet. AC/sec fields (autoclicker income) are present in the schema; T1 entries have `0 / 0 / 1.000` for them (no autoclicker upgrades at T1) and those columns are omitted from the T1 table for readability. T2 introduces the first AC/sec channel (Roche Lobe Overflow `addAps: 0.090`); T3 adds two more APS channels (Spiral Density Wave, High-Velocity Cloud). T2 + T3 sub-tables include the AC/sec column where it carries data.
 
@@ -174,49 +174,32 @@ Bot reference: T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Readi
 
 Comp-vs-Thr T4 calendar gap (informational only under CD-2/NEW-1 loose pre-peak): p1 vs p3 cumulative for T2 to T4 -4%; p2 vs p4 +8%.
 
-### Tier 5 — Galaxy (was T4 pre-2026-05-13; numbers STALE pending T5 long-burn retune)
+### Tier 5 — Galaxy (numbers of 2026-12-24)
 
-> **Stale-pending-retune note (2026-05-12 + 2026-05-13 renumber).** Same disposition as T4 — slate (5 stackables + 5 one-shots + cross-tier one-shot→one-shot synergy + first compound-channel multiplier) preserved; numbers below are the 2026-05-11 first-pass calibration at the pre-M☉ scale and no longer align with the locked Reading B scale; consolidation values rescaled × 2.5 for the renumber. T5 retune queues after T4.
-
-### Tier 5 (first numerical calibration pass 2026-05-11; pre-renumber values shown)
-
-T5 introduces two structural shapes (added to the engine pre-renumber when this slate was Tier 4): (1) a **compound-channel multiplier** (Hot Coronal Halo declares `allMps` AND `allMpc` simultaneously at the same coefficient — no engine extension needed, both channels read their own `allX^N` product), and (2) a **cross-tier one-shot → one-shot synergy** (Active Nucleus T4 → Sagittarius A* T5 post-renumber; was T3 → T4 pre-renumber — resolves via the existing `synergyMult` provider-list path already plumbed for T2 LB → T4 HII Region). Sgr A* declares `baseMps: 800k`; the synergy multiplies its self-contribution by 1.5 when AN is owned, which is unconditional in any handoff (AN is the T4→T5 transition gate, not a completionist).
+New numbers for the present scale of mass. The Milky Way with its dark halo weighs about 10¹² M☉ and Dark Matter Halo costs 1.5×10¹². The upgrades, their order, kinds and synergies and the shares of the progress line are unchanged. T1 to T4 are byte-identical.
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec ×self | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Galactic Rotation  |       2,000,000 | 1.135 | 99 | 0.00  | **10,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | Stellar Halo       |       3,000,000 | 1.135 | 99 | 0.00  | **14,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 3 | Galactic Coupling  |       6,000,000 | 1.34  | 99 | 0.00  |  0.000 | 1.000 | **2,000** | 0.000 | 1.000 | 1.000 | No |
-| 4 | Galactic Fountain  |      10,000,000 | 1.42  | 99 | 0.00  |  0.000 | 1.000 |  0.000 | **20.000** | 1.000 | 1.000 | No |
-| 5 | Satellite Galaxies |  40,000,000,000 | 2.10  |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **40.000** | 1.000 | 1.000 | **Yes** |
-| 6 | Bar Structure      |     200,000,000 | 1.00  |  1 | **1.50**  | 0.000 | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 7 | Fermi Bubbles      |   1,500,000,000 | 1.00  |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.500** | 1.000 | **Yes** |
-| 8 | Sagittarius A*     |     800,000,000 | 1.00  |  1 | **1.50**  | **800,000** | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 9 | Hot Coronal Halo   |  20,000,000,000 | 1.00  |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.300** | **1.300** | **Yes** |
-| 10 | Dark Matter Halo  |  16,000,000,000 | 1.00  |  1 | **12.625** | 0.000 | 1.000 |  0.000 | 0.000 | **1.800** | 1.000 | No |
+| 1 | Galactic Rotation  |       150,000,000 | 1.17 | **40** | 0.00  | **8,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | Stellar Halo       |       250,000,000 | 1.17 | **40** | 0.00  | **12,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 3 | Galactic Coupling  |       400,000,000 | 1.34 | **20** | 0.00  |  0.000 | 1.000 | **8,000** | 0.000 | 1.000 | 1.000 | No |
+| 4 | Galactic Fountain  |       600,000,000 | 1.42 | **20** | 0.00  |  0.000 | 1.000 |  0.000 | **2.000** | 1.000 | 1.000 | No |
+| 5 | Satellite Galaxies | 3,500,000,000,000 | 1.30 |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **10.000** | 1.000 | 1.000 | **Yes** |
+| 6 | Bar Structure      |    30,000,000,000 | 1.00 |  1 | **3.75**  | 0.000 | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 7 | Fermi Bubbles      | 1,000,000,000,000 | 1.00 |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.400** | 1.000 | **Yes** |
+| 8 | Sagittarius A*     |   200,000,000,000 | 1.00 |  1 | **3.75**  | **2,500,000** | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 9 | Hot Coronal Halo   | 3,000,000,000,000 | 1.00 |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.200** | **1.200** | **Yes** |
+| 10 | Dark Matter Halo  | 1,500,000,000,000 | 1.00 |  1 | **31.5625** | 0.000 | 1.000 |  0.000 | 0.000 | **1.800** | 1.000 | No |
 
-Cost-growth-1.135 stackables (Galactic Rotation, Stellar Halo) use the exponential `baseMps × selfMps^(N-1)` shape, mirroring T3 DLD/HII.
+**Consolidation math:** 3.75 + 3.75 + 31.5625 = **39.0625** = 1.0 × 2.5⁴. The extras are at 0, because an extra that filled the line would shut out every Threshold player.
 
-**Hot Coronal Halo is the first compound-channel multiplier in the game** — same coefficient (1.30) is declared on both `allMps` and `allMpc`. Live MPS and MPC each read their own `allX^N` product (`core.computeRates`, lines 143-145), so both channels fire independently. No engine extension was needed.
+**Synergies:** Bar Structure → Galactic Rotation ×1.5, Galactic Rotation → Stellar Halo ×1.06/lvl, Satellite Galaxies → Galactic Fountain ×1.10/lvl, Active Nucleus (T4) → Sagittarius A* ×1.5. Everyone in T5 owns Active Nucleus, so the last one always counts.
 
-**Structural note on HCH consolidation = 0.00:** the v0.2 design draft proposed "moderate-nonzero" consolidation for HCH. Sim-tuner identified that a completionist upgrade with positive consolidation creates a Threshold-impassable gate (Threshold-mode masks completionists, so any consolidation they carry becomes unreachable mass — Threshold-path would never transition). Pattern across T1-T3: all completionists at consolidation 0 (Magnetosphere is the exception at T1 with consolidation 0 too; T2 Moving Group, T3 Globular Cluster, T3 HVC all at 0). HCH at 0 preserves Threshold-path reachability and matches the pattern. The 2.5 consolidation freed up was absorbed by Dark Matter Halo (10.125 → 12.625) — DMH is now the bigger and more decisive late-tier gate.
+**Hot Coronal Halo** is the first upgrade that raises two channels (`allMps` and `allMpc`). Automatic pulls are worth one `mpc` each, so it raises all income by a fifth.
 
-**Consolidation math (pre-rescale, as designed):** Bar Structure (+1.50) + Fermi Bubbles (0.00) + Sagittarius A* (+1.50) + Hot Coronal Halo (0.00) + Dark Matter Halo (+12.625) = **15.625** — matched the pre-renumber engine T4→T5 budget = 1.0 × 2.5³. **Under the 2026-05-13 11-tier renumber**, this slate is T5; consolidation values rescaled × 2.5 in `data.js` (Bar 3.75 + FB 0 + Sgr A* 3.75 + HCH 0 + DMH 31.5625 = 39.0625) to match the new T5→T6 budget = 1.0 × 2.5⁴ = 39.0625. `TIER_CONFIGS` in `runner.js` refactored to compute `consolidationThreshold` from the formula (no hardcoded values); implemented tiers extended to `[1..5]`.
+**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 0.1 / 9.4 / 26, p2 0.1 / 10.9 / 30, p3 12 / 29 / 49, p4 10 / 27 / 55, none unfinished. Threshold peak 2.4 to 2.9×10¹² M☉, Completion about 6.5×10¹³. **Below the targets of 72 to 96 and 48 to 72 h.** The reason lies before T5: `composeCarryChain` puts T4's M/sec into `carryMps`, and `computeRates` multiplies all of `carryMps` by Subhalo's factor (up to ×120), so the rate jumps at the tier-up. If Subhalo multiplied only what T1 to T3 give, and Dust Lane Density and HII Region stopped at 30 and 75 levels, these same numbers would give 76, 78, 57 and 58 h. That is the owner's decision. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
-**Cross-tier synergy** (declared on T3 Active Nucleus, target T4 Sagittarius A*): `synergies: [{ target: "Sagittarius A*", multiplier: 1.5 }]`. Existing engine path: when T4 is the active tier, `synergyMult("Sagittarius A*", levels, T4-upgrades, allUpgrades)` walks `allUpgrades` (which includes T3 AN with its synergy declaration) and finds the match; the multiplier multiplies Sgr A*'s self-contribution. Verified live by `t4_calibrate.js` (Sgr A* baseMps 800k → effective 1.2M MPS contribution when AN is owned, which is all four scenarios since AN is a non-completionist T3 gate).
-
-**Calibration result (100 cpm, engagement 1.0):**
-
-| Scenario | T4-thr | T4-comp | Gap |
-|---|---|---|---|
-| Comp-handoff | 21:46 | 36:03 | **+65.6%** (upper band edge; target +55-65%) |
-| Thr-handoff | 39:33 | 54:50 | **+38.6%** (below band, accepted as structural — completionist absolute Δ ~14-15 min in both handoffs absorbs proportionally less of Thr-handoff's larger base time) |
-
-cpm sensitivity: ±0.5pp across 60/100/150 cpm (T4 is largely click-insensitive due to dominant passive MPS from compounded carry-over). T3 ripple: 0pp (T3 byte-identical at +76.2% / +75.6% before and after T4 entries added).
-
-**Curve shape (Comp-handoff Comp):** late-wall ratio 0.011 (T3 was 0.008 — comparable). MPS climbs visibly through deciles 30%-90% (16.5M → 56M → 103M → 372M → 847M → 1.75B → 3.65B). The "feels backloaded" risk that T2/T3 playtests surfaced does not appear in T4; the long-save tolerance bypass produces sustained stackable buys (mostly Stellar Halo and Galactic Rotation) across the entire run.
-
-**Click share at T4: 0.0-0.2%** — clicking is effectively decorative at this tier. The HCH compound channel's design intent ("addresses late-tier click engagement") does not produce meaningful click engagement at the calibrated numbers: by T4, `allMpcCarry` from compounded T1-T3 click multipliers has reached ~1.56, and HCH's +30% lift on top is small relative to passive snowball. Surfaced as a design tension for creative-director / engineering-director — click feel at T4 is currently sacrificed in service of the snowball delivering the strategic-completion payoff. Possible fixes: raise Galactic Coupling addMpc significantly, raise HCH's allMpc lift, or reframe T4 as a primarily-passive tier where click is decorative (accept current state).
+**Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. T5 is the last tier there is, so `sweep.js` counts it as done at the second its gate is passed (before 2026-12-24 every run to T5 ended as unfinished).
 
 ### Synergies (cross-upgrade effects)
 
@@ -574,7 +557,7 @@ Prototype/
                                (Galactic Arm now T4); old T4 slate (10 upgrades)
                                bumped tier 4 → 5 (Galaxy now T5); consolidation
                                values on renumbered slates rescaled × 2.5
-                               (PHASE-2-CONSOLIDATION-RESCALE inline tags). NEW T3
+                               (tagged inline until T5 got its numbers). NEW T3
                                Dwarf Spheroidal slate (8 upgrades) inserted
                                with PHASE-2-PLACEHOLDER numerical fields
                                (shape-only; sim-tuner T3 retune workstream
@@ -585,8 +568,8 @@ Prototype/
                                T3-T10 values shifted up). DEFAULT_PARAMS.
                                baseMpc 1.0 → 0.00120 (T1 retune). T1 + T2
                                numerical fields unchanged from iter #24 lock
-                               (byte-identical preserved); T3 and T4 are
-                               retuned, T5 numbers STALE pending theirs.
+                               (byte-identical preserved); T3, T4 and T5 are
+                               retuned.
       core.js                  pure math (cost, MPC, MPS, APS, synergies)
       store.js                 tiny pub/sub matching Zustand's contract,
                                plus the shared params-store singleton
@@ -749,8 +732,8 @@ Prototype/
                                through T3 Dwarf Spheroidal before T4).
       t5_calibrate_legacy.js   Legacy T5 (was T4) calibration harness. Renamed
                                from t4_calibrate.js on 2026-05-13. Runs the
-                               full T1→T2→T3→T4→T5 chain. Stale-pending-T5-
-                               retune.
+                               full T1→T2→T3→T4→T5 chain. Expects the numbers
+                               of May 2026.
       t4_curve_shape_legacy.js / t4_propose_legacy.js / t4_playtest_diag_legacy.js
                                Legacy T4 (was T3) debugging tools. Renamed
                                2026-05-13; internals not touched (these

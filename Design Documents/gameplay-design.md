@@ -1,10 +1,10 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T4** are as in the game. **T5** is drafted; its numbers are out of date. **T6 to T11** are old notes, not plans.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T4** are as in the game. **T5** has its numbers since 2026-12-24; its lines are still old drafts. **T6 to T11** are old notes, not plans.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.8 · Last updated 2026-12-24**
+**Version 0.9 · Last updated 2026-12-24**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.8 (current)** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
+- **0.9 (current)** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. What they give, and why players who arrive rich are still through too fast: §3, Tier 5, "Calibration outcomes".
+- **0.8** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
 - **0.7** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
 - **0.6**
   - **2026-12-23 — First-purchase lines of T1-T4 are the user's chosen texts, as in the game.** T1's table lists all seven upgrades.
@@ -466,7 +467,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 ### Tier 5 — Galaxy *("home, recognized")*
 
-*Drafted, and next to be built. The upgrades stand. **The numbers below are a first pass from May 2026, from before the current scale of mass:** simulated players finish the tier in minutes instead of 2 to 4 days, so all of them get new values. The lines are old drafts too. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
+*Being built. The upgrades stand, and the numbers are those of the game since 2026-12-24. The lines are old drafts. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
 
 After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once (visual-design.md §3).
 
@@ -474,21 +475,21 @@ After the arm, the whole galaxy comes into view: rotation, halo, bar, center, sa
 
 | # | Name | Type | Per-level effect | Synergy role | Notes |
 |---|---|---|---|---|---|
-| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 10000`, `selfMps: 1.12`, `initCost: 2M`, `costGrowth: 1.135`, `maxLevels: 99` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
-| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 14000`, `selfMps: 1.12`, `initCost: 3M`, `costGrowth: 1.135`, `maxLevels: 99` | Receives B | Old metal-poor stars in roughly spherical distribution. *Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning.* |
-| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 2000`, `initCost: 6M`, `costGrowth: 1.34`, `maxLevels: 99` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
-| 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 20`, `initCost: 10M`, `costGrowth: 1.42`, `maxLevels: 99` | Receives C (×1.10/lvl from Satellite Galaxies) | Real hydrodynamic model: gas rises from the disk and falls back as it cools. *Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it.* |
-| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 40`, `initCost: 40B`, `costGrowth: 2.10`, `maxLevels: 5` | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving.* |
+| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 40` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
+| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 40` | Receives B | Old metal-poor stars in roughly spherical distribution. *Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning.* |
+| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 20` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
+| 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Real hydrodynamic model: gas rises from the disk and falls back as it cools. *Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it.* |
+| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 10`, `initCost: 3.5T`, `costGrowth: 1.30`, `maxLevels: 5` (3.5, 4.6, 5.9, 7.7 and 10.0 trillion) | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving.* |
 
 **One-shots (5) in order:**
 
 | # | Name | Type | Consolidation | Effect | Cost | Synergy role | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | **Bar Structure** | One-shot | **3.75** | (synergy-only — no flat output) | `initCost: 200M` | Provides A (×1.5 flat to Galactic Rotation) | MW is a barred spiral; matter funnels along the bar toward the bulge. Within-tier flat one-shot → passive stackable (like T2 Binary Partner → Microlensing, T4 Sagittarius B2 → Proper Motion). *A great bar of stars and gas crosses our middle. Matter flows along it inward, slowly, from the disk's edge to the bulge. The shape decides the path.* |
-| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.50` | `initCost: 1.5B` | none | Pure passive completionist anchor, like T4's Globular Cluster. Two lobes of hot gas ~25,000 light-years above/below the disk; remnant of Sgr A* feeding ~5 Myr ago. Echoes T4's word *feed* once. *Two lobes of hot gas reach twenty-five thousand light-years above and below our disk. They are what the feeding left behind, five million years ago. The center is quieter now. The bubbles are still bright.* |
-| 3 | **Sagittarius A*** | One-shot | **3.75** | `baseMps: 800k` (boosted ×1.5 when AN owned via synergy D) | `initCost: 800M` | Receives D (cross-tier from T4 Active Nucleus) | The MW's supermassive black hole, 4 million solar masses. *Four million solar masses at our exact center. Quiet now, after the feeding. Massive, patient, ours.* |
-| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.30` AND `allMpc: 1.30`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 20B` | none — stands alone | Million-degree X-ray envelope of CGM wrapping the disk; ~200 kpc extent; observed by Chandra/XMM/eROSITA. The first upgrade that raises both the rate per second and the mass of a tap. In the first pass tapping still gave less than 0.5 percent of the income at the end of the tier; look at that again with the new numbers. `allAps` is left alone on purpose. *A million-degree envelope settles around the disk. Oxygen ions glow faintly in X-ray. The galaxy breathes out its own atmosphere and is warmed by it.* |
-| 5 | **Dark Matter Halo** | One-shot, **T5→T6 transition gate** | **31.5625** (the largest part of the progress line; opens the way to T6) | `allMps: 1.80` | `initCost: 16B` | none | The unseen mass that holds the galaxy together. The breath before the high point. *We are larger than we appear. A halo of unseen matter has cradled the disk since the beginning. The visible part was always the small part. Beyond the halo, more of us is moving toward us.* |
+| 1 | **Bar Structure** | One-shot | **3.75** | (synergy-only — no flat output) | `initCost: 30B` | Provides A (×1.5 flat to Galactic Rotation) | MW is a barred spiral; matter funnels along the bar toward the bulge. Within-tier flat one-shot → passive stackable (like T2 Binary Partner → Microlensing, T4 Sagittarius B2 → Proper Motion). *A great bar of stars and gas crosses our middle. Matter flows along it inward, slowly, from the disk's edge to the bulge. The shape decides the path.* |
+| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.40` | `initCost: 1T` | none | Pure passive completionist anchor, like T4's Globular Cluster. Two lobes of hot gas ~25,000 light-years above/below the disk; remnant of Sgr A* feeding ~5 Myr ago. Echoes T4's word *feed* once. *Two lobes of hot gas reach twenty-five thousand light-years above and below our disk. They are what the feeding left behind, five million years ago. The center is quieter now. The bubbles are still bright.* |
+| 3 | **Sagittarius A*** | One-shot | **3.75** | `baseMps: 2.5M` (boosted ×1.5 when AN owned via synergy D) | `initCost: 200B` | Receives D (cross-tier from T4 Active Nucleus) | The MW's supermassive black hole, 4 million solar masses. *Four million solar masses at our exact center. Quiet now, after the feeding. Massive, patient, ours.* |
+| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.20` AND `allMpc: 1.20`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 3T` | none — stands alone | Million-degree X-ray envelope of CGM wrapping the disk; ~200 kpc extent; observed by Chandra/XMM/eROSITA. The first upgrade that raises both the rate per second and the mass of a tap, and with it every pull that comes by itself, so all income grows by a fifth. `allAps` is left alone on purpose. *A million-degree envelope settles around the disk. Oxygen ions glow faintly in X-ray. The galaxy breathes out its own atmosphere and is warmed by it.* |
+| 5 | **Dark Matter Halo** | One-shot, **T5→T6 transition gate** | **31.5625** (the largest part of the progress line; opens the way to T6) | `allMps: 1.80` | `initCost: 1.5T` | none | The unseen mass that holds the galaxy together. The breath before the high point. *We are larger than we appear. A halo of unseen matter has cradled the disk since the beginning. The visible part was always the small part. Beyond the halo, more of us is moving toward us.* |
 
 **Synergies (3 within-tier + 1 cross-tier = 4 total):**
 
@@ -504,6 +505,38 @@ Hot Coronal Halo stands alone.
 **Progress line:** Bar Structure 3.75 + Sagittarius A* 3.75 + Dark Matter Halo 31.5625 = **39.0625** = 1.0 × 2.5⁴. Fermi Bubbles and Hot Coronal Halo add nothing.
 
 **Why the extras add nothing to the line:** an extra that fills the progress line would shut out every player who buys only what is needed. No extra in T1 to T5 does.
+
+#### Calibration outcomes (2026-12-24)
+
+**Scale.** The Milky Way with its dark halo weighs about 10¹² M☉, and Dark Matter Halo costs 1.5×10¹². The line can only be filled with a mass of that order in hand. Everything else is priced below it, except Hot Coronal Halo and Satellite Galaxies, which come after it for most players, like Globular Cluster and High-Velocity Cloud in T4.
+
+**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 40 levels each bound that. Galactic Coupling and Galactic Fountain end at 20.
+
+**What decides the length is what a player brings from T4.** Subhalo multiplies what earlier tiers give, and with the step to T5 everything T4 gives becomes part of that. The rate jumps at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything, 92-fold for a free spender, whose T4 was already running at 10¹⁰ a second. So players arrive with anything between 10⁵ and 3×10¹² a second. No price suits them all, and none that keeps the real mass can hold the rich ones for days.
+
+Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spenders 20, who buy one card a second):
+
+| Player | As the game is | Subhalo without the jump | Also Dust Lane Density at most 30 levels, HII Region 75 |
+|---|---|---|---|
+| comp-hoarder | **9** (0.1 to 26) | 68 (14 to 90) | 76 (60 to 90) |
+| comp-rusher | **11** (0.1 to 30) | 64 (15 to 105) | 78 (64 to 106) |
+| thr-hoarder | **29** (12 to 49) | 58 (41 to 77) | 57 (33 to 76) |
+| thr-rusher | **27** (10 to 55) | 59 (45 to 78) | 58 (31 to 78) |
+| casual, buys everything | **113 to 124** | 145 to 150 | 153 to 162 |
+| casual, only what is needed | **91 to 106** | 91 to 106 | 91 to 106 |
+| always the first lit card | **2 minutes** | 0.2 | 52 (34 to 85) |
+| always the cheapest | **2 minutes** | 3 | 43 (28 to 60) |
+| always the dearest | **38** (3 to 58) | 55 (43 to 116) | 58 (33 to 99) |
+
+The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The two changes it needs are **not made**: both touch upgrades of finished tiers, so the owner decides. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
+
+**Mass at its highest:** 2.4 to 2.9×10¹² for the two threshold buyers, about 6.5×10¹³ for the two completion buyers (2×10¹² and 2×10¹³ with the two changes).
+
+**Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives about 2×10⁸ a second, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all.
+
+**Taps.** For a player who buys only what is needed, one tap a second is about 0.6 percent of what comes in during a visit in T4, and 0.2 to 0.3 percent in T5. Without the jump it would be 1.8 percent on arrival and 0.6 at the end. Much more is not possible: 30 to 50 pulls a second come over from T4 by themselves, each worth as much as a tap. Galactic Coupling and Hot Coronal Halo raise both. Galactic Fountain gives only 2 pulls a level, like Spiral Density Wave, so that a tap still counts beside it. Visits fill 3 percent of the day, so ten taps a second instead of none do not shorten the tier noticeably; for someone who plays without a break it is about a twentieth.
+
+`game/src/test/engine/free_spender.test.ts` and `parity.t5.test.ts` hold this.
 
 **Kept for later tiers:**
 - **T6:** Local Group, Andromeda, Triangulum, *"find the same gravity,"* *"fifty-four galaxies,"* *"the largest thing we have ever been."*
