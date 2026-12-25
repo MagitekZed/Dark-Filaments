@@ -111,10 +111,12 @@ export function createFountain(shared: Shared): Part {
   const foot: number[] = [], over: number[] = [], strand: number[] = [], clock: number[] = [], feet = fountainFeet();
   comesWith('fountain', FIRST, FOUNTAINS).forEach((level, i) => {
     const { x, z, size } = feet[i % feet.length], r = Math.hypot(x, z);
-    // The more stars are born below, the larger, and the first ones largest. Far out the disc pulls the gas back less, and it
-    // goes higher.
+    // The more stars are born below, the larger, and the first ones largest. Far out the disc
+    // pulls the gas back less, and it goes higher.
     const large = (0.5 + 0.55 * size) * (0.8 + 0.3 * rand()) * (1.7 - 0.75 * Math.min(1, i / 12));
     const long = (1.5 + 0.7 * rand()) * large, high = (0.6 + 0.2 * rand()) * large * (0.2 + 0.2 * r);
+    // A small one is a wisp. As bright as a large one it would be a little hook.
+    const wisp = Math.min(1, Math.max(0.5, large * 0.95 - 0.1));
     const rounds = Math.max(1, Math.round((ROUND * REACH) / (FASTEST + (SLOWEST - FASTEST) * rand())));
     for (let k = 0; k < STRANDS; k++) {
       // Outward along the arm, which is back: the disc turns toward decreasing angle. Some of it
@@ -122,7 +124,7 @@ export function createFountain(shared: Shared): Part {
       const veil = k < VEILS, stray = gaussian(rand), turn = 0.36 + 0.28 * stray, far = long * (0.45 + 0.6 * rand()) / (1 + 0.3 * Math.abs(stray));
       const out = Math.sin(turn) * far, back = Math.cos(turn) * far;
       foot.push(x + 0.014 * gaussian(rand), 0.02, z + 0.014 * gaussian(rand), level);
-      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), veil ? 0.75 : 0.15 + 0.7 * rand() ** 3);
+      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), wisp * (veil ? 0.75 : 0.15 + 0.7 * rand() ** 3));
       strand.push(veil ? (0.1 + 0.07 * rand()) * large : 0.01 + 0.04 * rand() ** 2, 0.8 + 0.4 * rand(), rand(), 0.16 * gaussian(rand));
       clock.push(rounds, rand());
     }

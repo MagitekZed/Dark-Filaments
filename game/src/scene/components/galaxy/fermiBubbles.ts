@@ -73,7 +73,7 @@ void main() {
     // stretches of them can be told from the clouds, a longer and a shorter one.
     float seenLeft = q.x / max(length(q), 0.01), low = exp(-t / 0.17) * smoothstep(-0.04, 0.1, t);
     float wall = 20.0 * hill((r - 0.8) / 0.3) * (0.75 + 0.25 * side * seenLeft) * low;
-    if (side > 0.0) wall += 2.6 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.88) / 0.1) + 1.9 * hill((t - 0.66) / 0.1) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.15);
+    if (side > 0.0) wall += 1.0 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.86) / 0.24) + 1.9 * hill((t - 0.66) / 0.1) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.15);
     sum += (body * (0.08 + 1.3 * smoothstep(0.3, 0.8, n.r)) * (smoothstep(0.0, 0.3, t) * (side > 0.0 ? 1.2 : 0.4) + 2.0 * low) + wall);
   }
   // Finer clouds, and low down streams that fan out.
@@ -92,7 +92,7 @@ export function createFermiBubbles(shared: Shared): Part {
     return new THREE.Vector2(ROOM.wide * lobeRadius(t, ROOM.high), t * LOBE.high);
   });
   const above = new THREE.LatheGeometry(outline, 24), below = above.clone().rotateX(Math.PI);
-  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uLit: lit, uColor: { value: new THREE.Color(...linear('#cabfe4', 0.0059)) } }, THREE.FrontSide);
+  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uLit: lit, uColor: { value: new THREE.Color(...linear('#cabfe4', 0.0069)) } }, THREE.FrontSide);
   shop.add(new THREE.Mesh(below, m), ORDER.lobeBelow);
   shop.add(new THREE.Mesh(above, m), ORDER.lobeAbove);
   const spots = [1, -1].flatMap((side, light) => [0.3, 0.55, 0.8].map((t) => ({ at: new THREE.Vector3(0, side * t * LOBE.high, 0), reach: lobeRadius(t), light })));

@@ -31,7 +31,7 @@ const START_SPIN = Math.PI - ARM_IN_GALAXY.angle - 0.2;
 const MAX_DT = 0.1;
 
 // Seconds for each to arrive once bought.
-const ARRIVE = { bar: 10, ring: 4, sgrA: 9, sgrAFlownTo: 1.6 };
+const ARRIVE = { bar: 8, ring: 4, sgrA: 9, sgrAFlownTo: 1.6 };
 const RING_AT = 0.9;
 // How far into that of Sagittarius A* the center is quiet, and from where on the stars show.
 const QUIET_AT = 0.7, STARS_FROM = 0.4;

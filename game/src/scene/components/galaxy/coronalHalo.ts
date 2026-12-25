@@ -65,8 +65,9 @@ export function createCoronalHalo(shared: Shared): Part {
     object: shop.group, goesWith: 'sky', dispose: shop.dispose, touch: { spots: () => [], lit },
     update({ dt, look, still }) {
       const { now } = look.corona;
-      uGain.value = now * now * (3 - 2 * now) * shared.uOutside.value;
-      // It spreads outward from the disc.
+      // It spreads outward from the disc, and has more light then than it will keep: so thin a
+      // glow is seen only while it changes.
+      uGain.value = (still ? now : 1 - (1 - now) ** 3) * (1 + 3.5 * now * (1 - now)) * shared.uOutside.value;
       uFront.value = still ? 2 * REACH : 4 + 1.5 * REACH * now;
       if (!still) clock = (clock + dt / SWAY) % 1;
       uSway.value = Math.sin(clock * 2 * Math.PI);

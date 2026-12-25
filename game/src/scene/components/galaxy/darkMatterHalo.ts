@@ -20,7 +20,7 @@ const ROUND = 0, DISC = 1, SMEAR = 2, ARC = 3;
  *  the right, 90 up), how long, how wide in units, what it is, and how bright. The arcs first,
  *  some of them double. */
 const PLACED: ReadonlyArray<readonly [far: number, way: number, long: number, wide: number, kind: number, bright: number]> = [
-  [6.6, 131, 1.9, 0.1, ARC, 0.14], [6.85, 127, 0.9, 0.07, ARC, 0.09], [7.6, 40, 1.4, 0.08, ARC, 0.16], [6.6, -64, 1.6, 0.12, ARC, 0.1], [8.9, 176, 1.3, 0.13, ARC, 0.11], [9.0, -24, 1.7, 0.085, ARC, 0.14], [9.24, -21, 0.7, 0.065, ARC, 0.09], [7.2, -122, 1.0, 0.11, ARC, 0.12],
+  [6.6, 131, 1.6, 0.13, ARC, 0.1], [6.9, 126, 0.7, 0.08, ARC, 0.06], [7.7, 36, 1.1, 0.1, ARC, 0.11], [6.6, -64, 1.6, 0.12, ARC, 0.1], [8.9, 176, 1.3, 0.13, ARC, 0.11], [9.0, -24, 1.7, 0.085, ARC, 0.14], [9.24, -21, 0.7, 0.065, ARC, 0.09], [7.2, -122, 1.0, 0.11, ARC, 0.12],
   [8.4, 146, 0.62, 0.17, ROUND, 0.17], [8.8, 60, 0.95, 0.13, DISC, 0.17], [7.5, 110, 0.5, 0.1, SMEAR, 0.14], [9.0, 8, 0.75, 0.2, SMEAR, 0.13], [8.7, 205, 0.6, 0.1, DISC, 0.19], [8.0, -98, 0.7, 0.18, ROUND, 0.14], [8.8, -45, 0.42, 0.13, ROUND, 0.2],
   [9.4, -139, 1.0, 0.15, DISC, 0.16], [10.4, 25, 0.5, 0.15, ROUND, 0.21], [10.6, 158, 0.9, 0.2, SMEAR, 0.13], [10.2, 97, 0.8, 0.11, DISC, 0.15], [11.2, 71, 0.36, 0.11, ROUND, 0.2], [11.3, -9, 0.7, 0.12, DISC, 0.17], [10.6, -77, 0.5, 0.17, ROUND, 0.13], [11.8, 121, 0.62, 0.14, SMEAR, 0.15],
 ];
@@ -39,10 +39,10 @@ varying vec2 vAt;
 varying vec3 vKind; // what it is, how much longer than wide, and a number of its own
 void main() {
   // They come from the disc outward: first a faint round spot, then drawn out.
-  float turn = (aArc.x - 5.0) / ${(FARTHEST - 5).toFixed(1)} * 0.6;
-  float come = mix(smoothstep(turn, turn + 0.4, uThere), uThere, uStill) * uOutside;
+  float turn = (aArc.x - 5.0) / ${(FARTHEST - 5).toFixed(1)} * 0.7;
+  float come = mix(smoothstep(turn, turn + 0.3, uThere), uThere, uStill);
   gl_Position = NOWHERE;
-  if (come <= 0.0) return;
+  if (come * uOutside <= 0.0) return;
   float half_ = 0.5 * aArc.z * mix(mix(0.15, 1.0, come), 1.0, uStill), a = aArc.y + (position.x * 2.0 - 1.0) * half_ / aArc.x, far = aArc.x + (position.x * 2.0 - 1.0) * half_ * aKind.w;
   vec4 middle = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   vec4 at = projectionMatrix * (middle + vec4(far * vec2(cos(a), sin(a)), 0.0, 0.0));
@@ -50,7 +50,9 @@ void main() {
   float side = max(aKind.y * unitAt(at.w), 1.6 * uDensity);
   vAt = vec2(position.x * 2.0 - 1.0, position.y);
   vKind = vec3(aKind.z, max(1.0, half_ * unitAt(at.w) / side), fract(aArc.y * 7.3));
-  vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.78), aKind.x) * aArc.w * come * (1.0 + 2.0 * uLit[gl_InstanceID]);
+  // While it comes it has more light than it will keep.
+  float swell = (1.0 + 6.0 * come * (1.0 - come)) * uOutside;
+  vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.78), aKind.x) * aArc.w * come * swell * (1.0 + 2.0 * uLit[gl_InstanceID]);
   gl_Position = beside(at, on, position.y * side);
 }`;
 const FRAGMENT = /* glsl */ `

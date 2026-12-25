@@ -16,7 +16,7 @@ import { gaussian, seeded } from '../seeded';
 import { dots, light, linear, ORDER, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
 import { comesWith } from './t5Look';
 
-const STARS = 1400, FIRST = 200;
+const STARS = 1400, FIRST = 260;
 const BREAK = 7.4, NEAREST = 1.6, FARTHEST = 19;
 const SHAPE = new THREE.Vector3(1.15, 0.8, 0.92);
 const LEAN = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.9, 25 * THREE.MathUtils.DEG2RAD, 'YZX'));
@@ -52,7 +52,7 @@ attribute vec4 aLight; // color, and the level it comes with
 attribute float aSize;
 varying vec3 vC;
 void main() {
-  float there = shown(aLight.w) * uOutside;
+  float there = comes(aLight.w) * (1.0 + 2.5 * isNew(aLight.w)) * uOutside;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float px = min(aSize * unitAt(-mv.z), 3.8 * uDensity), least = 1.7 * uDensity;
   // One close before the eye would be a ball of light.
@@ -98,7 +98,9 @@ export function createStellarHalo(shared: Shared): Part {
     side.aSize.push(0.045 + 0.05 * Math.min(1, bright));
   };
   /** One by itself: most of them hardly there. */
-  const alone = () => 0.12 + 0.16 * rand() + 0.9 * rand() ** 12;
+  const alone = () => 0.1 + 0.16 * rand() + 0.9 * rand() ** 12;
+  /** The first level has nothing else to be seen by: more of its stars are clear. */
+  const early = () => 0.14 + 0.2 * rand() + 0.7 * rand() ** 5;
   /** Its path is a piece of a circle around our middle, more or less across the line of sight. */
   const group = (kind: Kind, middle: THREE.Vector3) => {
     const out = middle.clone().normalize(), path = out.clone().cross(ahead).normalize().applyAxisAngle(out, 1.4 * (rand() - 0.5) + (rand() < 0.5 ? Math.PI : 0));
@@ -107,7 +109,7 @@ export function createStellarHalo(shared: Shared): Part {
   let groups: Array<ReturnType<typeof group>> = [];
   const levels = comesWith('halo', FIRST, STARS);
   levels.forEach((level, i) => {
-    if (level === 1) return i < GIANTS.length ? add(seen(GIANTS[i]), 0.5 + 0.6 * rand() ** 2, 1) : add(somewhere(), alone(), 1);
+    if (level === 1) return i < GIANTS.length ? add(seen(GIANTS[i]), 0.5 + 0.6 * rand() ** 2, 1) : add(somewhere(), early(), 1);
     const nth = i - levels.indexOf(level), placed = GROUPS[level - 2];
     if (!nth) {
       let middle = somewhere();
@@ -126,7 +128,7 @@ export function createStellarHalo(shared: Shared): Part {
     // The stars of a shell turn back at its outer edge, and none are beyond it.
     const r = far * (1 + (kind === SHELL ? -1.6 * Math.abs(thick) : thick));
     const p = out.clone().multiplyScalar(Math.cos(turn)).addScaledVector(path, Math.sin(turn)).addScaledVector(up, side).setLength(r);
-    add(p, own < clear ? 1 - 0.55 * (own / clear) * rand() : kind.faint * (0.45 + 1.5 * rand() ** 3), level);
+    add(p, own < clear ? 1 - 0.55 * (own / clear) * rand() : kind.faint * (0.3 + 1.7 * rand() ** 4), level);
   });
   const m = light(VERTEX, FRAGMENT, { ...shared, uShown });
   sides.forEach(({ position, aLight, aSize }, above) => {

@@ -73,10 +73,10 @@ export function createRotation(shared: Shared): Part {
     const high = gaussian(rand) * 0.05, { orbits, lights, trails } = sides[own || high > 0 ? 1 : 0];
     orbits.push(r, rand() * Math.PI * 2, own ? Math.abs(high) : high, Math.round((against * ROUND) / (2 * Math.PI)));
     const bright = (level === 1 ? 0.09 + 0.2 * rand() ** 2 : own ? 0.07 + 0.17 * rand() ** 2.5 : band ? 0.012 + 0.012 * rand() : 0.016 + 0.05 * rand() ** 4) * Math.min(1, discLight(r) / 0.3);
-    const old = rand() < (r < 3.2 ? 0.8 : 0.4);
-    lights.push(...linear(old ? (rand() < 0.5 ? '#f0c08a' : '#e6a874') : rand() < 0.6 ? '#8aabff' : '#a9bff5', bright), level);
+    const old = rand() < (r < 3.2 ? 0.8 : 0.4), kept = (old ? 0.75 : 1) * bright;
+    lights.push(...linear(old ? (rand() < 0.5 ? '#ecceaa' : '#dfb896') : rand() < 0.6 ? '#8aabff' : '#a9bff5', kept), level);
     // Every level's own one begins equally clear, whatever it keeps.
-    trails.push(band ? 0.04 + 0.05 * rand() : clear ? 0.015 + 0.009 * rand() : 0.009 + 0.01 * rand() ** 2, own ? NEW / bright - 1 : clear ? 3 : 1.5, rand() * 6.28);
+    trails.push(band ? 0.04 + 0.05 * rand() : clear ? 0.015 + 0.009 * rand() : 0.009 + 0.01 * rand() ** 2, own ? NEW / kept - 1 : clear ? 3 : 1.5, rand() * 6.28);
   });
   const m = light(VERTEX, FRAGMENT, { ...shared, uShown, uRound, uLength: { value: SPEED * TRAIL } });
   // Those below the middle of the disc shine through its dust.
