@@ -154,7 +154,7 @@ const STREAMS: Record<string, Stream[]> = {};
 // the true line; where each one stands beside it is a sketch, chosen so that none hides behind a disc. The first
 // ones stand in free sky in the first view, or nobody would see what the first levels bring.
 const toward = m33At.clone().sub(m31At), sideways = toward.clone().cross(sky31.away).normalize(), upward = toward.clone().cross(sideways).normalize();
-const WISPS = ([[0.8, -2, -0.25, 1.35, 0.5, 1.4, 1.7], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.47, -4, -0.96, 1.4, 0.55, 0.8]] as ReadonlyArray<readonly [t: number, a: number, b: number, size: number, ratio: number, turn: number, more?: number]>)
+const WISPS = ([[0.8, -2, -0.25, 1.4, 0.5, 1.4, 2.3], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.47, -4, -0.96, 1.4, 0.55, 0.8]] as ReadonlyArray<readonly [t: number, a: number, b: number, size: number, ratio: number, turn: number, more?: number]>)
   .map(([t, a, b, size, ratio, turn, more = 1]) => ({ at: m31At.clone().addScaledVector(toward, t).addScaledVector(sideways, a).addScaledVector(upward, b), size, ratio, turn, light: 0.155 * more }));
 const hydrogen = createHydrogen(WISPS); hydrogen.mesh.renderOrder = 29; if (!close) scene.add(hydrogen.mesh);
 if (close) {

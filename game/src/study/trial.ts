@@ -70,7 +70,7 @@ function picture(aspect: number): Look {
     return { ...(ways.cross(t, aspect, ways.rest('P1', aspect, mode.from)) as Look), levels };
   }
   // The arrival: first what T5 shows, then its five small galaxies go to their places and all the rest is there, too.
-  const at = mode.still ? (t < STILL.arrive.first + 1 ? 0 : t < STILL.arrive.stands + 3 ? 22 : ways.ARRIVE.seconds) : t;
+  const at = mode.still ? (t < STILL.arrive.first + 1 ? 0 : t < STILL.arrive.stands + 3 ? 26 : ways.ARRIVE.seconds) : t;
   const only5 = 1 - smooth(at, 0.4, 3.4), k = smooth(at, 3, 11);
   return { ...(ways.arrive(at, aspect) as Look), levels, t5: only5, slide: smooth(at, 3, 12.5), gains: { known: 1 - only5, small: k, dwarfs: k, 'large-cloud': k, 'small-cloud': k, 'ic-10': k, 'ngc-6822': k, giants: k } };
 }
@@ -88,7 +88,9 @@ function fixed(of: 'arrival' | 'Andromeda'): Fixed {
   const [w, h] = [innerWidth, innerHeight], phone = h > w;
   if (of === 'arrival') return h < 500 ? { x: w / 2, y: 0.6 * h, widest: 560 } : phone ? { x: w / 2, y: 0.565 * h, widest: Math.min(560, w - 44) } : { x: w / 2, y: 0.592 * h, widest: Math.min(860, w - 80) };
   if (phone) { const { scale, y } = roomOver(cover().bottom); return { x: 0.495 * w, y: 0.527 * h * scale + y, lean: 0, widest: 0.47 * w }; }
-  return h < 500 ? { x: 0.6 * w, y: 0.64 * h, widest: 420 } : { x: 0.6 * w, y: 0.66 * h, widest: Math.min(620, 0.46 * w), sentences: true };
+  // Never under the open list.
+  const free = w - cover().right, widest = h < 500 ? Math.min(420, 0.5 * free) : Math.min(620, 0.46 * w, 0.56 * free);
+  return { x: Math.min(0.6 * w, free - 28 - widest / 2), y: (h < 500 ? 0.64 : 0.66) * h, widest, ...(h < 500 ? {} : { sentences: true }) };
 }
 /** A ring of balls in a galaxy's disc: how far out, how many, how large. */
 function disc(name: 'andromeda' | 'triangulum' | 'milky-way', far: number, many: number, size: number) {
@@ -157,7 +159,12 @@ function buy(card: Card): void {
 const next = () => TEXTS.find((c) => !need(c.name) && there(c.name));
 
 // ── the two moves ───────────────────────────────────────────────────────────
-const start = (kind: 'arrive' | 'cross', from = 0) => { study.tap.clear(); mode = { kind, seconds: 0, from, said: 0, still }; aside = true; root.classList.add('t6-aside'); refresh(); };
+/** The controls nearly vanish while the view moves. They come up again only for a hand that asks for them. */
+let awake = 0;
+const wake = () => { if (!aside || now - began < 1.2) return; root.classList.add('t6-awake'); clearTimeout(awake); awake = window.setTimeout(() => root.classList.remove('t6-awake'), 2500); };
+addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) wake(); }); addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+let began = -9;
+const start = (kind: 'arrive' | 'cross', from = 0) => { study.tap.clear(); (document.activeElement as HTMLElement | null)?.blur(); root.classList.remove('t6-awake'); began = now; mode = { kind, seconds: 0, from, said: 0, still }; aside = true; root.classList.add('t6-aside'); refresh(); };
 function arrive(): void { silence(500); aside = true; root.classList.add('t6-aside'); refresh(); through(() => { beyond = false; putAll({}, true); start('arrive'); }); }
 /** What one has by then, if nothing or little was bought here: what its card waits for, and a good part of the rest. */
 const BY_THEN: Partial<Levels> = { 'Local Group Coupling': 5, 'Circumgalactic Medium': 12, 'Classical Novae': 4, 'Magellanic Clouds': 1, 'Dwarf Galaxies': 8 };

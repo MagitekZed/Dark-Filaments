@@ -48,7 +48,7 @@ export const TAP = {
   swell: [0.16, 1.15] as [number, number],
   /** The second light at the touched place: when (times the way to the farthest that answered),
    *  how bright, how softly. */
-  back: { after: 1.55, light: 0.75, up: 0.3, down: 0.9 },
+  back: { after: 1.55, light: 1.5, up: 0.35, down: 1.0 },
   /** Ours answers with T5's own wave, so many times stronger, and at once with all of it. */
   ours: 2.3,
   nova: 1,
@@ -200,10 +200,11 @@ export function createTapping(w: TapWorld) {
   // ── what answers ──
   const HOSTS: Record<string, string> = { ours: 'milky-way', andromeda: 'andromeda', triangulum: 'triangulum' };
   /** Those that can answer at all, in the order in which the levels of Local Group Coupling add
-   *  them: the large ones, the Clouds, then the small ones as they are bought. */
+   *  them: the large ones, the Clouds, then the eight small ones. They answer before they are bought, too, as the
+   *  pale spots they still are, so that every level is seen. */
   function able(): One[] {
-    const large = ['andromeda', 'milky-way', 'triangulum'].map((n) => all[named(n)]), clouds = has('Magellanic Clouds') ? ['large-cloud', 'small-cloud'].map((n) => all[named(n)]) : [];
-    return [...large, ...clouds, ...bought.slice(0, levels['Dwarf Galaxies'] ?? 0).map((n) => all[named(n)])].filter(Boolean);
+    const large = ['andromeda', 'milky-way', 'triangulum'].map((n) => all[named(n)]), clouds = ['large-cloud', 'small-cloud'].map((n) => all[named(n)]);
+    return [...large, ...clouds, ...bought.map((n) => all[named(n)])].filter(Boolean);
   }
   let bought: string[] = [];
   function answering(from: THREE.Vector3, but: One | null, everyone = false): One[] {

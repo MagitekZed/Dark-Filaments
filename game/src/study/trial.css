@@ -35,7 +35,7 @@ canvas { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
 .t6-hidden #controls #show { display: block; }
 /* While the view goes across nothing competes with it. */
 .t6-aside #controls { opacity: 0.13; }
-.t6-aside #controls:hover, .t6-aside #controls:focus-within { opacity: 0.8; }
+.t6-aside.t6-awake #controls, .t6-aside #controls:has(:focus-visible) { opacity: 0.8; }
 
 /* Every card can be bought here: nothing has to be earned. */
 .dfui-menu .dfui-card { cursor: pointer; }

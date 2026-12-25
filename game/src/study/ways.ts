@@ -64,10 +64,11 @@ const after = (a: Q, b: Q): Q => [
   a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
   a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 /** From one place to another about a center: its direction turns evenly and its distance grows by
- *  the same factor all the time, which is what makes a long way feel like one motion. */
-function about(center: V3, a: V3, b: V3, t: number): V3 {
+ *  the same factor all the time, which is what makes a long way feel like one motion. `out`: how much of the
+ *  distance is gone, if that goes ahead of the turn or behind it. */
+function about(center: V3, a: V3, b: V3, t: number, out = t): V3 {
   const p = sub(a, center), q = sub(b, center), near = len(p), far = len(q);
-  return add(center, swing(times(p, 1 / near), times(p, 1 / near), times(q, 1 / far), t), near * (far / near) ** t);
+  return add(center, swing(times(p, 1 / near), times(p, 1 / near), times(q, 1 / far), t), near * (far / near) ** out);
 }
 
 // ── speed over time ──
@@ -148,8 +149,8 @@ export function restOfT5(aspect: number): View {
 /** One move about a center: `way` of the way for the eye, `round` of it for where the center stands in
  *  the window and how the view is rolled. So the center goes straight from its one place in the
  *  window to the other, however the eye swings round it. */
-function move(center: V3, top: V3, a: Pose, b: Pose, way: number, round: number, lens = way): Pose {
-  const eye = about(center, a.eye, b.eye, way), held = (p: Pose) => after(undo(facing(p.eye, center, top)), p.q);
+function move(center: V3, top: V3, a: Pose, b: Pose, way: number, round: number, lens = way, out = way): Pose {
+  const eye = about(center, a.eye, b.eye, way, out), held = (p: Pose) => after(undo(facing(p.eye, center, top)), p.q);
   return { eye, q: after(facing(eye, center, top), slerp(held(a), held(b), round)), fov: mix(a.fov, b.fov, lens) };
 }
 
@@ -157,17 +158,19 @@ function move(center: V3, top: V3, a: Pose, b: Pose, way: number, round: number,
 /** Seconds. The line comes in two breaths, at `line[0]` and at `line[1]`, and fades from `line[2]`, while the view
  *  sets out again. `again`: if the game was closed before the line could be read, the next visit fades in here, so
  *  that the first breath still finds us alone in the black. */
-export const ARRIVE = { seconds: 40, line: [10.6, 16.8, 28.3], again: 9.5 } as const;
+export const ARRIVE = { seconds: 46, line: [11, 22.4, 34], again: 10 } as const;
 /** From T5's view back into the dark, and on to the first resting view. `from`: where T5's camera
  *  is as it begins, for it sways. */
 export function arrive(t: number, aspect: number, from: View = restOfT5(aspect)): View {
   const a = poseOf(from), b = placeFor('P0', aspect), c = placeFor('P1', aspect);
-  // Back first and only then round, so for some seconds there is only ours.
-  const there = move(US, [0, 1, 0], a, b, during(t, 0, 18.5, 0.2, 0.5), during(t, 2, 18.5, 0.42, 0.44));
+  // Back and round, until ours hangs small in its place below. There the view waits, so that the first breath of the
+  // line can be read with nobody else in sight. Then farther back, and that is what brings Andromeda into the window.
+  const back = 0.6 * during(t, 0, 11.5, 0.25, 0.5) + 0.4 * during(t, 13, 25, 0.35, 0.5);
+  const there = move(US, [0, 1, 0], a, b, during(t, 0, 24, 0.25, 0.6), during(t, 1, 13.5, 0.42, 0.46), during(t, 0, 12, 0.3, 0.5), back);
   // Then on. A small part of that is spread over the whole time before, so that the view never
   // quite stands while the line is read.
-  const on = (first: number) => 0.05 * during(t, 9, ARRIVE.seconds, 0.4, 0.4) + 0.95 * during(t, first, ARRIVE.seconds, 0.42, 0.42);
-  return viewOf(move(ANDROMEDA, ANDROMEDA_AXIS, there, c, on(27.5), on(26)));
+  const on = (first: number) => 0.05 * during(t, 14, ARRIVE.seconds, 0.4, 0.4) + 0.95 * during(t, first, ARRIVE.seconds, 0.42, 0.42);
+  return viewOf(move(ANDROMEDA, ANDROMEDA_AXIS, there, c, on(33), on(31.5)));
 }
 
 // ── the crossing ──
