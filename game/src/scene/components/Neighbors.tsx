@@ -4,10 +4,7 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { SATELLITES } from './galaxy/satellites';
-
-/** Of T5's units, in kiloparsecs. */
-const KPC = 1.63;
+import { DISTANCES, KPC, SATELLITES } from './galaxy/satellites';
 
 interface Neighbor {
   name: string;
@@ -28,7 +25,7 @@ const LEO_I = SATELLITES.find((s) => s.name === 'Leo I')!;
 // seen at all. Andromeda, Triangulum and the Magellanic Clouds are not in this view: it looks
 // at our galaxy from the south, where they are.
 const NEIGHBORS: readonly Neighbor[] = [
-  { name: LEO_I.name, toward: LEO_I.toward, kpc: LEO_I.drawn * KPC, size: [2.2, 1.6], turned: 1.65, color: '#ecdcc8', light: 0.035 },
+  { name: LEO_I.name, toward: LEO_I.toward, kpc: DISTANCES[LEO_I.name].drawn, size: [2.2, 1.6], turned: 1.65, color: '#ecdcc8', light: 0.035 },
   { name: 'Leo A', toward: [0.261, -0.416, 0.871], kpc: 803, size: [14, 9], turned: 1.2, color: '#d3dcf0', light: 0.03 },
   { name: 'Sextans Dwarf', toward: [-0.249, -0.347, 0.904], kpc: 89, size: [2.4, 1.7], turned: 0.9, color: '#ecdcc8', light: 0.03 },
 ];

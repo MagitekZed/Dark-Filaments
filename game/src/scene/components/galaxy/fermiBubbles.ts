@@ -1,62 +1,98 @@
 // galaxy/fermiBubbles.ts — Fermi Bubbles: two lobes above and below the middle.
 //
-// Found in gamma rays in 2010: about 10 kpc high and 3 to each side, evenly bright all over,
-// with a sharp edge (Su 2010; Sarkar 2024). An outburst at the center blew them some millions of
-// years ago. No eye can see them, so they are thin and pale. There is no jet in them.
+// Found in gamma rays in 2010: about 10 kpc high and 3 to each side (Su 2010; Sarkar 2024).
+// An outburst at the center blew them some millions of years ago. No eye can see them, so they
+// are thin and pale. There is no jet in them.
 //
-// Each is a hollow shape around the disc's axis, narrow where it begins. The one below is behind
-// the disc, all but its far end: what comes through is soft, and the disc's dust lies over it.
+// Each is a cloud and not a thing with a skin: the light of its gas is added up along the line
+// of sight. It is densest where it left the center, narrow there, and opens upward in streams.
+// Its rim is a little denser on some stretches; at the top it ends nowhere in particular. The one
+// below is behind the disc: what comes through is soft, and the disc's dust lies over it.
 
 import * as THREE from 'three';
 import { light, linear, ORDER, SHARED, Workshop, type Part, type Shared } from './part';
 
 /** From the disc to the top, and from the axis to the side at the widest, in units. */
-export const LOBE = { high: 6.1, wide: 1.8 } as const;
+export const LOBE = { high: 6.1, wide: 1.85 } as const;
+/** Half the width where it leaves the center. */
+const FOOT = 0.2;
+/** Where it has opened all the way and starts to close, as a share of the way up. */
+const FULL = 0.48;
+/** More than 1: it opens slowly at first. */
+const FLARE = 1.2;
+const open = (t: number): number => FOOT + (LOBE.wide - FOOT) * Math.sin(Math.min(1, t / FULL) * (Math.PI / 2)) ** FLARE;
 /** How wide a lobe is, that share of the way up. */
-export const lobeRadius = (t: number): number => LOBE.wide * 1.52 * t ** 0.66 * Math.sqrt(Math.max(0, 1 - t ** 3.4));
+export const lobeRadius = (t: number, top = 1): number => open(t) * Math.sqrt(Math.max(0, 1 - (Math.max(0, t - FULL) / (top - FULL)) ** 2));
+
+/** It thins out beyond its measured size: the body it is drawn on is that much wider and higher. */
+const ROOM = { wide: 1.45, high: 1.18 } as const;
 
 const VERTEX = /* glsl */ `
 ${SHARED}
 uniform float uGrown, uGain;
-varying vec3 vP, vN, vEye;
+varying vec3 vP, vEye;
 void main() {
   // It rises from the center, as the real ones did.
-  float a = atan(position.z, position.x), h = abs(position.y);
-  vP = position * uGrown;
-  // Not a figure from a lathe.
-  vP.xz *= 1.0 + 0.07 * sin(2.0 * a + 0.5 * h) + 0.04 * sin(3.0 * a - 1.1 * h + 1.0);
-  vN = normal;
-  vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
-  gl_Position = uGain <= 0.0 ? NOWHERE : projectionMatrix * modelViewMatrix * vec4(vP, 1.0);
+  vP = position;
+  vEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz / uGrown;
+  gl_Position = uGain <= 0.0 ? NOWHERE : projectionMatrix * modelViewMatrix * vec4(position * uGrown, 1.0);
 }`;
 const FRAGMENT = /* glsl */ `
+#define STEPS 12
+#define HIGH ${LOBE.high.toFixed(2)}
 uniform sampler2D uNoise;
 uniform vec3 uColor;
 uniform float uGain, uLit[2];
-varying vec3 vP, vN, vEye;
+varying vec3 vP, vEye;
+float open(float t) { return ${FOOT.toFixed(2)} + ${(LOBE.wide - FOOT).toFixed(2)} * pow(sin(clamp(t / ${FULL.toFixed(2)}, 0.0, 1.0) * 1.5708), ${FLARE.toFixed(2)}); }
+float hill(float x) { return exp(-x * x); }
 void main() {
   vec3 look = normalize(vP - vEye);
-  float facing = clamp(abs(dot(normalize(vN), look)), 0.0, 1.0), h = abs(vP.y);
-  // Its rim is clear on some stretches and gone on others: never one closed line.
-  vec4 broken = texture2D(uNoise, vP.xz * 0.05 + vP.y * vec2(0.045, -0.03) + 0.37);
-  float clear = smoothstep(0.42, 0.7, broken.r) * smoothstep(1.2, 3.6, h);
-  float edge = smoothstep(0.0, mix(0.9, 0.2, clear), facing), rim = pow(1.0 - facing, 2.6) * clear;
-  // Clouds, and long faint threads that run up along it.
-  vec4 cloud = texture2D(uNoise, vP.xz * 0.07 + vP.y * vec2(0.05, -0.03));
-  float thread = texture2D(uNoise, vec2(atan(vP.z, vP.x) * 0.63662, h * 0.05 + 0.1 * cloud.r)).g * smoothstep(0.4, 1.4, length(vP.xz));
-  float mottle = 0.25 + 1.5 * cloud.r * cloud.r + 0.9 * thread * thread;
-  // The one below shines through the disc. With only its own light nobody would see it there.
-  float r = length(vP.xz - look.xz * (vP.y / look.y)), before = vP.y < 0.0 ? 1.0 - smoothstep(5.6, 7.6, r) : 0.0;
-  float low = smoothstep(0.0, 1.1, h);
-  float light = edge * low * mottle * (0.24 + 0.9 * rim) * mix(1.0, 2.2, before) * (1.0 + 1.4 * (vP.y > 0.0 ? uLit[0] : uLit[1]));
-  gl_FragColor = vec4(uColor * light * uGain, 1.0);
+  float side = sign(vP.y), flat_ = length(look.xz);
+  // Where the line of sight passes the axis, how far beside it, and how high.
+  vec2 along = look.xz / flat_;
+  float back = dot(vP.xz, along), rise = side * look.y / flat_, h0 = side * vP.y - back * rise;
+  vec2 beside = vP.xz - along * back;
+  // Only as far along it as the lobe is wide there.
+  float near = 1.25 * open(h0 / HIGH), far_ = near;
+  for (int i = 0; i < 2; i++) {
+    near = 1.25 * open((h0 - rise * near) / HIGH);
+    far_ = 1.25 * open((h0 + rise * far_) / HIGH);
+  }
+  float sum = 0.0, dt = (near + far_) / float(STEPS);
+  for (int i = 0; i < STEPS; i++) {
+    float u = -near + (float(i) + 0.5) * dt, h = h0 + rise * u, t = h / HIGH;
+    if (h <= 0.0) continue;
+    float wide = open(t);
+    vec2 q = (beside + along * u) / wide;
+    // Its clouds are drawn out where it is narrow, and open with it.
+    vec4 n = texture2D(uNoise, 0.2 * q + side * vec2(0.55, 0.9) + h * (0.02 + 0.012 * h) * vec2(0.5, 0.85));
+    float m = length(vec2(length(q), 0.75 * max(0.0, t - ${FULL.toFixed(2)}) / ${(1 - FULL).toFixed(2)})), r = m + (0.15 + 0.35 * t) * (n.b - 0.5);
+    float body = (1.0 - smoothstep(0.5 * smoothstep(0.0, 0.45, t), 1.15, r)) * (1.0 - smoothstep(1.0, 1.35, m));
+    // Low down its walls are denser than its middle, one more than the other. Higher up two
+    // stretches of them can be told from the clouds, a longer and a shorter one.
+    float seenLeft = q.x / max(length(q), 0.01), low = exp(-t / 0.17) * smoothstep(-0.04, 0.1, t);
+    float wall = 20.0 * hill((r - 0.8) / 0.3) * (0.75 + 0.25 * side * seenLeft) * low;
+    if (side > 0.0) wall += 2.6 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.88) / 0.1) + 1.9 * hill((t - 0.66) / 0.1) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.15);
+    sum += (body * (0.08 + 1.3 * smoothstep(0.3, 0.8, n.r)) * (smoothstep(0.0, 0.3, t) * (side > 0.0 ? 1.2 : 0.4) + 2.0 * low) + wall);
+  }
+  // Finer clouds, and low down streams that fan out.
+  float across = dot(beside, vec2(-along.y, along.x)) / open(h0 / HIGH);
+  float fine = texture2D(uNoise, vec2(across * 0.34 + 0.2 * side, 0.45) + h0 * (0.05 + 0.02 * h0) * vec2(0.25, 1.0)).b;
+  float fan = texture2D(uNoise, vec2(across * 0.3 + 0.37 * side + 0.012 * h0, h0 * 0.04 + 0.77)).r;
+  sum *= 0.6 + 0.9 * fine + 1.8 * (smoothstep(0.3, 0.7, fan) - 0.35) * exp(-3.0 * max(0.0, h0 / HIGH));
+  // The one behind the disc is thinner: most of it lies under brighter things.
+  gl_FragColor = vec4(uColor * sum * dt * uGain * (side > 0.0 ? 1.0 + 1.4 * uLit[0] : 0.65 + 1.0 * uLit[1]), 1.0);
 }`;
 
 export function createFermiBubbles(shared: Shared): Part {
   const shop = new Workshop('fermi-bubbles'), uGrown = { value: 1 }, uGain = { value: 0 }, lit = { value: [0, 0] };
-  const outline = Array.from({ length: 41 }, (_, i) => new THREE.Vector2(lobeRadius(i / 40), (i / 40) * LOBE.high));
-  const above = new THREE.LatheGeometry(outline, 56), below = above.clone().rotateX(Math.PI);
-  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uLit: lit, uColor: { value: new THREE.Color(...linear('#d2c4dc', 0.08)) } }, THREE.FrontSide);
+  const outline = Array.from({ length: 25 }, (_, i) => {
+    const t = ROOM.high * (i / 24) ** 1.2;
+    return new THREE.Vector2(ROOM.wide * lobeRadius(t, ROOM.high), t * LOBE.high);
+  });
+  const above = new THREE.LatheGeometry(outline, 24), below = above.clone().rotateX(Math.PI);
+  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uLit: lit, uColor: { value: new THREE.Color(...linear('#cabfe4', 0.0059)) } }, THREE.FrontSide);
   shop.add(new THREE.Mesh(below, m), ORDER.lobeBelow);
   shop.add(new THREE.Mesh(above, m), ORDER.lobeAbove);
   const spots = [1, -1].flatMap((side, light) => [0.3, 0.55, 0.8].map((t) => ({ at: new THREE.Vector3(0, side * t * LOBE.high, 0), reach: lobeRadius(t), light })));
@@ -65,7 +101,8 @@ export function createFermiBubbles(shared: Shared): Part {
     update({ look, still }) {
       const { now } = look.bubbles, ease = 1 - (1 - now) ** 3;
       uGrown.value = still ? 1 : 0.12 + 0.88 * ease;
-      uGain.value = now * shared.uOutside.value * (still ? 1 : Math.min(1, now * 4));
+      // On its way it has more light than it will keep, or nobody would see it leave.
+      uGain.value = (still ? now : Math.min(1, now * 4)) * (1 + 6 * now * (1 - now)) * shared.uOutside.value;
     },
   };
 }
