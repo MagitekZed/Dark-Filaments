@@ -11,6 +11,8 @@ import { additive, Dots } from './disc';
 import { placeOf, skyAxes, type Sky } from './places';
 
 const val = <T>(value: T) => ({ value });
+/** Dimmer than all that is ours, or they look like companions of ours and not like something far behind. */
+const DIM = 0.6;
 /** \`radius\`: half its size on photographs, kpc. \`turn\`: its long axis, degrees from north through east. */
 export const GIANTS: ReadonlyArray<{ name: string; sky: Sky; l: number; b: number; d: number; radius: number; turn: number; kind: number }> = [
   { name: 'NGC 4945', sky: { ra: 196.3637, dec: -49.4679 }, l: 305.27, b: 13.34, d: 3500, radius: 13, turn: 43, kind: 2 },
@@ -76,7 +78,7 @@ export function createGiants(units: number, larger = 1) {
     const e = new Dots(); e.add(0, 0, 0, '#ffe6c8', 1, 0.4); const point = new THREE.Points(e.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: early, uMinPx: min })); holder.add(point);
     mesh.frustumCulled = point.frustumCulled = false; group.add(holder);
     let own = 0, much = 1, touched = 0;
-    const shine = () => { gain.value = own * much * (1 + 1.6 * touched); early.value = 0.3 * (1 - own) * much * (1 + 1.6 * touched); };
+    const shine = () => { gain.value = DIM * own * much * (1 + 1.6 * touched); early.value = 0.3 * (1 - own) * much * (1 + 1.6 * touched); };
     return { name: g.name, at, reach: size, group: holder, light: (k: number) => { touched = k; shine(); }, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); mesh.visible = k > 0.001; mesh.scale.setScalar(2 * size * (0.1 + 0.9 * s)); own = s; much = light; shine(); } };
   });
   return { group, all, setHeight: (h: number, pixels: number) => { halfH.value = h; min.value = 2.6 * Math.max(1, pixels); } };

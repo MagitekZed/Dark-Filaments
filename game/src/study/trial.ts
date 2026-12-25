@@ -78,8 +78,10 @@ function picture(aspect: number): Look {
 // ── the narrator ────────────────────────────────────────────────────────────
 const say = new Say();
 let line: { of: Card | 'arrival'; heardAt: number; endsAt: number } | null = null, now = 0;
+/** The next one comes when the last has gone and it was quiet for a moment, as in the game (ui/narrator.ts). */
+let quietUntil = 0;
 const due: Card[] = [];
-function silence(ms = 900): void { due.length = 0; line = null; say.leave(ms); }
+function silence(ms = 900): void { due.length = 0; if (line) quietUntil = now + ms / 1000; line = null; say.leave(ms); }
 
 /** Where the arrival's and the crossing's line stand: always at the same place in the picture. */
 function fixed(of: 'arrival' | 'Andromeda'): Fixed {
@@ -99,6 +101,7 @@ function thingOf(card: Card): Array<{ x: number; y: number; r: number }> {
   const P = study.places, c = study.circle;
   // The first three speak of Andromeda, or of its light: beside it, where there is room for that.
   if (innerWidth > innerHeight && ['Local Group Coupling', 'Circumgalactic Medium', 'Classical Novae'].includes(card)) return [c(study.things.andromeda.at, 6), ...disc('andromeda', 9.5, 14, 3.2)];
+  if (card === 'Local Group Coupling') return [c(P.hydrogen[0].at, 1.3 * P.hydrogen[0].size)];
   if (card === 'Magellanic Clouds') return P.clouds.map((p, i) => c(p, i ? 2.4 : 3.4));
   if (card === 'Dwarf Galaxies') return [c(P.dwarfs[0].at, 1.6 * P.dwarfs[0].size)];
   if (card === 'Magellanic Stream') return P.clouds.map((p) => c(p, 2.2));
@@ -126,8 +129,8 @@ function speak(of: Card | 'arrival', breaths: readonly string[], kind = ''): voi
   line = { of, heardAt: now + heardMs(text) / 1000, endsAt: now + staysMs(text) / 1000 };
 }
 function narrate(): void {
-  if (line && (now >= line.endsAt || (due.length > 0 && now >= line.heardAt))) { say.leave(line.of === 'arrival' || line.of === 'Andromeda' ? 3500 : 2600); line = null; }
-  if (!line && due.length && !moving()) { const card = due.shift()!; speak(card, [TEXTS.find((c) => c.name === card)!.line]); }
+  if (line && (now >= line.endsAt || (due.length > 0 && now >= line.heardAt))) { const ms = line.of === 'arrival' || line.of === 'Andromeda' ? 3500 : 2600; say.leave(ms); line = null; quietUntil = now + (ms + 1200) / 1000; }
+  if (!line && due.length && !moving() && now >= quietUntil) { const card = due.shift()!; speak(card, [TEXTS.find((c) => c.name === card)!.line]); }
 }
 
 // ── buying ──────────────────────────────────────────────────────────────────

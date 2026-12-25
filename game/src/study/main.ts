@@ -135,7 +135,7 @@ const known = rounds.filter((_, i) => KNOWN.includes(SMALL[i][0])), ways5 = know
 const small = createRounds(known); scene.add(small.group); count += small.count;
 const others = createRounds(rounds.filter((_, i) => !KNOWN.includes(SMALL[i][0]) && !BOUGHT.includes(SMALL[i][0])).map((r) => ({ ...r, stars: Math.round(r.stars / 5) }))); scene.add(others.group); count += others.count;
 const dwarfs = createDwarfs(SMALL, ([, l, b, d, , , , , group], least) => (group === 'ours' ? outside(placeOf(l, b, d), least) : group === 'triangulum' ? m33At.clone().add(outside(placeOf(l, b, d).sub(placeOf(133.61, -31.33, 859)), least)) : m31At.clone().add(outside(placeOf(l, b, d).sub(placeOf(121.17, -21.57, 776)), least)))); scene.add(dwarfs.group); count += dwarfs.count;
-const giants = createGiants(U, 1.25); scene.add(giants.group);
+const giants = createGiants(U); scene.add(giants.group);
 
 // ── streams ──
 const sky31 = skyAxes({ ra: 10.6847, dec: 41.269 }), tidal = createTidal(m31At, m33At, sky31, 1 / KPC); scene.add(tidal.group); count += tidal.count;

@@ -34,7 +34,7 @@ export const TEXTS: readonly CardText[] = [
     line: 'Around the star we began as, this gas would have stayed dark. Here, more than two hundred young stars light it, all thirteen hundred light-years of it.' },
   { name: 'Tidal Streams', levels: 9, cost: 5500000000000, growth: 1.06, line_: 0,
     text: 'Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.',
-    line: 'These streams were small galaxies. Even the brightest is about a thousand times fainter than the darkest night sky, and each was found star by star. Nothing here is too faint to belong to us.' },
+    line: 'Streams like this were small galaxies. Even Andromeda\'s brightest is about a thousand times fainter than the darkest night sky, and each was found star by star. Nothing here is too faint to belong to us.' },
   { name: 'Council of Giants', levels: 4, cost: 2300000000000, growth: 1.1, line_: 5,
     text: 'Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.',
     line: 'The next large galaxies are about twelve million light-years away. They stand in a ring around us, and none of them is ours. From there, we are two bright spirals, close together.' },
