@@ -2,8 +2,9 @@
 //
 // It holds about a trillion suns, twenty times what shines, and reaches some 200 kpc out.
 // Galaxies far behind it are seen a little drawn out, each along a circle around our middle,
-// less and less outward. That is how such halos are weighed. So: thin grey arcs, on every side
-// and out to the edge of the picture, none before the disc.
+// less and less outward. That is how such halos are weighed. So: small grey galaxies pulled a
+// little out of shape, on every side and out to the edge of the picture, none before the disc, and
+// a few long arcs close to it. Drawn out far more than they really are.
 //
 // They face the eye, as such arcs do wherever one stands, and they stand still.
 
@@ -11,15 +12,15 @@ import * as THREE from 'three';
 import { seeded } from '../seeded';
 import { light, ORDER, ribbons, SHARED, Workshop, type Part, type Shared } from './part';
 
-/** The long ones: how far from the middle, which way (degrees, 0 to the right, 90 up), and
- *  how many degrees each reaches round. Placed by hand, so that on every window, also above
- *  the open list of a phone, some stand free on each side, and none on the upper lobe. */
-const LONG: ReadonlyArray<readonly [far: number, way: number, round: number]> = [
-  [6.4, 131, 23], [6.9, 51, 12], [7.4, 77, 19], [8.3, 34, 13], [8.7, 146, 17], [9.0, 6, 14], [9.3, 174, 15], [8.9, -27, 13], [8.6, 206, 13],
-  [6.2, -65, 21], [6.5, -124, 14], [7.7, -99, 13], [8.4, -46, 11], [9.0, -137, 14], [10.3, 24, 11], [10.5, 158, 11], [9.6, 103, 9], [10.9, 63, 15],
-  [11.3, -13, 10], [11.5, 192, 9], [10.2, -76, 14], [11.4, -112, 9], [12.6, 97, 11], [13.2, -84, 8],
+/** Placed by hand, so that on every window, also above the open list of a phone, some stand free
+ *  on each side, and none on the upper lobe: how far from the middle, which way (degrees, 0 to
+ *  the right, 90 up), how long, how wide in units. The long ones first, some of them double. */
+const PLACED: ReadonlyArray<readonly [far: number, way: number, long: number, wide: number]> = [
+  [6.6, 131, 2.3, 0.05], [6.78, 128, 1.1, 0.04], [7.6, 40, 1.9, 0.05], [6.6, -64, 2.0, 0.05], [8.9, 176, 1.8, 0.06], [9.0, -24, 2.0, 0.05], [9.16, -21, 0.9, 0.04], [7.2, -122, 1.7, 0.05],
+  [8.4, 146, 0.8, 0.12], [8.8, 60, 0.75, 0.13], [7.5, 110, 0.6, 0.1], [9.0, 8, 0.8, 0.12], [8.7, 205, 0.7, 0.1], [8.0, -98, 0.8, 0.13], [8.8, -45, 0.7, 0.11],
+  [9.4, -139, 0.8, 0.13], [10.4, 25, 0.7, 0.13], [10.6, 158, 0.8, 0.13], [10.2, 97, 0.7, 0.13], [11.2, 71, 0.6, 0.11], [11.3, -9, 0.6, 0.11], [10.6, -77, 0.7, 0.12], [11.8, 121, 0.6, 0.12],
 ];
-const SHORT = 60, PIECES = 16;
+const SMALL = 75, PIECES = 12;
 /** Half the width and height of what the disc covers as it is seen, in units. */
 const DISC_WIDE = 7.9, DISC_HIGH = 5.3;
 const FARTHEST = 17;
@@ -27,12 +28,12 @@ const FARTHEST = 17;
 const VERTEX = /* glsl */ `
 ${SHARED}
 attribute vec4 aArc; // how far from the middle, which way, how long, how bright
-attribute float aTint;
+attribute vec2 aKind; // how warm, how wide
 uniform float uThere, uStill;
 varying vec3 vC;
 varying vec2 vAt;
 void main() {
-  // They come from the disc outward: first a faint spot, then drawn out.
+  // They come from the disc outward: first a faint round spot, then drawn out.
   float turn = (aArc.x - 5.0) / ${(FARTHEST - 5).toFixed(1)} * 0.6;
   float come = mix(smoothstep(turn, turn + 0.4, uThere), uThere, uStill) * uOutside;
   gl_Position = NOWHERE;
@@ -42,35 +43,37 @@ void main() {
   vec4 at = projectionMatrix * (middle + vec4(aArc.x * vec2(cos(a), sin(a)), 0.0, 0.0));
   vec4 on = projectionMatrix * (middle + vec4(aArc.x * vec2(cos(a + 0.01), sin(a + 0.01)), 0.0, 0.0));
   vAt = vec2(position.x * 2.0 - 1.0, position.y);
-  vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.80), aTint) * aArc.w * come;
-  gl_Position = beside(at, on, position.y * max(0.026 * unitAt(at.w), 1.3 * uDensity));
+  vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.80), aKind.x) * aArc.w * come;
+  gl_Position = beside(at, on, position.y * max(aKind.y * unitAt(at.w), 1.4 * uDensity));
 }`;
 const FRAGMENT = /* glsl */ `
 varying vec3 vC;
 varying vec2 vAt;
 void main() {
   float along = clamp(vAt.x, -1.0, 1.0), across = clamp(vAt.y, -1.0, 1.0);
-  float ends = 1.0 - along * along;
-  gl_FragColor = vec4(vC * ends * exp(-3.0 * across * across / max(0.15, ends)), 1.0);
+  // A galaxy, drawn out: a soft oval with a brighter middle.
+  float ends = 1.0 - along * along, wide = across * across / max(0.1, ends);
+  gl_FragColor = vec4(vC * ends * (0.55 * exp(-3.0 * wide) + 0.6 * exp(-8.0 * along * along - 7.0 * wide)), 1.0);
 }`;
 
 export function createDarkMatterHalo(shared: Shared): Part {
   const shop = new Workshop('dark-matter-halo'), rand = seeded(443), uThere = { value: 0 }, uStill = { value: 0 };
-  const arcs: number[] = [], tints: number[] = [];
-  for (const [far, way, round] of LONG) {
-    arcs.push(far, way * THREE.MathUtils.DEG2RAD, far * round * THREE.MathUtils.DEG2RAD, 0.075 + 0.05 * rand());
-    tints.push(rand());
+  const arcs: number[] = [], kinds: number[] = [];
+  for (const [far, way, long, wide] of PLACED) {
+    arcs.push(far, way * THREE.MathUtils.DEG2RAD, long, 0.1 + 0.05 * rand());
+    kinds.push(rand(), wide);
   }
-  while (tints.length < LONG.length + SHORT) {
+  while (arcs.length < 4 * (PLACED.length + SMALL)) {
     // Evenly over the picture, and none where the disc is.
     const far = Math.sqrt(5.4 ** 2 + rand() * (FARTHEST ** 2 - 5.4 ** 2)), way = rand() * Math.PI * 2;
     if (Math.hypot((far * Math.cos(way)) / DISC_WIDE, (far * Math.sin(way)) / DISC_HIGH) < 1) continue;
-    // Bent less, the farther out.
-    arcs.push(far, way, (5 / far) * (0.5 + 0.8 * rand()), 0.06 + 0.12 * rand() ** 2);
-    tints.push(rand());
+    // Drawn out less, the farther away from the middle.
+    const wide = 0.03 + 0.05 * rand() ** 2;
+    arcs.push(far, way, 2 * wide * (1.4 + (14 / far) * rand()), 0.05 + 0.11 * rand() ** 2);
+    kinds.push(rand(), wide);
   }
   const m = light(VERTEX, FRAGMENT, { ...shared, uThere, uStill });
-  shop.add(new THREE.Mesh(ribbons(tints.length, PIECES, { aArc: { size: 4, values: arcs }, aTint: { size: 1, values: tints } }), m), ORDER.bent);
+  shop.add(new THREE.Mesh(ribbons(arcs.length / 4, PIECES, { aArc: { size: 4, values: arcs }, aKind: { size: 2, values: kinds } }), m), ORDER.bent);
   return {
     object: shop.group, goesWith: 'sky', dispose: shop.dispose,
     update({ look, still }) {

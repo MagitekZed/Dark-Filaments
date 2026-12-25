@@ -1,8 +1,10 @@
 // components/Neighbors.tsx — the three small galaxies in T5's sky: faint smudges, always the
-// same. T6 is where the galaxies around ours are seen for what they are.
+// same. T6 is where the galaxies around ours are seen for what they are. One of them, Leo I, comes
+// nearer to being seen with the last level of Satellite Galaxies (galaxy/satellites.ts).
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { SATELLITES } from './galaxy/satellites';
 
 /** Of T5's units, in kiloparsecs. */
 const KPC = 1.63;
@@ -19,11 +21,14 @@ interface Neighbor {
   light: number;
 }
 
-// Distances and directions are true. They are drawn larger than life, or they could not be
+const LEO_I = SATELLITES.find((s) => s.name === 'Leo I')!;
+
+// Directions are true, and so are the distances but for Leo I's, which has to stay in the
+// window (galaxy/satellites.ts). They are drawn larger than life, or they could not be
 // seen at all. Andromeda, Triangulum and the Magellanic Clouds are not in this view: it looks
 // at our galaxy from the south, where they are.
 const NEIGHBORS: readonly Neighbor[] = [
-  { name: 'Leo I', toward: [-0.048, -0.41, 0.911], kpc: 258, size: [5, 3.8], turned: 0.2, color: '#ecdcc8', light: 0.035 },
+  { name: LEO_I.name, toward: LEO_I.toward, kpc: LEO_I.drawn * KPC, size: [2.2, 1.6], turned: 1.65, color: '#ecdcc8', light: 0.035 },
   { name: 'Leo A', toward: [0.261, -0.416, 0.871], kpc: 803, size: [14, 9], turned: 1.2, color: '#d3dcf0', light: 0.03 },
   { name: 'Sextans Dwarf', toward: [-0.249, -0.347, 0.904], kpc: 89, size: [2.4, 1.7], turned: 0.9, color: '#ecdcc8', light: 0.03 },
 ];

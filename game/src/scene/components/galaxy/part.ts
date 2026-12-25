@@ -41,7 +41,7 @@ export interface Part {
 /** What is drawn after what. The disc itself is 1 to 7.2 (createGalaxy.ts). */
 export const ORDER = {
   bent: 0.2, corona: 0.3, lobeBelow: 0.4, farSatellites: 0.45, haloBelow: 0.5, gas: 0.6,
-  rotation: 6.6, fountain: 6.7, lobeAbove: 6.8, haloAbove: 6.9, nearSatellites: 8, tap: 9,
+  rotationBelow: 3.5, rotationAbove: 6.6, fountain: 6.7, lobeAbove: 6.8, haloAbove: 6.9, nearSatellites: 8, tap: 9,
 } as const;
 
 /** At most this many waves of light from taps run through the disc at once. */
@@ -81,13 +81,12 @@ vec3 inDisc(vec3 p) {
   float c = cos(uTurn), s = sin(uTurn);
   return vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
 }
-/** Of things that come one after another as the look rises: how far this one is there. rank is
- *  its place among them, 0..1. The newest have a little more light at first. */
-uniform vec3 uShown;
-float shown(float rank) {
-  float at = rank * 0.97;
-  return smoothstep(at, at + 0.03, uShown.x) * (1.0 + 1.5 * uShown.z * step(uShown.y, at + 0.03));
-}
+/** Of a piece that comes with this level (comesWith in t5Look.ts): how far it is there, and
+ *  whether it is still new. What is new has more light than it will keep. */
+uniform vec2 uShown;
+float comes(float level) { return smoothstep(level - 1.0, level, uShown.x); }
+float isNew(float level) { return comes(level) * (1.0 - smoothstep(level - 1.0, level, uShown.y)); }
+float shown(float level) { return comes(level) * (1.0 + 1.5 * isNew(level)); }
 /** Moves a corner of a ribbon off its middle line: a is where it is on the line, b a place a
  *  little farther along, both in clip space; side in device pixels. */
 vec4 beside(vec4 a, vec4 b, float side) {
@@ -101,8 +100,8 @@ vec4 beside(vec4 a, vec4 b, float side) {
 float unitAt(float depth) { return projectionMatrix[1][1] * uHalfH / max(depth, 0.1); }
 `;
 
-export const shownUniform = () => ({ value: new THREE.Vector3() });
-export const setShown = (u: THREE.IUniform<THREE.Vector3>, { now, before, notice }: Shown) => void u.value.set(now, before, notice);
+export const shownUniform = () => ({ value: new THREE.Vector2() });
+export const setShown = (u: THREE.IUniform<THREE.Vector2>, { now, settled }: Shown) => void u.value.set(now, settled);
 
 /** Adds its light to what is behind it. */
 export function light(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, side: THREE.Side = THREE.DoubleSide): THREE.ShaderMaterial {
@@ -154,9 +153,6 @@ export class Workshop {
     for (const thing of this.made) thing.dispose();
   };
 }
-
-/** Those that come with the first levels are the brightest, or one level would hardly show. */
-export const firstOnes = (i: number, many: number): number => Math.exp(-i / many);
 
 export const linear = (hex: string, bright = 1): [number, number, number] => {
   const c = new THREE.Color(hex);

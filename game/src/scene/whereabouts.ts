@@ -55,7 +55,8 @@ const arm: Things = () => Array.from({ length: 24 }, (_, i): Ball => {
 const TILT = new THREE.Euler(...GALAXY_VIEW_TILT);
 const disc: Things = () => [ball([0, 0, 0], 2.2), ...ring(3.6, 1.1), ...ring(DISC.end - 1.4, 1)].map(([p, r]): Ball => [p.applyEuler(TILT), r]);
 
-const lobes: Things = () => [1, -1].flatMap((side) => [0.25, 0.45, 0.65, 0.85].map((t): Ball => [at(0, side * t * LOBE.high, 0).applyEuler(TILT), lobeRadius(t)]));
+/** The upper one, and the far end of the one behind the disc. */
+const lobes: Things = () => [0.25, 0.45, 0.65, 0.85, -0.85].map((t): Ball => [at(0, t * LOBE.high, 0).applyEuler(TILT), lobeRadius(Math.abs(t))]);
 /** The line comes with the first level. */
 const satellite: Things = () => [[satelliteAt(SATELLITES[0]), 1.2 * SATELLITES[0].size[0]]];
 

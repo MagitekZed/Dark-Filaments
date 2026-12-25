@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { UPGRADES } from '../../engine/data';
 import { createParts } from '../../scene/components/galaxy/parts';
 import { satelliteAt, SATELLITES } from '../../scene/components/galaxy/satellites';
-import { SATELLITE_LEVELS, t5Look, T5Shown, type T5Part } from '../../scene/components/galaxy/t5Look';
+import { comesWith, fullness, t5Look, T5Shown, TOP, type T5Part } from '../../scene/components/galaxy/t5Look';
 import { sceneParamsForTier } from '../../scene/sceneParams';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 
@@ -21,20 +21,40 @@ describe('t5Look', () => {
     }
   });
 
-  it('each of the first ten levels shows, and none makes the picture poorer', () => {
+  it('counts no level the engine does not sell', () => {
     for (const [name, part] of Object.entries(MANY)) {
-      const { maxLevels } = T5.find((u) => u.name === name)!;
-      for (let l = 1; l <= maxLevels; l++) {
-        const more = t5Look({ [name]: l })[part] - t5Look({ [name]: l - 1 })[part];
-        expect(more, `${name} ${l}`).toBeGreaterThanOrEqual(l <= 10 ? 0.02 : 0);
-      }
-      expect(t5Look({ [name]: 99 })[part]).toBeCloseTo(1, 9);
+      expect(TOP[part]).toBe(T5.find((u) => u.name === name)!.maxLevels);
+      expect(t5Look({ [name]: 1000 })[part]).toBe(TOP[part]);
     }
   });
 
   it('has one small galaxy for each level the engine sells', () => {
-    expect(SATELLITES.length).toBe(SATELLITE_LEVELS);
-    expect(T5.find((u) => u.name === 'Satellite Galaxies')!.maxLevels).toBe(SATELLITE_LEVELS);
+    expect(SATELLITES.length).toBe(TOP.satellites);
+  });
+});
+
+describe('comesWith', () => {
+  it('brings something with every level, in order, and more of it early', () => {
+    for (const part of Object.values(MANY)) {
+      const comes = comesWith(part, 20, 20 + 3 * TOP[part]), at = (level: number) => comes.filter((l) => l === level).length;
+      expect(comes).toHaveLength(20 + 3 * TOP[part]);
+      expect(at(1)).toBe(20);
+      for (let l = 2; l <= TOP[part]; l++) expect(at(l), `${part} ${l}`).toBeGreaterThanOrEqual(1);
+      expect(comes).toEqual([...comes].sort((a, b) => a - b));
+      expect(comes.filter((l) => l <= TOP[part] / 2).length).toBeGreaterThan(comes.length * 0.6);
+    }
+  });
+
+  it('has one for every level even if there are hardly more pieces than levels', () => {
+    expect(new Set(comesWith('fountain', 3, TOP.fountain + 2)).size).toBe(TOP.fountain);
+  });
+});
+
+describe('fullness', () => {
+  it('goes from 0 to 1 without a jump', () => {
+    expect(fullness('gas', 0)).toBe(0);
+    expect(fullness('gas', TOP.gas)).toBeCloseTo(1, 9);
+    for (let l = 0; l < TOP.gas; l += 0.1) expect(fullness('gas', l + 0.1) - fullness('gas', l)).toBeLessThan(0.05);
   });
 });
 
@@ -43,25 +63,25 @@ describe('T5Shown', () => {
     for (let t = 0; t < seconds; t += 0.05) shown.step(levels, 0.05);
   };
 
-  it('has what a save brought along from the first frame, and notices none of it', () => {
+  it('has what a save brought along from the first frame, and none of it is new', () => {
     const shown = new T5Shown(), owned = { 'Fermi Bubbles': 1, 'Stellar Halo': 12, 'Satellite Galaxies': 3 };
     shown.step(owned, 0.016);
-    expect(shown.look.bubbles).toEqual({ now: 1, before: 1, notice: 0 });
-    expect(shown.look.halo.now).toBe(t5Look(owned).halo);
+    expect(shown.look.bubbles).toEqual({ now: 1, settled: 1 });
+    expect(shown.look.halo).toEqual({ now: 12, settled: 12 });
     expect(shown.look.satellites.now).toBe(3);
   });
 
-  it('lets come what is bought, and gives it more light at first', () => {
+  it('lets come what is bought, and it is new for a while', () => {
     const shown = new T5Shown();
     shown.step({}, 0.016);
-    run(shown, { 'Dark Matter Halo': 1, 'Galactic Rotation': 2 }, 1);
-    expect(shown.look.bent.now).toBeGreaterThan(0.05);
+    run(shown, { 'Dark Matter Halo': 1, 'Galactic Rotation': 2 }, 2);
+    expect(shown.look.bent.now).toBeGreaterThan(0.15);
     expect(shown.look.bent.now).toBeLessThan(0.2);
-    expect(shown.look.rotation.before).toBe(0);
-    expect(shown.look.rotation.notice).toBeGreaterThan(0.9);
+    expect(shown.look.rotation.now).toBeGreaterThan(1.8);
+    expect(shown.look.rotation.settled).toBeLessThan(0.7);
     run(shown, { 'Dark Matter Halo': 1, 'Galactic Rotation': 2 }, 30);
     expect(shown.look.bent.now).toBe(1);
-    expect(shown.look.rotation).toEqual({ now: t5Look({ 'Galactic Rotation': 2 }).rotation, before: 0, notice: 0 });
+    expect(shown.look.rotation).toEqual({ now: 2, settled: 2 });
   });
 
   it('forgets what is lost at once', () => {
@@ -72,10 +92,14 @@ describe('T5Shown', () => {
   });
 });
 
-function eyeOf(aspect: number): THREE.PerspectiveCamera {
-  const { position, target, fov } = sceneParamsForTier(5).cameraSway![aspect > 1 ? 'wide' : 'tall'], eye = new THREE.PerspectiveCamera(fov, aspect, 0.1, 1000);
-  eye.position.set(...position);
-  eye.lookAt(...target);
+/** Where the view is while it sways, `right` and `up` from -1 to 1 (scene/cameraRig.tsx). */
+function eyeOf(aspect: number, right = 0, up = 0): THREE.PerspectiveCamera {
+  const sway = sceneParamsForTier(5).cameraSway!, { position, target, fov } = sway[aspect > 1 ? 'wide' : 'tall'], eye = new THREE.PerspectiveCamera(fov, aspect, 0.1, 1000);
+  const middle = new THREE.Vector3(...target), from = new THREE.Spherical().setFromVector3(new THREE.Vector3(...position).sub(middle));
+  from.theta += right * sway.azimuth.degrees * THREE.MathUtils.DEG2RAD;
+  from.phi -= up * sway.elevation.degrees * THREE.MathUtils.DEG2RAD;
+  eye.position.setFromSpherical(from).add(middle);
+  eye.lookAt(middle);
   eye.updateMatrixWorld();
   return eye;
 }
@@ -89,12 +113,16 @@ describe('the parts of T5', () => {
     parts.dispose();
   });
 
-  it.each([['wide', 16 / 9], ['tall', 412 / 915]])('all five small galaxies are in a %s window', (_, aspect) => {
-    const eye = eyeOf(aspect);
-    for (const s of SATELLITES) {
-      const p = satelliteAt(s).project(eye);
-      expect(Math.max(Math.abs(p.x), Math.abs(p.y)), s.name).toBeLessThan(0.97);
-      expect(p.z, s.name).toBeLessThan(1);
+  it.each([['wide', 16 / 9], ['tall', 412 / 915]])('all five small galaxies stay in a %s window while the view sways', (_, aspect) => {
+    for (const right of [-1, -0.5, 0, 0.5, 1]) {
+      for (const up of [-1, 0, 1]) {
+        const eye = eyeOf(aspect, right, up);
+        for (const s of SATELLITES) {
+          const p = satelliteAt(s).project(eye);
+          expect(Math.max(Math.abs(p.x), Math.abs(p.y)), s.name).toBeLessThan(0.97);
+          expect(p.z, s.name).toBeLessThan(1);
+        }
+      }
     }
   });
 
