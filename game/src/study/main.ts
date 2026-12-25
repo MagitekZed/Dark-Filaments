@@ -133,9 +133,10 @@ const MAGELLANIC: Strand[][] = [
 ];
 const magellanic = close ? [] : MAGELLANIC.map((all) => { const s = createStrands(all); s.group.renderOrder = 6; scene.add(s.group); s.setHeight((H * DPR) / 2); return s; });
 const STREAMS: Record<string, Stream[]> = {};
-// The clouds of hydrogen toward Triangulum (Wolfe 2013: more than halfway, in single clouds).
+// The clouds of hydrogen toward Triangulum (Wolfe 2013: more than halfway, in single clouds). Along
+// the true line; where each one stands beside it is a sketch, chosen so that none hides behind a disc.
 const toward = m33At.clone().sub(m31At), sideways = toward.clone().cross(sky31.away).normalize(), upward = toward.clone().cross(sideways).normalize();
-const WISPS = ([[0.67, -0.5, -0.8, 1.6, 0.5, 1.1], [0.56, 0.9, 0.3, 1.75, 0.48, 0.5], [0.44, -0.9, 0.9, 1.6, 0.55, 2.4], [0.73, 1.3, 0.7, 1.4, 0.5, 1.9], [0.51, 2.2, -1.2, 1.35, 0.6, 0.2], [0.35, 0.9, 1.4, 1.6, 0.5, 2.9], [0.62, -2.2, 1.1, 1.4, 0.5, 2.6], [0.40, -2.2, -0.9, 1.4, 0.55, 0.8], [0.48, 0.3, 2.3, 1.5, 0.5, 1.4]] as const)
+const WISPS = ([[0.50, -0.24, -3.41, 1.7, 0.5, 1.1], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4], [0.50, -2.43, -2.96, 1.45, 0.55, 1.9], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.39, -0.72, -2.6, 1.6, 0.5, 2.9], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.47, -4.0, -0.96, 1.4, 0.55, 0.8], [0.75, -1.58, -0.76, 1.5, 0.5, 1.4]] as const)
   .map(([t, a, b, size, ratio, turn]) => ({ at: m31At.clone().addScaledVector(toward, t).addScaledVector(sideways, a).addScaledVector(upward, b), size, ratio, turn, light: 0.155 }));
 const hydrogen = createHydrogen(WISPS); hydrogen.mesh.renderOrder = 6; if (!close) scene.add(hydrogen.mesh);
 if (close) {
@@ -155,8 +156,8 @@ const streams = Object.fromEntries(Object.entries(STREAMS).map(([k, all]) => { c
 
 // ── thin gas, and what is far behind ──
 const hazes = [
-  { name: 'haze-m31', at: m31At, ...createHaze(26, 0.24, '#5a6888', 3, [6, 9.2, 11.6, 14, 16.6, 19.4, 22.6], [0.75, 0.9, 0.95, 0.95, 0.9, 0.85]) },
-  { name: 'haze-us', at: new V(), ...createHaze(26, 0.3, '#5a6888', 7, [2, 8.5, 11, 13.8, 16.8, 20, 23.5], [0.8, 0.85, 0.8, 0.72, 0.64, 0.56]) },
+  { name: 'haze-m31', at: m31At, ...createHaze(26, 0.24, '#5c6884', 3, [6, 9.2, 11.6, 14, 16.6, 19.4, 22.6], [0.75, 0.9, 0.95, 0.95, 0.9, 0.85]) },
+  { name: 'haze-us', at: new V(), ...createHaze(26, 0.3, '#5c6884', 7, [2, 8.5, 11, 13.8, 16.8, 20, 23.5], [0.8, 0.85, 0.8, 0.72, 0.64, 0.56]) },
 ];
 for (const h of hazes) { h.mesh.position.copy(h.at); scene.add(h.mesh); }
 const far = createFar(5200, 2400); scene.add(far.points); count += far.count;
@@ -191,7 +192,7 @@ function apply(next: Look): void {
   for (const [k, s] of Object.entries(streams)) { s.gain(g[k] ?? 1); s.group.visible = !hidden.has(k); s.setHeight((H * DPR) / 2); }
   const d = drawingOf(look.levels ? { levels: look.levels } : everything()), without = (name: string) => (hidden.has(name) ? 0 : g[name] ?? 1);
   for (const h of hazes) { h.own(h.name === 'haze-m31' ? d.gas.andromeda : d.gas.ours); h.gain((g[h.name] ?? g.haze ?? 1) * 0.107); if (hidden.has(h.name) || hidden.has('haze')) h.mesh.visible = false; }
-  thing('large-cloud')?.drawn?.open(d.clouds); thing('small-cloud')?.drawn?.open(d.clouds); thing('triangulum')?.drawn?.open(d.triangulum); for (const n of ['ic-10', 'ngc-6822']) thing(n)?.drawn?.open(0);
+  thing('large-cloud')?.drawn?.open(d.clouds); thing('small-cloud')?.drawn?.open(d.clouds); thing('triangulum')?.drawn?.open(d.triangulum); for (const n of ['ic-10', 'ngc-6822']) { const t = thing(n); t?.drawn?.open(0); t?.gain((g[n] ?? 1) * 0.55); }
   ngc604.show(d.ngc604 * d.triangulum, without('ngc604')); hydrogen.own(d.hydrogen); hydrogen.gain(without('hydrogen'));
   d.dwarfs.forEach((k, i) => dwarfs.all[i].show(k, without('dwarfs'))); dwarfs.setHeight((H * DPR) / 2, DPR);
   d.giants.forEach((k, i) => giants.all[i].show(k, without('giants'))); giants.setHeight((H * DPR) / 2, DPR);

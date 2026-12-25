@@ -21,12 +21,12 @@ void main() {
 const FS = /* glsl */ `
 uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain; varying vec2 vAt; varying float vLight, vSeed;
 void main() {
-  vec2 o = vec2(vSeed * 0.37, vSeed * 0.23);
-  vec4 n = texture2D(uNoise, vAt * 0.17 + o), m = texture2D(uNoise, vAt * vec2(0.34, 0.24) + o.yx + (n.rb - 0.5) * 0.22);
+  vec2 o = vec2(vSeed * 0.37 + 0.19, vSeed * 0.23 + 0.55);
+  vec4 n = texture2D(uNoise, vAt * 0.17 + o), m = texture2D(uNoise, vAt * vec2(0.27, 0.19) + o.yx + (n.rb - 0.5) * 0.22);
   // Denser toward one end, drawn out toward the other: gas that moves through thinner gas.
   float d = length(vAt * vec2(vAt.x > 0.0 ? 1.15 : 1.0, 1.0) + (n.rb - 0.5) * vec2(0.55, 0.75));
   float body = 1.0 - smoothstep(0.12, 0.92, d);
-  float torn = smoothstep(0.26, 0.74, m.r * 0.6 + n.b * 0.4) * (0.55 + 0.8 * m.g) + 0.45 * pow(m.a, 2.0);
+  float torn = smoothstep(0.26, 0.74, m.r * 0.6 + n.b * 0.4) * (0.55 + 0.8 * m.g) + 0.2 * pow(m.a, 2.0);
   gl_FragColor = vec4(uColor * uGain * vLight * body * torn * (0.75 + 0.5 * smoothstep(0.6, -0.6, vAt.x)), 1.0);
 }`;
 export function createHydrogen(all: readonly Wisp[]) {
