@@ -29,6 +29,7 @@ import { placeOf, skyAxes } from './places';
 import { createStrands, type Strand } from './strands';
 import { SMALL } from './table';
 import { createTidal } from './tidal';
+import * as WAYS from './ways'; // ways
 
 const KPC = 1.63, V = THREE.Vector3;
 const q = new URLSearchParams(location.search), W = +(q.get('w') ?? innerWidth), H = +(q.get('h') ?? innerHeight), DPR = +(q.get('dpr') ?? 1);
@@ -233,3 +234,14 @@ const study = {
   where(p: [number, number, number]) { const v = new V(...p), away = v.distanceTo(camera.position); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2, away, v.z < 1 ? 1 : 0]; },
 };
 (window as unknown as { __study: typeof study }).__study = study;
+
+// ── ways: begin (the resting views and the two moves, ways.ts) ──
+const ways = {
+  ...WAYS,
+  /** One frame of a film: the view, what is lit, and so many seconds later. `without`: streams to leave out. */
+  frame(next: Look, dt = 0, without: string[] = []) { apply(next); for (const k of without) if (streams[k]) streams[k].group.visible = false; draw(dt); },
+  /** The picture over the phone's list, as scene/stage/room.ts moves it: a point p of the full one at scale * p + (x, y). */
+  room(scale = 1, x = 0, y = 0) { if (scale === 1 && !x && !y) camera.clearViewOffset(); else camera.setViewOffset(W, H, -x / scale, -y / scale, W / scale, H / scale); },
+};
+(window as unknown as { __ways: typeof ways }).__ways = ways;
+// ── ways: end ──
