@@ -5,15 +5,17 @@
 import * as THREE from 'three';
 import { noiseTexture } from '../scene/components/arm/armTextures';
 import { additive } from './disc';
+import { between, TAP_BETWEEN } from './tapLight';
 
 const val = <T>(value: T) => ({ value });
 export interface Wisp { at: THREE.Vector3; size: number; ratio: number; turn: number; light: number }
 const VS = /* glsl */ `
 attribute vec3 aAt; attribute vec4 aShape; attribute float aLight, aIndex;
 uniform float uOwn; varying vec2 vAt; varying float vLight, vSeed;
+${TAP_BETWEEN}
 void main() {
   float own = clamp(uOwn - aIndex, 0.0, 1.0); own = own * own * (3.0 - 2.0 * own);
-  vAt = position.xy * 2.0; vLight = aLight * own; vSeed = aIndex;
+  vAt = position.xy * 2.0; vec2 tap = tapBetween(aAt, sin(aIndex * 2.4)); vLight = aLight * own * (1.0 + 2.2 * tap.x + 2.0 * tap.y); vSeed = aIndex;
   float c = cos(aShape.z), s = sin(aShape.z); vec2 p = vAt * vec2(1.0, aShape.y) * aShape.x * (0.3 + 0.7 * own);
   vec4 mv = modelViewMatrix * vec4(aAt, 1.0); mv.xy += vec2(c * p.x - s * p.y, s * p.x + c * p.y);
   gl_Position = own > 0.0 ? projectionMatrix * mv : vec4(2.0, 2.0, 2.0, 1.0);
@@ -35,7 +37,7 @@ export function createHydrogen(all: readonly Wisp[]) {
   const each = (name: string, size: number, f: (w: Wisp, i: number) => number[]) => quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(all.flatMap(f)), size));
   each('aAt', 3, (w) => w.at.toArray()); each('aShape', 4, (w) => [w.size, w.ratio, w.turn, 0]); each('aLight', 1, (w) => [w.light]); each('aIndex', 1, (_, i) => [i]);
   quad.instanceCount = all.length;
-  const c = new THREE.Color('#7f9fc8'), mesh = new THREE.Mesh(quad, additive(VS, FS, { uNoise: val(noiseTexture()), uColor: val(new THREE.Vector3(c.r, c.g, c.b)), uGain: gain, uOwn: own }));
+  const c = new THREE.Color('#7f9fc8'), mesh = new THREE.Mesh(quad, additive(VS, FS, { uNoise: val(noiseTexture()), uColor: val(new THREE.Vector3(c.r, c.g, c.b)), uGain: gain, uOwn: own, ...between }));
   mesh.frustumCulled = false; mesh.name = 'hydrogen';
   return { mesh, own: (k: number) => { own.value = k; mesh.visible = k > 0; }, gain: (k: number) => { gain.value = k; } };
 }

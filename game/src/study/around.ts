@@ -6,22 +6,28 @@ import { noiseTexture } from '../scene/components/arm/armTextures';
 import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { additive, Dots } from './disc';
+import { between, GONE, smallTap, TAP_BETWEEN, TAP_SMALL } from './tapLight';
 
 const val = <T>(value: T) => ({ value });
 const lin = (hex: string, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 
-export interface Round { at: THREE.Vector3; long: THREE.Vector3; size: number; ratio: number; light: number; color: string; dense: number; stars: number }
+/** `who`: which row of the table it is, for the light of a tap. */
+export interface Round { who: number; at: THREE.Vector3; long: THREE.Vector3; size: number; ratio: number; light: number; color: string; dense: number; stars: number }
 
+/** The five of T5 are moved during the arrival: so far each is from its place. */
+const MOVED = /* glsl */ `uniform vec3 uMoved[5]; vec3 moved(float i) { int k = int(i + 0.5); return k < 5 ? uMoved[k] : vec3(0.0); }`;
 const GLOW_VS = /* glsl */ `
 attribute vec3 aAt, aLong, aColor; attribute vec4 aShape;
 uniform float uGain;
 varying vec2 vAt; varying vec3 vC; varying vec2 vKind;
+${TAP_SMALL}
+${MOVED}
 void main() {
-  vec4 mv = modelViewMatrix * vec4(aAt, 1.0);
+  vec4 mv = modelViewMatrix * vec4(aAt + moved(aShape.w), 1.0);
   vec3 way = (modelViewMatrix * vec4(aLong, 0.0)).xyz, eye = normalize(mv.xyz);
   float off = dot(way, eye), reach = length(vec2(aShape.x * sqrt(max(0.0, 1.0 - off * off)), aShape.y * off));
   vec3 up = normalize(way - eye * off), side = cross(up, eye);
-  vAt = position.xy * 8.0; vC = aColor * uGain; vKind = aShape.zw;
+  vAt = position.xy * 8.0; vC = aColor * uGain * (1.0 + 2.6 * tapSmall()); vKind = aShape.zw; // tap
   mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y;
   gl_Position = projectionMatrix * mv;
 }`;
@@ -34,27 +40,31 @@ void main() {
 }`;
 
 export function createRounds(all: readonly Round[]) {
-  const group = new THREE.Group(), halfH = val(1), gain = val(1), quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1), d = new Dots(), rand = seeded(77);
+  const group = new THREE.Group(), halfH = val(1), gain = val(1), quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1), d = new Dots(), rand = seeded(77), moved = val(Array.from({ length: 5 }, () => new THREE.Vector3()));
   quad.setIndex(plane.index); quad.setAttribute('position', plane.getAttribute('position'));
   const each = (name: string, size: number, f: (r: Round, i: number) => number[]) => quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(all.flatMap(f)), size));
   each('aAt', 3, (r) => r.at.toArray()); each('aLong', 3, (r) => r.long.toArray()); each('aColor', 3, (r) => lin(r.color, r.light)); each('aShape', 4, (r, i) => [r.size, r.size * r.ratio, r.dense, i]);
   quad.instanceCount = all.length;
-  const glow = new THREE.Mesh(quad, additive(GLOW_VS, GLOW_FS, { uNoise: val(noiseTexture()), uGain: gain }));
+  each('aWho', 1, (r) => [r.who]); const who: number[] = [], nth: number[] = []; // tap
+  const glow = new THREE.Mesh(quad, additive(GLOW_VS, GLOW_FS, { uNoise: val(noiseTexture()), uGain: gain, uTapSmall: smallTap, uMoved: moved }));
   for (const r of all) {
     const side = new THREE.Vector3(0.3, 0.5, 0.8).cross(r.long).normalize(), deep = r.long.clone().cross(side);
     for (let i = 0; i < r.stars; i++) {
       const far = Math.min(3.4, 1 / Math.sqrt(r.dense * (Math.max(rand(), 0.004) ** (-2 / 3) - 0.999))), up = 2 * rand() - 1, turn = 6.2832 * rand(), flat = far * Math.sqrt(1 - up * up);
       const p = r.at.clone().addScaledVector(r.long, far * up * r.size).addScaledVector(side, flat * Math.cos(turn) * r.size * r.ratio).addScaledVector(deep, flat * Math.sin(turn) * r.size * r.ratio);
-      d.add(p.x, p.y, p.z, rand() < 0.75 ? r.color : '#fff0dc', 0.12 + 0.5 * rand() ** 3 + 2.2 * rand() ** 24, 0.03);
+      d.add(p.x, p.y, p.z, rand() < 0.75 ? r.color : '#fff0dc', 0.12 + 0.5 * rand() ** 3 + 2.2 * rand() ** 24, 0.03); who.push(r.who); nth.push(all.indexOf(r)); // tap
     }
   }
-  const stars = new THREE.Points(d.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: gain, uMinPx: val(2) }));
+  // tap: each star knows its galaxy
+  const stars = new THREE.Points(d.geometry().setAttribute('aWho', new THREE.BufferAttribute(new Float32Array(who), 1)).setAttribute('aNth', new THREE.BufferAttribute(new Float32Array(nth), 1)), additive(G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_SMALL}\n${MOVED}\nattribute float aNth;\nvoid main() { put(position + moved(aNth), uGain * (1.0 + 2.2 * tapSmall())); }`), G.FS_STAR, { uHalfH: halfH, uGain: gain, uMinPx: val(2), uTapSmall: smallTap, uMoved: moved }));
   for (const o of [glow, stars]) { o.frustumCulled = false; group.add(o); }
-  return { group, count: d.size.length, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
+  return { group, count: d.size.length, moved: moved.value, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
 }
 
 /** Stars and a soft glow along a line in space, uneven, wider toward its end. */
 export interface Stream { path: THREE.Vector3[]; wide: [number, number]; stars: number; color: string[]; glow: number; star: number; seed: number }
+// tap: they shine more where a tap's light passes, and where they are touched
+const VS_STREAM = G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_BETWEEN}\nvoid main() { vec2 tap = tapBetween(position, 1.5 * sin(position.x * 1.7 + position.z)); put(position, uGain * (1.0 + 1.6 * tap.x + 2.0 * tap.y)); }`);
 export function createStreams(all: readonly Stream[]) {
   const group = new THREE.Group(), halfH = val(1), gain = val(1), stars = new Dots(), soft = new Dots();
   for (const s of all) {
@@ -65,16 +75,16 @@ export function createStreams(all: readonly Stream[]) {
     const n = Math.round(curve.getLength() / (0.32 * (s.wide[0] + s.wide[1]) / 2) * 1.6);
     for (let i = 0; i < n; i++) { const t = (i + rand()) / n; place(t); const w = s.wide[0] + (s.wide[1] - s.wide[0]) * t; soft.add(p.x, p.y, p.z, s.color[0], (s.glow * (0.4 + 0.6 * lump(t)) * Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.95)) ** 0.7) / 3, w * (3.2 + 2.6 * rand())); }
   }
-  for (const [d, fs, k] of [[soft, G.FS_GLOW, 1], [stars, G.FS_STAR, 1]] as const) { const o = new THREE.Points(d.geometry(), additive(G.VS_POINT, fs, { uHalfH: halfH, uGain: gain, uMinPx: val(2 * k) })); o.frustumCulled = false; group.add(o); }
+  for (const [d, fs, k] of [[soft, G.FS_GLOW, 1], [stars, G.FS_STAR, 1]] as const) { const o = new THREE.Points(d.geometry(), additive(VS_STREAM, fs, { uHalfH: halfH, uGain: gain, uMinPx: val(2 * k), ...between })); o.frustumCulled = false; group.add(o); }
   return { group, count: stars.size.length + soft.size.length, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
 }
 
 // ── the thin gas around a galaxy: light no eye can see ──
 const HAZE_VS = /* glsl */ `
-uniform float uSize; uniform vec4 uFrom; varying vec2 vAt, vFrom;
-void main() { vAt = position.xy * 2.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFrom = (viewMatrix * vec4(uFrom.xyz, 1.0)).xy - mv.xy; mv.xy += vAt * uSize; gl_Position = projectionMatrix * mv; }`;
+uniform float uSize; varying vec2 vAt; varying vec3 vMid;
+void main() { vAt = position.xy * 2.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vMid = mv.xyz; mv.xy += vAt * uSize; gl_Position = projectionMatrix * mv; }`;
 const HAZE_FS = /* glsl */ `
-uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain, uCore; uniform vec2 uShift; varying vec2 vAt, vFrom; uniform float uSize, uLit, uOwn, uEdge[7], uStrong[6]; uniform vec4 uFrom;
+uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain, uCore; uniform vec2 uShift; varying vec2 vAt; varying vec3 vMid; uniform float uSize, uLit, uOwn, uEdge[7], uStrong[6]; uniform vec4 uGoneFrom[${GONE}]; uniform float uGoneLight[${GONE}];
 void main() {
   float r = length(vAt);
   if (r > 1.0) discard;
@@ -93,14 +103,22 @@ void main() {
   }
   float thin = layers * (1.0 - smoothstep(0.8, 1.0, r)), torn = 1.0;
   // The light of a tap on its way: the gas it passes shines a little more. No edge to be seen.
-  float s = (length(vAt * uSize - vFrom) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 7.0 - uFrom.w) / 7.0, shell = uLit * exp(-s * s * (s > 0.0 ? 2.2 : 0.35)) * (0.3 + 1.2 * n.g);
+  float shell = 0.0;
+  for (int i = 0; i < ${GONE}; i++) {
+    if (uGoneLight[i] <= 0.0) continue;
+    vec3 from = (viewMatrix * vec4(uGoneFrom[i].xyz, 1.0)).xyz;
+    float s = (length(vec3(vAt * uSize + vMid.xy - from.xy, 0.4 * (vMid.z - from.z))) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 8.0 - uGoneFrom[i].w) / 5.0;
+    shell += uGoneLight[i] * exp(-s * s * (s > 0.0 ? 1.4 : 0.5));
+  }
+  // Not over the galaxy itself: there it would only be fog.
+  shell *= uLit * (0.25 + 1.3 * n.g) * smoothstep(0.16, 0.42, r);
   gl_FragColor = vec4(uColor * uGain * thin * torn * (1.0 + shell), 1.0);
 }`;
 /** `edges`: where each of its layers begins and ends, in units. */
 export function createHaze(size: number, core: number, color: string, seed: number, edges: number[], strong: number[]) {
-  const gain = val(1), own = val(6), from = val(new THREE.Vector4(0, 0, 0, -99)), lit = val(0), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uOwn: own, uEdge: val(edges.map((e) => e / size)), uStrong: val(strong), uFrom: from, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
+  const gain = val(1), own = val(6), lit = val(3.6), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uOwn: own, uEdge: val(edges.map((e) => e / size)), uStrong: val(strong), uGoneFrom: between.uGoneFrom, uGoneLight: between.uGoneLight, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
   mesh.frustumCulled = false;
-  return { mesh, from, lit, own: (levels: number) => { own.value = levels; mesh.visible = levels > 0; }, gain: (k: number) => { gain.value = k; } };
+  return { mesh, lit, own: (levels: number) => { own.value = levels; mesh.visible = levels > 0; }, gain: (k: number) => { gain.value = k; } };
 }
 
 // ── far behind: other galaxies, points and the smallest smudges ──

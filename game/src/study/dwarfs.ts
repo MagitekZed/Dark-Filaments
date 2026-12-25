@@ -25,7 +25,7 @@ interface Look {
 export const DWARFS: ReadonlyArray<{ row: string; name: string; least: number; pa: number; look: Look }> = [
   // Nearly as wide as the Large Cloud and almost nothing: only single stars.
   { row: 'Antlia II', name: 'Antlia II', least: 13, pa: 156, look: { half: 1.75, ratio: 0.42, color: '#fff0da', glow: 0.022, dense: 0.9, stars: 1700, star: 1.25 } },
-  { row: 'Fornax Dwarf', name: 'Fornax', least: 9.5, pa: 42.7, look: { half: 1.2, ratio: 0.7, color: '#ffdcae', glow: 0.5, dense: 1.1, stars: 1700, star: 1.0, clusters: 5 } },
+  { row: 'Fornax Dwarf', name: 'Fornax', least: 12.4, pa: 42.7, look: { half: 1.2, ratio: 0.7, color: '#ffdcae', glow: 0.5, dense: 1.1, stars: 1700, star: 1.0, clusters: 5 } },
   { row: 'Cassiopeia II (Andromeda XXX)', name: 'Cassiopeia II', least: 16, pa: 110, look: { half: 0.62, ratio: 0.45, color: '#ffc080', glow: 0.34, dense: 2.4, stars: 300, star: 0.8 } },
   { row: 'NGC 185', name: 'NGC 185', least: 16, pa: 45.9, look: { half: 0.62, ratio: 0.8, color: '#ffdca6', glow: 0.85, dense: 2.8, stars: 800, star: 0.75, blue: 14, dust: true } },
   { row: 'Andromeda IX', name: 'Andromeda IX', least: 16, pa: 41, look: { half: 0.8, ratio: 0.98, color: '#ffe8c8', glow: 0.14, dense: 1.3, stars: 900, star: 1.0 } },
@@ -54,7 +54,7 @@ void main() {
   gl_FragColor = vec4(c / (1.0 + dot(c, vec3(0.45, 0.45, 0.1)) * 0.9) * left, 1.0);
 }`;
 
-export interface Dwarf { name: string; group: THREE.Group; at: THREE.Vector3; reach: number; show: (k: number, light?: number) => void }
+export interface Dwarf { name: string; group: THREE.Group; at: THREE.Vector3; reach: number; show: (k: number, light?: number) => void; /** A tap: how much brighter it is just now, 0 to 1. */ light: (k: number) => void }
 export function createDwarfs(rows: readonly Row[], placeOf: (row: Row, least: number) => THREE.Vector3) {
   const group = new THREE.Group(), halfH = val(1), halfW = val(1);
   let count = 0;
@@ -76,7 +76,9 @@ export function createDwarfs(rows: readonly Row[], placeOf: (row: Row, least: nu
     const e = new Dots(); e.add(0, 0, 0, '#ffeed8', 1, 0.05);
     const point = new THREE.Points(e.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: early, uMinPx: halfW }));
     body.add(stars); g.add(glow, point); for (const o of [glow, stars, point]) o.frustumCulled = false; group.add(g); count += d.size.length;
-    return { name, group: g, at, reach: look.half, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); gain.value = s * light; grown.value = 0.06 + 0.94 * s; body.scale.setScalar(grown.value); glow.visible = body.visible = k > 0.001; early.value = 0.5 * (1 - 0.6 * s); } };
+    let own = 0, much = 1, touched = 0;
+    const shine = () => { gain.value = own * much * (1 + 2.4 * touched); early.value = 0.5 * (1 - 0.6 * own) * (1 + 1.5 * touched); };
+    return { name, group: g, at, reach: look.half, light: (k: number) => { touched = k; shine(); }, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); own = s; much = light; shine(); grown.value = 0.06 + 0.94 * s; body.scale.setScalar(grown.value); glow.visible = body.visible = k > 0.001; } };
   });
   return { group, all, count, setHeight: (h: number, pixels: number) => { halfH.value = h; halfW.value = 2.6 * Math.max(1, pixels); } };
 }

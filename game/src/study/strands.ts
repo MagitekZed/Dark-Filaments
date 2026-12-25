@@ -8,6 +8,7 @@ import { noiseTexture } from '../scene/components/arm/armTextures';
 import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { additive, Dots } from './disc';
+import { between, TAP_BETWEEN } from './tapLight';
 
 const val = <T>(value: T) => ({ value });
 export interface Strand {
@@ -17,6 +18,7 @@ export interface Strand {
 }
 const VS = /* glsl */ `
 attribute vec3 aAt, aAlong; attribute vec4 aShape; attribute float aT; uniform float uShown; varying vec2 vAt; varying float vLight, vSeed, vLong;
+${TAP_BETWEEN}
 void main() {
   vec4 mv = modelViewMatrix * vec4(aAt, 1.0); vec3 way = normalize((modelViewMatrix * vec4(aAlong, 0.0)).xyz), eye = normalize(mv.xyz);
   float off = dot(way, eye), across = sqrt(max(0.0, 1.0 - off * off)), reach = length(vec2(aShape.x * across, aShape.y * off));
@@ -24,6 +26,7 @@ void main() {
   vAt = position.xy * 2.0; vSeed = aShape.w; vLong = reach / aShape.y;
   // Seen along its length it would pile up: then each cloud gives less.
   vLight = aShape.z * (0.3 + 0.7 * across) * (1.0 - smoothstep(uShown * 1.25 - 0.25, uShown * 1.25, aT));
+  vec2 tap = tapBetween(aAt, 1.5 * sin(aAt.x * 1.7 + aAt.z)); vLight *= 1.0 + 1.6 * tap.x + 2.0 * tap.y;
   mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y; gl_Position = projectionMatrix * mv;
 }`;
 const FS = /* glsl */ `
@@ -58,7 +61,7 @@ export function createStrands(all: readonly Strand[]) {
     const quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1); quad.setIndex(plane.index); quad.setAttribute('position', plane.getAttribute('position'));
     for (const [name, list, size] of [['aAt', at, 3], ['aAlong', along, 3], ['aShape', shape, 4], ['aT', where, 1]] as const) quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list), size));
     quad.instanceCount = where.length;
-    const c = new THREE.Color(s.color), mesh = new THREE.Mesh(quad, additive(VS, FS, { uNoise: val(noiseTexture()), uColor: val(new THREE.Vector3(c.r, c.g, c.b)), uGain: gain, uShown: shown }));
+    const c = new THREE.Color(s.color), mesh = new THREE.Mesh(quad, additive(VS, FS, { uNoise: val(noiseTexture()), uColor: val(new THREE.Vector3(c.r, c.g, c.b)), uGain: gain, uShown: shown, ...between }));
     mesh.frustumCulled = false; group.add(mesh);
     if (s.stars) {
       const d = new Dots(); for (let i = 0; i < s.stars; i++) { const w = place(rand(), 0) * 0.45; d.add(p.x + gaussian(rand) * w, p.y + gaussian(rand) * w, p.z + gaussian(rand) * w, rand() < 0.6 ? '#a9c8ff' : '#e6efff', 0.2 + 0.8 * rand() ** 4, 0.03); }

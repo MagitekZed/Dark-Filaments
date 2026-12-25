@@ -64,7 +64,7 @@ const on = (sky: Sky, lie: THREE.Quaternion, d: number, reach: number) => (east:
 // not in the middle of the disc; its one arm leaves the western end and bends north.
 const lmc: Sky = { ra: 80.05, dec: -69.3 }, lmcLie = lieOf(lmc, 148, 34, 58, false), inLmc = on(lmc, lmcLie, 49.6, 5.6);
 const LARGE_CLOUD: CloudMember = {
-  sky: lmc, l: 279.98, b: -33.73, d: 49.6, reach: 5.6, lie: lmcLie, least: 11.5, larger: 1.6,
+  sky: lmc, l: 279.98, b: -33.73, d: 49.6, reach: 5.6, lie: lmcLie, least: 13.7, larger: 1.6,
   spec: {
     name: 'large-cloud', seed: 87, body: { at: inLmc(10, 25), long: 4.0, wide: 3.4, turn: 0.5, light: 0.44, color: '#aac2f0' },
     limbs: [{ from: inLmc(52, -30), to: inLmc(-78, 8), wide: [1.0, 0.95], light: 0.25, color: '#ffe8cc' }, { from: inLmc(-100, 20), to: inLmc(-120, 150), wide: [0.7, 0.9], light: 0.075, color: '#a8c4ff' }],
@@ -76,7 +76,7 @@ const LARGE_CLOUD: CloudMember = {
 // Drawn out and torn: broad in the south-west, narrow in the north-east, with a wing toward the Large Cloud.
 const smc: Sky = { ra: 13.16, dec: -72.8 }, smcLie = lieOf(smc, 45, 50, 135, true), inSmc = on(smc, smcLie, 62.1, 3.6);
 const SMALL_CLOUD: CloudMember = {
-  sky: smc, l: 301.49, b: -44.67, d: 62.1, reach: 3.6, lie: smcLie, least: 14.4, larger: 1.8,
+  sky: smc, l: 301.49, b: -44.67, d: 62.1, reach: 3.6, lie: smcLie, least: 17.05, larger: 1.8,
   spec: {
     name: 'small-cloud', seed: 46, body: { at: inSmc(-8, -8), long: 3.0, wide: 1.9, turn: 0.1, light: 0.26, color: '#a9c0ee' },
     limbs: [{ from: inSmc(-34, -36), to: inSmc(38, 44), wide: [1.55, 0.6], light: 0.30, color: '#e4e4ee' }, { from: inSmc(10, 5), to: inSmc(105, -22), wide: [0.85, 0.45], light: 0.085, color: '#94b6ff' }],

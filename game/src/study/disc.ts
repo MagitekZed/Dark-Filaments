@@ -10,6 +10,7 @@ import { noiseTexture } from '../scene/components/arm/armTextures';
 import { EXTINCTION, SPIRAL_NOISE } from '../scene/components/arm/armShaders';
 import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
+import { discTap, TAP_DISC, type DiscTap } from './tapLight';
 
 export const EDGE = 7;
 const BLOBS = 6;
@@ -45,19 +46,22 @@ export interface DiscSpec {
   keeps?: number;
 }
 
-// A tap: light that leaves the place touched and goes on through everything. uFrom: that place in
-// this galaxy's own frame, and how far the light has come. uFront: how long it is, how bright the
-// front makes what it passes, how bright the touched place itself is.
-const FRONT = /* glsl */ `
-uniform vec4 uFrom; uniform vec3 uFront;
-float passing(vec3 p) {
-  float d = distance(p, uFrom.xyz), q = (d - uFrom.w) / uFront.x;
-  return uFront.y * exp(-q * q * (q > 0.0 ? 5.0 : 0.3)) + uFront.z * exp(-d * d / (0.35 * uFront.x * uFront.x));
-}`;
-const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', `${FRONT}
-void main() { put(position, uGain); vC *= 1.0 + 1.5 * passing(position); }`);
+// ── tap: begin (tapLight.ts) ──
+const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_DISC}
+uniform float uCot;
+void main() {
+  put(position, uGain);
+  if (uTapOn <= 0.0) return;
+  vec4 place = tapPlaces(position.xz, uCot);
+  float pink = step(vC.g, 0.45 * vC.r);
+  vC *= max(0.0, 1.0 + uTapHow.z * (tapFront(position.xz, tapBent(position.xz, uCot) + 0.9 * sin(position.x * 2.3 + 1.7 * sin(position.z * 1.9)))) + 0.8 * uTapAll + 1.1 * place.x + 2.4 * place.y * (1.0 - 0.6 * pink) + 4.0 * place.z * pink);
+  gl_PointSize *= 1.0 + 0.4 * min(1.0, place.y + 1.5 * place.z * pink);
+}`);
+// ── tap: end ──
 
 const FS_LIGHT = /* glsl */ `
+// Young light takes the place of the old warm light under it, or gold and blue would add up to violet.
+#define WHOLE(c, y) (mix(c, (c) * vec3(0.55, 0.8, 1.0), min(1.0, (y) * 0.9)) + uYoung * (y) * 0.85)
 #define EDGE ${EDGE.toFixed(1)}
 varying vec2 vX;
 uniform sampler2D uNoise;
@@ -66,7 +70,7 @@ uniform vec3 uInner, uOuter, uYoung;
 uniform vec2 uSplit, uShift, uLop;
 uniform float uGain, uLoose, uCalm, uStreaks, uOpen, uYield, uKeep;
 ${SPIRAL_NOISE}
-${FRONT}
+${TAP_DISC}
 void main() {
   float r = length(vX) / EDGE;
   if (r > 1.12) discard;
@@ -97,20 +101,28 @@ void main() {
   }
   // ── patches of young stars everywhere ──
   y += uFloc.x * smoothstep(0.50, 0.86, streak.b * 0.4 + fine.r * 0.3 + small.r * 0.3) * smoothstep(uFloc.w, uFloc.w + 0.2, r) * (1.0 - smoothstep(0.75, 1.0, r)) * 1.6;
-  // Young light takes the place of the old warm light under it, or gold and blue would add up to violet.
-  c = mix(c, c * vec3(0.55, 0.8, 1.0), min(1.0, y * 0.9)) + uYoung * y * 0.85;
+  // ── tap: begin ── The young light answers most: it is torn and small, so a front is seen in it
+  // without lighting everything. The smooth light answers a little, in its own color.
+  vec3 shine = vec3(1.0); float young1 = 1.0, pale = 1.0;
+  if (uTapOn > 0.0) {
+    float front = tapFront(vX, tapBent(vX, uArm.y) + 1.7 * (streak.b - 0.5) + 1.5 * (cloud.b - 0.5) + 0.8 * (small.b - 0.5));
+    vec4 place = tapPlaces(vX, uArm.y);
+    shine = max(vec3(0.0), 1.0 + tapOwn(tint) * (uTapHow.x * front + 0.35 * uTapAll + 0.8 * place.x + 0.5 * place.y));
+    pale += 0.7 * front + 0.8 * uTapAll + 1.3 * min(1.0, place.x + place.y);
+    young1 = max(0.0, 1.0 + uTapHow.y * front + 0.8 * uTapAll + 0.8 * place.x + 1.5 * place.y);
+  }
+  // ── tap: end ──
+  vec3 rest = WHOLE(c, y);
+  c = uTapOn > 0.0 ? WHOLE(c * shine, y * young1) : rest;
   // Not opened yet: what a short exposure shows, a pale patch with the faintest trace of its arms.
   float early = dot(tint, vec3(0.3, 0.5, 0.2)) * uDisc.z * (0.75 + 0.5 * cloud.r + 0.9 * min(1.0, y));
   float open = smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0));
-  c = mix(vec3(0.78, 0.86, 1.0) * early * 0.2, c, open);
-  float lit = passing(vec3(vX.x, 0.0, vX.y));
-  // Its own color, stronger: what is dark stays dark, and the bright middle answers least.
-  c *= 1.0 + lit * (0.55 + 1.5 * c / max(0.02, max(c.r, max(c.g, c.b)))) / (1.0 + 2.0 * exp(-r * r * 40.0));
+  c = mix(vec3(0.78, 0.86, 1.0) * early * 0.2 * pale, c, open);
   // Under a bulge the disc gives way to it, or the two together would run to white.
-  c *= 1.0 - uYield * exp(-r * r * 20.0);
+  disc *= 1.0 - uYield * exp(-r * r * 20.0);
   c *= disc;
-  // Its brightest places keep their color instead of running to white.
-  c /= 1.0 + uKeep * max(0.0, dot(c, vec3(0.4, 0.45, 0.15)) - 0.16);
+  // Its brightest places keep their color instead of running to white. As at rest: what a tap adds is seen whole.
+  c /= 1.0 + uKeep * max(0.0, disc * dot(rest, vec3(0.4, 0.45, 0.15)) - 0.16);
   gl_FragColor = vec4(c * uGain, 1.0);
 }`;
 
@@ -123,6 +135,7 @@ uniform vec3 uDust;
 uniform vec2 uShift;
 uniform float uGain, uLoose, uCalm, uStreaks, uOpen;
 ${SPIRAL_NOISE}
+${TAP_DISC}
 void main() {
   float r = length(vX) / EDGE;
   if (r > 1.0) discard;
@@ -141,6 +154,7 @@ void main() {
   float web = smoothstep(0.55, 1.0, swirl.g) * (0.35 + 0.9 * cloud.r) + smoothstep(0.5, 1.05, thread.a) * smoothstep(0.35, 0.8, swirl.r) * 0.7;
   tau += web * uDust.z * mix(0.45, 1.0, smoothstep(0.18, 0.36, r)) * smoothstep(0.05, 0.2, r) * smoothstep(uCalm * 0.7, uCalm + 0.26, r) * (1.0 - smoothstep(0.55, 0.95, r));
   tau *= 0.55 + 0.9 * grain.g;
+  if (uTapOn > 0.0) tau *= 1.0 + 1.2 * tapPlaces(vX, uArm.y).w; // tap
   gl_FragColor = vec4(1.0 - exp(-tau * uGain * smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0)) * ${EXTINCTION}), 1.0);
 }`;
 
@@ -156,6 +170,7 @@ varying vec3 vFrom, vP;
 uniform vec3 uAt[${BLOBS}], uSize[${BLOBS}], uCol[${BLOBS}];
 uniform vec2 uTurn[${BLOBS}];
 uniform float uGain, uMost, uOpen;
+uniform vec4 uTapHow; // tap
 float upTo(float x) { return 1.0 / (1.0 + exp(clamp(-x * (1.5976 + 0.07056 * x * x), -40.0, 40.0))); }
 vec3 turned(vec3 p, vec2 t) { return vec3(t.x * p.x + t.y * p.z, p.y, t.x * p.z - t.y * p.x); }
 void main() {
@@ -176,6 +191,7 @@ void main() {
   }
   c = mix(vec3(0.95, 0.95, 1.0) * dot(c, vec3(0.3, 0.5, 0.2)) * 0.32, c, uOpen);
   c /= 1.0 + dot(c, vec3(0.45, 0.45, 0.1)) / uMost;
+  c *= 1.0 + uTapHow.w * vec3(0.62, 0.5, 0.26); // tap: the middle shines, and stays gold
   gl_FragColor = vec4(c * uGain, 1.0);
 }`;
 
@@ -218,12 +234,12 @@ function youngAt(s: DiscSpec, r: number, a: number): number {
 const shiftOf = (s: DiscSpec): [number, number] => [(s.seed * 0.377) % 1, (s.seed * 0.613) % 1];
 const falls = (s: DiscSpec, r: number) => Math.exp(-r / s.fall) * (1 - THREE.MathUtils.smoothstep(r, 0.62, 1));
 
-export interface Drawn { group: THREE.Group; gain: (k: number) => void; /** 0: a pale patch, as a short exposure shows it. 1: all of it. */ open: (k: number) => void; face: (above: boolean) => void; setHeight: (h: number) => void; count: number; from: THREE.IUniform<THREE.Vector4>; front: THREE.IUniform<THREE.Vector3> }
+export interface Drawn { group: THREE.Group; gain: (k: number) => void; /** 0: a pale patch, as a short exposure shows it. 1: all of it. */ open: (k: number) => void; face: (above: boolean) => void; setHeight: (h: number) => void; count: number; tap: DiscTap; /** Pink clouds a finger may find; `card`: only when that is bought. */ pinks: Array<{ x: number; z: number; size: number; card?: string }>; /** The Clouds: where the Tarantula is. */ heart?: { x: number; z: number }; spec?: DiscSpec }
 
 export function createDisc(s: DiscSpec): Drawn {
   const group = new THREE.Group(), rand = seeded(s.seed), shift = shiftOf(s), halfH = val(1);
   group.name = s.name;
-  const from = val(new THREE.Vector4(0, 0, 0, -99)), front = val(new THREE.Vector3(1, 0, 0)), opened = val(1), grain = val(1), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
+  const tap = discTap(), pinks: Drawn['pinks'] = [], opened = val(1), grain = val(1), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
   const gain = (k: number) => { const u = val(k); gains.push([u, k]); return u; };
   const dots: Array<[THREE.IUniform, number]> = [], dot = (k: number) => { const u = val(k); dots.push([u, k]); return u; };
   const put = (o: THREE.Mesh | THREE.Points, order: number, other = order) => { o.renderOrder = order; o.frustumCulled = false; swaps.push([o, order, other]); group.add(o); };
@@ -235,21 +251,21 @@ export function createDisc(s: DiscSpec): Drawn {
     uCalm: val(s.calm ?? 0.08), uStreaks: val(s.streaks ?? 1), uOpen: opened, uYield: val(s.yields ?? 0), uKeep: val(s.keeps ?? 0),
   };
   const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2);
-  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), uFrom: from, uFront: front })), 1);
-  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_DUST, { ...shared, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)), uGain: val(1) }, true)), 4);
+  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), ...tap })), 1);
+  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_DUST, { ...shared, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)), uGain: val(1), ...tap }, true)), 4);
 
   const blob = (i: number): Blob => s.blobs[i] ?? { size: [1, 1, 1], light: 0, color: '#000' };
   const each = <T>(f: (b: Blob) => T) => val(Array.from({ length: BLOBS }, (_, i) => f(blob(i))));
   const blobs = { uAt: each((b) => new THREE.Vector3(...(b.at ?? [0, 0, 0]))), uSize: each((b) => new THREE.Vector3(...b.size)), uCol: each((b) => rgb(b.color).multiplyScalar(b.light)), uTurn: each((b) => new THREE.Vector2(Math.cos(b.turn ?? 0), Math.sin(b.turn ?? 0))) };
   const far = Math.max(...s.blobs.map((b) => Math.max(b.size[0], b.size[2]) * 3.2)), high = Math.max(...s.blobs.map((b) => b.size[1] * 3.4));
   for (const side of [0, 1]) {
-    const m = additive(VS_CORE, FS_CORE, { ...blobs, uGain: gain(1), uMost: val(s.most ?? 1e3), uOpen: opened }, false, { SIDE: side });
+    const m = additive(VS_CORE, FS_CORE, { ...blobs, uGain: gain(1), uMost: val(s.most ?? 1e3), uOpen: opened, uTapHow: tap.uTapHow }, false, { SIDE: side });
     m.side = THREE.BackSide;
     put(new THREE.Mesh(new THREE.BoxGeometry(2 * far, 2 * high, 2 * far), m), side ? 5 : 2);
   }
 
   const points = (d: Dots, order: number, light: number, glow = false, other = order) =>
-    put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: dot(light), uMinPx: val(2), uFrom: from, uFront: front })), order, other);
+    put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: dot(light), uMinPx: val(2), uCot: val(1 / Math.tan(s.arms.pitch * Math.PI / 180)), ...tap })), order, other);
   let count = 0;
   const pick = (t: ReadonlyArray<readonly [number, string]>) => { let u = rand(); for (const [k, c] of t) { if (u < k) return c; u -= k; } return t[t.length - 1][1]; };
   const radius = (w: (r: number, a: number) => number, top: number): [number, number] => {
@@ -288,6 +304,7 @@ export function createDisc(s: DiscSpec): Drawn {
     glows.add(x, 0, z, '#9dbcff', 0.29 * dim * Math.min(1, size), 0.17 * size); glows.add(x, 0, z, '#86a8f0', 0.12 * dim, 0.42 * size);
   };
   const pink = (x: number, z: number, size: number, dim: number) => {
+    pinks.push({ x, z, size }); // tap
     glows.add(x, 0, z, '#ff4f86', 0.3 * dim, 0.26 * size);
     for (let k = 0, n = 2 + Math.round(size * 4); k < n; k++) { const q = 0.05 * size; glows.add(x + gaussian(rand) * q, gaussian(rand) * q * 0.4, z + gaussian(rand) * q, rand() < 0.6 ? '#ff4f86' : '#ff7fa6', (0.45 + rand() * 0.6) * dim, (0.06 + rand() * 0.06) * (0.6 + 0.5 * size)); }
     clouds.add(x, 0, z, '#ffe0ea', 0.9 * dim, 0.045);
@@ -301,7 +318,7 @@ export function createDisc(s: DiscSpec): Drawn {
   let all = 1;
   const light = () => { gains.forEach(([u, was]) => { u.value = was * all; }); dots.forEach(([u, was]) => { u.value = was * all * grain.value; }); };
   return {
-    group, count, from, front,
+    group, count, tap, pinks, spec: s,
     gain: (k) => { all = k; light(); },
     open: (k) => { opened.value = k; grain.value = k * k; light(); },
     face: (above) => swaps.forEach(([o, a, b]) => { o.userData.order = above ? a : b; }),

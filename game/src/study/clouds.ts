@@ -11,6 +11,7 @@ import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { additive, Dots, EDGE, type Drawn } from './disc';
 import { createNebula } from './nebula';
+import { discTap, TAP_DISC } from './tapLight';
 
 type P2 = [number, number];
 /** A drawn-out body of stars from one end to the other, with its width at both. */
@@ -18,13 +19,6 @@ export interface Limb { from: P2; to: P2; wide: P2; light: number; color: string
 export interface Patch { at: P2; size: number; light: number; color: string }
 export interface CloudSpec { name: string; seed: number; body: { at: P2; long: number; wide: number; turn: number; light: number; color: string }; limbs: Limb[]; patches: Patch[]; pinks: Array<{ at: P2; size: number }>; great?: { at: P2; size: number }; stars: number }
 
-// A tap's light, as in disc.ts.
-const FRONT = /* glsl */ `
-uniform vec4 uFrom; uniform vec3 uFront;
-float passing(vec3 p) {
-  float d = distance(p, uFrom.xyz), q = (d - uFrom.w) / uFront.x;
-  return uFront.y * exp(-q * q * (q > 0.0 ? 5.0 : 0.3)) + uFront.z * exp(-d * d / (0.35 * uFront.x * uFront.x));
-}`;
 const val = <T>(value: T) => ({ value });
 const rgb = (hex: string, k = 1) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r * k, c.g * k, c.b * k); };
 const FS = /* glsl */ `
@@ -34,7 +28,7 @@ uniform vec4 uBody, uLimb[3], uPatch[8];
 uniform vec3 uBodyCol, uLimbCol[3], uPatchCol[8];
 uniform vec2 uLimbWide[3], uTurn;
 uniform float uGain, uOpen, uSeed;
-${FRONT}
+${TAP_DISC}
 void main() {
   float rim = length(vX) / ${EDGE.toFixed(1)};
   if (rim > 1.15) discard;
@@ -57,20 +51,20 @@ void main() {
   for (int i = 0; i < 8; i++) { vec2 e = (vX - uPatch[i].xy + (f.rb - 0.5) * 0.5) / uPatch[i].z; bright += uPatchCol[i] * exp(-dot(e, e) * 1.6) * (0.5 + f.r); }
   float open = smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - rim * 0.7, 0.0, 1.0));
   c = mix(vec3(0.8, 0.88, 1.0) * whole * 0.13, c + bright, open);
-  float lit = passing(vec3(vX.x, 0.0, vX.y));
-  c *= 1.0 + lit * (0.55 + 1.5 * c / max(0.02, max(c.r, max(c.g, c.b))));
+  // A tap: the whole Cloud shines from inside, most of all around the place touched.
+  if (uTapOn > 0.0) { vec4 place = tapPlaces(vX, 0.0); c *= 1.0 + tapOwn(c + 0.002) * (1.5 * uTapAll + 1.3 * place.x + 1.6 * place.y); }
   gl_FragColor = vec4(c * uGain * (1.0 - smoothstep(0.8, 1.15, rim)), 1.0);
 }`;
-const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', `${FRONT}
-void main() { put(position, uGain); vC *= 1.0 + 1.5 * passing(position); }`);
+const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_DISC}
+void main() { put(position, uGain); if (uTapOn > 0.0) { vec4 place = tapPlaces(position.xz, 0.0); vC *= 1.0 + 1.6 * uTapAll + 1.5 * place.x + 2.4 * place.y; } }`);
 
 export function createCloud(s: CloudSpec): Drawn & { great?: ReturnType<typeof createNebula> } {
-  const group = new THREE.Group(), rand = seeded(s.seed), halfH = val(1), gain = val(1), grain = val(1), pinkGain = val(1), opened = val(1), from = val(new THREE.Vector4(0, 0, 0, -99)), front = val(new THREE.Vector3(1, 0, 0));
+  const group = new THREE.Group(), rand = seeded(s.seed), halfH = val(1), gain = val(1), grain = val(1), pinkGain = val(1), opened = val(1), tap = discTap();
   group.name = s.name;
   const none: Limb = { from: [0, 0], to: [1, 0], wide: [1, 1], light: 0, color: '#000' }, limbs = [0, 1, 2].map((i) => s.limbs[i] ?? none), patches = Array.from({ length: 8 }, (_, i): Patch => s.patches[i] ?? { at: [0, 0], size: 1, light: 0, color: '#000' });
   const put = (o: THREE.Object3D, order: number) => { o.renderOrder = order; o.userData.order = order; o.frustumCulled = false; group.add(o); };
   put(new THREE.Mesh(new THREE.PlaneGeometry(EDGE * 2.4, EDGE * 2.4).rotateX(-Math.PI / 2), additive(G.VS_PLANE, FS, {
-    uNoise: val(noiseTexture()), uSeed: val(s.seed % 13), uGain: gain, uOpen: opened, uFrom: from, uFront: front,
+    uNoise: val(noiseTexture()), uSeed: val(s.seed % 13), uGain: gain, uOpen: opened, ...tap,
     uBody: val(new THREE.Vector4(...s.body.at, s.body.long, s.body.wide)), uTurn: val(new THREE.Vector2(Math.cos(s.body.turn), Math.sin(s.body.turn))), uBodyCol: val(rgb(s.body.color, s.body.light)),
     uLimb: val(limbs.map((l) => new THREE.Vector4(...l.from, ...l.to))), uLimbWide: val(limbs.map((l) => new THREE.Vector2(...l.wide))), uLimbCol: val(limbs.map((l) => rgb(l.color, l.light))),
     uPatch: val(patches.map((b) => new THREE.Vector4(...b.at, b.size, 0))), uPatchCol: val(patches.map((b) => rgb(b.color, b.light))),
@@ -86,12 +80,12 @@ export function createCloud(s: CloudSpec): Drawn & { great?: ReturnType<typeof c
     stars.add(x, gaussian(rand) * 0.15, z, hue[Math.floor(rand() * 3)], 0.10 + 0.9 * rand() ** 9, 0.05);
   }
   for (const p of s.pinks) { glows.add(p.at[0], 0, p.at[1], '#ff4f86', 0.42, 0.62 * p.size); glows.add(p.at[0] + 0.1, 0, p.at[1], '#ff86a8', 0.75, 0.26 * p.size); }
-  const points = (d: Dots, order: number, light: THREE.IUniform, glow = false) => put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: light, uMinPx: val(2), uFrom: from, uFront: front })), order);
+  const points = (d: Dots, order: number, light: THREE.IUniform, glow = false) => put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: light, uMinPx: val(2), ...tap })), order);
   points(stars, 3, grain); points(glows, 4, pinkGain, true);
-  const great = s.great && createNebula(s.great.size, s.seed % 7);
+  const great = s.great && createNebula(s.great.size, s.seed % 7, tap);
   if (great && s.great) { great.mesh.position.set(s.great.at[0], 0, s.great.at[1]); put(great.mesh, 5); }
   let all = 1, much = 1;
   const light = () => { gain.value = all; grain.value = all * much * 0.42; pinkGain.value = all * much; great?.show(Math.max(0, much * 1.6 - 0.6), all * 1.15); };
   light();
-  return { group, count: stars.size.length + glows.size.length, from, front, great, gain: (v) => { all = v; light(); }, open: (v) => { much = v; opened.value = v; light(); }, face: () => {}, setHeight: (h) => { halfH.value = h; } };
+  return { group, count: stars.size.length + glows.size.length, tap, pinks: [], heart: s.great ? { x: s.great.at[0], z: s.great.at[1] } : { x: s.pinks[0].at[0], z: s.pinks[0].at[1] }, great, gain: (v) => { all = v; light(); }, open: (v) => { much = v; opened.value = v; light(); }, face: () => {}, setHeight: (h) => { halfH.value = h; } };
 }
