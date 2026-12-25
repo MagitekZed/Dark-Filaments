@@ -35,6 +35,14 @@ describe('armLook', () => {
     }
   });
 
+  it('is finished exactly when the last level is bought', () => {
+    const max = (name: string) => T4.find((u) => u.name === name)!.maxLevels;
+    for (const [name, key] of [['Dust Lane Density', 'dust'], ['HII Region', 'hii']] as const) {
+      expect(armLook({ [name]: max(name) })[key], name).toBeCloseTo(1, 5);
+      expect(armLook({ [name]: max(name) - 1 })[key], name).toBeLessThan(1);
+    }
+  });
+
   it('shows one cloud per High-Velocity Cloud level and no more', () => {
     expect([0, 1, 3, 5, 9].map((l) => armLook({ 'High-Velocity Cloud': l }).clouds)).toEqual([0, 1, 3, 5, 5]);
   });

@@ -654,7 +654,10 @@
     //   C) High-Velocity Cloud → Dust Lane Density     × 1.10/lvl (completionist APS → regular passive, cross-stat)
     //   D) Local Bubble (T2) → HII Region              × additive +0.04/lvl (cross-tier; new synergy kind)
     // Stackables (5)
-    { name: "Dust Lane Density", tier: 4, initCost: 150000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+    // Dust Lane Density and HII Region end at 30 and 75 levels since 2026-12-24. Each level of
+    // the first makes every level of the second worth 6% more; without a limit a player who
+    // buys whatever is lit left T4 with 10^10 a second. The calibrated buyers hardly notice.
+    { name: "Dust Lane Density", tier: 4, initCost: 150000, costGrowth: 1.135, maxLevels: 30, consolidation: 0.0,
       baseMps: 80.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -662,7 +665,7 @@
       synergies: [{ target: "HII Region", multiplier: 1.06 }],
       completionist: false,
       desc: "The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives." },
-    { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+    { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 75, consolidation: 0.0,
       baseMps: 120.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -738,152 +741,111 @@
       completionist: false,
       desc: "Our center brightens. Something massive at the heart of us begins to feed." },
 
-    // ---- Tier 5 (was Tier 4 pre-2026-05-13 ladder renumber — Galaxy) ----
-    // Renumbered up by one with the T3 Dwarf Spheroidal insertion. Slate
-    // preserved verbatim (5 stackables + 5 one-shots + 4 synergies); consolidation
-    // values rescaled × 2.5 to match the new T5 budget 1.0 × 2.5^4 = 39.0625.
-    // Mass costs and income values are stale-pending-T5-retune — flagged inline
-    // with PHASE-2-CONSOLIDATION-RESCALE comments. Cross-tier synergy D (Active
-    // Nucleus → Sagittarius A*) preserved; the AN provider is now a T4 upgrade.
+    // ---- Tier 5 Galaxy ----
+    // Numbers of 2026-12-24. The upgrades, their kinds and synergies and the shares of the
+    // progress line are older (2026-05-11 and 2026-05-13).
     //
-    // === Pre-renumber T4 calibration notes (now T5) ===
-    // PRE-RENUMBER consolidation budget: 15.625 (engine = 1.0 × 2.5^3).
-    // POST-RENUMBER consolidation budget: 39.0625 (engine = 1.0 × 2.5^4).
-    // Composition (×2.5):
-    //   Bar Structure        3.750  (was 1.500)
-    //   Fermi Bubbles        0.000  (completionist anchor; stays at 0)
-    //   Sagittarius A*       3.750  (was 1.500; carries cross-tier synergy D target from AN)
-    //   Hot Coronal Halo     0.000  (completionist anchor; compound allMps×allMpc — stays at 0)
-    //   Dark Matter Halo    31.5625 (was 12.625; transition gate; largest consolidation)
-    //   = 39.0625
+    // Scale: the Milky Way with its dark halo weighs about 10^12 M☉. Dark Matter Halo costs
+    // 1.5 of those, so whoever buys only what the next tier needs ends near the real mass.
     //
-    // STRUCTURAL DECISION (2026-05-11): HCH placed at consolidation=0 (not "moderate-
-    // nonzero" as the gameplay-design.md draft suggested). Reason: a completionist
-    // upgrade with positive consolidation creates a Threshold-impassable gate
-    // (Threshold-mode masks completionists, so any consolidation they hold becomes
-    // mass the Threshold-path can't earn). Pattern matches T2 Moving Group,
-    // T3 GC/HVC — all completionists at consolidation=0 across T1-T3. Keeping HCH
-    // at 0 preserves Threshold-path reachability AND keeps HCH's mechanical
-    // identity (the compound allMps×allMpc channel — the new tier-4 hook).
-    // Surfaced to creative-director / engineering-director if reverting is
-    // preferred — would need either a Threshold-mode override or a fundamental
-    // gate redesign.
+    // Progress line: 3.75 (Bar Structure) + 3.75 (Sagittarius A*) + 31.5625 (Dark Matter Halo)
+    // = 39.0625 = 1.0 × 2.5^4. The extras add nothing to it, or a player who buys only what is
+    // needed could never fill it.
     //
-    // Magnitude band: stackable initCost ~50–60× T3's first-stackable (DLD 5k → 250k–300k).
-    // Flats scale similarly (DLD baseMps=40 → GR baseMps ~2.4k).
+    // Limits: each level of Galactic Rotation makes every level of Stellar Halo worth 6% more,
+    // so the two together pay back more than their price grows. Their 45 levels bound that: with
+    // 50 the rate at the end would be twice as high. Galactic Coupling (25) and Galactic
+    // Fountain (20) end where a level costs as much as a named thing.
     //
-    // Engine support diagnosis (2026-05-11 calibration pass):
-    //   - HCH compound channel: works as-is. Declaring `allMps: 1.30` AND `allMpc: 1.30`
-    //     on the same upgrade — core.computeRates multiplies each stat by its own
-    //     allX^N product (lines 143-145), so both fire independently. The strategy's
-    //     oneShotVpc Component A+B branches sum both channels' value correctly.
-    //   - Cross-tier one-shot → one-shot synergy (AN → Sgr A*): works as-is.
-    //     Sgr A* carries `baseMps`; AN declares synergies:[{target:"Sagittarius A*",
-    //     multiplier:1.5}]. synergyMult (provider-list-aware via params.synergyProviders
-    //     = allUpgrades, already plumbed for T2 LB → T3 HII) resolves AN's level=1
-    //     and multiplies Sgr A*'s self-contribution. Live MPS computation
-    //     (core.computeRates line 139-141) calls synergyMult for every active-tier
-    //     upgrade, so once Sgr A* is owned its boosted output is correct.
-    //     (Caveat: strategy.oneShotVpc Component C/D doesn't apply synergyMult to
-    //     the target's own VPC — a pre-existing limitation that doesn't affect
-    //     buy timing since one-shots are bought by cheapest-affordable rule, not
-    //     VPC ranking. Flagged as future polish.)
+    // Synergies: Bar Structure → Galactic Rotation × 1.5, Galactic Rotation → Stellar Halo
+    // × 1.06 per level, Satellite Galaxies → Galactic Fountain × 1.10 per level, and from T4
+    // Active Nucleus → Sagittarius A* × 1.5. Everyone in T5 owns Active Nucleus.
     //
-    // Cross-tier synergy D: AN (T3) → Sgr A* (T4). Multiplier ×1.5 (within the
-    // typical synergy magnitude band — same as Heliopause → SC, SagB2 → PM,
-    // Bar Structure → Galactic Rotation). Note: Sgr A* gets its boost ONLY when
-    // AN is owned (Comp-handoff scenarios). Thr-handoff scenarios start T4
-    // without AN — Sgr A* still functions but at unboosted baseline.
-    //
-    // Within-tier synergies (3 + 1 cross-tier = 4 total):
-    //   A) Bar Structure       → Galactic Rotation   × 1.5 flat   (one-shot → passive stackable)
-    //   B) Galactic Rotation   → Stellar Halo        × 1.06/lvl  (passive → passive same-family)
-    //   C) Satellite Galaxies  → Galactic Fountain   × 1.10/lvl  (completionist APS → APS cross-stat)
-    //   D) Active Nucleus (T3) → Sagittarius A*      × 1.5 flat   (cross-tier one-shot → one-shot; NEW SHAPE)
+    // Hot Coronal Halo raises both what comes by itself (allMps) and the mass of a pull (allMpc).
     //
     // Stackables (5)
-    { name: "Galactic Rotation",  tier: 5, initCost:  2000000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
-      baseMps: 10000.0, addMps: 0.000, selfMps: 1.12,
+    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
+      baseMps: 8000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [{ target: "Stellar Halo", multiplier: 1.06 }],
       completionist: false,
-      desc: "Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us." },
-    { name: "Stellar Halo",       tier: 5, initCost:  3000000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
-      baseMps: 14000.0, addMps: 0.000, selfMps: 1.12,
+      desc: "At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning." },
+    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
+      baseMps: 12000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: false,
-      desc: "Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning." },
-    { name: "Galactic Coupling",  tier: 5, initCost:  6000000, costGrowth: 1.34,  maxLevels: 99, consolidation: 0.0,
+      desc: "Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it." },
+    { name: "Galactic Coupling",  tier: 5, initCost: 400000000, costGrowth: 1.34,  maxLevels: 25, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
-      baseMpc: 0,   addMpc: 2000.000, selfMpc: 1.0,
+      baseMpc: 0,   addMpc: 8000.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: false,
-      desc: "Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center." },
-    { name: "Galactic Fountain",  tier: 5, initCost: 10000000, costGrowth: 1.42,  maxLevels: 99, consolidation: 0.0,
+      desc: "Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years." },
+    { name: "Galactic Fountain",  tier: 5, initCost: 600000000, costGrowth: 1.42,  maxLevels: 20, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
-      baseAps: 0,   addAps: 20.000, selfAps: 1.0,
+      baseAps: 0,   addAps: 2.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: false,
-      desc: "Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it." },
-    { name: "Satellite Galaxies", tier: 5, initCost: 40000000000, costGrowth: 2.10, maxLevels: 5, consolidation: 0.0,
+      desc: "At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place." },
+    { name: "Satellite Galaxies", tier: 5, initCost: 6000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
-      baseAps: 0,   addAps: 40.000, selfAps: 1.0,
+      baseAps: 0,   addAps: 30.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [{ target: "Galactic Fountain", multiplier: 1.10 }],
       completionist: true,
-      desc: "The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving." },
+      desc: "More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same." },
 
     // One-shots (5) in spec order
-    { name: "Bar Structure",      tier: 5, initCost: 200000000, costGrowth: 1.00, maxLevels: 1, consolidation: 3.75,  // PHASE-2-CONSOLIDATION-RESCALE (interim; T4/T5 retune will revisit) — was 1.50 pre-renumber (×2.5)
+    { name: "Bar Structure",      tier: 5, initCost: 30000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 3.75,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [{ target: "Galactic Rotation", multiplier: 1.5 }],
       completionist: false,
-      desc: "A great bar of stars and gas crosses our middle. Matter flows along it inward, slowly, from the disk's edge to the bulge. The shape decides the path." },
-    { name: "Fermi Bubbles",      tier: 5, initCost: 1500000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,  // PHASE-2-CONSOLIDATION-RESCALE (interim; T4/T5 retune will revisit) — was 0.0 pre-renumber (stays at 0; completionist anchor)
+      desc: "Our bar once turned faster. A quarter of its turning, or more, has gone into the dark matter around it, by pull alone. None of it is lost. None of it has come back." },
+    { name: "Fermi Bubbles",      tier: 5, initCost: 1000000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
-      allMps: 1.50, allMpc: 1.0,   allAps: 1.0,
+      allMps: 1.40, allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: true,
-      desc: "Two lobes of hot gas reach twenty-five thousand light-years above and below our disk. They are what the feeding left behind, five million years ago. The center is quieter now. The bubbles are still bright." },
-    { name: "Sagittarius A*",     tier: 5, initCost: 800000000, costGrowth: 1.00, maxLevels: 1, consolidation: 3.75,  // PHASE-2-CONSOLIDATION-RESCALE (interim; T4/T5 retune will revisit) — was 1.50 pre-renumber (×2.5)
-      baseMps: 800000.0, addMps: 0.000, selfMps: 1.0,
+      desc: "Something at our center raised these two lobes, some millions of years ago. We were there, and cannot say what it was." },
+    { name: "Sagittarius A*",     tier: 5, initCost: 200000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 3.75,
+      baseMps: 2500000.0, addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: false,
-      desc: "Four million solar masses at our exact center. Quiet now, after the feeding. Massive, patient, ours." },
-    { name: "Hot Coronal Halo",   tier: 5, initCost: 20000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,  // PHASE-2-CONSOLIDATION-RESCALE (interim; T4/T5 retune will revisit) — was 0.0 pre-renumber (stays at 0; completionist compound channel)
+      desc: "Four million suns are in there. It is almost nothing of what we are." },
+    { name: "Hot Coronal Halo",   tier: 5, initCost: 3000000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
-      allMps: 1.30, allMpc: 1.30,  allAps: 1.0,
+      allMps: 1.20, allMpc: 1.20,  allAps: 1.0,
       synergies: [],
       completionist: true,
-      desc: "A million-degree envelope settles around the disk. Oxygen ions glow faintly in X-ray. The galaxy breathes out its own atmosphere and is warmed by it." },
-    { name: "Dark Matter Halo",   tier: 5, initCost: 16000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 31.5625,  // PHASE-2-CONSOLIDATION-RESCALE (interim; T4/T5 retune will revisit) — was 12.625 pre-renumber (×2.5)
+      desc: "All around our disk is gas at two million degrees, so thin that water would freeze in it. Many of our oldest stars move through it, and it does not warm them." },
+    { name: "Dark Matter Halo",   tier: 5, initCost: 1500000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 31.5625,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.80, allMpc: 1.0,   allAps: 1.0,
       synergies: [],
       completionist: false,
-      desc: "We are larger than we appear. A halo of unseen matter has cradled the disk since the beginning. The visible part was always the small part. Beyond the halo, more of us is moving toward us." },
+      desc: "We are almost two million light-years across. Nearly everything in us that shines is in one small place in the middle." },
   ];
 
   // Cross-tier synergies — attached via IIFE so the provider entries stay

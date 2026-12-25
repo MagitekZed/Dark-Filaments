@@ -16,7 +16,7 @@
 // accurate specifics, never by sentiment.
 //
 // Drafted by the writer agent, grounded in Design Documents/science-glossary.md.
-// T1–T4 (34 lines); T5+ attach as their tiers are built. A missing entry
+// T1–T5 (44 lines); T6+ attach as their tiers are built. A missing entry
 // leaves the card without a text, never with invented prose.
 
 export const CLINICAL_DESC: Record<string, string> = {
@@ -62,6 +62,18 @@ export const CLINICAL_DESC: Record<string, string> = {
   'Sagittarius B2': "A star-forming molecular cloud near the Milky Way's center, with more than fifty distinct molecules identified, many organic.",
   'Globular Cluster': 'Tens of thousands to millions of Population II stars, gravitationally bound, densest at the core, with almost no gas.',
   'Active Nucleus': 'A galactic center emitting strong non-stellar radiation, powered by accretion onto a compact mass.',
+
+  // ── T5 Galaxy ──
+  'Galactic Rotation': 'The differential orbital motion of a galactic disk, inner stars completing each circuit sooner than outer ones.',
+  'Stellar Halo': 'A sparse, extended distribution of stars surrounding the galactic disk, much of it accreted from smaller galaxies.',
+  'Galactic Coupling': "Gravitational interaction binding a galaxy's disk, bar, and halo, with angular momentum exchanged between them.",
+  'Galactic Fountain': 'Circulation of interstellar gas between the disk and the lower halo, driven by clustered supernovae.',
+  'Satellite Galaxies': "Dwarf galaxies surrounding a more massive one, most of the Milky Way's giving off less light than a single blue supergiant star.",
+  'Bar Structure': "An elongated stellar structure through a galaxy's inner disk, found in roughly two-thirds of nearby spiral galaxies.",
+  'Fermi Bubbles': 'Paired lobes of gamma-ray emission, each reaching about twenty-five thousand light-years from the disk, attributed to a past outflow from the galactic center.',
+  'Sagittarius A*': "The Milky Way's central supermassive black hole, its mass measured from the orbits of individual stars.",
+  'Hot Coronal Halo': 'The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic center.',
+  'Dark Matter Halo': 'The extended gravitating mass that encloses a galaxy, inferred from orbital speeds its visible matter cannot account for.',
 };
 
 export function clinicalDescFor(name: string): string {

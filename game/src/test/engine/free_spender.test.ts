@@ -10,6 +10,7 @@ import { DEFAULT_PARAMS as P } from '../../engine/data';
 import { cost } from '../../engine/core';
 import { UPGRADES } from '../../engine';
 import type { EngineState, Upgrade } from '../../engine';
+import { inT5, LITTLE, MUCH, type Arrival } from './t5Arrivals';
 
 type Pick = (lit: Upgrade[], s: EngineState) => Upgrade;
 const HOUR = 3600;
@@ -43,19 +44,83 @@ function play(pick: Pick, stay = 0) {
     applyTick(s, activeUpgradesFor(s.currentTier), P, 6 * HOUR);
     t += 6 * HOUR;
   }
-  return { peakT3, hoursT4: (entered[5] - entered[4]) / HOUR };
+  return { peakT3, hoursT4: (entered[5] - entered[4]) / HOUR, arrival: { mass: s.mass, levels: s.levels } };
 }
 
 describe('a player who buys whatever is lit', () => {
-  it.each(Object.entries(PLAYERS))('%s: T3 keeps its scale and T4 its length', (_, pick) => {
-    const { peakT3, hoursT4 } = play(pick);
+  it.each(Object.entries(PLAYERS))('%s: T3 keeps its scale, T4 and T5 their length', (_, pick) => {
+    const { peakT3, hoursT4, arrival } = play(pick);
     expect(peakT3).toBeLessThan(1e8);
     expect(hoursT4).toBeGreaterThan(12);
+    expect(playT5(arrival, pick).hours).toBeGreaterThan(24);
   });
 
   it('cannot make T3 run away by staying three days more', () => {
     expect(play(PLAYERS['the first lit card'], 72).peakT3).toBeLessThan(1e10);
   });
+});
+
+// T5 from the moment of arrival: a quarter of an hour every six, on until the progress line
+// is full and `stay` more hours are over. Nobody waits longer than a month.
+function playT5(arrival: Arrival, pick: Pick, { taps = 1, stay = 0 } = {}) {
+  const s = inT5(arrival);
+  const cards = activeUpgradesFor(5);
+  let full = Infinity;
+  let peak = 0;
+  for (let t = 0; t < 30 * 24 * HOUR; t += 6 * HOUR) {
+    for (let i = 0; i < HOUR / 4; i++, t++) {
+      applyTick(s, cards, P);
+      applyClick(s, cards, P, taps);
+      peak = Math.max(peak, s.mass);
+      const lit = deriveSnapshot(s, cards, P, 0, false, null, null, null, 0).affordable;
+      if (lit.length) applyBuy(s, cards, pick(cards.filter((u) => lit.includes(u.name)), s).name);
+      if (full === Infinity && s.consolidation + 1e-9 >= s.consolidationThreshold) full = t;
+      if (t >= full + stay * HOUR) return { hours: full / HOUR, peak };
+    }
+    applyTick(s, cards, P, 6 * HOUR);
+  }
+  return { hours: Infinity, peak };
+}
+
+const above = (...names: string[]): Pick => (lit) => names.map((n) => named(lit, n)).find(Boolean) ?? lit[0];
+const T5_PLAYERS: Record<string, Pick> = {
+  'the first lit card': PLAYERS['the first lit card'],
+  'the cheapest': PLAYERS['the cheapest'],
+  'the dearest': (lit, s) => lit.reduce((a, u) => (cost(u, s.levels[u.name])! > cost(a, s.levels[a.name])! ? u : a)),
+  'the extras above all': (lit) => lit.find((u) => u.completionist) ?? lit[0],
+  'Galactic Fountain above all': above('Galactic Fountain', 'Galactic Coupling'),
+};
+
+describe('the step from T4 to T5', () => {
+  it.each([['little', LITTLE], ['much', MUCH]])('leaves the rate as it was, for one who comes with %s', (_, arrival) => {
+    const s = inT5(arrival, 4);
+    const rate = () => computeLiveRates(s, activeUpgradesFor(s.currentTier), P).mps;
+    const before = rate();
+    s.consolidation = s.consolidationThreshold;
+    applyTierUp(s);
+    expect(rate() / before).toBeCloseTo(1, 9);
+  });
+});
+
+describe('a player who comes to T5 with little and buys whatever is lit', () => {
+  it.each(Object.entries(T5_PLAYERS))('%s: takes days, gets there, and stays near the mass of the galaxy', (_, pick) => {
+    const { hours, peak } = playT5(LITTLE, pick);
+    expect(hours).toBeGreaterThan(24);
+    expect(hours).toBeLessThan(10 * 24);
+    expect(peak).toBeLessThan(1e13);
+  });
+
+  it('is hardly faster with ten taps a second than with none', () => {
+    const hours = (taps: number) => playT5(LITTLE, PLAYERS['the first lit card'], { taps }).hours;
+    expect(hours(10)).toBeGreaterThan(0.85 * hours(0));
+  });
+});
+
+describe('T5 with everything bought', () => {
+  it.each([['little', LITTLE, 5e14], ['much', MUCH, 1e15]] as const)(
+    'does not run away in ten days more, for one who came with %s', (_, arrival, limit) => {
+      expect(playT5(arrival, PLAYERS['the first lit card'], { stay: 240 }).peak).toBeLessThan(limit);
+    });
 });
 
 describe('a save with more levels than can be owned now', () => {
