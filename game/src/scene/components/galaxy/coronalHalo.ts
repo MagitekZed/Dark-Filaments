@@ -42,11 +42,11 @@ void main() {
   // Turned against each other and bent, or one would see the squares the noise is made of.
   vec2 p = mat2(0.82, 0.57, -0.57, 0.82) * vAt * 0.0154, q = mat2(0.36, -0.93, 0.93, 0.36) * vAt * 0.0254;
   vec2 bend = texture2D(uNoise, q * 0.6 + 0.4).rb - 0.5;
-  vec4 far_ = texture2D(uNoise, p + 0.1 * bend + vec2(0.13 + 0.012 * uSway, 0.71)), near_ = texture2D(uNoise, q + 0.12 * bend.yx + vec2(0.52, 0.18 - 0.012 * uSway));
+  vec4 far_ = texture2D(uNoise, p + 0.1 * bend + vec2(0.36 + 0.012 * uSway, 0.18)), near_ = texture2D(uNoise, q + 0.12 * bend.yx + vec2(0.74, 0.12 - 0.012 * uSway));
   float clouds = smoothstep(0.3, 0.8, far_.r * 0.6 + near_.b * 0.4);
   // Thinner and thinner outward, and nothing at the edge of the quad.
   float thin = exp(-r * r * 0.026) * (1.0 - smoothstep(0.65, 1.0, r / ${REACH.toFixed(1)}));
-  float light = thin * (0.42 + 0.75 * clouds) * mix(0.1, 1.0, smoothstep(5.2, 8.2, inDisc));
+  float light = thin * (0.5 + 0.62 * clouds) * mix(0.1, 1.0, smoothstep(4.4, 6.9, inDisc));
   // Its front is brighter while it spreads.
   float front = (r - uFront + 2.5) / 1.8;
   light *= (1.0 - smoothstep(uFront - 4.0, uFront, r)) * (1.0 + 1.4 * exp(-front * front)) * uGain * (1.0 + 1.2 * uLit[0]);
@@ -58,7 +58,7 @@ void main() {
 export function createCoronalHalo(shared: Shared): Part {
   const shop = new Workshop('hot-coronal-halo'), uGain = { value: 0 }, uFront = { value: 0 }, uSway = { value: 0 }, lit = { value: [0] };
   const uUpright = { value: new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(...GALAXY_VIEW_TILT)) };
-  const m = light(VERTEX, FRAGMENT, { ...shared, uGain, uFront, uSway, uUpright, uLit: lit, uColor: { value: new THREE.Color(...linear('#aebad6', 0.064)) } });
+  const m = light(VERTEX, FRAGMENT, { ...shared, uGain, uFront, uSway, uUpright, uLit: lit, uColor: { value: new THREE.Color(...linear('#aebad6', 0.043)) } });
   shop.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), ORDER.corona);
   let clock = 0;
   return {
