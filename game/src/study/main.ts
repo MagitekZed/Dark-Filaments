@@ -20,6 +20,8 @@ import { createDisc, type Drawn } from './disc';
 import { LARGE, type Member } from './members';
 import { placeOf, skyAxes } from './places';
 import { SMALL } from './table';
+import { createTapping, type Levels } from './tapping';
+import { createStrangers, play } from './tapTrial';
 
 const KPC = 1.63, V = THREE.Vector3;
 const q = new URLSearchParams(location.search), W = +(q.get('w') ?? innerWidth), H = +(q.get('h') ?? innerHeight), DPR = +(q.get('dpr') ?? 1);
@@ -140,8 +142,18 @@ const hazes = [
 for (const h of hazes) { h.mesh.position.copy(h.at); scene.add(h.mesh); }
 const far = createFar(5200, 2400); scene.add(far.points); count += far.count;
 
+// ── tap: begin (tapping.ts) ──
+const strangers = createStrangers(scene, U, H * DPR);
+const tapping = createTapping({
+  scene, camera, width: W, height: H, pixels: DPR, large: things, ours: { frame: body, root: us, light: parts.light.uniforms },
+  small: SMALL.map(([name, , , , , , , , host], i) => ({ name, at: rounds[i].at, size: rounds[i].size, host })),
+  streams: Object.entries(STREAMS).flatMap(([name, all]) => all.map((one) => ({ name, path: new THREE.CatmullRomCurve3(one.path).getPoints(40), wide: one.wide }))),
+  strangers,
+});
+// ── tap: end ──
+
 // ── the picture ──
-export interface Look { eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; /** A tap: where, how far its light has come, how bright the touched place still is. */ tap?: { at: [number, number, number]; gone: number; glow: number; front: number } }
+export interface Look { eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; }
 let look: Look = { eye: [0, 3.6, -19.7], to: [0, 0.6, 0], fov: 38 };
 const FLIP: Record<string, [number, number]> = { 'bulge-and-bar-below': [2, 5], 'bulge-and-bar-above': [5, 2], 'old-stars-below': [2.1, 5.1], 'old-stars-above': [5.1, 2.1], 'arm-stars-below': [3, 6], 'arm-stars-above': [6, 3] };
 const PART_FLIP: Record<number, number> = { 0.4: 6.8, 6.8: 0.4, 0.5: 6.9, 6.9: 0.5, 3.5: 6.6, 6.6: 3.5, 6.7: 0.55 };
@@ -171,23 +183,17 @@ function apply(next: Look): void {
   far.gain(g.far ?? 1); far.setHeight((H * DPR) / 2); far.points.position.copy(camera.position); far.points.visible = !hidden.has('far');
   [bloom.strength, bloom.radius, bloom.threshold] = look.bloom ?? [0.45, 0.6, 0.45];
   gl.toneMappingExposure = look.exposure ?? 1;
-  for (const t of things) if (t.drawn) {
-    const to = new V(...(look.tap?.at ?? [0, 0, 0])); t.group.updateMatrixWorld(); t.group.worldToLocal(to);
-    t.drawn.from.value.set(to.x, to.y, to.z, look.tap ? look.tap.gone / t.scale : -99); t.drawn.front.value.set(5 / t.scale, (look.tap?.front ?? 0) * (t.name === 'andromeda' ? 0.55 : 1.7), look.tap?.glow ?? 0);
-  }
-  for (const h of hazes) { h.from.value.set(...(look.tap?.at ?? [0, 0, 0]), look.tap?.gone ?? -99); h.lit.value = look.tap ? 1.6 * look.tap.front : 0; }
   order();
 }
-const draw = (dt = 0) => { turnUs(dt); composer.render(dt); };
+const draw = (dt = 0) => { turnUs(dt); tapping.step(dt); /* tap */ composer.render(dt); };
 for (let i = 0; i < 40; i++) turnUs(1);
 apply(look); draw();
 const px = new Uint8Array(4), context = gl.getContext();
 const study = {
   U, count, things: Object.fromEntries(things.map((t) => [t.name, { at: t.at.toArray(), scale: t.scale, axis: t.axis.toArray(), long: new V(1, 0, 0).applyQuaternion(t.group.getWorldQuaternion(new THREE.Quaternion())).toArray() }])), rounds: rounds.map((r) => r.at.toArray()),
   set(next: Look) { apply(next); draw(); },
-  /** Lets our own galaxy answer as it does in T5, and so many seconds go by. */
-  touchUs(x: number, y: number, seconds: number) { parts.touch({ screenX: x, screenY: y, touch: false } as Parameters<typeof parts.touch>[0], camera, W, H); for (let i = 0; i < seconds * 30; i++) turnUs(1 / 30); composer.render(); },
   draw,
+  tap: tapping, own(levels: Levels, dwarfs: string[] = []) { tapping.own(levels, dwarfs); }, // tap
   shot(type = 'image/jpeg') { return gl.domElement.toDataURL(type, 0.93); },
   data(w = 0) { const c = document.createElement('canvas'); c.width = w || gl.domElement.width; c.height = Math.round((c.width * gl.domElement.height) / gl.domElement.width); const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(gl.domElement, 0, 0, c.width, c.height); return x.getImageData(0, 0, c.width, c.height).data; },
   /** Milliseconds a frame, waiting for the graphics card. */
@@ -197,3 +203,4 @@ const study = {
   where(p: [number, number, number]) { const v = new V(...p), away = v.distanceTo(camera.position); v.project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2, away, v.z < 1 ? 1 : 0]; },
 };
 (window as unknown as { __study: typeof study }).__study = study;
+if (q.get('play') === '1') play(gl.domElement, tapping, draw); // tap
