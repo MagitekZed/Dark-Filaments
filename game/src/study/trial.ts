@@ -169,7 +169,7 @@ function cross(): void {
 }
 let waits: { left: number; go: () => void } | null = null;
 const waitThen = (seconds: number, go: () => void) => { waits = { left: seconds, go }; };
-const settle = (kind: 'P1' | 'P2') => { mode = { kind, seconds: 0 }; };
+const settle = (kind: 'P1' | 'P2') => { mode = { kind, seconds: 0 }; if (line?.of === 'arrival') { line = null; say.leave(600); } };
 const back = () => { aside = false; root.classList.remove('t6-aside'); refresh(); if (menuOpen) placeAgain(); };
 
 function advance(dt: number): void {
@@ -180,13 +180,14 @@ function advance(dt: number): void {
   mode.seconds += dt;
   if (mode.kind === 'arrive') {
     const t = mode.seconds, at = mode.still ? { first: 3.2, second: 7.5, leaves: STILL.arrive.stands + 1, ends: STILL.arrive.seconds } : { first: 10.6, second: 16.8, leaves: 28.3, ends: ways.ARRIVE.seconds };
-    if (!mode.said && t >= at.first) { mode.said = 1; speak('arrival', ARRIVAL_LINE, 't6-arrival'); line!.endsAt = line!.heardAt = Infinity; }
-    if (mode.said === 1 && t >= at.second) { mode.said = 2; say.breath(1); }
+    // Not if the picture is already going dark for something else: the line would outlive its move.
+    if (!mode.said && t >= at.first && !blend) { mode.said = 1; speak('arrival', ARRIVAL_LINE, 't6-arrival'); line!.endsAt = line!.heardAt = Infinity; }
+    if (mode.said === 1 && t >= at.second && !blend) { mode.said = 2; say.breath(1); }
     if (mode.said === 2 && t >= at.leaves) { mode.said = 3; say.leave(mode.still ? 900 : 3500); line = null; }
     if (t >= at.ends) { settle('P1'); back(); }
   } else if (mode.kind === 'cross') {
     const seconds = mode.still ? STILL.cross.seconds : ways.CROSS.seconds, first = mode.still ? 2.4 : 22.6;
-    if (!mode.said && mode.seconds >= first) {
+    if (!mode.said && mode.seconds >= first && !blend) {
       mode.said = 1; const text = TEXTS.find((c) => c.name === 'Andromeda')!.line; speak('Andromeda', [text], 't6-crossing');
       // What stands on the screen comes back, and the cards that lie beyond, when it can have been read once.
       waitThen(heardMs(text) / 1000, () => { beyond = true; back(); });
