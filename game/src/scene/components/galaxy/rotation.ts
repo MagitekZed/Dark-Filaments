@@ -1,24 +1,30 @@
-// galaxy/rotation.ts — Galactic Rotation: stars drawn out along the circles they go on.
+// galaxy/rotation.ts — Galactic Rotation: stars that have begun to trail, as in a long exposure.
 //
 // From about 5 to 20 kpc from the center everything in the disc moves at nearly the same
-// speed, about 229 km/s at the sun's distance (Eilers 2019). So all streaks are equally long,
+// speed, about 229 km/s at the sun's distance (Eilers 2019). So all trails are equally long,
 // and the farther in, the more of its circle one covers. Each is what the star has gone in
 // the last few seconds: the stars really move, those far in a little ahead of the arms,
-// those far out a little behind. More levels, more streaks. Nothing goes faster.
+// those far out a little behind. More levels, more trails. Nothing goes faster.
+//
+// Most are hardly there, and together they comb the disc the way it turns. Inside the ends of
+// the bar there are none: stars there do not go in circles.
 
 import * as THREE from 'three';
 import { GALAXY_SPIN_RATE } from '../../sceneParams';
 import { gaussian, seeded } from '../seeded';
+import { BAR_TIP, discLight } from './galaxyMath';
 import { light, linear, ORDER, ribbons, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
-import { comesWith } from './t5Look';
+import { comesWith, TOP } from './t5Look';
 
-const STREAKS = 170, FIRST = 24, PIECES = 8;
-const INNER = 1.5, OUTER = 6.6;
+const FIRST = 26, TRAILS = 8 * TOP.rotation + FIRST, PIECES = 16;
+const INNER = BAR_TIP + 0.15, OUTER = 6.4;
 /** Where the arms and the stars go round together, in units: about 8.5 kpc. */
 const COROTATION = 5.2;
 const SPEED = GALAXY_SPIN_RATE * COROTATION;
 /** So many seconds of its way are to be seen. */
-const TRAIL = 4.5;
+const TRAIL = 11;
+/** The light of a level's own trail while it is new. */
+const NEW = 0.45;
 /** Seconds after which every star is back where it began, against the disc. Each goes round a
  *  whole number of times until then, so that its phase can start over without a jump. */
 const ROUND = 3600;
@@ -27,20 +33,24 @@ const VERTEX = /* glsl */ `
 ${SHARED}
 attribute vec4 aOrbit; // radius, angle, height, rounds in ROUND seconds
 attribute vec4 aLight; // color, and the level it comes with
+attribute vec3 aTrail; // half its width, how much brighter while new, where its light is uneven
 uniform float uRound, uLength;
 varying vec3 vC;
 varying vec2 vAt;
 vec3 onCircle(float a) { return vec3(aOrbit.x * cos(a), aOrbit.z, aOrbit.x * sin(a)); }
 void main() {
-  float there = shown(aLight.w) * uOutside;
+  float there = comes(aLight.w) * (1.0 + aTrail.y * sqrt(isNew(aLight.w))) * uOutside;
   gl_Position = NOWHERE;
   if (there <= 0.0) return;
   float head = aOrbit.y - fract(uRound * aOrbit.w) * 6.283185, a = head + (1.0 - position.x) * uLength / aOrbit.x;
   vec4 at = projectionMatrix * modelViewMatrix * vec4(onCircle(a), 1.0);
   vec4 on = projectionMatrix * modelViewMatrix * vec4(onCircle(a - 0.01), 1.0);
-  vC = aLight.rgb * there * (1.0 + 1.2 * waveAt(onCircle(head)));
+  float uneven = 1.0 + 0.3 * sin(7.0 * position.x + aTrail.z) + 0.15 * sin(17.0 * position.x + 2.3 * aTrail.z);
+  // Never thinner than a pixel and a half: what is thinner keeps that and is dimmer.
+  float wide = aTrail.x * unitAt(at.w), drawn = max(wide, 0.75 * uDensity);
+  vC = aLight.rgb * there * uneven * min(1.0, wide / drawn) * (1.0 + 2.0 * waveAt(onCircle(a)));
   vAt = position.xy;
-  gl_Position = beside(at, on, position.y * clamp(0.018 * unitAt(at.w), 0.8 * uDensity, 1.6 * uDensity));
+  gl_Position = beside(at, on, position.y * 1.6 * drawn);
 }`;
 const FRAGMENT = /* glsl */ `
 varying vec3 vC;
@@ -48,27 +58,32 @@ varying vec2 vAt;
 void main() {
   float along = clamp(vAt.x, 0.0, 1.0), across = clamp(vAt.y, -1.0, 1.0);
   // Soft at both ends. A bright head would make it a comet.
-  gl_FragColor = vec4(vC * exp(-3.0 * across * across) * along * smoothstep(0.0, 0.8, along) * (1.0 - smoothstep(0.75, 1.0, along)), 1.0);
+  gl_FragColor = vec4(vC * (exp(-3.5 * across * across) - 0.03) * smoothstep(0.0, 0.55, along) * (1.0 - smoothstep(0.62, 1.0, along)), 1.0);
 }`;
 
 export function createRotation(shared: Shared): Part {
   const shop = new Workshop('galactic-rotation'), rand = seeded(401), uShown = shownUniform(), uRound = { value: 0 };
-  const sides = [0, 1].map(() => ({ orbits: [] as number[], lights: [] as number[] }));
-  const levels = comesWith('rotation', FIRST, STREAKS);
+  const sides = [0, 1].map(() => ({ orbits: [] as number[], lights: [] as number[], trails: [] as number[] }));
+  const levels = comesWith('rotation', FIRST, TRAILS);
   levels.forEach((level, i) => {
-    // Evenly over the disc.
-    const r = Math.sqrt(INNER ** 2 + ((i * 0.618034) % 1) * (OUTER ** 2 - INNER ** 2)), against = SPEED / r - GALAXY_SPIN_RATE;
-    const high = gaussian(rand) * 0.05, { orbits, lights } = sides[high > 0 ? 1 : 0];
-    orbits.push(r, rand() * Math.PI * 2, high, Math.round((against * ROUND) / (2 * Math.PI)));
-    // One clear one with every level, all of the first; the rest are hardly there.
-    const clear = level === 1 || levels[i - 1] !== level, old = rand() < (r < 2.6 ? 1 : 0.45);
-    const bright = clear ? (0.36 + 0.34 * rand()) * (1 - 0.4 * Math.min(1, level / 40)) : 0.1 + 0.3 * rand() ** 2;
-    lights.push(...linear(old ? (rand() < 0.5 ? '#ffd29a' : '#ffb876') : rand() < 0.6 ? '#cfe0ff' : '#ffffff', bright), level);
+    // One clearer one with every level, all of the first; the rest are hardly there, and some of
+    // those are not a line but a soft band.
+    const own = level > 1 && levels[i - 1] !== level, clear = own || level === 1, band = !clear && rand() < 0.3;
+    const r = own ? 2.9 + 2.7 * rand() : Math.sqrt(INNER ** 2 + rand() * (OUTER ** 2 - INNER ** 2)), against = SPEED / r - GALAXY_SPIN_RATE;
+    const high = gaussian(rand) * 0.05, { orbits, lights, trails } = sides[own || high > 0 ? 1 : 0];
+    orbits.push(r, rand() * Math.PI * 2, own ? Math.abs(high) : high, Math.round((against * ROUND) / (2 * Math.PI)));
+    const bright = (level === 1 ? 0.09 + 0.2 * rand() ** 2 : own ? 0.07 + 0.17 * rand() ** 2.5 : band ? 0.012 + 0.012 * rand() : 0.016 + 0.05 * rand() ** 4) * Math.min(1, discLight(r) / 0.3);
+    const old = rand() < (r < 3.2 ? 0.8 : 0.4);
+    lights.push(...linear(old ? (rand() < 0.5 ? '#f0c08a' : '#e6a874') : rand() < 0.6 ? '#8aabff' : '#a9bff5', bright), level);
+    // Every level's own one begins equally clear, whatever it keeps.
+    trails.push(band ? 0.04 + 0.05 * rand() : clear ? 0.015 + 0.009 * rand() : 0.009 + 0.01 * rand() ** 2, own ? NEW / bright - 1 : clear ? 3 : 1.5, rand() * 6.28);
   });
   const m = light(VERTEX, FRAGMENT, { ...shared, uShown, uRound, uLength: { value: SPEED * TRAIL } });
   // Those below the middle of the disc shine through its dust.
-  sides.forEach(({ orbits, lights }, above) =>
-    shop.add(new THREE.Mesh(ribbons(orbits.length / 4, PIECES, { aOrbit: { size: 4, values: orbits }, aLight: { size: 4, values: lights } }), m), above ? ORDER.rotationAbove : ORDER.rotationBelow));
+  sides.forEach(({ orbits, lights, trails }, above) =>
+    shop.add(new THREE.Mesh(ribbons(orbits.length / 4, PIECES, {
+      aOrbit: { size: 4, values: orbits }, aLight: { size: 4, values: lights }, aTrail: { size: 3, values: trails },
+    }), m), above ? ORDER.rotationAbove : ORDER.rotationBelow));
   return {
     object: shop.group, goesWith: 'disc', dispose: shop.dispose,
     update({ dt, look, still }) {
