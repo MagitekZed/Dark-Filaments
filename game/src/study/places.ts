@@ -64,3 +64,9 @@ export function inDiscOf(sky: Sky, lie: THREE.Quaternion, east: number, north: n
   const a = x.dot(axes.east), b = z.dot(axes.east), c = x.dot(axes.north), e = z.dot(axes.north), det = a * e - b * c;
   return [((east * e - north * b) / det) * k, ((a * north - c * east) / det) * k];
 }
+
+/** The long axis of something seen on the sky at (l, b), `pa` degrees from north through east, in the plane of the sky. */
+export function longAxis(l: number, b: number, pa: number): THREE.Vector3 {
+  const away = unit(l, b).applyMatrix4(TO_T5), pole = equatorial(0, 90), east = pole.clone().cross(away).normalize(), north = away.clone().cross(east);
+  return north.multiplyScalar(Math.cos(pa * DEG)).addScaledVector(east, Math.sin(pa * DEG)).normalize();
+}
