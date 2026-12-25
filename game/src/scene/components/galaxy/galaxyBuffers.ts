@@ -106,10 +106,13 @@ function minorStars(count: number): THREE.BufferGeometry {
   return t.geometry();
 }
 
+/** Where a pink nebula is, and how large and bright. */
+export interface PinkRegion { x: number; z: number; size: number }
+
 /** Star clouds and pink nebulae, in the two arms, the broken arms and stray spots
  *  between. All lie downstream of the dust, so they are drawn over it. */
-function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeometry } {
-  const rand = seeded(317), pick = picker(rand), stars = new Table(), glows = new Table();
+function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeometry; pink: PinkRegion[] } {
+  const rand = seeded(317), pick = picker(rand), stars = new Table(), glows = new Table(), pink: PinkRegion[] = [];
 
   // Very uneven: a few great star clouds, many small knots.
   const knot = (p: Spot, size: number, dim: number) => {
@@ -153,6 +156,7 @@ function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeom
 
   // Hydrogen lit from inside: a soft pink glow, brighter lumps, a pale heart.
   const nebula = (p: Spot, size: number, dim: number) => {
+    pink.push({ x: p.x, z: p.z, size: size * dim });
     glows.add(p, '#ff4f86', 0.30 * dim, 0.26 * size);
     const lumps = 2 + Math.round(size * 4);
     for (let k = 0; k < lumps; k++) {
@@ -180,7 +184,7 @@ function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeom
     const r = radius(rand, from, to, (x) => minorDensity(which, x), 5.2);
     nebula(minorArmPoint(which, r, gaussian(rand) * 0.5, 0.02), 0.3 + rand() * 0.25, 0.55);
   }
-  return { stars: stars.geometry(), glows: glows.geometry() };
+  return { stars: stars.geometry(), glows: glows.geometry(), pink: pink.sort((a, b) => b.size - a.size) };
 }
 
 /** Star formation picks up again where the bar ends: a small bright cluster at each
@@ -241,6 +245,9 @@ export const TABLES = {
   barTips: once(barTips),
   ringBeads: once(ringBeads),
 };
+
+/** All of them, the largest first. */
+export const pinkRegions = (): readonly PinkRegion[] => TABLES.young().pink;
 
 /** Everything slow about building the galaxy, in steps small enough to run between
  *  frames of the tier before it. */

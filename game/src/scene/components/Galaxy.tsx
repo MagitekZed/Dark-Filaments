@@ -3,19 +3,24 @@
 // The picture is components/galaxy/*. One of its arms is the one built in T4.
 // Bar Structure draws the round bulge out into a bar; the nuclear ring lights once
 // the bar is there to feed it. The Active Nucleus of T4 goes on shining until Sagittarius A*
-// is bought. Then it goes quiet, and what is left is stars circling nothing. (The other T5
-// upgrades are not drawn yet.)
+// is bought. Then it goes quiet, and what is left is stars circling nothing. The other eight
+// upgrades and the taps: galaxy/parts.ts.
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type * as THREE from 'three';
-import { GALAXY_SPIN_RATE } from '../sceneParams';
+import { GALAXY_SPIN_RATE, GALAXY_VIEW_TILT } from '../sceneParams';
+import { consumePulls } from '../feedback/pullEvents';
+import { useTapOwnership } from '../feedback/tapOwner';
+import { prefersReducedMotion } from '../stage/reducedMotion';
 import { ARM_IN_GALAXY } from './arm/armMath';
 import { BODY_NAME } from '../stage/nested';
 import { useStore } from '../../store';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { smootherstep } from '../transitions/nestedMove';
 import { createGalaxy } from './galaxy/createGalaxy';
+import { createParts } from './galaxy/parts';
+import { T5Shown } from './galaxy/t5Look';
 import { atTheCenter } from '../flight/flightState';
 
 // Turned so that T4's camera, riding on arm 0, comes out on the side of the disc
@@ -38,8 +43,10 @@ export function Galaxy() {
   const hydrated = useStore((s) => s.snapshot !== null);
   const here = useRef<{ bar: number; ring: number; sgrA: number } | null>(null);
   const body = useRef<THREE.Group>(null);
-  const gl = useThree((s) => s.gl);
+  const { gl, size, camera } = useThree();
+  const taps = useTapOwnership();
   const galaxy = useMemo(() => createGalaxy(), []);
+  const parts = useMemo(() => createParts(), []), shown = useMemo(() => new T5Shown(), []);
   useEffect(() => {
     atTheCenter.galaxy = galaxy;
     return () => {
@@ -52,12 +59,15 @@ export function Galaxy() {
   useEffect(() => {
     window.clearTimeout(pendingDispose.current);
     return () => {
-      pendingDispose.current = window.setTimeout(() => galaxy.dispose(), 0);
+      pendingDispose.current = window.setTimeout(() => {
+        galaxy.dispose();
+        parts.dispose();
+      }, 0);
     };
-  }, [galaxy]);
+  }, [galaxy, parts]);
 
   useFrame(({ clock }, delta) => {
-    const { pace, flying } = atTheCenter;
+    const { pace, flying, outside } = atTheCenter;
     const dt = Math.min(delta, MAX_DT) * pace;
     if (body.current) body.current.rotation.y += dt * GALAXY_SPIN_RATE;
     if (!hydrated) return;
@@ -79,11 +89,26 @@ export function Galaxy() {
       },
       bufferHeight: gl.domElement.height,
     });
+    shown.step(levels, dt);
+    if (taps.owned) for (const e of consumePulls()) parts.touch(e, taps.view ?? (camera as THREE.PerspectiveCamera), size.width, size.height);
+    parts.update({
+      dt, look: shown.look, still: prefersReducedMotion(), outside, turn: body.current?.rotation.y ?? 0,
+      bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio(),
+    });
   });
+  const hang = (goesWith: Parameters<typeof parts.those>[0]) => parts.those(goesWith).map((object) => <primitive key={object.name} object={object} />);
 
   return (
-    <group ref={body} name={BODY_NAME} rotation-y={START_SPIN}>
-      <primitive object={galaxy.group} />
-    </group>
+    <>
+      {hang('sky')}
+      {/* tilted, so we view it three-quarters from above */}
+      <group rotation={GALAXY_VIEW_TILT}>
+        {hang('axis')}
+        <group ref={body} name={BODY_NAME} rotation-y={START_SPIN}>
+          <primitive object={galaxy.group} />
+          {hang('disc')}
+        </group>
+      </group>
+    </>
   );
 }

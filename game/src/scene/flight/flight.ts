@@ -52,6 +52,9 @@ const NEAR = 0.75;
 const SKY = [0.028, 0.0105] as const;
 const BLOOM_THERE = { strength: 0.34, radius: 0.55, threshold: 0.15 };
 const PACE_THERE = 0.05;
+/** While the view goes between these shares of T5's own distance, what is around the galaxy
+ *  goes out, and it comes back on the way back. */
+const OUTSIDE = [0.94, 0.42] as const;
 
 /** The gas always looks the same on arriving: as it does at this time. */
 const GAS_AT_REST = 14;
@@ -230,7 +233,7 @@ export class CenterFlight {
 
   private end(): void {
     this.trip = null;
-    atTheCenter.pace = 1;
+    atTheCenter.pace = atTheCenter.outside = 1;
     atTheCenter.flying = false;
     atTheHole.places = null;
     const own = this.starsOfT5();
@@ -298,6 +301,8 @@ export class CenterFlight {
     const coming = trip.still ? smootherstep((way - 0.3) / 0.7) : leaving;
     const near = nearing(distance, 2.4, 0.4), stars = nearing(distance, 2.8, 0.4);
     atTheCenter.pace = trip.still ? lerp(1, PACE_THERE, leaving) : paceAt(distance);
+    const home = live.position.length();
+    atTheCenter.outside = trip.still ? 1 : 1 - nearing(distance, OUTSIDE[0] * home, OUTSIDE[1] * home);
     const own = this.starsOfT5(), back = trip.frame.clone().invert();
     if (own) own.visible = trip.still;
     sight!.update(gl, {

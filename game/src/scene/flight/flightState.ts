@@ -20,8 +20,10 @@ export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in
 
 /** For Galaxy.tsx. The nearer one comes the slower everything there goes, or the stars would
  *  race past the hole. While the view is on its way what it flies to has to be there. And
- *  before the stars are lit they can be placed so that they will pass on both sides. */
-export const atTheCenter: { pace: number; flying: boolean; galaxy: Galaxy | null } = { pace: 1, flying: false, galaxy: null };
+ *  before the stars are lit they can be placed so that they will pass on both sides.
+ *  `outside`: 1 where T5 is seen from as a whole, 0 once the view has come nearer. What is
+ *  around the galaxy, and what is laid over its disc, is gone by then. */
+export const atTheCenter: { pace: number; outside: number; flying: boolean; galaxy: Galaxy | null } = { pace: 1, outside: 1, flying: false, galaxy: null };
 
 export interface Circle {
   x: number;
