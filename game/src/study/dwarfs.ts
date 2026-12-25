@@ -25,11 +25,11 @@ interface Look {
 export const DWARFS: ReadonlyArray<{ row: string; name: string; least: number; pa: number; look: Look }> = [
   // Nearly as wide as the Large Cloud and almost nothing: only single stars.
   { row: 'Antlia II', name: 'Antlia II', least: 13, pa: 156, look: { half: 1.75, ratio: 0.42, color: '#fff0da', glow: 0.022, dense: 0.9, stars: 1700, star: 1.25 } },
-  { row: 'Fornax Dwarf', name: 'Fornax', least: 9.5, pa: 42.7, look: { half: 1.2, ratio: 0.7, color: '#ffdcae', glow: 0.38, dense: 1.1, stars: 1700, star: 1.0, clusters: 5 } },
+  { row: 'Fornax Dwarf', name: 'Fornax', least: 9.5, pa: 42.7, look: { half: 1.2, ratio: 0.7, color: '#ffdcae', glow: 0.5, dense: 1.1, stars: 1700, star: 1.0, clusters: 5 } },
   { row: 'Cassiopeia II (Andromeda XXX)', name: 'Cassiopeia II', least: 16, pa: 110, look: { half: 0.62, ratio: 0.45, color: '#ffc080', glow: 0.34, dense: 2.4, stars: 300, star: 0.8 } },
   { row: 'NGC 185', name: 'NGC 185', least: 16, pa: 45.9, look: { half: 0.62, ratio: 0.8, color: '#ffdca6', glow: 0.85, dense: 2.8, stars: 800, star: 0.75, blue: 14, dust: true } },
   { row: 'Andromeda IX', name: 'Andromeda IX', least: 16, pa: 41, look: { half: 0.8, ratio: 0.98, color: '#ffe8c8', glow: 0.14, dense: 1.3, stars: 900, star: 1.0 } },
-  { row: 'NGC 147', name: 'NGC 147', least: 6, pa: 34.2, look: { half: 0.72, ratio: 0.42, color: '#ffcf98', glow: 0.4, dense: 2.0, stars: 1000, star: 0.8, tails: true } },
+  { row: 'NGC 147', name: 'NGC 147', least: 0, pa: 34.2, look: { half: 0.72, ratio: 0.42, color: '#ffcf98', glow: 0.4, dense: 2.0, stars: 1000, star: 0.8, tails: true } },
   { row: 'Andromeda XXII', name: 'Andromeda XXII', least: 8, pa: 114, look: { half: 0.7, ratio: 0.24, color: '#ffe9d0', glow: 0.42, dense: 1.6, stars: 380, star: 1.15 } },
   { row: 'Messier 32', name: 'Messier 32', least: 9, pa: 159, look: { half: 0.3, ratio: 0.88, color: '#ffc98a', glow: 1.8, dense: 5, stars: 380, star: 0.9 } },
 ];
