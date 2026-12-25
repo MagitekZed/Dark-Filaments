@@ -4,10 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import {
-  activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, deriveSnapshot,
+  activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, computeLiveRates, deriveSnapshot,
   finishTier, freshEngineState, playToTier,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS } from '../../engine/data';
+import { cost } from '../../engine/core';
 import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
 import type { ProfileParams } from '../../engine/types';
 import { createDevSlice, type DevSlice } from '../../store/devSlice';
@@ -89,14 +90,17 @@ describe('dev jumps', () => {
     expect(finishTier(done)).toEqual(done);
   }, 30_000);
 
-  it('finishes T5 also when the last thing takes longer to save for than one window', () => {
+  it('goes on in T5 also when the last thing takes longer to save for than one window', () => {
     const s = inT5(LITTLE);
     for (const u of activeUpgradesFor(5)) s.levels[u.name] = u.maxLevels;
     s.levels['Satellite Galaxies'] = 4;
     s.consolidation = s.consolidationThreshold;
-    s.mass = 0;
-    expect(applyTimeSkip(s, 6 * 3600, PLAYER).bought).toBe(false);
-    expect(finishTier(s)!.levels['Satellite Galaxies']).toBe(5);
+    const { mps, mpc, aps } = computeLiveRates(s, activeUpgradesFor(5), DEFAULT_PARAMS);
+    s.mass = cost(UPGRADES.find((u) => u.name === 'Satellite Galaxies')!, 4)! - 6.5 * 3600 * (mps + aps * mpc);
+    const done = finishTier(s)!;
+    expect(done.levels['Satellite Galaxies']).toBe(5);
+    // Not played again from the beginning.
+    expect(done.tickCount / 3600).toBeCloseTo(6.5, 1);
   }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {
