@@ -26,7 +26,7 @@ export const TEXTS: readonly CardText[] = [
   { name: 'Andromeda', levels: 1, cost: 5000000000000, growth: 1, line_: 30,
     text: 'The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.',
     line: 'There is the galaxy we were. This light left it two and a half million years ago and has crossed all this dark, from us to us. We are the largest thing we have ever been.' },
-  { name: 'Triangulum', levels: 1, cost: 4000000000000, growth: 1, line_: 20,
+  { name: 'Triangulum', levels: 1, cost: 2000000000000, growth: 1, line_: 20,
     text: 'The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.',
     line: 'More than a third of Triangulum\'s disk is still gas, and new stars are beginning all through it. It is as old as we are, and its brightest stars are all new.' },
   { name: 'NGC 604', levels: 1, cost: 7000000000000, growth: 1, line_: 0,
@@ -35,7 +35,7 @@ export const TEXTS: readonly CardText[] = [
   { name: 'Tidal Streams', levels: 9, cost: 5500000000000, growth: 1.06, line_: 0,
     text: 'Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.',
     line: 'Streams like this were small galaxies. Even Andromeda\'s brightest is about a thousand times fainter than the darkest night sky, and each was found star by star. Nothing here is too faint to belong to us.' },
-  { name: 'Council of Giants', levels: 4, cost: 2300000000000, growth: 1.1, line_: 5,
+  { name: 'Council of Giants', levels: 4, cost: 2800000000000, growth: 1.1, line_: 5,
     text: 'Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.',
     line: 'The next large galaxies are about twelve million light-years away. They stand in a ring around us, and none of them is ours. From there, we are two bright spirals, close together.' },
 ];

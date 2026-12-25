@@ -15,6 +15,8 @@ import { VEIL } from './veil';
 
 export const EDGE = 7;
 const BLOBS = 6;
+/** So much of its single stars a galaxy shows before it is opened: a pale galaxy, not a smudge. */
+const EARLY_STARS = 0.35;
 
 export interface Blob { at?: [number, number, number]; size: [number, number, number]; turn?: number; light: number; color: string }
 export interface Spot { x: number; z: number; size: number; kind: 'pink' | 'blue' }
@@ -73,7 +75,7 @@ uniform sampler2D uNoise;
 uniform vec4 uDisc, uArm, uArmTo, uFloc, uRing[3];
 uniform vec3 uInner, uOuter, uYoung;
 uniform vec2 uSplit, uShift, uLop;
-uniform float uGain, uLoose, uCalm, uStreaks, uOpen, uYield, uYieldTo, uKeep;
+uniform float uGain, uLoose, uCalm, uStreaks, uOpen, uYield, uYieldTo, uKeep, uEarly;
 ${SPIRAL_NOISE}
 ${TAP_DISC}
 void main() {
@@ -119,10 +121,10 @@ void main() {
   // ── tap: end ──
   vec3 rest = WHOLE(c, y);
   c = uTapOn > 0.0 ? WHOLE(c * shine, y * young1) : rest;
-  // Not opened yet: what a short exposure shows, a pale patch with the faintest trace of its arms.
-  float early = dot(tint, vec3(0.3, 0.5, 0.2)) * uDisc.z * (0.75 + 0.5 * cloud.r + 0.9 * min(1.0, y));
+  // Not opened yet: the same galaxy as a short exposure shows it, pale and without its pink light.
+  float early = dot(rest, vec3(0.3, 0.5, 0.2));
   float open = smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0));
-  c = mix(vec3(0.78, 0.86, 1.0) * early * 0.2 * pale, c, open);
+  c = mix(vec3(0.58, 0.76, 1.06) * early * uEarly * pale, c, open);
   c *= disc;
   // Its brightest places keep their color instead of running to white. As at rest: what a tap adds is seen whole.
   c /= 1.0 + uKeep * max(0.0, disc * dot(rest, vec3(0.4, 0.45, 0.15)) - 0.16);
@@ -161,7 +163,7 @@ void main() {
   tau += web * uDust.z * mix(0.45, 1.0, smoothstep(0.18, 0.36, r)) * smoothstep(0.05, 0.2, r) * smoothstep(uCalm * 0.7, uCalm + 0.26, r) * (1.0 - smoothstep(0.55, 0.95, r));
   tau *= 0.55 + 0.9 * grain.g;
   if (uTapOn > 0.0) tau *= 1.0 + 1.2 * tapPlaces(vX, uArm.y).w; // tap
-  gl_FragColor = vec4(1.0 - exp(-tau * uGain * smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0)) * ${EXTINCTION}), 1.0);
+  gl_FragColor = vec4(1.0 - exp(-tau * uGain * max(0.5, smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0))) * ${EXTINCTION}), 1.0);
 }`;
 
 // What stands behind the disc is dimmed by it.
@@ -285,14 +287,14 @@ export function createDisc(s: DiscSpec): Drawn {
   group.name = s.name;
   const tap = discTap(), pinks: Drawn['pinks'] = [], opened = val(1), grain = val(1), veil = val(0), lane = val(0), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
   const gain = (k: number) => { const u = val(k); gains.push([u, k]); return u; };
-  const dots: Array<[THREE.IUniform, number]> = [], dot = (k: number) => { const u = val(k); dots.push([u, k]); return u; };
+  const dots: Array<[THREE.IUniform, number, number]> = [], dot = (k: number, early: number) => { const u = val(k); dots.push([u, k, early]); return u; };
   const put = (o: THREE.Mesh | THREE.Points, order: number, other = order) => { o.renderOrder = order; o.frustumCulled = false; swaps.push([o, order, other]); group.add(o); };
   const ring = (i: number) => { const g = s.rings[i]; return g ? new THREE.Vector4(g.at, g.wide, g.light, g.even) : new THREE.Vector4(9, 0.1, 0, 1); };
   const shared = {
     uNoise: val(noiseTexture()), uShift: val(new THREE.Vector2(...shift)), uRing: val([0, 1, 2].map(ring)),
     uArm: val(new THREE.Vector4(s.arms.many, 1 / Math.tan(s.arms.pitch * Math.PI / 180), s.arms.phase, s.arms.narrow)),
     uArmTo: val(new THREE.Vector4(s.arms.from, s.arms.to, s.arms.light, s.arms.stray)), uFloc: val(new THREE.Vector4(s.floc.light, s.floc.cot, s.floc.turns, s.floc.from)), uLoose: val(s.loose),
-    uCalm: val(s.calm ?? 0.08), uStreaks: val(s.streaks ?? 1), uOpen: opened, uYield: val(s.yields ?? 0), uYieldTo: val(s.yieldsTo ?? 20), uKeep: val(s.keeps ?? 0),
+    uCalm: val(s.calm ?? 0.08), uStreaks: val(s.streaks ?? 1), uOpen: opened, uYield: val(s.yields ?? 0), uYieldTo: val(s.yieldsTo ?? 20), uKeep: val(s.keeps ?? 0), uEarly: val(0.4),
   };
   const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2);
   put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), ...tap })), 1);
@@ -315,8 +317,8 @@ export function createDisc(s: DiscSpec): Drawn {
     put(new THREE.Mesh(new THREE.BoxGeometry(2 * far, 2 * high, 2 * far), m), side ? 5 : 2);
   }
 
-  const points = (d: Dots, order: number, light: number, glow = false, other = order) =>
-    put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: dot(light), uMinPx: val(2), uCot: val(1 / Math.tan(s.arms.pitch * Math.PI / 180)), ...tap })), order, other);
+  const points = (d: Dots, order: number, light: number, glow = false, other = order, early = EARLY_STARS) =>
+    put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: dot(light, early), uMinPx: val(2), uCot: val(1 / Math.tan(s.arms.pitch * Math.PI / 180)), ...tap })), order, other);
   let count = 0;
   const pick = (t: ReadonlyArray<readonly [number, string]>) => { let u = rand(); for (const [k, c] of t) { if (u < k) return c; u -= k; } return t[t.length - 1][1]; };
   const radius = (w: (r: number, a: number) => number, top: number): [number, number] => {
@@ -363,11 +365,11 @@ export function createDisc(s: DiscSpec): Drawn {
   for (let i = 0; i < s.stars.clouds; i++) { const at = radius(weight, top), [x, z] = lop(at); knot(x, z, 0.45 + 0.35 * rand() + 0.8 * rand() ** 5, 0.35 + 0.65 * Math.min(1, falls(s, at[0]) / 0.3)); }
   for (let i = 0; i < s.stars.pink; i++) { const at = radius(weight, top), [x, z] = lop(at), big = i % 5 === 0; pink(x, z, (s.stars.pinkSize ?? 1) * (big ? 0.8 + rand() * 0.5 : 0.3 + rand() * 0.4), (big ? 1 : 0.4 + 0.5 * rand()) * (0.55 + 0.45 * Math.min(1, falls(s, at[0]) / 0.3))); }
   for (const n of s.named ?? []) for (let k = 0; k < (n.kind === 'pink' ? 5 : 4); k++) { const q = 0.09 * n.size; (n.kind === 'pink' ? pink : knot)(n.x + gaussian(rand) * q, n.z + gaussian(rand) * q, n.size * (k ? 0.6 : 1), 1.1); }
-  points(young, 6, 0.33 * s.stars.bright); points(glows, 6.1, 0.54 * s.stars.bright, true); points(clouds, 6.2, 0.28 * s.stars.bright);
+  points(young, 6, 0.33 * s.stars.bright); points(glows, 6.1, 0.54 * s.stars.bright, true, 6.1, 0); points(clouds, 6.2, 0.28 * s.stars.bright, false, 6.2, 0);
   count += young.size.length + clouds.size.length + glows.size.length;
 
   let all = 1;
-  const light = () => { gains.forEach(([u, was]) => { u.value = was * all; }); dots.forEach(([u, was]) => { u.value = was * all * grain.value * closed; }); veil.value = (s.veil ?? 0) * Math.min(1, all) * opened.value; };
+  const light = () => { gains.forEach(([u, was]) => { u.value = was * all; }); dots.forEach(([u, was, early]) => { u.value = was * all * (early + (1 - early) * grain.value) * closed; }); veil.value = (s.veil ?? 0) * Math.min(1, all) * opened.value; };
   light();
   return {
     group, count, tap, pinks, spec: s,

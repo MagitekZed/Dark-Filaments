@@ -133,7 +133,7 @@ const inT5 = new Map(SATELLITES.map((s) => [{ 'Ursa Minor': 'Ursa Minor Dwarf', 
 const KNOWN5 = [...inT5.keys()];
 const known = rounds.filter((_, i) => KNOWN.includes(SMALL[i][0])), ways5 = known.map((r) => inT5.get(SMALL[r.who][0])!.clone().sub(r.at)), sizes5 = known.map((r) => Math.min(1, (0.75 * (SATELLITES[KNOWN5.indexOf(SMALL[r.who][0])]?.size[0] ?? r.size)) / r.size));
 const small = createRounds(known); scene.add(small.group); count += small.count;
-const others = createRounds(rounds.filter((_, i) => !KNOWN.includes(SMALL[i][0]) && !BOUGHT.includes(SMALL[i][0])).map((r) => ({ ...r, stars: Math.round(r.stars / 5) }))); scene.add(others.group); count += others.count;
+const others = createRounds(rounds.filter((_, i) => !KNOWN.includes(SMALL[i][0]) && !BOUGHT.includes(SMALL[i][0])).map((r) => (r.color === '#c4d2ff' ? { ...r, light: r.light * 0.3, stars: Math.round(r.stars / 2) } : { ...r, stars: Math.round(r.stars / 5) }))); scene.add(others.group); count += others.count;
 const dwarfs = createDwarfs(SMALL, ([, l, b, d, , , , , group], least) => (group === 'ours' ? outside(placeOf(l, b, d), least) : group === 'triangulum' ? m33At.clone().add(outside(placeOf(l, b, d).sub(placeOf(133.61, -31.33, 859)), least)) : m31At.clone().add(outside(placeOf(l, b, d).sub(placeOf(121.17, -21.57, 776)), least)))); scene.add(dwarfs.group); count += dwarfs.count;
 const giants = createGiants(U); scene.add(giants.group);
 
@@ -151,9 +151,10 @@ const MAGELLANIC: Strand[][] = [
 const magellanic = close ? [] : MAGELLANIC.map((all) => { const s = createStrands(all); s.group.renderOrder = 6; scene.add(s.group); s.setHeight((H * DPR) / 2); return s; });
 const STREAMS: Record<string, Stream[]> = {};
 // The clouds of hydrogen toward Triangulum (Wolfe 2013: more than halfway, in single clouds). Along
-// the true line; where each one stands beside it is a sketch, chosen so that none hides behind a disc.
+// the true line; where each one stands beside it is a sketch, chosen so that none hides behind a disc. The first
+// ones stand in free sky in the first view, or nobody would see what the first levels bring.
 const toward = m33At.clone().sub(m31At), sideways = toward.clone().cross(sky31.away).normalize(), upward = toward.clone().cross(sideways).normalize();
-const WISPS = ([[0.50, -0.24, -3.41, 1.7, 0.5, 1.1], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2.0], [0.50, -2.43, -2.96, 1.45, 0.55, 1.9], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.47, -4.0, -0.96, 1.4, 0.55, 0.8], [0.75, -1.58, -0.76, 1.5, 0.5, 1.4]] as ReadonlyArray<readonly [t: number, a: number, b: number, size: number, ratio: number, turn: number, more?: number]>)
+const WISPS = ([[0.8, -2, -0.25, 1.35, 0.5, 1.4, 1.7], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.47, -4, -0.96, 1.4, 0.55, 0.8]] as ReadonlyArray<readonly [t: number, a: number, b: number, size: number, ratio: number, turn: number, more?: number]>)
   .map(([t, a, b, size, ratio, turn, more = 1]) => ({ at: m31At.clone().addScaledVector(toward, t).addScaledVector(sideways, a).addScaledVector(upward, b), size, ratio, turn, light: 0.155 * more }));
 const hydrogen = createHydrogen(WISPS); hydrogen.mesh.renderOrder = 29; if (!close) scene.add(hydrogen.mesh);
 if (close) {
@@ -173,7 +174,7 @@ const streams = Object.fromEntries(Object.entries(STREAMS).map(([k, all]) => { c
 
 // ── thin gas, and what is far behind ──
 const hazes = [
-  { name: 'haze-m31', at: m31At, ...createHaze(26, 0.24, '#5c6884', 3, [6, 9.2, 11.6, 14, 16.6, 19.4, 22.6], [0.75, 0.9, 0.95, 0.95, 0.9, 0.85]) },
+  { name: 'haze-m31', at: m31At, ...createHaze(26, 0.24, '#5c6884', 3, [7, 12.6, 14.2, 15.8, 17.6, 19.9, 22.6], [1.15, 0.9, 0.95, 0.95, 0.9, 0.85]) },
   { name: 'haze-us', at: new V(), ...createHaze(26, 0.3, '#5c6884', 7, [2, 8.5, 11, 13.8, 16.8, 20, 23.5], [0.8, 0.85, 0.8, 0.72, 0.64, 0.56]) },
 ];
 for (const h of hazes) { h.mesh.position.copy(h.at); scene.add(h.mesh); }
@@ -198,8 +199,10 @@ tapping.own({}, BOUGHT);
 /** With `levels`, what is drawn follows from what is bought (levels.ts); without it, everything is there. `slide`: how far
  *  the five small galaxies of T5 are from where T5 draws them (0) to where T6 has them (1), as the arrival moves them. */
 export interface Look { levels?: State['levels']; eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; slide?: number; /** 1: what only T5 shows is there, too (its own five small galaxies, the hot halo, the bent light). */ t5?: number }
-/** So much more light than their numbers in members.ts, so that the last picture passes T4 on every window. */
-const MORE: Record<string, number> = { andromeda: 1.07, triangulum: 1.08 };
+/** So much more light than their numbers in members.ts, so that the last picture passes T4 on every window. On a wide
+ *  one less of Andromeda is in the picture, so there it is a little more. */
+const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.15], triangulum: [1.08, 1.16] };
+const wideness = () => Math.min(1, Math.max(0, Math.log(W / H / 0.45) / Math.log(1.78 / 0.45)));
 let triangulumOpen = 1;
 let look: Look = { eye: [0, 3.6, -19.7], to: [0, 0.6, 0], fov: 38 };
 const FLIP: Record<string, [number, number]> = { 'bulge-and-bar-below': [2, 5], 'bulge-and-bar-above': [5, 2], 'old-stars-below': [2.1, 5.1], 'old-stars-above': [5.1, 2.1], 'arm-stars-below': [3, 6], 'arm-stars-above': [6, 3] };
@@ -238,7 +241,7 @@ function apply(next: Look): void {
   camera.position.set(...look.eye); camera.up.set(...(look.up ?? [0, 1, 0])); camera.fov = look.fov; camera.lookAt(...look.to); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const g = look.gains ?? {}, hidden = new Set(look.hide ?? []);
   partShown.bubbles = hidden.has('bubbles') ? 0 : 1;
-  for (const t of things) { t.gain((g[t.name] ?? 1) * (MORE[t.name] ?? 1)); t.group.visible = !hidden.has(t.name); }
+  for (const t of things) { t.gain((g[t.name] ?? 1) * (MORE[t.name] ? MORE[t.name][0] + (MORE[t.name][1] - MORE[t.name][0]) * wideness() : 1)); t.group.visible = !hidden.has(t.name); }
   for (const [k, s] of Object.entries(streams)) { s.gain(g[k] ?? 1); s.group.visible = !hidden.has(k); s.setHeight(pixels / 2); }
   const d = drawingOf(look.levels ? { levels: look.levels } : everything()), without = (name: string) => (hidden.has(name) ? 0 : g[name] ?? 1);
   for (const h of hazes) { h.own(h.name === 'haze-m31' ? d.gas.andromeda : d.gas.ours); h.gain((g[h.name] ?? g.haze ?? 1) * 0.107); if (hidden.has(h.name) || hidden.has('haze')) h.mesh.visible = false; }
