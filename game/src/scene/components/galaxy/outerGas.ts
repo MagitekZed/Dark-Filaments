@@ -67,9 +67,9 @@ void main() {
   vec4 along = (L + ${f(Math.sin(ARM.pitch) * Math.cos(ARM.pitch))} * d + 0.1 * (cloud.r - 0.5) - ${f(START)}) / ${f(END - START)};
   vec4 arms = exp(-d * d / (wide * wide)) * vec4(1.0, 0.95, 0.6, 0.55) + 0.02;
   // Every arm ends in a long soft tip. The one that has come farther is brighter for a while,
-  // its new end most.
+  // its new end most, but at the first level less so: that brings the most of all.
   vec4 end = reached(uShown.x), old = reached(uShown.y), there = 1.0 - smoothstep(end - 0.24, end, along);
-  there *= there * (1.0 + smoothstep(0.0, 0.01, end - old) * (0.8 + 1.7 * smoothstep(old - 0.2, old, along)) / (1.0 + 0.25 * max(0.0, uShown.x - uShown.y - 1.0)));
+  there *= there * (1.0 + smoothstep(0.0, 0.01, end - old) * (0.5 + smoothstep(old - 0.2, old, along)) * (1.0 + 0.7 * min(uShown.y, 1.0)) / (1.0 + 0.25 * max(0.0, uShown.x - uShown.y - 1.0)));
   // Broad threads, fine ones within them, and round lumps through both, or it would look brushed.
   // Outward more and more of the gas is torn away between them.
   vec4 lump = texture2D(uNoise, vX.xy * 0.29 + 0.4);
@@ -88,6 +88,6 @@ void main() {
 export function createOuterGas(shared: Shared): Part {
   const shop = new Workshop('outer-gas'), uShown = shownUniform();
   const ring = new THREE.RingGeometry(FROM, TO, AROUND, ACROSS).rotateX(-Math.PI / 2);
-  shop.add(new THREE.Mesh(ring, light(VERTEX, FRAGMENT, { ...shared, uShown, uColor: { value: new THREE.Color(...linear('#aabed1', 0.13)) } })), ORDER.gas);
+  shop.add(new THREE.Mesh(ring, light(VERTEX, FRAGMENT, { ...shared, uShown, uColor: { value: new THREE.Color(...linear('#a8b7d3', 0.135)) } })), ORDER.gas);
   return { object: shop.group, goesWith: 'disc', dispose: shop.dispose, update: ({ look }) => setShown(uShown, look.gas) };
 }
