@@ -153,9 +153,10 @@ function move(center: V3, top: V3, a: Pose, b: Pose, way: number, round: number,
 }
 
 // ── the arrival ──
-/** Seconds. The line stands from `line[0]` to `line[1]` and then fades, while the view sets out
- *  again. `again`: if the game was closed before the line could be read, the next visit fades in here. */
-export const ARRIVE = { seconds: 40, line: [15, 30], again: 14.5 } as const;
+/** Seconds. The line comes in two breaths, at `line[0]` and at `line[1]`, and fades from `line[2]`, while the view
+ *  sets out again. `again`: if the game was closed before the line could be read, the next visit fades in here, so
+ *  that the first breath still finds us alone in the black. */
+export const ARRIVE = { seconds: 40, line: [10.6, 16.8, 28.3], again: 9.5 } as const;
 /** From T5's view back into the dark, and on to the first resting view. `from`: where T5's camera
  *  is as it begins, for it sways. */
 export function arrive(t: number, aspect: number, from: View = restOfT5(aspect)): View {
@@ -170,7 +171,7 @@ export function arrive(t: number, aspect: number, from: View = restOfT5(aspect))
 
 // ── the crossing ──
 /** Its line begins at `line`, as the view comes to rest. */
-export const CROSS = { seconds: 24, line: 22 } as const;
+export const CROSS = { seconds: 24, line: 22.6 } as const;
 /** Up past the rim of Andromeda's disc, which closes to a line and opens again from above. `from`: where the
  *  view is as it begins, for it sways. */
 export function cross(t: number, aspect: number, from: View = rest('P1', aspect)): View {

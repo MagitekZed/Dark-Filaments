@@ -135,9 +135,10 @@ function narrate(): void {
 
 // ── buying ──────────────────────────────────────────────────────────────────
 const need = (c: Card) => own[c] >= CARDS[c];
-/** Which cards are in the list. Andromeda's comes with the Clouds and the small galaxies, the last four after it. */
+/** Which cards are in the list. Andromeda's comes when the Clouds and the small galaxies are complete and each of the
+ *  first three is begun, for their lines are true only before the crossing. The last four come after it. */
 function there(c: Card): boolean {
-  if (c === 'Andromeda') return own.Andromeda > 0 || (need('Magellanic Clouds') && need('Dwarf Galaxies'));
+  if (c === 'Andromeda') return own.Andromeda > 0 || (need('Magellanic Clouds') && need('Dwarf Galaxies') && own['Local Group Coupling'] > 0 && own['Circumgalactic Medium'] > 0 && own['Classical Novae'] > 0);
   if (c === 'Triangulum' || c === 'Tidal Streams') return beyond;
   if (c === 'NGC 604' || c === 'Council of Giants') return beyond && need('Triangulum');
   return true;
@@ -182,14 +183,14 @@ function advance(dt: number): void {
   if (blend) { const was = blend; const before = was.t; was.t += dt; if (before < was.takes / 2 && was.t >= was.takes / 2) was.half(); if (was.t >= was.takes && blend === was) { blend = null; was.done?.(); refresh(); } }
   mode.seconds += dt;
   if (mode.kind === 'arrive') {
-    const t = mode.seconds, at = mode.still ? { first: 3.2, second: 7.5, leaves: STILL.arrive.stands + 1, ends: STILL.arrive.seconds } : { first: 10.6, second: 16.8, leaves: 28.3, ends: ways.ARRIVE.seconds };
+    const t = mode.seconds, at = mode.still ? { first: 3.2, second: 7.5, leaves: STILL.arrive.stands + 1, ends: STILL.arrive.seconds } : { first: ways.ARRIVE.line[0], second: ways.ARRIVE.line[1], leaves: ways.ARRIVE.line[2], ends: ways.ARRIVE.seconds };
     // Not if the picture is already going dark for something else: the line would outlive its move.
     if (!mode.said && t >= at.first && !blend) { mode.said = 1; speak('arrival', ARRIVAL_LINE, 't6-arrival'); line!.endsAt = line!.heardAt = Infinity; }
     if (mode.said === 1 && t >= at.second && !blend) { mode.said = 2; say.breath(1); }
     if (mode.said === 2 && t >= at.leaves) { mode.said = 3; say.leave(mode.still ? 900 : 3500); line = null; }
     if (t >= at.ends) { settle('P1'); back(); }
   } else if (mode.kind === 'cross') {
-    const seconds = mode.still ? STILL.cross.seconds : ways.CROSS.seconds, first = mode.still ? 2.4 : 22.6;
+    const seconds = mode.still ? STILL.cross.seconds : ways.CROSS.seconds, first = mode.still ? 2.4 : ways.CROSS.line;
     if (!mode.said && mode.seconds >= first && !blend) {
       mode.said = 1; const text = TEXTS.find((c) => c.name === 'Andromeda')!.line; speak('Andromeda', [text], 't6-crossing');
       // What stands on the screen comes back, and the cards that lie beyond, when it can have been read once.
