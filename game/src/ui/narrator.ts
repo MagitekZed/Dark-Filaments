@@ -13,6 +13,7 @@
 import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
+import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
 import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, RETURN_LINES } from './quietLines';
@@ -59,6 +60,9 @@ export class Narrator {
   private present = true;
   private greeting = '';
   private waitsSince = 0;
+  /** When the universe was opened with the line of Sagittarius A* still owed: then the view
+   *  flies there as soon as T5 is on stage (scene/flight/first.ts). 0 once it does. */
+  private flightDueSince = 0;
 
   private leftAt = 0;
   private lastEvent = Date.now();
@@ -70,6 +74,7 @@ export class Narrator {
     this.quietLines = quietLines;
     this.unsubscribe = storeApi.subscribe(this.listen);
     this.stopFollowing = useFlight.subscribe(this.follow);
+    this.opened();
     if (Object.keys(quietLines).length > 0) this.quietCheck = setInterval(this.breakSilence, 5000);
     this.later(FIRST_PAUSE_MS, this.next);
   }
@@ -108,8 +113,15 @@ export class Narrator {
       if (back && back.elapsedSec >= AWAY_SEC) this.greeting = back.elapsedSec >= LONG_AWAY_SEC ? RETURN_LINES.long : RETURN_LINES.short;
     }
     // Another universe has taken this one's place.
-    if (narrator !== before.narrator && narrator !== this.kept && this.present) this.next();
+    if (narrator !== before.narrator && narrator !== this.kept) {
+      this.opened();
+      if (this.present) this.next();
+    }
   };
+
+  private opened(): void {
+    this.flightDueSince = firstToCome() ? Date.now() : 0;
+  }
 
   private owe(line: DueLine): void {
     this.lastEvent = Date.now();
@@ -180,6 +192,7 @@ export class Narrator {
    *  it is spoken in T5. */
   private readonly follow = ({ stage }: { stage: string | null }): void => {
     const { said } = this;
+    if (stage) this.flightDueSince = 0;
     if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
     if (stage === 'there' && !said && this.present) this.next();
     if (stage === 'out' && said?.of === CENTER && !said.leaves) this.leave(1200, PAUSE_MS);
@@ -189,6 +202,7 @@ export class Narrator {
     const { stage } = useFlight.getState();
     if (wanted.flight && line.of === CENTER) return true;
     if (stage) return stage !== 'there' || line.of !== CENTER || 1000 * atTheHole.stays < heardMs(wordsOf(line));
+    if (line.of === CENTER && (storeApi.getState().snapshot?.currentTier ?? 5) === 5 && Date.now() - this.flightDueSince < WAIT_AT_MOST_MS) return true;
     if (line.of !== OF_THE_EARTH || !shellAwaited()) return false;
     this.waitsSince ||= Date.now();
     return Date.now() - this.waitsSince < WAIT_AT_MOST_MS;

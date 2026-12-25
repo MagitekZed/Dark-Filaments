@@ -78,7 +78,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
-- **The flight to a black hole.** When Sagittarius A* is bought in T5, the view goes in to it once, evenly and without rushing (13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. The owner kept it after playing it (2026-12-24), as long as it does not stay the only moment of its kind: M87*, the blazing one, is meant for T7, and the way back after the end is the third move of this kind.
+- **The flight to a black hole.** When Sagittarius A* is bought in T5, the view goes in to it once, evenly and without rushing (13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. If the game is closed before its line could be read, the flight begins again on return. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. The owner kept it after playing it (2026-12-24), as long as it does not stay the only moment of its kind: M87*, the blazing one, is meant for T7, and the way back after the end is the third move of this kind.
 
 ### Tapping and buying
 

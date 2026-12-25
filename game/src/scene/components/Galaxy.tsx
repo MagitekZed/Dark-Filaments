@@ -21,6 +21,7 @@ import { smootherstep } from '../transitions/nestedMove';
 import { createGalaxy, type GalaxyLook } from './galaxy/createGalaxy';
 import { createParts } from './galaxy/parts';
 import { T5Shown } from './galaxy/t5Look';
+import { firstToCome } from '../flight/first';
 import { atTheCenter } from '../flight/flightState';
 
 // Turned so that T4's camera, riding on arm 0, comes out on the side of the disc
@@ -74,8 +75,9 @@ export function Galaxy() {
     if (body.current) body.current.rotation.y += dt * GALAXY_SPIN_RATE;
     if (!hydrated) return;
     const bar = levels['Bar Structure'] ? 1 : 0, sgrA = levels['Sagittarius A*'] || flying ? 1 : 0;
-    // Restored from a save, they are simply there.
-    const now = (here.current ??= { bar, ring: bar, sgrA });
+    // Restored from a save, they are simply there. Only Sagittarius A* comes as if just bought
+    // if the first flight to it was cut off, for that begins again.
+    const now = (here.current ??= { bar, ring: bar, sgrA: firstToCome() ? 0 : sgrA });
     now.bar = Math.min(bar, now.bar + dt / ARRIVE.bar);
     now.ring = Math.min(bar, now.ring + (now.bar >= RING_AT ? dt / ARRIVE.ring : 0));
     // Flown to without being owned (the dev panel can), it goes again.

@@ -1,8 +1,9 @@
 // The line of Sagittarius A* and the flight to it (ui/narrator.ts, scene/flight): it is
 // spoken before the dark, once, and what else there is to say waits until the view is back.
 
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
+import { awaitFirst, firstToCome } from '../../scene/flight/first';
 import { LINE_BEFORE } from '../../scene/flight/flightPath';
 import { atTheHole, CENTER, flyToCenter, useFlight, wanted } from '../../scene/flight/flightState';
 import { storeApi } from '../../store';
@@ -115,4 +116,77 @@ it('is spoken in T5 if there is no flight', () => {
   buy(CENTER);
   vi.advanceTimersByTime(500);
   expect(onScreen?.text).toBe(line(CENTER));
+});
+
+describe('the first flight', () => {
+  /** What a page thrown away and opened again leaves of it: the saved memory. */
+  const openAgain = () => {
+    const saved = structuredClone(storeApi.getState().narrator);
+    narrator.stop();
+    stage(null);
+    onScreen = null;
+    storeApi.getState().setNarrator(saved);
+    narrator = new Narrator((said) => (onScreen = said), {});
+  };
+
+  it('is asked for by the purchase, and by no other', () => {
+    const stop = awaitFirst();
+    buy(OTHER);
+    expect(wanted.flight).toBeNull();
+    buy(CENTER);
+    expect(wanted.flight).toBe('first');
+    stop();
+  });
+
+  it('begins again on the next visit if it was cut off before its line could be read', () => {
+    let stop = awaitFirst();
+    buy(CENTER);
+    stage('in');
+    vi.advanceTimersByTime(COMING);
+    stage('there');
+    vi.advanceTimersByTime(1000);
+    stop();
+    openAgain();
+    expect(firstToCome()).toBe(true);
+    // T5 is not on stage yet.
+    vi.advanceTimersByTime(6000);
+    expect(onScreen).toBeNull();
+    stop = awaitFirst();
+    expect(wanted.flight).toBe('first');
+    vi.advanceTimersByTime(5000);
+    expect(onScreen).toBeNull();
+    stage('there');
+    vi.advanceTimersByTime(300);
+    expect(onScreen?.text).toBe(line(CENTER));
+    stop();
+  });
+
+  it('leaves its line to another tier, and does not hold it back for ever', () => {
+    for (const [tier, after] of [[6, 3000], [5, 31_000]]) {
+      buy(CENTER);
+      openAgain();
+      storeApi.getState().applySnapshot({ ...storeApi.getState().snapshot!, seq: (seq += 1), currentTier: tier, recentPurchase: null });
+      vi.advanceTimersByTime(after);
+      expect(onScreen?.text).toBe(line(CENTER));
+      narrator.stop();
+      storeApi.getState().setNarrator();
+      narrator = new Narrator((said) => (onScreen = said), {});
+    }
+  });
+
+  it('does not begin again once its line has been read, also if the way back is cut off', () => {
+    let stop = awaitFirst();
+    buy(CENTER);
+    stage('in');
+    vi.advanceTimersByTime(COMING);
+    stage('there');
+    vi.advanceTimersByTime(STAYS);
+    stage('out');
+    stop();
+    openAgain();
+    expect(firstToCome()).toBe(false);
+    stop = awaitFirst();
+    expect(wanted.flight).toBeNull();
+    stop();
+  });
 });
