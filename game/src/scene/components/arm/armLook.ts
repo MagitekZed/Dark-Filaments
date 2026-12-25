@@ -77,8 +77,8 @@ export function armLook(levels: Record<string, number>): ArmLook {
   const lvl = (name: string) => levels[name] ?? 0;
   const owned = (name: string) => (lvl(name) >= 1 ? 1 : 0);
   return {
-    dust: levelCurve(lvl('Dust Lane Density'), 60, 60),
-    hii: levelCurve(lvl('HII Region'), 70, 95),
+    dust: levelCurve(lvl('Dust Lane Density'), 40, 30),
+    hii: levelCurve(lvl('HII Region'), 70, 75),
     motion: levelCurve(lvl('Proper Motion'), 20, 30),
     wave: levelCurve(lvl('Spiral Density Wave'), 8, 20),
     waveGap: 8 + 6 * Math.exp(-Math.max(0, lvl('Spiral Density Wave') - 1) / 6),
