@@ -12,10 +12,10 @@ The owner is not a programmer and decides everything about the design: every rul
 |---|---|
 | [START-HERE](Design%20Documents/START-HERE-dark-filaments-project-primer.md) | The game on one page |
 | [design-notes.md](Design%20Documents/design-notes.md) | The idea behind it: the course, the number, the narrator, sound |
-| [gameplay-design.md](Design%20Documents/gameplay-design.md) | Upgrades, numbers, pace. T1 to T4 as in the game; T5 drafted, its numbers out of date; T6 to T11 only old notes |
+| [gameplay-design.md](Design%20Documents/gameplay-design.md) | Upgrades, numbers, pace. T1 to T5 as in the game; T6 to T11 only old notes |
 | [visual-design.md](Design%20Documents/visual-design.md) | What each tier looks like, how taps answer, the screen, how lines appear |
 | [voice-samples.md](Design%20Documents/voice-samples.md) | The narrator's lines, the card texts, what is still to be written |
-| [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T4, with sources |
+| [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T5, with sources |
 | [open-points-t6-to-t11.md](Design%20Documents/open-points-t6-to-t11.md) | Everything to settle when T6 to T11 are planned |
 | [visual-capability-scoping.md](Design%20Documents/visual-capability-scoping.md) | What the game can draw, and with what |
 | [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md) | How `game/` is built. §11: what a new tier has to supply |
@@ -67,7 +67,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 
 - **A telescope image,** true to science and a little more beautiful. The game draws everything itself, without photos or paintings.
 - **True colors.** Old stars are gold, amber and red, young stars blue-white, gas where stars are born pink. The sky is black in every tier.
-- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist.
+- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist. One exception, allowed by the owner on 2026-12-24: the small galaxies of T5 stand nearer than they are, in their true direction and order, because otherwise they would be outside the picture.
 - **Light no eye can see** may be shown, thin and pale. **Dark matter is never drawn,** only the light it bends: thin and grey, to be found from the first level on by whoever looks, a little more with each level. The rates on the screen always include what it adds.
 - **Full, then empty.** T4 stays as it is. T5 stays calm and keeps its black sky even with everything bought. T6 is fuller, brighter and more colorful than T4. From T7 on the picture empties, until T11 is almost all black.
 - **The sun of T1** is never still and is the brightest single thing in the game. Its glow never hides what stands next to it.
@@ -85,7 +85,7 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **The whole screen is the tap.** There is no button for it. A tap answers to what it touches, in a way the real thing could, and shows the upgrades that strengthen it. The mass it gives is the same everywhere.
 - **Answered with light, hardly with movement,** in every tier. Fast tapping moves nothing further than one tap does and never turns the picture white. No large part of the picture flashes more than three times a second.
 - **One word per action.** The tap says *Pull* (T1 to T3), *Bind* (T4, T5), *Gather* (T6, T7), *Hold* (T8, T9), *Reach* (T10, T11). *Consolidate* is only the tier-up, *Upgrades* only the menu.
-- **The word at the finger** shows at the first few taps of a visit, at the first few in a new tier, and again after a pause. In T5 it shows at every tap until a tap there has its own answer.
+- **The word at the finger** shows at the first few taps of a visit, at the first few in a new tier, and again after a pause.
 - **Four things on a card:** name, one factual sentence, cost, level. No effects in numbers, no advice, no sorting, no "best buy", no progress in percent. Cards within reach get one quiet warm tone, the same for all and without blinking. The order is the author's. Finished cards shrink to one row and keep their place.
 - **One tap, one level.** No holding, no "buy many".
 - **Something new within reach:** when something never bought before can be bought, the thin line above *Upgrades* takes on the warm tone of the cards. It does not blink, count or name anything.
@@ -131,7 +131,7 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Game — `game/`
 
-- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 349.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 378.
 - The parity tests compare the engine with the prototype's. A changed number goes into both `game/src/engine/data.ts` and `Prototype/src/sim/data.js`.
 - React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
 - A scene that writes a new kind of three.js element (`<torusGeometry>`) adds its class to `game/src/scene/stage/elements.ts`. A test says so if it is forgotten.
@@ -162,16 +162,17 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 ## State of play (2026-12-24)
 
-- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. Then comes the rest of T5.
+- **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. T5 is built since then, and the owner plays it next.
 - **The flight to the black hole** in T5 stays: the owner has played it and likes it. The dev panel can start it at any time.
-- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is next. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
+- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is built and waits for the owner to play it. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
-- **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels and Population II at 20, because without those limits a free spender ran away without end.
-- **T5:** the shape and the sky stand (`game/src/scene/components/galaxy/*`, `Neighbors.tsx`), and Bar Structure and Sagittarius A* appear when bought. To do: the other 8 upgrades, a tap that answers with light, the card texts (drafted; the one for Satellite Galaxies names the Magellanic Clouds, which T5 cannot show, and needs a new one), the arrival line and purchase lines, and new numbers (simulated players finish it in minutes; the goal is 2 to 4 days).
+- **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels, Population II at 20, Dust Lane Density at 30 and HII Region at 75, and Subhalo multiplies only what T1 to T3 give. Without these limits a free spender runs away without end or finishes T5 in minutes. The owner agreed to the last three on 2026-12-24.
+- **T5** is built: all ten upgrades, taps, lines, card texts and numbers (look: visual-design §3; how its parts are made: engineering plan §3). Simulated players need about 72 to 75 hours for everything and 58 to 61 for only what is needed. The recommended texts are in; the owner may swap single ones, the other options stand in voice-samples.md. T5 ends in silence, with a full line and no button, until T6 exists. Its sound is still to come.
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code. None of it has been on one.
+  - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
+  - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 with everything bought (speed, heat, the thin glows). None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.
 
 ---
