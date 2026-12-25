@@ -50,7 +50,7 @@ export const TAP = {
    *  how bright, how softly. */
   back: { after: 1.55, light: 0.75, up: 0.3, down: 0.9 },
   /** Ours answers with T5's own wave, so many times stronger, and at once with all of it. */
-  ours: 1.8,
+  ours: 2.3,
   nova: 1,
 };
 
@@ -121,6 +121,8 @@ const MIDDLE = 0.13, GOLD = 0.345, RING = [0.365, 0.52] as const, DUSTY = 0.95;
 /** Smaller pink regions than this cannot be touched by themselves: on a phone there would be
  *  nothing else. */
 const PINK = 0.68;
+/** Which upgrade lays which strands: what is not there yet cannot be touched. */
+const STREAM_OF: Record<string, string> = { andromeda: 'Tidal Streams', magellanic: 'Magellanic Stream', bridge: 'Local Group Coupling' };
 /** Of a disc's radius, how far out it is there to be touched. */
 const OUT = 0.93;
 
@@ -148,7 +150,7 @@ export function createTapping(w: TapWorld) {
   const air = spots.map((_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), additive(`varying vec2 vAt; uniform float uSize; void main() { vAt = position.xy; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); mv.xy += vAt * uSize; gl_Position = projectionMatrix * mv; }`,
     `varying vec2 vAt; uniform sampler2D uNoise; uniform vec2 uShift; uniform float uLight; void main() { float r = dot(vAt, vAt); if (r > 1.0) discard; vec4 wide = texture2D(uNoise, vAt * 0.13 + uShift); vec2 bend = wide.rb - 0.5; float edge = 1.0 - r;
       r *= 0.35 + 3.2 * smoothstep(0.2, 0.8, wide.b); vec4 n = texture2D(uNoise, vAt * 0.24 + bend * 0.25 + uShift), m = texture2D(uNoise, vAt * 0.6 + bend * 0.4 + uShift.yx);
-      float torn = 0.08 + 1.1 * smoothstep(0.3, 0.85, n.r * 0.65 + n.b * 0.2 + m.b * 0.15); gl_FragColor = vec4(vec3(0.085, 0.1, 0.15) * uLight * torn * exp(-3.0 * r) * edge * edge, 1.0); }`,
+      float torn = 0.08 + 1.1 * smoothstep(0.3, 0.85, n.r * 0.65 + n.b * 0.2 + m.b * 0.15); gl_FragColor = vec4(vec3(0.058, 0.069, 0.105) * uLight * torn * exp(-3.0 * r) * edge * edge, 1.0); }`,
     { uNoise: val(noiseTexture()), uSize: val(1), uShift: val(new THREE.Vector2(i * 0.31, i * 0.17)), uLight: val(0) })); m.frustumCulled = false; m.renderOrder = 4; m.visible = false; w.scene.add(m); return m; });
 
   /** Which piece of the gas is there: always the same at the same place, and thick in its middle. */
@@ -179,14 +181,14 @@ export function createTapping(w: TapWorld) {
     if (best) return best;
     if (front) {
       const { o, who, p, r } = front, spec = o.drawn?.spec, at = toScene(o, p!.x, p!.z);
-      let what = 'arm';
+      let what = o.ours ? 'ours' : 'arm';
       if (o.name === 'andromeda') what = r < MIDDLE ? 'middle' : dustAt(spec!, p!.x, p!.z) > DUSTY ? 'dust' : r < GOLD ? 'star' : r > RING[0] && r < RING[1] ? 'ring' : 'arm';
       else if (o.name === 'triangulum' && r < 0.1) what = 'middle';
       return touched(what, o.name, at, who, p!.x, p!.z, r);
     }
     // A stream: the nearest piece of it on the screen.
     let least = Infinity, stream: Touched | null = null;
-    for (const s of w.streams) s.path.forEach((p, i) => { const seen = under.see(p), wide = s.wide[0] + ((s.wide[1] - s.wide[0]) * i) / s.path.length, miss = seen.away - 1.1 * wide * seen.unit; if (miss < under.slack && miss < least) { least = miss; stream = touched('stream', s.name, p.clone(), -1); } });
+    for (const s of w.streams) if (has(STREAM_OF[s.name] ?? '')) s.path.forEach((p, i) => { const seen = under.see(p), wide = s.wide[0] + ((s.wide[1] - s.wide[0]) * i) / s.path.length, miss = seen.away - 1.1 * wide * seen.unit; if (miss < under.slack && miss < least) { least = miss; stream = touched('stream', s.name, p.clone(), -1); } });
     if (stream) return stream;
     // The dark, with its gas: where the finger's line of sight passes nearest to a large galaxy.
     let best2: { p: THREE.Vector3; d: number } | null = null;
@@ -244,7 +246,7 @@ export function createTapping(w: TapWorld) {
     const o = t.who >= 0 && t.what !== 'stranger' ? all[t.who] : null;
     if (t.what === 'small') { smallLit[o!.small].held = HELD; return { again: o!.all }; }
     if (t.what === 'cloud') { const p = placeIn(o!, o!.drawn!.spec.named?.[0]?.x ?? 0, o!.drawn!.spec.named?.[0]?.z ?? 0, PLACE.pink); o!.core.held = HELD; return p; }
-    if (!o) { const { slot, fresh } = slotFor(spots, (i) => spots[i].at.distanceTo(t.at), 1.6, (s) => s.value > SPENT || s.held > 0 || s.again.value > SPENT); const s = spots[slot]; if (fresh) { s.at.copy(t.at); s.age = 0; s.value = 0; (air[slot].material as THREE.ShaderMaterial).uniforms.uShift.value.copy(thick(t.at)); s.again = new Swell(TAP.back.up, TAP.back.down); } s.held = HELD; s.gas = t.what === 'gas'; return s; }
+    if (!o) { const { slot, fresh } = slotFor(spots, (i) => spots[i].at.distanceTo(t.at), 1.6, (s) => s.value > SPENT || s.held > 0 || s.again.value > SPENT); const s = spots[slot]; if (fresh) { s.at.copy(t.at); s.age = 0; s.value = 0; (air[slot].material as THREE.ShaderMaterial).uniforms.uShift.value.copy(thick(t.at)); s.again = new Swell(TAP.back.up, TAP.back.down); } s.held = HELD; s.gas = t.what === 'gas' || t.name === 'bridge'; return s; }
     if (t.what === 'middle') o.core.held = HELD;
     if (t.what === 'star') { const n = novae.reduce((a, b) => (b.age > a.age ? b : a)); if (!novae.some((m) => m.age < 0.5 && m.at.distanceTo(t.at) < 1)) { n.at.copy(t.at); n.age = 0; n.big = 0.85 + 0.3 * ((t.x * 7.3) % 1); } }
     return placeIn(o, t.x, t.z, o.ours ? 1 : t.what === 'middle' ? PLACE.middle : t.what === 'star' ? PLACE.old : t.what === 'pink' ? PLACE.pink : t.what === 'dust' ? PLACE.dust : PLACE.young);
@@ -258,7 +260,7 @@ export function createTapping(w: TapWorld) {
 
   function leave(t: Touched, where: { again: Swell }): void {
     const o = t.who >= 0 ? all[t.who] : null; sinceGone = 0; waiting = null;
-    if (o?.frame && !still && o.scale * EDGE > 4) light(o, t.x, t.z, true, o.name === 'triangulum' ? 0.75 : 1);
+    if (o?.frame && !still && o.scale * EDGE > 4) light(o, t.x, t.z, true, o.name === 'triangulum' || o.ours ? 0.75 : 1);
     send(o ? toSceneOr(o, t) : t.at, o, 1, false, comesBack(where));
   }
   const toSceneOr = (o: One, t: Touched) => (o.frame && o.scale * EDGE > 4 ? toScene(o, t.x, t.z) : o.at);
@@ -313,8 +315,8 @@ export function createTapping(w: TapWorld) {
       o.share = share(o.share, sumF, TAP.together, dt); picture += o.covers * (0.5 * o.all.value + o.share * f.reduce((s, q) => s + (q ? q.k * Math.min(1, (q.far * o.scale) / 7) : 0), 0)); if (sumF > 0) on = true; if (o.places.some((p) => p.value > 0.002 || p.again.value > 0.002)) on = true;
       if (o.ours) {
         const { uWave, uWaveFront, uPlace, uAnswers } = w.ours.light, waves = uWave.value as THREE.Vector4[], pl = uPlace.value as THREE.Vector4[]; oursMore.value = TAP.ours;
-        (uWaveFront.value as THREE.Vector3).set(1.2, 4.5, 0);
-        waves.forEach((v, i) => { const q = f[i]; if (i === waves.length - 1 && o.all.value > 0) v.set(0, 0, 0, 0.8 * o.all.value); else if (q) v.set(q.n.x, q.n.z, q.far, q.k * o.share); else v.w = 0; });
+        (uWaveFront.value as THREE.Vector3).set(still ? 7 : 1.2, still ? 7 : 4.5, 0);
+        waves.forEach((v, i) => { const q = f[i]; if (i === waves.length - 1 && o.all.value > 0) v.set(0, 0, still ? 3 : 4.6, 0.8 * o.all.value); else if (q) v.set(q.n.x, q.n.z, q.far, q.k * o.share); else v.w = 0; });
         pl.forEach((v, i) => { const p = o.places[i]; if (p) v.set(p.x, p.z, lit_(p), 1); else v.z = 0; }); uAnswers.value = on ? 1 : 0; return;
       }
       const u = o.drawn!.tap; u.uTapOn.value = on ? 1 : 0; u.uTapAll.value = Math.max(o.all.value * (o.covers ? sharePicture : 1), 1.5 * o.core.value * (o.scale * EDGE <= 4 ? 1 : 0)); if (!on) { u.uTapHow.value.w = 0; return; }
@@ -325,7 +327,7 @@ export function createTapping(w: TapWorld) {
     sharePicture = share(sharePicture, picture, TAP.picture, dt);
     // Places between them.
     let sumS = 0; for (const s of spots) { stepLit(s, dt, 1.0, still ? 7 : TAP.rises); s.again.step(dt); s.age += dt; sumS += s.value; } shareSpots = share(shareSpots, sumS, 1.4, dt);
-    spots.forEach((s, i) => { const k = Math.min(1, s.value * shareSpots + s.again.value * (1 - s.value)); between.uSpot.value[i].set(s.at.x, s.at.y, s.at.z, s.gas ? 0 : k); const m = air[i], u = (m.material as THREE.ShaderMaterial).uniforms; m.visible = s.gas && k > 0.004; m.position.copy(s.at); u.uLight.value = k; const depth = Math.max(4, -s.at.clone().applyMatrix4(w.camera.matrixWorldInverse).z), unit = (w.camera.projectionMatrix.elements[5] * w.height) / 2 / depth; u.uSize.value = ((0.24 * Math.min(w.width, w.height)) / unit) * (still ? 1.1 : 0.85 + 0.35 * (1 - Math.exp(-s.age / 0.9))); });
+    spots.forEach((s, i) => { const k = Math.min(1, s.value * shareSpots + s.again.value * (1 - s.value)); between.uSpot.value[i].set(s.at.x, s.at.y, s.at.z, k); const m = air[i], u = (m.material as THREE.ShaderMaterial).uniforms; m.visible = s.gas && k > 0.004; m.position.copy(s.at); u.uLight.value = k; const depth = Math.max(4, -s.at.clone().applyMatrix4(w.camera.matrixWorldInverse).z), unit = (w.camera.projectionMatrix.elements[5] * w.height) / 2 / depth; u.uSize.value = ((0.32 * Math.min(w.width, w.height)) / unit) * (still ? 1.1 : 0.85 + 0.35 * (1 - Math.exp(-s.age / 0.9))); });
     strangers.forEach((s, i) => { stepLit(s, dt, 1.1, still ? 7 : TAP.rises); w.strangers[i].light(s.value); });
     novae.forEach((n, i) => { n.age += dt; const up = still ? smoothstep(n.age, 0, 0.4) : 1 - Math.exp(-n.age * 24), k = n.age > 6 ? 0 : up * Math.exp(-n.age / 1.5) * n.big * TAP.nova; col.copy(HOT).lerp(WARM, smoothstep(n.age, 0.25, 1.4)).lerp(RED, smoothstep(n.age, 1.4, 3.6)); n.at.toArray(at3, 3 * i); col.multiplyScalar(k * 1.6).toArray(col3, 3 * i); size1[i] = k > 0.004 ? 2.1 : 0; });
     for (const k of ['position', 'aCol', 'aSize']) nova.getAttribute(k).needsUpdate = true;
@@ -340,6 +342,8 @@ export function createTapping(w: TapWorld) {
     set still(on: boolean) { still = on; }, get still() { return still; },
     /** Nothing lit and nothing on its way: for scripts. */
     clear() { later.length = 0; waiting = null; sinceGone = Infinity; gone.fill(null); for (const o of all) { o.fronts.fill(null); o.all = new Swell(); o.core = lit(); o.since = 99; o.places = Array.from({ length: PLACES }, place); } smallLit.forEach((l) => { l.value = l.held = 0; }); strangers.forEach((l) => { l.value = l.held = 0; }); spots.forEach((s) => Object.assign(s, lit(), { again: new Swell(TAP.back.up, TAP.back.down) })); novae.forEach((n) => { n.age = 99; }); step(0); },
+    /** For scripts: who would answer a tap there, and after how many seconds. */
+    plan: (x: number, y: number) => { const t = find(x, y, true), o = t.who >= 0 && t.what !== 'stranger' ? all[t.who] : null, from = o ? toSceneOr(o, t) : t.at; return { what: `${t.what} ${t.name}`, who: answering(from, o).map((q) => [q.name, +secondsFor(q.at.distanceTo(from)).toFixed(2)]) }; },
     numbers: TAP, able: () => able().map((o) => o.name), who: () => all.map((o) => [o.name, o.at.toArray()] as const),
   };
 }

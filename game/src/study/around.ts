@@ -93,15 +93,15 @@ void main() {
   for (int i = 0; i < ${GONE}; i++) {
     if (uGoneLight[i] <= 0.0) continue;
     vec3 from = (viewMatrix * vec4(uGoneFrom[i].xyz, 1.0)).xyz;
-    float s = (length(vec3(vAt * uSize + vMid.xy - from.xy, 0.4 * (vMid.z - from.z))) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 8.0 - uGoneFrom[i].w) / 7.0;
-    shell += uGoneLight[i] * exp(-s * s * (s > 0.0 ? 2.2 : 0.45));
+    float s = (length(vec3(vAt * uSize + vMid.xy - from.xy, 0.4 * (vMid.z - from.z))) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 8.0 - uGoneFrom[i].w) / 5.0;
+    shell += uGoneLight[i] * exp(-s * s * (s > 0.0 ? 1.4 : 0.5));
   }
   // Not over the galaxy itself: there it would only be fog.
   shell *= uLit * (0.25 + 1.3 * n.g) * smoothstep(0.16, 0.42, r);
   gl_FragColor = vec4(uColor * uGain * thin * torn * (1.0 + shell), 1.0);
 }`;
 export function createHaze(size: number, core: number, color: string, seed: number) {
-  const gain = val(1), lit = val(1.6), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uGoneFrom: between.uGoneFrom, uGoneLight: between.uGoneLight, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
+  const gain = val(1), lit = val(3.6), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uGoneFrom: between.uGoneFrom, uGoneLight: between.uGoneLight, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
   mesh.frustumCulled = false;
   return { mesh, lit, gain: (k: number) => { gain.value = k; } };
 }
