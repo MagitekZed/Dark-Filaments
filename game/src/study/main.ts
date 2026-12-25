@@ -91,6 +91,8 @@ body.add(ours.group, ...parts.those('disc')); axis.add(body, ...parts.those('axi
 // What T5 shows and T6 does not: only for the first seconds of the arrival, with a light of its own.
 const t5Light = { value: 0 }, onlyT5 = parts.those('sky').filter((o) => o.name !== 'stellar-halo');
 for (const o of onlyT5) { o.traverse((m) => { const u = ((m as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms; if (u?.uOutside) u.uOutside = t5Light; }); o.visible = false; us.add(o); }
+/** The hot halo reckons its light by itself, so it is dimmed after that. */
+const haloLight = onlyT5.flatMap((o) => { const all: THREE.IUniform[] = []; if (o.name === 'hot-coronal-halo') o.traverse((m) => { const u = ((m as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms.uGain; if (u) all.push(u); }); return all; });
 const halo = parts.those('sky').filter((o) => o.name === 'stellar-halo'); if (halo.length) us.add(...halo);
 things.push({ name: 'milky-way', at: us.position, scale: 1, group: us, axis: new V(0, 1, 0).applyEuler(axis.rotation), gain: () => {} });
 const partShown = { rotation: 1, gas: 1, halo: 1, fountain: 1, bubbles: 1, corona: 1 } as Record<string, number>;
@@ -103,6 +105,7 @@ function turnUs(dt: number): void {
   for (const k of Object.keys(partShown)) if (!partShown[k]) (look as Record<string, { now: number; settled: number }>)[k] = { now: 0, settled: 0 };
   const disc = { bar: 1, ring: 1, sgrA: 1, nucleus: 0, globular: 1, sgrB2: 1 };
   parts.update({ dt, seconds: dt, sceneClock: clock, look, disc, still: calm, outside: 1, turn: body.rotation.y, bufferHeight: H * DPR, pixelRatio: DPR });
+  for (const u of haloLight) u.value *= t5Light.value;
   ours.update({ dt, sceneClock: clock, look: disc, bufferHeight: H * DPR });
 }
 shown.step(full, 0.01);
@@ -195,6 +198,8 @@ tapping.own({}, BOUGHT);
 /** With `levels`, what is drawn follows from what is bought (levels.ts); without it, everything is there. `slide`: how far
  *  the five small galaxies of T5 are from where T5 draws them (0) to where T6 has them (1), as the arrival moves them. */
 export interface Look { levels?: State['levels']; eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; slide?: number; /** 1: what only T5 shows is there, too (its own five small galaxies, the hot halo, the bent light). */ t5?: number }
+/** So much more light than their numbers in members.ts, so that the last picture passes T4 on every window. */
+const MORE: Record<string, number> = { andromeda: 1.07, triangulum: 1.08 };
 let triangulumOpen = 1;
 let look: Look = { eye: [0, 3.6, -19.7], to: [0, 0.6, 0], fov: 38 };
 const FLIP: Record<string, [number, number]> = { 'bulge-and-bar-below': [2, 5], 'bulge-and-bar-above': [5, 2], 'old-stars-below': [2.1, 5.1], 'old-stars-above': [5.1, 2.1], 'arm-stars-below': [3, 6], 'arm-stars-above': [6, 3] };
@@ -233,7 +238,7 @@ function apply(next: Look): void {
   camera.position.set(...look.eye); camera.up.set(...(look.up ?? [0, 1, 0])); camera.fov = look.fov; camera.lookAt(...look.to); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const g = look.gains ?? {}, hidden = new Set(look.hide ?? []);
   partShown.bubbles = hidden.has('bubbles') ? 0 : 1;
-  for (const t of things) { t.gain(g[t.name] ?? 1); t.group.visible = !hidden.has(t.name); }
+  for (const t of things) { t.gain((g[t.name] ?? 1) * (MORE[t.name] ?? 1)); t.group.visible = !hidden.has(t.name); }
   for (const [k, s] of Object.entries(streams)) { s.gain(g[k] ?? 1); s.group.visible = !hidden.has(k); s.setHeight(pixels / 2); }
   const d = drawingOf(look.levels ? { levels: look.levels } : everything()), without = (name: string) => (hidden.has(name) ? 0 : g[name] ?? 1);
   for (const h of hazes) { h.own(h.name === 'haze-m31' ? d.gas.andromeda : d.gas.ours); h.gain((g[h.name] ?? g.haze ?? 1) * 0.107); if (hidden.has(h.name) || hidden.has('haze')) h.mesh.visible = false; }

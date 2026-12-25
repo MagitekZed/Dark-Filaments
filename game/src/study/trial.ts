@@ -179,7 +179,7 @@ function advance(dt: number): void {
   if (blend) { const was = blend; const before = was.t; was.t += dt; if (before < was.takes / 2 && was.t >= was.takes / 2) was.half(); if (was.t >= was.takes && blend === was) { blend = null; was.done?.(); refresh(); } }
   mode.seconds += dt;
   if (mode.kind === 'arrive') {
-    const t = mode.seconds, at = mode.still ? { first: 3.2, second: 7.5, leaves: STILL.arrive.stands + 1, ends: STILL.arrive.seconds } : { first: 10.6, second: 16.8, leaves: 29, ends: ways.ARRIVE.seconds };
+    const t = mode.seconds, at = mode.still ? { first: 3.2, second: 7.5, leaves: STILL.arrive.stands + 1, ends: STILL.arrive.seconds } : { first: 10.6, second: 16.8, leaves: 28.3, ends: ways.ARRIVE.seconds };
     if (!mode.said && t >= at.first) { mode.said = 1; speak('arrival', ARRIVAL_LINE, 't6-arrival'); line!.endsAt = line!.heardAt = Infinity; }
     if (mode.said === 1 && t >= at.second) { mode.said = 2; say.breath(1); }
     if (mode.said === 2 && t >= at.leaves) { mode.said = 3; say.leave(mode.still ? 900 : 3500); line = null; }
