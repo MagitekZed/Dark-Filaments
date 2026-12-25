@@ -74,22 +74,33 @@ const HAZE_VS = /* glsl */ `
 uniform float uSize; uniform vec4 uFrom; varying vec2 vAt, vFrom;
 void main() { vAt = position.xy * 2.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFrom = (viewMatrix * vec4(uFrom.xyz, 1.0)).xy - mv.xy; mv.xy += vAt * uSize; gl_Position = projectionMatrix * mv; }`;
 const HAZE_FS = /* glsl */ `
-uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain, uCore; uniform vec2 uShift; varying vec2 vAt, vFrom; uniform float uSize, uLit; uniform vec4 uFrom;
+uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain, uCore; uniform vec2 uShift; varying vec2 vAt, vFrom; uniform float uSize, uLit, uOwn, uEdge[7], uStrong[6]; uniform vec4 uFrom;
 void main() {
   float r = length(vAt);
   if (r > 1.0) discard;
   vec2 bend = texture2D(uNoise, vAt * 0.35 + uShift).rb - 0.5;
   vec4 n = texture2D(uNoise, vAt * 0.55 + bend * 0.3 + uShift), m = texture2D(uNoise, vAt * 1.4 + bend * 0.5 + uShift.yx);
-  float thin = pow(1.0 + r * r / (uCore * uCore), -0.75) * pow(1.0 - r * r, 1.5);
-  float torn = 0.25 + 1.0 * smoothstep(0.25, 0.85, n.r * 0.7 + m.b * 0.3) + 0.35 * smoothstep(0.5, 1.0, m.g) * n.g;
+  // One layer after the other, each farther out: a torn band with its own clouds. The innermost
+  // is lumpy, the outer ones are smoother and thinner, as measured (Project AMIGA).
+  float layers = 0.0, wob = (n.b - 0.5) * 0.24 + (m.r - 0.5) * 0.07;
+  for (int i = 0; i < 6; i++) {
+    float own = clamp(uOwn - float(i), 0.0, 1.0);
+    if (own <= 0.0) break;
+    float from = uEdge[i], to = mix(from, uEdge[i + 1], 0.35 + 0.65 * own), q = r + wob;
+    float band = smoothstep(from * 0.62, from * 1.02, q) * (1.0 - smoothstep(to * 0.86, to * 1.12, q));
+    float k = float(i) * 0.37, a = i == 0 || i == 3 ? n.r : i == 1 || i == 4 ? n.b : m.b, b = i == 0 || i == 2 ? m.g : i == 3 || i == 5 ? n.g : m.a;
+    layers += own * uStrong[i] * band * (0.16 + 1.15 * smoothstep(0.3, 0.8, a * 0.75 + m.r * 0.25) + 0.45 * smoothstep(0.45, 1.0, b) * a);
+  }
+  float thin = layers * (1.0 - smoothstep(0.8, 1.0, r)), torn = 1.0;
   // The light of a tap on its way: the gas it passes shines a little more. No edge to be seen.
   float s = (length(vAt * uSize - vFrom) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 7.0 - uFrom.w) / 7.0, shell = uLit * exp(-s * s * (s > 0.0 ? 2.2 : 0.35)) * (0.3 + 1.2 * n.g);
   gl_FragColor = vec4(uColor * uGain * thin * torn * (1.0 + shell), 1.0);
 }`;
-export function createHaze(size: number, core: number, color: string, seed: number) {
-  const gain = val(1), from = val(new THREE.Vector4(0, 0, 0, -99)), lit = val(0), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uFrom: from, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
+/** `edges`: where each of its layers begins and ends, in units. */
+export function createHaze(size: number, core: number, color: string, seed: number, edges: number[], strong: number[]) {
+  const gain = val(1), own = val(6), from = val(new THREE.Vector4(0, 0, 0, -99)), lit = val(0), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uOwn: own, uEdge: val(edges.map((e) => e / size)), uStrong: val(strong), uFrom: from, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
   mesh.frustumCulled = false;
-  return { mesh, from, lit, gain: (k: number) => { gain.value = k; } };
+  return { mesh, from, lit, own: (levels: number) => { own.value = levels; mesh.visible = levels > 0; }, gain: (k: number) => { gain.value = k; } };
 }
 
 // ── far behind: other galaxies, points and the smallest smudges ──
