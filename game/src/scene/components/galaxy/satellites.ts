@@ -4,7 +4,8 @@
 // Among the brightest there are, the nearest first. Which way each lies, how long and round it is
 // and which way it is drawn out are true (Local Volume Database, 2025). All five are drawn nearer
 // than they are, in their true order, or they would stand outside the window for a part or all
-// of the time: DISTANCES. They do not turn with the disc: one round takes them billions of years.
+// of the time: DISTANCES. They do not turn with the disc: one round takes them about a billion
+// years or more.
 //
 // Each is a glow of all the stars too faint to tell apart, and a grain of those one can.
 //
@@ -19,11 +20,11 @@ import { dots, light, linear, ORDER, SHARED, Workshop, type Part, type Shared } 
 export const KPC = 1.63;
 
 /** From the middle of our galaxy, in kiloparsecs: how far each is, and how far it is drawn. The
- *  one place to change that. The first four have about their true size where they are drawn;
- *  Leo I is drawn larger than it is. */
+ *  one place to change that. Where they are drawn, the Sagittarius Dwarf is somewhat
+ *  smaller than it is, the next three have about their true size, and Leo I is larger. */
 export const DISTANCES = {
   'Sagittarius Dwarf': { is: 19, drawn: 11.9 },
-  'Ursa Minor': { is: 72, drawn: 11.9 },
+  'Ursa Minor': { is: 72, drawn: 12.0 },
   Carina: { is: 105, drawn: 12.2 },
   'Canes Venatici I': { is: 211, drawn: 12.6 },
   'Leo I': { is: 262, drawn: 114 },
@@ -50,10 +51,10 @@ interface Satellite {
 const OLD = ['#ffe4c4', '#fff0dc', '#ffcf9e', '#f6d9bd'] as const;
 export const SATELLITES: readonly Satellite[] = [
   // Being pulled apart now: the largest, long and ragged. It stands on our side of the disc.
-  { name: 'Sagittarius Dwarf', toward: [-0.375, -0.121, -0.919], long: [0.1, 0.95, -0.29], size: [0.6, 0.19], glow: 0.25, dense: 1.1, stars: 1100, star: 0.6, colors: OLD, torn: [0.55, 0.42] },
+  { name: 'Sagittarius Dwarf', toward: [-0.375, -0.121, -0.919], long: [0.1, 0.95, -0.29], size: [0.56, 0.23], glow: 0.21, dense: 1.9, stars: 1100, star: 0.36, colors: OLD, torn: [0.55, 0.42] },
   // The longest of the others, and all of its stars are old.
   { name: 'Ursa Minor', toward: [0.835, -0.518, 0.186], long: [0.53, 0.63, -0.57], size: [0.36, 0.12], glow: 0.17, dense: 1.3, stars: 380, star: 0.36, colors: OLD },
-  // It made stars three times, with long pauses, so not all of them are old.
+  // It made most of its stars in two long times with a pause between, so not all of them are old.
   { name: 'Carina', toward: [-0.736, 0.496, 0.461], long: [0.02, -0.64, 0.77], size: [0.24, 0.15], glow: 0.15, dense: 1.7, stars: 340, star: 0.32, colors: ['#fff0dc', '#ffe0c0', '#e9ecff', '#f4f2f4'] },
   // Wide and thin.
   { name: 'Canes Venatici I', toward: [0.317, -0.889, 0.331], long: [0.29, -0.22, -0.93], size: [0.44, 0.25], glow: 0.075, dense: 0.8, stars: 340, star: 0.32, colors: OLD },
@@ -68,6 +69,8 @@ const EYE = new THREE.Vector3(0, 4, -24);
 const ROOM = 3.4;
 const COMES = /* glsl */ `
 uniform float uHere[${SATELLITES.length}], uLit[${SATELLITES.length}];
+/** On its way each has more light than it will keep, or a faint one would not be seen to come. */
+float coming(int which) { return 1.0 + 4.0 * uHere[which] * (1.0 - uHere[which]); }
 /** The large one may stand before a bright arm, and would turn white. */
 float touched(int which) { return 1.0 + (which == 0 ? 0.8 : 1.6) * uLit[which]; }
 `;
@@ -91,7 +94,7 @@ void main() {
   float off = dot(way, eye), reach = length(vec2(aShape.x * sqrt(max(0.0, 1.0 - off * off)), aShape.y * off));
   vec3 up = normalize(way - eye * off), side = cross(up, eye);
   vAt = position.xy * ${(2 * ROOM).toFixed(1)};
-  vC = aColor * there * touched(which);
+  vC = aColor * there * coming(which) * touched(which);
   vKind = vec4(aShape.z, aTorn, aShape.w);
   mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y;
   gl_Position = there <= 0.0 ? NOWHERE : projectionMatrix * mv;
@@ -123,7 +126,7 @@ void main() {
   float there = smoothstep(aSize.y * 0.8, aSize.y * 0.8 + 0.2, uHere[which]) * uOutside;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float px = aSize.x * unitAt(-mv.z), least = 1.3 * uDensity;
-  vC = aLight.rgb * there * touched(which);
+  vC = aLight.rgb * there * coming(which) * touched(which);
   gl_PointSize = max(px, least);
   gl_Position = there <= 0.0 ? NOWHERE : projectionMatrix * mv;
 }`;

@@ -1,11 +1,11 @@
 // galaxy/stellarHalo.ts — Stellar Halo: old stars, few and far, in a wide cloud around the disc.
 //
 // As measured (Han 2022): an ellipsoid of 10 to 8 to 7 that leans 25 degrees against the disc,
-// because most of its stars came with one small galaxy about ten billion years ago. Per volume
-// they thin out as r^-1.7 as far as 12 kpc, then as r^-3.1. They are not spread evenly: what is
-// left of the small galaxies they came with still stands together, in long thin streams, in
-// pieces of shells where their stars turn back, and in wide clouds one can hardly make out. The
-// cloud as a whole hardly turns: the disc turns inside it.
+// because most of its stars came with one small galaxy about ten billion years ago. Which way it
+// leans is chosen for the view. Per volume they thin out as r^-1.7 as far as 12 kpc, then as
+// r^-3.1. They are not spread evenly: what is left of the small galaxies they came with still
+// stands together, in long thin streams, in pieces of shells where their stars turn back, and in
+// wide clouds one can hardly make out. The cloud as a whole hardly turns: the disc turns inside it.
 //
 // The first level brings the cloud, every other one group of stars more. A few of them are clear,
 // red giants most of the time, and the rest are faint and paler.
@@ -44,7 +44,7 @@ const GROUPS: ReadonlyArray<ReadonlyArray<readonly [Kind, Place]>> = [
   [[CLOUD, [9.4, 5.9, 1]], [STREAM, [2.6, -8.6, 1]]],
 ];
 /** From a red giant to the pale blue of the few old stars that burn helium. */
-const CLEAR = ['#f0885a', '#ffa868', '#ffc48c', '#d9714e', '#ffdcae'] as const, FAINT = ['#ffe2bc', '#ffd2a2', '#f3c6a0', '#e6a585', '#dfe4f2'] as const;
+const CLEAR = ['#f7a878', '#ffb47c', '#ffca98', '#ea9669', '#ffdfb4'] as const, FAINT = ['#ffe2bc', '#ffd2a2', '#f3c6a0', '#e6a585', '#dfe4f2'] as const;
 
 const VERTEX = /* glsl */ `
 ${SHARED}
@@ -52,9 +52,9 @@ attribute vec4 aLight; // color, and the level it comes with
 attribute float aSize;
 varying vec3 vC;
 void main() {
-  float there = comes(aLight.w) * (1.0 + 2.5 * isNew(aLight.w)) * uOutside;
+  float there = comes(aLight.w) * mix(stirred(0.5), 3.5, isNew(aLight.w)) * uOutside;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  float px = min(aSize * unitAt(-mv.z), 3.8 * uDensity), least = 1.7 * uDensity;
+  float px = min(aSize * unitAt(-mv.z), 3.3 * uDensity), least = 1.6 * uDensity;
   // One close before the eye would be a ball of light.
   vC = aLight.rgb * there * min(1.0, px / least) * smoothstep(7.0, 13.0, -mv.z) * (1.0 + 1.5 * waveAt(inDisc(position)));
   gl_PointSize = max(px, least);
@@ -128,7 +128,7 @@ export function createStellarHalo(shared: Shared): Part {
     // The stars of a shell turn back at its outer edge, and none are beyond it.
     const r = far * (1 + (kind === SHELL ? -1.6 * Math.abs(thick) : thick));
     const p = out.clone().multiplyScalar(Math.cos(turn)).addScaledVector(path, Math.sin(turn)).addScaledVector(up, side).setLength(r);
-    add(p, own < clear ? 1 - 0.55 * (own / clear) * rand() : kind.faint * (0.3 + 1.7 * rand() ** 4), level);
+    add(p, own < clear ? 1 - 0.55 * (own / clear) * rand() : kind.faint * (0.15 + 2.6 * rand() ** 5), level);
   });
   const m = light(VERTEX, FRAGMENT, { ...shared, uShown });
   sides.forEach(({ position, aLight, aSize }, above) => {

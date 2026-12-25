@@ -73,11 +73,14 @@ vec3 inDisc(vec3 p) {
   return vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
 }
 /** Of a piece that comes with this level (comesWith in t5Look.ts): how far it is there, and
- *  whether it is still new. What is new has more light than it will keep. */
+ *  whether it is still new. What is new has more light than it will keep; of many bought in a
+ *  hurry each has less. */
 uniform vec2 uShown;
 float comes(float level) { return smoothstep(level - 1.0, level, uShown.x); }
-float isNew(float level) { return comes(level) * (1.0 - smoothstep(level - 1.0, level, uShown.y)); }
-float shown(float level) { return comes(level) * (1.0 + 1.5 * isNew(level)); }
+float isNew(float level) { return comes(level) * (1.0 - smoothstep(level - 1.0, level, uShown.y)) / (1.0 + 0.2 * max(0.0, uShown.x - uShown.y - 1.0)); }
+/** One small piece more is easily missed. So with each new level all that were there before
+ *  brighten, by so much, for some seconds. */
+float stirred(float much) { return 1.0 + much * smoothstep(0.05, 0.6, uShown.x - uShown.y) * min(uShown.y, 1.0); }
 /** Moves a corner of a ribbon off its middle line: a is where it is on the line, b a place a
  *  little farther along, both in clip space; side in device pixels. */
 vec4 beside(vec4 a, vec4 b, float side) {

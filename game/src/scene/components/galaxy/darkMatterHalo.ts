@@ -1,10 +1,10 @@
 // galaxy/darkMatterHalo.ts — Dark Matter Halo: never drawn. What is drawn is the light it bends.
 //
-// It holds about a trillion suns, twenty times what shines, and reaches some 200 kpc out.
-// Galaxies far behind it are seen a little drawn out, each along a circle around our middle,
+// It holds about a trillion suns, twenty times what shines, and reaches some 290 kpc out (Deason
+// 2020). Galaxies far behind it are seen a little drawn out, each along a circle around our middle,
 // less and less outward. That is how such halos are weighed. So: small grey galaxies pulled a
 // little out of shape, on every side and out to the edge of the picture, none before the disc, and
-// a few long arcs close to it. Drawn out far more than they really are.
+// a few longer ones close to it. Drawn out far more than they really are.
 //
 // They face the eye, as such arcs do wherever one stands, and they stand still.
 
@@ -17,10 +17,9 @@ import { light, ORDER, ribbons, SHARED, Workshop, type Part, type Shared } from 
 const ROUND = 0, DISC = 1, SMEAR = 2, ARC = 3;
 /** Placed by hand, so that on every window, also above the open list of a phone, some stand free
  *  on each side, and none on the upper lobe: how far from the middle, which way (degrees, 0 to
- *  the right, 90 up), how long, how wide in units, what it is, and how bright. The arcs first,
- *  some of them double. */
+ *  the right, 90 up), how long, how wide in units, what it is, and how bright. The arcs first. */
 const PLACED: ReadonlyArray<readonly [far: number, way: number, long: number, wide: number, kind: number, bright: number]> = [
-  [6.6, 131, 1.6, 0.13, ARC, 0.1], [6.9, 126, 0.7, 0.08, ARC, 0.06], [7.7, 36, 1.1, 0.1, ARC, 0.11], [6.6, -64, 1.6, 0.12, ARC, 0.1], [8.9, 176, 1.3, 0.13, ARC, 0.11], [9.0, -24, 1.7, 0.085, ARC, 0.14], [9.24, -21, 0.7, 0.065, ARC, 0.09], [7.2, -122, 1.0, 0.11, ARC, 0.12],
+  [6.6, 131, 1.0, 0.15, ARC, 0.1], [7.7, 36, 0.7, 0.115, ARC, 0.11], [6.6, -64, 1.0, 0.14, ARC, 0.1], [8.9, 176, 0.8, 0.15, ARC, 0.11], [9.0, -24, 1.05, 0.1, ARC, 0.14], [7.2, -122, 0.65, 0.125, ARC, 0.12],
   [8.4, 146, 0.62, 0.17, ROUND, 0.17], [8.8, 60, 0.95, 0.13, DISC, 0.17], [7.5, 110, 0.5, 0.1, SMEAR, 0.14], [9.0, 8, 0.75, 0.2, SMEAR, 0.13], [8.7, 205, 0.6, 0.1, DISC, 0.19], [8.0, -98, 0.7, 0.18, ROUND, 0.14], [8.8, -45, 0.42, 0.13, ROUND, 0.2],
   [9.4, -139, 1.0, 0.15, DISC, 0.16], [10.4, 25, 0.5, 0.15, ROUND, 0.21], [10.6, 158, 0.9, 0.2, SMEAR, 0.13], [10.2, 97, 0.8, 0.11, DISC, 0.15], [11.2, 71, 0.36, 0.11, ROUND, 0.2], [11.3, -9, 0.7, 0.12, DISC, 0.17], [10.6, -77, 0.5, 0.17, ROUND, 0.13], [11.8, 121, 0.62, 0.14, SMEAR, 0.15],
 ];
@@ -51,7 +50,7 @@ void main() {
   vAt = vec2(position.x * 2.0 - 1.0, position.y);
   vKind = vec3(aKind.z, max(1.0, half_ * unitAt(at.w) / side), fract(aArc.y * 7.3));
   // Until the last have come all have more light than they will keep, or nobody would see it.
-  float swell = (3.8 - 2.8 * smoothstep(0.6, 1.0, uThere)) * uOutside;
+  float swell = (3.8 - 2.8 * smoothstep(0.7, 1.0, uThere)) * uOutside;
   vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.78), aKind.x) * aArc.w * come * swell * (1.0 + 2.0 * uLit[gl_InstanceID]);
   gl_Position = beside(at, on, position.y * side);
 }`;
@@ -63,10 +62,10 @@ void main() {
   vec2 p = clamp(vAt, -1.0, 1.0), round_ = vec2(p.x * vKind.y, p.y);
   float r2 = dot(p, p), edge = r2, light;
   if (vKind.x > 2.5) {
-    // One light, drawn out: as thick at its ends as in the middle, brighter in one place.
+    // One light, drawn out: it fades toward its ends and is brighter in one place.
     float past = max(0.0, abs(round_.x) - vKind.y + 1.0), there = p.x - 0.8 * (vKind.z - 0.5);
     edge = past * past + p.y * p.y;
-    light = 0.8 * exp(-3.5 * edge) * (1.0 - 0.8 * p.x * p.x) * (0.4 + 0.6 * exp(-5.0 * there * there));
+    light = 0.8 * exp(-3.5 * edge) * pow(max(0.0, 1.0 - p.x * p.x), 1.4) * (0.4 + 0.6 * exp(-5.0 * there * there));
   } else if (vKind.x > 1.5) {
     // Uneven, without a middle.
     vec2 off = p - vec2(0.4 * vKind.z - 0.3, 0.2);

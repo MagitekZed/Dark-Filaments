@@ -24,7 +24,7 @@ const SPEED = GALAXY_SPIN_RATE * COROTATION;
 /** So many seconds of its way are to be seen. */
 const TRAIL = 11;
 /** The light of a level's own trail while it is new. */
-const NEW = 0.45;
+const NEW = 0.27;
 /** Seconds after which every star is back where it began, against the disc. Each goes round a
  *  whole number of times until then, so that its phase can start over without a jump. */
 const ROUND = 3600;
@@ -39,7 +39,7 @@ varying vec3 vC;
 varying vec2 vAt;
 vec3 onCircle(float a) { return vec3(aOrbit.x * cos(a), aOrbit.z, aOrbit.x * sin(a)); }
 void main() {
-  float there = comes(aLight.w) * (1.0 + aTrail.y * sqrt(isNew(aLight.w))) * uOutside;
+  float there = comes(aLight.w) * mix(stirred(1.0), 1.0 + aTrail.y, sqrt(isNew(aLight.w))) * uOutside;
   gl_Position = NOWHERE;
   if (there <= 0.0) return;
   float head = aOrbit.y - fract(uRound * aOrbit.w) * 6.283185, a = head + (1.0 - position.x) * uLength / aOrbit.x;
@@ -72,11 +72,11 @@ export function createRotation(shared: Shared): Part {
     const r = own ? 2.9 + 2.7 * rand() : Math.sqrt(INNER ** 2 + rand() * (OUTER ** 2 - INNER ** 2)), against = SPEED / r - GALAXY_SPIN_RATE;
     const high = gaussian(rand) * 0.05, { orbits, lights, trails } = sides[own || high > 0 ? 1 : 0];
     orbits.push(r, rand() * Math.PI * 2, own ? Math.abs(high) : high, Math.round((against * ROUND) / (2 * Math.PI)));
-    const bright = (level === 1 ? 0.09 + 0.2 * rand() ** 2 : own ? 0.07 + 0.17 * rand() ** 2.5 : band ? 0.012 + 0.012 * rand() : 0.016 + 0.05 * rand() ** 4) * Math.min(1, discLight(r) / 0.3);
+    const bright = (level === 1 ? 0.054 + 0.12 * rand() ** 2 : own ? 0.042 + 0.1 * rand() ** 2.5 : band ? 0.007 + 0.007 * rand() : 0.01 + 0.03 * rand() ** 4) * Math.min(1, discLight(r) / 0.3);
     const old = rand() < (r < 3.2 ? 0.8 : 0.4), kept = (old ? 0.75 : 1) * bright;
     lights.push(...linear(old ? (rand() < 0.5 ? '#ecceaa' : '#dfb896') : rand() < 0.6 ? '#8aabff' : '#a9bff5', kept), level);
     // Every level's own one begins equally clear, whatever it keeps.
-    trails.push(band ? 0.04 + 0.05 * rand() : clear ? 0.015 + 0.009 * rand() : 0.009 + 0.01 * rand() ** 2, own ? NEW / kept - 1 : clear ? 3 : 1.5, rand() * 6.28);
+    trails.push(band ? 0.076 + 0.095 * rand() : clear ? 0.028 + 0.017 * rand() : 0.017 + 0.019 * rand() ** 2, own ? NEW / kept - 1 : clear ? 3 : 1.5, rand() * 6.28);
   });
   const m = light(VERTEX, FRAGMENT, { ...shared, uShown, uRound, uLength: { value: SPEED * TRAIL } });
   // Those below the middle of the disc shine through its dust.

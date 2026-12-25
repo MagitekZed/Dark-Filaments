@@ -165,14 +165,14 @@ void main() {
   vec2 two = armGlow(far, ${f(ARM_ENDS[1])}, farDensity(far.y), 0.43);
   vec2 arms = one + two;
   float dimmer = 1.0 / (1.0 + 4.0 * arms.y * disc + 3.0 * exp(-r * r));
-  vec3 c = tint * mottle * (1.0 + ownColor(tint) * (1.35 * wave + 2.0 * touched.x + 0.5 * touched.y) * dimmer);
+  vec3 c = tint * mottle * (1.0 + ownColor(tint) * (1.35 * wave + 4.6 * touched.x + 1.0 * touched.y) * dimmer);
   // A bar is made of the disc's own stars: it leaves its surroundings thinner.
   c *= 1.0 - 0.5 * uBar * (1.0 - smoothstep(1.7, 2.7, r));
 
   // ── the two arms ──
   float lift = mix(1.0, 0.55, clamp((r - 2.6) / 3.4, 0.0, 1.0));
   c += ${color(0xd8d4d6)} * arms.x * 0.62 * lift;
-  vec3 young = vec3(1.0) + ownColor(${color(0x9db8ee)}) * (1.9 * wave + 2.3 * touched.y) * dimmer;
+  vec3 young = vec3(1.0) + ownColor(${color(0x9db8ee)}) * (2.2 * wave + 1.5 * touched.x + 4.2 * touched.y) * dimmer;
   c += ${color(0x9db8ee)} * arms.y * 0.8 * lift * young;
 
   // ── the broken arms between them, and stray patches of young light ──
@@ -352,7 +352,9 @@ void main() {
   if (uAnswers <= 0.0) return;
   vec4 touched = touchedAt(position.xz);
   float pink = step(vC.g, 0.35 * vC.r);
-  vC *= 1.0 + ownColor(vC) * (uAnswer * mix(0.45, 1.0, smoothstep(2.0, 4.2, length(position.xz))) * waveAt(position) + 1.6 * touched.x + 1.6 * touched.y * (1.0 - 0.7 * pink) + 2.4 * touched.z * pink);
+  vC *= 1.0 + ownColor(vC) * (uAnswer * mix(0.45, 1.0, smoothstep(2.0, 4.2, length(position.xz))) * waveAt(position) + 3.0 * touched.x + 3.2 * touched.y * (1.0 - 0.7 * pink) + 5.0 * touched.z * pink);
+  // Under the finger their glow gets wider, too, or one would not see at once which place it is.
+  gl_PointSize *= 1.0 + 0.5 * min(1.0, 0.8 * touched.x + touched.y + 1.3 * touched.z * pink);
 }`;
 /** Stars of the bulge and bar: position is in blob sizes, aBlob says which. */
 export const VS_CORE_POINT = /* glsl */ `

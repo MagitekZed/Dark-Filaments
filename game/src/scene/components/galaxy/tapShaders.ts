@@ -48,6 +48,8 @@ vec4 touchedAt(vec2 at) {
     if (t.z <= 0.0) continue;
     float r = length(t.xy), out_ = 0.5 * log(max(dot(at, at), 1e-4) / (r * r)), round_ = atan(at.y * t.x - at.x * t.y, dot(at, t.xy));
     vec2 d = r * vec2(round_ * ${f(Math.cos(ARM.pitch))} + out_ * ${f(Math.sin(ARM.pitch))}, out_ * ${f(Math.cos(ARM.pitch))} - round_ * ${f(Math.sin(ARM.pitch))});
+    // A region is small, and dust gets darker: the arm around them answers, too.
+    if (t.w > 1.5) light.y += (t.w < 2.5 ? 0.6 : 1.0) * t.z * exp(-dot(d / vec2(0.9, 0.55), d / vec2(0.9, 0.55)));
     d /= t.w < 0.5 ? vec2(1.2, 0.65) : t.w < 1.5 ? vec2(0.95, 0.42) : t.w < 2.5 ? vec2(0.24) : vec2(0.62, 0.17);
     float here = t.z * exp(-dot(d, d));
     light += here * vec4(t.w < 0.5, t.w > 0.5 && t.w < 1.5, t.w > 1.5 && t.w < 2.5, t.w > 2.5);

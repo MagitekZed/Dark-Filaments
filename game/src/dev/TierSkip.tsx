@@ -68,7 +68,8 @@ export function TierSkip() {
       <p style={note}>
         Plays the real game through in one go (60 taps a minute, buying everything),
         so you arrive with what a player would have. Finish this tier stops at the
-        Consolidate button, for watching the tier-up. Going back starts a new universe.
+        Consolidate button, for watching the tier-up; the last tier has no button yet, and
+        T5 takes about 17 seconds. Going back starts a new universe.
       </p>
     </div>
   );

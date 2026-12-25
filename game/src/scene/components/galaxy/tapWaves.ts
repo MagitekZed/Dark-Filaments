@@ -1,7 +1,7 @@
 // galaxy/tapWaves.ts — the light that runs out through the disc from where it is tapped. PURE.
 //
-// A real disc rings, too: the stars of ours still carry a wave from the last passage of the
-// Sagittarius Dwarf (Antoja 2018). Here it is light alone, and nothing is moved by it.
+// A real disc rings, too: the stars of ours still carry a wave, perhaps from the last passage of
+// the Sagittarius Dwarf (Antoja 2018). Here it is light alone, and nothing is moved by it.
 //
 // At most one new wave leaves in GAP seconds, so that a place is never lit more than about
 // twice a second, and none is cut off on its way. Quicker taps strengthen the newest one, to a
@@ -24,9 +24,9 @@ const RISES = 0.2;
 const GAP = 0.4;
 const BOOST = 0.04, MOST = 1.08;
 /** Of the light one wave has at its brightest, what all of them may have together. */
-const TOGETHER = 1.25;
+const TOGETHER = 1.1;
 /** How deep the front is, in units: a soft beginning and a longer end. */
-const AHEAD = 0.5, BEHIND = 1.0;
+const AHEAD = 0.35, BEHIND = 0.5;
 /** With less movement: how far around the place it is light, and for how long. */
 const AROUND = 1.0, LIGHT_FOR = 1.1;
 /** Two taps closer than this are one place then. */
@@ -119,7 +119,7 @@ export class DiscWaves {
     return this.out.some((o) => o.w > 0);
   }
 
-  /** The light of all of them at a place in the disc, as waveAt in part.ts has it. */
+  /** The light of all of them at a place in the disc, as waveAt in tapShaders.ts has it. */
   at(x: number, z: number): number {
     const { x: ahead, y: behind } = this.front;
     return Math.min(1, this.out.reduce((sum, o) => {

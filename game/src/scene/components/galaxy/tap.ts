@@ -2,7 +2,7 @@
 // through the disc from there. What is touched and how it answers: tapTouches.ts. The waves:
 // tapWaves.ts. How the disc shows both: tapShaders.ts.
 //
-// The parts around the disc light up by themselves as a wave passes (waveAt in part.ts), and
+// The parts around the disc light up by themselves as a wave passes (waveAt in tapShaders.ts), and
 // where they are touched (Touchable there).
 //
 // The view goes to the center by itself after a single tap there (flight/index.tsx). So all of
@@ -111,7 +111,8 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
       }
       const from = hit && Math.hypot(hit.x, hit.z) < EDGE ? hit : nearestPlace(under);
       if (touched.what === 'around') lights[touched.of][touched.light].held = HELD;
-      answers.answer(touched, from);
+      // The disc answers behind a small galaxy, too, but not when that stands in the black sky.
+      if (touched.what !== 'around' || from === hit) answers.answer(touched, from);
       waves.tap(from.x, from.z, from === hit ? 1 : QUIET);
     },
     update(frame) {

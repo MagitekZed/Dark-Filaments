@@ -34,6 +34,12 @@ export function acrossArm(arm: number, x: number, z: number): { n: number; r: nu
   const s = (ARM.r0 - r / ARM_IN_GALAXY.scale) / Math.sin(ARM.pitch);
   return { n: n - 0.38 * Math.sin(s * 0.085 + 1.3) - 0.22 * Math.sin(s * 0.21 + 2.2), r };
 }
+/** Whether a place lies in one of the two main arms. */
+const inMainArm = (n: number, r: number, arm: number) => r > 2.2 && r < ARM_ENDS[arm] && n > -0.8 && n < 1.7;
+const onMainArm = (x: number, z: number): boolean => [0, 1].some((arm) => {
+  const { n, r } = acrossArm(arm, x, z);
+  return inMainArm(n, r, arm);
+});
 /** Whether one of the two broken arms passes here. */
 function onBrokenArm(x: number, z: number): boolean {
   const L = Math.log(Math.max(Math.hypot(x, z), 0.02)), a = Math.atan2(z, x), r = Math.exp(L);
@@ -119,9 +125,8 @@ export function whatIsTouched(eye: PerspectiveCamera, width: number, height: num
   if (region && nearest < 0.35 * miss) return { what: 'region', region };
   for (const arm of [0, 1]) {
     const at = acrossArm(arm, hit.x, hit.z);
-    if (at.r < 2.2 || at.r > ARM_ENDS[arm]) continue;
-    if (at.r < 5.2 && Math.abs(at.n - dustAcross(arm, at.r)) < 0.2 + (0.2 * miss) / (ARM.sigma * at.r)) return { what: 'dust', arm };
-    if (at.n > -0.8 && at.n < 1.7) return { what: 'arm' };
+    if (at.r > 2.2 && at.r < 5.2 && Math.abs(at.n - dustAcross(arm, at.r)) < 0.2 + (0.2 * miss) / (ARM.sigma * at.r)) return { what: 'dust', arm };
+    if (inMainArm(at.n, at.r, arm)) return { what: 'arm' };
   }
   return { what: onBrokenArm(hit.x, hit.z) ? 'arm' : 'disc' };
 }
@@ -139,7 +144,7 @@ const SAME = [0.9, 0.7, 0.25, 0.6];
 /** How many places can answer at once. */
 export const PLACES = 6;
 /** Of the light one place has, what all of them may have together. */
-const TOGETHER = 1.5;
+const TOGETHER = 1.05;
 /** The light on its way along the bar: units a second, and how much of the bar it covers. */
 const RUNS = 2.6, RUN_DEEP = 0.42, RUN_GAP = 0.45;
 
@@ -170,7 +175,12 @@ export class DiscAnswers {
   /** @param at the place in the disc it was tapped at, or the nearest one */
   answer(touch: Touch, at: Vector3): void {
     switch (touch.what) {
-      case 'center': case 'globular': case 'sgrB2': case 'dwarf': return hold(this[touch.what]);
+      case 'center': return hold(this.center);
+      // Small things: the disc around them lights up as well, or one would hardly see it.
+      case 'globular': case 'sgrB2': case 'dwarf':
+        hold(this[touch.what]);
+        return this.around(at);
+      case 'around': return this.around(at);
       case 'region': return void this.hold(KIND.region, touch.region.x, touch.region.z);
       case 'bar': return this.run(at);
       case 'dust': {
@@ -185,6 +195,10 @@ export class DiscAnswers {
       case 'arm': return void this.hold(KIND.arm, at.x, at.z);
       case 'disc': case 'beside': return void this.hold(KIND.disc, at.x, at.z);
     }
+  }
+
+  private around({ x, z }: Vector3): void {
+    this.hold(onMainArm(x, z) || onBrokenArm(x, z) ? KIND.arm : KIND.disc, x, z);
   }
 
   /** Lights a place. Returns its slot if it was dark before. */

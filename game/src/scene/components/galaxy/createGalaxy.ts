@@ -107,7 +107,7 @@ const BORN_FOR = 2.6;
 /** Stars that light in tapped dust come out of it red and turn blue-white. */
 const RED = [1.9, 0.27, 0.09] as const, BLUE = [1.2, 1.6, 2.5] as const;
 /** Of the light a tap sends through the bulge and the bar, how much each color gets: amber. */
-const AMBER = [0.55, 0.3, 0.02] as const;
+const AMBER = [0.75, 0.42, 0.03] as const;
 
 export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   const group = new THREE.Group();

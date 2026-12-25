@@ -1,8 +1,8 @@
 // galaxy/fermiBubbles.ts — Fermi Bubbles: two lobes above and below the middle.
 //
-// Found in gamma rays in 2010: about 10 kpc high and 3 to each side (Su 2010; Sarkar 2024).
-// An outburst at the center blew them some millions of years ago. No eye can see them, so they
-// are thin and pale. There is no jet in them.
+// Found in gamma rays in 2010: 8 to 10 kpc high and 3 to each side (Su 2010; Sarkar 2024). Here
+// they have the 10. Something at the center raised them some millions of years ago; what it was is
+// open. No eye can see them, so they are thin and pale. There is no jet in them.
 //
 // Each is a cloud and not a thing with a skin: the light of its gas is added up along the line
 // of sight. It is densest where it left the center, narrow there, and opens upward in streams.
@@ -42,7 +42,7 @@ const FRAGMENT = /* glsl */ `
 #define HIGH ${LOBE.high.toFixed(2)}
 uniform sampler2D uNoise;
 uniform vec3 uColor;
-uniform float uGain, uLit[2];
+uniform float uGain, uBelow, uLit[2];
 varying vec3 vP, vEye;
 float open(float t) { return ${FOOT.toFixed(2)} + ${(LOBE.wide - FOOT).toFixed(2)} * pow(sin(clamp(t / ${FULL.toFixed(2)}, 0.0, 1.0) * 1.5708), ${FLARE.toFixed(2)}); }
 float hill(float x) { return exp(-x * x); }
@@ -67,13 +67,13 @@ void main() {
     vec2 q = (beside + along * u) / wide;
     // Its clouds are drawn out where it is narrow, and open with it.
     vec4 n = texture2D(uNoise, 0.2 * q + side * vec2(0.55, 0.9) + h * (0.02 + 0.012 * h) * vec2(0.5, 0.85));
-    float m = length(vec2(length(q), 0.75 * max(0.0, t - ${FULL.toFixed(2)}) / ${(1 - FULL).toFixed(2)})), r = m + (0.15 + 0.35 * t) * (n.b - 0.5);
+    float m = length(vec2(length(q), 0.75 * max(0.0, t - ${FULL.toFixed(2)}) / ${(1 - FULL).toFixed(2)})), r = m + (0.15 + 0.18 * t) * (n.b - 0.5);
     float body = (1.0 - smoothstep(0.5 * smoothstep(0.0, 0.45, t), 1.15, r)) * (1.0 - smoothstep(1.0, 1.35, m));
     // Low down its walls are denser than its middle, one more than the other. Higher up two
     // stretches of them can be told from the clouds, a longer and a shorter one.
     float seenLeft = q.x / max(length(q), 0.01), low = exp(-t / 0.17) * smoothstep(-0.04, 0.1, t);
     float wall = 20.0 * hill((r - 0.8) / 0.3) * (0.75 + 0.25 * side * seenLeft) * low;
-    if (side > 0.0) wall += 1.0 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.86) / 0.24) + 1.9 * hill((t - 0.66) / 0.1) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.15);
+    if (side > 0.0) wall += 1.0 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.86) / 0.24) + 1.2 * hill((t - 0.64) / 0.17) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.2);
     sum += (body * (0.08 + 1.3 * smoothstep(0.3, 0.8, n.r)) * (smoothstep(0.0, 0.3, t) * (side > 0.0 ? 1.2 : 0.4) + 2.0 * low) + wall);
   }
   // Finer clouds, and low down streams that fan out.
@@ -81,18 +81,22 @@ void main() {
   float fine = texture2D(uNoise, vec2(across * 0.34 + 0.2 * side, 0.45) + h0 * (0.05 + 0.02 * h0) * vec2(0.25, 1.0)).b;
   float fan = texture2D(uNoise, vec2(across * 0.3 + 0.37 * side + 0.012 * h0, h0 * 0.04 + 0.77)).r;
   sum *= 0.6 + 0.9 * fine + 1.8 * (smoothstep(0.3, 0.7, fan) - 0.35) * exp(-3.0 * max(0.0, h0 / HIGH));
-  // The one behind the disc is thinner: most of it lies under brighter things.
-  gl_FragColor = vec4(uColor * sum * dt * uGain * (side > 0.0 ? 1.0 + 1.4 * uLit[0] : 0.65 + 1.0 * uLit[1]), 1.0);
+  // The one behind the disc is thinner, but not on its way: most of it lies under brighter things,
+  // and one should see two of them leave.
+  gl_FragColor = vec4(uColor * sum * dt * uGain * (side > 0.0 ? 1.0 + 1.4 * uLit[0] : uBelow + 1.0 * uLit[1]), 1.0);
 }`;
 
+/** Of the light of the upper one, what the lower one keeps. */
+const BELOW = 0.65;
+
 export function createFermiBubbles(shared: Shared): Part {
-  const shop = new Workshop('fermi-bubbles'), uGrown = { value: 1 }, uGain = { value: 0 }, lit = { value: [0, 0] };
+  const shop = new Workshop('fermi-bubbles'), uGrown = { value: 1 }, uGain = { value: 0 }, uBelow = { value: BELOW }, lit = { value: [0, 0] };
   const outline = Array.from({ length: 25 }, (_, i) => {
     const t = ROOM.high * (i / 24) ** 1.2;
     return new THREE.Vector2(ROOM.wide * lobeRadius(t, ROOM.high), t * LOBE.high);
   });
   const above = new THREE.LatheGeometry(outline, 24), below = above.clone().rotateX(Math.PI);
-  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uLit: lit, uColor: { value: new THREE.Color(...linear('#cabfe4', 0.0069)) } }, THREE.FrontSide);
+  const m = light(VERTEX, FRAGMENT, { ...shared, uGrown, uGain, uBelow, uLit: lit, uColor: { value: new THREE.Color(...linear('#cabfe4', 0.0069)) } }, THREE.FrontSide);
   shop.add(new THREE.Mesh(below, m), ORDER.lobeBelow);
   shop.add(new THREE.Mesh(above, m), ORDER.lobeAbove);
   const spots = [1, -1].flatMap((side, light) => [0.3, 0.55, 0.8].map((t) => ({ at: new THREE.Vector3(0, side * t * LOBE.high, 0), reach: lobeRadius(t), light })));
@@ -102,6 +106,7 @@ export function createFermiBubbles(shared: Shared): Part {
       const { now } = look.bubbles, ease = 1 - (1 - now) ** 3;
       uGrown.value = still ? 1 : 0.12 + 0.88 * ease;
       // On its way it has more light than it will keep, or nobody would see it leave.
+      uBelow.value = BELOW + 5.5 * now * (1 - now);
       uGain.value = (still ? now : Math.min(1, now * 4)) * (1 + 6 * now * (1 - now)) * shared.uOutside.value;
     },
   };

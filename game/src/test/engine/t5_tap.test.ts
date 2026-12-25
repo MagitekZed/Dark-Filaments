@@ -82,6 +82,17 @@ describe('DiscAnswers', () => {
     expect(answers.places.every((p) => p.z === 0)).toBe(true);
   });
 
+  it('lights the disc around a small thing as well, as an arm if it lies in one', () => {
+    const inArm = mainArmPoint(0, 4.4, 0.6, 0);
+    for (const [touch, place, kind] of [[{ what: 'globular' }, { x: 1.5, z: 0 }, 0], [{ what: 'dwarf' }, inArm, 1], [{ what: 'around', light: 0, of: 6 }, inArm, 1]] as const) {
+      const answers = new DiscAnswers();
+      answers.answer(touch, new THREE.Vector3(place.x, 0, place.z));
+      run(answers, 0.1);
+      expect(answers.places[0].z).toBeGreaterThan(0.7);
+      expect(answers.places[0].w).toBe(kind);
+    }
+  });
+
   it('never gets brighter than one tap makes it, however fast the taps', () => {
     const answers = new DiscAnswers();
     let most = 0;

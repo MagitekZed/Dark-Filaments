@@ -7,9 +7,11 @@
 // comes down farther out and behind, which is outward along the arm, over about a hundred million
 // years.
 //
-// Every level is one fountain over another pink region. Each is a handful of strands from one
-// narrow, bright foot. They part on the way up, fray into threads, and come down torn, pale and
-// blue-grey. The unevenness moves slowly along them, and with it one sees the gas go.
+// The first level brings four fountains, every other one more, each over another pink region. Each
+// is a handful of strands from one narrow, bright foot. They part on the way up, fray into threads,
+// turn pale and blue-grey, and give out torn, most of them before they are down again: finished
+// arches would look like hooks. The unevenness moves slowly along them, and with it one sees the
+// gas go.
 
 import * as THREE from 'three';
 import { gaussian, seeded } from '../seeded';
@@ -46,12 +48,12 @@ vec2 onScreen(float u) {
   return at.xy / at.w * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * uHalfH;
 }
 void main() {
-  float there = comes(aFoot.w) * (1.0 + aClock.z * isNew(aFoot.w)) * uOutside, u = position.x;
+  float there = comes(aFoot.w) * mix(stirred(0.8), 1.0 + aClock.z, isNew(aFoot.w)) * uOutside, u = position.x;
   gl_Position = NOWHERE;
   if (there <= 0.0) return;
   vec3 p = onArch(u), way = onArch(u + 0.01) - p;
   vec4 mv = modelViewMatrix * vec4(p, 1.0), at = projectionMatrix * mv, on = projectionMatrix * modelViewMatrix * vec4(p + way, 1.0);
-  float wide = (0.012 + aStrand.x * smoothstep(0.02, 0.75, u) + 0.03 * smoothstep(0.4, 1.0, u)) * unitAt(max(-mv.z, 11.0));
+  float wide = (0.022 + aStrand.x * smoothstep(0.02, 0.6, u) + 0.06 * smoothstep(0.3, 0.9, u)) * unitAt(max(-mv.z, 11.0));
   // Never wider than its own bend, or it would fold where it turns toward the eye.
   vec2 before = onScreen(u) - onScreen(u - 0.03), after = onScreen(u + 0.03) - onScreen(u);
   float bend = length(before) * length(after) * length(before + after) / max(2.0 * abs(before.x * after.y - before.y * after.x), 1e-3);
@@ -80,7 +82,7 @@ void main() {
   float threads = mix(1.0, 0.1 + 1.9 * smoothstep(0.4, 1.0, n.g), frayed);
   float torn = smoothstep(mix(-0.5, 0.2, u), mix(0.35, 0.95, u), slow.r);
   float light = (exp(-3.2 * across * across) - 0.04) * threads * torn;
-  light *= smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(vLight.z - 0.35, vLight.z, u)) * (1.0 - smoothstep(vLight.w - 0.2, vLight.w, u));
+  light *= smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(vLight.z - 0.65, vLight.z - 0.12, u)) * (1.0 - smoothstep(vLight.w - 0.2, vLight.w, u));
   // All strands lie over each other at the foot. Coming down it thins.
   light *= mix(mix(0.26, 0.8, smoothstep(0.05, 0.4, u)), 0.42, smoothstep(0.45, 0.85, u));
   vec3 c = mix(mix(uHot, uTop, smoothstep(0.0, 0.26, u + 0.25 * (n.b - 0.5))), uCold, smoothstep(0.35, 0.8, u + 0.4 * (slow.b - 0.5)));
@@ -113,8 +115,8 @@ export function createFountain(shared: Shared): Part {
     const { x, z, size } = feet[i % feet.length], r = Math.hypot(x, z);
     // The more stars are born below, the larger, and the first ones largest. Far out the disc
     // pulls the gas back less, and it goes higher.
-    const large = (0.5 + 0.55 * size) * (0.8 + 0.3 * rand()) * (1.7 - 0.75 * Math.min(1, i / 12));
-    const long = (1.5 + 0.7 * rand()) * large, high = (0.6 + 0.2 * rand()) * large * (0.2 + 0.2 * r);
+    const large = (0.5 + 0.55 * size) * (0.8 + 0.3 * rand()) * (2.0 - 1.05 * Math.min(1, i / 12));
+    const long = (1.5 + 0.7 * rand()) * large, high = (0.44 + 0.14 * rand()) * large * (0.2 + 0.2 * r);
     // A small one is a wisp. As bright as a large one it would be a little hook. All begin
     // equally clear.
     const wisp = Math.min(1, Math.max(0.5, large * 0.95 - 0.1));
@@ -125,9 +127,9 @@ export function createFountain(shared: Shared): Part {
       const veil = k < VEILS, stray = gaussian(rand), turn = 0.36 + 0.28 * stray, far = long * (0.45 + 0.6 * rand()) / (1 + 0.3 * Math.abs(stray));
       const out = Math.sin(turn) * far, back = Math.cos(turn) * far;
       foot.push(x + 0.014 * gaussian(rand), 0.02, z + 0.014 * gaussian(rand), level);
-      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), wisp * (veil ? 0.75 : 0.15 + 0.7 * rand() ** 3));
-      strand.push(veil ? (0.1 + 0.07 * rand()) * large : 0.01 + 0.04 * rand() ** 2, 0.8 + 0.4 * rand(), rand(), 0.16 * gaussian(rand));
-      clock.push(rounds, rand(), 4.5 / wisp - 1);
+      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), wisp * (veil ? 0.5 : 0.1 + 0.5 * rand() ** 3));
+      strand.push(veil ? (0.17 + 0.13 * rand()) * Math.min(large, 1.2) : 0.018 + 0.07 * rand() ** 2, 0.8 + 0.4 * rand(), rand(), 0.16 * gaussian(rand));
+      clock.push(rounds, rand(), 3.2 / wisp - 1);
     }
   });
   const m = light(VERTEX, FRAGMENT, {
