@@ -50,8 +50,8 @@ void main() {
   float side = max(aKind.y * unitAt(at.w), 1.6 * uDensity);
   vAt = vec2(position.x * 2.0 - 1.0, position.y);
   vKind = vec3(aKind.z, max(1.0, half_ * unitAt(at.w) / side), fract(aArc.y * 7.3));
-  // While it comes it has more light than it will keep.
-  float swell = (1.0 + 6.0 * come * (1.0 - come)) * uOutside;
+  // Until the last have come all have more light than they will keep, or nobody would see it.
+  float swell = (3.8 - 2.8 * smoothstep(0.6, 1.0, uThere)) * uOutside;
   vC = mix(vec3(0.80, 0.84, 0.94), vec3(0.94, 0.86, 0.78), aKind.x) * aArc.w * come * swell * (1.0 + 2.0 * uLit[gl_InstanceID]);
   gl_Position = beside(at, on, position.y * side);
 }`;

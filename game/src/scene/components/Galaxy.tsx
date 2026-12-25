@@ -31,7 +31,7 @@ const START_SPIN = Math.PI - ARM_IN_GALAXY.angle - 0.2;
 const MAX_DT = 0.1;
 
 // Seconds for each to arrive once bought.
-const ARRIVE = { bar: 8, ring: 4, sgrA: 9, sgrAFlownTo: 1.6 };
+const ARRIVE = { bar: 9, ring: 4, sgrA: 9, sgrAFlownTo: 1.6 };
 const RING_AT = 0.9;
 // How far into that of Sagittarius A* the center is quiet, and from where on the stars show.
 const QUIET_AT = 0.7, STARS_FROM = 0.4;
@@ -83,7 +83,8 @@ export function Galaxy() {
     const disc: GalaxyLook = {
       globular: levels['Globular Cluster'] ? 1 : 0,
       sgrB2: levels['Sagittarius B2'] ? 1 : 0,
-      bar: smootherstep(now.bar), ring: smootherstep(now.ring), sgrA: smootherstep((now.sgrA - STARS_FROM) / (1 - STARS_FROM)),
+      // It begins at once, or one would not see what the purchase did.
+      bar: 1 - (1 - now.bar) ** 2, ring: smootherstep(now.ring), sgrA: smootherstep((now.sgrA - STARS_FROM) / (1 - STARS_FROM)),
       nucleus: levels['Active Nucleus'] ? 1 - smootherstep(now.sgrA / QUIET_AT) : 0,
     };
     const bufferHeight = gl.domElement.height, sceneClock = clock.elapsedTime;
