@@ -3,22 +3,26 @@
 //
 // Many supernovae together blow it out at about 70 km/s. Around the Milky Way up to a tenth
 // of its hydrogen is on that way, spread some 1.6 kpc up (Marasco & Fraternali 2011), which is one
-// unit here: the arches are lower than the real ones. The gas leaves hot, cools, and comes down
-// farther out and behind, which is outward along the arm, over about a hundred million years.
+// unit here: the largest fountains go about as high, most are lower. The gas leaves hot, cools, and
+// comes down farther out and behind, which is outward along the arm, over about a hundred million
+// years.
 //
-// Low, soft arches over the largest pink regions. Gas is on all of the arch at any time, and a
-// slow, brighter stretch goes along it, each on its own clock. Every level is one strand of gas:
-// first an arch over another region, then beside those that are there.
+// Every level is one fountain over another pink region. Each is a handful of strands from one
+// narrow, bright foot. They part on the way up, fray into threads, and come down torn, pale and
+// blue-grey. The unevenness moves slowly along them, and with it one sees the gas go.
 
 import * as THREE from 'three';
 import { gaussian, seeded } from '../seeded';
 import { pinkRegions } from './galaxyBuffers';
-import { dots, light, linear, ORDER, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
+import { light, linear, ORDER, ribbons, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
 import { comesWith, TOP } from './t5Look';
 
-const FEET = 22, FIRST = 5, STRANDS = Math.max(60, TOP.fountain + FIRST - 1), PUFFS = 36;
-/** Seconds for the brighter stretch to go all the way. */
-const SLOWEST = 38, FASTEST = 26;
+/** Of the strands of each, the veils are wide and thin, the others narrow. */
+const FIRST = 4, FOUNTAINS = FIRST + TOP.fountain - 1, STRANDS = 13, VEILS = 3, PIECES = 24;
+/** Of the noise texture, along a strand: how much of it one sees at once. */
+const REACH = 0.28;
+/** Seconds for the gas to go all the way. It moves, and never races. */
+const SLOWEST = 80, FASTEST = 55;
 /** Seconds after which all of them are back where they began (as in rotation.ts). */
 const ROUND = 3600;
 
@@ -26,53 +30,75 @@ const VERTEX = /* glsl */ `
 ${SHARED}
 attribute vec4 aFoot; // where it rises, and the level it comes with
 attribute vec4 aOver; // how far it goes along x and z, how high, how bright
-attribute vec4 aPuff; // where on the arch, how far off it, how thick
-attribute vec2 aClock; // rounds in ROUND seconds, and where it begins
+attribute vec4 aStrand; // half its width at the top, where it gives out, its row of the noise, its bend
+attribute vec2 aClock; // rounds of the noise in ROUND seconds, and where it begins
 uniform float uRound, uStill;
-uniform vec3 uHot, uTop, uCold;
-varying vec3 vC;
+varying vec4 vAt; // along, across, how far the gas has gone, half its width
+varying vec4 vLight; // its light, its row, where it gives out, how far it has risen
+vec3 onArch(float u) {
+  // Steep at first, then carried away along the arm.
+  float over = u * (0.3 + 0.7 * u), side = aStrand.w * u * sin(4.0 * u + aStrand.z * 40.0);
+  return aFoot.xyz + vec3(aOver.x * over - aOver.y * side, 4.0 * aOver.z * u * (1.0 - u), aOver.y * over + aOver.x * side);
+}
+/** Where that is on the screen, in device pixels. */
+vec2 onScreen(float u) {
+  vec4 at = projectionMatrix * modelViewMatrix * vec4(onArch(u), 1.0);
+  return at.xy / at.w * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * uHalfH;
+}
 void main() {
-  float there = shown(aFoot.w) * uOutside, u = aPuff.x;
-  // A new one rises from its foot, the beginning of it at once.
-  float risen = mix(0.45 * comes(aFoot.w) + 0.75 * smoothstep(aFoot.w - 1.0, aFoot.w, uShown.y), 1.2, uStill);
+  float there = comes(aFoot.w) * (1.0 + 3.0 * isNew(aFoot.w)) * uOutside, u = position.x;
   gl_Position = NOWHERE;
-  there *= 1.0 - smoothstep(risen - 0.2, risen, u);
   if (there <= 0.0) return;
-  vec3 p = aFoot.xyz + vec3(aOver.x * u, 4.0 * aOver.z * u * (1.0 - u), aOver.y * u);
-  p += vec3(aPuff.y, 0.6 * aPuff.z, aPuff.z) * (0.3 + 0.7 * smoothstep(0.0, 0.6, u));
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  float size = (0.13 + 0.13 * smoothstep(0.0, 0.8, u)) * unitAt(max(-mv.z, 11.0));
-  vec3 c = mix(mix(uHot, uTop, smoothstep(0.05, 0.45, u)), uCold, smoothstep(0.5, 0.95, u));
-  float clock = fract(uRound * aClock.x + aClock.y), stretch = (u - (1.6 * clock - 0.3)) / 0.2;
-  float light = smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.7, 1.0, u));
-  light *= mix(0.45 + 0.75 * exp(-stretch * stretch), 0.5 + 0.4 * sin(6.283 * clock), uStill);
-  // Seen from its end an arch lies one puff over the other: as much light to a pixel as from the side.
-  vec3 way = vec3(aOver.x, 4.0 * aOver.z * (1.0 - 2.0 * u), aOver.y);
-  light *= clamp(1.25 * length((modelViewMatrix * vec4(way, 0.0)).xy) / length(way), 0.2, 1.0);
-  vC = c * aPuff.w * aOver.w * light * there * (1.0 + 1.5 * waveAt(aFoot.xyz));
-  gl_PointSize = max(size, 2.0 * uDensity);
-  gl_Position = projectionMatrix * mv;
+  vec3 p = onArch(u), way = onArch(u + 0.01) - p;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0), at = projectionMatrix * mv, on = projectionMatrix * modelViewMatrix * vec4(p + way, 1.0);
+  float wide = (0.012 + aStrand.x * smoothstep(0.02, 0.75, u) + 0.03 * smoothstep(0.4, 1.0, u)) * unitAt(max(-mv.z, 11.0));
+  // Never wider than its own bend, or it would fold where it turns toward the eye.
+  vec2 before = onScreen(u) - onScreen(u - 0.03), after = onScreen(u + 0.03) - onScreen(u);
+  float bend = length(before) * length(after) * length(before + after) / max(2.0 * abs(before.x * after.y - before.y * after.x), 1e-3);
+  float drawn = max(min(wide, 0.5 * bend), 0.8 * uDensity);
+  // Seen from its end a strand lies over itself: as much light to a pixel as from the side.
+  float turned = clamp(1.25 * length((modelViewMatrix * vec4(way, 0.0)).xy) / length(way), 0.15, 1.0);
+  float clock = fract(uRound * aClock.x + aClock.y);
+  vLight = vec4(aOver.w * there * turned * min(1.0, wide / drawn) * (1.0 + 1.5 * waveAt(p)), aStrand.z, aStrand.y, 0.0);
+  // With less movement nothing goes along it: it brightens and dims.
+  vLight.x *= mix(1.0, 0.85 + 0.25 * sin(6.283 * 3.0 * clock), uStill);
+  // A new one rises from its foot, the beginning of it at once.
+  vLight.w = mix(0.45 * comes(aFoot.w) + 0.75 * smoothstep(aFoot.w - 1.0, aFoot.w, uShown.y), 1.2, uStill);
+  vAt = vec4(position.xy, mix(clock, aClock.y, uStill), aStrand.x);
+  gl_Position = beside(at, on, position.y * 1.5 * drawn);
 }`;
 const FRAGMENT = /* glsl */ `
-varying vec3 vC;
+uniform sampler2D uNoise;
+uniform vec3 uHot, uTop, uCold;
+varying vec4 vAt, vLight;
 void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float d = dot(c, c) * 4.0;
-  if (d > 1.0) discard;
-  gl_FragColor = vec4(vC * (exp(-d * 3.2) - 0.0408), 1.0);
+  float u = clamp(vAt.x, 0.0, 1.0), across = clamp(vAt.y, -1.0, 1.0);
+  vec4 n = texture2D(uNoise, vec2(${REACH} * u - vAt.z, vLight.y + 0.5 * vAt.w * across));
+  vec4 slow = texture2D(uNoise, vec2(${REACH} * u - vAt.z, vLight.y + 0.37 + 0.2 * vAt.w * across));
+  // Whole at the foot, threads higher up, torn where it comes down.
+  float frayed = smoothstep(0.08, 0.5, u);
+  float threads = mix(1.0, 0.1 + 1.9 * smoothstep(0.4, 1.0, n.g), frayed);
+  float torn = smoothstep(mix(-0.5, 0.2, u), mix(0.35, 0.95, u), slow.r);
+  float light = (exp(-3.2 * across * across) - 0.04) * threads * torn;
+  light *= smoothstep(0.0, 0.03, u) * (1.0 - smoothstep(vLight.z - 0.35, vLight.z, u)) * (1.0 - smoothstep(vLight.w - 0.2, vLight.w, u));
+  // All strands lie over each other at the foot. Coming down it thins.
+  light *= mix(mix(0.26, 0.8, smoothstep(0.05, 0.4, u)), 0.42, smoothstep(0.45, 0.85, u));
+  vec3 c = mix(mix(uHot, uTop, smoothstep(0.0, 0.26, u + 0.25 * (n.b - 0.5))), uCold, smoothstep(0.35, 0.8, u + 0.4 * (slow.b - 0.5)));
+  gl_FragColor = vec4(c * light * vLight.x, 1.0);
 }`;
 
-/** Where they stand: over the largest regions, none close beside another. The first ones are far
- *  out and far apart, where the arms are dimmer and an arch stands out. */
+/** Where they stand: over the largest regions, none close beside another. The first ones are large,
+ *  far apart and far out, where the arms are dimmer and a fountain stands out. */
 export function fountainFeet(): Array<{ x: number; z: number; size: number }> {
   const feet: Array<{ x: number; z: number; size: number }> = [];
-  for (let apart = 0.8; feet.length < FEET && apart > 0.05; apart *= 0.7) {
+  for (let apart = 0.8; feet.length < FOUNTAINS && apart > 0.05; apart *= 0.7) {
     for (const p of pinkRegions()) {
-      if (feet.length < FEET && feet.every((f) => Math.hypot(f.x - p.x, f.z - p.z) > apart)) feet.push(p);
+      if (feet.length < FOUNTAINS && feet.every((f) => Math.hypot(f.x - p.x, f.z - p.z) > apart)) feet.push(p);
     }
   }
   const distance = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
-  const left = feet.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z)), first = left.splice(0, 1);
+  const weight = (p: { x: number; z: number; size: number }) => p.size * Math.hypot(p.x, p.z);
+  const left = feet.sort((a, b) => weight(b) - weight(a)), first = left.splice(0, 1);
   while (left.length) {
     const apart = left.slice(0, 7).map((p) => Math.min(...first.map((f) => distance(f, p))));
     first.push(...left.splice(apart.indexOf(Math.max(...apart)), 1));
@@ -82,27 +108,31 @@ export function fountainFeet(): Array<{ x: number; z: number; size: number }> {
 
 export function createFountain(shared: Shared): Part {
   const shop = new Workshop('galactic-fountain'), rand = seeded(409), uShown = shownUniform(), uStill = { value: 0 }, uRound = { value: 0 };
-  const position: number[] = [], foot: number[] = [], over: number[] = [], puff: number[] = [], clock: number[] = [], feet = fountainFeet();
-  comesWith('fountain', FIRST, STRANDS).forEach((level, i) => {
-    const { x, z, size } = feet[i % FEET], beside = Math.floor(i / FEET), r = Math.hypot(x, z);
-    // Outward along the arm, which is back: the disc turns toward decreasing angle.
-    const long = (1.15 + 0.6 * rand()) * (1 - 0.1 * beside), turn = 0.36 + (beside ? 0.45 * (rand() - 0.5) : 0), out = Math.sin(turn) * long, back = Math.cos(turn) * long;
-    const high = (0.3 + 0.12 * size + 0.1 * rand()) * (1 - 0.12 * beside), bright = beside ? 0.55 : i < 9 ? 1.2 : 1;
-    const rounds = Math.round(ROUND / (FASTEST + (SLOWEST - FASTEST) * rand())), begins = (i * 0.618034 + 0.3) % 1;
-    for (let k = 0; k < PUFFS; k++) {
-      position.push(0, 0, 0);
-      foot.push(x + beside * 0.05 * gaussian(rand), 0.02, z + beside * 0.05 * gaussian(rand), level);
-      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high, bright);
-      puff.push((k + rand()) / PUFFS, gaussian(rand) * 0.035, gaussian(rand) * 0.035, 0.45 + 0.7 * rand() ** 2);
-      clock.push(rounds, begins);
+  const foot: number[] = [], over: number[] = [], strand: number[] = [], clock: number[] = [], feet = fountainFeet();
+  comesWith('fountain', FIRST, FOUNTAINS).forEach((level, i) => {
+    const { x, z, size } = feet[i % feet.length], r = Math.hypot(x, z);
+    // The more stars are born below, the larger, and the first ones largest. Far out the disc pulls the gas back less, and it
+    // goes higher.
+    const large = (0.5 + 0.55 * size) * (0.8 + 0.3 * rand()) * (1.7 - 0.75 * Math.min(1, i / 12));
+    const long = (1.5 + 0.7 * rand()) * large, high = (0.6 + 0.2 * rand()) * large * (0.2 + 0.2 * r);
+    const rounds = Math.max(1, Math.round((ROUND * REACH) / (FASTEST + (SLOWEST - FASTEST) * rand())));
+    for (let k = 0; k < STRANDS; k++) {
+      // Outward along the arm, which is back: the disc turns toward decreasing angle. Some of it
+      // is blown other ways, and not as far.
+      const veil = k < VEILS, stray = gaussian(rand), turn = 0.36 + 0.28 * stray, far = long * (0.45 + 0.6 * rand()) / (1 + 0.3 * Math.abs(stray));
+      const out = Math.sin(turn) * far, back = Math.cos(turn) * far;
+      foot.push(x + 0.014 * gaussian(rand), 0.02, z + 0.014 * gaussian(rand), level);
+      over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), veil ? 0.75 : 0.15 + 0.7 * rand() ** 3);
+      strand.push(veil ? (0.1 + 0.07 * rand()) * large : 0.01 + 0.04 * rand() ** 2, 0.8 + 0.4 * rand(), rand(), 0.16 * gaussian(rand));
+      clock.push(rounds, rand());
     }
   });
   const m = light(VERTEX, FRAGMENT, {
     ...shared, uShown, uStill, uRound,
-    uHot: { value: new THREE.Color(...linear('#ff86ac', 0.2)) }, uTop: { value: new THREE.Color(...linear('#e0b4c8', 0.13)) }, uCold: { value: new THREE.Color(...linear('#a3afd0', 0.11)) },
+    uHot: { value: new THREE.Color(...linear('#ff7ba2', 0.3)) }, uTop: { value: new THREE.Color(...linear('#d2b6c8', 0.3)) }, uCold: { value: new THREE.Color(...linear('#a2b0d0', 0.28)) },
   });
-  shop.add(new THREE.Points(dots({
-    position: { size: 3, values: position }, aFoot: { size: 4, values: foot }, aOver: { size: 4, values: over }, aPuff: { size: 4, values: puff }, aClock: { size: 2, values: clock },
+  shop.add(new THREE.Mesh(ribbons(foot.length / 4, PIECES, {
+    aFoot: { size: 4, values: foot }, aOver: { size: 4, values: over }, aStrand: { size: 4, values: strand }, aClock: { size: 2, values: clock },
   }), m), ORDER.fountain);
   return {
     object: shop.group, goesWith: 'disc', dispose: shop.dispose,
