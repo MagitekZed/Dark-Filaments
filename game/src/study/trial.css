@@ -55,3 +55,4 @@ canvas { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
   .t6-list-open #controls > :not(#next, #menu, #hide, #note, #show) { display: none; }
   .t6-hidden #controls > :not(#show) { display: none !important; }
 }
+.t6-bare #controls { display: none; }

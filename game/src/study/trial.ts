@@ -85,11 +85,13 @@ function silence(ms = 900): void { due.length = 0; line = null; say.leave(ms); }
 function fixed(of: 'arrival' | 'Andromeda'): Fixed {
   const [w, h] = [innerWidth, innerHeight], phone = h > w;
   if (of === 'arrival') return h < 500 ? { x: w / 2, y: 0.6 * h, widest: 560 } : phone ? { x: w / 2, y: 0.565 * h, widest: Math.min(560, w - 44) } : { x: w / 2, y: 0.592 * h, widest: Math.min(860, w - 80) };
-  return h < 500 ? { x: 0.6 * w, y: 0.64 * h, widest: 420 } : phone ? { x: 0.495 * w, y: 0.527 * h, lean: 0, widest: 0.47 * w } : { x: 0.6 * w, y: 0.66 * h, widest: Math.min(620, 0.42 * w) };
+  if (phone) { const { scale, y } = roomOver(cover().bottom); return { x: 0.495 * w, y: 0.527 * h * scale + y, lean: 0, widest: 0.47 * w }; }
+  return h < 500 ? { x: 0.6 * w, y: 0.64 * h, widest: 420 } : { x: 0.6 * w, y: 0.66 * h, widest: Math.min(620, 0.46 * w), sentences: true };
 }
 /** A ring of balls in a galaxy's disc: how far out, how many, how large. */
-function disc(name: 'andromeda' | 'triangulum', far: number, many: number, size: number) {
-  const { at, axis, long } = study.things[name], side = [axis[1] * long[2] - axis[2] * long[1], axis[2] * long[0] - axis[0] * long[2], axis[0] * long[1] - axis[1] * long[0]];
+function disc(name: 'andromeda' | 'triangulum' | 'milky-way', far: number, many: number, size: number) {
+  const { at, axis } = study.things[name], cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const some = cross(axis, Math.abs(axis[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0]), k0 = Math.hypot(...some), long = some.map((x) => x / k0), side = cross(axis, long);
   return Array.from({ length: many }, (_, i) => { const a = (i / many) * 6.2832, x = Math.cos(a) * far, z = Math.sin(a) * far; return study.circle(at.map((p, k) => p + long[k] * x + side[k] * z), size); });
 }
 /** What a purchase line speaks of, in the scene. */
@@ -108,12 +110,12 @@ function thingOf(card: Card): Array<{ x: number; y: number; r: number }> {
 }
 function around(card: Card): { widths: number[]; around: Around } {
   const { right, bottom } = cover(), [w, h] = [innerWidth, innerHeight], m = 24, c = study.circle, T = study.things;
-  const foot = document.getElementById('controls')!.getBoundingClientRect(), under = Math.max(56, h - bottom - foot.top + 8);
-  const never = [c([0, 0, 0], 5.2), c(study.places.clouds[0], 3.2), c(study.places.clouds[1], 2.2)], heart = [c(T.andromeda.at, 4), ...disc('andromeda', 5, 10, 3), ...(own.Triangulum ? [c(T.triangulum.at, 3)] : [])];
+  const foot = document.getElementById('controls')!.getBoundingClientRect(), under = foot.height ? Math.max(56, h - bottom - foot.top + 8) : 56;
+  const never = [c([0, 0, 0], 2.4), ...disc('milky-way', 4.4, 12, 1.3), c(study.places.clouds[0], 3.2), c(study.places.clouds[1], 2.2)], heart = [c(T.andromeda.at, 4), ...disc('andromeda', 5, 10, 3), ...(own.Triangulum ? [c(T.triangulum.at, 3)] : [])];
   const box = (q: { x: number; y: number; r: number }): Box => ({ x: q.x - q.r, y: q.y - q.r, width: 2 * q.r, height: 2 * q.r });
   const free = { x: m, y: m, width: w - right - 2 * m, height: h - bottom - m - under };
   return {
-    widths: (h <= 500 ? [440, 340, 250] : [340, 250]).map((x) => Math.min(x, free.width)),
+    widths: (h <= 500 ? [440, 340, 250] : w < 600 && TEXTS.find((t) => t.name === card)!.line.length < 90 ? [340, 250, 190] : [340, 250]).map((x) => Math.min(x, free.width)),
     around: { free, seen: { x: m, y: m, width: w - 2 * m, height: free.height }, thing: thingOf(card), later: [], heart,
       taken: [...never.map(box), { x: 0, y: 0, width: w < 600 ? 230 : 330, height: w < 600 ? 104 : 116 }, { x: w - right - 76, y: 0, width: 76, height: 76 }, { x: w - right - 230, y: h - bottom - (bottom ? 40 : 60), width: 230, height: bottom ? 40 : 60 }] },
   };
@@ -168,7 +170,7 @@ function cross(): void {
 let waits: { left: number; go: () => void } | null = null;
 const waitThen = (seconds: number, go: () => void) => { waits = { left: seconds, go }; };
 const settle = (kind: 'P1' | 'P2') => { mode = { kind, seconds: 0 }; };
-const back = () => { aside = false; root.classList.remove('t6-aside'); refresh(); };
+const back = () => { aside = false; root.classList.remove('t6-aside'); refresh(); if (menuOpen) placeAgain(); };
 
 function advance(dt: number): void {
   now += dt;
@@ -222,11 +224,15 @@ function refresh(): void {
 function cover() { if (!menuOpen || aside) return { right: 0, bottom: 0 }; const { offsetWidth: right, offsetHeight: bottom } = menu; return right < innerWidth ? { right, bottom: 0 } : { right: 0, bottom }; }
 /** Over the low list of a phone the picture moves up, as scene/stage/room.ts does it. */
 let room = 0;
+function roomOver(bottom: number) {
+  const h = innerHeight, from = 0.03 * h, to = 0.86 * h, end = h - bottom - 20, top = 84, scale = bottom ? Math.min(1, (end - top) / (to - from)) : 1;
+  return { scale, x: (innerWidth * (1 - scale)) / 2, y: bottom ? (top + end - scale * (from + to)) / 2 : 0 };
+}
 function makeRoom(dt: number): void {
   const { bottom } = cover(), wanted = bottom > 0; room = Math.min(1, Math.max(0, room + (still ? (wanted ? 1 : -1) : (wanted ? dt : -dt) / 0.7)));
   if (!room) return ways.room();
-  const h = innerHeight, b = menu.offsetHeight, from = 0.03 * h, to = 0.86 * h, end = h - b - 20, top = 84, e = room ** 3 * (room * (room * 6 - 15) + 10), full = Math.min(1, (end - top) / (to - from)), scale = 1 + (full - 1) * e;
-  ways.room(scale, ((innerWidth * (1 - full)) / 2) * e, ((top + end - full * (from + to)) / 2) * e);
+  const full = roomOver(menu.offsetHeight), e = room ** 3 * (room * (room * 6 - 15) + 10);
+  ways.room(1 + (full.scale - 1) * e, full.x * e, full.y * e);
 }
 
 // ── the controls ────────────────────────────────────────────────────────────

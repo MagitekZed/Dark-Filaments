@@ -30,7 +30,7 @@ export const TAP = {
   /** A front in a large galaxy: soft before, longer behind, a little darker after it. */
   deep: [1.2, 2.0, 0] as [number, number, number],
   /** How strongly smooth light, young light and points answer a front. */
-  how: [0.1, 0.85, 2.4] as [number, number, number],
+  how: [0.06, 0.5, 1.9] as [number, number, number],
   /** How far it runs in the touched galaxy before it has dimmed away. */
   reach: 21,
   /** As it spreads it thins out: half as bright after so many units. */
@@ -41,7 +41,7 @@ export const TAP = {
   together: 1.0, togetherGone: 1.0, togetherPlaces: 1.7,
   /** And all of it over the whole picture: the light of each times how much of the picture it
    *  runs through. So a galaxy that fills half the window never lights half the window. */
-  picture: 0.19,
+  picture: 0.15,
   /** The gas between: how much a front makes it shine. */
   gas: 1.0,
   /** How long an answer of a small galaxy or of ours takes to come up and to go. */

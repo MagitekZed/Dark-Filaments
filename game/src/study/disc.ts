@@ -232,7 +232,7 @@ void main() {
   }
   c = mix(vec3(0.95, 0.95, 1.0) * dot(c, vec3(0.3, 0.5, 0.2)) * 0.32, c, uOpen);
   c /= 1.0 + dot(c, vec3(0.45, 0.45, 0.1)) / uMost;
-  c *= 1.0 + uTapHow.w * vec3(0.62, 0.5, 0.26); // tap: the middle shines, and stays gold
+  c *= 1.0 + uTapHow.w * vec3(0.36, 0.25, 0.05); // tap: the middle shines, and stays gold
   gl_FragColor = vec4(c * uGain, 1.0);
 }`;
 
