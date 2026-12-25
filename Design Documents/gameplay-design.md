@@ -36,7 +36,7 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.9 (current)** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. What they give, and why players who arrive rich are still through too fast: §3, Tier 5, "Calibration outcomes".
+- **0.9 (current)** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. With them Subhalo stops multiplying what T4 gives, and Dust Lane Density and HII Region end at 30 and 75 levels: §3, Tier 5, "Calibration outcomes".
 - **0.8** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
 - **0.7** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
 - **0.6**
@@ -391,8 +391,8 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | **Dust Lane Density** | passive +Mass/sec | 150,000 | 1.135 | 99 | `baseMps: 80, selfMps: 1.12` | Synergy provider B: × HII Region 1.06/lvl. *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.* |
-| 2 | **HII Region** | passive +Mass/sec | 240,000 | 1.135 | 99 | `baseMps: 120, selfMps: 1.12` | Glow effect; receives synergies B (within-tier from DLD) and D (cross-tier from Local Bubble). *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
+| 1 | **Dust Lane Density** | passive +Mass/sec | 150,000 | 1.135 | 30 | `baseMps: 80, selfMps: 1.12` | Synergy provider B: × HII Region 1.06/lvl. *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.* |
+| 2 | **HII Region** | passive +Mass/sec | 240,000 | 1.135 | 75 | `baseMps: 120, selfMps: 1.12` | Glow effect; receives synergies B (within-tier from DLD) and D (cross-tier from Local Bubble). *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
 | 3 | **Proper Motion** | click +Mass/click | 450,000 | 1.34 | 99 | `addMpc: 160` | Receives synergy A (Sagittarius B2 ×1.5 flat). *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.* |
 | 4 | **Spiral Density Wave** | APS (autoclicker) | 600,000 | 1.42 | 99 | `addAps: 2.00` | First T4 APS. *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.* |
 | 5 | **High-Velocity Cloud** | APS (autoclicker), **completionist** | 3,000,000,000 | 2.05 | 5 | `addAps: 4.00` | Synergy provider C: × Dust Lane Density 1.10/lvl (cross-stat). Second APS family in T4 (completionist). **The biggest Comp-vs-Threshold lever in the slate** — its 3B mass commit and 5-level grind carry most of the path-split weight. *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.* |
@@ -422,24 +422,24 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 **Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (tight only at T6, T10 and T11; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
 
-#### Calibration outcomes (prices of iter #9, 2026-05-14; results since T3 was bounded, 2026-12-23)
+#### Calibration outcomes (prices of iter #9, 2026-05-14; results with Dust Lane Density at most 30 levels and HII Region 75, 2026-12-24)
 
-**Calendar targets — all 4 engaged primary pairings inside their band** (median of 100 runs; before T3 was bounded: 27, 37, 29 and 34 h):
+**Calendar targets — all 4 engaged primary pairings inside their band** (median of 100 runs; without the two limits: 29, 34, 30 and 33 h):
 
 | Pairing | T4 calendar p50 | Target | Drift |
 |---|---|---|---|
-| p1 engaged × comp-hoarder | 28.8 h | 24-48h Engaged Comp | -20.0% |
-| p2 engaged × comp-rusher  | 33.9 h | 24-48h Engaged Comp |  -5.8% |
+| p1 engaged × comp-hoarder | 30.2 h | 24-48h Engaged Comp | -16.1% |
+| p2 engaged × comp-rusher  | 36.0 h | 24-48h Engaged Comp |  +0.1% |
 | p3 engaged × thr-hoarder  | 29.9 h | 24-36h Engaged Thr  |  -0.3% |
-| p4 engaged × thr-rusher   | 33.2 h | 24-36h Engaged Thr  | +10.7% |
+| p4 engaged × thr-rusher   | 33.2 h | 24-36h Engaged Thr  | +10.5% |
 
 0% DNF across all 4 primary pairings.
 
 **Reading B mass anchors:**
-- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.5–4.7×10¹⁰ M☉** — ~2× the 10¹⁰ named scale; within ±0.5 dex of the Reading B target. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶⁵.
-- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.3–3.0×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
+- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.9–5.5×10¹⁰ M☉** — ~2× the 10¹⁰ named scale; within ±0.5 dex of the Reading B target. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶⁵.
+- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.9–3.2×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
 
-**Mass-band ratios across pairings: 2.3–3.0× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
+**Mass-band ratios across pairings: 2.5–3.2× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
 
 **Comp-vs-Threshold gap (informational only under CD-2/NEW-1):** -4% cumulative for T2 to T4 on the hoarder pairings (p1 vs p3), +8% on the rusher pairings (p2 vs p4). Negligible at T4 under the loose-pre-peak reframe.
 
@@ -512,11 +512,11 @@ Hot Coronal Halo stands alone.
 
 **Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 45 levels each bound that. With 50 the rate at the end would be twice as high, and buying everything would take less than three days. Galactic Coupling ends at 25 and Galactic Fountain at 20.
 
-**What decides the length is what a player brings from T4.** Until 2026-12-24 Subhalo also multiplied what T4 gives, as soon as the player entered T5, and the rate jumped at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything. Now it multiplies only what T1 to T3 give, and the rate stays as it was. (The rise on entering T4 has the same cause and stays: what T3 gives comes under Subhalo there, and T4 is tuned with it.) A free spender still arrives with 10¹⁰ a second, because Dust Lane Density and HII Region run away in T4.
+**What decides the length is what a player brings from T4.** Until 2026-12-24 Subhalo also multiplied what T4 gives, as soon as the player entered T5, and the rate jumped at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything. Now it multiplies only what T1 to T3 give, and the rate stays as it was. (The rise on entering T4 has the same cause and stays: what T3 gives comes under Subhalo there, and T4 is tuned with it.) Since the same day Dust Lane Density and HII Region end at 30 and 75 levels in T4, because a free spender drove them to 10¹⁰ a second. The middle of every kind of player now arrives with 10⁶ to 4×10⁷ a second.
 
 Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spenders 20, who buy one card a second). For those who buy everything the time runs until the last extra is bought, for all others until the progress line is full:
 
-| Player | Before | Subhalo without the jump: now | Also Dust Lane Density at most 30 levels, HII Region 75 |
+| Player | Before | Subhalo without the jump | Also Dust Lane Density at most 30 levels, HII Region 75: now |
 |---|---|---|---|
 | comp-hoarder | **11** (0.2 to 28) | 65 (17 to 88) | 72 (58 to 88) |
 | comp-rusher | **12** (0.1 to 34) | 64 (16 to 101) | 75 (61 to 105) |
@@ -528,11 +528,11 @@ Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spender
 | always the cheapest | **2 minutes** | 3 (0.7 to 16) | 50 (44 to 69) |
 | always the dearest | **38** (3 to 63) | 54 (30 to 106) | 58 (33 to 105) |
 
-The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The first of the two changes is made. The limits for Dust Lane Density and HII Region are **not made**: they belong to a finished tier, so the owner decides. Without them players who buy whatever is lit are still through in a few hours or less. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
+The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. Both are met. T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
 
-**With both changes, whoever buys the extras on the way fills the line after 24 to 35 hours** and could go on to T6 then. The rest of the three days goes to Hot Coronal Halo and the five Satellite Galaxies, which cost more than all the rest together. So for them Dark Matter Halo is neither the last purchase nor the longest wait; it is both only for a player who buys just what is needed. T4 is built the same way: Globular Cluster costs five times Active Nucleus. No price inside T5 changes this, because these players earn 10¹³ a day and more.
+**Whoever buys the extras on the way fills the line after 24 to 35 hours** and could go on to T6 then. The rest of the three days goes to Hot Coronal Halo and the five Satellite Galaxies, which cost more than all the rest together. So for them Dark Matter Halo is neither the last purchase nor the longest wait; it is both only for a player who buys just what is needed. T4 is built the same way: Globular Cluster costs five times Active Nucleus. No price inside T5 changes this, because these players earn 10¹³ a day and more.
 
-**Mass at its highest:** 2×10¹² for the two threshold buyers, 3 to 4×10¹³ for the two completion buyers.
+**Mass at its highest:** 2×10¹² for the two threshold buyers, 3×10¹³ for the two completion buyers.
 
 **Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives 2 to 4×10⁸ a second, more for a player who brings many automatic pulls, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all. Only someone who refuses every other card until all five Satellite Galaxies are bought waits for weeks or months.
 
@@ -694,7 +694,6 @@ The line fills only through certain named upgrades. So a player who buys only th
 
 ## 8. What Is Still Missing
 
-- The owner's decision on the two limits in T4, without which T5 is over too fast (§3, Tier 5, "Calibration outcomes")
 - Upgrades and numbers for T6 to T11, after they are planned
 
 ---

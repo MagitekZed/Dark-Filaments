@@ -654,7 +654,10 @@ export const UPGRADES: Upgrade[] = [
   //   C) High-Velocity Cloud → Dust Lane Density     × 1.10/lvl (completionist APS → regular passive, cross-stat)
   //   D) Local Bubble (T2) → HII Region              × additive +0.04/lvl (cross-tier; new synergy kind)
   // Stackables (5)
-  { name: "Dust Lane Density", tier: 4, initCost: 150000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+  // Dust Lane Density and HII Region end at 30 and 75 levels since 2026-12-24. Each level of
+  // the first makes every level of the second worth 6% more; without a limit a player who
+  // buys whatever is lit left T4 with 10^10 a second. The calibrated buyers hardly notice.
+  { name: "Dust Lane Density", tier: 4, initCost: 150000, costGrowth: 1.135, maxLevels: 30, consolidation: 0.0,
     baseMps: 80.0, addMps: 0.000, selfMps: 1.12,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -662,7 +665,7 @@ export const UPGRADES: Upgrade[] = [
     synergies: [{ target: "HII Region", multiplier: 1.06 }],
     completionist: false,
     desc: "The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives." },
-  { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+  { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 75, consolidation: 0.0,
     baseMps: 120.0, addMps: 0.000, selfMps: 1.12,
     baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,

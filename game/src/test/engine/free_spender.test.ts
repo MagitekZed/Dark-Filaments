@@ -10,7 +10,7 @@ import { DEFAULT_PARAMS as P } from '../../engine/data';
 import { cost } from '../../engine/core';
 import { UPGRADES } from '../../engine';
 import type { EngineState, Upgrade } from '../../engine';
-import { inT5, LITTLE, MUCH } from './t5Arrivals';
+import { inT5, LITTLE, MUCH, type Arrival } from './t5Arrivals';
 
 type Pick = (lit: Upgrade[], s: EngineState) => Upgrade;
 const HOUR = 3600;
@@ -44,14 +44,15 @@ function play(pick: Pick, stay = 0) {
     applyTick(s, activeUpgradesFor(s.currentTier), P, 6 * HOUR);
     t += 6 * HOUR;
   }
-  return { peakT3, hoursT4: (entered[5] - entered[4]) / HOUR };
+  return { peakT3, hoursT4: (entered[5] - entered[4]) / HOUR, arrival: { mass: s.mass, levels: s.levels } };
 }
 
 describe('a player who buys whatever is lit', () => {
-  it.each(Object.entries(PLAYERS))('%s: T3 keeps its scale and T4 its length', (_, pick) => {
-    const { peakT3, hoursT4 } = play(pick);
+  it.each(Object.entries(PLAYERS))('%s: T3 keeps its scale, T4 and T5 their length', (_, pick) => {
+    const { peakT3, hoursT4, arrival } = play(pick);
     expect(peakT3).toBeLessThan(1e8);
     expect(hoursT4).toBeGreaterThan(12);
+    expect(playT5(arrival, pick).hours).toBeGreaterThan(24);
   });
 
   it('cannot make T3 run away by staying three days more', () => {
@@ -61,7 +62,7 @@ describe('a player who buys whatever is lit', () => {
 
 // T5 from the moment of arrival: a quarter of an hour every six, on until the progress line
 // is full and `stay` more hours are over. Nobody waits longer than a month.
-function playT5(arrival: typeof LITTLE, pick: Pick, { taps = 1, stay = 0 } = {}) {
+function playT5(arrival: Arrival, pick: Pick, { taps = 1, stay = 0 } = {}) {
   const s = inT5(arrival);
   const cards = activeUpgradesFor(5);
   let full = Infinity;

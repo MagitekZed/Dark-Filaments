@@ -140,8 +140,8 @@ T4 introduces AC/sec (autoclicker) income channels for the first time, so the AC
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec +/lvl | M/sec ×self | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Dust Lane Density   |       150,000 | 1.135 | 99 | 0.00  | **80.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | HII Region          |       240,000 | 1.135 | 99 | 0.00  | **120.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 1 | Dust Lane Density   |       150,000 | 1.135 | **30** | 0.00  | **80.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | HII Region          |       240,000 | 1.135 | **75** | 0.00  | **120.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
 | 3 | Proper Motion       |       450,000 | 1.34  | 99 | 0.00  |  0.000 | 0.000 | 1.000 | **160.000** | 0.000 | 1.000 | 1.000 | No |
 | 4 | Spiral Density Wave |       600,000 | 1.42  | 99 | 0.00  |  0.000 | 0.000 | 1.000 |  0.000 | **2.000** | 1.000 | 1.000 | No |
 | 5 | High-Velocity Cloud |   3,000,000,000 | 2.05  |  5 | 0.00  |  0.000 | 0.000 | 1.000 |  0.000 | **4.000** | 1.000 | 1.000 | **Yes** |
@@ -161,14 +161,14 @@ T4 introduces AC/sec (autoclicker) income channels for the first time, so the AC
 - D: Local Bubble (T2) → HII Region ×(1 + 0.04 × LB_level) additive (cross-tier; spans T2 → T4; first cross-tier synergy in the game; physics verified per Zucker 2022, science-director Phase 1)
 - E (cross-tier outbound to T5): Active Nucleus → Sagittarius A* (T5) ×1.5 flat (one-shot → one-shot; resolves via existing `synergyMult` provider-list path)
 
-**Calibration outcomes (engaged primary pairings, median of 100 runs, since T3 was bounded 2026-12-23):**
+**Calibration outcomes (engaged primary pairings, median of 100 runs, with the limits of 2026-12-24):**
 
 | Pairing | Mode | T4 dur p50 | T4 band | Drift | Mass p50 | Ratio |
 |---|---|---|---|---|---|---|
-| p1 engaged × comp-hoarder | Comp | 28.8 h | 24-48 h | -20.0% | 3.01e+11 | 3.0× above-band |
-| p2 engaged × comp-rusher | Comp | 33.9 h | 24-48 h | -5.8% | 2.34e+11 | 2.3× above-band |
-| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 4.51e+10 | 2.3× above-band |
-| p4 engaged × thr-rusher | Thr | 33.2 h | 24-36 h | +10.7% | 4.67e+10 | 2.3× above-band |
+| p1 engaged × comp-hoarder | Comp | 30.2 h | 24-48 h | -16.1% | 3.22e+11 | 3.2× above-band |
+| p2 engaged × comp-rusher | Comp | 36.0 h | 24-48 h | +0.1% | 2.92e+11 | 2.9× above-band |
+| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 5.53e+10 | 2.8× above-band |
+| p4 engaged × thr-rusher | Thr | 33.2 h | 24-36 h | +10.5% | 4.92e+10 | 2.5× above-band |
 
 Bot reference: T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Reading B target 10¹⁰ named scale; Comp 5× named acceptable per CD-2/NEW-1 — pre-peak Comp overshoot 2-3× expected, T4 lands 5× because mass commit from HVC + GC + AN is ~30× Thr's commit).
 
@@ -197,7 +197,7 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 **Hot Coronal Halo** is the first upgrade that raises two channels (`allMps` and `allMpc`). Automatic pulls are worth one `mpc` each, so it raises all income by a fifth.
 
-**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 17 / 65 / 88, p2 16 / 64 / 101, p3 45 / 61 / 80, p4 46 / 59 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3 to 4×10¹³. Since 2026-12-24 Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
+**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 58 / 72 / 88, p2 61 / 75 / 105, p3 38 / 61 / 77, p4 31 / 58 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3×10¹³. Since 2026-12-24 Dust Lane Density and HII Region end at 30 and 75 levels, which hardly changes T4 for these four buyers, and Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
 **Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. T5 is the last tier there is, so `sweep.js` counts it as done at the second its gate is passed (before 2026-12-24 every run to T5 ended as unfinished).
 
