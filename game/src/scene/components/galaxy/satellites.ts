@@ -68,6 +68,8 @@ const EYE = new THREE.Vector3(0, 4, -24);
 const ROOM = 3.4;
 const COMES = /* glsl */ `
 uniform float uHere[${SATELLITES.length}], uLit[${SATELLITES.length}];
+/** The large one may stand before a bright arm, and would turn white. */
+float touched(int which) { return 1.0 + (which == 0 ? 0.8 : 1.6) * uLit[which]; }
 `;
 
 // One quad for each, turned to the eye about the way it is drawn out.
@@ -89,7 +91,7 @@ void main() {
   float off = dot(way, eye), reach = length(vec2(aShape.x * sqrt(max(0.0, 1.0 - off * off)), aShape.y * off));
   vec3 up = normalize(way - eye * off), side = cross(up, eye);
   vAt = position.xy * ${(2 * ROOM).toFixed(1)};
-  vC = aColor * there * (1.0 + 1.6 * uLit[which]);
+  vC = aColor * there * touched(which);
   vKind = vec4(aShape.z, aTorn, aShape.w);
   mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y;
   gl_Position = there <= 0.0 ? NOWHERE : projectionMatrix * mv;
@@ -121,7 +123,7 @@ void main() {
   float there = smoothstep(aSize.y * 0.8, aSize.y * 0.8 + 0.2, uHere[which]) * uOutside;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float px = aSize.x * unitAt(-mv.z), least = 1.3 * uDensity;
-  vC = aLight.rgb * there * (1.0 + 1.6 * uLit[which]);
+  vC = aLight.rgb * there * touched(which);
   gl_PointSize = max(px, least);
   gl_Position = there <= 0.0 ? NOWHERE : projectionMatrix * mv;
 }`;

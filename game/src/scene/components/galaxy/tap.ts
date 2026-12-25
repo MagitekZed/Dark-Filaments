@@ -50,6 +50,9 @@ const AROUND_FADES = 1.1;
  *  how fast it dims. */
 const GAS = { most: 0.7, up: 3, down: 0.75 };
 
+/** How far out in the disc what stands behind it shows through and can be touched: a small galaxy
+ *  sooner than what is thin itself. */
+const SEEN_FROM: Record<string, number> = { 'satellite-galaxies': 4, 'fermi-bubbles': 5.8, 'dark-matter-halo': 5.8 };
 /** Which of them are there to be touched. */
 const THERE: Record<string, (look: PartFrame['look'], light: number) => boolean> = {
   'satellite-galaxies': (look, light) => look.satellites.now > light + 0.5,
@@ -96,7 +99,7 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
         .filter(({ light }) => THERE[part.object.name]?.(look, light))
         .map(({ at, reach, light }) => {
           const place = at.clone().applyQuaternion(away[part.goesWith]);
-          return { at: place, reach, light, of, before: part.goesWith === 'sky' && of !== bent && under.see(place).depth < depth };
+          return { at: place, reach, light, of, from: part.goesWith === 'sky' && of !== bent && under.see(place).depth < depth ? 0 : SEEN_FROM[part.object.name] };
         }));
       let touched = whatIsTouched(eye, width, height, x, y, finger, hit, { look: disc, clock: sceneClock, around, toScene });
       if (touched.what === 'beside') {

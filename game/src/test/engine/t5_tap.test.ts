@@ -57,10 +57,11 @@ describe('whatIsTouched in T5', () => {
     expect(new Set(Array.from({ length: 40 }, (_, i) => at({ x: 3.6 * Math.cos(i), y: 0, z: 3.6 * Math.sin(i) }).what))).toContain('disc');
   });
 
-  it('finds what stands before the disc, but nothing through it', () => {
-    const place = toScene({ x: 3, y: 0, z: -3 }), around = [{ at: place, reach: 0.6, light: 1, of: 6, before: true }];
+  it('finds what stands before the disc, and what is behind it only where the disc is thin', () => {
+    const place = toScene({ x: 3, y: 0, z: -3 }), around = [{ at: place, reach: 0.6, light: 1, of: 6, from: 0 }];
     expect(at({ x: 3, y: 0, z: -3 }, ALL, { around })).toEqual({ what: 'around', light: 1, of: 6 });
-    expect(at({ x: 3, y: 0, z: -3 }, ALL, { around: [{ ...around[0], before: false }] }).what).not.toBe('around');
+    expect(at({ x: 3, y: 0, z: -3 }, ALL, { around: [{ ...around[0], from: 4 }] }).what).toBe('around');
+    expect(at({ x: 3, y: 0, z: -3 }, ALL, { around: [{ ...around[0], from: 5 }] }).what).not.toBe('around');
   });
 });
 

@@ -67,8 +67,10 @@ export type Touch =
   /** One of the lights of a part around the disc. */
   | { what: 'around'; light: number; of: number };
 
-/** Something around the disc that can be touched: where it is in the frame of the scene. */
-export interface Around { at: Vector3; reach: number; light: number; of: number; before: boolean }
+/** Something around the disc that can be touched: where it is in the frame of the scene. If it
+ *  stands behind the disc it is found only where the disc is so far out, and so thin, that it
+ *  shows through: `from`, in units, 0 if it stands before it. */
+export interface Around { at: Vector3; reach: number; light: number; of: number; from: number }
 
 /** What there is to touch at the moment. */
 export interface Touchable {
@@ -97,7 +99,7 @@ export function whatIsTouched(eye: PerspectiveCamera, width: number, height: num
   if (look.sgrB2 > THERE) under.consider({ what: 'sgrB2' }, under.see(now.toScene(inGalaxy(SGR_B2))), REACH.sgrB2);
   under.consider({ what: 'dwarf' }, under.see(now.toScene(inGalaxy(ARM_HOME))), REACH.dwarf);
   const r = hit ? Math.hypot(hit.x, hit.z) : Infinity;
-  for (const { at, reach, light, of, before } of now.around) if (before || r > EDGE) under.consider({ what: 'around', light, of }, under.see(at), reach);
+  for (const { at, reach, light, of, from } of now.around) if (r >= from) under.consider({ what: 'around', light, of }, under.see(at), reach);
   const best = under.best();
   if (best) return best;
   if (!hit || r > EDGE) return { what: 'beside' };

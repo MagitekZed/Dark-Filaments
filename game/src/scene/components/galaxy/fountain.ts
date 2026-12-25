@@ -31,7 +31,7 @@ ${SHARED}
 attribute vec4 aFoot; // where it rises, and the level it comes with
 attribute vec4 aOver; // how far it goes along x and z, how high, how bright
 attribute vec4 aStrand; // half its width at the top, where it gives out, its row of the noise, its bend
-attribute vec2 aClock; // rounds of the noise in ROUND seconds, and where it begins
+attribute vec3 aClock; // rounds of the noise in ROUND seconds, where it begins, how much brighter while new
 uniform float uRound, uStill;
 varying vec4 vAt; // along, across, how far the gas has gone, half its width
 varying vec4 vLight; // its light, its row, where it gives out, how far it has risen
@@ -46,7 +46,7 @@ vec2 onScreen(float u) {
   return at.xy / at.w * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * uHalfH;
 }
 void main() {
-  float there = comes(aFoot.w) * (1.0 + 3.0 * isNew(aFoot.w)) * uOutside, u = position.x;
+  float there = comes(aFoot.w) * (1.0 + aClock.z * isNew(aFoot.w)) * uOutside, u = position.x;
   gl_Position = NOWHERE;
   if (there <= 0.0) return;
   vec3 p = onArch(u), way = onArch(u + 0.01) - p;
@@ -115,7 +115,8 @@ export function createFountain(shared: Shared): Part {
     // pulls the gas back less, and it goes higher.
     const large = (0.5 + 0.55 * size) * (0.8 + 0.3 * rand()) * (1.7 - 0.75 * Math.min(1, i / 12));
     const long = (1.5 + 0.7 * rand()) * large, high = (0.6 + 0.2 * rand()) * large * (0.2 + 0.2 * r);
-    // A small one is a wisp. As bright as a large one it would be a little hook.
+    // A small one is a wisp. As bright as a large one it would be a little hook. All begin
+    // equally clear.
     const wisp = Math.min(1, Math.max(0.5, large * 0.95 - 0.1));
     const rounds = Math.max(1, Math.round((ROUND * REACH) / (FASTEST + (SLOWEST - FASTEST) * rand())));
     for (let k = 0; k < STRANDS; k++) {
@@ -126,7 +127,7 @@ export function createFountain(shared: Shared): Part {
       foot.push(x + 0.014 * gaussian(rand), 0.02, z + 0.014 * gaussian(rand), level);
       over.push((x / r) * out - (z / r) * back, (z / r) * out + (x / r) * back, high * (0.55 + 0.5 * rand()), wisp * (veil ? 0.75 : 0.15 + 0.7 * rand() ** 3));
       strand.push(veil ? (0.1 + 0.07 * rand()) * large : 0.01 + 0.04 * rand() ** 2, 0.8 + 0.4 * rand(), rand(), 0.16 * gaussian(rand));
-      clock.push(rounds, rand());
+      clock.push(rounds, rand(), 4.5 / wisp - 1);
     }
   });
   const m = light(VERTEX, FRAGMENT, {
@@ -134,7 +135,7 @@ export function createFountain(shared: Shared): Part {
     uHot: { value: new THREE.Color(...linear('#ff7ba2', 0.3)) }, uTop: { value: new THREE.Color(...linear('#d2b6c8', 0.3)) }, uCold: { value: new THREE.Color(...linear('#a2b0d0', 0.28)) },
   });
   shop.add(new THREE.Mesh(ribbons(foot.length / 4, PIECES, {
-    aFoot: { size: 4, values: foot }, aOver: { size: 4, values: over }, aStrand: { size: 4, values: strand }, aClock: { size: 2, values: clock },
+    aFoot: { size: 4, values: foot }, aOver: { size: 4, values: over }, aStrand: { size: 4, values: strand }, aClock: { size: 3, values: clock },
   }), m), ORDER.fountain);
   return {
     object: shop.group, goesWith: 'disc', dispose: shop.dispose,
