@@ -1,0 +1,282 @@
+// study/disc.ts — any galaxy with a disc, made the way T5's is: one lit quad, the same quad
+// again as dust, the middle as soft 3D blobs, and points for the grain. What T5 has by hand
+// (two arms that meet a bar) is here a handful of numbers, so that one shader draws them all.
+//
+// Own frame as in T5: the disc in y = 0, turning about +y toward decreasing angle, arms winding
+// outward toward increasing angle. EDGE units from the middle to where its light ends.
+
+import * as THREE from 'three';
+import { noiseTexture } from '../scene/components/arm/armTextures';
+import { EXTINCTION, SPIRAL_NOISE } from '../scene/components/arm/armShaders';
+import * as G from '../scene/components/galaxy/galaxyShaders';
+import { gaussian, seeded } from '../scene/components/seeded';
+
+export const EDGE = 7;
+const BLOBS = 6;
+
+export interface Blob { at?: [number, number, number]; size: [number, number, number]; turn?: number; light: number; color: string }
+export interface Spot { x: number; z: number; size: number; kind: 'pink' | 'blue' }
+export interface DiscSpec {
+  name: string; seed: number;
+  /** How fast its light falls outward, in edge radii, and how frayed the rim is. */
+  fall: number; ragged: number;
+  inner: string; outer: string; young: string; split: [number, number];
+  disc: number;
+  arms: { many: number; pitch: number; phase: number; narrow: number; from: number; to: number; light: number; stray: number };
+  floc: { light: number; cot: number; turns: number; from: number };
+  /** 0: its patches are drawn out the way it turns. 1: they lie anyhow, as in the Clouds. */
+  loose: number;
+  rings: Array<{ at: number; wide: number; light: number; even: number }>;
+  dust: { arm: number; ring: number; web: number };
+  lop: [much: number, angle: number];
+  blobs: Blob[];
+  /** Points: old, young, blue clouds, pink regions. */
+  stars: { old: number; young: number; clouds: number; pink: number; bright: number; warm: number; pinkSize?: number; bulge?: number };
+  named?: Spot[];
+}
+
+// A tap: light that leaves the place touched and goes on through everything. uFrom: that place in
+// this galaxy's own frame, and how far the light has come. uFront: how long it is, how bright the
+// front makes what it passes, how bright the touched place itself is.
+const FRONT = /* glsl */ `
+uniform vec4 uFrom; uniform vec3 uFront;
+float passing(vec3 p) {
+  float d = distance(p, uFrom.xyz), q = (d - uFrom.w) / uFront.x;
+  return uFront.y * exp(-q * q * (q > 0.0 ? 5.0 : 0.3)) + uFront.z * exp(-d * d / (0.35 * uFront.x * uFront.x));
+}`;
+const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', `${FRONT}
+void main() { put(position, uGain); vC *= 1.0 + 1.5 * passing(position); }`);
+
+const FS_LIGHT = /* glsl */ `
+#define EDGE ${EDGE.toFixed(1)}
+varying vec2 vX;
+uniform sampler2D uNoise;
+uniform vec4 uDisc, uArm, uArmTo, uFloc, uRing[3];
+uniform vec3 uInner, uOuter, uYoung;
+uniform vec2 uSplit, uShift, uLop;
+uniform float uGain, uLoose;
+${SPIRAL_NOISE}
+${FRONT}
+void main() {
+  float r = length(vX) / EDGE;
+  if (r > 1.12) discard;
+  float a = atan(vX.y, vX.x), L = log(max(r, 0.004));
+  vec4 cloud = texture2D(uNoise, vX * 0.21 + uShift), small = texture2D(uNoise, vX * 0.72 + uShift.yx);
+  vec4 streak = spiralNoise(L, a, uFloc.y, uFloc.z, 1.1, uShift), fine = spiralNoise(L, a, uFloc.y * 0.92, uFloc.z * 2.0 + 1.0, 3.4, uShift + 0.3);
+  streak = mix(streak, texture2D(uNoise, vX * 0.33 + uShift + 0.17), uLoose);
+  fine = mix(fine, texture2D(uNoise, vX * 1.15 + uShift + 0.41), uLoose);
+  float rr = r * (1.0 - uLop.x * cos(a - uLop.y));
+  rr += uDisc.y * (1.0 - cloud.b - streak.b) * smoothstep(0.15, 0.8, r);
+  float disc = exp(-max(rr, 0.0) / uDisc.x) * (1.0 - smoothstep(0.62, 1.0, rr)) * (1.0 - smoothstep(0.85, 1.1, r));
+  float mottle = 1.0 + 0.35 * (cloud.r - 0.5) + smoothstep(0.08, 0.3, r) * (0.7 * (streak.r - 0.5) + 0.45 * (fine.b - 0.5));
+  vec3 tint = mix(uInner, uOuter, smoothstep(uSplit.x, uSplit.y, r));
+  vec3 c = tint * mottle * uDisc.z;
+  // ── arms ──
+  float grain = small.r * 0.5 + fine.r * 0.5, reach = smoothstep(uArmTo.x, uArmTo.x + 0.12, r) * (1.0 - smoothstep(uArmTo.y - 0.3, uArmTo.y, r));
+  float ph = uArm.x * (a - uArm.y * L - uArm.z) + uArmTo.w * ((cloud.r - 0.5) * 2.6 + 0.6 * sin(L * 5.0 + uShift.x * 40.0));
+  float old = exp(uArm.w * 0.3 * (cos(ph + 0.1) - 1.0)), young = exp(uArm.w * (cos(ph + 0.35 + (small.b - 0.5) * 0.9) - 1.0));
+  c += mix(tint, vec3(0.75), 0.4) * old * reach * uArmTo.z * 0.45;
+  float y = young * reach * uArmTo.z * (0.25 + 1.7 * smoothstep(0.32, 0.88, grain));
+  // ── rings ──
+  for (int i = 0; i < 3; i++) {
+    float q = (r - uRing[i].x - 0.018 * sin(a + 2.0) - 0.03 * (streak.b - 0.5)) / uRing[i].y;
+    float lumps = mix(0.12 + 2.0 * smoothstep(0.36, 0.85, streak.r * 0.45 + small.r * 0.55), 1.0, uRing[i].w);
+    y += exp(-q * q * (q > 0.0 ? 0.7 : 1.5)) * lumps * uRing[i].z;
+    c += tint * exp(-0.4 * q * q) * uRing[i].z * 0.25;
+  }
+  // ── patches of young stars everywhere ──
+  y += uFloc.x * smoothstep(0.50, 0.86, streak.b * 0.4 + fine.r * 0.3 + small.r * 0.3) * smoothstep(uFloc.w, uFloc.w + 0.2, r) * (1.0 - smoothstep(0.75, 1.0, r)) * 1.6;
+  c += uYoung * y * 0.85;
+  float lit = passing(vec3(vX.x, 0.0, vX.y));
+  // Its own color, stronger: what is dark stays dark, and the bright middle answers least.
+  c *= 1.0 + lit * (0.55 + 1.5 * c / max(0.02, max(c.r, max(c.g, c.b)))) / (1.0 + 2.0 * exp(-r * r * 40.0));
+  gl_FragColor = vec4(c * disc * uGain, 1.0);
+}`;
+
+const FS_DUST = /* glsl */ `
+#define EDGE ${EDGE.toFixed(1)}
+varying vec2 vX;
+uniform sampler2D uNoise;
+uniform vec4 uArm, uArmTo, uFloc, uRing[3];
+uniform vec3 uDust;
+uniform vec2 uShift;
+uniform float uGain, uLoose;
+${SPIRAL_NOISE}
+void main() {
+  float r = length(vX) / EDGE;
+  if (r > 1.0) discard;
+  float a = atan(vX.y, vX.x), L = log(max(r, 0.004));
+  vec4 cloud = texture2D(uNoise, vX * 0.21 + uShift), small = texture2D(uNoise, vX * 0.72 + uShift.yx), grain = texture2D(uNoise, vX * 1.9 + uShift);
+  vec4 swirl = spiralNoise(L + (cloud.b - 0.5) * 0.1, a, uFloc.y, uFloc.z + 1.0, 1.0, uShift + 0.6), thread = spiralNoise(L + (cloud.r - 0.5) * 0.14, a, uFloc.y * 0.85, uFloc.z * 2.0, 2.6, uShift + 0.11);
+  swirl = mix(swirl, texture2D(uNoise, vX * 0.4 + uShift + 0.6), uLoose); thread = mix(thread, texture2D(uNoise, vX * 0.9 + uShift + 0.11), uLoose);
+  float reach = smoothstep(uArmTo.x, uArmTo.x + 0.1, r) * (1.0 - smoothstep(uArmTo.y - 0.35, uArmTo.y, r));
+  float ph = uArm.x * (a - uArm.y * L - uArm.z) + uArmTo.w * ((cloud.r - 0.5) * 2.6 + 0.6 * sin(L * 5.0 + uShift.x * 40.0));
+  float lane = exp(uArm.w * 2.6 * (cos(ph - 0.55 + (small.b - 0.5) * 0.8) - 1.0)) * (0.25 + 1.2 * small.g) * smoothstep(0.15, 0.6, swirl.r + 0.2);
+  float tau = lane * reach * uDust.x * 1.7;
+  for (int i = 0; i < 3; i++) {
+    float q = (r - uRing[i].x + 0.55 * uRing[i].y - 0.018 * sin(a + 2.0) - 0.03 * (small.b - 0.5)) / (uRing[i].y * 0.55);
+    tau += exp(-q * q) * min(1.0, uRing[i].z) * uDust.y * (0.2 + 1.3 * smoothstep(0.3, 0.8, swirl.g * 0.6 + small.g * 0.4));
+  }
+  float web = smoothstep(0.55, 1.0, swirl.g) * (0.35 + 0.9 * cloud.r) + smoothstep(0.5, 1.05, thread.a) * smoothstep(0.35, 0.8, swirl.r) * 0.7;
+  tau += web * uDust.z * mix(0.45, 1.0, smoothstep(0.18, 0.36, r)) * smoothstep(0.05, 0.2, r) * (1.0 - smoothstep(0.55, 0.95, r));
+  tau *= 0.55 + 0.9 * grain.g;
+  gl_FragColor = vec4(1.0 - exp(-tau * uGain * ${EXTINCTION}), 1.0);
+}`;
+
+const VS_CORE = /* glsl */ `
+varying vec3 vFrom, vP;
+void main() {
+  vP = position;
+  vFrom = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+const FS_CORE = /* glsl */ `
+varying vec3 vFrom, vP;
+uniform vec3 uAt[${BLOBS}], uSize[${BLOBS}], uCol[${BLOBS}];
+uniform vec2 uTurn[${BLOBS}];
+uniform float uGain;
+float upTo(float x) { return 1.0 / (1.0 + exp(clamp(-x * (1.5976 + 0.07056 * x * x), -40.0, 40.0))); }
+vec3 turned(vec3 p, vec2 t) { return vec3(t.x * p.x + t.y * p.z, p.y, t.x * p.z - t.y * p.x); }
+void main() {
+  vec3 dir = normalize(vP - vFrom);
+  float cut = -vFrom.y / (abs(dir.y) < 1e-4 ? 1e-4 : dir.y);
+  if (cut < 0.0) cut = 1e4;
+  vec3 c = vec3(0.0);
+  for (int i = 0; i < ${BLOBS}; i++) {
+    vec3 p = turned(vFrom - uAt[i], uTurn[i]) / uSize[i], d = turned(dir, uTurn[i]) / uSize[i];
+    float dd = dot(d, d), pd = dot(p, d), nearest = -pd / dd;
+    float light = exp(-0.5 * max(0.0, dot(p, p) - pd * pd / dd)) / (sqrt(dd) * uSize[i].y);
+    float before = upTo((cut - nearest) * sqrt(dd));
+    #if SIDE == 0
+    c += uCol[i] * light * (1.0 - before);
+    #else
+    c += uCol[i] * light * before;
+    #endif
+  }
+  gl_FragColor = vec4(c * uGain, 1.0);
+}`;
+
+const val = <T>(value: T) => ({ value });
+export function additive(vertexShader: string, fragmentShader: string, uniforms: Record<string, THREE.IUniform>, dust = false, defines: Record<string, number> = {}): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader, fragmentShader, uniforms, defines, side: THREE.DoubleSide,
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: dust ? THREE.ZeroFactor : THREE.OneFactor, blendDst: dust ? THREE.OneMinusSrcColorFactor : THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  });
+}
+const rgb = (hex: string) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); };
+
+export class Dots {
+  readonly at: number[] = []; readonly col: number[] = []; readonly size: number[] = [];
+  add(x: number, y: number, z: number, hex: string, bright: number, size: number): void {
+    const c = colors.get(hex) ?? colors.set(hex, new THREE.Color(hex)).get(hex)!;
+    this.at.push(x, y, z); this.col.push(c.r * bright, c.g * bright, c.b * bright); this.size.push(size);
+  }
+  geometry(): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.at), 3));
+    g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(this.col), 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(this.size), 1));
+    return g;
+  }
+}
+const colors = new Map<string, THREE.Color>();
+
+/** Where its young light is, without the noise: for the points. */
+function youngAt(s: DiscSpec, r: number, a: number): number {
+  const L = Math.log(Math.max(r, 0.004)), up = (from: number, to: number) => THREE.MathUtils.smoothstep(r, from, to);
+  const ph = s.arms.many * (a - L / Math.tan(s.arms.pitch * Math.PI / 180) - s.arms.phase) + s.arms.stray * 0.6 * Math.sin(L * 5 + shiftOf(s)[0] * 40);
+  let y = Math.exp(s.arms.narrow * (Math.cos(ph + 0.35) - 1)) * up(s.arms.from, s.arms.from + 0.12) * (1 - up(s.arms.to - 0.3, s.arms.to)) * s.arms.light;
+  for (const g of s.rings) { const q = (r - g.at - 0.018 * Math.sin(a + 2)) / g.wide; y += Math.exp(-q * q * (q > 0 ? 0.7 : 1.5)) * g.light; }
+  return y + 0.35 * s.floc.light * up(s.floc.from, s.floc.from + 0.2) * (1 - up(0.75, 1));
+}
+const shiftOf = (s: DiscSpec): [number, number] => [(s.seed * 0.377) % 1, (s.seed * 0.613) % 1];
+const falls = (s: DiscSpec, r: number) => Math.exp(-r / s.fall) * (1 - THREE.MathUtils.smoothstep(r, 0.62, 1));
+
+export interface Drawn { group: THREE.Group; gain: (k: number) => void; face: (above: boolean) => void; setHeight: (h: number) => void; count: number; from: THREE.IUniform<THREE.Vector4>; front: THREE.IUniform<THREE.Vector3> }
+
+export function createDisc(s: DiscSpec): Drawn {
+  const group = new THREE.Group(), rand = seeded(s.seed), shift = shiftOf(s), halfH = val(1);
+  group.name = s.name;
+  const from = val(new THREE.Vector4(0, 0, 0, -99)), front = val(new THREE.Vector3(1, 0, 0)), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
+  const gain = (k: number) => { const u = val(k); gains.push([u, k]); return u; };
+  const put = (o: THREE.Mesh | THREE.Points, order: number, other = order) => { o.renderOrder = order; o.frustumCulled = false; swaps.push([o, order, other]); group.add(o); };
+  const ring = (i: number) => { const g = s.rings[i]; return g ? new THREE.Vector4(g.at, g.wide, g.light, g.even) : new THREE.Vector4(9, 0.1, 0, 1); };
+  const shared = {
+    uNoise: val(noiseTexture()), uShift: val(new THREE.Vector2(...shift)), uRing: val([0, 1, 2].map(ring)),
+    uArm: val(new THREE.Vector4(s.arms.many, 1 / Math.tan(s.arms.pitch * Math.PI / 180), s.arms.phase, s.arms.narrow)),
+    uArmTo: val(new THREE.Vector4(s.arms.from, s.arms.to, s.arms.light, s.arms.stray)), uFloc: val(new THREE.Vector4(s.floc.light, s.floc.cot, s.floc.turns, s.floc.from)), uLoose: val(s.loose),
+  };
+  const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2);
+  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), uFrom: from, uFront: front })), 1);
+  put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_DUST, { ...shared, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)), uGain: val(1) }, true)), 4);
+
+  const blob = (i: number): Blob => s.blobs[i] ?? { size: [1, 1, 1], light: 0, color: '#000' };
+  const each = <T>(f: (b: Blob) => T) => val(Array.from({ length: BLOBS }, (_, i) => f(blob(i))));
+  const blobs = { uAt: each((b) => new THREE.Vector3(...(b.at ?? [0, 0, 0]))), uSize: each((b) => new THREE.Vector3(...b.size)), uCol: each((b) => rgb(b.color).multiplyScalar(b.light)), uTurn: each((b) => new THREE.Vector2(Math.cos(b.turn ?? 0), Math.sin(b.turn ?? 0))) };
+  const far = Math.max(...s.blobs.map((b) => Math.max(b.size[0], b.size[2]) * 3.2)), high = Math.max(...s.blobs.map((b) => b.size[1] * 3.4));
+  for (const side of [0, 1]) {
+    const m = additive(VS_CORE, FS_CORE, { ...blobs, uGain: gain(1) }, false, { SIDE: side });
+    m.side = THREE.BackSide;
+    put(new THREE.Mesh(new THREE.BoxGeometry(2 * far, 2 * high, 2 * far), m), side ? 5 : 2);
+  }
+
+  const points = (d: Dots, order: number, light: number, glow = false, other = order) =>
+    put(new THREE.Points(d.geometry(), additive(VS_DOT, glow ? G.FS_GLOW : G.FS_STAR, { uHalfH: halfH, uGain: gain(light), uMinPx: val(2), uFrom: from, uFront: front })), order, other);
+  let count = 0;
+  const pick = (t: ReadonlyArray<readonly [number, string]>) => { let u = rand(); for (const [k, c] of t) { if (u < k) return c; u -= k; } return t[t.length - 1][1]; };
+  const radius = (w: (r: number, a: number) => number, top: number): [number, number] => {
+    for (let k = 0; k < 90; k++) { const r = rand(), a = rand() * 6.28318; if (rand() * top < r * w(r, a)) return [r, a]; }
+    return [0.3 + 0.4 * rand(), rand() * 6.28318];
+  };
+  const lop = ([r, a]: [number, number]) => { const k = EDGE * r * (1 + s.lop[0] * Math.cos(a - s.lop[1])); return [k * Math.cos(a), k * Math.sin(a)] as const; };
+  const OLD = [[0.5, '#ffd9a8'], [0.3, '#f0b878'], [0.2, '#fff0dc']] as const, PALE = [[0.4, '#d8c4b4'], [0.35, '#b9bfd6'], [0.25, '#9fb4e0']] as const, BLUE = [[0.5, '#cfe0ff'], [0.32, '#9fc0ff'], [0.18, '#ffffff']] as const;
+
+  // Old stars, half of them on each side of the dust.
+  for (const up of [-1, 1]) {
+    const d = new Dots();
+    for (let i = 0; i < s.stars.old / 2; i++) {
+      const [r, a] = radius((x) => falls(s, x), 0.16), [x, z] = lop([r, a]);
+      d.add(x, up * Math.abs(gaussian(rand)) * 0.12, z, pick(r < s.split[1] * s.stars.warm + rand() * 0.2 ? OLD : PALE), 0.09 + rand() ** 10 * 0.9, 0.032 + rand() ** 10 * 0.03);
+    }
+    points(d, up < 0 ? 3 : 6, 0.42 * s.stars.bright, false, up < 0 ? 6 : 3); count += d.size.length;
+  }
+  // Stars of the bulge.
+  const inner = s.blobs.filter((b) => b.size[0] < EDGE * 0.32);
+  for (const up of [-1, 1]) {
+    const d = new Dots();
+    for (let i = 0; i < (s.stars.bulge ?? 2000) / 2 && inner.length; i++) {
+      const b = inner[Math.floor(rand() * inner.length)], [x, y, z] = [gaussian(rand) * b.size[0], Math.abs(gaussian(rand)) * b.size[1] * up, gaussian(rand) * b.size[2]], c = Math.cos(b.turn ?? 0), k = Math.sin(b.turn ?? 0), at = b.at ?? [0, 0, 0];
+      d.add(at[0] + c * x - k * z, at[1] + y, at[2] + k * x + c * z, pick(OLD), 0.1 + rand() ** 6 * 0.7, 0.034 + rand() ** 8 * 0.02);
+    }
+    points(d, up < 0 ? 2.1 : 5.1, 0.34 * s.stars.bright, false, up < 0 ? 5.1 : 2.1); count += d.size.length;
+  }
+  // Young stars, star clouds, pink regions.
+  const young = new Dots(), clouds = new Dots(), glows = new Dots(), weight = (r: number, a: number) => youngAt(s, r, a) * falls(s, r) ** 0.75;
+  let top = 0;
+  for (let i = 0; i < 4000; i++) { const r = rand(); top = Math.max(top, r * weight(r, rand() * 6.28318)); }
+  for (let i = 0; i < s.stars.young; i++) { const [x, z] = lop(radius(weight, top)); young.add(x + gaussian(rand) * 0.06, gaussian(rand) * 0.06, z + gaussian(rand) * 0.06, pick(BLUE), 0.11 + rand() ** 9 * 1.5, 0.034 + rand() ** 9 * 0.03); }
+  const knot = (x: number, z: number, size: number, dim: number) => {
+    for (let k = 0, n = Math.round(5 + size * size * 26); k < n; k++) { const q = 0.085 * size * rand() ** 1.4; clouds.add(x + gaussian(rand) * q, gaussian(rand) * q * 0.4, z + gaussian(rand) * q, pick(BLUE), (0.22 + rand() ** 6 * 2.2) * dim, 0.034 + rand() ** 6 * 0.034); }
+    glows.add(x, 0, z, '#9dbcff', 0.29 * dim * Math.min(1, size), 0.17 * size); glows.add(x, 0, z, '#86a8f0', 0.12 * dim, 0.42 * size);
+  };
+  const pink = (x: number, z: number, size: number, dim: number) => {
+    glows.add(x, 0, z, '#ff4f86', 0.3 * dim, 0.26 * size);
+    for (let k = 0, n = 2 + Math.round(size * 4); k < n; k++) { const q = 0.05 * size; glows.add(x + gaussian(rand) * q, gaussian(rand) * q * 0.4, z + gaussian(rand) * q, rand() < 0.6 ? '#ff4f86' : '#ff7fa6', (0.45 + rand() * 0.6) * dim, (0.06 + rand() * 0.06) * (0.6 + 0.5 * size)); }
+    clouds.add(x, 0, z, '#ffe0ea', 0.9 * dim, 0.045);
+  };
+  for (let i = 0; i < s.stars.clouds; i++) { const at = radius(weight, top), [x, z] = lop(at); knot(x, z, 0.45 + 0.35 * rand() + 0.8 * rand() ** 5, 0.35 + 0.65 * Math.min(1, falls(s, at[0]) / 0.3)); }
+  for (let i = 0; i < s.stars.pink; i++) { const at = radius(weight, top), [x, z] = lop(at), big = i % 5 === 0; pink(x, z, (s.stars.pinkSize ?? 1) * (big ? 0.8 + rand() * 0.5 : 0.3 + rand() * 0.4), (big ? 1 : 0.4 + 0.5 * rand()) * (0.55 + 0.45 * Math.min(1, falls(s, at[0]) / 0.3))); }
+  for (const n of s.named ?? []) for (let k = 0; k < (n.kind === 'pink' ? 5 : 4); k++) { const q = 0.09 * n.size; (n.kind === 'pink' ? pink : knot)(n.x + gaussian(rand) * q, n.z + gaussian(rand) * q, n.size * (k ? 0.6 : 1), 1.1); }
+  points(young, 6, 0.33 * s.stars.bright); points(glows, 6.1, 0.54 * s.stars.bright, true); points(clouds, 6.2, 0.28 * s.stars.bright);
+  count += young.size.length + clouds.size.length + glows.size.length;
+
+  return {
+    group, count, from, front,
+    gain: (k) => gains.forEach(([u, was]) => { u.value = was * k; }),
+    face: (above) => swaps.forEach(([o, a, b]) => { o.userData.order = above ? a : b; }),
+    setHeight: (h) => { halfH.value = h; },
+  };
+}

@@ -1,0 +1,108 @@
+// study/around.ts — what is not a disc: the small round galaxies, the streams, the thin gas and
+// the galaxies far behind.
+
+import * as THREE from 'three';
+import { noiseTexture } from '../scene/components/arm/armTextures';
+import * as G from '../scene/components/galaxy/galaxyShaders';
+import { gaussian, seeded } from '../scene/components/seeded';
+import { additive, Dots } from './disc';
+
+const val = <T>(value: T) => ({ value });
+const lin = (hex: string, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
+
+export interface Round { at: THREE.Vector3; long: THREE.Vector3; size: number; ratio: number; light: number; color: string; dense: number; stars: number }
+
+const GLOW_VS = /* glsl */ `
+attribute vec3 aAt, aLong, aColor; attribute vec4 aShape;
+uniform float uGain;
+varying vec2 vAt; varying vec3 vC; varying vec2 vKind;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(aAt, 1.0);
+  vec3 way = (modelViewMatrix * vec4(aLong, 0.0)).xyz, eye = normalize(mv.xyz);
+  float off = dot(way, eye), reach = length(vec2(aShape.x * sqrt(max(0.0, 1.0 - off * off)), aShape.y * off));
+  vec3 up = normalize(way - eye * off), side = cross(up, eye);
+  vAt = position.xy * 8.0; vC = aColor * uGain; vKind = aShape.zw;
+  mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y;
+  gl_Position = projectionMatrix * mv;
+}`;
+const GLOW_FS = /* glsl */ `
+uniform sampler2D uNoise; varying vec2 vAt; varying vec3 vC; varying vec2 vKind;
+void main() {
+  vec4 n = texture2D(uNoise, vAt * 0.06 + vKind.y * vec2(0.37, 0.21));
+  float body = pow(1.0 + dot(vAt, vAt) * (0.8 + 0.4 * n.b) * vKind.x, -2.0);
+  gl_FragColor = vec4(vC * body * (1.0 - smoothstep(0.4, 1.0, length(vAt) / 4.0)) * (0.7 + 0.6 * n.r), 1.0);
+}`;
+
+export function createRounds(all: readonly Round[]) {
+  const group = new THREE.Group(), halfH = val(1), gain = val(1), quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1), d = new Dots(), rand = seeded(77);
+  quad.setIndex(plane.index); quad.setAttribute('position', plane.getAttribute('position'));
+  const each = (name: string, size: number, f: (r: Round, i: number) => number[]) => quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(all.flatMap(f)), size));
+  each('aAt', 3, (r) => r.at.toArray()); each('aLong', 3, (r) => r.long.toArray()); each('aColor', 3, (r) => lin(r.color, r.light)); each('aShape', 4, (r, i) => [r.size, r.size * r.ratio, r.dense, i]);
+  quad.instanceCount = all.length;
+  const glow = new THREE.Mesh(quad, additive(GLOW_VS, GLOW_FS, { uNoise: val(noiseTexture()), uGain: gain }));
+  for (const r of all) {
+    const side = new THREE.Vector3(0.3, 0.5, 0.8).cross(r.long).normalize(), deep = r.long.clone().cross(side);
+    for (let i = 0; i < r.stars; i++) {
+      const far = Math.min(3.4, 1 / Math.sqrt(r.dense * (Math.max(rand(), 0.004) ** (-2 / 3) - 0.999))), up = 2 * rand() - 1, turn = 6.2832 * rand(), flat = far * Math.sqrt(1 - up * up);
+      const p = r.at.clone().addScaledVector(r.long, far * up * r.size).addScaledVector(side, flat * Math.cos(turn) * r.size * r.ratio).addScaledVector(deep, flat * Math.sin(turn) * r.size * r.ratio);
+      d.add(p.x, p.y, p.z, rand() < 0.75 ? r.color : '#fff0dc', 0.12 + 0.5 * rand() ** 3 + 2.2 * rand() ** 24, 0.03);
+    }
+  }
+  const stars = new THREE.Points(d.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: gain, uMinPx: val(2) }));
+  for (const o of [glow, stars]) { o.frustumCulled = false; group.add(o); }
+  return { group, count: d.size.length, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
+}
+
+/** Stars and a soft glow along a line in space, uneven, wider toward its end. */
+export interface Stream { path: THREE.Vector3[]; wide: [number, number]; stars: number; color: string[]; glow: number; star: number; seed: number }
+export function createStreams(all: readonly Stream[]) {
+  const group = new THREE.Group(), halfH = val(1), gain = val(1), stars = new Dots(), soft = new Dots();
+  for (const s of all) {
+    const curve = new THREE.CatmullRomCurve3(s.path), rand = seeded(s.seed), p = new THREE.Vector3();
+    const lump = (t: number) => 0.55 + 0.45 * Math.sin(t * 19 + s.seed) * Math.sin(t * 7.3 + 1);
+    const place = (t: number) => { const w = s.wide[0] + (s.wide[1] - s.wide[0]) * t; curve.getPoint(t, p); p.x += gaussian(rand) * w; p.y += gaussian(rand) * w; p.z += gaussian(rand) * w; return p; };
+    for (let i = 0; i < s.stars; i++) { const t = rand(); if (rand() > 0.35 + 0.65 * lump(t)) continue; place(t); stars.add(p.x, p.y, p.z, s.color[Math.floor(rand() * s.color.length)], s.star * (0.12 + 0.5 * rand() ** 3 + 2 * rand() ** 22) * Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.98)) ** 0.5, 0.032); }
+    const n = Math.round(curve.getLength() / (0.32 * (s.wide[0] + s.wide[1]) / 2) * 1.6);
+    for (let i = 0; i < n; i++) { const t = (i + rand()) / n; place(t); const w = s.wide[0] + (s.wide[1] - s.wide[0]) * t; soft.add(p.x, p.y, p.z, s.color[0], (s.glow * (0.4 + 0.6 * lump(t)) * Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.95)) ** 0.7) / 3, w * (3.2 + 2.6 * rand())); }
+  }
+  for (const [d, fs, k] of [[soft, G.FS_GLOW, 1], [stars, G.FS_STAR, 1]] as const) { const o = new THREE.Points(d.geometry(), additive(G.VS_POINT, fs, { uHalfH: halfH, uGain: gain, uMinPx: val(2 * k) })); o.frustumCulled = false; group.add(o); }
+  return { group, count: stars.size.length + soft.size.length, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
+}
+
+// ── the thin gas around a galaxy: light no eye can see ──
+const HAZE_VS = /* glsl */ `
+uniform float uSize; uniform vec4 uFrom; varying vec2 vAt, vFrom;
+void main() { vAt = position.xy * 2.0; vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFrom = (viewMatrix * vec4(uFrom.xyz, 1.0)).xy - mv.xy; mv.xy += vAt * uSize; gl_Position = projectionMatrix * mv; }`;
+const HAZE_FS = /* glsl */ `
+uniform sampler2D uNoise; uniform vec3 uColor; uniform float uGain, uCore; uniform vec2 uShift; varying vec2 vAt, vFrom; uniform float uSize, uLit; uniform vec4 uFrom;
+void main() {
+  float r = length(vAt);
+  if (r > 1.0) discard;
+  vec2 bend = texture2D(uNoise, vAt * 0.35 + uShift).rb - 0.5;
+  vec4 n = texture2D(uNoise, vAt * 0.55 + bend * 0.3 + uShift), m = texture2D(uNoise, vAt * 1.4 + bend * 0.5 + uShift.yx);
+  float thin = pow(1.0 + r * r / (uCore * uCore), -0.75) * pow(1.0 - r * r, 1.5);
+  float torn = 0.25 + 1.0 * smoothstep(0.25, 0.85, n.r * 0.7 + m.b * 0.3) + 0.35 * smoothstep(0.5, 1.0, m.g) * n.g;
+  // The light of a tap on its way: the gas it passes shines a little more. No edge to be seen.
+  float s = (length(vAt * uSize - vFrom) + (m.r - 0.5) * 9.0 + (n.b - 0.5) * 7.0 - uFrom.w) / 7.0, shell = uLit * exp(-s * s * (s > 0.0 ? 2.2 : 0.35)) * (0.3 + 1.2 * n.g);
+  gl_FragColor = vec4(uColor * uGain * thin * torn * (1.0 + shell), 1.0);
+}`;
+export function createHaze(size: number, core: number, color: string, seed: number) {
+  const gain = val(1), from = val(new THREE.Vector4(0, 0, 0, -99)), lit = val(0), mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(HAZE_VS, HAZE_FS, { uFrom: from, uLit: lit, uSize: val(size), uCore: val(core), uGain: gain, uColor: val(new THREE.Vector3(...lin(color))), uShift: val(new THREE.Vector2((seed * 0.37) % 1, (seed * 0.61) % 1)), uNoise: val(noiseTexture()) }));
+  mesh.frustumCulled = false;
+  return { mesh, from, lit, gain: (k: number) => { gain.value = k; } };
+}
+
+// ── far behind: other galaxies, points and the smallest smudges ──
+export function createFar(many: number, distance: number) {
+  const d = new Dots(), rand = seeded(909);
+  for (let i = 0; i < many; i++) {
+    const u = 2 * rand() - 1, a = 6.28318 * rand(), f = Math.sqrt(1 - u * u), big = rand() ** 14;
+    // Not evenly: they stand in groups and threads.
+    const x = f * Math.cos(a), y = f * Math.sin(a), lumpy = Math.sin(x * 9 + y * 5) * Math.cos(y * 8 - u * 6) + Math.sin(u * 11 + x * 4) * Math.cos(x * 7 - y * 9);
+    if (rand() > 0.45 + 0.35 * lumpy) continue;
+    d.add(x * distance, y * distance, u * distance, rand() < 0.55 ? '#ffdcb8' : rand() < 0.5 ? '#c8d6ff' : '#ffb98c', 0.05 + 0.35 * rand() ** 4 + 0.3 * big, distance * (0.0013 + 0.006 * big));
+  }
+  const halfH = val(1), gain = val(1), points = new THREE.Points(d.geometry(), additive(G.VS_POINT, G.FS_GLOW, { uHalfH: halfH, uGain: gain, uMinPx: val(1.6) }));
+  points.frustumCulled = false;
+  return { points, count: d.size.length, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
+}
