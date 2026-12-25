@@ -10,7 +10,8 @@ The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two d
 
 ## Changelog
 
-- **0.9 (current)** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
+- **0.10 (current)** — 2026-12-25: T6 points to its new plan.
+- **0.9** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
 - **0.8** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing. The flight to the black hole stays (§3, Tier 5).
 - **0.7** — 2026-12-24: menu, screen, lines, settings, streaks, bent light and T5's sky as built, with their sizes and times.
 - **0.6** — 2026-12-24: the owner's decisions from the rules review are in: menu, word at the finger, progress line, how lines appear, the screen at rest, streaks, taps answered with light in every tier. §4, §6 to §8 and §10 to §13 rewritten.
@@ -263,6 +264,8 @@ A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last on
 T6 to T11 are planned together on paper after T5. What follows are the older ideas for their pictures, to start from. What is certain: T6 is fuller, brighter and more colorful than T4; from T7 on the picture empties; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
 
 ### Tier 6 — Local Group *(the high point; gets the most work)*
+*How it will look is worked out in [the plan for T6](t6-design-plan.md), which waits for the owner's yes. The lines below are the old idea.*
+
 **Scene:** Andromeda, the Milky Way and Triangulum, plus dozens of smaller galaxies, close enough together to fill the picture. The camera can see them all at once. Each one is a real galaxy with its own shape and colors, smaller than the one in T5. Faint threads of gas run between them.
 
 **The move into it** should be the longest of the game. The galaxy the player has just built becomes one of the bright points in the new scene. The sound reaches its fullest track, and the line of the high point appears.

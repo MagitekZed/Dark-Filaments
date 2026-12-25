@@ -2,6 +2,8 @@
 
 > Everything the rules review of 2026-12-24 left for the step in which T6 to T11 are planned together on paper. Nothing here is decided, except where it says so. A **proposal** is what the review suggested; the owner decides. What does hold is in [CLAUDE.md](../CLAUDE.md).
 
+**T6 has its own plan since 2026-12-25:** [t6-design-plan.md](t6-design-plan.md). It proposes an answer to every point about T6 below: where Andromeda stands, how full the picture is, the move into the tier, how far a tap reaches, the mass a player brings along, no date for the meeting with Andromeda, and which old names go. The points stay here until the owner has said yes. It also touches two that stay open: which tier turns it around, and how long the second half is.
+
 The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [visual-design.md](visual-design.md) §3 and §9 and [voice-samples.md](voice-samples.md) are notes to start from, not plans.
 
 ---
@@ -80,7 +82,7 @@ The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [
 
 - **Virgo.** Our group of galaxies is not falling into the Virgo Cluster; it is moving away from it ([Nagamine and Loeb 2003](https://arxiv.org/pdf/astro-ph/0204249)). T7 is modeled on that cluster, and M87, which a draft line loses, is the galaxy at its center. Either we are not that cluster, or the line needs another galaxy. A visit to its black hole M87* in T7 has to fit the answer.
 - **Laniakea** is not held together and will come apart ([On the definition of superclusters, 2015](https://arxiv.org/pdf/1502.04584)). The T8 line calls it "bound". The true fact suits the game better: the largest things we have named are already coming apart.
-- **Andromeda.** That we merge with it is no longer certain; a study from 2025 gives about even odds within ten billion years ([Nature Astronomy](https://www.nature.com/articles/s41550-025-02563-1)). *Proposal:* no date in T6. "Andromeda answers" can stay.
+- **Andromeda.** That we merge with it is no longer certain; a study from 2025 gives about even odds within ten billion years ([Nature Astronomy](https://www.nature.com/articles/s41550-025-02563-1)), and newer papers disagree about it. *Proposal:* no date in T6. "Andromeda answers" can stay.
 - **The oldest light** is expected to be too weak to detect within about three trillion years ([Krauss and Scherrer 2007](https://arxiv.org/pdf/0704.0221)). By the time table that is T8, not T11.
 - **The time table against the tiers.** At the time given for T8 nothing outside our own small group can be reached any more, yet T8 to T10 are about gathering ever larger things. *Proposal:* from T7 on we see more and hold less. The T7 arrival line already says so.
 - **The last mass** (5×10²² M☉) counts what has ever been seen. What can still be reached is about twelve times less.

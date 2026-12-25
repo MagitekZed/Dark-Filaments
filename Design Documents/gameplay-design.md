@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.10 (current)** — 2026-12-24: the notes on T5's upgrades fit its new lines and its picture (§3, Tier 5; §6). No numbers changed.
+- **0.11 (current)** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
+- **0.10** — 2026-12-24: the notes on T5's upgrades fit its new lines and its picture (§3, Tier 5; §6). No numbers changed.
 - **0.9** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. With them Subhalo stops multiplying what T4 gives, and Dust Lane Density and HII Region end at 30 and 75 levels: §3, Tier 5, "Calibration outcomes".
 - **0.8** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
 - **0.7** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
@@ -554,6 +555,8 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 *Everything from here to the end of §3 was written in May 2026, before most of the rules. It is kept as raw material for the step in which T6 to T11 are planned together. Where it goes against [CLAUDE.md](../CLAUDE.md), CLAUDE.md wins. Known to be wrong: upgrades that slow the breaking apart (Coherence Shield, Vigil), new kinds of upgrades and extras after T6, invented names (Recession Compensation, Coherence Shield, Inertial Quiet, Last Reach), taps that move galaxies, and some of the science. The full list is in the [open points](open-points-t6-to-t11.md).*
 
 ### Tier 6 — Local Group *(the high point)*
+
+*Replaced by [the plan for T6](t6-design-plan.md) as soon as the owner has said yes to it. Out of date below: fifty-four galaxies (about 130 are known), Galactic Cluster (an old word for an open star cluster), Velocity Dispersion (used in T3), and taps that move galaxies.*
 
 This tier exists in a state of climax. Upgrades are grand. Numbers are large. Visual feedback is overwhelming. Every purchase here should feel like a celebration. The long number still does not move.
 

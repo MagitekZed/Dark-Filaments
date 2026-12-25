@@ -16,7 +16,8 @@ The owner is not a programmer and decides everything about the design: every rul
 | [visual-design.md](Design%20Documents/visual-design.md) | What each tier looks like, how taps answer, the screen, how lines appear |
 | [voice-samples.md](Design%20Documents/voice-samples.md) | The narrator's lines, the card texts, what is still to be written |
 | [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T5, with sources |
-| [open-points-t6-to-t11.md](Design%20Documents/open-points-t6-to-t11.md) | Everything to settle when T6 to T11 are planned |
+| [t6-design-plan.md](Design%20Documents/t6-design-plan.md) | The complete plan for T6, a proposal until the owner has said yes |
+| [open-points-t6-to-t11.md](Design%20Documents/open-points-t6-to-t11.md) | Everything to settle when T7 to T11 are planned |
 | [visual-capability-scoping.md](Design%20Documents/visual-capability-scoping.md) | What the game can draw, and with what |
 | [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md) | How `game/` is built. §11: what a new tier has to supply |
 | [engineering-plan-long-burn-v1.md](Design%20Documents/engineering-plan-long-burn-v1.md) | The tuning tools in `Prototype/` (carried out as far as needed) |
@@ -164,13 +165,15 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 - **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. T5 is built since then, and the owner plays it next.
 - **The flight to the black hole** in T5 stays: the owner has played it and likes it. The dev panel can start it at any time.
-- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is built and waits for the owner to play it. Then T6 to T11 are planned together on paper, starting from the open points. Then T6; T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
+- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is built and waits for the owner to play it. T6 was planned first, on the owner's wish (2026-12-24). Then it is built, T7 to T11 are planned together on paper, starting from the open points, and built: T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels, Population II at 20, Dust Lane Density at 30 and HII Region at 75, and Subhalo multiplies only what T1 to T3 give. Without these limits a free spender runs away without end or finishes T5 in minutes. The owner agreed to the last three on 2026-12-24.
 - **T5** is built: all ten upgrades, taps, lines, card texts and numbers (look: visual-design §3; how its parts are made: engineering plan §3). Simulated players need about 72 to 75 hours for everything and 58 to 61 for only what is needed. The recommended texts are in; the owner may swap single ones, the other options stand in voice-samples.md. T5 ends in silence, with a full line and no button, until T6 exists. Its sound is still to come.
+- **T6 is planned** in full ([the plan](Design%20Documents/t6-design-plan.md)), with a trial that can be touched. Eight questions in its §13 wait for the owner; nothing of T6 is built before that. The trial's code is on the branch `work/t6-study`, to build from.
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
+  - The eight questions about T6.
   - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 with everything bought (speed, heat, the thin glows). None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.

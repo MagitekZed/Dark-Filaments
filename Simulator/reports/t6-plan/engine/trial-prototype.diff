@@ -1,0 +1,409 @@
+diff --git a/Prototype/src/sim/core.js b/Prototype/src/sim/core.js
+index 3de64d8..4526fc8 100644
+--- a/Prototype/src/sim/core.js
++++ b/Prototype/src/sim/core.js
+@@ -104,6 +104,22 @@
+     return sum * mult;
+   }
+ 
++  // A card that gives everyone the same (sameForAll, from T6 on): what the bonuses of the tiers
++  // before its own would add to it is taken out again. `before` is their product.
++  function ownShare(u, before) {
++    return u.sameForAll ? 1 / before : 1;
++  }
++
++  // A card that waits comes when the cards named under `after` are complete and those named
++  // under `begun` have at least one level.
++  function isOpen(u, levels, upgrades) {
++    const reached = (names, complete) => (names || []).every((name) => {
++      const first = upgrades.find((x) => x.name === name);
++      return !first || (levels[name] || 0) >= (complete ? first.maxLevels : 1);
++    });
++    return reached(u.after, true) && reached(u.begun, false);
++  }
++
+   // computeRates(state, upgrades, carry, params, synergyProviders?) — single-pass
+   // composed-rate computation. Returns { mpc, mps, aps } where every owned ×all
+   // multiplier across BOTH the carry payload AND the active tier applies to the
+@@ -147,9 +163,9 @@
+       const N = state.levels[u.name];
+       if (!N) continue;
+       const syn = synergyMult(u.name, state.levels, upgrades, providers);
+-      sumMps += selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn;
+-      sumMpc += selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
+-      sumAps += selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
++      sumMps += selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * ownShare(u, allMpsCarry);
++      sumMpc += selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn * ownShare(u, allMpcCarry);
++      sumAps += selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn * ownShare(u, allApsCarry);
+       allMps *= Math.pow(u.allMps, N);
+       allMpc *= Math.pow(u.allMpc, N);
+       allAps *= Math.pow(u.allAps, N);
+@@ -175,11 +191,14 @@
+       hiddenMpsFactor *= Math.pow(aEff, N);
+     }
+ 
+-    return {
+-      mps: (carryMps * hiddenMpsFactor + sumMps) * allMps * allMpsCarry,
+-      mpc: (baseMpc + carryMpc + sumMpc) * allMpc * allMpcCarry,
+-      aps: (carryAps + sumAps) * allAps * allApsCarry,
+-    };
++    const mps = (carryMps * hiddenMpsFactor + sumMps) * allMps * allMpsCarry;
++    const mpc = (baseMpc + carryMpc + sumMpc) * allMpc * allMpcCarry;
++    const aps = (carryAps + sumAps) * allAps * allApsCarry;
++    // Only for the hand: a share of a second of everything that comes by itself. What pulls by
++    // itself never gets it, and it counts for one tap a second.
++    let share = 0;
++    for (const u of providers) share += (u.handSec || 0) * (state.levels[u.name] || 0);
++    return { mps, mpc, aps, hand: share * (mps + aps * mpc) };
+   }
+ 
+   // cost(upgrade, level): cost to buy the next level when currently at `level`.
+@@ -210,6 +229,8 @@
+     computeMps,
+     computeAps,
+     computeRates,
++    ownShare,
++    isOpen,
+     cost,
+     getUpgradeFlavor,
+   };
+diff --git a/Prototype/src/sim/data.js b/Prototype/src/sim/data.js
+index afd67b5..49081d0 100644
+--- a/Prototype/src/sim/data.js
++++ b/Prototype/src/sim/data.js
+@@ -764,7 +764,7 @@
+     // Hot Coronal Halo raises both what comes by itself (allMps) and the mass of a pull (allMpc).
+     //
+     // Stackables (5)
+-    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
++    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 35, consolidation: 0.0,
+       baseMps: 8000.0, addMps: 0.000, selfMps: 1.12,
+       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
+       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
+@@ -772,7 +772,7 @@
+       synergies: [{ target: "Stellar Halo", multiplier: 1.06 }],
+       completionist: false,
+       desc: "At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning." },
+-    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
++    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 35, consolidation: 0.0,
+       baseMps: 12000.0, addMps: 0.000, selfMps: 1.12,
+       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
+       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
+@@ -796,7 +796,7 @@
+       synergies: [],
+       completionist: false,
+       desc: "At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place." },
+-    { name: "Satellite Galaxies", tier: 5, initCost: 6000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
++    { name: "Satellite Galaxies", tier: 5, initCost: 3000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
+       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
+       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
+       baseAps: 0,   addAps: 30.000, selfAps: 1.0,
+@@ -846,6 +846,109 @@
+       synergies: [],
+       completionist: false,
+       desc: "We are almost two million light-years across. Nearly everything in us that shines is in one small place in the middle." },
++
++    // ---- Tier 6 Local Group ----
++    // Scale: the group weighs about 5 × 10^12 M☉. Andromeda costs that and is the dearest thing
++    // anybody needs; every extra costs more.
++    //
++    // Progress line: 7.65625 (Magellanic Clouds) + 8 × 2.5 (Dwarf Galaxies) + 30 (Andromeda)
++    // + 20 (Triangulum) + 4 × 5 (Council of Giants) = 97.65625 = 1.0 × 2.5^5.
++    //
++    // The bonuses of T1 to T5 do not raise what these cards give (sameForAll). The list comes in
++    // two parts, before and after Andromeda (after, begun). Council of Giants gives nothing here;
++    // its synergy goes to one card of T7 and is added with T7.
++    { name: "Local Group Coupling", tier: 6, initCost: 300000000000, costGrowth: 1.30, maxLevels: 9, consolidation: 0,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 15000, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      handSec: 0.03,
++      completionist: false },
++    { name: "Circumgalactic Medium", tier: 6, initCost: 350000000000, costGrowth: 1.12, maxLevels: 12, consolidation: 0,
++      baseMps: 0, addMps: 8000000, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      completionist: false },
++    { name: "Classical Novae", tier: 6, initCost: 600000000000, costGrowth: 1.25, maxLevels: 6, consolidation: 0,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 20, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      completionist: false },
++    { name: "Magellanic Clouds", tier: 6, initCost: 1500000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 7.65625,
++      baseMps: 12000000, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      completionist: false },
++    { name: "Dwarf Galaxies", tier: 6, initCost: 1600000000000, costGrowth: 1.09, maxLevels: 8, consolidation: 2.5,
++      baseMps: 0, addMps: 2000000, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      completionist: false },
++    { name: "Magellanic Stream", tier: 6, initCost: 5500000000000, costGrowth: 1.05, maxLevels: 3, consolidation: 0,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 20, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      completionist: true },
++    { name: "Andromeda", tier: 6, initCost: 5000000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 30,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.15, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      after: ["Magellanic Clouds", "Dwarf Galaxies"],
++      begun: ["Local Group Coupling", "Circumgalactic Medium", "Classical Novae"],
++      completionist: false },
++    { name: "Triangulum", tier: 6, initCost: 2000000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 20,
++      baseMps: 12000000, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      after: ["Andromeda"],
++      completionist: false },
++    { name: "NGC 604", tier: 6, initCost: 7000000000000, costGrowth: 1.00, maxLevels: 1, consolidation: 0,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.10, allMpc: 1.10, allAps: 1.00,
++      synergies: [],
++      after: ["Triangulum"],
++      completionist: true },
++    { name: "Tidal Streams", tier: 6, initCost: 5500000000000, costGrowth: 1.06, maxLevels: 9, consolidation: 0,
++      baseMps: 0, addMps: 7000000, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      sameForAll: true,
++      after: ["Andromeda"],
++      completionist: true },
++    { name: "Council of Giants", tier: 6, initCost: 2800000000000, costGrowth: 1.10, maxLevels: 4, consolidation: 5,
++      baseMps: 0, addMps: 0, selfMps: 1.0,
++      baseMpc: 0, addMpc: 0, selfMpc: 1.0,
++      baseAps: 0, addAps: 0, selfAps: 1.0,
++      allMps: 1.00, allMpc: 1.00, allAps: 1.00,
++      synergies: [],
++      after: ["Triangulum"],
++      completionist: false },
+   ];
+ 
+   // Cross-tier synergies — attached via IIFE so the provider entries stay
+diff --git a/Prototype/src/sim/offline.js b/Prototype/src/sim/offline.js
+index fd9f3e6..e5469aa 100644
+--- a/Prototype/src/sim/offline.js
++++ b/Prototype/src/sim/offline.js
+@@ -244,7 +244,7 @@
+       const mpc = rates.mpc, mps = rates.mps, aps = rates.aps;
+ 
+       // 2. Income.
+-      const clickInc = mpc * cpm / 60 * effEngagement;
++      const clickInc = mpc * cpm / 60 * effEngagement + rates.hand * Math.min(1, cpm / 60 * effEngagement);
+       const passInc = mps;
+       const autoInc = aps * mpc;
+       ws.mass += clickInc + passInc + autoInc;
+diff --git a/Prototype/src/sim/runner.js b/Prototype/src/sim/runner.js
+index 7b68e97..038f37f 100644
+--- a/Prototype/src/sim/runner.js
++++ b/Prototype/src/sim/runner.js
+@@ -76,7 +76,7 @@
+       else if (typeof require !== 'undefined') dataMod = require('./data.js');
+     } catch (e) { dataMod = null; }
+     const cfg = {};
+-    const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5];
++    const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5, 6];
+     for (const t of TIERS_IMPLEMENTED) cfg[t] = buildTierConfig(t, dataMod);
+     return cfg;
+   })();
+@@ -218,13 +218,14 @@
+     for (let priorT = 1; priorT < currentTier; priorT++) {
+       const priorTUpgrades = upgradesForTier(allUpgrades, priorT);
+       const share = shareInCarry(priorT, priorFinal.levels, allUpgrades, core);
++      const before = { mps: allMps, mpc: allMpc, aps: allAps };
+       for (const u of priorTUpgrades) {
+         const N = priorFinal.levels[u.name] || 0;
+         if (N === 0) continue;
+         const syn = core.synergyMult(u.name, priorFinal.levels, priorTUpgrades, synProviders);
+-        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share;
+-        baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
+-        baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
++        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share * core.ownShare(u, before.mps);
++        baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn * core.ownShare(u, before.mpc);
++        baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn * core.ownShare(u, before.aps);
+         allMps *= Math.pow(u.allMps, N);
+         allMpc *= Math.pow(u.allMpc, N);
+         allAps *= Math.pow(u.allAps, N);
+@@ -439,7 +440,7 @@
+       let clickInc = 0, passInc = 0, autoInc = 0;
+       const massIn = state.mass;
+       if (tick > 0 && !transitioned) {
+-        clickInc = mpc * p.cpm / 60 * effEngagement;
++        clickInc = mpc * p.cpm / 60 * effEngagement + rates.hand * Math.min(1, p.cpm / 60 * effEngagement);
+         passInc = mps;
+         autoInc = aps * mpc;
+         state.mass += clickInc + passInc + autoInc;
+diff --git a/Prototype/src/sim/strategy.js b/Prototype/src/sim/strategy.js
+index 5e1735b..f589b63 100644
+--- a/Prototype/src/sim/strategy.js
++++ b/Prototype/src/sim/strategy.js
+@@ -49,6 +49,22 @@
+     return { stackables, oneShots, completionists };
+   }
+ 
++  // A card that gives everyone the same (sameForAll, from T6 on): what the bonuses of the tiers
++  // before its own would add to it is taken out again. `before` is their product.
++  function ownShare(u, before) {
++    return u.sameForAll ? 1 / before : 1;
++  }
++
++  // A card that waits comes when the cards named under `after` are complete and those named
++  // under `begun` have at least one level.
++  function isOpen(u, levels, upgrades) {
++    const reached = (names, complete) => (names || []).every((name) => {
++      const first = upgrades.find((x) => x.name === name);
++      return !first || (levels[name] || 0) >= (complete ? first.maxLevels : 1);
++    });
++    return reached(u.after, true) && reached(u.begun, false);
++  }
++
+   // Look up an upgrade by name (small-list linear scan; N is tiny).
+   function find(upgrades, name) {
+     for (const u of upgrades) if (u.name === name) return u;
+@@ -155,7 +171,7 @@
+     let mpcSum = 0, mpcMult = 1;
+     for (const uu of upgrades) {
+       const N = state.levels[uu.name] || 0;
+-      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+       mpcMult *= Math.pow(uu.allMpc, N);
+     }
+     const mpc = (params.baseMpc + (params.carryMpc || 0) + mpcSum) * mpcMult * carry.allMpc;
+@@ -163,7 +179,7 @@
+     let apsSum = 0, apsMult = 1;
+     for (const uu of upgrades) {
+       const N = state.levels[uu.name] || 0;
+-      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+       apsMult *= Math.pow(uu.allAps, N);
+     }
+     const aps = ((params.carryAps || 0) + apsSum) * apsMult * carry.allAps;
+@@ -207,11 +223,11 @@
+       delta = carryMpsVal * deltaFactor * gMps * carry.allMps;
+     } else if (u.addMpc > 0 || (u.baseMpc > 0 && u.selfMpc !== 1.0)) {
+       // Click-based stackable. Marginal income per second from one extra level.
+-      const dSelf = marginalSelf(u.baseMpc, u.addMpc, u.selfMpc);
++      const dSelf = marginalSelf(u.baseMpc, u.addMpc, u.selfMpc) * ownShare(u, carry.allMpc);
+       delta = dSelf * gMpc * synSelf * carry.allMpc * (cpm / 60 * engagement + aps);
+     } else if (u.addAps > 0 || (u.baseAps > 0 && u.selfAps !== 1.0)) {
+       // Auto-click stackable. Self contribution × MPC, plus any synergy gift.
+-      const dSelf = marginalSelf(u.baseAps, u.addAps, u.selfAps);
++      const dSelf = marginalSelf(u.baseAps, u.addAps, u.selfAps) * ownShare(u, carry.allAps);
+       const selfDelta = dSelf * gAps * synSelf * carry.allAps * mpc;
+       let synergyGift = 0;
+       if (u.synergies && u.synergies.length > 0) {
+@@ -238,7 +254,7 @@
+       delta = selfDelta + synergyGift;
+     } else {
+       // Default: passive M/sec stackable (or consolidation-only stackable, see fallback below).
+-      const dSelf = marginalSelf(u.baseMps, u.addMps, u.selfMps);
++      const dSelf = marginalSelf(u.baseMps, u.addMps, u.selfMps) * ownShare(u, carry.allMps);
+       let selfDelta = dSelf * gMps * synSelf * carry.allMps;
+       // Synergy gift to target (legacy v1.2.1: providers' VPC includes their gift).
+       if (u.synergies && u.synergies.length > 0) {
+@@ -308,11 +324,11 @@
+     let mpsSum = 0, mpsMult = 1, mpcSum = 0, mpcMult = 1, apsSum = 0, apsMult = 1;
+     for (const uu of upgrades) {
+       const N = state.levels[uu.name] || 0;
+-      mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++      mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * ownShare(uu, carry.allMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+       mpsMult *= Math.pow(uu.allMps, N);
+-      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+       mpcMult *= Math.pow(uu.allMpc, N);
+-      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+       apsMult *= Math.pow(uu.allAps, N);
+     }
+     // Option-C semantic: see stackableVpc above. Carry floors are RAW Σ self·syn
+@@ -336,12 +352,12 @@
+ 
+     // Component C: base M/sec floor (e.g. FP +1.0 base MPS → 1.0 × globalMps × allMpsCarry).
+     if (u.baseMps > 0) {
+-      value += u.baseMps * gMps * carry.allMps;
++      value += u.baseMps * gMps * carry.allMps * ownShare(u, carry.allMps);
+     }
+ 
+     // Component D: base M/click floor.
+     if (u.baseMpc > 0) {
+-      value += u.baseMpc * gMpc * carry.allMpc * (cpm / 60 * engagement + aps);
++      value += u.baseMpc * gMpc * carry.allMpc * ownShare(u, carry.allMpc) * (cpm / 60 * engagement + aps);
+     }
+ 
+     // Component E: synergy provider one-shots (e.g. HP → SC ×1.5).
+@@ -430,7 +446,7 @@
+     // Pre-compute costs.
+     const costs = {};
+     for (const u of upgrades) {
+-      costs[u.name] = nextCost(u, state.levels[u.name] || 0);
++      costs[u.name] = isOpen(u, state.levels, upgrades) ? nextCost(u, state.levels[u.name] || 0) : null;
+     }
+ 
+     // 2. Cheapest affordable unowned one-shot.
+@@ -536,11 +552,11 @@
+       let mpsSum = 0, mpsMult = 1, mpcSum = 0, mpcMult = 1, apsSum = 0, apsMult = 1;
+       for (const uu of upgrades) {
+         const N = state.levels[uu.name] || 0;
+-        mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++        mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * ownShare(uu, carry.allMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+         mpsMult *= Math.pow(uu.allMps, N);
+-        mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++        mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+         mpcMult *= Math.pow(uu.allMpc, N);
+-        apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
++        apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+         apsMult *= Math.pow(uu.allAps, N);
+       }
+       // Option-C semantic: carry floors are RAW Σ self·syn, re-multiplied by
+@@ -560,7 +576,7 @@
+         const u = find(upgrades, name);
+         const lvl = state.levels[name] || 0;
+         if (lvl >= u.maxLevels) continue;
+-        const c = nextCost(u, lvl);
++        const c = costs[name];
+         if (c == null) continue;
+         if (best == null || c < best) best = c;
+       }
+diff --git a/Prototype/src/test/profiles_smoke.js b/Prototype/src/test/profiles_smoke.js
+index 9637717..3462c24 100644
+--- a/Prototype/src/test/profiles_smoke.js
++++ b/Prototype/src/test/profiles_smoke.js
+@@ -215,8 +215,8 @@ function check(name, ok, detail) {
+   check('parseTargetTier: 3 -> 3', harness.parseTargetTier('3') === 3);
+   // 2026-05-13 ladder renumber: MAX_TIER bumped from 4 to 5 (T3 Dwarf
+   // Spheroidal inserted; old T4 Galaxy renumbered to T5).
+-  check('parseTargetTier: null defaults to MAX_TIER (5 today)',
+-    harness.parseTargetTier(null) === 5);
++  check('parseTargetTier: null defaults to MAX_TIER (6 today)',
++    harness.parseTargetTier(null) === 6);
+ }
+ 
+ // -----------------------------------------------------------------------

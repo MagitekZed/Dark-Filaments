@@ -1,6 +1,6 @@
 # Dark Filaments — Start Here
 
-*One page: what the game is, how it goes, and which document answers what. State: 2026-12-24.*
+*One page: what the game is, how it goes, and which document answers what. State: 2026-12-25.*
 
 ## What it is
 
@@ -21,7 +21,7 @@ A whole game takes weeks, with a few short visits a day. Mass keeps growing whil
 | T3 | Dwarf Spheroidal | finished |
 | T4 | Galactic Arm | finished |
 | T5 | Galaxy | built; the owner has not played it yet |
-| **T6** | **Local Group, the high point** | to be planned on paper with T7 to T11 |
+| **T6** | **Local Group, the high point** | planned in full; waits for the owner's answers |
 | T7 | Galactic Cluster; the first great loss, the Eridanus Reach | on paper |
 | T8 | Supercluster | on paper |
 | T9 | Filament; the title of the game explains itself | on paper |
@@ -40,7 +40,8 @@ A narrator accompanies it all and says "we" until the last connection breaks, an
 | What does it look like, what does a tap do, where does what stand on the screen? | [visual-design.md](visual-design.md) |
 | What does the narrator say, and what stands on the cards? | [voice-samples.md](voice-samples.md) |
 | Is it true, and where is the source? | [science-glossary.md](science-glossary.md) |
-| What is still open for T6 to T11? | [open-points-t6-to-t11.md](open-points-t6-to-t11.md) |
+| What will T6 be? | [t6-design-plan.md](t6-design-plan.md) |
+| What is still open for T7 to T11? | [open-points-t6-to-t11.md](open-points-t6-to-t11.md) |
 | What can the game draw, and with what? | [visual-capability-scoping.md](visual-capability-scoping.md) |
 | How is the game built, and what does a new tier need? | [engineering-plan-scaffold-v0.1.md](engineering-plan-scaffold-v0.1.md), section 11 |
 | How are the numbers of a tier tuned? | [engineering-plan-long-burn-v1.md](engineering-plan-long-burn-v1.md) and [the prototype's notes](../Prototype/dark-filaments-t1-current-state.md) |

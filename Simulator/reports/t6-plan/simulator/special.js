@@ -1,0 +1,15 @@
+// node special.js [file in ways/] [runs] : odd ways of playing T6, from little brought, much brought and the poorest arrivals of all
+const L=require('./lib.js'),B=require('./players.js'),S=require('./slate6.js'),visits=require('./visits.js'),F=require('./full.js');
+const way=process.argv[2]||'tri2', N=+(process.argv[3]||6); const v=S.load(way); const w=L.world(v.up); const E=S.arrivals(v);
+const inc=e=>{const r=L.rates(e.s,L.world(v.up.filter(u=>u.tier<6)));return r.mps+r.aps*r.mpc;}; const all=[].concat(...['casual/thr-rusher','casual/thr-hoarder','moderate/thr-rusher'].map(g=>E[g])).filter(e=>e&&e.s).sort((a,b)=>inc(a)-inc(b));
+const from={'little brought':E['engaged/thr-rusher'].slice(0,N),'much brought':E['engaged/comp-hoarder'].slice(0,N),'the poorest arrivals':all.slice(0,N)};
+const daily=()=>L.clockSchedule([20],15), clock=(i)=>visits('clock',i), away=(i)=>{let n=0;const s=clock(i);return{next:c=>n++===0?{wait:30*86400,len:900,cpm:60}:s.next(c)};}, twoAWeek=()=>({next:()=>({wait:3.5*86400,len:600,cpm:60})});
+const names=v.cards.map(c=>c.n);
+const runs={'three visits, first lit card':[clock,()=>L.free('',B.first)],'three visits, only the line and what it asks for':[clock,()=>L.free('',B.lean)],'one visit a day, first lit':[daily,()=>L.free('',B.first)],'one visit a day, only the line and what it asks for':[daily,()=>L.free('',B.lean)],'two short visits a week, first lit':[twoAWeek,()=>L.free('',B.first)],
+ 'away for 30 days, then first lit':[away,()=>L.free('',B.first)],'never taps':[clock,()=>L.free('',B.first,{taps:0})],'without a break, ten taps/s':[()=>({next:()=>({wait:1,len:3600,cpm:600})}),()=>L.free('',B.first,{taps:10})],
+ 'stays 10 days longer':[clock,()=>L.free('',B.first),240],'stays 30 days longer':[clock,()=>L.free('',B.first),720]};
+for(const n of names) runs['nothing but '+n+' until it is finished']=[clock,()=>L.free('',(lit,s,c)=>{const m=c.find(x=>x.name===n);return (!m||s.levels[n]>=m.maxLevels)?lit[0]:lit.find(x=>x.name===n)||null;})];
+const f=(x)=>Number.isNaN(x)?'-':x.toExponential(1).replace('e+','e');
+for(const a in from){console.log('== '+a+' (income '+f(L.pct(from[a].map(inc),.5))+')'); for(const k in runs){const[sc,pl,stay]=runs[k];const h=[],pk=[],r1=[];let stuck=0; from[a].forEach((e,i)=>{ if(!e||!e.s)return; const wo=F.own(v,w,e); const go=(st)=>{const s=L.clone(e.s);for(const u of w.byTier[6])s.levels[u.name]=0; const p=pl(i); if(st!=null){const d=p.decide; p.decide=(s,w,c)=>{const x=d(s,w,c); return x==='up'&&c.inTier<st?(w.byTier[6].find(u=>{const q=L.costOf(u,s);return q!=null&&s.mass>=q;})||null):x;};} return L.play({s,cal:e.cal,rest:e.rest,cpm:e.cpm},p,sc(i),wo,6,{maxDays:120});};
+  let r=go(); if(stay) r=go(r.cal-e.cal+stay*3600); if(!r.ok) stuck++; h.push((r.cal-e.cal)/3600); pk.push(r.peaks[6]); r1.push(r.rate.mps+r.rate.aps*r.rate.mpc);});
+  console.log('  '+k.padEnd(52),stuck?'over 120 days: '+stuck:'               ','days',(L.pct(h,.5)/24).toFixed(1).padStart(5),`(${(Math.min(...h)/24).toFixed(1)}-${(Math.max(...h)/24).toFixed(1)})`.padEnd(13),'| highest',f(L.pct(pk,.5)),'| income at the end',f(L.pct(r1,.5)));}}

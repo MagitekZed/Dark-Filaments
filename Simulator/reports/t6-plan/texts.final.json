@@ -1,0 +1,680 @@
+{
+ "arrival": {
+  "recommend": 0,
+  "why": "First how rare we are, then that there is one more. Three short sentences, no name, no figure that ages soon, no hint. Best in two breaths, as the plan has it: the first two sentences while we are alone in the black, and \"There is the other.\" at the moment Andromeda stands whole. It is one half of a pair: \"There is the other.\" here, \"There is the galaxy we were.\" at the crossing. Second choice: number 4, which goes the way the view goes: ours, the dark, the other.",
+  "options": [
+   {
+    "text": "For ten million light-years in every direction, there are only two galaxies this large. We are one of them. There is the other.",
+    "fact": "No other galaxy of this size stands within ten million light-years. The nearest large ones are IC 342 (3.45 million parsecs, 11.3 million light-years; other values 10.6 to 11.1, and it has less than half of our stars), then NGC 253, Messier 82 and Centaurus A at 11 to 12.",
+    "source": "https://arxiv.org/abs/2611.24608 (IC 342, distance and mass, October 2026); https://arxiv.org/abs/1901.05981 (IC 342 and Maffei, 2019); https://en.wikipedia.org/wiki/Local_Sheet (table)"
+   },
+   {
+    "text": "When we were one sun, this light was already in our sky, no brighter than one faint star. It has been a trillion of them all along.",
+    "fact": "Seen from the sun, all of Andromeda together is as bright as one faint star (magnitude 3.4). It has about a trillion stars.",
+    "source": "https://en.wikipedia.org/wiki/Andromeda_Galaxy (magnitude 3.44); https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (a trillion stars)"
+   },
+   {
+    "text": "Two and a half million light-years away, another galaxy began about when we did. It has a trillion stars now. All this time it has pulled on us, and we on it. We were never the only one.",
+    "fact": "The two are thought to have formed at about the same time, and gravity has always worked between them. This is the old draft put right: they did not find the same gravity, they were always in it.",
+    "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (formed around the same time, trillion stars, distance); https://arxiv.org/abs/2508.18061 (their shared orbit)"
+   },
+   {
+    "text": "This is the gravity we felt. Two and a half million light-years away, a trillion stars go round a center that is not ours.",
+    "fact": "Andromeda, a turning spiral of about a trillion stars, 2.5 million light-years away. It answers the last sentence of T5, \"We can feel the next gravity already.\"",
+    "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/; https://en.wikipedia.org/wiki/Andromeda_Galaxy (its turning)"
+   },
+   {
+    "text": "We are one whole galaxy now, from rim to rim. Past the rim are two and a half million light-years of dark. Past the dark, there is another like us.",
+    "fact": "From the edge of our disk to Andromeda it is 2.5 million light-years. New: the list of names it replaces was a museum label. It takes up the end of T5, \"two hundred billion stars from rim to rim\", and can be spoken in three breaths, one for each part of the move.",
+    "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/"
+   },
+   {
+    "text": "Andromeda has been on its way to us for billions of years. Every second, it is more than a hundred kilometers nearer. There are two and a half million light-years of dark still between us.",
+    "fact": "They drifted apart at first, stood still toward each other some five billion years ago in the simple model, and have been closing in since, now by 109 (2012) to 114 km a second (December 2026). No meeting is promised.",
+    "source": "https://arxiv.org/abs/2508.18061 (first apart, then together); https://arxiv.org/abs/1507.03643 (about five billion years ago); https://arxiv.org/abs/2612.35499 (first approach, December 2026, not reviewed); speed: https://arxiv.org/abs/1205.6864, https://arxiv.org/abs/2612.07969"
+   }
+  ]
+ },
+ "lines": [
+  {
+   "upgrade": "Local Group Coupling",
+   "recommend": 0,
+   "why": "The one quiet shadow of the tier, told as good news: the others are only mentioned, and the line ends on the one that comes. \"Behind its light\" is meant literally. True only before Andromeda is bought.",
+   "options": [
+    {
+     "text": "Light from nearly every other galaxy reaches us redder than it set out. Andromeda's reaches us a little bluer. Behind its light, Andromeda is coming, too.",
+     "fact": "In 2010 about a hundred of a million measured galaxies had light shifted toward blue. Andromeda's is shifted by a thousandth as the sun sees it, by a third of that as our whole galaxy does.",
+     "source": "https://arxiv.org/abs/1007.1580 (introduction, read word for word); https://en.wikipedia.org/wiki/Andromeda_Galaxy (shift -0.001)"
+    },
+    {
+     "text": "Not one in ten thousand galaxies sends us light that is bluer when it arrives than when it set out. Andromeda does. It is coming to us.",
+     "fact": "About a hundred in a million in 2010, so one in ten thousand then. By now one survey alone has measured 13 million, and hardly any were added on the blue side, so \"not one in ten thousand\" is safe.",
+     "source": "https://arxiv.org/abs/1007.1580 (introduction); https://arxiv.org/abs/2503.14745 (13.1 million galaxies)"
+    },
+    {
+     "text": "Every second, Andromeda is more than a hundred kilometers nearer, and its light reaches us a little bluer for it. Hardly any other galaxy's does.",
+     "fact": "The approach makes the light bluer: 109 km a second in 2012, 114 (110 to 118) in December 2026, when the pull of the Large Cloud on our disk is taken out. Opens like the T1 and T5 coupling lines, but counts a speed, not a fall.",
+     "source": "https://arxiv.org/abs/1205.6864; https://arxiv.org/abs/2612.07969; https://arxiv.org/abs/1007.1580"
+    }
+   ]
+  },
+  {
+   "upgrade": "Circumgalactic Medium",
+   "recommend": 0,
+   "why": "It keeps the \"if\", because our own gas has not been followed so far out. The last half sentence is the feeling: the dark between the two is less empty than it looks. Before Andromeda. Changed 25 December, second check: \"touching it\", because before the crossing \"we\" is only our own galaxy.",
+   "options": [
+    {
+     "text": "Andromeda's gas reaches out more than half the distance between us, beyond the farthest of its known stars. If ours reaches as far, we have been touching it all this time.",
+     "fact": "Gas around Andromeda was found out to 569,000 parsecs, 1.9 million light-years, of the 2.5 million between us. It was found beside Andromeda, not on the straight way to us, so the line speaks of a distance and not of a place. Its stars were followed to about 300,000 parsecs.",
+     "source": "https://arxiv.org/abs/2002.07818; the two halos touching: https://science.nd.edu/news/galactic-halos-touching-comprehensive-map-of-andromeda-halo-shows; stars: https://arxiv.org/abs/1311.5888"
+    },
+    {
+     "text": "Light from far behind Andromeda comes through this gas on its way to us, and arrives with a little missing. What is missing shows how far the gas reaches. It is more than half the distance between us.",
+     "fact": "The gas was found because it swallows certain colors of the light of 43 quasars behind it.",
+     "source": "https://arxiv.org/abs/2002.07818"
+    },
+    {
+     "text": "Out here, a space as large as the Earth holds less than a gram of this gas. All of it together may be heavier than all of Andromeda's stars. It is around us, too, and no eye would ever find it.",
+     "fact": "Far out there is less than one atom in two liters, which makes less than a gram in the volume of the Earth. All the gas together is about 186 billion suns (79 more or 84 fewer), the stars 100 to 150 billion.",
+     "source": "https://arxiv.org/abs/2602.23749 (gas); https://en.wikipedia.org/wiki/Andromeda_Galaxy (stars); the gram: Own calculation, done twice (plan/words/calc.mjs, plan/check-src/calc.mjs)"
+    }
+   ]
+  },
+  {
+   "upgrade": "Classical Novae",
+   "recommend": 0,
+   "why": "A true oddity with a feeling in it: one knows the other better than oneself. It stays with \"another like us\" and avoids any word about too much falling onto a star. Before Andromeda.",
+   "options": [
+    {
+     "text": "About once a week, a star in Andromeda flares up and fades again. It happens in us nearly as often, but our own dust hides much of it. We see Andromeda's better than our own.",
+     "fact": "Andromeda has 40 to 50 novae a year (the older number was 65). Ours has 26 to 50, of which only about ten are seen, partly because dust is in the way.",
+     "source": "https://arxiv.org/abs/2207.05689 (40 a year in Andromeda, twenty years of pictures); https://arxiv.org/abs/2601.11476 (about 50, like ours, January 2026); ours: https://arxiv.org/abs/2105.13893, https://arxiv.org/abs/1606.02358; ten seen, dust: https://en.wikipedia.org/wiki/Classical_nova"
+    },
+    {
+     "text": "This star had burned out. Then gas from the star beside it covered it, and for a few days it shines as brightly as fifty thousand suns. Afterwards it begins to gather again. We have many like it.",
+     "fact": "A nova is a burned-out white dwarf on which hydrogen from a close companion ignites. At its brightest it reaches 50,000 to 100,000 suns, it survives, and collects gas again. Most have done so before.",
+     "source": "https://en.wikipedia.org/wiki/Classical_nova"
+    },
+    {
+     "text": "One star in Andromeda flares up every year, and may have done so for millions of years. Each time the light fades, the star is still there. A year later, its light reaches us again.",
+     "fact": "The nova M31N 2008-12a erupts about every 0.99 years, last seen for certain on 30 November 2025; the shell around it speaks for millions of years. Only if this star is the one of the first level.",
+     "source": "https://arxiv.org/abs/1712.04872; https://www.nature.com/articles/s41586-018-0825-4; https://www.astronomerstelegram.org/?read=17511 (2025)"
+    }
+   ]
+  },
+  {
+   "upgrade": "Magellanic Clouds",
+   "recommend": 0,
+   "why": "Two old neighbors turn out to be guests. \"Probably\" has to stay, a second visit is still defended. It does not say that they are leaving again, which would be a second shadow.",
+   "options": [
+    {
+     "text": "The two Clouds came nearest to us less than a hundred million years ago, probably for the first time. We thought they had always been with us.",
+     "fact": "The Large Cloud passed its nearest point some fifty million years ago, in any case less than a hundred; most studies take it for a first visit. For the Small Cloud the same follows from its speed (own rough estimate, about forty million years).",
+     "source": "https://www.cosmos.esa.int/web/gaia/dr4-neighbouring-galaxies (nearest point of the Large Cloud); https://arxiv.org/abs/2510.03395 (first visit, a second one \"strongly disfavored\"); https://arxiv.org/abs/2306.04837 (the other view); Small Cloud: plan/check-src/calc.mjs"
+    },
+    {
+     "text": "The Large Cloud has about a tenth of our mass, and it pulls. Our whole disk moves because of it, some thirty kilometers every second. We had thought of it as the one that is held.",
+     "fact": "Our disk moves at about 32 km a second against the far stars around it, toward an earlier place of the Large Cloud, which weighs more than 100 billion suns against our 1,200 billion.",
+     "source": "https://arxiv.org/abs/2011.10581; https://arxiv.org/abs/2611.05518 (our mass)"
+    },
+    {
+     "text": "The brightest place where stars are born, in us or anywhere near us, is in the Large Cloud, a galaxy far smaller than we are. If it were as near as the Orion Nebula, the Earth would have shadows from it at night.",
+     "fact": "The Tarantula Nebula is the largest and brightest birthplace of stars in the group. At the distance of the Orion Nebula it would cast shadows.",
+     "source": "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula; https://en.wikipedia.org/wiki/Tarantula_Nebula"
+    }
+   ]
+  },
+  {
+   "upgrade": "Dwarf Galaxies",
+   "recommend": 0,
+   "why": "The shortest line of the tier. For the player \"So were we\" is literally true: that was T3. Changed 25 December: NGC 147 is now the first level, because it stands in free sky in the first view, also over the open list of a phone. Before, it was Antlia II, which is as wide as the Large Cloud and hardly to be seen, so \"small, like this one\" did not fit.",
+   "options": [
+    {
+     "text": "Most galaxies are small, like this one. Every large one was, once. So were we.",
+     "fact": "Dwarf galaxies are the most common kind. Large ones began small and grew by gas and by smaller galaxies falling in.",
+     "source": "https://science.nasa.gov/missions/hubble/hubble-uncovers-tiny-galaxies-bursting-with-star-birth-in-early-universe (most common); growth: textbook knowledge, see Stellar Halo in the science glossary"
+    },
+    {
+     "text": "Some of these small galaxies made nearly all their stars more than ten billion years ago. Others are still making them today. All of us have had the same time.",
+     "fact": "Hubble measured when 40 small galaxies of the group made their stars: many of the faint ones over ten billion years ago, others until today.",
+     "source": "https://arxiv.org/abs/1404.7144; https://arxiv.org/abs/astro-ph/0506430"
+    },
+    {
+     "text": "Old star clusters circle in this small galaxy. By simple reckoning they should have sunk to its middle billions of years ago. They have not, and we are not sure why.",
+     "fact": "The clusters of the Fornax Dwarf ought to have been slowed down and to have sunk to its center; several explanations are argued, among them that they began farther out. Only if Fornax is the first level.",
+     "source": "https://arxiv.org/abs/0903.2874; https://arxiv.org/abs/2102.11522"
+    }
+   ]
+  },
+  {
+   "upgrade": "Magellanic Stream",
+   "recommend": 0,
+   "why": "The first level is the Bridge, so the line speaks of the gas between the Clouds and of its young blue stars, which one can really see. The end is new: \"in no galaxy at all\" went against T5, where our dark halo is two million light-years wide and holds the Clouds as well. If the Stream itself should come first, take number 1. Changed 25 December, second check: nearly everybody buys this extra after the crossing, when the Clouds are part of \"us\", so \"close beside us\" was false.",
+   "options": [
+    {
+     "text": "The two Clouds passed through each other, and this gas was left between them. Some of our young stars began in it, and have never been in either Cloud.",
+     "fact": "The Clouds went through each other some 150 million years ago. The Bridge of gas between them holds groups of stars under 30 million years old, far too young to have come there from the Small Cloud. (Others in it may have been pulled out.)",
+     "source": "https://arxiv.org/abs/1811.09318 (collision); https://arxiv.org/abs/1708.04363 (young groups between the Clouds, probably born there); https://arxiv.org/abs/2604.25741"
+    },
+    {
+     "text": "This gas has left the two Clouds. It is as heavy as two billion suns, and reaches more than half of the way round our sky. Some of it may be ours one day.",
+     "fact": "Bridge, Stream and Leading Arm hold about two billion suns of gas and stretch over at least 200 of 360 degrees. Whether it survives the way to our disk is open. Fits the Stream, not the Bridge alone.",
+     "source": "https://arxiv.org/abs/1404.5514 (mass); https://arxiv.org/abs/1009.0001 (length)"
+    },
+    {
+     "text": "More gas may come to us from here each year than we make into stars. We are more than thirteen billion years old, and something is still arriving.",
+     "fact": "If the gas survives the way, 3.7 to 6.7 suns of it a year reach our disk. We make about two into stars.",
+     "source": "https://arxiv.org/abs/1404.5514"
+    }
+   ]
+  },
+  {
+   "upgrade": "Andromeda",
+   "recommend": 0,
+   "why": "The crossing. \"From us to us\" is the whole turn in four words: here \"we\" is all of them for the first time, and it is literally true of this light. The first sentence is the answer to the arrival (There is the other. / There is the galaxy we were.), and the old last sentence now stands where it is true. Second choice: number 1, the way back down in one breath, which goes best with arrival 1.",
+   "options": [
+    {
+     "text": "There is the galaxy we were. This light left it two and a half million years ago and has crossed all this dark, from us to us. We are the largest thing we have ever been.",
+     "fact": "From Andromeda our galaxy is seen as it was two and a half million years ago. Both ends of the way of this light lie in the same group.",
+     "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (distance); the view back: Own calculation (ground/science.md; plan/words/calc.mjs)"
+    },
+    {
+     "text": "That small spiral was all of us. Before that we were one arm of it, and before that one star, far too faint to find from here. We are the largest thing we have ever been.",
+     "fact": "At this distance the sun has magnitude 29, a thousand million times too faint for an eye. The rest is T5, T4 and T1.",
+     "source": "Own calculation (ground/science.md; plan/words/calc.mjs)"
+    },
+    {
+     "text": "There we are, small and whole, as we were two and a half million years ago. The light of what we are now has just set out. It has all this dark to cross, and both sides of it are us.",
+     "fact": "The light on its way shows the past; the light that leaves today arrives in two and a half million years.",
+     "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (distance)"
+    },
+    {
+     "text": "Andromeda, Triangulum, and between them the galaxy we were. Light needs six million years from one side of this to the other, and all of it is us. We are the largest thing we have ever been.",
+     "fact": "The group reaches about 940,000 parsecs from its middle in every direction, so some six million light-years across. \"Between them\" is true for the view, not for the space.",
+     "source": "https://arxiv.org/abs/2612.37785 (Table 1, December 2026, not reviewed)"
+    },
+    {
+     "text": "In this sky, the galaxy we were is four times as wide as the full moon is over the Earth. It has stood here for billions of years, with all of us in it. Now we are here, too.",
+     "fact": "Seen from Andromeda our disk is 2.2 degrees wide, the full moon over the Earth half a degree.",
+     "source": "Own calculation, done twice (plan/words/calc.mjs, plan/check-src/calc.mjs)"
+    },
+    {
+     "text": "There was never more than one gravity here. Andromeda, Triangulum, the galaxy we were and more than a hundred small ones have been in it for over ten billion years. We are the largest thing we have ever been.",
+     "fact": "The members of the group have pulled at each other since they formed. The calmest version, closest to the old draft.",
+     "source": "https://arxiv.org/abs/2508.18061; https://arxiv.org/abs/2411.07424"
+    }
+   ]
+  },
+  {
+   "upgrade": "Triangulum",
+   "recommend": 0,
+   "why": "It names what one sees, blue and pink all through, and ends on it. True before the crossing and after it: \"as old as we are\" holds whoever \"we\" is, \"the rest of us\" did not. Changed 25 December, second check: its card now always comes after the crossing, so Triangulum is one of us: \"the rest of us\".",
+   "options": [
+    {
+     "text": "More than a third of Triangulum's disk is still gas, and new stars are beginning all through it. It is as old as the rest of us, and its brightest stars are all new.",
+     "fact": "About 2.8 to 3.2 billion suns of gas against 3 to 6 billion in stars, so 35 to 50 percent. Its oldest stars are more than ten billion years old, like ours; its brightest are blue and red giants of a few million to some ten million years.",
+     "source": "https://en.wikipedia.org/wiki/Triangulum_Galaxy; https://arxiv.org/abs/1409.2665 (gas and stars, 4.8 billion suns in stars); oldest stars: https://arxiv.org/abs/astro-ph/0605580"
+    },
+    {
+     "text": "The two larger spirals have a great black hole at the center. In Triangulum, none has ever been found. Its forty billion stars go round together all the same.",
+     "fact": "The search for a black hole there gave zero as the best value and at most 1,500 suns.",
+     "source": "https://arxiv.org/abs/astro-ph/0107135; https://en.wikipedia.org/wiki/Triangulum_Galaxy"
+    },
+    {
+     "text": "Triangulum is probably coming near Andromeda for the first time. Thin clouds of hydrogen already lie between the two, at least half of the way across. We cannot tell whose they are.",
+     "fact": "A first visit has a chance of over 90 percent in most cases. The clouds are seen in radio light; where they come from is argued.",
+     "source": "https://arxiv.org/abs/2504.02805; https://arxiv.org/abs/1305.1631"
+    }
+   ]
+  },
+  {
+   "upgrade": "NGC 604",
+   "recommend": 0,
+   "why": "It brings T1 back at the top of the climb, says how far it is from one sun to this, and ends in the light. No \"ours\" is needed.",
+   "options": [
+    {
+     "text": "Around the star we began as, this gas would have stayed dark. Here, more than two hundred young stars light it, all thirteen hundred light-years of it.",
+     "fact": "Over 200 of the hottest and heaviest stars make the gas glow. Around the sun such gas would glow for only about a thousandth of a light-year.",
+     "source": "https://science.nasa.gov/missions/webb/peering-into-the-tendrils-of-ngc-604-with-nasas-webb/; the sun: Own calculation, done twice (plan/words/calc.mjs, plan/check-src/calc.mjs)"
+    },
+    {
+     "text": "The stars that light this cloud are about three and a half million years old. When we were one sun, we were more than a thousand times older. This is how young we can still be.",
+     "fact": "NGC 604 is about 3.5 million years old, the sun 4,570 million. Only after Andromeda, because \"we\" has to include it.",
+     "source": "https://science.nasa.gov/missions/webb/peering-into-the-tendrils-of-ngc-604-with-nasas-webb/"
+    },
+    {
+     "text": "Of all the places in us where stars are born, the two brightest are not in the large galaxies. One is in the Large Cloud. The other is here.",
+     "fact": "The Tarantula Nebula is the brightest in the group, NGC 604 the second. Only after Andromeda.",
+     "source": "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula; https://en.wikipedia.org/wiki/Triangulum_Galaxy (second brightest)"
+    }
+   ]
+  },
+  {
+   "upgrade": "Tidal Streams",
+   "recommend": 0,
+   "why": "T3 and T5 already say that a stream was a galaxy that fell in. The new thought is how faint these are, and the last sentence is the warmest of the tier. Only after Andromeda, because of \"us\"; its card therefore waits for Andromeda. Changed 25 December: \"Streams like this\" instead of \"These streams\", because only one is there when the line is spoken.",
+   "options": [
+    {
+     "text": "Streams like this were small galaxies. Even Andromeda's brightest is about a thousand times fainter than the darkest night sky, and each was found star by star. Nothing here is too faint to belong to us.",
+     "fact": "The Giant Stellar Stream has 30 magnitudes per square arc second (0.5 more or less), the darkest night sky 22: 1,000 to 2,500 times fainter. It is the most prominent one; no measured value was found for the brightest parts of the others. All were found by counting single stars.",
+     "source": "https://arxiv.org/abs/astro-ph/0107090 (brightness); https://arxiv.org/abs/1810.08234 (map); Own calculation, done twice (plan/words/calc.mjs, plan/check-src/calc.mjs)"
+    },
+    {
+     "text": "At least five small galaxies were drawn out into these streams, all of them while our first sun was already shining. Their stars still go the way the galaxies came.",
+     "fact": "At least five fell in, all in the last three or four billion years. The sun is 4.57 billion years old.",
+     "source": "https://arxiv.org/abs/1810.08234"
+    },
+    {
+     "text": "In these streams, a star has no other within about a hundred light-years. After billions of years they still go the same way. From here, they are one golden band.",
+     "fact": "Some ten million to a thousand million stars spread over a hundred thousand parsecs. A rough estimate, the least certain number of the set.",
+     "source": "Own calculation (ground/science.md; plan/words/calc.mjs); https://arxiv.org/abs/1810.08234"
+    }
+   ]
+  },
+  {
+   "upgrade": "Council of Giants",
+   "recommend": 0,
+   "why": "Plain and proud: there are more, they are not ours, and one of us can be seen from there as well. It answers the arrival (only two within ten million light-years) and already sees us as T7 will. It leaves out the number twelve on purpose, see the doubts.",
+   "options": [
+    {
+     "text": "The next large galaxies are about twelve million light-years away. They stand in a ring around us, and none of them is ours. From there, we are two bright spirals, close together.",
+     "fact": "The large galaxies around the group lie on a ring of 3.75 million parsecs, 12.2 million light-years. Seen from the four in the picture, our galaxy and Andromeda stand only one to four degrees apart.",
+     "source": "https://arxiv.org/abs/1403.3667; https://en.wikipedia.org/wiki/Local_Sheet; the angle: Own calculation (ground/science.md; plan/words/calc.mjs)"
+    },
+    {
+     "text": "This large galaxy is not one of us. It stands with others in a ring around us, twelve million light-years out, and we are inside, a little off the middle. We have company.",
+     "fact": "The middle of the ring is 0.8 million parsecs from the sun, a fifth of the way to its edge.",
+     "source": "https://arxiv.org/abs/1403.3667"
+    },
+    {
+     "text": "This light set out twelve million years ago, from a large galaxy that is not one of us. On all that way there was no other as large. We are the next it comes to.",
+     "fact": "NGC 4945 and Centaurus A stand 3.7 million parsecs, 12 million light-years, from us, and no large galaxy lies between. Only if one of these two is the first level.",
+     "source": "https://en.wikipedia.org/wiki/Local_Sheet; https://arxiv.org/abs/1403.3667; Own calculation, done twice (plan/words/calc.mjs, plan/check-src/calc.mjs)"
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "upgrade": "Local Group Coupling",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Gravitational interaction binding the Milky Way, Andromeda, and more than a hundred smaller galaxies into one group.",
+     "fact": "About 130 members are known.",
+     "source": "https://arxiv.org/abs/2411.07424"
+    },
+    {
+     "text": "Gravitational interaction among the galaxies of the Local Group, the two largest approaching each other at about a hundred and ten kilometers per second.",
+     "fact": "Measured as 109 km a second in 2012 (4 more or less) and 114 in December 2026.",
+     "source": "https://arxiv.org/abs/1205.6864; https://arxiv.org/abs/2612.07969"
+    }
+   ]
+  },
+  {
+   "upgrade": "Circumgalactic Medium",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Diffuse gas surrounding a galaxy far beyond its disk, detected around Andromeda out to nearly two million light-years.",
+     "fact": "Found to 569,000 parsecs, 1.86 million light-years.",
+     "source": "https://arxiv.org/abs/2002.07818"
+    },
+    {
+     "text": "Thin, mostly ionized gas around a galaxy, observed through the light it absorbs from more distant quasars.",
+     "fact": "This is how it was found around Andromeda.",
+     "source": "https://arxiv.org/abs/2002.07818"
+    }
+   ]
+  },
+  {
+   "upgrade": "Classical Novae",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Eruptions on white dwarfs, caused by the fusion of hydrogen drawn from a close companion star.",
+     "fact": "The definition of a classical nova.",
+     "source": "https://en.wikipedia.org/wiki/Classical_nova"
+    },
+    {
+     "text": "Sudden brightenings of white dwarfs that accrete hydrogen from a companion, an estimated forty to fifty a year in Andromeda.",
+     "fact": "40 a year (5 more or 4 fewer) after twenty years of pictures; about 50 in a paper of January 2026. The older number was 65.",
+     "source": "https://arxiv.org/abs/2207.05689 (40 a year in Andromeda, twenty years of pictures); https://arxiv.org/abs/2601.11476 (about 50, like ours, January 2026)"
+    }
+   ]
+  },
+  {
+   "upgrade": "Magellanic Clouds",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group.",
+     "fact": "The Tarantula is the brightest in the group.",
+     "source": "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_captures_a_cosmic_tarantula"
+    },
+    {
+     "text": "Two irregular galaxies near the Milky Way, about a hundred and sixty thousand and two hundred thousand light-years away.",
+     "fact": "49.6 and 62 thousand parsecs.",
+     "source": "https://arxiv.org/abs/2411.07424"
+    }
+   ]
+  },
+  {
+   "upgrade": "Dwarf Galaxies",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Galaxies of about a thousand to several billion stars, by number the most common type.",
+     "fact": "The usual range. The Large Magellanic Cloud, with some 30 billion, lies above it and is only sometimes counted as a dwarf.",
+     "source": "https://en.wikipedia.org/wiki/Dwarf_galaxy; https://science.nasa.gov/missions/hubble/hubble-uncovers-tiny-galaxies-bursting-with-star-birth-in-early-universe (most common)"
+    },
+    {
+     "text": "Low-mass galaxies, accounting for all but three of the Local Group's more than one hundred known members.",
+     "fact": "All but Andromeda, the Milky Way and Triangulum, if the Large Magellanic Cloud is counted as a dwarf.",
+     "source": "https://arxiv.org/abs/2411.07424"
+    }
+   ]
+  },
+  {
+   "upgrade": "Magellanic Stream",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky.",
+     "fact": "At least 200 degrees.",
+     "source": "https://arxiv.org/abs/1009.0001"
+    },
+    {
+     "text": "Mostly ionized gas drawn out of the Magellanic Clouds, with a total mass of about two billion suns.",
+     "fact": "Two billion suns, over two thirds of it ionized.",
+     "source": "https://arxiv.org/abs/1404.5514"
+    }
+   ]
+  },
+  {
+   "upgrade": "Andromeda",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.",
+     "fact": "Largest in stars and in size.",
+     "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/"
+    },
+    {
+     "text": "A spiral galaxy about a hundred and fifty thousand light-years across, with most of its young stars in a ring around its center.",
+     "fact": "Bright disk 152,000 light-years; about 60 percent of the stars of the last 500 million years formed in the ring.",
+     "source": "https://en.wikipedia.org/wiki/Andromeda_Galaxy; https://arxiv.org/abs/1504.03338"
+    }
+   ]
+  },
+  {
+   "upgrade": "Triangulum",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.",
+     "fact": "61,000 light-years, no bulge.",
+     "source": "https://en.wikipedia.org/wiki/Triangulum_Galaxy"
+    },
+    {
+     "text": "A spiral galaxy of about forty billion stars near Andromeda, with no supermassive black hole detected at its center.",
+     "fact": "30 to 40 billion stars; at most 1,500 suns at the center.",
+     "source": "https://en.wikipedia.org/wiki/Triangulum_Galaxy; https://arxiv.org/abs/astro-ph/0107135"
+    }
+   ]
+  },
+  {
+   "upgrade": "NGC 604",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars.",
+     "fact": "Size and number from the Webb release.",
+     "source": "https://science.nasa.gov/missions/webb/peering-into-the-tendrils-of-ngc-604-with-nasas-webb/"
+    },
+    {
+     "text": "A star-forming region in the Triangulum Galaxy, the second most luminous of the Local Group, about three and a half million years old.",
+     "fact": "Second after the Tarantula Nebula.",
+     "source": "https://en.wikipedia.org/wiki/Triangulum_Galaxy; https://science.nasa.gov/missions/webb/peering-into-the-tendrils-of-ngc-604-with-nasas-webb/"
+    }
+   ]
+  },
+  {
+   "upgrade": "Tidal Streams",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.",
+     "fact": "What a tidal stream is.",
+     "source": "https://arxiv.org/abs/1810.08234"
+    },
+    {
+     "text": "Bands of old stars in the halo of Andromeda, the remains of at least five smaller galaxies.",
+     "fact": "At least five fell in.",
+     "source": "https://arxiv.org/abs/1810.08234"
+    }
+   ]
+  },
+  {
+   "upgrade": "Council of Giants",
+   "recommend": 0,
+   "options": [
+    {
+     "text": "Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.",
+     "fact": "Radius 3.75 million parsecs.",
+     "source": "https://arxiv.org/abs/1403.3667"
+    },
+    {
+     "text": "A ring of large galaxies surrounding the Local Group, among them the spiral Messier 83 and the elliptical Centaurus A.",
+     "fact": "Both are on the published list.",
+     "source": "https://arxiv.org/abs/1403.3667; https://en.wikipedia.org/wiki/Local_Sheet"
+    }
+   ]
+  }
+ ],
+ "quiet": [
+  {
+   "text": "Every second, Andromeda falls toward us by about a thousandth of the width of an atom, and we fall about as far toward it. Once, it was moving away from us. This is all that turned it round.",
+   "fact": "BEFORE ANDROMEDA, so it comes first. The third of the falling lines, counted exactly as in T1 and T5: how far gravity alone bends the way in one second, here 0.14 millionths of a millionth of a meter, and a little more for our own fall toward the heavier Andromeda. The 110 kilometers a second are a speed and do not belong in this family.",
+   "source": "Own calculation (ground/science.md; plan/words/calc.mjs): 1.2 x 10^12 suns at 780,000 parsecs; once moving apart: https://arxiv.org/abs/2508.18061",
+   "use": true
+  },
+  {
+   "text": "Most of the small galaxies around Andromeda stand on the side that faces us. We do not know why.",
+   "fact": "BEFORE ANDROMEDA, so it comes second. 29 of the 37 stand in the half that faces our galaxy, 36 of 37 within 107 degrees of our direction. No accepted explanation.",
+   "source": "https://arxiv.org/abs/2504.08047 (29 of 37, 78 percent)",
+   "use": true
+  },
+  {
+   "text": "When the oldest light set out, everything that is here now was glowing gas, sixteen thousand light-years across and as hot as the surface of a small star. Part of that light is ours.",
+   "fact": "ANY TIME. The thread about the oldest light at its warmest. All the matter of the group, some three trillion suns, filled a space 15,000 to 19,000 light-years wide then and glowed at about 3,000 degrees. It had no edge, the same gas went on everywhere. The light that set out from it is far away by now, so the line does not say that it is still here.",
+   "source": "Own calculation (ground/science.md; plan/words/calc.mjs) with the values of https://arxiv.org/abs/1807.06209",
+   "use": true
+  },
+  {
+   "text": "Light needs two and a half million years to cross this dark. In that time a galaxy turns by about a hundredth of the way round. What reaches us is old, and still nearly true.",
+   "fact": "ANY TIME. The sun needs about 220 million years for one turn, so 2.5 million years are 1.2 percent of it; Andromeda's ring 1.0. It answers T2, \"There is nowhere we can be seen as we are.\"",
+   "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (distance); Own calculation (ground/science.md; plan/words/calc.mjs)",
+   "use": true
+  },
+  {
+   "text": "The oldest stars of the two great spirals are about the same age. We cannot tell which was the first to shine.",
+   "fact": "ANY TIME. Both galaxies have RR Lyrae stars, which are always more than about ten billion years old; which began first is not known.",
+   "source": "https://arxiv.org/abs/1105.5116; https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/ (formed around the same time)",
+   "use": true
+  },
+  {
+   "text": "All of these galaxies together are moving at about six hundred kilometers a second, measured against the oldest light. We do not feel it. Everything near us goes along.",
+   "fact": "ANY TIME. The group moves at about 620 km a second. A second, small mention of the oldest light.",
+   "source": "https://arxiv.org/abs/1807.06205 (Planck 2018, table 3: 620 km/s, 15 more or less)",
+   "use": true
+  },
+  {
+   "text": "There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.",
+   "fact": "ANY TIME, now that it says \"in all of this\" and not \"in us\". A trillion seconds are 31,700 years. Andromeda alone has about a trillion stars.",
+   "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/; Own calculation (ground/science.md; plan/words/calc.mjs)",
+   "use": true
+  },
+  {
+   "text": "When a star in the Large Cloud exploded, its light was a hundred and sixty-eight thousand years on the way to the star we began as. Its neutrinos were there two or three hours earlier. The star had not been able to hold them.",
+   "fact": "ANY TIME, spare. Supernova 1987A. The neutrinos left the core at once, the light only when the blast reached the surface. More fact than feeling.",
+   "source": "https://en.wikipedia.org/wiki/SN_1987A",
+   "use": false
+  },
+  {
+   "text": "In Andromeda's sky, we are four times as wide as the full moon is over the Earth, with the two Clouds beside us. We have been there every night.",
+   "fact": "BEFORE ANDROMEDA, spare. 2.2 degrees against half a degree. It continues T2 (\"In their nights, we are one of the stars\") but gives away a little of the crossing.",
+   "source": "Own calculation (ground/science.md; plan/words/calc.mjs)",
+   "use": false
+  },
+  {
+   "text": "When a star flares on one side of all this, its light needs six million years to the other. It always arrives.",
+   "fact": "ANY TIME, spare on purpose. True for the group today and glad by itself, but in hindsight it is a second shadow, and only one is allowed.",
+   "source": "https://arxiv.org/abs/2612.37785 (size of the group)",
+   "use": false
+  }
+ ],
+ "clashes": [
+  {
+   "a": "Arrival #0",
+   "b": "Andromeda #0",
+   "why": "Meant to be a pair, not a clash: \"There is the other.\" / \"There is the galaxy we were.\" If one of them is swapped, look at the other again."
+  },
+  {
+   "a": "Arrival #1",
+   "b": "Andromeda #1",
+   "why": "Good second pair: one sun looks out, all of us look back. Both say \"one sun / one star\", which is meant."
+  },
+  {
+   "a": "Arrival #1",
+   "b": "T5 arrival (in the game)",
+   "why": "Same movement: from afar a faint light, now all of it. Bearable, but one hears it."
+  },
+  {
+   "a": "Arrival #5",
+   "b": "Local Group Coupling #0, #1, #2",
+   "why": "All say that Andromeda is coming. With arrival 5 the coupling line has lost its news."
+  },
+  {
+   "a": "Arrival #5",
+   "b": "Quiet #0",
+   "why": "The 110 kilometers and the atom would be two numbers for one second."
+  },
+  {
+   "a": "Arrival #2",
+   "b": "T2 quiet line 1 (in the game)",
+   "why": "\"born about when we were\" and \"began about when we did\"."
+  },
+  {
+   "a": "Arrival #2",
+   "b": "Andromeda #5",
+   "why": "Both say that the pull was always there."
+  },
+  {
+   "a": "Local Group Coupling #2",
+   "b": "Quiet #0",
+   "why": "Both begin \"Every second, Andromeda\" and count different things."
+  },
+  {
+   "a": "Local Group Coupling #2",
+   "b": "T5 Galactic Coupling (in the game)",
+   "why": "Same opening, \"Every second\"."
+  },
+  {
+   "a": "Circumgalactic Medium #2",
+   "b": "T5 Hot Coronal Halo (in the game)",
+   "why": "The same gas and the same thought, how thin it is."
+  },
+  {
+   "a": "Magellanic Clouds #0",
+   "b": "Triangulum #2",
+   "why": "Two galaxies on a first visit, \"probably\" and \"for the first time\" in both."
+  },
+  {
+   "a": "Magellanic Clouds #2",
+   "b": "NGC 604 #2",
+   "why": "The Tarantula Nebula is told twice."
+  },
+  {
+   "a": "Dwarf Galaxies #2",
+   "b": "Quiet #1",
+   "why": "Both end on not knowing why."
+  },
+  {
+   "a": "Dwarf Galaxies #0",
+   "b": "T3 Draco Dwarf (in the game)",
+   "why": "\"So were we.\" and \"So do ours.\" Two tiers apart and wanted: the line looks back to T3. The owner should hear it once."
+  },
+  {
+   "a": "Magellanic Stream #2",
+   "b": "T5 quiet line 4 (in the game)",
+   "why": "\"something is still arriving\" and \"We are old, and not finished.\""
+  },
+  {
+   "a": "Triangulum #1",
+   "b": "T2 Binary Partner (in the game)",
+   "why": "Things circling a place where nothing is."
+  },
+  {
+   "a": "NGC 604 #0",
+   "b": "Andromeda #1",
+   "why": "The first star, twice, in lines that can come close together."
+  },
+  {
+   "a": "Tidal Streams #1",
+   "b": "T5 Stellar Halo (in the game)",
+   "why": "A galaxy fell in and its stars are still here."
+  },
+  {
+   "a": "Quiet #3",
+   "b": "Andromeda #2",
+   "why": "One says that the old light is still nearly true, the other that what we are now is still to come."
+  },
+  {
+   "a": "Quiet #5",
+   "b": "T5 quiet line 2 (in the game)",
+   "why": "The oldest light as the measure of where we are going, in both. At least several days apart."
+  },
+  {
+   "a": "Quiet #9",
+   "b": "Local Group Coupling #0 to #2",
+   "why": "A second shadow. That is why it is not used."
+  },
+  {
+   "a": "NGC 604 #0",
+   "b": "Quiet #6",
+   "why": "Both speak of the one star we began with. Bearable, if a day lies between them; otherwise take NGC 604 #2."
+  },
+  {
+   "a": "Triangulum #0",
+   "b": "NGC 604 #1",
+   "why": "New stars in an old galaxy, twice within a day or two."
+  },
+  {
+   "a": "Quiet #8",
+   "b": "Andromeda #0 to #5",
+   "why": "It says beforehand what the crossing shows. With Andromeda #4 it is the same picture, the full moon included."
+  },
+  {
+   "a": "Local Group Coupling #0",
+   "b": "Local Group Coupling #1, #2",
+   "why": "The three options tell the same fact, because the plan wants exactly this one shadow. They differ in how they tell it."
+  },
+  {
+   "a": "Council of Giants #2",
+   "b": "Andromeda #0",
+   "why": "Both speak of light that has been on its way for millions of years. Bearable, days apart."
+  },
+  {
+   "a": "Tidal Streams #2",
+   "b": "T3 Sculptor Dwarf (in the game)",
+   "why": "Stars far apart that stay together all the same."
+  },
+  {
+   "a": "Arrival #4",
+   "b": "T5 arrival (in the game)",
+   "why": "Meant: \"from rim to rim\" takes up the words of T5. The owner should hear it once."
+  }
+ ],
+ "sound": "THE TRACK. The fullest of the game and still calm: no drums, no melody, no fanfare, no swell that breaks open. The low tone of the title music is here at its warmest, carried by the most voices: deep strings, soft organ, a wordless choir so far back that one is not sure of it, a few glassy bells very high. Full means many layers, not more volume. Nothing in it may sound like a goodbye.\n\nTWO STATES. The planned blend of two minutes between tracks is too slow for a crossing of 20 to 26 seconds. So T6 needs one piece in two versions of the same length and key, both running all the time. Before Andromeda the chord is open and lacks its middle note; afterwards the note is there and stays.\n\nTHE ARRIVAL. The T5 track thins out while our galaxy shrinks. In the seconds of black only the low tone is left, alone. When Andromeda comes in, a second tone of the same kind joins it, a little deeper, from the other side. The line stands over these two tones and nothing else. The rest comes in slowly during the glide.\n\nTHE CROSSING. While Andromeda narrows to a line of light, the sound narrows to one thin high tone, almost silence. It widens as the disc opens, and when home comes into view the missing note is there, softly. No blow, no peak. Two or three seconds later the line begins.\n\nA TAP. The touched galaxy gives one soft round tone within a tenth of a second. The others answer in the order of the light, each in its own sound: Andromeda low, Triangulum higher and lighter, ours between them, small galaxies as single bells. All notes belong to the chord. After the crossing the first tone comes back once, much softer, after about four seconds. Fast tapping adds nothing: one new answer every 0.4 seconds at most, as with the light.\n\nLATER. Each galaxy keeps its tone. T7 can let one stay silent, and nobody has to explain it. Not decided: key and instruments. None of this was heard; the owner judges it by ear."
+}

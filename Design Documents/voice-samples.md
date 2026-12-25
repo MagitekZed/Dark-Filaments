@@ -10,7 +10,8 @@ The purchase lines of T1 to T5 stand in [gameplay-design.md](gameplay-design.md)
 
 ## Changelog
 
-- **0.10 (current)** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
+- **0.11 (current)** — 2026-12-25: T6's old arrival line points to the new proposals.
+- **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
 - **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
 - **0.8** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
 - **0.7** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
@@ -65,6 +66,8 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 ### Tier 6 — Local Group *(the high point — the most polished line in the game)*
 > Andromeda answers. The Triangulum Galaxy answers. Fifty-four galaxies, after thirteen billion years apart, find the same gravity. We are the largest thing we have ever been. We are not yet what we will be.
+
+*(The old draft. New lines for the arrival, all eleven upgrades and seven quiet moments are proposed in [the plan for T6](t6-design-plan.md), §7. About 130 galaxies are known today, not fifty-four, and nothing in the arrival answers yet.)*
 
 ### Tier 7 — Galactic Cluster *(first quiet line — the descent has begun, the player just doesn't know)*
 > The cluster gathers. A thousand galaxies, give or take. We are growing into a shape we cannot see the edges of. There is more universe than there used to be in our reach. There is also less.

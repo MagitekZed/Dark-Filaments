@@ -1,0 +1,9 @@
+// node days.js [file in ways/] [kind ...] : T6 visit by visit, for the run of middle length. Kinds as full.js names them.
+const L=require('./lib.js'),S=require('./slate6.js'),visits=require('./visits.js'),F=require('./full.js'); const [,,way='tri2',...ks]=process.argv; const v=F.setup(way,{}),w=L.world(v.up),E=S.arrivals(v); const f=x=>x.toExponential(1).replace('e+','e');
+const all=Object.assign({},...Object.values(F.K)); const kinds=ks.length?ks:['needed only, hoarder','everything, hoarder'];
+for(const k of kinds){ const [from,mk]=all[k]; const rs=E[from].slice(0,60).map((e,i)=>{if(!e||!e.s||!e.s.levels)return;const r=F.one(v,w,e,mk,i,visits('clock',i,e));return{e,i,r,x:F.facts(v,w,e,r)};}).filter(Boolean).sort((a,b)=>a.x.h-b.x.h);
+ // of the runs around the middle: the one whose crossing lies closest to the middle crossing too
+ const mid=rs.slice(Math.floor(rs.length*.4),Math.ceil(rs.length*.6)); const c=L.pct(rs.map(r=>r.x.cross),.5); mid.sort((a,b)=>Math.abs(a.x.cross-c)-Math.abs(b.x.cross-c)); const {e,r,x,i}=mid[0];
+ console.log(`\n== ${k} (run ${i}): ${x.h.toFixed(0)} h, crossing at ${x.cross.toFixed(0)} h; arrives on day ${(e.cal/86400).toFixed(1)} at ${((e.cal/3600)%24).toFixed(0)} o'clock with ${f(e.s.mass)}`); let line=0,n=0;
+ for(const z of r.visits){ const c={}; let spent=0; for(const b of z.buys) if(b.name){spent+=b.cost;line+=w.byTier[6].find(u=>u.name===b.name).consolidation;(c[b.name]=c[b.name]||[b.level,b.level])[1]=b.level;}
+  console.log(`${n++} | ${((z.at-e.cal)/3600).toFixed(0)} | ${Math.floor(z.at/86400)+1}, ${String(Math.floor((z.at/3600)%24)).padStart(2,'0')}h | ${f(z.mass0)} | ${f(z.all1||r.rate.mps+r.rate.aps*r.rate.mpc)} | ${(100*line/97.65625).toFixed(0)} % | ${Object.entries(c).map(([n,l])=>{const one=w.byTier[6].find(u=>u.name===n).maxLevels===1;return one?'**'+n+'**':`${n} ${l[0]}${l[1]>l[0]?'-'+l[1]:''}`;}).join(', ')||'nothing'} |`);} }
