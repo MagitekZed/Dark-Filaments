@@ -4,6 +4,7 @@
 // The first one is the purchase's own and is always seen to its end. Every later one is a
 // visit: a tap cuts it short.
 
+import type { PerspectiveCamera } from 'three';
 import { create } from 'zustand';
 import type { Galaxy } from '../components/galaxy/createGalaxy';
 import type { Seconds } from './flightPath';
@@ -22,8 +23,9 @@ export const useFlight = create<FlightState>(() => ({ stage: null, seconds: { in
  *  race past the hole. While the view is on its way what it flies to has to be there. And
  *  before the stars are lit they can be placed so that they will pass on both sides.
  *  `outside`: 1 where T5 is seen from as a whole, 0 once the view has come nearer. What is
- *  around the galaxy, and what is laid over its disc, is gone by then. */
-export const atTheCenter: { pace: number; outside: number; flying: boolean; galaxy: Galaxy | null } = { pace: 1, outside: 1, flying: false, galaxy: null };
+ *  around the galaxy, and what is laid over its disc, is gone by then. `eye`: the camera T5 is
+ *  drawn with on the way, for taps. */
+export const atTheCenter: { pace: number; outside: number; flying: boolean; galaxy: Galaxy | null; eye: PerspectiveCamera | null } = { pace: 1, outside: 1, flying: false, galaxy: null, eye: null };
 
 export interface Circle {
   x: number;

@@ -8,19 +8,17 @@ import { createDarkMatterHalo } from './darkMatterHalo';
 import { createFermiBubbles } from './fermiBubbles';
 import { createFountain } from './fountain';
 import { createOuterGas } from './outerGas';
-import { sharedUniforms, type Part, type PartFrame } from './part';
+import { sharedUniforms, type Part } from './part';
 import { createRotation } from './rotation';
 import { createSatellites } from './satellites';
 import { createStellarHalo } from './stellarHalo';
-import { createTap } from './tap';
+import { createTap, type TapFrame } from './tap';
 
-export interface PartsFrame extends PartFrame {
+export interface PartsFrame extends TapFrame {
   bufferHeight: number;
   pixelRatio: number;
   /** 1 at T5's own place, 0 near the center (flight/flightState.ts). */
   outside: number;
-  /** How far the disc has turned. */
-  turn: number;
 }
 
 export function createParts() {
@@ -30,6 +28,8 @@ export function createParts() {
   return {
     /** What to hang where. */
     those: (goesWith: Part['goesWith']) => all.filter((p) => p.goesWith === goesWith).map((p) => p.object),
+    /** What the disc itself answers taps with (createGalaxy.ts). */
+    light: tap.light,
     touch: (e: PullEvent, eye: PerspectiveCamera, width: number, height: number) => tap.touch(e, eye, width, height),
     update(frame: PartsFrame): void {
       shared.uHalfH.value = frame.bufferHeight / 2;

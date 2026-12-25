@@ -16,20 +16,24 @@
 // What was built in T4 is still here, small and in its place: the globular cluster
 // and Sagittarius B2 if they were bought, and the dwarf that T3 was.
 //
+// What a tap lights up in the disc comes from tap.ts, as numbers and uniforms.
+//
 // Depth testing is off and the order explicit, as in T4's arm: the camera is always
 // above the disc, so "light below, dust, light above" is right from everywhere.
 
 import * as THREE from 'three';
 import { noiseTexture } from '../arm/armTextures';
 import { seeded } from '../seeded';
-import { coreStars, TABLES } from './galaxyBuffers';
+import { coreStars, globularCluster, sagittariusB2, TABLES } from './galaxyBuffers';
 import { ARM_HOME, globularAt, inGalaxy, SGR_B2, wavering } from '../arm/armMath';
 import { BAR_ANGLE, barLane, BLOBS, DISC } from './galaxyMath';
 import * as G from './galaxyShaders';
+import type { TapLight } from './tap';
+import { STARS_ALONG } from './tapTouches';
 
 type Uniforms = Record<string, THREE.IUniform>;
 const val = <T>(value: T): { value: T } => ({ value });
-const { lerp } = THREE.MathUtils;
+const { lerp, smoothstep } = THREE.MathUtils;
 
 /** Overall exposure of the disc and arms. */
 const EXPOSURE = 0.78;
@@ -98,7 +102,14 @@ export interface Galaxy {
   dispose(): void;
 }
 
-export function createGalaxy(): Galaxy {
+/** How long they are to be seen. */
+const BORN_FOR = 2.6;
+/** Stars that light in tapped dust come out of it red and turn blue-white. */
+const RED = [1.9, 0.27, 0.09] as const, BLUE = [1.2, 1.6, 2.5] as const;
+/** Of the light a tap sends through the bulge and the bar, how much each color gets: amber. */
+const AMBER = [0.55, 0.3, 0.02] as const;
+
+export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   const group = new THREE.Group();
   const disposables = new Set<{ dispose(): void }>();
   const halfHeight = val(1), noise = val(noiseTexture());
@@ -118,9 +129,9 @@ export function createGalaxy(): Galaxy {
 
   // ── the disc: its light, and the dust that cuts into it ──
   const plane = new THREE.PlaneGeometry(DISC.end * 2, DISC.end * 2).rotateX(-Math.PI / 2);
-  const light = material(G.VS_PLANE, G.FS_LIGHT, { uNoise: noise, uBar: bar, uRing: ring, uGain: val(EXPOSURE) }, 'light');
+  const light = material(G.VS_PLANE, G.FS_LIGHT, { ...tapped, uNoise: noise, uBar: bar, uRing: ring, uGain: val(EXPOSURE) }, 'light');
   const dust = material(G.VS_PLANE, G.FS_DUST, {
-    uNoise: noise, uBar: bar, uGain: val(1),
+    ...tapped, uNoise: noise, uBar: bar, uGain: val(1),
     uLane: val([...barLane(0), ...barLane(1)].map(([x, z]) => new THREE.Vector2(x, z))),
   }, 'dust');
   light.side = dust.side = THREE.DoubleSide;
@@ -149,19 +160,30 @@ export function createGalaxy(): Galaxy {
   const share = BLOBS.map((b) => b.light / total);
   const frame = val(new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(-BAR_ANGLE)));
   for (const above of [false, true]) {
-    points(above ? 'old-stars-above' : 'old-stars-below', above ? 5.1 : 2.1, coreStars(3000, above, share), val(0.28), G.FS_STAR, G.VS_CORE_POINT, { ...blobs, uFrame: frame });
+    points(above ? 'old-stars-above' : 'old-stars-below', above ? 5.1 : 2.1, coreStars(3000, above, share), val(0.28), G.FS_STAR, G.VS_CORE_POINT, { ...blobs, uFrame: frame, uLight: val(answers.blobs) });
   }
 
   // ── stars and nebulae ──
-  points('disc-stars', 3, TABLES.discStars(), val(0.42));
-  points('arm-stars-below', 3, TABLES.armsBelow(), val(0.29));
-  points('arm-stars-above', 6, TABLES.armsAbove(), val(0.29));
+  // The brightest, crowded as they are, answer least, or a wave would turn them white.
+  const answering = (name: string, order: number, g: THREE.BufferGeometry, gain: THREE.IUniform, strongly: number, fragment = G.FS_STAR) =>
+    points(name, order, g, gain, fragment, G.VS_ANSWERING, { ...tapped, uAnswer: val(strongly) });
+  answering('disc-stars', 3, TABLES.discStars(), val(0.42), 1.8);
+  answering('arm-stars-below', 3, TABLES.armsBelow(), val(0.29), 0.85);
+  answering('arm-stars-above', 6, TABLES.armsAbove(), val(0.29), 0.85);
   const young = TABLES.young();
-  points('broken-arm-stars', 6, TABLES.minorStars(), val(0.33));
-  points('nebulae', 6.1, young.glows, val(0.54), G.FS_GLOW);
-  points('star-clouds', 6.2, young.stars, val(0.28));
-  points('bar-tip-clusters', 6.3, TABLES.barTips(), tips, G.FS_GLOW);
+  answering('broken-arm-stars', 6, TABLES.minorStars(), val(0.33), 1.5);
+  answering('nebulae', 6.1, young.glows, val(0.54), 0.8, G.FS_GLOW);
+  answering('star-clouds', 6.2, young.stars, val(0.28), 0.45);
+  answering('bar-tip-clusters', 6.3, TABLES.barTips(), tips, 0.5, G.FS_GLOW);
   points('nuclear-ring-beads', 6.4, TABLES.ringBeads(), beads, G.FS_GLOW);
+
+  // ── stars that light in tapped dust ──
+  const newborn = new THREE.BufferGeometry(), born = answers.newborn.length, bornAlight = val(0);
+  const bornAt = new THREE.BufferAttribute(new Float32Array(born * 3), 3).setUsage(THREE.DynamicDrawUsage), bornColor = new THREE.BufferAttribute(new Float32Array(born * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  newborn.setAttribute('position', bornAt);
+  newborn.setAttribute('aCol', bornColor);
+  newborn.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(born).fill(0.075), 1));
+  points('newborn-stars', 6.25, newborn, bornAlight);
 
   // ── the center ──
   const orbits = makeOrbits();
@@ -183,36 +205,56 @@ export function createGalaxy(): Galaxy {
     g.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(all.map(([, size]) => size)), 1));
     return g;
   };
-  const spot = (p: { x: number; y: number; z: number }, color: readonly number[], size: number) => lights(p, [color, size]);
-  const globular = val(0), sgrB2 = val(0), globularPlace = spot(inGalaxy(globularAt(0)), [2.2, 1.8, 1.2], 0.17);
-  points('dwarf-galaxy', 6.5, spot(inGalaxy(ARM_HOME), [0.9, 0.62, 0.36], 0.16), val(1), G.FS_GLOW);
-  points('globular-cluster', 7.1, globularPlace, globular);
-  // Dark first, then the fires inside it, or it would be lost against the bulge.
-  points('sagittarius-b2-cloud', 5.2, spot(inGalaxy(SGR_B2), [0.5, 0.72, 0.9], 0.3), sgrB2, G.FS_GLOW, G.VS_POINT, {}, 'dust');
-  points('sagittarius-b2', 5.3, spot(inGalaxy(SGR_B2), [1.5, 0.3, 0.42], 0.12), sgrB2, G.FS_GLOW);
+  const globular = val(0), sgrB2 = val(0), sgrB2Fires = val(0), dwarf = val(1);
+  points('dwarf-galaxy', 6.5, lights(inGalaxy(ARM_HOME), [[0.9, 0.62, 0.36], 0.16]), dwarf, G.FS_GLOW);
+  const ball = globularCluster(), b2 = sagittariusB2(inGalaxy(SGR_B2));
+  points('globular-cluster-glow', 7.1, ball.glow, globular, G.FS_GLOW);
+  points('globular-cluster', 7.1, ball.stars, globular);
+  const cluster = group.children.slice(-2);
+  points('sagittarius-b2-cloud', 5.2, b2.cloud, sgrB2, G.FS_GLOW, G.VS_POINT, {}, 'dust');
+  points('sagittarius-b2', 5.3, b2.fires, sgrB2Fires, G.FS_GLOW);
   // One unresolved point and its glow, a little larger than in T4 at this scale, or the
   // bulge would swallow it.
   const nucleus = val(0);
   points('active-nucleus', 7.2, lights({ x: 0, y: 0, z: 0 }, [[9, 8.6, 8], 0.24], [[0.5, 0.44, 0.36], 0.5], [[0.06, 0.047, 0.034], 2.2]), nucleus, G.FS_GLOW);
 
   let drawn: GalaxyLook | null = null;
+  const blobColor = BLOBS.map(() => new THREE.Vector3());
   function apply(look: GalaxyLook): void {
     if (drawn && (Object.keys(look) as Array<keyof GalaxyLook>).every((k) => drawn![k] === look[k])) return;
     drawn = { ...look };
     bar.value = look.bar;
-    ring.value = look.ring * 0.15;
-    beads.value = look.ring;
     tips.value = look.bar ** 2;
-    sgrA.value = look.sgrA;
-    globular.value = look.globular;
     sgrB2.value = look.sgrB2;
     BLOBS.forEach((b, i) => {
       const size = blobs.uSize.value[i].set(
         lerp(b.round[0], b.barred[0], look.bar), lerp(b.round[1], b.barred[1], look.bar), lerp(b.round[2], b.barred[2], look.bar));
       blobs.uAt.value[i].set(b.at * look.bar, 0, 0);
       const bright = (b.light * (1 - (EMPTIED[i] ?? 0) * look.sgrA)) / (size.x * size.y * size.z);
-      blobs.uCol.value[i].set(tint[i].r * bright, tint[i].g * bright, tint[i].b * bright);
+      blobColor[i].set(tint[i].r * bright, tint[i].g * bright, tint[i].b * bright);
     });
+  }
+
+  /** What is lit up by a tap just now has more light than it keeps. */
+  function answer(look: GalaxyLook): void {
+    ring.value = look.ring * 0.15 * (1 + 0.8 * answers.ring.value);
+    beads.value = look.ring * (1 + 0.9 * answers.ring.value);
+    sgrA.value = look.sgrA * (1 + 0.5 * answers.center.value);
+    globular.value = look.globular * (1 + 0.9 * answers.globular.value);
+    sgrB2Fires.value = look.sgrB2 * (1 + 1.6 * answers.sgrB2.value);
+    dwarf.value = 1 + 1.4 * answers.dwarf.value;
+    answers.blobs.forEach((light, i) => {
+      const { x, y, z } = blobColor[i];
+      blobs.uCol.value[i].set(x * (1 + AMBER[0] * light), y * (1 + AMBER[1] * light), z * (1 + AMBER[2] * light));
+    });
+    bornAlight.value = answers.newborn.some(({ w }) => w < BORN_FOR) ? 1 : 0;
+    if (!bornAlight.value) return;
+    answers.newborn.forEach(({ x, y, z, w }, i) => {
+      const light = w < BORN_FOR ? STARS_ALONG[i % STARS_ALONG.length][1] * smoothstep(w, 0, 0.3) * (1 - smoothstep(w, 0.45 * BORN_FOR, BORN_FOR)) : 0, blue = smoothstep(w, 0.5, 1.3);
+      bornAt.setXYZ(i, x, y, z);
+      bornColor.setXYZ(i, light * lerp(RED[0], BLUE[0], blue), light * lerp(RED[1], BLUE[1], blue), light * lerp(RED[2], BLUE[2], blue));
+    });
+    bornAt.needsUpdate = bornColor.needsUpdate = true;
   }
 
   return {
@@ -222,10 +264,10 @@ export function createGalaxy(): Galaxy {
     update({ dt, sceneClock, look, bufferHeight }) {
       halfHeight.value = bufferHeight / 2;
       apply(look);
-      nucleus.value = look.nucleus * wavering(sceneClock);
-      const g = inGalaxy(globularAt(sceneClock)), place = globularPlace.getAttribute('position') as THREE.BufferAttribute;
-      place.setXYZ(0, g.x, g.y, g.z);
-      place.needsUpdate = true;
+      answer(look);
+      nucleus.value = look.nucleus * wavering(sceneClock) * (1 + 0.35 * answers.center.value);
+      const g = inGalaxy(globularAt(sceneClock));
+      for (const part of cluster) part.position.set(g.x, g.y, g.z);
       clock += dt;
       if (look.sgrA <= 0) return;
       orbits.forEach((o, i) => at.setXYZ(i, ...onOrbit(o, clock, star).toArray()));

@@ -231,6 +231,30 @@ export function coreStars(count: number, above: boolean, share: readonly number[
   return g;
 }
 
+/** The Globular Cluster of T4, seen from here: a soft ball, crowded in its middle, and the few of
+ *  its stars that stand clear of it. Around the origin: it drifts. */
+export function globularCluster(): { stars: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
+  const rand = seeded(367), pick = picker(rand), stars = new Table(), glow = new Table(), middle = { x: 0, y: 0, z: 0 };
+  glow.add(middle, '#ffe2b8', 0.75, 0.17);
+  glow.add(middle, '#fff0d8', 1.5, 0.08);
+  for (let i = 0; i < 60; i++) {
+    const out = 0.026 + 0.05 * Math.pow(rand(), 2);
+    stars.add({ x: gaussian(rand) * out, y: gaussian(rand) * out, z: gaussian(rand) * out }, pick([[0.5, '#ffdcae'], [0.3, '#fff0dc'], [0.2, '#f0b878']]), 0.35 + 0.9 * Math.pow(rand(), 3), 0.03);
+  }
+  return { stars: stars.geometry(), glow: glow.geometry() };
+}
+
+/** Sagittarius B2 as T4 left it: a dark cloud, or it would be lost against the bulge, and in it
+ *  a pink region like the others, a little redder. */
+export function sagittariusB2(at: Spot): { cloud: THREE.BufferGeometry; fires: THREE.BufferGeometry } {
+  const rand = seeded(373), cloud = new Table(), fires = new Table();
+  const around = (far: number): Spot => ({ x: at.x + gaussian(rand) * far, y: at.y + gaussian(rand) * far * 0.4, z: at.z + gaussian(rand) * far });
+  for (let i = 0; i < 6; i++) cloud.add(around(0.06), '#aebfcd', 0.36, 0.18 + 0.14 * rand());
+  fires.add(at, '#ff4070', 0.2, 0.26);
+  for (let i = 0; i < 7; i++) fires.add(around(0.05), i % 3 ? '#ff3a62' : '#ff6f8e', 0.26 + 0.34 * rand(), 0.05 + 0.055 * rand());
+  return { cloud: cloud.geometry(), fires: fires.geometry() };
+}
+
 const once = <T>(build: () => T): (() => T) => {
   let made: T | undefined;
   return () => (made ??= build());
