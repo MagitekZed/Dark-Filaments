@@ -76,7 +76,7 @@ export function createGiants(units: number, larger = 1) {
     const e = new Dots(); e.add(0, 0, 0, '#ffe6c8', 1, 0.4); const point = new THREE.Points(e.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: early, uMinPx: min })); holder.add(point);
     mesh.frustumCulled = point.frustumCulled = false; group.add(holder);
     let own = 0, much = 1, touched = 0;
-    const shine = () => { gain.value = own * much * (1 + 1.6 * touched); early.value = 0.3 * (1 - own) * (1 + 1.6 * touched); };
+    const shine = () => { gain.value = own * much * (1 + 1.6 * touched); early.value = 0.3 * (1 - own) * much * (1 + 1.6 * touched); };
     return { name: g.name, at, reach: size, group: holder, light: (k: number) => { touched = k; shine(); }, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); mesh.visible = k > 0.001; mesh.scale.setScalar(2 * size * (0.1 + 0.9 * s)); own = s; much = light; shine(); } };
   });
   return { group, all, setHeight: (h: number, pixels: number) => { halfH.value = h; min.value = 2.6 * Math.max(1, pixels); } };

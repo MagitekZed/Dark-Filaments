@@ -54,7 +54,7 @@ void main() {
   gl_FragColor = vec4(c / (1.0 + dot(c, vec3(0.45, 0.45, 0.1)) * 0.9) * left, 1.0);
 }`;
 
-export interface Dwarf { name: string; group: THREE.Group; at: THREE.Vector3; reach: number; show: (k: number, light?: number) => void; /** A tap: how much brighter it is just now, 0 to 1. */ light: (k: number) => void }
+export interface Dwarf { name: string; group: THREE.Group; at: THREE.Vector3; reach: number; show: (k: number, light?: number) => void; /** A tap: how much brighter it is just now, 0 to 1. */ light: (k: number) => void; /** How much of it a galaxy in front leaves (veil.ts). */ seen: (k: number) => void }
 export function createDwarfs(rows: readonly Row[], placeOf: (row: Row, least: number) => THREE.Vector3) {
   const group = new THREE.Group(), halfH = val(1), halfW = val(1);
   let count = 0;
@@ -76,9 +76,9 @@ export function createDwarfs(rows: readonly Row[], placeOf: (row: Row, least: nu
     const e = new Dots(); e.add(0, 0, 0, '#ffeed8', 1, 0.05);
     const point = new THREE.Points(e.geometry(), additive(G.VS_POINT, G.FS_STAR, { uHalfH: halfH, uGain: early, uMinPx: halfW }));
     body.add(stars); g.add(glow, point); for (const o of [glow, stars, point]) o.frustumCulled = false; group.add(g); count += d.size.length;
-    let own = 0, much = 1, touched = 0;
-    const shine = () => { gain.value = own * much * (1 + 2.4 * touched); early.value = 0.5 * (1 - 0.6 * own) * (1 + 1.5 * touched); };
-    return { name, group: g, at, reach: look.half, light: (k: number) => { touched = k; shine(); }, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); own = s; much = light; shine(); grown.value = 0.06 + 0.94 * s; body.scale.setScalar(grown.value); glow.visible = body.visible = k > 0.001; } };
+    let own = 0, much = 1, touched = 0, past = 1;
+    const shine = () => { gain.value = own * much * past * (1 + 2.4 * touched); early.value = 0.5 * (1 - 0.6 * own) * much * past * (1 + 1.5 * touched); };
+    return { name, group: g, at, reach: look.half, light: (k: number) => { touched = k; shine(); }, seen: (k: number) => { past = k; shine(); }, show: (k: number, light = 1) => { const s = k * k * (3 - 2 * k); own = s; much = light; shine(); grown.value = 0.06 + 0.94 * s; body.scale.setScalar(grown.value); glow.visible = body.visible = k > 0.001; } };
   });
   return { group, all, count, setHeight: (h: number, pixels: number) => { halfH.value = h; halfW.value = 2.6 * Math.max(1, pixels); } };
 }

@@ -7,6 +7,7 @@ import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { additive, Dots } from './disc';
 import { between, GONE, smallTap, TAP_BETWEEN, TAP_SMALL } from './tapLight';
+import { SEEN_PAST, veils } from './veil';
 
 const val = <T>(value: T) => ({ value });
 const lin = (hex: string, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
@@ -14,21 +15,22 @@ const lin = (hex: string, k = 1) => { const c = new THREE.Color(hex); return [c.
 /** `who`: which row of the table it is, for the light of a tap. */
 export interface Round { who: number; at: THREE.Vector3; long: THREE.Vector3; size: number; ratio: number; light: number; color: string; dense: number; stars: number }
 
-/** The five of T5 are moved during the arrival: so far each is from its place. */
-const MOVED = /* glsl */ `uniform vec3 uMoved[5]; vec3 moved(float i) { int k = int(i + 0.5); return k < 5 ? uMoved[k] : vec3(0.0); }`;
+/** The five of T5 are moved during the arrival: so far each is from its place, and how large it is there. */
+const MOVED = /* glsl */ `uniform vec4 uMoved[5]; vec4 moved(float i) { int k = int(i + 0.5); return k < 5 ? uMoved[k] : vec4(0.0, 0.0, 0.0, 1.0); }`;
 const GLOW_VS = /* glsl */ `
 attribute vec3 aAt, aLong, aColor; attribute vec4 aShape;
 uniform float uGain;
 varying vec2 vAt; varying vec3 vC; varying vec2 vKind;
 ${TAP_SMALL}
 ${MOVED}
+${SEEN_PAST}
 void main() {
-  vec4 mv = modelViewMatrix * vec4(aAt + moved(aShape.w), 1.0);
+  vec4 there = moved(aShape.w), mv = modelViewMatrix * vec4(aAt + there.xyz, 1.0);
   vec3 way = (modelViewMatrix * vec4(aLong, 0.0)).xyz, eye = normalize(mv.xyz);
   float off = dot(way, eye), reach = length(vec2(aShape.x * sqrt(max(0.0, 1.0 - off * off)), aShape.y * off));
   vec3 up = normalize(way - eye * off), side = cross(up, eye);
-  vAt = position.xy * 8.0; vC = aColor * uGain * (1.0 + 2.6 * tapSmall()); vKind = aShape.zw; // tap
-  mv.xyz += up * vAt.x * reach + side * vAt.y * aShape.y;
+  vAt = position.xy * 8.0; vC = aColor * uGain * (1.0 + 2.6 * tapSmall()) * seenPast(aAt + there.xyz); vKind = aShape.zw; // tap
+  mv.xyz += (up * vAt.x * reach + side * vAt.y * aShape.y) * there.w;
   gl_Position = projectionMatrix * mv;
 }`;
 const GLOW_FS = /* glsl */ `
@@ -40,13 +42,13 @@ void main() {
 }`;
 
 export function createRounds(all: readonly Round[]) {
-  const group = new THREE.Group(), halfH = val(1), gain = val(1), quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1), d = new Dots(), rand = seeded(77), moved = val(Array.from({ length: 5 }, () => new THREE.Vector3()));
+  const group = new THREE.Group(), halfH = val(1), gain = val(1), quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(1, 1), d = new Dots(), rand = seeded(77), moved = val(Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 1))), middle = val(Array.from({ length: 5 }, (_, i) => all[i]?.at ?? new THREE.Vector3()));
   quad.setIndex(plane.index); quad.setAttribute('position', plane.getAttribute('position'));
   const each = (name: string, size: number, f: (r: Round, i: number) => number[]) => quad.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(all.flatMap(f)), size));
   each('aAt', 3, (r) => r.at.toArray()); each('aLong', 3, (r) => r.long.toArray()); each('aColor', 3, (r) => lin(r.color, r.light)); each('aShape', 4, (r, i) => [r.size, r.size * r.ratio, r.dense, i]);
   quad.instanceCount = all.length;
   each('aWho', 1, (r) => [r.who]); const who: number[] = [], nth: number[] = []; // tap
-  const glow = new THREE.Mesh(quad, additive(GLOW_VS, GLOW_FS, { uNoise: val(noiseTexture()), uGain: gain, uTapSmall: smallTap, uMoved: moved }));
+  const glow = new THREE.Mesh(quad, additive(GLOW_VS, GLOW_FS, { uNoise: val(noiseTexture()), uGain: gain, uTapSmall: smallTap, uMoved: moved, ...veils }));
   for (const r of all) {
     const side = new THREE.Vector3(0.3, 0.5, 0.8).cross(r.long).normalize(), deep = r.long.clone().cross(side);
     for (let i = 0; i < r.stars; i++) {
@@ -56,7 +58,7 @@ export function createRounds(all: readonly Round[]) {
     }
   }
   // tap: each star knows its galaxy
-  const stars = new THREE.Points(d.geometry().setAttribute('aWho', new THREE.BufferAttribute(new Float32Array(who), 1)).setAttribute('aNth', new THREE.BufferAttribute(new Float32Array(nth), 1)), additive(G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_SMALL}\n${MOVED}\nattribute float aNth;\nvoid main() { put(position + moved(aNth), uGain * (1.0 + 2.2 * tapSmall())); }`), G.FS_STAR, { uHalfH: halfH, uGain: gain, uMinPx: val(2), uTapSmall: smallTap, uMoved: moved }));
+  const stars = new THREE.Points(d.geometry().setAttribute('aWho', new THREE.BufferAttribute(new Float32Array(who), 1)).setAttribute('aNth', new THREE.BufferAttribute(new Float32Array(nth), 1)), additive(G.VS_POINT.replace('void main() { put(position, uGain); }', `${TAP_SMALL}\n${MOVED}\n${SEEN_PAST}\nattribute float aNth; uniform vec3 uMiddle[5];\nvoid main() { vec4 there = moved(aNth); vec3 p = position; if (there.w < 1.0) { vec3 m = uMiddle[int(aNth + 0.5)]; p = m + (p - m) * there.w; } put(p + there.xyz, uGain * (1.0 + 2.2 * tapSmall()) * max(0.001, seenPast(p + there.xyz))); }`), G.FS_STAR, { uHalfH: halfH, uGain: gain, uMinPx: val(2), uTapSmall: smallTap, uMoved: moved, uMiddle: middle, ...veils }));
   for (const o of [glow, stars]) { o.frustumCulled = false; group.add(o); }
   return { group, count: d.size.length, moved: moved.value, setHeight: (h: number) => { halfH.value = h; }, gain: (k: number) => { gain.value = k; } };
 }

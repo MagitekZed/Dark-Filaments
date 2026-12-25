@@ -32,11 +32,12 @@ import { SMALL } from './table';
 import { createTapping, type Levels } from './tapping'; // tap
 import { play } from './tapTrial'; // tap
 import { createTidal } from './tidal';
+import { seenPast, veils } from './veil';
 import * as WAYS from './ways'; // ways
 
 const KPC = 1.63, V = THREE.Vector3;
 const q = new URLSearchParams(location.search);
-let W = +(q.get('w') ?? innerWidth), H = +(q.get('h') ?? innerHeight), DPR = +(q.get('dpr') ?? 1);
+let W = +(q.get('w') ?? (innerWidth || 1)), H = +(q.get('h') ?? (innerHeight || 1)), DPR = +(q.get('dpr') ?? 1);
 /** The trial page (trial.ts) shows this in real time; the study keeps each picture so that scripts can take it. */
 const trial = document.documentElement.dataset.page === 'trial';
 /** Andromeda's distance in kpc, if not today's: a first close passage, about four billion years on. */
@@ -87,10 +88,13 @@ const parts = createParts(), ours = createGalaxy(parts.light), shown = new T5Sho
 const us = new THREE.Group(), axis = new THREE.Group(), body = new THREE.Group();
 axis.rotation.set(...GALAXY_VIEW_TILT); body.rotation.y = Math.PI - ARM_IN_GALAXY.angle - 0.2 + +(q.get('turn') ?? 0);
 body.add(ours.group, ...parts.those('disc')); axis.add(body, ...parts.those('axis')); us.add(axis); scene.add(us);
+// What T5 shows and T6 does not: only for the first seconds of the arrival, with a light of its own.
+const t5Light = { value: 0 }, onlyT5 = parts.those('sky').filter((o) => o.name !== 'stellar-halo');
+for (const o of onlyT5) { o.traverse((m) => { const u = ((m as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms; if (u?.uOutside) u.uOutside = t5Light; }); o.visible = false; us.add(o); }
 const halo = parts.those('sky').filter((o) => o.name === 'stellar-halo'); if (halo.length) us.add(...halo);
 things.push({ name: 'milky-way', at: us.position, scale: 1, group: us, axis: new V(0, 1, 0).applyEuler(axis.rotation), gain: () => {} });
 const partShown = { rotation: 1, gas: 1, halo: 1, fountain: 1, bubbles: 1, corona: 1 } as Record<string, number>;
-let clock = 40;
+let clock = 40, calm = false;
 let burning = 0;
 function turnUs(dt: number): void {
   clock += dt; body.rotation.y += dt * 0.04;
@@ -98,7 +102,7 @@ function turnUs(dt: number): void {
   const look = shown.look;
   for (const k of Object.keys(partShown)) if (!partShown[k]) (look as Record<string, { now: number; settled: number }>)[k] = { now: 0, settled: 0 };
   const disc = { bar: 1, ring: 1, sgrA: 1, nucleus: 0, globular: 1, sgrB2: 1 };
-  parts.update({ dt, seconds: dt, sceneClock: clock, look, disc, still: false, outside: 1, turn: body.rotation.y, bufferHeight: H * DPR, pixelRatio: DPR });
+  parts.update({ dt, seconds: dt, sceneClock: clock, look, disc, still: calm, outside: 1, turn: body.rotation.y, bufferHeight: H * DPR, pixelRatio: DPR });
   ours.update({ dt, sceneClock: clock, look: disc, bufferHeight: H * DPR });
 }
 shown.step(full, 0.01);
@@ -123,7 +127,8 @@ const rounds: Round[] = SMALL.map(([name, l, b, d, half, ratio, stars, kind, gro
 const KNOWN = ['Sagittarius Dwarf', 'Ursa Minor Dwarf', 'Carina Dwarf', 'Canes Venatici I', 'Leo I'], BOUGHT = DWARFS.map((d) => d.row);
 // During the arrival these five go from where T5 draws them to where they are (`slide`).
 const inT5 = new Map(SATELLITES.map((s) => [{ 'Ursa Minor': 'Ursa Minor Dwarf', Carina: 'Carina Dwarf' }[s.name as string] ?? s.name, satelliteAt(s)]));
-const known = rounds.filter((_, i) => KNOWN.includes(SMALL[i][0])), ways5 = known.map((r) => inT5.get(SMALL[r.who][0])!.clone().sub(r.at));
+const KNOWN5 = [...inT5.keys()];
+const known = rounds.filter((_, i) => KNOWN.includes(SMALL[i][0])), ways5 = known.map((r) => inT5.get(SMALL[r.who][0])!.clone().sub(r.at)), sizes5 = known.map((r) => Math.min(1, (0.75 * (SATELLITES[KNOWN5.indexOf(SMALL[r.who][0])]?.size[0] ?? r.size)) / r.size));
 const small = createRounds(known); scene.add(small.group); count += small.count;
 const others = createRounds(rounds.filter((_, i) => !KNOWN.includes(SMALL[i][0]) && !BOUGHT.includes(SMALL[i][0])).map((r) => ({ ...r, stars: Math.round(r.stars / 5) }))); scene.add(others.group); count += others.count;
 const dwarfs = createDwarfs(SMALL, ([, l, b, d, , , , , group], least) => (group === 'ours' ? outside(placeOf(l, b, d), least) : group === 'triangulum' ? m33At.clone().add(outside(placeOf(l, b, d).sub(placeOf(133.61, -31.33, 859)), least)) : m31At.clone().add(outside(placeOf(l, b, d).sub(placeOf(121.17, -21.57, 776)), least)))); scene.add(dwarfs.group); count += dwarfs.count;
@@ -145,9 +150,9 @@ const STREAMS: Record<string, Stream[]> = {};
 // The clouds of hydrogen toward Triangulum (Wolfe 2013: more than halfway, in single clouds). Along
 // the true line; where each one stands beside it is a sketch, chosen so that none hides behind a disc.
 const toward = m33At.clone().sub(m31At), sideways = toward.clone().cross(sky31.away).normalize(), upward = toward.clone().cross(sideways).normalize();
-const WISPS = ([[0.50, -0.24, -3.41, 1.7, 0.5, 1.1], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4], [0.50, -2.43, -2.96, 1.45, 0.55, 1.9], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.39, -0.72, -2.6, 1.6, 0.5, 2.9], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.47, -4.0, -0.96, 1.4, 0.55, 0.8], [0.75, -1.58, -0.76, 1.5, 0.5, 1.4]] as const)
-  .map(([t, a, b, size, ratio, turn]) => ({ at: m31At.clone().addScaledVector(toward, t).addScaledVector(sideways, a).addScaledVector(upward, b), size, ratio, turn, light: 0.155 }));
-const hydrogen = createHydrogen(WISPS); hydrogen.mesh.renderOrder = 6; if (!close) scene.add(hydrogen.mesh);
+const WISPS = ([[0.50, -0.24, -3.41, 1.7, 0.5, 1.1], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2.0], [0.50, -2.43, -2.96, 1.45, 0.55, 1.9], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.47, -4.0, -0.96, 1.4, 0.55, 0.8], [0.75, -1.58, -0.76, 1.5, 0.5, 1.4]] as ReadonlyArray<readonly [t: number, a: number, b: number, size: number, ratio: number, turn: number, more?: number]>)
+  .map(([t, a, b, size, ratio, turn, more = 1]) => ({ at: m31At.clone().addScaledVector(toward, t).addScaledVector(sideways, a).addScaledVector(upward, b), size, ratio, turn, light: 0.155 * more }));
+const hydrogen = createHydrogen(WISPS); hydrogen.mesh.renderOrder = 29; if (!close) scene.add(hydrogen.mesh);
 if (close) {
   // What each tears out of the other: a bridge on the near side, a tail on the far side, in the plane of each disc.
   const torn = (at: THREE.Vector3, axis: THREE.Vector3, other: THREE.Vector3, r: number, seed: number): Stream[] => {
@@ -189,15 +194,19 @@ tapping.own({}, BOUGHT);
 // ── the picture ──
 /** With `levels`, what is drawn follows from what is bought (levels.ts); without it, everything is there. `slide`: how far
  *  the five small galaxies of T5 are from where T5 draws them (0) to where T6 has them (1), as the arrival moves them. */
-export interface Look { levels?: State['levels']; eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; slide?: number }
+export interface Look { levels?: State['levels']; eye: [number, number, number]; to: [number, number, number]; up?: [number, number, number]; fov: number; gains?: Record<string, number>; hide?: string[]; bloom?: [number, number, number]; exposure?: number; slide?: number; /** 1: what only T5 shows is there, too (its own five small galaxies, the hot halo, the bent light). */ t5?: number }
+let triangulumOpen = 1;
 let look: Look = { eye: [0, 3.6, -19.7], to: [0, 0.6, 0], fov: 38 };
 const FLIP: Record<string, [number, number]> = { 'bulge-and-bar-below': [2, 5], 'bulge-and-bar-above': [5, 2], 'old-stars-below': [2.1, 5.1], 'old-stars-above': [5.1, 2.1], 'arm-stars-below': [3, 6], 'arm-stars-above': [6, 3] };
 const PART_FLIP: Record<number, number> = { 0.4: 6.8, 6.8: 0.4, 0.5: 6.9, 6.9: 0.5, 3.5: 6.6, 6.6: 3.5, 6.7: 0.55 };
 function order(): void {
+  ['andromeda', 'triangulum'].forEach((n, i) => { const t = thing(n), open = n === 'andromeda' ? 0.93 : 0.6 * triangulumOpen; if (!t) return; veils.uVeilAt.value[i].copy(t.at); veils.uVeilAxis.value[i].copy(t.axis); veils.uVeilFar.value[i].set(7 * t.scale, t.group.visible ? open : 0); });
+  // A small bright galaxy shines through the thin disc in front of it, weaker: each is bought, and has to be seen.
+  for (const d of dwarfs.all) d.seen(0.62 + 0.38 * seenPast(d.at, camera.position));
   const ranks: Array<[number, (rank: number) => void]> = [];
   for (const t of things) {
-    const above = camera.position.clone().sub(t.at).dot(t.axis) > 0;
-    t.drawn?.face(above);
+    const away = camera.position.clone().sub(t.at).normalize().dot(t.axis), above = away > 0;
+    t.drawn?.face(above, Math.abs(away));
     ranks.push([camera.position.distanceTo(t.at), (rank) => t.group.traverse((o) => {
       if ((o as THREE.Group).isGroup) o.renderOrder = rank;
       else if (t.drawn) o.renderOrder = o.userData.order as number;
@@ -205,7 +214,8 @@ function order(): void {
     })]);
   }
   ranks.sort((a, b) => b[0] - a[0]).forEach(([, set], i) => set(10 + i));
-  small.group.renderOrder = others.group.renderOrder = dwarfs.group.renderOrder = 5; giants.group.renderOrder = 1; tidal.group.renderOrder = 6; for (const g of [others.group, dwarfs.group, giants.group, tidal.group]) g.traverse((o) => { if ((o as THREE.Group).isGroup) o.renderOrder = g.renderOrder; });
+  // What is small comes last and is dimmed one by one; the giants are far behind everything.
+  small.group.renderOrder = others.group.renderOrder = dwarfs.group.renderOrder = 30; giants.group.renderOrder = 1; tidal.group.renderOrder = 31; for (const g of [others.group, dwarfs.group, giants.group, tidal.group]) g.traverse((o) => { if ((o as THREE.Group).isGroup) o.renderOrder = g.renderOrder; });
   for (const s of Object.values(streams)) s.group.renderOrder = 6;
 }
 /** The window or the sharpness is another one. */
@@ -218,7 +228,8 @@ function apply(next: Look): void {
   const pixels = H * DPR;
   for (const t of things) t.drawn?.setHeight((pixels * t.scale) / 2);
   novae.setHeight((pixels * (thing('andromeda')?.scale ?? 1)) / 2);
-  const back = 1 - (look.slide ?? 1); ways5.forEach((v, i) => small.moved[i].copy(v).multiplyScalar(back));
+  t5Light.value = look.t5 ?? 0; for (const o of onlyT5) o.visible = t5Light.value > 0;
+  const back = 1 - (look.slide ?? 1); ways5.forEach((v, i) => small.moved[i].set(v.x * back, v.y * back, v.z * back, 1 + (sizes5[i] - 1) * back));
   camera.position.set(...look.eye); camera.up.set(...(look.up ?? [0, 1, 0])); camera.fov = look.fov; camera.lookAt(...look.to); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const g = look.gains ?? {}, hidden = new Set(look.hide ?? []);
   partShown.bubbles = hidden.has('bubbles') ? 0 : 1;
@@ -226,7 +237,7 @@ function apply(next: Look): void {
   for (const [k, s] of Object.entries(streams)) { s.gain(g[k] ?? 1); s.group.visible = !hidden.has(k); s.setHeight(pixels / 2); }
   const d = drawingOf(look.levels ? { levels: look.levels } : everything()), without = (name: string) => (hidden.has(name) ? 0 : g[name] ?? 1);
   for (const h of hazes) { h.own(h.name === 'haze-m31' ? d.gas.andromeda : d.gas.ours); h.gain((g[h.name] ?? g.haze ?? 1) * 0.107); if (hidden.has(h.name) || hidden.has('haze')) h.mesh.visible = false; }
-  thing('large-cloud')?.drawn?.open(d.clouds); thing('small-cloud')?.drawn?.open(d.clouds); thing('triangulum')?.drawn?.open(d.triangulum); for (const n of ['ic-10', 'ngc-6822']) { const t = thing(n); t?.drawn?.open(0); t?.gain((g[n] ?? 1) * 0.55); }
+  thing('large-cloud')?.drawn?.open(d.clouds); thing('small-cloud')?.drawn?.open(d.clouds); thing('triangulum')?.drawn?.open((triangulumOpen = d.triangulum)); for (const n of ['ic-10', 'ngc-6822']) { const t = thing(n); t?.drawn?.open(0); t?.gain((g[n] ?? 1) * 0.55); }
   ngc604.show(d.ngc604 * d.triangulum, without('ngc604')); hydrogen.own(d.hydrogen); hydrogen.gain(without('hydrogen'));
   d.dwarfs.forEach((k, i) => dwarfs.all[i].show(k, without('dwarfs'))); dwarfs.setHeight(pixels / 2, DPR);
   d.giants.forEach((k, i) => giants.all[i].show(k, without('giants'))); giants.setHeight(pixels / 2, DPR);
@@ -234,7 +245,7 @@ function apply(next: Look): void {
   tidal.setHeight(pixels / 2); tidal.show(d.tidal); tidal.gain(without('tidal'));
   burning = hidden.has('novae') ? 0 : d.novae;
   others.gain((g.small ?? 1) * 0.32); others.setHeight(pixels / 2); others.group.visible = !hidden.has('small');
-  small.gain(g.small ?? 1); small.setHeight(pixels / 2); small.group.visible = !hidden.has('small');
+  small.gain(g.known ?? g.small ?? 1); small.setHeight(pixels / 2); small.group.visible = !hidden.has('small');
   far.gain(g.far ?? 1); far.setHeight(pixels / 2); far.points.position.copy(camera.position); far.points.visible = !hidden.has('far');
   [bloom.strength, bloom.radius, bloom.threshold] = look.bloom ?? [0.45, 0.6, 0.45];
   gl.toneMappingExposure = look.exposure ?? 1;
@@ -244,8 +255,14 @@ const draw = (dt = 0) => { turnUs(dt); novae.at(clock, burning); tapping.step(dt
 for (let i = 0; i < 40; i++) turnUs(1);
 apply(look); draw();
 const px = new Uint8Array(4), context = gl.getContext();
-const study = {
-  U, count, things: Object.fromEntries(things.map((t) => [t.name, { at: t.at.toArray(), scale: t.scale, axis: t.axis.toArray(), long: new V(1, 0, 0).applyQuaternion(t.group.getWorldQuaternion(new THREE.Quaternion())).toArray() }])), rounds: rounds.map((r) => r.at.toArray()),
+/** Where something round is on the screen, in pixels of the page. */
+function circle(p: readonly number[], reach: number) { const v = new V(p[0], p[1], p[2]), depth = -v.clone().applyMatrix4(camera.matrixWorldInverse).z; v.project(camera); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H, r: depth > 0.1 ? (reach * camera.projectionMatrix.elements[5] * H) / 2 / depth : 0 }; }
+export const study = {
+  U, count, canvas: gl.domElement, circle, get size() { return { width: W, height: H, pixels: DPR }; },
+  /** Less movement: nothing flows, and a tap is answered with light alone. */
+  calm(on: boolean) { calm = on; tapping.still = on; },
+  /** A new nova flares at once. */
+  flare(i: number) { novae.begin(i, clock); }, things: Object.fromEntries(things.map((t) => [t.name, { at: t.at.toArray(), scale: t.scale, axis: t.axis.toArray(), long: new V(1, 0, 0).applyQuaternion(t.group.getWorldQuaternion(new THREE.Quaternion())).toArray() }])), rounds: rounds.map((r) => r.at.toArray()),
   /** Everything the cards of T6 put into the picture, with its place and size, for the taps and for lines that stand beside it. */
   places: { dwarfs: dwarfs.all.map((d) => ({ name: d.name, at: d.at.toArray(), size: d.reach })), giants: giants.all.map((d) => ({ name: d.name, at: d.at.toArray(), size: d.reach })), tidal: tidal.all.map((s) => ({ name: s.name, line: s.line.map((p) => p.toArray()) })), hydrogen: WISPS.map((w) => ({ at: w.at.toArray(), size: w.size })), magellanic: MAGELLANIC.map((m) => m[0].path.map((p) => p.toArray())), ngc604: ngc604.mesh.getWorldPosition(new V()).toArray(), clouds: [lmcAt.toArray(), smcAt.toArray()] },
   get clock() { return clock; }, setClock(t: number) { clock = t; },
@@ -263,7 +280,7 @@ const study = {
 (window as unknown as { __study: typeof study }).__study = study;
 
 // ── ways: begin (the resting views and the two moves, ways.ts) ──
-const ways = {
+export const ways = {
   ...WAYS,
   /** One frame of a film: the view, what is lit, and so many seconds later. `without`: streams to leave out. */
   frame(next: Look, dt = 0, without: string[] = []) { apply(next); for (const k of without) if (streams[k]) streams[k].group.visible = false; draw(dt); },

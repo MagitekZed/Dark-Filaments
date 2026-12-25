@@ -18,7 +18,7 @@ export const ANDROMEDA: Member = {
   sky: m31, l: 121.17, b: -21.57, d: 776, reach: 23, lie: m31Lie,
   spec: {
     name: 'andromeda', seed: 31, loose: 0.12, fall: 0.58, ragged: 0.12, inner: '#dea763', outer: '#aea6a8', young: '#78adff', split: [0.12, 0.6], disc: 0.95,
-    calm: 0.12, streaks: 0.5, most: 0.68, yields: 0.8, keeps: 2.25,
+    calm: 0.12, streaks: 0.5, most: 0.68, yields: 0.8, keeps: 2.25, veil: 0.93,
     arms: { many: 2, pitch: 8.5, phase: 0.6, narrow: 2.2, from: 0.3, to: 0.9, light: 0.22, stray: 0.9 },
     floc: { light: 0.2, cot: 6.2, turns: 3, from: 0.3 },
     rings: [{ at: 0.45, wide: 0.06, light: 1.12, even: 0.12 }, { at: 0.66, wide: 0.055, light: 0.42, even: 0 }, { at: 0.31, wide: 0.05, light: 0.2, even: 0 }],
@@ -40,7 +40,7 @@ const m33: Sky = { ra: 23.4621, dec: 30.6599 }, m33Lie = lieOf(m33, 22.5, 54, 29
 export const TRIANGULUM: Member = {
   sky: m33, l: 133.61, b: -31.33, d: 859, reach: 9.5, lie: m33Lie,
   spec: {
-    name: 'triangulum', seed: 33, loose: 0.35, fall: 0.46, ragged: 0.5, inner: '#cbbcc0', outer: '#7c9ae0', young: '#6a9cff', split: [0.02, 0.26], disc: 0.82, keeps: 1.3,
+    name: 'triangulum', seed: 33, loose: 0.35, fall: 0.46, ragged: 0.5, inner: '#cbbcc0', outer: '#7c9ae0', young: '#6a9cff', split: [0.02, 0.26], disc: 0.82, keeps: 1.3, veil: 0.6,
     arms: { many: 2, pitch: 28, phase: 1.9, narrow: 1.5, from: 0.04, to: 0.8, light: 0.8, stray: 1.4 },
     floc: { light: 0.62, cot: 1.9, turns: 3, from: 0.05 }, rings: [],
     dust: { arm: 0.55, ring: 0, web: 0.75 }, lop: [0.07, 0.8],

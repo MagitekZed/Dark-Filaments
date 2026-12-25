@@ -12,6 +12,7 @@ import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { additive, Dots } from './disc';
 import { between, TAP_BETWEEN } from './tapLight';
+import { SEEN_PAST, veils } from './veil';
 
 const val = <T>(value: T) => ({ value });
 type Point = readonly [east: number, north: number, behind: number, wide: number];
@@ -31,7 +32,8 @@ export const TIDAL: readonly Tidal[] = [
 const KPC_A_DEGREE = 13.54;
 const VS = G.VS_POINT.replace('void main() { put(position, uGain); }', /* glsl */ `attribute float aAlong; uniform float uShown;
 ${TAP_BETWEEN}
-void main() { vec2 tap = tapBetween(position, 1.5 * sin(position.x * 1.7 + position.z)); put(position, uGain * (1.0 + 1.6 * tap.x + 2.4 * tap.y) * (1.0 - smoothstep(uShown * 1.3 - 0.3, uShown * 1.3, aAlong))); }`);
+${SEEN_PAST}
+void main() { vec2 tap = tapBetween(position, 1.5 * sin(position.x * 1.7 + position.z)); put(position, uGain * (1.0 + 1.6 * tap.x + 2.4 * tap.y) * (0.85 + 0.15 * seenPast(position)) * (1.0 - smoothstep(uShown * 1.3 - 0.3, uShown * 1.3, aAlong))); }`);
 
 /** \`m31\`, \`m33\`: where the two stand; \`units\`: units in one kpc at the size the large galaxies are drawn. */
 export function createTidal(m31: THREE.Vector3, m33: THREE.Vector3, sky31: { away: THREE.Vector3; north: THREE.Vector3; east: THREE.Vector3 }, units: number) {
@@ -53,7 +55,7 @@ export function createTidal(m31: THREE.Vector3, m33: THREE.Vector3, sky31: { awa
     pick(s.stars * 2.6, 1, (q, t) => { const hue = rand() < s.rich ? OLD : POOR; stars.add(q.x, q.y, q.z, hue[Math.floor(rand() * 4)], s.bright * (0.24 + 0.6 * rand() ** 3 + 1.5 * rand() ** 18), 0.021 + 0.018 * rand() ** 8); t1.push(t); });
     pick(150, 0.55, (q, t) => { soft.add(q.x, q.y, q.z, s.rich > 0.5 ? '#ffc27a' : '#ffdcae', 0.0022 * s.bright, 1.3); t2.push(t); });
     const g = new THREE.Group(), gain = val(1), shown = val(1); g.name = s.name;
-    for (const [d, t, fs, min] of [[soft, t2, G.FS_GLOW, 2], [stars, t1, G.FS_STAR, 2]] as const) { const geo = d.geometry(); geo.setAttribute('aAlong', new THREE.Float32BufferAttribute(t as number[], 1)); const o = new THREE.Points(geo, additive(VS, fs, { uHalfH: halfH, uGain: gain, uMinPx: val(min), uShown: shown, ...between })); o.frustumCulled = false; g.add(o); count += d.size.length; }
+    for (const [d, t, fs, min] of [[soft, t2, G.FS_GLOW, 2], [stars, t1, G.FS_STAR, 2]] as const) { const geo = d.geometry(); geo.setAttribute('aAlong', new THREE.Float32BufferAttribute(t as number[], 1)); const o = new THREE.Points(geo, additive(VS, fs, { uHalfH: halfH, uGain: gain, uMinPx: val(min), uShown: shown, ...between, ...veils })); o.frustumCulled = false; g.add(o); count += d.size.length; }
     group.add(g);
     return { name: s.name, group: g, middle: place(s, [...curve.getPoint(0.5).toArray()] as [number, number, number]), line: [0, 0.25, 0.5, 0.75, 1].map((t) => place(s, [...curve.getPoint(t).toArray()] as [number, number, number])), gain: (k: number) => { gain.value = k; }, show: (k: number) => { shown.value = k; g.visible = k > 0; } };
   });

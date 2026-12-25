@@ -23,13 +23,17 @@ export function createNovae() {
   const hot = new THREE.Color('#fff2dc'), late = new THREE.Color('#ff9a78'), c = new THREE.Color();
   /** Most of them stand in the bulge and the inner disc, the brightest middle left out: there one could not see them. */
   const spot = (slot: number, turn: number) => { const r = seeded(4001 + slot * 131 + turn * 17); r(); const far = EDGE * (0.13 + 0.27 * r() ** 0.8), a = 6.28318 * r(), up = (r() - 0.5) * 0.3; return [far * Math.cos(a), up, far * Math.sin(a)] as const; };
+  /** So many seconds each is ahead of the clock. */
+  const ahead = Array.from({ length: SLOTS }, (_, i) => i * APART);
   return {
-    points, count: SLOTS * 2, setHeight: (h: number) => { halfH.value = h; },
+    points, count: SLOTS * 2,
+    /** The one that comes with a new level flares at once. */
+    begin(i: number, clock: number) { if (i < SLOTS) ahead[i] = EVERY * Math.ceil(clock / EVERY) - clock; }, setHeight: (h: number) => { halfH.value = h; },
     /** \`levels\` may be a fraction: the newest one is then still coming in. */
     at(clock: number, levels: number, scale = 1) {
       points.visible = levels > 0;
       for (let i = 0; i < SLOTS; i++) {
-        const own = Math.min(1, Math.max(0, levels - i)), t = clock + i * APART, turn = Math.floor(t / EVERY), k = own * flare(t - turn * EVERY), p = spot(i, turn), age = Math.min(1, (t - turn * EVERY) / 9);
+        const own = Math.min(1, Math.max(0, levels - i)), t = clock + ahead[i], turn = Math.floor(t / EVERY), k = own * flare(t - turn * EVERY), p = spot(i, turn), age = Math.min(1, (t - turn * EVERY) / 9);
         c.copy(hot).lerp(late, age ** 1.5);
         for (const [j, bright, wide] of [[0, 2.3, 0.125], [1, 0.24, 0.46]] as const) { const n = i * 2 + j; at.set(p, n * 3); col.set([c.r * k * bright, c.g * k * bright, c.b * k * bright], n * 3); size[n] = k > 0.002 ? wide * scale * (0.6 + 0.4 * k) : 0; }
       }

@@ -11,6 +11,7 @@ import { EXTINCTION, SPIRAL_NOISE } from '../scene/components/arm/armShaders';
 import * as G from '../scene/components/galaxy/galaxyShaders';
 import { gaussian, seeded } from '../scene/components/seeded';
 import { discTap, TAP_DISC, type DiscTap } from './tapLight';
+import { VEIL } from './veil';
 
 export const EDGE = 7;
 const BLOBS = 6;
@@ -44,6 +45,8 @@ export interface DiscSpec {
   yields?: number;
   /** How firmly the brightest parts of the disc are held back from white. */
   keeps?: number;
+  /** How much it hides of what stands behind it, 0 to 1 (veil.ts). */
+  veil?: number;
 }
 
 // ── tap: begin (tapLight.ts) ──
@@ -158,6 +161,44 @@ void main() {
   gl_FragColor = vec4(1.0 - exp(-tau * uGain * smoothstep(0.0, 1.0, clamp(uOpen * 1.7 - r * 0.7, 0.0, 1.0)) * ${EXTINCTION}), 1.0);
 }`;
 
+// What stands behind the disc is dimmed by it.
+const FS_VEIL = /* glsl */ `
+varying vec2 vX;
+uniform float uVeil;
+void main() { gl_FragColor = vec4(vec3(uVeil * (1.0 - smoothstep(${VEIL.from.toFixed(2)}, ${VEIL.to.toFixed(2)}, length(vX) / ${EDGE.toFixed(1)}))), 1.0); }`;
+// Seen from its edge a disc is a thin line of light, with its dust as a torn dark thread along the middle. The flat
+// sheet above has no thickness and would be gone. These two stand upright in the disc and turn with the eye; they
+// are there only while the disc is nearly closed.
+const VS_LANE = /* glsl */ `
+varying vec2 vAt;
+void main() {
+  vec3 eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz, side = normalize(vec3(eye.z, 0.0, -eye.x));
+  vAt = position.xy * 2.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(side * vAt.x * ${(EDGE * 0.86).toFixed(2)} + vec3(0.0, vAt.y * 0.5, 0.0), 1.0);
+}`;
+const FS_SLAB = /* glsl */ `
+varying vec2 vAt;
+uniform sampler2D uNoise;
+uniform vec3 uInner, uYoung;
+uniform float uGain, uLane;
+void main() {
+  float x = abs(vAt.x); vec4 n = texture2D(uNoise, vec2(vAt.x * 2.6 + 0.1, vAt.y * 0.12)), m = texture2D(uNoise, vec2(vAt.x * 9.0, vAt.y * 0.5));
+  float high = 0.17 * (1.0 + 0.5 * (n.g - 0.5)) * (1.0 - 0.35 * x), y = vAt.y / high;
+  float light = (0.62 * exp(-x * 1.7) + 0.20 * exp(-pow((x - 0.5) / 0.13, 2.0))) * (1.0 - smoothstep(0.7, 1.0, x + 0.12 * (n.r - 0.5))) * (0.65 + 0.7 * m.r);
+  vec3 c = mix(uInner * vec3(1.0, 0.95, 0.9), mix(uYoung, vec3(1.0), 0.35), smoothstep(0.16, 0.48, x + 0.1 * (n.b - 0.5)));
+  gl_FragColor = vec4(c * light * (0.7 * exp(-y * y) + 0.3 * exp(-1.4 * abs(y))) * (1.0 - smoothstep(0.75, 1.0, abs(vAt.y))) * uLane * uGain, 1.0);
+}`;
+const FS_LANE = /* glsl */ `
+varying vec2 vAt;
+uniform sampler2D uNoise;
+uniform float uLane;
+void main() {
+  vec4 n = texture2D(uNoise, vec2(vAt.x * 1.9, vAt.y * 0.16)), m = texture2D(uNoise, vec2(vAt.x * 1.7 + 0.3, vAt.y * 0.3));
+  float y = vAt.y + (n.r - 0.5) * 0.16 + (m.b - 0.5) * 0.09, thick = 0.062 * (0.6 + 0.9 * n.b) * (1.0 - 0.45 * abs(vAt.x));
+  float tau = exp(-y * y / (thick * thick)) * (0.3 + 1.0 * smoothstep(0.2, 0.8, m.r)) * (1.0 - smoothstep(0.6, 0.95, abs(vAt.x))) * uLane;
+  gl_FragColor = vec4(1.0 - exp(-tau * ${EXTINCTION}), 1.0);
+}`;
+
 const VS_CORE = /* glsl */ `
 varying vec3 vFrom, vP;
 void main() {
@@ -234,12 +275,12 @@ function youngAt(s: DiscSpec, r: number, a: number): number {
 const shiftOf = (s: DiscSpec): [number, number] => [(s.seed * 0.377) % 1, (s.seed * 0.613) % 1];
 const falls = (s: DiscSpec, r: number) => Math.exp(-r / s.fall) * (1 - THREE.MathUtils.smoothstep(r, 0.62, 1));
 
-export interface Drawn { group: THREE.Group; gain: (k: number) => void; /** 0: a pale patch, as a short exposure shows it. 1: all of it. */ open: (k: number) => void; face: (above: boolean) => void; setHeight: (h: number) => void; count: number; tap: DiscTap; /** Pink clouds a finger may find; `card`: only when that is bought. */ pinks: Array<{ x: number; z: number; size: number; card?: string }>; /** The Clouds: where the Tarantula is. */ heart?: { x: number; z: number }; spec?: DiscSpec }
+export interface Drawn { group: THREE.Group; gain: (k: number) => void; /** 0: a pale patch, as a short exposure shows it. 1: all of it. */ open: (k: number) => void; /** On which side of the disc the eye is, and how far from its plane: 0 edge-on, 1 straight above. */ face: (above: boolean, lean?: number) => void; setHeight: (h: number) => void; count: number; tap: DiscTap; /** Pink clouds a finger may find; `card`: only when that is bought. */ pinks: Array<{ x: number; z: number; size: number; card?: string }>; /** The Clouds: where the Tarantula is. */ heart?: { x: number; z: number }; spec?: DiscSpec }
 
 export function createDisc(s: DiscSpec): Drawn {
   const group = new THREE.Group(), rand = seeded(s.seed), shift = shiftOf(s), halfH = val(1);
   group.name = s.name;
-  const tap = discTap(), pinks: Drawn['pinks'] = [], opened = val(1), grain = val(1), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
+  const tap = discTap(), pinks: Drawn['pinks'] = [], opened = val(1), grain = val(1), veil = val(0), lane = val(0), gains: Array<[THREE.IUniform, number]> = [], swaps: Array<[THREE.Object3D, number, number]> = [];
   const gain = (k: number) => { const u = val(k); gains.push([u, k]); return u; };
   const dots: Array<[THREE.IUniform, number]> = [], dot = (k: number) => { const u = val(k); dots.push([u, k]); return u; };
   const put = (o: THREE.Mesh | THREE.Points, order: number, other = order) => { o.renderOrder = order; o.frustumCulled = false; swaps.push([o, order, other]); group.add(o); };
@@ -253,6 +294,13 @@ export function createDisc(s: DiscSpec): Drawn {
   const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2);
   put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_LIGHT, { ...shared, uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uInner: val(rgb(s.inner)), uOuter: val(rgb(s.outer)), uYoung: val(rgb(s.young)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)), uGain: gain(1), ...tap })), 1);
   put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_DUST, { ...shared, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)), uGain: val(1), ...tap }, true)), 4);
+
+  if (s.veil) put(new THREE.Mesh(plane, additive(G.VS_PLANE, FS_VEIL, { uVeil: veil }, true)), 0.2);
+  const upright = s.veil ? new THREE.Mesh(new THREE.PlaneGeometry(1, 1), additive(VS_LANE, FS_LANE, { uNoise: shared.uNoise, uLane: lane }, true)) : null;
+  if (upright) put(upright, 6.4);
+  const slab = s.veil ? new THREE.Mesh(upright!.geometry, additive(VS_LANE, FS_SLAB, { uNoise: shared.uNoise, uLane: lane, uInner: val(rgb(s.inner)), uYoung: val(rgb(s.young)), uGain: gain(1) })) : null;
+  if (slab) put(slab, 3.4);
+  let closed = 1;
 
   const blob = (i: number): Blob => s.blobs[i] ?? { size: [1, 1, 1], light: 0, color: '#000' };
   const each = <T>(f: (b: Blob) => T) => val(Array.from({ length: BLOBS }, (_, i) => f(blob(i))));
@@ -316,12 +364,18 @@ export function createDisc(s: DiscSpec): Drawn {
   count += young.size.length + clouds.size.length + glows.size.length;
 
   let all = 1;
-  const light = () => { gains.forEach(([u, was]) => { u.value = was * all; }); dots.forEach(([u, was]) => { u.value = was * all * grain.value; }); };
+  const light = () => { gains.forEach(([u, was]) => { u.value = was * all; }); dots.forEach(([u, was]) => { u.value = was * all * grain.value * closed; }); veil.value = (s.veil ?? 0) * Math.min(1, all) * opened.value; };
+  light();
   return {
     group, count, tap, pinks, spec: s,
     gain: (k) => { all = k; light(); },
     open: (k) => { opened.value = k; grain.value = k * k; light(); },
-    face: (above) => swaps.forEach(([o, a, b]) => { o.userData.order = above ? a : b; }),
+    face: (above, lean = 1) => {
+      swaps.forEach(([o, a, b]) => { o.userData.order = above ? a : b; });
+      // Nearly closed, all its single lights fall on one line and would add up to white.
+      const k = THREE.MathUtils.smoothstep(lean, 0.0, 0.3), was = closed; closed = 0.3 + 0.7 * k; if (closed !== was) light();
+      lane.value = (1 - THREE.MathUtils.smoothstep(lean, 0.015, 0.1)) * opened.value; if (upright && slab) upright.visible = slab.visible = lane.value > 0.003;
+    },
     setHeight: (h) => { halfH.value = h; },
   };
 }
