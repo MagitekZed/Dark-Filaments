@@ -26,11 +26,12 @@ export const MUCH = {
   },
 };
 
-export function inT5({ mass, levels }: typeof LITTLE): EngineState {
+/** The state on arrival, or the same player in an earlier tier with what he owned at its end. */
+export function inT5({ mass, levels }: typeof LITTLE, tier = 5): EngineState {
   const s = freshEngineState(0);
   s.mass = mass;
   Object.assign(s.levels, levels);
-  while (s.currentTier < 5) {
+  while (s.currentTier < tier) {
     s.consolidation = s.consolidationThreshold;
     applyTierUp(s);
   }

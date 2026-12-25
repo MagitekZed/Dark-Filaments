@@ -321,11 +321,11 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 #### Subhalo — how dark matter works in the numbers
 
-Subhalo has an engine field of its own, `carryMpsMult`: each level multiplies **what earlier tiers give per second** (`carryMps`) and nothing else. It never adds stars to the scene; it shows only as bent light (visual-design.md §3). The rate on the screen includes what it adds, so the numbers are always right.
+Subhalo has an engine field of its own, `carryMpsMult`: each level multiplies **what T1 to T3 give per second** and nothing else: T1 and T2 while the player is in T3, T3 as well from T4 on. What T4 and later tiers give is not touched. It never adds stars to the scene; it shows only as bent light (visual-design.md §3). The rate on the screen includes what it adds, so the numbers are always right.
 
 - **α = 1.08 per level,** chosen by the owner on 2026-05-13. Allowed band ±20% (1.064 to 1.096).
 - **β_B = 0.015, β_C = 0.03 (additive synergy coefficient per provider level).** Small on purpose: larger ones would make stacking the bonuses the best way to play and bury the dark matter under arithmetic. Allowed band 0.015 to 0.045; β_B sits at its lower edge since 2026-12-23.
-- **Compounding rule (Step C engine extension):** per-level coefficient compounds incoming synergies BEFORE exponentiation. `α_eff_per_level = α × (1 + β_B × N_Pop_II) × (1 + β_C × N_BD)`, then the total factor = `α_eff_per_level^N_Subhalo`. The factor multiplies `carryMps` only; `sumMps` (active-tier self·syn sum) is untouched. The provider walk reaches across tiers, so Subhalo continues to amplify carry after the player advances into T4+.
+- **Compounding rule (Step C engine extension):** per-level coefficient compounds incoming synergies BEFORE exponentiation. `α_eff_per_level = α × (1 + β_B × N_Pop_II) × (1 + β_C × N_BD)`, then the total factor = `α_eff_per_level^N_Subhalo`. The factor multiplies `carryMps` only; `sumMps` (active-tier self·syn sum) is untouched. The provider walk reaches across tiers, so Subhalo goes on working in T4 and later, always on what T1 to T3 give (`composeCarryChain` divides what comes from later tiers by the factor before `computeRates` multiplies).
 - **Cross-tier synergy C** (T2 Brown Dwarf → T3 Subhalo) is the second cross-tier synergy in the game. The first was T2 Local Bubble → T4 HII Region (this synergy lives in the renumbered T4 slate; pre-2026-05-13 ladder reshape, HII Region was T3 and the synergy was the original T3 cross-tier introduction).
 
 #### Calibration outcomes (2026-12-23: bounded for every way of buying)
@@ -512,11 +512,11 @@ Hot Coronal Halo stands alone.
 
 **Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 45 levels each bound that. With 50 the rate at the end would be twice as high, and buying everything would take less than three days. Galactic Coupling ends at 25 and Galactic Fountain at 20.
 
-**What decides the length is what a player brings from T4.** Subhalo multiplies what earlier tiers give, and with the step to T5 everything T4 gives becomes part of that. The rate jumps at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything, 92-fold for a free spender, whose T4 was already running at 10¹⁰ a second. So players arrive with anything between 10⁵ and 3×10¹² a second. No price suits them all, and none that keeps the real mass can hold the rich ones for days.
+**What decides the length is what a player brings from T4.** Until 2026-12-24 Subhalo also multiplied what T4 gives, as soon as the player entered T5, and the rate jumped at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything. Now it multiplies only what T1 to T3 give, and the rate stays as it was. (The rise on entering T4 has the same cause and stays: what T3 gives comes under Subhalo there, and T4 is tuned with it.) A free spender still arrives with 10¹⁰ a second, because Dust Lane Density and HII Region run away in T4.
 
 Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spenders 20, who buy one card a second). For those who buy everything the time runs until the last extra is bought, for all others until the progress line is full:
 
-| Player | As the game is | Subhalo without the jump | Also Dust Lane Density at most 30 levels, HII Region 75 |
+| Player | Before | Subhalo without the jump: now | Also Dust Lane Density at most 30 levels, HII Region 75 |
 |---|---|---|---|
 | comp-hoarder | **11** (0.2 to 28) | 65 (17 to 88) | 72 (58 to 88) |
 | comp-rusher | **12** (0.1 to 34) | 64 (16 to 101) | 75 (61 to 105) |
@@ -528,15 +528,15 @@ Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spender
 | always the cheapest | **2 minutes** | 3 (0.7 to 16) | 50 (44 to 69) |
 | always the dearest | **38** (3 to 63) | 54 (30 to 106) | 58 (33 to 105) |
 
-The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The two changes it needs are **not made**: both touch upgrades of finished tiers, so the owner decides. The first one alone is not enough: players who buy whatever is lit would still be through in a few hours or less. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
+The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The first of the two changes is made. The limits for Dust Lane Density and HII Region are **not made**: they belong to a finished tier, so the owner decides. Without them players who buy whatever is lit are still through in a few hours or less. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
 
 **With both changes, whoever buys the extras on the way fills the line after 24 to 35 hours** and could go on to T6 then. The rest of the three days goes to Hot Coronal Halo and the five Satellite Galaxies, which cost more than all the rest together. So for them Dark Matter Halo is neither the last purchase nor the longest wait; it is both only for a player who buys just what is needed. T4 is built the same way: Globular Cluster costs five times Active Nucleus. No price inside T5 changes this, because these players earn 10¹³ a day and more.
 
-**Mass at its highest:** 2.4 to 2.8×10¹² for the two threshold buyers, about 9×10¹³ for the two completion buyers (2×10¹² and 3×10¹³ with the two changes).
+**Mass at its highest:** 2×10¹² for the two threshold buyers, 3 to 4×10¹³ for the two completion buyers.
 
 **Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives 2 to 4×10⁸ a second, more for a player who brings many automatic pulls, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all. Only someone who refuses every other card until all five Satellite Galaxies are bought waits for weeks or months.
 
-**Taps.** For a player who buys only what is needed, one tap a second is about 0.6 percent of what comes in during a visit in T4, and 0.2 to 0.3 percent in T5. Without the jump it would be about 1.5 percent in the first visits and 0.5 at the end. Much more is not possible: 30 to 50 pulls a second come over from T4 by themselves, each worth as much as a tap. Galactic Coupling and Hot Coronal Halo raise both. Galactic Fountain gives only 2 pulls a level, like Spiral Density Wave, so that a tap still counts beside it. Visits fill 3 percent of the day, so ten taps a second instead of none do not shorten the tier noticeably; for someone who plays without a break it is about a twentieth.
+**Taps.** For a player who buys only what is needed, one tap a second is about 0.6 percent of what comes in during a visit in T4, and in T5 about 1.5 percent in the first visits and 0.5 at the end. Much more is not possible: 30 to 50 pulls a second come over from T4 by themselves, each worth as much as a tap. Galactic Coupling and Hot Coronal Halo raise both. Galactic Fountain gives only 2 pulls a level, like Spiral Density Wave, so that a tap still counts beside it. Visits fill 3 percent of the day, so ten taps a second instead of none do not shorten the tier noticeably; for someone who plays without a break it is about a twentieth.
 
 `game/src/test/engine/free_spender.test.ts` and `parity.t5.test.ts` hold this.
 
@@ -694,7 +694,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 
 ## 8. What Is Still Missing
 
-- The owner's decision on Subhalo and on the two limits in T4, without which T5 is over too fast (§3, Tier 5, "Calibration outcomes")
+- The owner's decision on the two limits in T4, without which T5 is over too fast (§3, Tier 5, "Calibration outcomes")
 - Upgrades and numbers for T6 to T11, after they are planned
 
 ---

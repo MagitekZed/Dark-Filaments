@@ -89,6 +89,20 @@
     return allUpgrades.filter(u => (u.tier == null ? 1 : u.tier) === tier);
   }
 
+  // What a tier gives per second, as a share of what goes into carryMps. Subhalo
+  // (carryMpsMult) multiplies what its own tier and the ones before it give, not what
+  // later tiers add: otherwise the rate would jump up to 120-fold on entering T5.
+  // computeRates multiplies all of carryMps, so a later tier goes in divided by the same
+  // factor. That factor is fixed once the tier of Subhalo is left.
+  function shareInCarry(tier, levels, allUpgrades, core) {
+    let factor = 1;
+    for (const u of allUpgrades) {
+      if (u.carryMpsMult == null || !levels[u.name] || tier <= (u.tier == null ? 1 : u.tier)) continue;
+      factor *= Math.pow(u.carryMpsMult * core.synergyMult(u.name, levels, allUpgrades, allUpgrades), levels[u.name]);
+    }
+    return 1 / factor;
+  }
+
   // Compute the carryover income floor + global multiplier carries from an
   // exit-state of a prior tier. Used to seed T2 (and beyond) with the income
   // that the prior tier's upgrades continue to provide. Returns a payload
@@ -126,13 +140,14 @@
     // when carried forward. Now floors are raw and allMults are stored
     // separately so they compose live.
     const synProviders = allUpgrades || priorUpgrades;
+    const share = shareInCarry((priorUpgrades[0] && priorUpgrades[0].tier) || 1, priorState.levels, synProviders, core);
     let baseMps = 0, baseMpc = 0, baseAps = 0;
     let allMps = 1, allMpc = 1, allAps = 1;
     for (const u of priorUpgrades) {
       const N = priorState.levels[u.name] || 0;
       if (N === 0) continue;
       const syn = core.synergyMult(u.name, priorState.levels, priorUpgrades, synProviders);
-      baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn;
+      baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share;
       baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
       baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
       allMps *= Math.pow(u.allMps, N);
@@ -202,11 +217,12 @@
     const synProviders = allUpgrades;
     for (let priorT = 1; priorT < currentTier; priorT++) {
       const priorTUpgrades = upgradesForTier(allUpgrades, priorT);
+      const share = shareInCarry(priorT, priorFinal.levels, allUpgrades, core);
       for (const u of priorTUpgrades) {
         const N = priorFinal.levels[u.name] || 0;
         if (N === 0) continue;
         const syn = core.synergyMult(u.name, priorFinal.levels, priorTUpgrades, synProviders);
-        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn;
+        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share;
         baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
         baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
         allMps *= Math.pow(u.allMps, N);

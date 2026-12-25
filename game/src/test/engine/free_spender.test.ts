@@ -90,6 +90,17 @@ const T5_PLAYERS: Record<string, Pick> = {
   'Galactic Fountain above all': above('Galactic Fountain', 'Galactic Coupling'),
 };
 
+describe('the step from T4 to T5', () => {
+  it.each([['little', LITTLE], ['much', MUCH]])('leaves the rate as it was, for one who comes with %s', (_, arrival) => {
+    const s = inT5(arrival, 4);
+    const rate = () => computeLiveRates(s, activeUpgradesFor(s.currentTier), P).mps;
+    const before = rate();
+    s.consolidation = s.consolidationThreshold;
+    applyTierUp(s);
+    expect(rate() / before).toBeCloseTo(1, 9);
+  });
+});
+
 describe('a player who comes to T5 with little and buys whatever is lit', () => {
   it.each(Object.entries(T5_PLAYERS))('%s: takes days, gets there, and stays near the mass of the galaxy', (_, pick) => {
     const { hours, peak } = playT5(LITTLE, pick);
@@ -105,7 +116,7 @@ describe('a player who comes to T5 with little and buys whatever is lit', () => 
 });
 
 describe('T5 with everything bought', () => {
-  it.each([['little', LITTLE, 5e14], ['much', MUCH, 2e16]] as const)(
+  it.each([['little', LITTLE, 5e14], ['much', MUCH, 1e15]] as const)(
     'does not run away in ten days more, for one who came with %s', (_, arrival, limit) => {
       expect(playT5(arrival, PLAYERS['the first lit card'], { stay: 240 }).peak).toBeLessThan(limit);
     });
