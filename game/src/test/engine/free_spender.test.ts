@@ -95,7 +95,7 @@ describe('a player who comes to T5 with little and buys whatever is lit', () => 
     const { hours, peak } = playT5(LITTLE, pick);
     expect(hours).toBeGreaterThan(24);
     expect(hours).toBeLessThan(10 * 24);
-    expect(peak).toBeLessThan(3e13);
+    expect(peak).toBeLessThan(1e13);
   });
 
   it('is hardly faster with ten taps a second than with none', () => {
@@ -105,7 +105,7 @@ describe('a player who comes to T5 with little and buys whatever is lit', () => 
 });
 
 describe('T5 with everything bought', () => {
-  it.each([['little', LITTLE, 1e15], ['much', MUCH, 1e17]] as const)(
+  it.each([['little', LITTLE, 5e14], ['much', MUCH, 2e16]] as const)(
     'does not run away in ten days more, for one who came with %s', (_, arrival, limit) => {
       expect(playT5(arrival, PLAYERS['the first lit card'], { stay: 240 }).peak).toBeLessThan(limit);
     });

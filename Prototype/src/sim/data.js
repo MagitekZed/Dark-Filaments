@@ -750,9 +750,9 @@
     // needed could never fill it.
     //
     // Limits: each level of Galactic Rotation makes every level of Stellar Halo worth 6% more,
-    // so the two together pay back more than their price grows. Their 40 levels bound that.
-    // The 20 of Galactic Coupling and Galactic Fountain end where a level costs as much as a
-    // named thing.
+    // so the two together pay back more than their price grows. Their 45 levels bound that: with
+    // 50 the rate at the end would be twice as high. Galactic Coupling (25) and Galactic
+    // Fountain (20) end where a level costs as much as a named thing.
     //
     // Synergies: Bar Structure → Galactic Rotation × 1.5, Galactic Rotation → Stellar Halo
     // × 1.06 per level, Satellite Galaxies → Galactic Fountain × 1.10 per level, and from T4
@@ -761,7 +761,7 @@
     // Hot Coronal Halo raises both what comes by itself (allMps) and the mass of a pull (allMpc).
     //
     // Stackables (5)
-    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 40, consolidation: 0.0,
+    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
       baseMps: 8000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -769,7 +769,7 @@
       synergies: [{ target: "Stellar Halo", multiplier: 1.06 }],
       completionist: false,
       desc: "Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us." },
-    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 40, consolidation: 0.0,
+    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
       baseMps: 12000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -777,7 +777,7 @@
       synergies: [],
       completionist: false,
       desc: "Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning." },
-    { name: "Galactic Coupling",  tier: 5, initCost: 400000000, costGrowth: 1.34,  maxLevels: 20, consolidation: 0.0,
+    { name: "Galactic Coupling",  tier: 5, initCost: 400000000, costGrowth: 1.34,  maxLevels: 25, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 8000.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -793,10 +793,10 @@
       synergies: [],
       completionist: false,
       desc: "Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it." },
-    { name: "Satellite Galaxies", tier: 5, initCost: 3500000000000, costGrowth: 1.30, maxLevels: 5, consolidation: 0.0,
+    { name: "Satellite Galaxies", tier: 5, initCost: 6000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
-      baseAps: 0,   addAps: 10.000, selfAps: 1.0,
+      baseAps: 0,   addAps: 30.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
       synergies: [{ target: "Galactic Fountain", multiplier: 1.10 }],
       completionist: true,

@@ -180,11 +180,11 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec ×self | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Galactic Rotation  |       150,000,000 | 1.17 | **40** | 0.00  | **8,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | Stellar Halo       |       250,000,000 | 1.17 | **40** | 0.00  | **12,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 3 | Galactic Coupling  |       400,000,000 | 1.34 | **20** | 0.00  |  0.000 | 1.000 | **8,000** | 0.000 | 1.000 | 1.000 | No |
+| 1 | Galactic Rotation  |       150,000,000 | 1.17 | **45** | 0.00  | **8,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | Stellar Halo       |       250,000,000 | 1.17 | **45** | 0.00  | **12,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 3 | Galactic Coupling  |       400,000,000 | 1.34 | **25** | 0.00  |  0.000 | 1.000 | **8,000** | 0.000 | 1.000 | 1.000 | No |
 | 4 | Galactic Fountain  |       600,000,000 | 1.42 | **20** | 0.00  |  0.000 | 1.000 |  0.000 | **2.000** | 1.000 | 1.000 | No |
-| 5 | Satellite Galaxies | 3,500,000,000,000 | 1.30 |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **10.000** | 1.000 | 1.000 | **Yes** |
+| 5 | Satellite Galaxies | 6,000,000,000,000 | 1.20 |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **30.000** | 1.000 | 1.000 | **Yes** |
 | 6 | Bar Structure      |    30,000,000,000 | 1.00 |  1 | **3.75**  | 0.000 | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
 | 7 | Fermi Bubbles      | 1,000,000,000,000 | 1.00 |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.400** | 1.000 | **Yes** |
 | 8 | Sagittarius A*     |   200,000,000,000 | 1.00 |  1 | **3.75**  | **2,500,000** | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
@@ -197,7 +197,7 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 **Hot Coronal Halo** is the first upgrade that raises two channels (`allMps` and `allMpc`). Automatic pulls are worth one `mpc` each, so it raises all income by a fifth.
 
-**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 0.1 / 9.4 / 26, p2 0.1 / 10.9 / 30, p3 12 / 29 / 49, p4 10 / 27 / 55, none unfinished. Threshold peak 2.4 to 2.9×10¹² M☉, Completion about 6.5×10¹³. **Below the targets of 72 to 96 and 48 to 72 h.** The reason lies before T5: `composeCarryChain` puts T4's M/sec into `carryMps`, and `computeRates` multiplies all of `carryMps` by Subhalo's factor (up to ×120), so the rate jumps at the tier-up. If Subhalo multiplied only what T1 to T3 give, and Dust Lane Density and HII Region stopped at 30 and 75 levels, these same numbers would give 76, 78, 57 and 58 h. That is the owner's decision. All players tried and their hours: gameplay-design.md §3, Tier 5.
+**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 0.2 / 11 / 28, p2 0.1 / 12 / 34, p3 12 / 29 / 51, p4 10 / 27 / 55, none unfinished. Threshold peak 2.4 to 2.8×10¹² M☉, Completion about 9×10¹³. **Below the targets of 72 to 96 and 48 to 72 h.** The reason lies before T5: `composeCarryChain` puts T4's M/sec into `carryMps`, and `computeRates` multiplies all of `carryMps` by Subhalo's factor (up to ×120), so the rate jumps at the tier-up. If Subhalo multiplied only what T1 to T3 give, and Dust Lane Density and HII Region stopped at 30 and 75 levels, these same numbers would give 72, 75, 61 and 58 h. The first change alone is not enough for players who buy whatever is lit. That is the owner's decision. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
 **Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. T5 is the last tier there is, so `sweep.js` counts it as done at the second its gate is passed (before 2026-12-24 every run to T5 ended as unfinished).
 

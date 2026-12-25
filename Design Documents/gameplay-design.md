@@ -475,11 +475,11 @@ After the arm, the whole galaxy comes into view: rotation, halo, bar, center, sa
 
 | # | Name | Type | Per-level effect | Synergy role | Notes |
 |---|---|---|---|---|---|
-| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 40` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
-| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 40` | Receives B | Old metal-poor stars in roughly spherical distribution. *Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning.* |
-| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 20` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
+| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 45` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *Two hundred billion stars circle our center. Each rotation brings the gas a little closer to the bar. Our disk turns, and what it turns past stays with us.* |
+| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 45` | Receives B | Old metal-poor stars in roughly spherical distribution. *Old stars circle the disk on long, tilted orbits. They are the population that built us before the disk did. Metal-poor, slow, here from the beginning.* |
+| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Each pull reaches across a hundred thousand light-years. The disk answers along its rotation axis. What we move, the bar carries to the center.* |
 | 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Real hydrodynamic model: gas rises from the disk and falls back as it cools. *Hot gas rises from the disk and falls back as it cools. The cycle has been turning for ten billion years. Each return brings something new with it.* |
-| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 10`, `initCost: 3.5T`, `costGrowth: 1.30`, `maxLevels: 5` (3.5, 4.6, 5.9, 7.7 and 10.0 trillion) | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving.* |
+| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 6T`, `costGrowth: 1.20`, `maxLevels: 5` (6.0, 7.2, 8.6, 10.4 and 12.4 trillion) | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *The Magellanic Clouds, the Sagittarius Dwarf. Smaller galaxies that orbit us. They have been falling for billions of years, and they have not yet finished arriving.* |
 
 **One-shots (5) in order:**
 
@@ -510,29 +510,31 @@ Hot Coronal Halo stands alone.
 
 **Scale.** The Milky Way with its dark halo weighs about 10¹² M☉, and Dark Matter Halo costs 1.5×10¹². The line can only be filled with a mass of that order in hand. Everything else is priced below it, except Hot Coronal Halo and Satellite Galaxies, which come after it for most players, like Globular Cluster and High-Velocity Cloud in T4.
 
-**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 40 levels each bound that. Galactic Coupling and Galactic Fountain end at 20.
+**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 45 levels each bound that. With 50 the rate at the end would be twice as high, and buying everything would take less than three days. Galactic Coupling ends at 25 and Galactic Fountain at 20.
 
 **What decides the length is what a player brings from T4.** Subhalo multiplies what earlier tiers give, and with the step to T5 everything T4 gives becomes part of that. The rate jumps at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything, 92-fold for a free spender, whose T4 was already running at 10¹⁰ a second. So players arrive with anything between 10⁵ and 3×10¹² a second. No price suits them all, and none that keeps the real mass can hold the rich ones for days.
 
-Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spenders 20, who buy one card a second):
+Hours in T5, median and the middle 80 percent (100 runs; casual 40, free spenders 20, who buy one card a second). For those who buy everything the time runs until the last extra is bought, for all others until the progress line is full:
 
 | Player | As the game is | Subhalo without the jump | Also Dust Lane Density at most 30 levels, HII Region 75 |
 |---|---|---|---|
-| comp-hoarder | **9** (0.1 to 26) | 68 (14 to 90) | 76 (60 to 90) |
-| comp-rusher | **11** (0.1 to 30) | 64 (15 to 105) | 78 (64 to 106) |
-| thr-hoarder | **29** (12 to 49) | 58 (41 to 77) | 57 (33 to 76) |
-| thr-rusher | **27** (10 to 55) | 59 (45 to 78) | 58 (31 to 78) |
-| casual, buys everything | **113 to 124** | 145 to 150 | 153 to 162 |
+| comp-hoarder | **11** (0.2 to 28) | 65 (17 to 88) | 72 (58 to 88) |
+| comp-rusher | **12** (0.1 to 34) | 64 (16 to 101) | 75 (61 to 105) |
+| thr-hoarder | **29** (12 to 51) | 61 (45 to 80) | 61 (38 to 77) |
+| thr-rusher | **27** (10 to 55) | 59 (46 to 78) | 58 (31 to 78) |
+| casual, buys everything | **118 to 125** | 153 to 162 | 162 to 166 |
 | casual, only what is needed | **91 to 106** | 91 to 106 | 91 to 106 |
-| always the first lit card | **2 minutes** | 0.2 | 52 (34 to 85) |
-| always the cheapest | **2 minutes** | 3 | 43 (28 to 60) |
-| always the dearest | **38** (3 to 58) | 55 (43 to 116) | 58 (33 to 99) |
+| always the first lit card | **2 minutes** | 1.5 (0.1 to 10) | 64 (44 to 88) |
+| always the cheapest | **2 minutes** | 3 (0.7 to 16) | 50 (44 to 69) |
+| always the dearest | **38** (3 to 63) | 54 (30 to 106) | 58 (33 to 105) |
 
-The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The two changes it needs are **not made**: both touch upgrades of finished tiers, so the owner decides. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
+The targets are 72 to 96 hours for buying everything and 48 to 72 for only what is needed. The numbers above are set so that both are met in the last column. The two changes it needs are **not made**: both touch upgrades of finished tiers, so the owner decides. The first one alone is not enough: players who buy whatever is lit would still be through in a few hours or less. With them T4 keeps its length for the four buyers (30, 36, 30 and 33 h instead of 29, 34, 30 and 33), takes 27 h instead of 13 for the first lit card, and T1 to T3 do not change at all.
 
-**Mass at its highest:** 2.4 to 2.9×10¹² for the two threshold buyers, about 6.5×10¹³ for the two completion buyers (2×10¹² and 2×10¹³ with the two changes).
+**With both changes, whoever buys the extras on the way fills the line after 24 to 35 hours** and could go on to T6 then. The rest of the three days goes to Hot Coronal Halo and the five Satellite Galaxies, which cost more than all the rest together. So for them Dark Matter Halo is neither the last purchase nor the longest wait; it is both only for a player who buys just what is needed. T4 is built the same way: Globular Cluster costs five times Active Nucleus. No price inside T5 changes this, because these players earn 10¹³ a day and more.
 
-**Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives about 2×10⁸ a second, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all.
+**Mass at its highest:** 2.4 to 2.8×10¹² for the two threshold buyers, about 9×10¹³ for the two completion buyers (2×10¹² and 3×10¹³ with the two changes).
+
+**Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives 2 to 4×10⁸ a second, more for a player who brings many automatic pulls, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all. Only someone who refuses every other card until all five Satellite Galaxies are bought waits for weeks or months.
 
 **Taps.** For a player who buys only what is needed, one tap a second is about 0.6 percent of what comes in during a visit in T4, and 0.2 to 0.3 percent in T5. Without the jump it would be 1.8 percent on arrival and 0.6 at the end. Much more is not possible: 30 to 50 pulls a second come over from T4 by themselves, each worth as much as a tap. Galactic Coupling and Hot Coronal Halo raise both. Galactic Fountain gives only 2 pulls a level, like Spiral Density Wave, so that a tap still counts beside it. Visits fill 3 percent of the day, so ten taps a second instead of none do not shorten the tier noticeably; for someone who plays without a break it is about a twentieth.
 
@@ -692,7 +694,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 
 ## 8. What Is Still Missing
 
-- New numbers for T5, tested with free spenders as well as with the simulated buyers
+- The owner's decision on Subhalo and on the two limits in T4, without which T5 is over too fast (§3, Tier 5, "Calibration outcomes")
 - Upgrades and numbers for T6 to T11, after they are planned
 
 ---

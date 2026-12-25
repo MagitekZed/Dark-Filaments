@@ -366,9 +366,16 @@ function wait(s: EngineState, seconds: number, { cpm = 0, engagement = 1 }: Prof
 const JUMP_PLAYER: ProfileParams = { cpm: 60, allowPurchases: true, mode: 'completion', saveVpcThreshold: 1.5 };
 const JUMP_WINDOW_SEC = 6 * 3600;
 
+// Whether one more day of waiting is enough for anything. In T5 saving for one thing can
+// take more than half a day, so a window without a purchase does not mean stuck.
+function buysWithinADay(s: EngineState): boolean {
+  const { mass, levels } = wait(s, 86400, JUMP_PLAYER);
+  return activeUpgradesFor(s.currentTier).some((u) => canAfford(mass, core.cost(u, levels[u.name] || 0) ?? Infinity));
+}
+
 // playThrough — PURE. Plays on from `s` until every upgrade of `tier` is bought and
 // its gate is open, then stops there, or steps through the gate if `leave`. null when
-// that universe cannot get there: nothing it can afford in a whole window.
+// that universe cannot get there: nothing it can afford in a whole window and a day more.
 function playThrough(s: EngineState, tier: number, leave: boolean): EngineState | null {
   let at = s;
   for (;;) {
@@ -377,7 +384,7 @@ function playThrough(s: EngineState, tier: number, leave: boolean): EngineState 
     // The same seconds always play the same way, so replaying just enough of the
     // window lands exactly on the moment.
     if (done) return applyTimeSkip(at, done.atSec - (leave ? 0 : 1), JUMP_PLAYER).state;
-    if (!window.bought) return null;
+    if (!window.bought && !buysWithinADay(window.state)) return null;
     at = window.state;
   }
 }
