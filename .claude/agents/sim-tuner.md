@@ -79,7 +79,7 @@ The split's real value is **felt opportunity cost on a single playthrough**, not
 
 Threshold yields the contemplative ending; Completion yields the catastrophic ending. Both are first-class. **Calibration: loose pre-peak, tight at PEAK / INVERSION / final tier.** The retired prior bands (+80-100% T2, +65-75% T3) were calibration crutches; the pre-peak curve is not load-bearing as a tight ratio.
 
-T1 to T4 are tuned, in solar masses. T5's numbers are a first pass from before that scale and all get new values: simulated players finish it in minutes instead of 2 to 4 days. T6 to T11 have no numbers yet.
+T1 to T5 are tuned, in solar masses. T5 got its numbers on 2026-12-24: 72 and 75 hours for the two completion buyers, 61 and 58 for the two threshold buyers. What decides its length is what a player brings along from T4, more than any price inside it; expect the same of T6. T6 to T11 have no numbers yet.
 
 ## What the simulator currently doesn't model
 

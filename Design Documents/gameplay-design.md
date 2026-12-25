@@ -1,10 +1,10 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T4** are as in the game. **T5** has its numbers since 2026-12-24; its lines are still old drafts. **T6 to T11** are old notes, not plans.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T5** are as in the game. **T6 to T11** are old notes, not plans.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.9 · Last updated 2026-12-24**
+**Version 0.10 · Last updated 2026-12-24**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.9 (current)** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. With them Subhalo stops multiplying what T4 gives, and Dust Lane Density and HII Region end at 30 and 75 levels: §3, Tier 5, "Calibration outcomes".
+- **0.10 (current)** — 2026-12-24: the notes on T5's upgrades fit its new lines and its picture (§3, Tier 5; §6). No numbers changed.
+- **0.9** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. With them Subhalo stops multiplying what T4 gives, and Dust Lane Density and HII Region end at 30 and 75 levels: §3, Tier 5, "Calibration outcomes".
 - **0.8** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
 - **0.7** — 2026-12-24: the owner's decisions from the rules review are in (one currency, eleven tiers with the high point at T6, Subhalo's effect is in the rates on the screen, automatic pulls work calmly, no second versions of lines). §1, §2 and §4 to §9 corrected; T6 to T11 marked as old notes.
 - **0.6**
@@ -467,28 +468,28 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 ### Tier 5 — Galaxy *("home, recognized")*
 
-*Being built. The upgrades stand, and the numbers are those of the game since 2026-12-24. The lines are old drafts. Several use figures of speech ("breathes out its own atmosphere", "has cradled the disk", and "The pinwheel takes shape" on arrival), which the voice rules forbid; T5 gets new ones, chosen by the owner. Card texts are drafted in [voice-samples.md](voice-samples.md).*
+*As in the game since 2026-12-24: upgrades, numbers and lines. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t5--the-options-not-used), with the card texts. What each upgrade looks like: [visual-design.md](visual-design.md) §3. The owner has not played the tier yet.*
 
-After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that small things orbit us and have been falling for a long time. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once (visual-design.md §3).
+After the arm, the whole galaxy comes into view: rotation, halo, bar, center, satellites, and the thin hot gas that wraps it all. The player learns that we are larger than we appear (Dark Matter Halo), that our center has weight (Sagittarius A*, announced by T4's Active Nucleus), and that more than sixty small galaxies go where we go. The register stays confident, still climbing. T5 stays calm to look at and keeps its black sky. When Sagittarius A* is bought, the view goes in to the black hole once (visual-design.md §3).
 
 **Stackables (5):**
 
 | # | Name | Type | Per-level effect | Synergy role | Notes |
 |---|---|---|---|---|---|
-| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 45` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | Differential rotation of the disk. *At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning.* |
-| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 45` | Receives B | Old metal-poor stars in roughly spherical distribution. *Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it.* |
-| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25` | none | Click at galaxy scale; belongs to the family of tap upgrades with T1's Stellar Coupling. *Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years.* |
-| 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Real hydrodynamic model: gas rises from the disk and falls back as it cools. *At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place.* |
-| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 6T`, `costGrowth: 1.20`, `maxLevels: 5` (6.0, 7.2, 8.6, 10.4 and 12.4 trillion) | Provides C | Magellanic Clouds, Sagittarius Dwarf, etc. *More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same.* |
+| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 45` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | The turning of the disk. *At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning.* |
+| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 45` | Receives B | Old, metal-poor stars in a wide cloud around the disk, many of them from small galaxies that fell in. *Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it.* |
+| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25` | none | The tap of the galaxy, as T1's Stellar Coupling is that of the sun, and its line takes up the three millimeters of T1. *Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years.* |
+| 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Exploding stars throw gas out of the disk, and it falls back. *At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place.* |
+| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 6T`, `costGrowth: 1.20`, `maxLevels: 5` (6.0, 7.2, 8.6, 10.4 and 12.4 trillion) | Provides C | One real small galaxy per level: Sagittarius Dwarf, Ursa Minor, Carina, Canes Venatici I, Leo I. Not the Magellanic Clouds, which belong to T6. *More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same.* |
 
 **One-shots (5) in order:**
 
 | # | Name | Type | Consolidation | Effect | Cost | Synergy role | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | **Bar Structure** | One-shot | **3.75** | (synergy-only — no flat output) | `initCost: 30B` | Provides A (×1.5 flat to Galactic Rotation) | MW is a barred spiral; matter funnels along the bar toward the bulge. Within-tier flat one-shot → passive stackable (like T2 Binary Partner → Microlensing, T4 Sagittarius B2 → Proper Motion). *Our bar once turned faster. A quarter of its turning, or more, has gone into the dark matter around it, by pull alone. None of it is lost. None of it has come back.* |
-| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.40` | `initCost: 1T` | none | Pure passive completionist anchor, like T4's Globular Cluster. Two lobes of hot gas ~25,000 light-years above/below the disk; remnant of Sgr A* feeding ~5 Myr ago. Echoes T4's word *feed* once. *Something at our center raised these two lobes, some millions of years ago. We were there, and cannot say what it was.* |
+| 1 | **Bar Structure** | One-shot | **3.75** | (synergy-only — no flat output) | `initCost: 30B` | Provides A (×1.5 flat to Galactic Rotation) | The Milky Way is a barred spiral. The line is the one quiet shadow of the tier. Within-tier flat one-shot → passive stackable (like T2 Binary Partner → Microlensing, T4 Sagittarius B2 → Proper Motion). *Our bar once turned faster. A quarter of its turning, or more, has gone into the dark matter around it, by pull alone. None of it is lost. None of it has come back.* |
+| 2 | **Fermi Bubbles** | One-shot, **completionist anchor** | **0.00** | `allMps: 1.40` | `initCost: 1T` | none | Pure passive completionist anchor, like T4's Globular Cluster. Two lobes seen in gamma rays, about 25,000 light-years above and below the disk. What raised them, and when, is open. *Something at our center raised these two lobes, some millions of years ago. We were there, and cannot say what it was.* |
 | 3 | **Sagittarius A*** | One-shot | **3.75** | `baseMps: 2.5M` (boosted ×1.5 when AN owned via synergy D) | `initCost: 200B` | Receives D (cross-tier from T4 Active Nucleus) | The MW's supermassive black hole, 4 million solar masses. *Four million suns are in there. It is almost nothing of what we are.* |
-| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.20` AND `allMpc: 1.20`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 3T` | none — stands alone | Million-degree X-ray envelope of CGM wrapping the disk; ~200 kpc extent; observed by Chandra/XMM/eROSITA. The first upgrade that raises both the rate per second and the mass of a tap, and with it every pull that comes by itself, so all income grows by a fifth. `allAps` is left alone on purpose. *All around our disk is gas at two million degrees, so thin that water would freeze in it. Many of our oldest stars move through it, and it does not warm them.* |
+| 4 | **Hot Coronal Halo** | One-shot, **completionist** (NEW) | **0.00** | **compound: `allMps: 1.20` AND `allMpc: 1.20`** (same coefficient applied to both channels via two simultaneous declarations on the same upgrade) | `initCost: 3T` | none — stands alone | Gas of about two million degrees around the disk, seen in X-rays (XMM-Newton, eROSITA); an estimated 200 kpc out. The first upgrade that raises both the rate per second and the mass of a tap, and with it every pull that comes by itself, so all income grows by a fifth. `allAps` is left alone on purpose. *All around our disk is gas at two million degrees, so thin that water would freeze in it. Many of our oldest stars move through it, and it does not warm them.* |
 | 5 | **Dark Matter Halo** | One-shot, **T5→T6 transition gate** | **31.5625** (the largest part of the progress line; opens the way to T6) | `allMps: 1.80` | `initCost: 1.5T` | none | The unseen mass that holds the galaxy together. The breath before the high point. *We are almost two million light-years across. Nearly everything in us that shines is in one small place in the middle.* |
 
 **Synergies (3 within-tier + 1 cross-tier = 4 total):**
@@ -544,7 +545,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 - **T6:** Local Group, Andromeda, Triangulum, *"find the same gravity,"* *"fifty-four galaxies,"* *"the largest thing we have ever been."*
 - **T7:** Eridanus, *"we had not been counting."*
 - **T7 or T8:** the second upgrade built in steps.
-- The word *feed* is echoed at most once in T5 (Fermi Bubbles).
+- The word *feed* is echoed at most once in T5. No line or card uses it now.
 
 ---
 
@@ -680,7 +681,8 @@ They are seen working, calmly: something flows, falls or runs on its own clock. 
 - **Velocity Dispersion** (T3): stars leave short streaks in every direction
 - **Spiral Density Wave** (T4): broad crests run along the arm
 - **High-Velocity Cloud** (T4): gas falls onto the arm from faint clouds above it, each on its own clock
-- **Galactic Fountain** (T5) and **Satellite Galaxies** (T5): still to be made; gas that rises and falls back, small galaxies on their orbits
+- **Galactic Fountain** (T5): torn plumes of gas rise from the pink regions and come down farther out
+- **Satellite Galaxies** (T5): small galaxies stand around ours. They are not seen to move: one round takes them a billion years or more
 
 In the second half they should become rarer ([open points](open-points-t6-to-t11.md)).
 

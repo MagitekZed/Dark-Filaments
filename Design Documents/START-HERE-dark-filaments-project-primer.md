@@ -20,7 +20,7 @@ A whole game takes weeks, with a few short visits a day. Mass keeps growing whil
 | T2 | Stellar Neighborhood | finished |
 | T3 | Dwarf Spheroidal | finished |
 | T4 | Galactic Arm | finished |
-| T5 | Galaxy | next: shape, sky and two of ten upgrades can be seen |
+| T5 | Galaxy | built; the owner has not played it yet |
 | **T6** | **Local Group, the high point** | to be planned on paper with T7 to T11 |
 | T7 | Galactic Cluster; the first great loss, the Eridanus Reach | on paper |
 | T8 | Supercluster | on paper |

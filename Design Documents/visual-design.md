@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.8 · Last updated 2026-12-24**
+**Version 0.9 · Last updated 2026-12-24**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.8 (current)** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing. The flight to the black hole stays (§3, Tier 5).
+- **0.9 (current)** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
+- **0.8** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing. The flight to the black hole stays (§3, Tier 5).
 - **0.7** — 2026-12-24: menu, screen, lines, settings, streaks, bent light and T5's sky as built, with their sizes and times.
 - **0.6** — 2026-12-24: the owner's decisions from the rules review are in: menu, word at the finger, progress line, how lines appear, the screen at rest, streaks, taps answered with light in every tier. §4, §6 to §8 and §10 to §13 rewritten.
 - **0.5** — 2026-12-23: §3 Tier 4 — Galactic Arm rewritten to the scene as built (per-upgrade visuals, tap, camera, and the closer framing the user asked for); §3 Tier 5 — Galaxy rewritten to its new shape, checked against real barred spirals; and a new §3 passage on how one tier becomes the next. First cuts, awaiting the user's playtest.
@@ -29,7 +30,7 @@ The game draws everything itself, with its own shaders, without photos or painte
 
 **Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist.
 
-**Light that no eye can see** may be shown, thin and pale: the Local Bubble, the shell around the Earth, later the Fermi Bubbles and the Hot Coronal Halo. Dark matter gives off no light at all and is never drawn (§3).
+**Light that no eye can see** may be shown, thin and pale: the Local Bubble, the shell around the Earth, and in T5 the Fermi Bubbles, the Hot Coronal Halo and the gas beyond the last stars. Dark matter gives off no light at all and is never drawn (§3).
 
 **One clear picture per tier.** Every tier can be recognized at a glance: a sun with planets, our star among others, a round cloud of old stars, one arm, the whole galaxy. A tier shows what comes next only as faint points in its sky.
 
@@ -77,7 +78,7 @@ The scene is a universe, not a log. What can be lost in Act 2, and how a loss lo
 
 Dark matter gives off no light. It shows only by what it does: it bends light, and it holds fast stars together. The bent light can be seen from the first level on by whoever looks, and each level bends it a little more. It stays thin and grey, never a bright object. The rates on the screen always include what dark matter adds.
 
-T3 is the first case (Subhalo, below). For the **Dark Matter Halo of T5** the plan is the same: light from far galaxies is slightly bent near the edge of the disc, steadily and not set off by a tap, and the outer stars keep a speed at which the visible matter alone could not hold them. The halo itself is never drawn.
+T3 is the first case (Subhalo, below). The **Dark Matter Halo of T5** is the second: galaxies far behind ours are seen a little drawn out, each along a circle around our middle. The halo itself is never drawn. It is bought once, so there are no levels in it.
 
 ### Tier 1 — Solar System
 **Scene:** A bright central star, generous bloom. A few planets in real elliptical orbits, slow. A field of asteroids and dust visible as fine particles drifting toward the center. The camera goes around once in about one and a half minutes, rising above the planets' plane and sinking below it.
@@ -196,36 +197,66 @@ What is touched answers with light, and hardly with movement: nothing is pulled 
 What strengthens a tap shows in it: Proper Motion adds motes and, with each level, lengthens the trails behind them and carries them farther along the arm, in keeping with the streaks it draws; Sagittarius B2 turns those drawn in from the arm, its dust, its nebulae, the disc and Sagittarius B2 itself from gold to the deep pink of newborn stars' gas, and each of these ends as a blue-white star; old stars stay old. Fast tapping shares out the light, so it never burns the picture out or fogs the dark disc. A tap's mass is the same whatever it touches.
 
 ### Tier 5 — Galaxy
-*(The shape and the sky are built, and Bar Structure and Sagittarius A* are drawn. The other upgrades, taps and new numbers are still to come.)*
+*(As built on 2026-12-24. The owner has not played it with everything in it yet.)*
 
 **Scene:** The whole galaxy from outside, three-quarters from above, slowly turning: a glowing disc, pale toward the center and blue toward the rim, with two main arms, dark dust along their inner edges, pink star-forming regions, blue knots on the outer edges, and two faint broken arms between them. This is a moment that should make players *stop and look*. They have been inside one arm; suddenly they are outside a galaxy, and that arm is one of its two.
 
-**Calm on purpose.** T5 keeps its pale gold, its soft blue and its wide black sky even when everything is bought. The missing upgrades must not fill that sky. The Fermi Bubbles and the Hot Coronal Halo shine only in light no eye can see, so they are drawn thin and pale.
+**Calm on purpose.** T5 keeps its pale gold, its soft blue and its wide black sky even when everything is bought. The disc stays the picture: what lies over it is fine and thin, and what stands around it is far thinner than it is. The gas beyond the stars, the Fermi Bubbles and the Hot Coronal Halo shine only in light no eye can see, so they are pale: the gas in the disc's own blue, the bubbles grey with a breath of violet, the hot halo grey with a breath of blue. Any stronger color turns neon at so little light. Amber outside the disc means old: the stars of the halo and the small galaxies.
 
-**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here there are only three faint smudges: the small galaxies Leo I, Leo A and Sextans, at their true distances and in their true directions, drawn larger than life. Andromeda, Triangulum and the two Magellanic Clouds are not in the picture. T5 looks at our galaxy from the south, and they are on that side too. They come in T6 (the owner, 2026-12-24).
+**Its light with everything bought.** About a third of T4's, and more than half of the picture is still nearly black; in T4 hardly any of it is. The limits: a mean brightness of 29 of 255 on a wide window and 24 on a phone, and 0.3 percent of the picture near white. Measured: 25 to 27, 22 to 24, and 0.1 to 0.3 percent. A new thing in T5 has to fit under them. Only the dev panel's *Finish this tier*, which lets everything arrive at once, is too bright for some seconds.
 
-**The physics it follows** (checked against measurements of real barred spirals, 26 sources):
+**Its sky** is black and always the same. Other galaxies are what T6 is there to show, so here there are at first only three faint smudges: the small galaxies Leo I, Leo A and Sextans, in their true directions, drawn larger than life. Leo A and Sextans stand at their true distances. Leo I is drawn nearer than it is, because it comes nearer to being seen with the last level of Satellite Galaxies and has to stay in the window for that. Andromeda, Triangulum and the two Magellanic Clouds are not in the picture. T5 looks at our galaxy from the south, and they are on that side too. They come in T6 (the owner, 2026-12-24).
+
+**The physics it follows** (checked against measurements of real barred spirals, 26 sources; the facts behind each upgrade: [science-glossary.md](science-glossary.md), T5):
 - The gaps between the arms are about a third as bright as the arms, not black. The arms hold only about a fifth of a galaxy's light; the rest is disc, bulge and bar.
 - The player's arm keeps T4's curve exactly (20 degrees, typical of galaxies of this type). The far arm winds differently and ends sooner: in real pairs the two never match.
 - Arms leave the ends of the bar and dissolve outward; they do not start or stop.
 - **No jets.** Sagittarius A* has no confirmed jet.
 - **The black hole cannot be seen from here.** Its disc and shadow are millions of times too small, so only the stars around it show that it is there.
 
-**What each upgrade does so far:**
+**What each upgrade does:**
 - *Before anything is bought* — a complete unbarred spiral, as about a quarter of real ones are. Its round bulge is the one built in T4, and both arms wind on into it.
+- *Galactic Rotation* — the turning becomes visible. Soft trails lie along the stars' circles, each as long as the way a star has gone in the last eleven seconds, in muted blue and pale gold. Most are hardly there; together they comb the disc the way it turns. All are equally long, because nearly everything in the disc moves at the same speed. Inside the ends of the bar there are none: stars there do not go in circles. 26 clear ones come with the first level, 386 are there in the end, and nothing ever goes faster.
+- *Stellar Halo* — old stars around the disc, pale gold to dull red, few of them clear. They stand in a wide cloud that leans against the disc, and the disc turns inside it. The first level brings the cloud. Every other level brings one group more, in some of the early ones two: a long thin stream, a piece of a shell, or a wide loose cloud, as the stars of small galaxies that fell in still stand together.
+- *Galactic Coupling* — the arms go on beyond their stars, as pale, cloudy, torn gas. That is hydrogen, which reaches about twice as far as the stars. The first level carries the two main arms out, every other level carries one of the four arms a piece farther. Far out the gas bends out of the plane of the disc, one way on one side and, less, the other way on the far side, as the real one does. The galaxy simply looks larger. What it does to a tap is described below.
+- *Galactic Fountain* — gas rises from the pink regions, pink at the foot, parts into threads, turns pale and blue-grey, and gives out torn before it is all the way down, farther out along the arm. The first level brings four large ones, far apart, every other level one more, 23 in the end. The gas takes about a minute for the way, a hundred million years in truth.
+- *Satellite Galaxies* — one real small galaxy with each level, the nearest first: the Sagittarius Dwarf, long and ragged, which is being pulled apart now and stands before the disc; Ursa Minor, the longest of the others; Carina, paler; Canes Venatici I, wide and thin; Leo I, round and dense, where the faint smudge was. Each is a soft glow with a grain of fine stars, no two alike, and comes within five seconds.
 - *Bar Structure* — over ten seconds the bulge's own stars draw out into a bar, its two dust lanes straighten and run on into the arms, and then a small ring of new stars lights at the center, fed by the bar.
 - *Sagittarius A** — the bright point of the Active Nucleus goes quiet over about six seconds. What is left is a handful of stars circling a point where nothing can be seen, fastest when closest: how the real one was found. They are drawn far larger than life.
+- *Fermi Bubbles* — two pale clouds rise from the center in nine seconds, one above the disc and one below it, which shines through from behind. They are narrow and brightest where they leave the center and open upward in torn streams, without an outline and without a jet. While they rise one sees clearly that they are two. Afterwards the upper one is a violet haze, and the lower one can hardly be told from the disc.
+- *Hot Coronal Halo* — a very thin, uneven glow spreads outward from the disc in ten seconds, its front a little brighter. What stays is hardly to be seen. It is the quietest purchase of the tier.
+- *Dark Matter Halo* — from the disc outward to the edge of the window, 96 small pale galaxies come up within eleven seconds, all of them far behind ours, each first a faint round spot and then drawn out a little along a circle around our middle. Six long arcs stand close to the disc. None is in front of it.
 
-**Still to be drawn:** Galactic Rotation, Stellar Halo, Galactic Coupling, Galactic Fountain, Satellite Galaxies, Fermi Bubbles, Hot Coronal Halo, Dark Matter Halo. Satellite Galaxies cannot show the Magellanic Clouds its card names, which are out of the picture. Really in view are the Sagittarius Dwarf, at the lower right edge, and Sextans, Leo I, Ursa Major I, Willman 1 and Segue 1.
+**With more levels.** Every level brings a piece of its own, more of them early. What is new has more light for some seconds than it will keep. With each new level of Galactic Rotation, Stellar Halo and Galactic Fountain, all of their older pieces brighten for some seconds too, so that also a late level is seen on a phone. Once settled a single late level changes almost nothing; one notices the sum. Of many levels bought in a hurry each has less extra light, and nothing flickers.
 
-**The flight to the center** (`game/src/scene/flight`; tried and kept by the owner on 2026-12-24, as long as it does not stay the only moment of its kind). M87*, the great blazing one, is meant for T7, and the way back after the end (§9) is the third move of this kind. The moment Sagittarius A* is bought, the view goes in to it, once: 13 seconds in, 5 there, 9 back. The galaxy grows, the bar and its dust slide past, the light of the middle dims evenly to a warm fog in which more and more stars come up, the circling ones come near and pass on all sides, and only then the middle turns out to be dark. The view drifts on slowly while it is there, so that the stars behind glide round the dark. Then it goes back out the same way.
+**Where the picture is not exact.**
+- The small galaxies are drawn nearer than they are, or they would stand outside the window for part or all of the time. In kiloparsecs from our center: the Sagittarius Dwarf 12 instead of 19, Ursa Minor 12 instead of 72, Carina 12 instead of 105, Canes Venatici I 13 instead of 211, Leo I 114 instead of 262. Direction, shape and order are true. This bends the rule that nothing is put where it is not, and the owner has not decided on it yet.
+- The far galaxies behind the dark halo are drawn out far more than they really are. From where T5 looks, by a rough reckoning of our own, one could not see it at all. So no text says how much.
+- The Fermi Bubbles are drawn about 32,000 light-years high; their card says about twenty-five thousand. Both values are in use.
+
+**The flight to the center** (`game/src/scene/flight`; tried and kept by the owner on 2026-12-24, as long as it does not stay the only moment of its kind). M87*, the great blazing one, is meant for T7, and the way back after the end (§9) is the third move of this kind. The moment Sagittarius A* is bought, the view goes in to it, once: 13 seconds in, 5 there, 9 back. The galaxy grows, the bar and its dust slide past, the light of the middle dims evenly to a warm fog in which more and more stars come up, the circling ones come near and pass on all sides, and only then the middle turns out to be dark. The view drifts on slowly while it is there, so that the stars behind glide round the dark. Then it goes back out the same way. What was bought around the disc and over it is gone while the view is near, and comes back on the way out.
 - *The pace.* The way in makes everything about a thousand times larger, so what one feels is how many times larger the picture gets in a second. The owner found 5 seconds much too fast (35 times in a second at the fastest) and 10 still fast (6 times). Now it is even: it lifts off softly, the picture doubles every second, a little less while the circling stars pass, since they are near and cross the picture faster than it grows, and the last three and a half seconds settle. On the way back it never gets more than three times smaller in a second. In every second something opens or comes toward the eye.
 - *What is seen there* is Sagittarius A* as it is now, quiet and dim: thin gas in an uneven ring, brighter where it comes toward the eye, and the stars behind it bent around the dark. Light runs as it does past a hole that does not turn. No blazing disc, no jet. Sizes are false, as everywhere: the hole is far too large for its distance from the stars, which also makes the way shorter. So is the pace: gas so near takes half an hour or more to go round, here half a minute. The colors are false, too, and it is not the view from Earth, from where the gas is seen to go round the other way.
 - *Nothing competes with it.* The menu steps aside, the rest of the screen dims, and the only words are its line: beside the dark at about a third of the height, or above it on a phone. It begins while the view still settles, once the ring stands there, is whole for about four seconds, and is gone before the light comes back. No bright star passes behind it. The first flight begins so that the circling ones are out of the picture by then, and on a phone those beyond the hole glide up and down its sides. If the line can no longer be read before the view leaves, because Settings was open or the page was hidden, it is spoken in T5. Menu and numbers are back as soon as the whole galaxy is in view again, while the view still settles. When the menu is back, it sells nothing to someone who is still tapping.
-- *Later* a tap on the center goes there again, if it is one alone: people tap there for mass, too. A tap cuts it short: the view turns round at once and softly, and the galaxy is back within five seconds, sooner if it had not come far. The first time cannot be cut short. Nothing in the game says that one can go there again. Loading a save plays nothing.
+- *Later* a tap on the center goes there again, if it is one alone: people tap there for mass, too. A tap cuts it short: the view turns round at once and softly, and the galaxy is back within five seconds, sooner if it had not come far. The first time cannot be cut short. Nothing in the game says that one can go there again. Loading a save plays nothing, also if the game was closed during the first flight; whether that one should start again is for the owner.
 - *With less movement set* nothing flies: the one picture gives way to the other, and back. Chosen on the way, it ends the flight at once.
 
-**Tap reactivity (not built yet):** A tap sends a wave of light through the disc, and what was touched lights up. Nothing turns faster and nothing is pulled out of shape. Until this is built, the word at the finger shows at every tap.
+**Tap reactivity:** What is touched lights up within a tenth of a second, and a wave of light runs out from there through the disc. Apart from the new stars in the dust, neither adds light of its own: what is there shines more, in its own color, blue in the arms, pink in the regions, amber near the middle. What is dark stays dark. No motes fly, nothing turns faster, and nothing is pulled out of shape. (A real disc rings too: many of its stars still rise and sink together after an old disturbance.)
+
+What is touched answers:
+- *An arm* — its blue light, for a stretch along it.
+- *A pink region* — it deepens in color, and the fountain above it brightens as the wave passes.
+- *The dust lane* — it darkens, and six new stars light along it, red at first, then blue-white.
+- *The disc between the arms* — a soft swell of light. Where one of the two broken arms runs, it answers as an arm.
+- *The bar* — light runs along it to the middle, and there the small ring of new stars lights up. Before the bar is bought, the round bulge answers as the center.
+- *The center* — the circling stars brighten, or the point of the Active Nucleus while it still shines. Once Sagittarius A* is owned, a single tap there also starts the flight.
+- *The Globular Cluster, Sagittarius B2, the dwarf we were* — each swells with light, and the disc around it with it.
+- *A small galaxy, a Fermi Bubble* — it brightens.
+- *The black sky* — the part of the disc nearest to the finger lights up and sends a weaker wave. If the dark halo is owned, the bent galaxy nearest to the finger brightens.
+
+What strengthens a tap shows in it: with each level of Galactic Coupling the wave runs farther and keeps its light longer. Without it the wave is gone after about half the way from the center to the rim. With all levels it runs beyond the rim and out through the gas there. From about the sixth level on a second, fainter wave follows, stronger up to the thirteenth. When a wave reaches the rim, the Hot Coronal Halo brightens slowly and dims again. A tap's mass is the same whatever it touches.
+
+A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last one a little, and all of them share one amount of light. T5 answers more quietly than T4, most of all at the bar and the center. With less movement set no wave runs: the place and what is around it light up.
 
 ### Tiers 6 to 11 — notes for the planning step
 
@@ -260,10 +291,10 @@ This is where the title clicks open. The player *is* a dark filament, and the sc
 **With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot.
 
 - Fast tapping moves nothing further than one tap does, and never turns the picture white or fogs the dark. Many taps at once share their light, and no answer is cut off.
-- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3 and 11 in T4. The limit is 25.
+- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4 and none in T5. The limit is 25. When ten places in T5 are tapped at once, thirty times a second, up to 0.6 percent of the picture turns white for moments; the aim was 0.5.
 - With less movement set, taps are answered with light alone: what was touched lights up, and no mote travels.
 
-**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. T1 to T4 are built (§3). For the later tiers the review proposed to measure a tap by how far its light reaches. That is settled together with T6 to T11:
+**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. T1 to T5 are built (§3). For the later tiers the review proposed to measure a tap by how far its light reaches. That is settled together with T6 to T11:
 
 | Tier | How far the light of a tap reaches |
 |---|---|
@@ -288,7 +319,7 @@ A small word says what the tap does. It appears at the finger, drifts up a littl
 | 8–9 | *Hold* |
 | 10–11 | *Reach* |
 
-**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. A word seen thousands of times is no longer read; a rare one is noticed when it changes. In T5, where a tap has no other answer yet, it shows at every unhurried tap until that is built.
+**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. A word seen thousands of times is no longer read; a rare one is noticed when it changes.
 
 Nothing points out the change from one word to the next. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
 
