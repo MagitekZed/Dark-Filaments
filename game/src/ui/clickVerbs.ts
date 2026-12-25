@@ -15,7 +15,7 @@ export function verbForTier(tier: number): string {
 
 // The scenes answer a tap with light up to this tier, and there the word only comes
 // now and then. Beyond it a tap has no other answer yet, and the word comes every time.
-const LAST_TIER_WITH_LIGHT = 4;
+const LAST_TIER_WITH_LIGHT = 5;
 
 // Said this often at the start of a visit and of a tier.
 const AT_FIRST = 3;

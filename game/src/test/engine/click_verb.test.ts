@@ -8,8 +8,8 @@ describe('the tap word', () => {
     expect(words).toEqual(['Pull', 'Pull', 'Pull', 'Bind', 'Bind', 'Gather', 'Gather', 'Hold', 'Hold', 'Reach', 'Reach']);
   });
 
-  // T5's taps have no other answer yet, so every one may say its word.
-  const T5 = 5;
+  // T6 has no scene yet and so no other answer: there every tap may say its word.
+  const T6 = 6;
   // When each word would appear, for this many taps a second over ten seconds.
   const wordsAt = (perSec: number, tier: number) => {
     const pacer = createVerbPacer();
@@ -17,20 +17,20 @@ describe('the tap word', () => {
   };
 
   it('answers every unhurried tap where nothing else does', () => {
-    expect(wordsAt(1, T5)).toHaveLength(10);
-    expect(wordsAt(2, T5)).toHaveLength(20);
+    expect(wordsAt(1, T6)).toHaveLength(10);
+    expect(wordsAt(2, T6)).toHaveLength(20);
   });
 
   it('lets quick taps share a word, each one gone before the next', () => {
     for (const perSec of [3, 6, 12]) {
-      const at = wordsAt(perSec, T5);
+      const at = wordsAt(perSec, T6);
       expect(at.length).toBeGreaterThanOrEqual(9);
       expect(Math.min(...at.slice(1).map((t, i) => t - at[i]))).toBeGreaterThanOrEqual(600);
     }
   });
 
   it('comes three times at first, then leaves the answer to the light', () => {
-    for (const tier of [1, 2, 3, 4]) expect(wordsAt(1, tier)).toEqual([0, 1000, 2000]);
+    for (const tier of [1, 2, 3, 4, 5]) expect(wordsAt(1, tier)).toEqual([0, 1000, 2000]);
     expect(wordsAt(8, 1)).toHaveLength(3);
   });
 

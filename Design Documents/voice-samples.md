@@ -4,13 +4,14 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.9 · Last updated 2026-12-24**
+**Version 0.10 · Last updated 2026-12-24**
 
-The purchase lines of T1 to T4 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
+The purchase lines of T1 to T5 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.9 (current)** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
+- **0.10 (current)** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
+- **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
 - **0.8** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
 - **0.7** — **2026-12-23 — T4 clinical card lines written, fact-checked and in the game (9 lines); T5 lines drafted and fact-checked (10), not wired.** T2's arrival line and twelve T1-T3 card lines are the user's chosen texts.
 - **0.6** — **2026-06-02 — Clinical register LOCKED for T1-T3 (25 lines) + calibration note locked.** The §Clinical register section is converted from TO-WRITE placeholder to LOCKED: it now carries the writer-agent-calibrated clinical-register note and all 25 verbatim T1-T3 clinical card one-liners (drafted + calibrated this session; wired into the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` — the persistent CLINICAL register of the Two-voice UI rule, distinct from the narrator's fading "we" prose which relocates to the first-purchase fade-in). §Writing Backlog: the "Clinical card descriptions for T1-T3" item is marked DONE; T4+ clinical lines remain TO-WRITE. **No narrator-voice content modified** (the clinical register is the OTHER voice and does not cross into the narrator's).
@@ -57,10 +58,10 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 ### Tier 4 — Galactic Arm
 > The arm turns. We are part of a larger turning now. Ten billion suns, quietly held.
 
-### Tier 5 — Galaxy *(in the game, but an old draft)*
-> The pinwheel takes shape. Two hundred billion stars and the dust between them. From the inside, a galaxy looks like home. We can feel the next gravity already.
+### Tier 5 — Galaxy
+> From inside, this was a pale band across the dark. Now we are all of it, two hundred billion stars from rim to rim. We can feel the next gravity already.
 
-*("The pinwheel takes shape" is a figure of speech. T5 gets a new line, chosen by the owner. What should stay is the last sentence: the breath before the high point. It names nothing that belongs to T6 but points forward.)*
+*(In the game; the owner may still swap it. It does what the camera does, from inside to outside, and takes the next step after T4's "part of a larger turning". The last sentence is the breath before the high point: literally true, it names nothing that belongs to T6 but points forward. Other options: [below](#t5--the-options-not-used).)*
 
 ### Tier 6 — Local Group *(the high point — the most polished line in the game)*
 > Andromeda answers. The Triangulum Galaxy answers. Fifty-four galaxies, after thirteen billion years apart, find the same gravity. We are the largest thing we have ever been. We are not yet what we will be.
@@ -257,7 +258,7 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 2. **The line of the high point** (T6) — the single most important line. Polish indefinitely.
 3. **The first great loss, the Eridanus Reach** — the second most important line. Polish indefinitely.
 4. **The other losses** (~30–50) — Act 2's heartbeat. Each one names something specific that is being lost. These can be written in batches by mood: early (precise), middle (mournful), late (depleted).
-5. **Purchase lines** — T1 to T4 are done; T5 comes with its tier, and so on.
+5. **Purchase lines** — T1 to T5 are in the game; T6 comes with its tier, and so on.
 6. **Unprompted lines** (~30–50), among them the thread about the oldest light, which is written in one go.
 7. **Endgame** (~5–10) — the singular voice, the goodnight. Most of these already drafted above.
 
@@ -269,13 +270,13 @@ Voice consistency is much easier when the most important lines exist first and t
 
 Text that stays on the screen is factual: what a thing is, without "we", without "you", without feeling and without advice. The narrator's voice does not appear in it.
 
-T1 to T4 are in the game (34 lines, chosen by the owner). T5 is drafted and checked (10 lines). T6 and later follow as each tier is built.
+T1 to T5 are in the game (44 lines). The owner chose those of T1 to T4 and may still swap single ones of T5. T6 and later follow as each tier is built.
 
 ### How a card text is written
 
 > A persistent card line states what the named object or phenomenon IS, in present tense, as a field-guide caption would — real cosmology only, with one concrete measurement or mechanism where it adds precision rather than clutter. No first or second person, no agency (it never describes the player pulling, holding, or reaching), no editorializing or feeling, and no metaphor that isn't literal physics. The quiet beauty is carried entirely by accurate specifics — a temperature, a velocity, a mass-to-light ratio — never by sentiment.
 
-These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields hold the *narrator's* purchase lines, not these). On the card they stand in Inter, the name above them in Cormorant Garamond. An upgrade without an entry shows no text on its card, as in T5 today; the game never invents one.
+These lines are the persistent upgrade-card description (the card's clinical one-liner). They live UI-side in the `game/` scaffold at `game/src/ui/clinicalDescriptions.ts` (the engine's `desc` fields hold the *narrator's* purchase lines, not these). On the card they stand in Inter, the name above them in Cormorant Garamond. An upgrade without an entry shows no text on its card; the game never invents one.
 
 ### T1 to T3
 
@@ -327,19 +328,81 @@ These lines are the persistent upgrade-card description (the card's clinical one
 
 *(Galactic Bulge is bought in seven levels, so its line has to be true at every one of them.)*
 
-### T5 (drafted and checked, not in the game yet)
+### T5
 
 **Tier 5 — Galaxy**
 - **Galactic Rotation** — The differential orbital motion of a galactic disk, inner stars completing each circuit sooner than outer ones.
 - **Stellar Halo** — A sparse, extended distribution of stars surrounding the galactic disk, much of it accreted from smaller galaxies.
 - **Galactic Coupling** — Gravitational interaction binding a galaxy's disk, bar, and halo, with angular momentum exchanged between them.
 - **Galactic Fountain** — Circulation of interstellar gas between the disk and the lower halo, driven by clustered supernovae.
-- **Satellite Galaxies** — Dwarf galaxies bound to a more massive host, dozens of them known around the Milky Way.
+- **Satellite Galaxies** — Dwarf galaxies surrounding a more massive one, most of the Milky Way's giving off less light than a single blue supergiant star.
 - **Bar Structure** — An elongated stellar structure through a galaxy's inner disk, found in roughly two-thirds of nearby spiral galaxies.
-- **Fermi Bubbles** — Paired lobes of gamma-ray emission extending perpendicular to the disk, attributed to an outflow from the galactic center.
+- **Fermi Bubbles** — Paired lobes of gamma-ray emission, each reaching about twenty-five thousand light-years from the disk, attributed to a past outflow from the galactic center.
 - **Sagittarius A*** — The Milky Way's central supermassive black hole, its mass measured from the orbits of individual stars.
-- **Hot Coronal Halo** — The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic disk.
+- **Hot Coronal Halo** — The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic center.
 - **Dark Matter Halo** — The extended gravitating mass that encloses a galaxy, inferred from orbital speeds its visible matter cannot account for.
+
+*(In the game; the owner may still swap single ones. Satellite Galaxies does not say "bound", because for Leo I that is not certain, and names no galaxy. "Attributed" on the Fermi Bubbles and "estimated" on the Hot Coronal Halo have to stay: the cause of the one and the size of the other are not settled.)*
+
+---
+
+## T5 — the options not used
+
+T5's arrival line, purchase lines and card texts are in the game. The owner may still swap single ones. These are the other options, all checked for facts and voice. The number is the option's own, and 1 is always the one in the game. A swap goes into `data.ts` (and the prototype's `data.js`, word for word) or into `narratorLines.ts`, and into [gameplay-design.md](gameplay-design.md) §3.
+
+**Arrival**
+2. *We were part of this turning. Now we are all of it, two hundred billion stars, a hundred thousand light-years from rim to rim. We can feel the next gravity already.*
+3. *Light took more than a hundred thousand years to leave the star we were. It takes no longer to cross our whole disk now, two hundred billion stars from rim to rim. We can feel the next gravity already.*
+4. *We were one star once, less than five light-seconds wide. Now our disk alone is a hundred thousand light-years from rim to rim. Something beyond us is already pulling.*
+5. *Two hundred billion stars, and nearly all of them were born in us. It would be easy to think that this is everything. We can feel the next gravity already.*
+
+**Galactic Rotation**
+2. *Ten thousand light-years from our center, a star goes round in ninety million years. At our rim it needs more than four hundred million. From outside it looks like one turning. It is billions.*
+3. *Our disk is about a hundred times as wide as it is thick. Falling together made it flat. Going round is all that has kept it wide.*
+
+**Stellar Halo**
+2. *The farthest of these found so far is about a million light-years out, almost alone there. It is still one of ours.*
+3. *Some of these stars were born in our disk, and thrown out of it when a galaxy fell into us, some ten billion years ago. They still come through it, and none of them stays.*
+
+**Galactic Coupling**
+2. *No one thing in us is heavy enough to hold the star we began as. Everything inside its path does it together, as heavy as a hundred billion suns. It pulls back, a little, on every one.*
+3. *Our disk does not end where its stars do. Thin hydrogen goes on about twice as far, and shines in light no eye can see. The same pull has held it there all along.*
+
+**Galactic Fountain**
+2. *About a hundred stars exploded, close together, to throw this gas out of our disk. It needs a hundred million years to fall back. By then, stars that are not yet born will have burned out.*
+3. *This gas falls back as more than went up. On its way, some of the thin hot gas around us cools onto it and comes down too. That part has never been in our disk before.*
+
+**Satellite Galaxies**
+2. *We were once as small as these. Since then gas has kept falling to us, for some thirteen billion years, and hardly any to them.*
+3. *We have seen this small galaxy before, being taken apart by a larger one. We are the larger one now.*
+
+**Bar Structure**
+2. *These stars once went round our center in circles. Now billions of them go out and back along one long shape. Nothing from outside was needed. They drew each other into it.*
+3. *As our bar slowed, its pull caught more and more stars, layer upon layer, and the newest are outermost. A tree keeps its years in the same order.*
+
+**Fermi Bubbles**
+2. *Millions of years ago, something began at our center. It has come twenty-five thousand light-years since, above our disk and below it, and it is still on its way out.*
+3. *Together these two lobes are half as tall as our disk is wide. They shine in gamma rays, and no eye could see them. They have been a part of us for millions of years.*
+
+**Sagittarius A***
+2. *All of our stars go round this place. Almost none of them do so because of it.*
+3. *The dark is where our light goes in. The rest bends around it and goes on.*
+
+**Hot Coronal Halo**
+2. *There may be as much of us in this gas as in all our stars. It shines in X-rays, where no eye would find it. From outside, we look much smaller than we are.*
+3. *Our disk does not turn alone. The hot gas around it goes round the same way, a little more slowly, and reaches farther out than any light of ours would show.*
+
+**Dark Matter Halo**
+2. *Halfway out in our disk, a space as large as the Earth holds about a kilogram of dark matter. We are so large that it is most of what we are.*
+3. *Most of us has never shone. It bends the light that passes, by less than a thousandth of a degree, and that is all it ever does to light.*
+
+**What does not go together:**
+- There should be one quiet shadow in the tier. It is Bar Structure 1. Satellite Galaxies 3 is a second, so it needs Bar Structure 2 or 3. It is also only true as long as the first level brings the Sagittarius Dwarf.
+- Galactic Rotation 3 with Galactic Coupling 1; Galactic Coupling 2 with Sagittarius A* 2; Sagittarius A* 3 with Dark Matter Halo 3; Hot Coronal Halo 2 with Dark Matter Halo 1; Hot Coronal Halo 1 with Dark Matter Halo 2.
+- Galactic Coupling 3 is written for its picture, the gas beyond the stars. The one in the game speaks of our first star instead.
+- Dark Matter Halo 1 says "in one small place in the middle", while the disc fills most of the window. If that disturbs, the smallest change is: *Nearly everything in us that shines is in a twentieth of that, in the middle.*
+- Dark Matter Halo 3 says how little light is bent, and the picture shows it bent far more (visual-design.md §3).
+- The least certain facts are behind Hot Coronal Halo 3 (one measurement) and Galactic Fountain 3 (a model).
 
 ---
 
@@ -348,9 +411,7 @@ These lines are the persistent upgrade-card description (the card's clinical one
 In the order in which they are needed:
 
 **With T5**
-- The purchase line of Sagittarius A*, before the others: it is spoken while the view is at the black hole (visual-design.md §3).
-- The arrival line of T5 and its other purchase lines (new; the old drafts use figures of speech). One quiet shadow among them, as Sagittarius Stream is for T3 and Active Nucleus for T4.
-- The ten card texts of T5: drafted above, to be put into the game.
+- The owner's look at T5's lines and card texts. They are in the game; the options not used stand [above](#t5--the-options-not-used).
 - The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for weeks. So either they bear that, or there have to be more of them, or they come more rarely.
 
 **When T6 to T11 are planned**

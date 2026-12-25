@@ -103,7 +103,8 @@ game/
                           bloom chain, the sky, nested tiers, room for the menu, less movement
       tiers/              T1 to T5, and registry.ts
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
-      components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/, and what tiers share
+      components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5, see below), and what tiers share
+      flight/             the view into Sagittarius A* and back (T5)
       feedback/           taps: what is under the finger, motes, light
       hooks/              owned levels, named one-shots, gliding to a new value
     ui/
@@ -127,6 +128,16 @@ game/
 ```
 
 CI is `.github/workflows/ci.yml` in the root of the repository.
+
+**How T5 is built** (`scene/components/Galaxy.tsx` and `galaxy/`). The disc, its arms, the bar and the center are one piece, `createGalaxy.ts`. Everything else one buys in T5 is a part in a file of its own:
+
+- `part.ts` — what all parts have in common: the interface `Part`, one set of shared uniforms, the GLSL every shader begins with, and `ORDER`, which alone decides what is drawn over what. Light is only ever added, without a depth test. A part that is not owned is still drawn, off the screen, so that its shader is ready before the purchase.
+- `t5Look.ts` — levels to pictures, pure and tested. How many levels there are it reads from the engine, so new limits need no change here. Every part is built once at full size, and each of its pieces knows with which level it comes (`comesWith`). Two values follow the levels, one fast and one slow; what lies between them is new and has more light.
+- `parts.ts` — builds and drives them: `rotation.ts`, `stellarHalo.ts`, `outerGas.ts` (Galactic Coupling), `fountain.ts`, `satellites.ts`, `fermiBubbles.ts`, `coronalHalo.ts`, `darkMatterHalo.ts`. Each hangs in the still sky, on the disc's tilted axis, or on the turning disc (`goesWith`).
+- `tap.ts` — a tap: `tapTouches.ts` finds what is under the finger and how it answers, `tapWaves.ts` sends the wave of light (both pure and tested), `tapShaders.ts` is their GLSL. A part around the disc says itself where it can be touched and has a light for each place (`Touchable` in `part.ts`).
+- `uOutside` goes to 0 while the view flies to the center (`flight/`), and every part multiplies its light by it.
+- What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place.
+- Not yet measured on a phone. The largest layer by far is the glow of the Hot Coronal Halo, about two thirds of a phone's picture: if T5 is too slow there, begin with it.
 
 ---
 
@@ -632,7 +643,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### Tests that know the tiers
 
-`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts`.
+`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`.
 
 ### How a tier-up works
 
@@ -646,7 +657,7 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 ### Still to come
 
-- The numbers of T5 to T11 (`sim-tuner`, with the tool in `Prototype/`)
+- The numbers of T6 to T11 (`sim-tuner`, with the tool in `Prototype/`)
 - The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
 - Sound: `store/audioSlice.ts` holds mute and volume, and nothing plays yet
 - The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it

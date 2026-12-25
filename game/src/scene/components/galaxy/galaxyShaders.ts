@@ -11,6 +11,7 @@
 
 import { ARM, ARM_IN_GALAXY } from '../arm/armMath';
 import { EXTINCTION, SPIRAL_NOISE } from '../arm/armShaders';
+import { TOUCHED_GLSL } from './tapShaders';
 import { ARM_ENDS, ARM_THINS, BAR_ANGLE, BAR_TIP, BLOBS, DISC, FAR, LANE_POINTS, MINOR, MINOR_SIGMA, SPUR } from './galaxyMath';
 
 const f = (x: number) => x.toFixed(6);
@@ -107,6 +108,7 @@ const color = (hex: number) => {
 
 export const FS_LIGHT = /* glsl */ `
 ${CURVES}
+${TOUCHED_GLSL}
 uniform float uGain, uRing;
 
 /** T4's own clumps and gaps (armDensity in arm/armMath.ts). */
@@ -150,18 +152,28 @@ void main() {
   float lopsided = 1.0 + 0.06 * smoothstep(3.0, 5.5, r) * cos(a - 2.6);
   vec3 tint = mix(${color(0xc9a98a)}, ${color(0x9a97a6)}, smoothstep(0.7, 3.0, r));
   tint = mix(tint, ${color(0x9aa5c4)}, smoothstep(2.8, 6.0, r));
-  vec3 c = tint * mottle;
-  // A bar is made of the disc's own stars: it leaves its surroundings thinner.
-  c *= 1.0 - 0.5 * uBar * (1.0 - smoothstep(1.7, 2.7, r));
-
-  // ── the two arms ──
+  // What a tap lights up. The front of its wave is as ragged as the disc.
+  float wave = 0.0;
+  vec4 touched = vec4(0.0);
+  if (uAnswers > 0.0) {
+    wave = waveAt(vec3(vX.x, 0.0, vX.y), 0.8 * (streak.b - 0.5) + 0.8 * (cloud.b - 0.5));
+    touched = touchedAt(vX);
+  }
+  // Where it is brightest it answers least, or it would turn white.
   vec3 near = nearArm(L, a), far = farArm(L, a);
   vec2 one = armGlow(near, ${f(ARM_ENDS[0])}, nearDensity(near.z), 0.0);
   vec2 two = armGlow(far, ${f(ARM_ENDS[1])}, farDensity(far.y), 0.43);
   vec2 arms = one + two;
+  float dimmer = 1.0 / (1.0 + 4.0 * arms.y * disc + 3.0 * exp(-r * r));
+  vec3 c = tint * mottle * (1.0 + ownColor(tint) * (1.35 * wave + 4.6 * touched.x + 1.0 * touched.y) * dimmer);
+  // A bar is made of the disc's own stars: it leaves its surroundings thinner.
+  c *= 1.0 - 0.5 * uBar * (1.0 - smoothstep(1.7, 2.7, r));
+
+  // ── the two arms ──
   float lift = mix(1.0, 0.55, clamp((r - 2.6) / 3.4, 0.0, 1.0));
   c += ${color(0xd8d4d6)} * arms.x * 0.62 * lift;
-  c += ${color(0x9db8ee)} * arms.y * 0.8 * lift;
+  vec3 young = vec3(1.0) + ownColor(${color(0x9db8ee)}) * (2.2 * wave + 1.5 * touched.x + 4.2 * touched.y) * dimmer;
+  c += ${color(0x9db8ee)} * arms.y * 0.8 * lift * young;
 
   // ── the broken arms between them, and stray patches of young light ──
   float m = minorArm(L, a, 0.0), m2 = minorArm(L, a, ${f(Math.PI)});
@@ -174,7 +186,7 @@ void main() {
     + exp(-0.6 * m2 * m2) * (0.2 + 0.8 * g2) * smoothstep(3.0, 3.5, r) * (1.0 - smoothstep(4.2, 5.0, r)))
     * (0.15 + 1.5 * smoothstep(0.3, 0.85, patchy.r * 0.6 + fine.r * 0.4));
   float stray = smoothstep(0.62, 0.95, streak.b * 0.55 + fine.r * 0.45) * smoothstep(2.2, 3.2, r) * (1.0 - smoothstep(5.0, 6.4, r));
-  c += ${color(0x8fb0f0)} * (broken * 0.8 + stray * 0.55) * lift;
+  c += ${color(0x8fb0f0)} * (broken * 0.8 + stray * 0.55) * lift * young;
 
   c *= disc * lopsided * uGain;
 
@@ -191,6 +203,7 @@ void main() {
 
 export const FS_DUST = /* glsl */ `
 ${CURVES}
+${TOUCHED_GLSL}
 uniform float uGain;
 uniform vec2 uLane[${LANE_POINTS * 2}];
 
@@ -264,6 +277,8 @@ void main() {
     float curl = wrapPi((a - log(max(r, 0.05)) * 3.2) * 2.0) * 0.5;
     tau += exp(-curl * curl * 9.0) * smoothstep(0.1, 0.16, r) * (1.0 - smoothstep(0.24, 0.34, r)) * 0.5 * uBar;
   }
+  // Where it is tapped it draws together and gets darker.
+  if (uAnswers > 0.0) tau *= 1.0 + 1.3 * touchedAt(vX).w;
   gl_FragColor = vec4(1.0 - exp(-tau * uGain * ${EXTINCTION}), 1.0);
 }`;
 
@@ -326,13 +341,29 @@ void put(vec3 P, float gain) {
 export const VS_POINT = /* glsl */ `
 ${POINT}
 void main() { put(position, uGain); }`;
+/** Those that light up where the disc is tapped, and as the wave of a tap goes by. */
+export const VS_ANSWERING = /* glsl */ `
+${POINT}
+${TOUCHED_GLSL}
+/** How strongly these answer a wave. Close to the bar, where the arms are brightest, half as much. */
+uniform float uAnswer;
+void main() {
+  put(position, uGain);
+  if (uAnswers <= 0.0) return;
+  vec4 touched = touchedAt(position.xz);
+  float pink = step(vC.g, 0.35 * vC.r);
+  vC *= 1.0 + ownColor(vC) * (uAnswer * mix(0.45, 1.0, smoothstep(2.0, 4.2, length(position.xz))) * waveAt(position) + 3.0 * touched.x + 3.2 * touched.y * (1.0 - 0.7 * pink) + 5.0 * touched.z * pink);
+  // Under the finger their glow gets wider, too, or one would not see at once which place it is.
+  gl_PointSize *= 1.0 + 0.5 * min(1.0, 0.8 * touched.x + touched.y + 1.3 * touched.z * pink);
+}`;
 /** Stars of the bulge and bar: position is in blob sizes, aBlob says which. */
 export const VS_CORE_POINT = /* glsl */ `
 ${POINT}
 attribute float aBlob;
 uniform vec3 uAt[${CORE_BLOBS}], uSize[${CORE_BLOBS}];
 uniform mat3 uFrame;
-void main() { int i = int(aBlob + 0.5); put(uFrame * (uAt[i] + uSize[i] * position), uGain); }`;
+uniform float uLight[${CORE_BLOBS}];
+void main() { int i = int(aBlob + 0.5); put(uFrame * (uAt[i] + uSize[i] * position), uGain * (1.0 + uLight[i])); }`;
 
 const round = (light: string) => /* glsl */ `
 varying vec3 vC;

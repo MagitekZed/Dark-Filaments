@@ -106,10 +106,13 @@ function minorStars(count: number): THREE.BufferGeometry {
   return t.geometry();
 }
 
+/** Where a pink nebula is, and how large and bright. */
+export interface PinkRegion { x: number; z: number; size: number }
+
 /** Star clouds and pink nebulae, in the two arms, the broken arms and stray spots
  *  between. All lie downstream of the dust, so they are drawn over it. */
-function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeometry } {
-  const rand = seeded(317), pick = picker(rand), stars = new Table(), glows = new Table();
+function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeometry; pink: PinkRegion[] } {
+  const rand = seeded(317), pick = picker(rand), stars = new Table(), glows = new Table(), pink: PinkRegion[] = [];
 
   // Very uneven: a few great star clouds, many small knots.
   const knot = (p: Spot, size: number, dim: number) => {
@@ -153,6 +156,7 @@ function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeom
 
   // Hydrogen lit from inside: a soft pink glow, brighter lumps, a pale heart.
   const nebula = (p: Spot, size: number, dim: number) => {
+    pink.push({ x: p.x, z: p.z, size: size * dim });
     glows.add(p, '#ff4f86', 0.30 * dim, 0.26 * size);
     const lumps = 2 + Math.round(size * 4);
     for (let k = 0; k < lumps; k++) {
@@ -180,7 +184,7 @@ function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeom
     const r = radius(rand, from, to, (x) => minorDensity(which, x), 5.2);
     nebula(minorArmPoint(which, r, gaussian(rand) * 0.5, 0.02), 0.3 + rand() * 0.25, 0.55);
   }
-  return { stars: stars.geometry(), glows: glows.geometry() };
+  return { stars: stars.geometry(), glows: glows.geometry(), pink: pink.sort((a, b) => b.size - a.size) };
 }
 
 /** Star formation picks up again where the bar ends: a small bright cluster at each
@@ -227,6 +231,30 @@ export function coreStars(count: number, above: boolean, share: readonly number[
   return g;
 }
 
+/** The Globular Cluster of T4, seen from here: a soft ball, crowded in its middle, and the few of
+ *  its stars that stand clear of it. Around the origin: it drifts. */
+export function globularCluster(): { stars: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
+  const rand = seeded(367), pick = picker(rand), stars = new Table(), glow = new Table(), middle = { x: 0, y: 0, z: 0 };
+  glow.add(middle, '#ffe2b8', 0.75, 0.17);
+  glow.add(middle, '#fff0d8', 1.5, 0.08);
+  for (let i = 0; i < 60; i++) {
+    const out = 0.026 + 0.05 * Math.pow(rand(), 2);
+    stars.add({ x: gaussian(rand) * out, y: gaussian(rand) * out, z: gaussian(rand) * out }, pick([[0.5, '#ffdcae'], [0.3, '#fff0dc'], [0.2, '#f0b878']]), 0.35 + 0.9 * Math.pow(rand(), 3), 0.03);
+  }
+  return { stars: stars.geometry(), glow: glow.geometry() };
+}
+
+/** Sagittarius B2 as T4 left it: a dark cloud, or it would be lost against the bulge, and in it
+ *  a pink region like the others, a little redder. */
+export function sagittariusB2(at: Spot): { cloud: THREE.BufferGeometry; fires: THREE.BufferGeometry } {
+  const rand = seeded(373), cloud = new Table(), fires = new Table();
+  const around = (far: number): Spot => ({ x: at.x + gaussian(rand) * far, y: at.y + gaussian(rand) * far * 0.4, z: at.z + gaussian(rand) * far });
+  for (let i = 0; i < 6; i++) cloud.add(around(0.06), '#aebfcd', 0.36, 0.18 + 0.14 * rand());
+  fires.add(at, '#ff4070', 0.2, 0.26);
+  for (let i = 0; i < 7; i++) fires.add(around(0.05), i % 3 ? '#ff3a62' : '#ff6f8e', 0.26 + 0.34 * rand(), 0.05 + 0.055 * rand());
+  return { cloud: cloud.geometry(), fires: fires.geometry() };
+}
+
 const once = <T>(build: () => T): (() => T) => {
   let made: T | undefined;
   return () => (made ??= build());
@@ -241,6 +269,9 @@ export const TABLES = {
   barTips: once(barTips),
   ringBeads: once(ringBeads),
 };
+
+/** All of them, the largest first. */
+export const pinkRegions = (): readonly PinkRegion[] => TABLES.young().pink;
 
 /** Everything slow about building the galaxy, in steps small enough to run between
  *  frames of the tier before it. */

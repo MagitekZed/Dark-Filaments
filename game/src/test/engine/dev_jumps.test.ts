@@ -4,15 +4,17 @@
 import { describe, expect, it } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import {
-  activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, deriveSnapshot,
+  activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, computeLiveRates, deriveSnapshot,
   finishTier, freshEngineState, playToTier,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS } from '../../engine/data';
+import { cost } from '../../engine/core';
 import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
 import type { ProfileParams } from '../../engine/types';
 import { createDevSlice, type DevSlice } from '../../store/devSlice';
 import { selectMass } from '../../store/selectors';
 import type { GameStore } from '../../store';
+import { inT5, LITTLE } from './t5Arrivals';
 
 const PLAYER = { cpm: 60, allowPurchases: true, mode: 'completion' as const, saveVpcThreshold: 1.5 };
 const ownsAllOf = (s: EngineState, tier: number) =>
@@ -86,6 +88,19 @@ describe('dev jumps', () => {
     expect(done.consolidation).toBeGreaterThanOrEqual(done.consolidationThreshold - 1e-9);
     expect(ownsAllOf(done, 1)).toBe(true);
     expect(finishTier(done)).toEqual(done);
+  }, 30_000);
+
+  it('goes on in T5 also when the last thing takes longer to save for than one window', () => {
+    const s = inT5(LITTLE);
+    for (const u of activeUpgradesFor(5)) s.levels[u.name] = u.maxLevels;
+    s.levels['Satellite Galaxies'] = 4;
+    s.consolidation = s.consolidationThreshold;
+    const { mps, mpc, aps } = computeLiveRates(s, activeUpgradesFor(5), DEFAULT_PARAMS);
+    s.mass = cost(UPGRADES.find((u) => u.name === 'Satellite Galaxies')!, 4)! - 6.5 * 3600 * (mps + aps * mpc);
+    const done = finishTier(s)!;
+    expect(done.levels['Satellite Galaxies']).toBe(5);
+    // Not played again from the beginning.
+    expect(done.tickCount / 3600).toBeCloseTo(6.5, 1);
   }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {

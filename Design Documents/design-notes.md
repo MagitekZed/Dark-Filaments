@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for weeks.
 
-**Version 0.16 · Last updated 2026-12-24**
+**Version 0.17 · Last updated 2026-12-24**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.16 (current)** — 2026-12-24: the black hole of T5 was tried and stays; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
+- **0.17 (current)** — 2026-12-24: T5 is built; its quiet shadow is in Bar Structure (§15, §18).
+- **0.16** — 2026-12-24: the black hole of T5 was tried and stays; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
 - **0.15** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
 - **0.14** — **2026-05-25 menu/start music audio note (creative-director audio consultation).** §12 Tone & Atmosphere gained a new "Menu / start music" subsection directly beneath the Audio chain block: the title/menu track is the warm head of the slow-crossfading ambient chain — the CMB hum at its warmest and most present, before the descent; the title is the ceremonial first-entry threshold for a new universe (returning players land straight in the game, per the 2026-05-22 return-straight-in decision); instrumental space-ambient drone, no beat/melody/resolution, loopable under the ~2-min crossfade; must hold warmth + patient awe only, never telegraph cooling/sadness/resolution/peak-swell. Includes a "Generation prompt (Suno)" block (working title *The Oldest Light* + alternates + the exact style prompt, so the artifact is reproducible) and a forward-pointer proposing the recurring CMB-hum sonic motif as a deliberate authoring constraint across the Suno chain (to scope with engineering-director when the audio chain is built). Noted lightly as the seed for a future consolidated "Audio" section. No prose or slate changes elsewhere.
 - **0.13** — **2026-05-21 React 19 lock (rules-guardian-vetted tech-stack revision; same-day sibling to the WebGL2 renderer lock).** §13 Tech Stack UI line changed from "React 18 + TypeScript" to "React 19 + TypeScript". React 19 matches the proven scene experiment (`experiments/galaxy-spike/` running React 19 + React Three Fiber 9 + drei 10 + three 0.184, hardware-verified on a Samsung S22 Ultra) and supersedes the original React-18 pin; React Three Fiber 9 targets React 19. rules-guardian confirmed no load-bearing rule depends on React 18 — renderer/version-only revision, no design intent changed. (Captured scaffold gotcha unaffected: `@react-three/postprocessing` 3.0.4 is incompatible with R3F 9 + React 19; the spike ships a hand-rolled bloom workaround instead — see engineering-plan-scaffold-v0.1.md.)
@@ -329,7 +330,7 @@ Write in this order:
 4. **Through-line CMB lines** (~15–20) — write across the full arc together so the narrator's growing comprehension reads as a single thread.
 5. **Named-connection breaks** (~30–50) — Act 2's heartbeat. Mood batches.
 6. **Unprompted lines** — the thirty for T1 to T5 are in the game; the later tiers need theirs. One per visit at most.
-7. **Purchase lines** — T1 to T4 are done, each chosen by the owner; T5 next.
+7. **Purchase lines** — T1 to T5 are in the game. The owner chose those of T1 to T4 and may still swap single ones of T5.
 8. **Endgame** (~5–10).
 
 The CMB through-line in particular should be drafted as a continuous body, then dispersed into placement, rather than written line-by-line in narrative position. Treating it as a single composition first preserves coherence; placement is a separate problem.
@@ -419,7 +420,7 @@ The Claude Code workflow is the deciding factor. Web stack means every piece of 
 Each tier is finished completely (numbers, scene, transition, text) and played by the owner before the next one begins.
 
 1. T1 to T4 — done
-2. T5, with the first sound
+2. T5, with the first sound — built except for the sound; the owner has not played it yet
 3. T6 to T11 planned together on paper, starting from the [open points](open-points-t6-to-t11.md)
 4. T6, the high point
 5. T7 with the first great losses
@@ -474,9 +475,9 @@ The "Causal Horizon" of the final tier refers specifically to the cosmological *
 
 ## 18. Ideas Kept for Later
 
-### One shadow per tier — a line for T5
+### One shadow per tier
 
-Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path."* The galaxy being lost is like us, and the larger one is what we are about to become. T4 has *feed* (Active Nucleus). T5 should have one quiet line of this kind too, carried by one of its named upgrades.
+Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken apart by a larger one. Half its stars are gone already, some ahead, some behind, still close to its path."* The galaxy being lost is like us, and the larger one is what we are about to become. T4 has *feed* (Active Nucleus). T5 has Bar Structure: *"Our bar once turned faster. A quarter of its turning, or more, has gone into the dark matter around it, by pull alone. None of it is lost. None of it has come back."* An exact fact about motion that is not lost and still does not return, with nothing explained. If the owner swaps that line, another one has to carry the shadow ([voice-samples.md](voice-samples.md#t5--the-options-not-used)).
 
 ### Players with one visit a day
 

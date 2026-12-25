@@ -1,13 +1,14 @@
 # Dark Filaments — Science Glossary
 
 > Reference document for all locked science terms used in the game.
-> Current scope: T1–T4. Will extend to T5+ as later tiers retune.
+> Current scope: T1 to T5. T6 to T11 follow as they are built.
 
-**Version 0.4 · 2026-12-24**
+**Version 0.5 · 2026-12-24**
 
 ## Changelog
 
-- **0.4 (current)** — 2026-12-24: Subhalo's effect is part of the rates on the screen; dark matter shows only in the light it bends.
+- **0.5 (current)** — 2026-12-24: T5: the tier, its ten upgrades and the small galaxies it shows, with the facts behind its lines, card texts and picture. The entries that pointed ahead to T5 are settled. Corrected: the mass and distance of Sagittarius A*, and the age and cause of the Fermi Bubbles, which are open.
+- **0.4** — 2026-12-24: Subhalo's effect is part of the rates on the screen; dark matter shows only in the light it bends.
 - **0.3** — 2026-05-14 T4 retune landing pass. **Sgr B2 corrected T5 → T4** at three sites: forward-pointer block (Sgr B2 entry removed from forward-pointers and promoted to a full T4 entry in the new T4 section body); cross-references block (chain re-ordered to chronological-by-tier: Sgr Stream T3 → Sgr B2 **T4** → Sgr A* T5); precision-risk #6 (T5 reference → T4 reference; retune landing date noted). **Active Nucleus entry added to T4 body** per science-director Phase 1 recommendation, with the "Active Nucleus" (design name) vs "Active Galactic Nucleus" (literal astronomical term) gloss. **T4 entities glossed** (Phase 1 scope): Galactic Arm (tier definition), Dust Lane Density, HII Region, Proper Motion, Spiral Density Wave, High-Velocity Cloud, Galactic Bulge (with tiered-consolidation per-level physical-arc context), Globular Cluster. Forward-pointer block now contains only T5+ entities (Sgr A*, Hot Coronal Halo). No T1-T3 prose corrections.
 - **0.2** — 2026-05-13 evening post-audit. Added Wolf-Rayet Star to T2 section (was missing — added to design in iter #23 same day glossary v0.1 was drafted). Added Sgr A* / Sgr B2 forward-pointer entries (T5 territory under 11-tier ladder). Added Sgr B2 mass precision-risk note flagged for T5 retune. No T1-T3 prose corrections — T1-T3 physics audited clean.
 - **0.1** — 2026-05-13. Initial T1-T3 glossary pass — tier definitions, all T1-T3 upgrade entries, named structures in flavor, cross-references, precision risks 1-5, sources.
@@ -105,7 +106,7 @@ This doc may eventually become a player-facing artifact (an extension of the Inv
 
 **Draco Dwarf** — *One-shot completionist, T3.* A dwarf spheroidal ~80 kpc from the Milky Way in the constellation Draco, discovered by Wilson in 1955. Among the most dark-matter-dominated objects known: mass-to-light ratios from kinematic analyses span ~60 (Mateo 1998) to ~440 (high-end estimates from later velocity-dispersion studies); the Milky Way halo's most extreme DM-to-stars ratio per resolved system. Fits T3 perfectly as the upgrade carrying the tier's emotional weight — almost entirely invisible, almost entirely gravity. [Draco Dwarf (Wikipedia)](https://en.wikipedia.org/wiki/Draco_Dwarf); [Mateo 1998, ARA&A](https://ned.ipac.caltech.edu/level5/Sept17/Walker/Walker5.html).
 
-**Sagittarius Stream** — *One-shot, T3 transition gate.* The most prominent tidal stellar stream around the Milky Way, produced by ongoing disruption of the Sagittarius dwarf spheroidal galaxy (discovered by Ibata, Gilmore, & Irwin 1994). Wraps the galaxy more than 360° in the sky; both leading and trailing arms span the celestial sphere. The progenitor is ~25 kpc from the Galactic center, being torn apart over each ~1 Gyr orbit. Fits T3 as the transition gate — a galaxy like the one the player has built, taken apart by a larger one. [Ibata, Gilmore, & Irwin 1994, Nature 370, 194](https://www.nature.com/articles/370194a0); [Sagittarius Stream (Wikipedia)](https://en.wikipedia.org/wiki/Sagittarius_Stream).
+**Sagittarius Stream** — *One-shot, T3 transition gate.* The most prominent tidal stellar stream around the Milky Way, produced by ongoing disruption of the Sagittarius dwarf spheroidal galaxy (discovered by Ibata, Gilmore, & Irwin 1994). Wraps the galaxy more than 360° in the sky; both leading and trailing arms span the celestial sphere. The progenitor is ~25 kpc from the Sun and ~19 kpc from the Galactic center, being torn apart over each ~1 Gyr orbit. Fits T3 as the transition gate — a galaxy like the one the player has built, taken apart by a larger one. [Ibata, Gilmore, & Irwin 1994, Nature 370, 194](https://www.nature.com/articles/370194a0); [Sagittarius Stream (Wikipedia)](https://en.wikipedia.org/wiki/Sagittarius_Stream).
 
 ---
 
@@ -134,11 +135,46 @@ This doc may eventually become a player-facing artifact (an extension of the Inv
 
 **Globular Cluster** — *One-shot completionist, T4.* A tightly gravitationally bound spherical aggregation of ~10⁴–10⁶ Population II stars formed roughly contemporaneously, typically 10–13 Gyr old, with little gas or dust remaining. The Milky Way hosts ~150 known globulars distributed roughly spherically in the halo. M13 (Hercules Cluster), Omega Centauri, 47 Tucanae are prominent examples. Older than most of the disk; binds tight. Fits T4 as the completionist anchor — pure passive `allMps` multiplier with 0 consolidation, the rhetorical deep-time pause before the T4→T5 gate. [Globular cluster (Wikipedia)](https://en.wikipedia.org/wiki/Globular_cluster); [Harris 1996 catalogue (Wikipedia)](https://en.wikipedia.org/wiki/List_of_globular_clusters).
 
-**Active Nucleus** — *One-shot, T4 transition gate.* Design name for what astronomy calls an **Active Galactic Nucleus (AGN)** — the central region of a galaxy hosting a supermassive black hole that is actively accreting matter and radiating with luminosity exceeding the surrounding stellar contribution. Subclasses (Seyfert galaxies, quasars, blazars, radio galaxies) differ mainly by viewing angle, accretion rate, and jet orientation per unified models. The Milky Way's central black hole (Sgr A*, T5) is currently quiescent but had AGN-like activity ~5 Myr ago, recorded in the Fermi Bubbles. Fits T4 as the transition gate — *"something massive at the heart of us begins to feed"* foreshadows T5's Sgr A* by one tier; the design uses "Active Nucleus" rather than "Active Galactic Nucleus" because the literal term reads as a label rather than a moment. Provides cross-tier synergy E (→ Sagittarius A* T5 ×1.5 flat). [Active galactic nucleus (Wikipedia)](https://en.wikipedia.org/wiki/Active_galactic_nucleus); [Urry & Padovani 1995, PASP 107, 803](https://iopscience.iop.org/article/10.1086/133630) (unified model).
+**Active Nucleus** — *One-shot, T4 transition gate.* Design name for what astronomy calls an **Active Galactic Nucleus (AGN)** — the central region of a galaxy hosting a supermassive black hole that is actively accreting matter and radiating with luminosity exceeding the surrounding stellar contribution. Subclasses (Seyfert galaxies, quasars, blazars, radio galaxies) differ mainly by viewing angle, accretion rate, and jet orientation per unified models. The Milky Way's central black hole (Sgr A*, T5) is quiet now. It flared up a few hundred years ago, and the Fermi Bubbles may be a trace of a much stronger time some millions of years ago, but what raised them is open. Fits T4 as the transition gate — *"something massive at the heart of us begins to feed"* foreshadows T5's Sgr A* by one tier; the design uses "Active Nucleus" rather than "Active Galactic Nucleus" because the literal term reads as a label rather than a moment. Provides cross-tier synergy E (→ Sagittarius A* T5 ×1.5 flat). [Active galactic nucleus (Wikipedia)](https://en.wikipedia.org/wiki/Active_galactic_nucleus); [Urry & Padovani 1995, PASP 107, 803](https://iopscience.iop.org/article/10.1086/133630) (unified model).
 
 ---
 
-## Named structures in flavor (T1–T4 prose)
+## T5 — Galaxy (~10¹² M☉)
+
+**Type:** Tier name
+**What it is:** The Milky Way as a whole: a barred spiral galaxy of 100 to 400 billion stars in a disk about 100,000 light-years wide and about 1,000 thick, with a bar, gas, old stars and small galaxies around it, all inside a halo of dark matter. In all about 1.2 × 10¹² M☉ (most methods give 0.7 to 1.6 × 10¹²). Stars are 2.6 to 6 × 10¹⁰ of that, depending on the study.
+**Why it fits:** The arm of T4 turns out to be one of two main arms. (The game draws two strong arms and two broken ones between them. Counts of the real ones differ; T4's entry above gives four.) Seen from inside, the disk is the pale band across the sky, and that is how the arrival line begins. The masses beyond it do pull on it, so *"We can feel the next gravity already"* is literally true.
+**Anchor:** [How big is our galaxy (NASA)](https://science.nasa.gov/universe/stories/quick-reads/how-big-is-our-galaxy-the-milky-way/); [DESI 2026](https://arxiv.org/abs/2611.05518) for the mass; [Hunt & Vasiliev 2025](https://arxiv.org/abs/2501.04075), a review.
+
+*How far these facts were checked (2026-12-24): the sources of the lines in the game were opened twice, mostly their abstracts, except GRAVITY 2022, DESI 2026, Zhang 2025 and MPE 2023, which were opened once, like those of the card texts and the picture. "Own calculation" means that we worked the number out from published ones.*
+
+### T5 upgrades
+
+**Galactic Rotation** — *Stackable passive, T5.* The disk does not turn as one piece. From about 5 to 25 kpc out the speed changes little (229 km/s at the Sun's distance, falling by 1.7 km/s with every kpc), so inner stars finish a round sooner: about 90 million years at 10,000 light-years from the center, about 215 at the Sun, more than 400 at the rim (own calculation). The oldest stars born here move in all directions, with only a slight common turn; the common turning arose within one to two billion years, and the line is about that. Fits T5 as the motion that everything else in the tier shares. [Belokurov & Kravtsov 2022](https://arxiv.org/abs/2203.04980) (the beginning of the turning); [Eilers et al. 2019](https://arxiv.org/abs/1810.09466) and [Melchiorri & Ruchika 2026](https://arxiv.org/abs/2608.10189) (speeds).
+
+**Stellar Halo** — *Stackable passive, T5.* Old stars in a wide, slightly flattened cloud around the disk, about 1.4 × 10⁹ M☉, a few percent of all stars. Beyond about 50,000 light-years more than four of five were born in two small galaxies that fell in; close to the disk up to about 60 percent were born here. The last large merger was about ten billion years ago, so its stars have been here longer than in their old galaxy, which is what the line says. The cloud leans against the disk by 25 degrees (2022) or 43 (2025). Fits T5 as what is left of those who came before. [Lu et al. 2026](https://arxiv.org/abs/2607.02940) (the date); [Naidu et al. 2020](https://arxiv.org/abs/2006.08625) (the shares); [Deason et al. 2019](https://arxiv.org/abs/1908.02763) (the mass); [Han et al. 2022](https://arxiv.org/abs/2208.04327) and [Li et al. 2025](https://arxiv.org/abs/2512.01350) (the shape).
+
+**Galactic Coupling** — *Stackable click, T5.* Not a standard term: it belongs to the "Coupling" family of tap upgrades (precision risk 2). What the card describes is real: disk, bar and halo pull on each other and pass turning from one to the other. The line gives the pull that holds the Sun: a measured 2.69 × 10⁻¹⁰ m/s², which makes 1.35 × 10⁻¹⁰ m in the first second, about the width of a hydrogen atom (own calculation, counted as in T1's three millimeters). The picture shows the hydrogen beyond the stars: it reaches about twice as far as they do, shines at 21 cm, still has arms, and its rim is bent. Fits T5 as the tap of a whole galaxy. [Gaia Collaboration, Klioner et al. 2026](https://arxiv.org/abs/2612.06165) (the pull); [Chiba & Schönrich 2021](https://arxiv.org/abs/2102.08388) (bar and halo); [Kalberla & Dedes 2008](https://arxiv.org/abs/0804.4831) and [Levine, Blitz & Heiles 2006](https://arxiv.org/abs/astro-ph/0605728) (the hydrogen).
+
+**Galactic Fountain** — *Stackable APS, T5.* About a hundred supernovae close together throw gas out of the disk. It rises for some fifty million years, seldom higher than 6,500 light-years, and falls back for as long. About a tenth of the disk's hydrogen is above or below it at any moment, which is the line. In the leading model it brings back 10 to 20 percent more than went up, cooled out of the hot gas around the disk. Fits T5 as the autoclicker: gas that goes up and comes down by itself. [Fraternali 2017](https://arxiv.org/abs/1612.00477), a review; [Melioli et al. 2008](https://arxiv.org/abs/0805.1138) (the hundred supernovae); [Marasco et al. 2012](https://arxiv.org/abs/1109.1010).
+
+**Satellite Galaxies** — *Stackable max-5 completionist, T5.* Small galaxies around the Milky Way. 66 were listed in 2025, and the best estimate is about 265 in all, most of them too faint to have been found; the line says "more than sixty" and "may be two hundred more". 52 of the 66 are fainter than Rigel, a single blue supergiant, which is what the card says (own count from the table). Whether all of them are bound is not certain: Leo I may be passing by. The five levels show the Sagittarius Dwarf, Ursa Minor, Carina, Canes Venatici I and Leo I (below). The Magellanic Clouds are kept for T6. Fits T5 as the extra that shows we have company. [Tan et al. 2025](https://arxiv.org/abs/2509.12313) (the list); [University of Washington, November 2026](https://www.washington.edu/news/2026/11/05/rubin-observatory-milky-way-satellites/); [Pace 2025, Local Volume Database](https://arxiv.org/abs/2411.07424) (places, shapes and brightness in the picture).
+
+**Bar Structure** — *One-shot, T5.* The long shape of old stars through the middle of the disk, 3.5 to 5 kpc from the center to each end. It is not a thing but billions of stars on long narrow paths, drawn into line by their own common gravity some eight to ten billion years ago. It has slowed by more than 24 percent, its turning having passed to the dark matter around it: that is the line, and the one quiet shadow of the tier. About two thirds of nearby spiral galaxies have a bar if weak ones are counted, about one third if not. Fits T5 as its first named step: the round bulge built in T4 is drawn out into it. [Chiba & Schönrich 2021](https://arxiv.org/abs/2102.08388) and [Zhang et al. 2025](https://arxiv.org/abs/2502.02642) (the slowing); [Sanders et al. 2024](https://arxiv.org/abs/2311.00035) (the age); [Wegg et al. 2015](https://arxiv.org/abs/1504.01401) (the length); [the bar fraction over 12 billion years, 2025](https://arxiv.org/abs/2510.07407).
+
+**Fermi Bubbles** — *One-shot completionist, T5.* Two lobes above and below the galactic center, about 25,000 light-years each, found in gamma rays in 2010. No eye could see them. What raised them is open, the black hole or many exploding stars at once; so is their age, with estimates from 2 to 30 million years. So the line says "some millions of years ago" and "cannot say what it was", and the card says "attributed". There is no confirmed jet. Fits T5 as something that happened at our center and left a shape. [Sarkar 2024](https://arxiv.org/abs/2403.09824), a review; [Churazov et al. 2026](https://arxiv.org/abs/2603.20740); [NASA 2010](https://www.nasa.gov/universe/nasas-fermi-telescope-finds-giant-structure-in-our-galaxy/).
+
+**Sagittarius A\*** — *One-shot, T5.* The black hole at the center of the Milky Way, 4.30 × 10⁶ M☉, known to a quarter of a percent from the orbits of single stars, and about 8.2 kpc from the Sun. That is about four millionths of the whole galaxy, and its own pull decides only within a few light-years: *"It is almost nothing of what we are."* It is quiet now and takes in very little. The Event Horizon Telescope showed its shadow in 2022. The flight shows it as it is now, with a thin ring of gas and no jet. Receives synergy E from Active Nucleus (T4). Not to be confused with Sagittarius Stream (T3) and Sagittarius B2 (T4). [GRAVITY Collaboration 2022](https://arxiv.org/abs/2112.07478) (the mass); [Event Horizon Telescope 2022, Paper V](https://arxiv.org/abs/2311.09478).
+
+**Hot Coronal Halo** — *One-shot completionist, T5.* The hot part of the gas around the galaxy, about two million kelvin, with fewer than a thousand particles in a cubic meter, seen in soft X-rays (O VII, O VIII; XMM-Newton, eROSITA). Mapped to about 100 kpc from the center; an estimated 200 kpc in all. Its mass is uncertain by nearly a factor of ten, so no text gives it. A body warmed by this gas alone would stay at about one degree above absolute zero, so water would freeze in it (own calculation): the line. What heated it, the fall inward or outbursts from the center, is argued. Fits T5 as the thing one can hardly see. [Max Planck Institute for Extraterrestrial Physics 2023](https://www.mpe.mpg.de/7978605/news20231214); [Sipma et al. 2026](https://arxiv.org/abs/2611.37499); [Locatelli et al. 2024](https://arxiv.org/abs/2310.10715) and [Zheng et al. 2024](https://arxiv.org/abs/2401.17310) (the X-ray maps); [arXiv 2404.00129 (2024)](https://arxiv.org/abs/2404.00129) (200 to 250 kpc).
+
+**Dark Matter Halo** — *One-shot, T5 transition gate.* The dark matter that holds the galaxy together, most of its 1.2 × 10¹² M☉. Its edge lies about 292 ± 61 kpc out, 950,000 light-years, so it is almost two million light-years across, about twenty times as wide as the disk: the line. The card rests on speeds: stars and gas far out go round too fast for what shines to hold them. No particle of it has been identified. In the picture it is never drawn; only the light of galaxies behind it is seen drawn out, which is called weak lensing and is how such halos are weighed. For a galaxy like ours the real effect is tiny, so no text says how much. Fits T5 as the gate: most of us has never shone. [Deason et al. 2020](https://arxiv.org/abs/2002.09497) (the edge); [DESI 2026](https://arxiv.org/abs/2611.05518) (the mass).
+
+*Drawn from memory and not looked up: which side of the gas rim is bent more, that stars of the halo still stand together in streams and shells of their own, that Leo I made stars until about a billion years ago, and that Carina made its stars in two or three separate times. No text leans on them.*
+
+---
+
+## Named structures in flavor (T1–T5 prose)
 
 Structures that appear in narrator prose or upgrade flavor but are not themselves upgrade names.
 
@@ -162,21 +198,26 @@ Structures that appear in narrator prose or upgrade flavor but are not themselve
 
 **Milky Way halo** — *T3 framing throughout.* The roughly spherical extended region around the Milky Way disk containing old stars, globular clusters, dwarf satellites, stellar streams, and the bulk of the dark matter halo. [Galactic halo (Wikipedia)](https://en.wikipedia.org/wiki/Galactic_halo).
 
-**Sagittarius dwarf spheroidal (Sgr dSph)** — *T3 Sagittarius Stream context.* The progenitor of the Sagittarius Stream; an ongoing tidal disruption event ~25 kpc out. Distinct from but related to the Sagittarius B2 (T4) / Sagittarius A* (T5) references that share the constellation name. [Sagittarius Dwarf Spheroidal Galaxy (Wikipedia)](https://en.wikipedia.org/wiki/Sagittarius_Dwarf_Spheroidal_Galaxy).
+**Sagittarius dwarf spheroidal (Sgr dSph)** — *T3 Sagittarius Stream context.* The progenitor of the Sagittarius Stream; an ongoing tidal disruption event ~19 kpc from the center. It is the first level of T5's Satellite Galaxies. Distinct from but related to the Sagittarius B2 (T4) / Sagittarius A* (T5) references that share the constellation name. [Sagittarius Dwarf Spheroidal Galaxy (Wikipedia)](https://en.wikipedia.org/wiki/Sagittarius_Dwarf_Spheroidal_Galaxy).
 
-**Ursa Minor, Sextans, Carina, Leo I, Leo II, Fornax** — *T3 Dwarf Spheroidal tier framing (implicit).* The other classical Milky Way dSph satellites in the same class as Draco / Sculptor. [Dwarf spheroidal galaxy (Wikipedia)](https://en.wikipedia.org/wiki/Dwarf_spheroidal_galaxy).
+**Ursa Minor, Sextans, Carina, Leo I, Leo II, Fornax** — *T3 Dwarf Spheroidal tier framing (implicit).* The other classical Milky Way dSph satellites in the same class as Draco / Sculptor. Ursa Minor, Carina and Leo I are levels 2, 3 and 5 of T5's Satellite Galaxies, and Leo I and Sextans are among the three faint smudges in its sky. Distances from the center: Ursa Minor 72 kpc, Sextans 89, Carina 105, Leo I 262. [Dwarf spheroidal galaxy (Wikipedia)](https://en.wikipedia.org/wiki/Dwarf_spheroidal_galaxy).
 
-**Galactic center** — *T4 Sagittarius B2 and Active Nucleus context (implicit).* The dynamical center of the Milky Way, ~8 kpc from the Sun in the direction of the constellation Sagittarius. Hosts the supermassive black hole Sgr A* (T5), the nuclear star cluster, and dense molecular cloud complexes including Sgr B2 (T4) and Sgr A West. [Galactic Center (Wikipedia)](https://en.wikipedia.org/wiki/Galactic_Center).
+**Galactic center** — *T4 Sagittarius B2 and Active Nucleus context (implicit).* The dynamical center of the Milky Way, ~8.2 kpc from the Sun in the direction of the constellation Sagittarius. Hosts the supermassive black hole Sgr A* (T5), the nuclear star cluster, and dense molecular cloud complexes including Sgr B2 (T4) and Sgr A West. [Galactic Center (Wikipedia)](https://en.wikipedia.org/wiki/Galactic_Center).
 
 **Perseus, Scutum-Centaurus, Sagittarius, Norma arms** — *T4 Galactic Arm tier framing (implicit).* The four major spiral arms of the Milky Way as resolved by maser parallax measurements (BeSSeL VLBI survey). The Sun sits in the Local / Orion Spur, an inter-arm structure between Sagittarius and Perseus. [Milky Way spiral arms (Wikipedia)](https://en.wikipedia.org/wiki/Milky_Way#Spiral_arms); Reid et al. 2019, ApJ 885, 131.
 
-**Fermi Bubbles** — *T4 Active Nucleus context (implicit forward-pointer; full glossary entry pending T5 retune).* Two gamma-ray-emitting lobes extending ~25,000 ly above and below the Galactic disk, evidence of past AGN activity by Sgr A* roughly 5 Myr ago. T4's "Active Nucleus" → T5's Fermi Bubbles is the design's chronological foreshadow: the nucleus brightens at T4, the bubbles linger at T5 as *what the feeding left behind*. [Fermi Bubbles (Wikipedia)](https://en.wikipedia.org/wiki/Fermi_bubbles).
+**Canes Venatici I** — *T5 Satellite Galaxies, level 4 (shown, not named).* A wide, thin dwarf spheroidal 211 kpc from the center. [Local Volume Database](https://arxiv.org/abs/2411.07424).
 
-**Forward-pointers (out of T1–T4 scope, flagged for future passes):**
+**Leo A** — *T5 sky, one of the three faint smudges.* A small irregular galaxy about 800 kpc away, not a satellite of ours.
+
+**The galaxy that fell in (Gaia-Sausage-Enceladus)** — *T5 Stellar Halo line (unnamed there).* The last large merger of the Milky Way, about ten billion years ago. [Helmi et al. 2018](https://arxiv.org/abs/1806.06038); [Lu et al. 2026](https://arxiv.org/abs/2607.02940); doubts about the date: [Donlon et al. 2024](https://arxiv.org/abs/2310.09376).
+
+**Rigel** — *T5 Satellite Galaxies card ("a single blue supergiant star").* Absolute magnitude −7.8 in visible light.
+
+**Forward-pointers (out of T1–T5 scope, flagged for future passes):**
 - **Eridanus Reach** (Act 2 pivot; T7 territory) — the constellation Eridanus is real; "Eridanus Supervoid" is a real candidate void (~1 Gpc across, low CMB cold-spot association). The game uses the framing "Eridanus Reach" with intent. Will be glossed in the T7+ pass.
-- **Andromeda, Triangulum** — referenced in voice-samples T6 peak but out of T1–T4 scope.
-- **Sagittarius A\*** (T5 territory under the 11-tier ladder) — the supermassive black hole at the dynamical center of the Milky Way, ~4.15 × 10⁶ M☉, ~8 kpc from the Sun. Imaged in 2022 by the Event Horizon Telescope. Will be glossed in the T5 retune pass. Distinct from Sagittarius Stream (T3) and Sagittarius B2 (T4).
-- **Hot Coronal Halo** (T5 territory) — the million-degree X-ray-emitting envelope of circumgalactic medium (CGM) wrapping the Milky Way disk, extending to ~200 kpc. Observed by Chandra, XMM-Newton, eROSITA via O VII / O VIII X-ray absorption and emission. Will be glossed in the T5 retune pass.
+- **Andromeda, Triangulum** — referenced in voice-samples T6 peak but out of T1–T5 scope.
+- **The Magellanic Clouds** — come with T6. T5 looks at our galaxy from the south, where they are, so they stand behind the view.
 
 ---
 
@@ -191,18 +232,25 @@ Terms that appear in upgrade names **and** in flavor or other tiers' prose:
 - **Active Nucleus (T4 transition gate)** → **Sagittarius A\* (T5 one-shot)**: the cross-tier synergy E. T4's "something massive at the heart of us begins to feed" is the foreshadow; T5's Sgr A* is the name. Voice-coherent: T4 names the *moment* (feeding center inferred from luminosity), T5 names the *object* (the black hole directly).
 - **Population II (T3 stackable)** → **Stellar Halo (T5 stackable)**: the Stellar Halo is *by definition* a Population II structure at galactic scale. Coherent cross-tier scaling.
 - **Dark matter / mass-to-light ratio** appears as the **subject** of T3 (Subhalo, Draco Dwarf, Velocity Dispersion) and the **scaffold** of T5 (Dark Matter Halo). T3 is where we learn that most of what holds us cannot be seen; T5 is where the dark matter *holds the galaxy together*. Same physics, intentional repetition at different scales.
+- **Active Nucleus (T4)** → **Fermi Bubbles (T5)**: one after the other, not cause and trace. What raised the lobes is open, and the T5 line says so.
 
 ---
 
 ## Precision risks (honest flags)
 
-Three terms whose in-game framing is more specific than the published literature strictly supports:
+Terms and statements whose in-game framing is more specific than the published literature strictly supports:
 
 1. **"Stellar Neighborhood" (T2 tier name).** Not a single cataloged object — it's a generic descriptor. Reads loose by design (the design-doc lock note says "Pleiades-class but not a single catalog name"). **No correction needed**; flagged so it's clear this is the only tier name in T1–T3 that isn't a specific astronomical referent.
 
 2. **"Stellar Coupling" (T1 stackable click).** Generic framing of gravitational interaction; not a standard astronomical term. The "Coupling" naming family across tiers (T1 Stellar Coupling, T5 Galactic Coupling, T6 Group Coupling, etc.) is a *design* convention, not an astronomy convention. **No correction needed**; flagged for awareness. The poetic license here is in *arrangement* (the consistent naming family), not invention.
 
 3. **"Subhalo" as an upgrade (T3).** Subhalos are a real, well-published ΛCDM prediction. That each one multiplies what earlier tiers give is a rule of the game, not physics. **No correction needed**; flagged because the *mechanic* is fictional even though the *physics* is real.
+
+4. **"Some ten billion years ago" (T5 Stellar Halo line).** The majority view, 8 to 11 in several studies. One group puts the visible traces under three billion years. **No correction needed** unless that view wins.
+
+5. **The slowing of the bar (T5 Bar Structure line).** That it slowed, and why, is well supported; whether it still slows is argued (one study ends it six to seven billion years ago, [Haywood et al. 2024](https://arxiv.org/abs/2403.08963)). So the line says "has gone" and never "is going".
+
+6. **The width of an atom (T5 Galactic Coupling line).** Rests on one measurement of December 2026. The value of 2020 was about a seventh smaller and would still make "about the width of an atom".
 
 ---
 
@@ -252,6 +300,7 @@ Core references used in this glossary:
 - [Urry & Padovani 1995, PASP 107, 803 — AGN unified model](https://iopscience.iop.org/article/10.1086/133630)
 - [Galactic Center (Wikipedia)](https://en.wikipedia.org/wiki/Galactic_Center)
 - [Fermi Bubbles (Wikipedia)](https://en.wikipedia.org/wiki/Fermi_bubbles)
+- T5: with each entry above
 
 ---
 

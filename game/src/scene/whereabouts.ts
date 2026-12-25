@@ -10,7 +10,9 @@ import { CLOUDS } from './components/arm/createArm';
 import { armLook } from './components/arm/armLook';
 import { armPoint, globularAt, SGR_B2 } from './components/arm/armMath';
 import { alongStream, COMPANIONS, DSPH_RADIUS, STREAMS } from './components/dwarfStars';
+import { LOBE, lobeRadius } from './components/galaxy/fermiBubbles';
 import { DISC } from './components/galaxy/galaxyMath';
+import { satelliteAt, SATELLITES } from './components/galaxy/satellites';
 import { BROWN_DWARFS, FIELD_STARS, PARTNER, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from './components/neighbours';
 import { OPEN_CLUSTER } from './components/openClusterStars';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
@@ -53,6 +55,11 @@ const arm: Things = () => Array.from({ length: 24 }, (_, i): Ball => {
 const TILT = new THREE.Euler(...GALAXY_VIEW_TILT);
 const disc: Things = () => [ball([0, 0, 0], 2.2), ...ring(3.6, 1.1), ...ring(DISC.end - 1.4, 1)].map(([p, r]): Ball => [p.applyEuler(TILT), r]);
 
+/** The upper one, and the far end of the one behind the disc. */
+const lobes: Things = () => [0.25, 0.45, 0.65, 0.85, -0.85].map((t): Ball => [at(0, t * LOBE.high, 0).applyEuler(TILT), lobeRadius(Math.abs(t))]);
+/** The line comes with the first level. */
+const satellite: Things = () => [[satelliteAt(SATELLITES[0]), 1.2 * SATELLITES[0].size[0]]];
+
 /** What the line of an upgrade speaks of, by the tier it is bought in. The rest have no one
  *  place in the picture. */
 const THINGS: Record<number, Record<string, Things>> = {
@@ -85,7 +92,12 @@ const THINGS: Record<number, Record<string, Things>> = {
     'Sagittarius B2': () => [ball(SGR_B2, 2.2)],
     'Globular Cluster': (t) => [ball(globularAt(t), 2.8)],
   },
-  5: { 'Bar Structure': disc, 'Sagittarius A*': disc },
+  // The bent light is on every side: Dark Matter Halo has no one place.
+  5: {
+    'Bar Structure': disc, 'Sagittarius A*': disc, 'Galactic Rotation': disc, 'Galactic Fountain': disc,
+    'Stellar Halo': disc, 'Galactic Coupling': disc, 'Hot Coronal Halo': disc,
+    'Fermi Bubbles': lobes, 'Satellite Galaxies': satellite,
+  },
 };
 /** The brightest and fullest part of a tier's picture. A line keeps off it if it can. */
 const HEART: Record<number, Things> = {

@@ -16,8 +16,7 @@ export const TIER_UP_LINES: Readonly<Record<number, string>> = {
     'We are part of a larger turning now. ' +
     'Ten billion suns, quietly held.',
   5:
-    'The pinwheel takes shape. ' +
-    'Two hundred billion stars and the dust between them. ' +
-    'From the inside, a galaxy looks like home. ' +
+    'From inside, this was a pale band across the dark. ' +
+    'Now we are all of it, two hundred billion stars from rim to rim. ' +
     'We can feel the next gravity already.',
 };
