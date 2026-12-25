@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createGalaxy } from '../../scene/components/galaxy/createGalaxy';
+import { createParts } from '../../scene/components/galaxy/parts';
 import { ARRIVAL, CIRCLING, createSight, restingAt, type View } from '../../scene/flight/createSight';
 import { goingIn, LINE_BEFORE, SWING } from '../../scene/flight/flightPath';
 import { useFlight } from '../../scene/flight/flightState';
@@ -16,7 +17,7 @@ import { placeLine } from '../../ui/linePlace';
 const building = createSight();
 let step = building.next();
 while (!step.done) step = building.next();
-const sight = step.value, galaxy = createGalaxy();
+const sight = step.value, galaxy = createGalaxy(createParts().light);
 const { seconds } = useFlight.getState();
 
 const UP = new THREE.Vector3(0, 1, 0);

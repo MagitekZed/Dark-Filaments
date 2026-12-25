@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { noiseTexture } from '../arm/armTextures';
 import type { Shown, T5Part } from './t5Look';
+import { WAVE_GLSL, WAVES } from './tapShaders';
 
 export interface PartFrame {
   /** Seconds since the last frame. Slower while the view is near the center. */
@@ -44,9 +45,6 @@ export const ORDER = {
   rotationBelow: 3.5, rotationAbove: 6.6, fountain: 6.7, lobeAbove: 6.8, haloAbove: 6.9, nearSatellites: 8, tap: 9,
 } as const;
 
-/** At most this many waves of light from taps run through the disc at once. */
-export const WAVES = 4;
-
 export function sharedUniforms() {
   return {
     /** Half the height of the drawing buffer, and device pixels to one of the page's. */
@@ -54,8 +52,9 @@ export function sharedUniforms() {
     uOutside: { value: 1 },
     uNoise: { value: noiseTexture() as THREE.Texture },
     /** Per wave: where in the disc it began (x, z), how far it has got, how bright it is.
-     *  In the frame of the turning disc. Written by tap.ts. */
+     *  In the frame of the turning disc. Written by tap.ts, as is the shape of their fronts. */
     uWave: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 0, 0)) },
+    uWaveFront: { value: new THREE.Vector3(1, 1, 0) },
     /** The disc's turn, for parts that do not turn with it. */
     uTurn: { value: 0 },
   };
@@ -65,17 +64,9 @@ export type Shared = ReturnType<typeof sharedUniforms>;
 /** For a vertex shader. */
 export const SHARED = /* glsl */ `
 uniform float uHalfH, uDensity, uOutside, uTurn;
-uniform vec4 uWave[${WAVES}];
 #define NOWHERE vec4(2.0, 2.0, 2.0, 1.0)
-/** The light of the waves at a place in the disc's own frame. */
-float waveAt(vec3 p) {
-  float light = 0.0;
-  for (int i = 0; i < ${WAVES}; i++) {
-    float d = (length(vec3(p.x - uWave[i].x, p.y, p.z - uWave[i].y)) - uWave[i].z) / 0.55;
-    light += uWave[i].w * exp(-d * d);
-  }
-  return light;
-}
+// waveAt(place in the disc's own frame): the light of the waves there
+${WAVE_GLSL}
 /** The same place seen from the frame that does not turn. */
 vec3 inDisc(vec3 p) {
   float c = cos(uTurn), s = sin(uTurn);

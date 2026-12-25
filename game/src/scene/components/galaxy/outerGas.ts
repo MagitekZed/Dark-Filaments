@@ -16,6 +16,7 @@ import { ARM } from '../arm/armMath';
 import { SPIRAL_NOISE } from '../arm/armShaders';
 import { farAngle } from './galaxyMath';
 import { light, linear, ORDER, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
+import { WAVE_GLSL } from './tapShaders';
 import { TOP } from './t5Look';
 
 const FROM = 4.8, TO = 12.2, ACROSS = 14, AROUND = 128;
@@ -29,13 +30,13 @@ const farWind = (farAngle(END) - farAngle(START)) / (END - START);
 const VERTEX = /* glsl */ `
 ${SHARED}
 varying vec3 vX;
-varying float vWave;
+varying float vHigh;
 void main() {
   float r = length(position.xz), side = cos(atan(position.z, position.x) - uTurn - ${f(NORTH_AT)});
   // The disc is seen from the south: north is down.
   vec3 p = vec3(position.x, -1.1 * pow(max(0.0, r - 6.5) / 5.5, 1.7) * side * (side > 0.0 ? 1.0 : 0.5), position.z);
   vX = vec3(position.xz, uOutside);
-  vWave = waveAt(p);
+  vHigh = p.y;
   gl_Position = uShown.x * uOutside <= 0.0 ? NOWHERE : projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const FRAGMENT = /* glsl */ `
@@ -43,14 +44,15 @@ const FRAGMENT = /* glsl */ `
 uniform sampler2D uNoise;
 uniform vec3 uColor;
 varying vec3 vX;
-varying float vWave;
+varying float vHigh;
 uniform vec2 uShown;
+${WAVE_GLSL}
 ${SPIRAL_NOISE}
 /** How far out each of the four arms has come with so many levels, 0 to 1: every level carries
  *  one of them a piece on. The first level carries two of them out of the stars. */
 vec4 reached(float level) {
   vec4 turn = 0.25 * (level - vec4(0.0, 1.0, 2.0, 3.0)), pieces = max(vec4(0.0), floor(turn) + smoothstep(0.75, 1.0, fract(turn)) + 1.0);
-  return sqrt((pieces + 7.0) / ${f((TOP.gas + 1) / 4 + 7)}) * min(pieces, 1.0) * min(level, 1.0);
+  return sqrt((pieces + 1.0) / ${f((TOP.gas + 1) / 4 + 1)}) * min(pieces, 1.0) * min(level, 1.0);
 }
 void main() {
   float r = length(vX.xy), L = log(r), a = atan(vX.y, vX.x);
@@ -67,11 +69,18 @@ void main() {
   // its new end most.
   vec4 end = reached(uShown.x), old = reached(uShown.y), there = 1.0 - smoothstep(end - 0.24, end, along);
   there *= there * (1.0 + smoothstep(0.0, 0.01, end - old) * (0.8 + 1.7 * smoothstep(old - 0.2, old, along)));
-  float threads = spiralNoise(L, a, 2.8, 4.0, 1.6, vec2(0.2, 0.6)).r;
+  // Broad threads, and fine ones within them. Outward the fine ones are what is left, and more
+  // and more of the gas is torn away between them.
+  float far_ = smoothstep(5.6, 9.5, r), bent = L + 0.05 * (cloud.r - 0.5);
+  float threads = spiralNoise(L, a, 2.8, 4.0, 1.6, vec2(0.2, 0.6)).r, fine = spiralNoise(bent, a, 2.8, 11.0, 5.0, vec2(0.7, 0.3)).r;
+  float torn = 0.65 * spiralNoise(bent, a, 2.8, 6.0, 2.2, vec2(0.45, 0.15)).b + 0.35 * texture2D(uNoise, vX.xy * 0.29 + 0.4).b;
+  threads = mix(threads, 0.35 * threads + 0.75 * fine, 0.45 + 0.45 * far_);
+  float holes = mix(1.0, smoothstep(0.3, 0.75, 0.6 * torn + 0.4 * fine + 0.12), far_);
   // Brightest where the arm's stars end, and thinner and thinner outward.
   float thin = smoothstep(${f(FROM)}, 6.0, r) * exp(-(r - 6.0) * 0.2) * (1.0 - smoothstep(10.6, 12.0, r));
-  float gas = dot(arms, there) * (0.15 + 1.6 * threads * threads) * (0.45 + 0.9 * cloud.r);
-  gl_FragColor = vec4(uColor * gas * thin * vX.z * (1.0 + 1.5 * vWave), 1.0);
+  float gas = dot(arms, there) * (0.12 + 1.75 * threads * threads) * (0.45 + 0.9 * cloud.r) * holes;
+  float wave = waveAt(vec3(vX.x, vHigh, vX.y), 0.9 * (threads - 0.5));
+  gl_FragColor = vec4(uColor * gas * thin * vX.z * (1.0 + 1.5 * wave), 1.0);
 }`;
 
 export function createOuterGas(shared: Shared): Part {

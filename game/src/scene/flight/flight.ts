@@ -235,6 +235,7 @@ export class CenterFlight {
     this.trip = null;
     atTheCenter.pace = atTheCenter.outside = 1;
     atTheCenter.flying = false;
+    atTheCenter.eye = null;
     atTheHole.places = null;
     const own = this.starsOfT5();
     if (own) own.visible = true;
@@ -292,6 +293,7 @@ export class CenterFlight {
     camera.near = Math.min(live.near, distance / 8);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    atTheCenter.eye = trip.still ? null : camera;
 
     // ── what is lit there ──
     // T5 dims as its bright middle comes to fill the window, like a room the eye gets used to,
