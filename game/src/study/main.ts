@@ -33,7 +33,7 @@ import { createTapping, type Levels } from './tapping'; // tap
 import { play } from './tapTrial'; // tap
 import { createTidal } from './tidal';
 import { seenPast, veils } from './veil';
-import * as WAYS from './ways'; // ways
+import * as WAYS from '../scene/moves/ways'; // ways
 
 const KPC = 1.63, V = THREE.Vector3;
 const q = new URLSearchParams(location.search);
