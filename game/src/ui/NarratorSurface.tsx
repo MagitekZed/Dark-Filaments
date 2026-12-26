@@ -101,7 +101,8 @@ function around(of: string): Parameters<typeof placeLine>[1] {
 export function NarratorSurface() {
   const [said, setSaid] = useState<Said | null>(null);
   useEffect(() => {
-    const narrator = new Narrator(setSaid);
+    const show = (now: Said | null) => { setSaid(now); useStore.setState({ speaking: now?.of ?? '' }); };
+    const narrator = new Narrator(show);
     const look = () => narrator.setPresent(document.visibilityState === 'visible' && !useStore.getState().activeModal);
     const touched = () => narrator.touched();
     look();
@@ -111,6 +112,7 @@ export function NarratorSurface() {
     window.addEventListener('keydown', touched);
     return () => {
       narrator.stop();
+      show(null);
       modals();
       document.removeEventListener('visibilitychange', look);
       window.removeEventListener('pointerdown', touched);

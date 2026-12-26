@@ -7,6 +7,8 @@ import type { NarratorMemory } from '../engine';
 
 export interface NarratorSlice {
   narrator: NarratorMemory;
+  /** What the line on the screen speaks of, or ''. Not saved. */
+  speaking: string;
   /** Without a memory: a new universe, or a save from before there was one. What is not as
    *  this version writes it is left out. */
   setNarrator(memory?: NarratorMemory): void;
@@ -16,6 +18,7 @@ const listed = <T>(all: readonly T[] | undefined, fits: (one: T) => boolean): T[
 
 export const createNarratorSlice: StateCreator<NarratorSlice, [], [], NarratorSlice> = (set) => ({
   narrator: { due: [], quiet: [] },
+  speaking: '',
 
   setNarrator(memory) {
     const due = listed(memory?.due, (line) => typeof line?.of === 'string' && typeof line.level === 'number');

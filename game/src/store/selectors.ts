@@ -46,8 +46,9 @@ export const selectConsolidation = (s: GameStore): { value: number; threshold: n
 
 export const selectAffordable = (s: GameStore): string[] => s.snapshot?.affordable ?? [];
 
-/** Something is within reach that has never been bought. */
-export const selectSomethingNew = (s: GameStore): boolean => !!s.snapshot?.affordable.some((name) => !s.snapshot!.levels[name]);
+/** Something in the list (ui/useCards.ts) is within reach that has never been bought. */
+export const selectSomethingNew = (s: GameStore, cards: readonly string[]): boolean =>
+  !!s.snapshot?.affordable.some((name) => !s.snapshot!.levels[name] && cards.includes(name));
 
 /** Going on from T1 now would leave something there that could still be bought. */
 export const selectLeavesSomethingInT1 = (s: GameStore): boolean =>

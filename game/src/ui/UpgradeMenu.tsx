@@ -4,7 +4,8 @@
 // Lists the CURRENT tier's upgrades in UPGRADES array order (author-curated by
 // narrative position, matching gameplay-design §3). NO sort controls, no filter,
 // no best-buy reordering — the prose-first rule forbids player-facing sort. At its
-// top stands the name of the place, and nowhere else in the game.
+// top stands the name of the place, and nowhere else in the game. In T6 the list grows:
+// `cards` says which have come (useCards.ts), each at its own place.
 //
 // The scene stays in use beside it: the menu says how much of the window it takes
 // (menuCover), and what it would cover of the chrome steps aside. Only the phone's list moves
@@ -14,6 +15,7 @@
 // Object/array selectors via useShallow (Zustand v5 guard).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { TIERS, UPGRADES, upgradesForTier } from '../engine';
 import { useStore } from '../store';
@@ -21,15 +23,16 @@ import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
 import { NO_COVER } from '../store/uiSlice';
 import { onPull } from '../scene/feedback/pullEvents';
 import { useFlight } from '../scene/flight/flightState';
+import { prefersReducedMotion } from '../scene/stage/reducedMotion';
 import { UpgradeCard } from './UpgradeCard';
 
 // Taps closer together than this are one run of tapping.
 const PAUSE_MS = 400;
-// A finished card shrinks once the hand has rested this long.
+// A finished card shrinks, and a new one comes, once the hand has rested this long.
 const RESTED_MS = 1200;
-// The cards below it take this long to move up (chrome.css), and a tap on its way
+// The cards below take this long to move up (chrome.css) or down, and a tap on its way
 // meanwhile, or right after, was aimed at what was there before.
-const MOVES_MS = 450 + 300;
+const SLIDES_MS = 450, MOVES_MS = SLIDES_MS + 300;
 // After this the closed menu is out of sight (chrome.css: 360 ms).
 const GONE_MS = 400;
 
@@ -55,7 +58,20 @@ function useMenuCover(menuOpen: boolean) {
   return menu;
 }
 
-export function UpgradeMenu() {
+type Places = ReadonlyMap<Element, DOMRect>;
+const placesIn = (list: HTMLElement): Places => new Map([...list.children].map((card) => [card, card.getBoundingClientRect()]));
+
+/** A new card fades in, and those it has pushed on slide there from where they were. */
+function slideFrom(before: Places, list: HTMLElement): void {
+  const timing = { duration: SLIDES_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
+  for (const [card, { x, y }] of placesIn(list)) {
+    const was = before.get(card);
+    if (!was) card.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+    else if ((was.x !== x || was.y !== y) && !prefersReducedMotion()) card.animate([{ transform: `translate(${was.x - x}px, ${was.y - y}px)` }, { transform: 'none' }], timing);
+  }
+}
+
+export function UpgradeMenu({ cards }: { cards: readonly string[] }) {
   // For a flight to the center of T5 it steps aside, and is back afterwards.
   const flying = useFlight((s) => s.stage !== null);
   const menuOpen = useStore((s) => s.menuOpen) && !flying;
@@ -63,42 +79,38 @@ export function UpgradeMenu() {
   const levels = useStore(useShallow(selectLevels));
   const affordable = useStore(useShallow(selectAffordable));
   const menu = useMenuCover(menuOpen);
-  const cards = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
-  // Consolidate closes it, and the list it leaves with is still the old tier's.
-  const [listed, setListed] = useState(tierNow);
-  useEffect(() => {
-    const wait = window.setTimeout(() => setListed(tierNow), menuOpen ? 0 : GONE_MS);
-    return () => window.clearTimeout(wait);
-  }, [tierNow, menuOpen]);
-  const tier = menuOpen ? tierNow : listed;
-
-  // Current-tier slate, in UPGRADES order. upgradesForTier preserves array
-  // order, so the curated narrative ordering is intact.
-  const slate = useMemo(() => upgradesForTier(UPGRADES, tier), [tier]);
-
-  // Finished cards shrink, all at once, when no tap has come for a while. Out of sight
-  // they need not wait.
-  const finished = slate.filter((u) => (levels[u.name] ?? 0) >= u.maxLevels).map((u) => u.name).join();
-  const [small, setSmall] = useState('');
+  // What it lists: which cards of which tier, and which of them have shrunk. New cards come
+  // and finished ones shrink, all at once, when no tap has come for a while. Out of sight they
+  // need not wait. Consolidate closes the menu, and what it leaves with is still the old tier's.
+  const there = cards.join();
+  const finished = cards.filter((name) => (levels[name] ?? 0) >= UPGRADES.find((u) => u.name === name)!.maxLevels).join();
+  const [listed, setListed] = useState({ tier: tierNow, there, small: '', seen: menuOpen });
   const [taps, setTaps] = useState(0);
-  const moved = useRef({ until: 0, from: new Map<Element, DOMRect>() });
+  const moved = useRef<{ until: number; from: Places }>({ until: 0, from: new Map() });
   useEffect(() => {
-    if (small === finished) return;
+    if (listed.tier === tierNow && listed.there === there && listed.small === finished && listed.seen === menuOpen) return;
+    const inView = menuOpen && listed.seen && listed.tier === tierNow;
     const wait = window.setTimeout(() => {
-      if (menuOpen) {
-        const from = new Map([...cards.current!.children].map((card) => [card, card.getBoundingClientRect()]));
-        moved.current = { until: performance.now() + MOVES_MS, from };
-      }
-      setSmall(finished);
-    }, menuOpen ? RESTED_MS : PAUSE_MS);
+      const from = placesIn(list.current!);
+      if (inView) moved.current = { until: performance.now() + MOVES_MS, from };
+      flushSync(() => setListed({ tier: tierNow, there, small: finished, seen: menuOpen }));
+      if (inView) slideFrom(from, list.current!);
+    }, inView ? RESTED_MS : menuOpen ? 0 : GONE_MS);
     return () => window.clearTimeout(wait);
-  }, [small, finished, menuOpen, taps]);
+  }, [listed, tierNow, there, finished, menuOpen, taps]);
+
+  // In UPGRADES order, which upgradesForTier keeps, so the author's order is intact.
+  const slate = useMemo(() => {
+    const names = listed.there.split(',');
+    return upgradesForTier(UPGRADES, listed.tier).filter((u) => names.includes(u.name));
+  }, [listed]);
 
   // Taps nobody meant for a card buy nothing:
   // - The menu rises under the finger that opened it. Until the tapping pauses once,
   //   nothing is bought: a double tap on Upgrades is not a purchase.
-  // - While cards move up, a tap counts only for a card that was under it before, too.
+  // - While cards move up or down, a tap counts only for a card that was under it before, too.
   // - After a flight it comes back by itself, maybe under a finger that taps the scene.
   //   Then that tapping has to come to a longer pause.
   const lastTap = useRef(-Infinity), pause = useRef(PAUSE_MS), onScene = useRef(-Infinity);
@@ -122,8 +134,9 @@ export function UpgradeMenu() {
     lastTap.current = stillOpening ? e.timeStamp : -Infinity;
     if (!stillOpening) pause.current = PAUSE_MS;
     const card = (e.target as Element).closest('.dfui-card');
-    const was = card && e.timeStamp < moved.current.until ? moved.current.from.get(card) : undefined;
-    const slidUnder = was && (e.clientY < was.top || e.clientY > was.bottom);
+    const was = card && moved.current.from.get(card);
+    const slidUnder = card && e.timeStamp < moved.current.until
+      && !(was && e.clientY >= was.top && e.clientY <= was.bottom && e.clientX >= was.left && e.clientX <= was.right);
     if (stillOpening || slidUnder) e.stopPropagation();
   };
 
@@ -138,15 +151,15 @@ export function UpgradeMenu() {
       onClickCapture={stopStrayTaps}
     >
       {/* Keyed by tier so a new tier's list opens at its top, not where the last one was left. */}
-      <div key={tier} ref={cards} className="dfui-menu-cards">
-        <h2 className="dfui-menu-place">{TIERS[tier]?.name}</h2>
+      <div key={listed.tier} ref={list} className="dfui-menu-cards">
+        <h2 className="dfui-menu-place">{TIERS[listed.tier]?.name}</h2>
         {slate.map((u) => (
           <UpgradeCard
             key={u.name}
             upgrade={u}
             level={levels[u.name] ?? 0}
             affordable={affordable.includes(u.name)}
-            small={small.split(',').includes(u.name)}
+            small={listed.small.split(',').includes(u.name)}
           />
         ))}
       </div>

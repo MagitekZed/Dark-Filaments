@@ -15,8 +15,9 @@ import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
 import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
+import { stillTrue } from './cards';
 import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
-import { QUIET_LINES, RETURN_LINES } from './quietLines';
+import { QUIET_LINES, quietAfter, RETURN_LINES } from './quietLines';
 import { NEW_VISIT_AFTER_MS } from './visit';
 
 export interface Said {
@@ -136,15 +137,16 @@ export class Narrator {
   }
 
   private makesWay(said: Said, line: DueLine): boolean {
-    if (line.of === ARRIVAL) return true;
+    if (line.of === ARRIVAL || !stillTrue(said.of, storeApi.getState().snapshot?.levels ?? {})) return true;
     return UNASKED.includes(said.of) && said.leaves !== MAKES_WAY_MS && !this.mustWait(line);
   }
 
   private readonly next = (): void => {
     this.clear();
     this.end();
-    // A save can hold lines this version has no words for.
-    if (!storeApi.getState().narrator.due.every(wordsOf)) this.keep(({ due }) => ({ due: due.filter(wordsOf) }));
+    // A save can hold lines this version has no words for, and one can have stopped being true.
+    const { levels } = storeApi.getState().snapshot ?? {}, holds = (d: DueLine) => wordsOf(d) && stillTrue(d.of, levels ?? {});
+    if (!storeApi.getState().narrator.due.every(holds)) this.keep(({ due }) => ({ due: due.filter(holds) }));
     const { narrator } = storeApi.getState();
     if (!narrator.due.some((d) => d.of === OF_THE_EARTH)) this.waitsSince = 0;
     const line = this.greeting ? undefined : narrator.due.find((d) => !this.mustWait(d));
@@ -214,7 +216,7 @@ export class Narrator {
     const still = now - this.lastTouch;
     if (now - this.lastEvent < QUIET_FOR || still < HANDS_STILL_FOR || still > SEEN_WITHIN) return;
     const tier = snapshot?.currentTier ?? 0, lines = this.quietLines[tier] ?? [];
-    const numbers = lines.map((_, i) => `${tier}.${i + 1}`), next = numbers.findIndex((n) => !narrator.quiet.includes(n));
+    const numbers = lines.map((_, i) => `${tier}.${i + 1}`), next = numbers.findIndex((n) => !narrator.quiet.includes(n) && !quietAfter(n, snapshot?.levels ?? {}));
     if (next < 0) return;
     this.spokeUnasked = true;
     this.speak(lines[next], QUIET, ({ quiet }) => ({ quiet: [...quiet, numbers[next]] }));

@@ -1,0 +1,43 @@
+// ui/cards.ts — which cards of the tier are in the list. PURE. Unit-tested in
+// src/test/engine/cards.test.ts.
+//
+// The engine says which cards have come (the snapshot's `open`). Around Andromeda the list also
+// waits for the narrator, because "we" changes there: before it our galaxy, after it all of them.
+//   Before: what is said of the first five cards is true only until Andromeda is bought. Its
+//   card comes once those lines have been read.
+//   After: what lies beyond comes when the view has crossed and the line of Andromeda can have
+//   been read.
+// Nobody may wait for ever because of this, so it ends by itself after a while (useCards.ts).
+
+import { UPGRADES, upgradesForTier } from '../engine';
+import type { DueLine } from '../engine';
+import { ANDROMEDA_CARD, type MoveName } from '../scene/moves/moveState';
+
+const T6 = upgradesForTier(UPGRADES, 6), at = T6.findIndex((u) => u.name === ANDROMEDA_CARD);
+/** What Andromeda waits for in the engine: the first five cards. */
+const BEFORE = [...T6[at].after!, ...T6[at].begun!];
+const BEYOND = T6.slice(at + 1).map((u) => u.name);
+
+type Levels = Readonly<Record<string, number>>;
+
+/** Whether the line of a card may still be spoken. Only the dev tools can buy Andromeda while
+ *  one of the first five is still due. */
+export const stillTrue = (of: string, levels: Levels): boolean => !levels[ANDROMEDA_CARD] || !BEFORE.includes(of);
+
+/** What the narrator is at: the lines not heard yet, and what the one on the screen is of. */
+export interface Telling {
+  due: readonly DueLine[];
+  speaking: string;
+  move: MoveName | null;
+}
+
+/** Of the cards that have come, those the list shows, in the same order. */
+export function cardsThere(open: readonly string[], levels: Levels, { due, speaking, move }: Telling): string[] {
+  const unheard = (names: readonly string[]) => due.some((line) => names.includes(line.of));
+  const waits = (name: string): boolean => {
+    if (levels[name]) return false;
+    if (name === ANDROMEDA_CARD) return unheard(BEFORE) || BEFORE.includes(speaking);
+    return BEYOND.includes(name) && (move !== null || unheard([ANDROMEDA_CARD]));
+  };
+  return open.filter((name) => !waits(name));
+}

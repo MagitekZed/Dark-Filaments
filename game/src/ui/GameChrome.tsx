@@ -47,6 +47,7 @@ import { UpgradeMenu } from './UpgradeMenu';
 import { stopHeldKeys } from './heldKeys';
 import { NarratorSurface } from './NarratorSurface';
 import { useAtRest } from './useAtRest';
+import { useCards } from './useCards';
 import './chrome.css';
 
 const ONBOARDING_TAP_BREATHE = 3;
@@ -57,7 +58,8 @@ const MENU_MOVES_MS = 500;
 export function GameChrome({ begins }: { begins: boolean }) {
   const menuOpen = useStore((s) => s.menuOpen);
   const cover = useStore((s) => s.menuCover);
-  const somethingNew = useStore(selectSomethingNew);
+  const cards = useCards();
+  const somethingNew = useStore((s) => selectSomethingNew(s, cards));
   const { ready } = useStore(useShallow(selectConsolidation));
   const newUniverse = useStore(
     (s) => s.snapshot?.currentTier === 1 && Object.values(s.snapshot.levels).every((level) => level === 0),
@@ -142,7 +144,7 @@ export function GameChrome({ begins }: { begins: boolean }) {
         {/* Where to tap, for a player who never has. No word: the first tap says it. */}
         {notBegun && <div className="dfui-first-cue" />}
 
-        <UpgradeMenu />
+        <UpgradeMenu cards={cards} />
       </div>
 
       <NarratorSurface />

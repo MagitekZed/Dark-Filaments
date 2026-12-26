@@ -130,9 +130,13 @@ describe('what the narrator knows of the picture', () => {
 describe('something new', () => {
   const store = (affordable: string[], levels: Record<string, number>) => ({ snapshot: { affordable, levels } }) as unknown as GameStore;
   it('is within reach only if it was never bought', () => {
-    expect(selectSomethingNew(store([], { 'Solar Wind': 0 }))).toBe(false);
-    expect(selectSomethingNew(store(['Solar Wind'], { 'Solar Wind': 0 }))).toBe(true);
-    expect(selectSomethingNew(store(['Solar Wind'], { 'Solar Wind': 1, Heliopause: 0 }))).toBe(false);
-    expect(selectSomethingNew({ snapshot: null } as GameStore)).toBe(false);
+    const cards = ['Solar Wind', 'Heliopause'];
+    expect(selectSomethingNew(store([], { 'Solar Wind': 0 }), cards)).toBe(false);
+    expect(selectSomethingNew(store(['Solar Wind'], { 'Solar Wind': 0 }), cards)).toBe(true);
+    expect(selectSomethingNew(store(['Solar Wind'], { 'Solar Wind': 1, Heliopause: 0 }), cards)).toBe(false);
+    expect(selectSomethingNew({ snapshot: null } as GameStore, cards)).toBe(false);
+  });
+  it('is within reach only if its card is in the list', () => {
+    expect(selectSomethingNew(store(['Andromeda'], { Andromeda: 0 }), ['Dwarf Galaxies'])).toBe(false);
   });
 });
