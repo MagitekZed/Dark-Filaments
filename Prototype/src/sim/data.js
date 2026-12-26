@@ -855,7 +855,7 @@
     // + 20 (Triangulum) + 4 × 5 (Council of Giants) = 97.65625 = 1.0 × 2.5^5.
     //
     // The bonuses of T1 to T5 do not raise what these cards give (sameForAll). The list comes in
-    // two parts, before and after Andromeda (after, begun). Council of Giants gives nothing here;
+    // four steps (after, begun). Council of Giants gives nothing here;
     // its synergy goes to one card of T7 and is added with T7.
     { name: "Local Group Coupling", tier: 6, initCost: 300000000000, costGrowth: 1.30, maxLevels: 9, consolidation: 0,
       baseMps: 0, addMps: 0, selfMps: 1.0,

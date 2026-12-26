@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.12 · Last updated 2026-12-26**
+**Version 0.13 · Last updated 2026-12-26**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.12 (current)** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
+- **0.13 (current)** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
+- **0.12** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
 - **0.11** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
 - **0.10** — 2026-12-25: T6 points to its new plan.
 - **0.9** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
@@ -49,7 +50,7 @@ The game draws everything itself, with its own shaders, without photos or painte
 
 - **T4** is full and colorful and stays as it is. Almost nothing in its picture is black.
 - **T5** is calm: pale gold, soft blue and a wide black sky, even when everything is bought.
-- **T6, the high point,** is fuller, brighter and more colorful than T4. No single color is saved for it; it has the most of everything at once.
+- **T6, the high point,** is more colorful than T4 and in the end a little brighter: two great galaxies with dark between them, not a picture that fills every corner. No single color is saved for it.
 - **From T7 on** the picture empties and its color goes, until T11 is almost all black. In which order the colors leave is an [open point](open-points-t6-to-t11.md).
 
 **Light.** The sun of T1 is the brightest single thing in the game, and its glow never hides what stands next to it. T6 may have more light in all, but not one brighter thing.
@@ -261,21 +262,25 @@ What strengthens a tap shows in it: with each level of Galactic Coupling the wav
 
 A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last one a little, and all of them share one amount of light. T5 answers more quietly than T4, most of all at the bar and the center. With less movement set no wave runs: the place and what is around it light up.
 
-### Tiers 6 to 11 — notes for the planning step
-
-T6 to T11 are planned together on paper after T5. What follows are the older ideas for their pictures, to start from. What is certain: T6 is fuller, brighter and more colorful than T4; from T7 on the picture empties; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
-
 ### Tier 6 — Local Group *(the high point; gets the most work)*
-*How it will look is worked out in [the plan for T6](t6-design-plan.md), which the owner said yes to on 2026-12-26. The two moves are built; for the rest the lines below are the old idea.*
+*Built, and still closed to normal play. Why it is as it is, how bright and how colorful it was measured to be, and what every level brings: [the plan for T6](t6-design-plan.md), §2 to §5.*
+
+**Scene:** two places for the eye, days in each. *Beside Andromeda:* it fills about half the window, a cream-white heart in dusty gold, dark lanes, and one ring of blue-white star clouds with pink in it. Ours is small and whole across from it, just as the player left it in T5, and Triangulum stands pale in the corner. *Between the others,* once Andromeda is bought: Andromeda on one side, Triangulum on the other, ours between them, and four galaxies that are not ours far behind. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
+
+**What one buys** opens out of what stood there pale, or comes where nothing was: torn clouds of hydrogen, thin gas in a very dark blue, single stars that flare up in Andromeda, the two Clouds, eight small galaxies, the strands of the Magellanic Stream; after the crossing Triangulum in blue and pink, its great cloud NGC 604, nine golden streams of single stars, and the four far galaxies. Triangulum opens from the middle outward. When it is nearly open its light goes out to the others.
+
+**Tap reactivity** (*Gather*): nothing moves, and hardly any light is added. The touched place lights up in its own way, the light runs through its galaxy, crosses the dark, and one galaxy after another answers in its own color, the nearest first. Each level of Local Group Coupling lets one more answer. After the crossing the touched place lights a second time, about five seconds later: the answers have come back. All taps share one amount of light. With less movement set the place and all that answer come up together.
 
 **The two moves** (`game/src/scene/moves`), the longest of the game. What happens at which second is in §4 of the plan. The dev panel starts both at any time and can change how long they take.
 
 - *The arrival from T5, 46 seconds.* It sets out from where T5 is seen from at that moment, and no picture gives way to another: our galaxy goes on turning as it did and shrinks, with everything the player has built. If the game was closed before the line could be read, the next visit comes out of the dark at second 10, where ours hangs alone in the black.
 - *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda.
-- Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
+- Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. While Settings is open it stands still. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
 - *With less movement set* they are three still pictures and two (§12). Chosen on the way, it leaves out the rest.
 
-**Scene:** Andromeda, the Milky Way and Triangulum, plus dozens of smaller galaxies, close enough together to fill the picture. The camera can see them all at once. Each one is a real galaxy with its own shape and colors, smaller than the one in T5. Faint threads of gas run between them.
+### Tiers 7 to 11 — notes for the planning step
+
+T7 to T11 are planned together on paper after T6. What follows are the older ideas for their pictures, to start from. What is certain: the picture empties from T7 on; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
 
 ### Tier 7 — Galactic Cluster
 **Scene:** A thousand galaxies as bright points in a roughly spherical swarm. The larger ones near the camera can still be seen as spirals; far ones are only points with a soft glow. Wisps of gas hang between the groups.
@@ -380,6 +385,7 @@ Afterwards the menu is back as it was, and sells nothing to someone who is still
 - **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line that scrolls away with the cards. It stands nowhere else.
 - **A card** shows four things: name, level and cost in one row, one factual sentence below. Where they do not fit, level and cost go under the name together. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
 - **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
+- **In T6 the list grows** in four steps ([gameplay-design.md](gameplay-design.md) §3). A new card fades in at its place, a moment after the last tap in the menu. If its name and price would be out of sight, the list slides just far enough to show them. (The sliding waits for the owner's word.)
 - Only the upgrades of the current tier are in it. What was not bought before a tier-up is gone for good.
 
 ### Something new within reach
@@ -442,7 +448,7 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 
 **Lines stand still.** Only the small word at a tap drifts. A line moves only if the window changes or the menu opens or closes while it is there: on a phone with the picture, on a wide window only to get out of the way of the column and of what steps beside it.
 
-**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one. The lines of the two moves in T6 have places made for them, because their pictures are always the same.
+**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one. In the last view of T6 no line covers our galaxy, which is so small there that it would be gone. Beside the numbers at the top a line keeps 40 px away, or its rows would read on from them. The lines of the two moves in T6 have places made for them, because their pictures are always the same.
 
 ### Kinds of lines
 

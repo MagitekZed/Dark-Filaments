@@ -855,7 +855,7 @@ export const UPGRADES: Upgrade[] = [
   // + 20 (Triangulum) + 4 × 5 (Council of Giants) = 97.65625 = 1.0 × 2.5^5.
   //
   // The bonuses of T1 to T5 do not raise what these cards give (sameForAll). The list comes in
-  // two parts, before and after Andromeda (after, begun). Council of Giants gives nothing here;
+  // four steps (after, begun). Council of Giants gives nothing here;
   // its synergy goes to one card of T7 and is added with T7.
   { name: "Local Group Coupling", tier: 6, initCost: 300000000000, costGrowth: 1.30, maxLevels: 9, consolidation: 0,
     baseMps: 0, addMps: 0, selfMps: 1.0,
@@ -1091,15 +1091,15 @@ export const DEFAULT_PARAMS: Params = {
 //   v4 lineage for the calibration tool; the two diverge here deliberately.
 export const SAVE_VERSION = 5;
 
+/** The game is finished up to this tier: normal play ends there, with a full line and no button,
+ *  also if later tiers have cards already. The dev panel can go on (Params.unfinishedToo). */
+export const LAST_FINISHED_TIER = 5;
+
 // Tier metadata (scaffold plan §4.7) — NEW structure layered over the existing
 // data, not a data-model change. Reads the same tier numbers the engine uses so
 // the scene registry and chrome can resolve a tier name without hardcoding.
 // (Tier 8/9 display names read from the renumber bullets in CLAUDE.md; flagged
 // for §1 cross-check during scene work — not load-bearing for the engine port.)
-/** The game is finished up to this tier: normal play ends there, with a full line and no button,
- *  also if later tiers have cards already. The dev panel can go on (Params.unfinishedToo). */
-export const LAST_FINISHED_TIER = 5;
-
 export const TIERS: Record<number, TierMeta> = {
   1: { name: 'Solar System',          act: 1, peak: false },
   2: { name: 'Stellar Neighborhood',  act: 1, peak: false },

@@ -1,10 +1,10 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is still being built and closed for normal play. **T7 to T11** are old notes, not plans.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T11** are old notes, not plans.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.13 · Last updated 2026-12-26**
+**Version 0.14 · Last updated 2026-12-26**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 
 ## Changelog
 
-- **0.13 (current)** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
+- **0.14 (current)** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. No numbers changed.
+- **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 - **0.12** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
 - **0.11** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
 - **0.10** — 2026-12-24: the notes on T5's upgrades fit its new lines and its picture (§3, Tier 5; §6). No numbers changed.
@@ -553,7 +554,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 
 ### Tier 6 — Local Group *(the high point)*
 
-*Upgrades, numbers and lines are in the game since 2026-12-26. The picture, the two camera moves and the tap are still being built, so normal play ends with T5 for now. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
+*Upgrades, numbers, lines, the picture, both camera moves and the tap are in the game since 2026-12-26. Still missing: a test on a real phone, the science glossary and the sound. Until then normal play ends with T5, and the dev panel opens T6. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
 
 There is another like us. Our galaxy hangs small and whole across from Andromeda, and the player lives beside Andromeda for days. When it is bought, the view goes past it once and stays on the other side. Until then "we" is our galaxy, from then on all of them. After T6 there are no new kinds of upgrades and no extras.
 
@@ -573,7 +574,7 @@ There is another like us. Our galaxy hangs small and whole across from Andromeda
 
 **Progress line:** 7.65625 + 20 + 30 + 20 + 20 = **97.65625** = 1.0 × 2.5⁵. The extras add nothing.
 
-**Real things, one per level.** Dwarf Galaxies: NGC 147, Antlia II, Fornax, Cassiopeia II, NGC 185, Andromeda IX, Andromeda XXII, Messier 32. Tidal Streams: Stream D, the richer part of Stream C, Eastern Shelf, Western Shelf, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Council of Giants: NGC 4945, Centaurus A, Circinus, Messier 83.
+**Real things, one per level.** Dwarf Galaxies: NGC 147, Antlia II, Fornax, Cassiopeia II, NGC 185, Andromeda IX, Andromeda XXII, Messier 32. Tidal Streams: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Council of Giants: NGC 4945, Centaurus A, Circinus, Messier 83.
 
 #### What is new in T6
 
@@ -739,7 +740,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 
 ## 8. What Is Still Missing
 
-- The picture, the two camera moves, the tap and the sound of T6
+- For T6: a test on a real phone, its part of the science glossary, and the sound
 - Upgrades and numbers for T7 to T11, after they are planned
 
 ---

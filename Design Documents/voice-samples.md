@@ -4,7 +4,7 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.10 · Last updated 2026-12-24**
+**Version 0.12 · Last updated 2026-12-26**
 
 The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 

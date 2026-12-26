@@ -33,7 +33,7 @@ Until the crossing "we" is our galaxy. From then on it is all of them.
 | **Beside Andromeda** | the first four fifths of the tier for those who buy only what is needed | Andromeda fills about half the window, ours is small across from it, Triangulum pale in the corner |
 | **Between the others** | from the crossing on | Andromeda on one side, Triangulum on the other, ours between them, four far galaxies behind it |
 
-The two resting places are almost the same for every window; the place across the dark, which is only passed through, differs more. A phone and a wide window differ mostly in how the view is rolled and how wide it is, so what stands above one another on a phone stands side by side on a wide window. On a wide window the last view is chosen so that Triangulum's middle and NGC 604 stand left of the open list; on windows narrower than about 1,500 points the pink cloud lies under the list's edge, and in the first view the first cloud of hydrogen does. The picture shows through there, but weakly. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
+The two resting places are almost the same for every window; the place across the dark, which is only passed through, differs more. A phone and a wide window differ mostly in how the view is rolled and how wide it is, so what stands above one another on a phone stands side by side on a wide window. On a wide window the last view is chosen so that Triangulum's middle and NGC 604 stand left of the open list; on windows narrower than about 1,500 points the pink cloud lies under the list's edge, and in the first view so do most of the clouds of hydrogen: on a window of 1,280 points the first five and the seventh. The picture shows through there, but weakly. On a phone the last view is chosen so that NGC 604 stands just under the numbers at the top. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
 
 ### How full it is
 
@@ -76,7 +76,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 | 5 | **Dwarf Galaxies** | mass per second | 8 | 2.5 each | One real small galaxy per level, each with its own look |
 | 6 | **Magellanic Stream** (extra) | pulls by itself | 3 | | Bridge, Stream, Leading Arm: pale strands from the Clouds around our galaxy |
 | 7 | **Andromeda** | all steady mass per second x 1.15, old and new, but not the pulls | 1 | 30 | **The crossing** |
-| 8 | **Triangulum** | mass per second | 1 | 20 | The pale galaxy opens in blue and pink |
+| 8 | **Triangulum** | mass per second | 1 | 20 | The pale galaxy opens in blue and pink. When it is nearly open its light goes out to the others, and they answer |
 | 9 | **NGC 604** (extra) | steady mass and mass per tap x 1.1, so the pulls too | 1 | | The great pink cloud in Triangulum lights up |
 | 10 | **Tidal Streams** (extra) | mass per second | 9 | | One real golden stream of stars per level, eight at Andromeda and one at Triangulum |
 | 11 | **Council of Giants** | opens the way out | 4 | 5 each | Four large galaxies far behind us: NGC 4945, Centaurus A, Circinus, Messier 83. Each changes about a thousandth of the picture; the line carries them |
@@ -88,13 +88,15 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 3. **Triangulum** and **Tidal Streams** come after the crossing.
 4. **NGC 604** and **Council of Giants** come after Triangulum.
 
+When a new card comes below the edge of the open list, the list slides up just far enough to show its name and price, once the hand has rested. Otherwise the tier can look finished on a phone right after the crossing. (Built after the first check of the game, and still to be confirmed by the owner.)
+
 Nothing in the game says what a card waits for. Whoever never buys one of the first three cards waits for Andromeda in vain; they are the cheapest in the list, so this should hardly happen.
 
 *Why.* No price can keep Triangulum for the last picture. Without this rule more than 90 percent of those who buy only what is needed, and all of those who buy everything, open it before the crossing, and then nothing is left to rise afterwards. It also leaves more time at the top: about 24 instead of 18 to 23 hours for those who buy only what is needed, 63 instead of 55 for everything, 37 instead of 11 for those who buy all extras first.
 
 **The eight small galaxies:** NGC 147 first, because it stands in free sky in the first view and shows best what the line says; then from us toward Andromeda: Antlia II, Fornax, Cassiopeia II, NGC 185, Andromeda IX, Andromeda XXII, Messier 32.
 
-**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Western Shelf, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes; four well-known ones fall outside it.
+**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes. Four well-known ones fall outside it, and the Western Shelf lies over Andromeda's gold, where nobody could see it. *Stream B* stands in its place since the first check of the game. It is real and large, but its edge is hard to tell: only its two ends, its width and its color are published.
 
 **Names that go.** *Galactic Cluster* is an old word for an open star cluster. *Velocity Dispersion* is already used in T3. The number *fifty-four galaxies* is out of date: about 130 are known.
 
@@ -131,7 +133,7 @@ What was bought in T5 shrinks with our galaxy and stays around it, its bent ligh
 
 Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5. The new cards appear when the crossing is over and its line could be read. Taps go on giving mass during both moves, but nothing answers them.
 
-**The screen meanwhile.** As on T5's flight everything else dims. The open menu steps aside and comes back as it was. The progress line shrinks to the left between seconds 32 and 46 of the arrival, while the view goes on to Andromeda. Neither move can be cut short.
+**The screen meanwhile.** As on T5's flight everything else dims. The open menu steps aside and comes back as it was. The progress line shrinks to the left between seconds 32 and 46 of the arrival, while the view goes on to Andromeda. Neither move can be cut short. While Settings is open a move stands still, as it does while the page is hidden.
 
 **Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest.
 
@@ -155,7 +157,7 @@ A tap adds almost no light of its own. What is there shines more, in its own col
 - **Each level of Local Group Coupling lets one more galaxy answer:** first the large ones, then the Clouds, then the eight small ones. Those not bought yet answer as the pale spots they are.
 - **What is touched answers in its own way.** In Andromeda's gold a star flares as a nova. Its ring lights for a stretch. Its dust gets darker, and the stars beside it light. A pink cloud in Triangulum glows deep pink. In the Large Cloud the Tarantula lights. In the dark, torn gas glows for a moment, always the same piece at the same place. The four far galaxies brighten, but nobody answers them.
 - **Beside T4:** at the finger it is about as strong on a phone and weaker on a wide window. A single tap lights about as much of the picture, fast tapping clearly less. It reaches the farthest of all tiers and lasts the longest.
-- **Fast tapping adds nothing up.** All taps share one amount of light; a new wave leaves at most every 0.4 seconds. Hardly more than a fifth of the picture is ever lit. Tested with up to forty taps a second: no spot flashes more than twice a second.
+- **Fast tapping adds nothing up.** All taps share one amount of light; a new wave leaves at most every 0.4 seconds. Hardly more than a fifth of the picture is ever lit: fast tapping on the middle of Andromeda or Triangulum reaches 20 percent on a wide window, a single tap on ours 22 for a moment, everything on a phone less. Tested with up to forty taps a second: no spot flashes more than twice a second.
 - **Less movement:** no light on its way. The touched place and all that answer come up together, softly.
 
 This is where the tap of the whole game is strongest. In T7 it can stay as it is, and one day one answer does not come.
@@ -285,7 +287,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts` goes to 6, or the word *Gather* stands at every tap.
 - A line in two breaths, and `ONE_SHOT_NAMES` for Magellanic Clouds, Dwarf Galaxies, Andromeda, Triangulum, NGC 604 and Council of Giants (a test asks for these six).
 - The two first quiet lines are left out after the crossing.
-- Places of the lines on a phone in the last view: in the trial those of Tidal Streams and Council of Giants stand on Triangulum, too far from what they speak of.
+- Places of the lines on a phone in the last view: in the trial those of Tidal Streams and Council of Giants stand on Triangulum, too far from what they speak of. (Done: in the last view no line covers our galaxy, and these two stand in the dark beside it.)
 
 **Scene**
 
@@ -363,7 +365,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
-- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and the first cloud of hydrogen come up under the edge of the open list.
+- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list.
 - How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does.
 
@@ -373,5 +375,6 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** first check of T6 in the game. Stream B in place of the Western Shelf (§3), the last view on a phone a little lower (§2), a list that slides to new cards (§3), the measured light of taps (§5).
 - **2026-12-26:** the owner said yes to all eight questions in §13. T5's three new numbers are in the game.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

@@ -155,6 +155,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
   - T6's scene contains T5's picture, so only that one scene is drawn, from the first frame on. T5 stays on stage until the view rests, because the galaxy turns as it does there and the move sets out from T5's camera, which goes on swaying. That way neither place nor speed jumps.
   - A move that is asked for later (`askFor`: the dev panel, or a game that was closed on the way) has no T5. The arrival then comes out of the dark. The crossing waits until the scene has been there for a second and a half.
   - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
+  - While Settings is open a move stands still, as it does while the page is hidden. Its line, cut off meanwhile, comes again on the way.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
 - **Before the engine has said which tier it is,** T1 stands in for it on stage. The canvas is black until then, or T1's sun would flash up whenever a later tier is opened.
 - **The tap.** `tapFind.ts` finds what is touched, `tapping.ts` lights it and lets the others answer, `tapLight.ts` is their GLSL.
@@ -640,7 +641,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### Numbers and texts
 
-1. **Its upgrades** in `engine/data.ts`, and the same ones in `Prototype/src/sim/data.js`: the parity tests compare the two word for word. The purchase line is `desc`; an upgrade with a line for each level has `descByLevel`. Add the tier to `TIERS_IMPLEMENTED` in `engine/runner.ts` and in the prototype's `runner.js`. *Consolidate* is offered in the tier before as soon as this one has upgrades.
+1. **Its upgrades** in `engine/data.ts`, and the same ones in `Prototype/src/sim/data.js`: the parity tests compare the two word for word. The purchase line is `desc`; an upgrade with a line for each level has `descByLevel`. Add the tier to `TIERS_IMPLEMENTED` in `engine/runner.ts` and in the prototype's `runner.js`. *Consolidate* is offered in the tier before once `LAST_FINISHED_TIER` in `engine/data.ts` names this one, and that comes last. Until then *Consolidate at the end of T…* in the dev panel lets one through.
 2. **Its arrival line** in `ui/narratorLines.ts`, its **quiet lines** in `ui/quietLines.ts` (spoken in the order in which they stand there), its **card texts** in `ui/clinicalDescriptions.ts`.
 
 ### The scene
@@ -651,7 +652,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 6. **Its named one-shots** in `ONE_SHOT_NAMES` (`hooks/oneShotReconcile.ts`).
 7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
 8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view above the open list of a phone. The column of a wide window moves nothing.
-9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off.
+9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off, `KEPT` what they must not cover.
 10. **Taps** that answer to what they touch: a `touches.ts` of its own, on top of `feedback/touch.ts` and `feedback/mote.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
 
 ### Rules for whatever is drawn
@@ -679,7 +680,7 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 ### Still to come
 
-- The numbers of T6 to T11 (`sim-tuner`, with the tool in `Prototype/`)
+- The numbers of T7 to T11 (`sim-tuner`, with the tool in `Prototype/`)
 - The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
 - Sound: `store/audioSlice.ts` holds mute and volume, and nothing plays yet
 - The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it
