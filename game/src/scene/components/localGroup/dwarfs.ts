@@ -1,6 +1,6 @@
 // localGroup/dwarfs.ts — Dwarf Galaxies: eight real small galaxies, one for each level. All of them are
-// old and golden in truth; what tells them apart is shape, size, how crowded they are and what is in them.
-// Before it is bought each is a single pale point, and it opens out of that point.
+// mostly old and golden in truth; what tells them apart is shape, size, how crowded they are and what is
+// in them. Before it is bought each is a single pale point, and it opens out of that point.
 //
 // They are drawn about twelve times larger than life, the smallest ones more, or nobody could see them.
 
