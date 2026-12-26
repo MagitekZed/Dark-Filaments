@@ -140,7 +140,7 @@ export function createFountain(shared: Shared): Part {
     aFoot: { size: 4, values: foot }, aOver: { size: 4, values: over }, aStrand: { size: 4, values: strand }, aClock: { size: 3, values: clock },
   }), m), ORDER.fountain);
   return {
-    object: shop.group, goesWith: 'disc', dispose: shop.dispose,
+    object: shop.group, goesWith: 'disc', round: uRound, dispose: shop.dispose,
     update({ dt, look, still }) {
       setShown(uShown, look.fountain);
       uStill.value = still ? 1 : 0;

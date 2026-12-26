@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { ARM, armDensity } from '../arm/armMath';
 import { HII } from '../arm/armBuffers';
+import { picker, PointTable } from '../pointTable';
 import { gaussian, seeded } from '../seeded';
 import {
   alongT4, ARM_ENDS, ARM_THINS, DISC, discLight, farDensity, mainArmPoint, MINOR, minorArmPoint, minorDensity, radiusFromT4, smoothstep, spurRadius, type Spot,
@@ -11,42 +12,6 @@ import {
 
 const TAU = Math.PI * 2;
 type Rand = () => number;
-
-const parsed = new Map<string, THREE.Color>();
-function linear(color: string): THREE.Color {
-  let c = parsed.get(color);
-  if (!c) parsed.set(color, (c = new THREE.Color(color)));
-  return c;
-}
-
-/** Collects points, then becomes a geometry. */
-class Table {
-  private readonly at: number[] = [];
-  private readonly col: number[] = [];
-  private readonly size: number[] = [];
-  add(p: Spot, color: string, bright: number, size: number): void {
-    const c = linear(color);
-    this.at.push(p.x, p.y, p.z);
-    this.col.push(c.r * bright, c.g * bright, c.b * bright);
-    this.size.push(size);
-  }
-  geometry(): THREE.BufferGeometry {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.at), 3));
-    g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(this.col), 3));
-    g.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(this.size), 1));
-    return g;
-  }
-}
-
-const picker = (rand: Rand) => (table: ReadonlyArray<readonly [number, string]>): string => {
-  let r = rand();
-  for (const [share, color] of table) {
-    if (r < share) return color;
-    r -= share;
-  }
-  return table[table.length - 1][1];
-};
 
 /** A radius drawn so that light per area follows `weight`. */
 function radius(rand: Rand, from: number, to: number, weight: (r: number) => number, top: number): number {
@@ -65,7 +30,7 @@ function armWeight(arm: number, r: number): number {
 
 /** Fine old stars over the whole disc, following its light. */
 function discStars(count: number): THREE.BufferGeometry {
-  const rand = seeded(301), pick = picker(rand), t = new Table();
+  const rand = seeded(301), pick = picker(rand), t = new PointTable();
   for (let i = 0; i < count; i++) {
     const r = radius(rand, 0.2, DISC.end, discLight, 1.0), a = rand() * TAU;
     const color = r < 2.4
@@ -79,7 +44,7 @@ function discStars(count: number): THREE.BufferGeometry {
 /** The arms' stars on one side of the dust: mostly young and pale blue, crowded
  *  toward the outer side, with older ones spread wider. */
 function armStars(count: number, above: boolean): THREE.BufferGeometry {
-  const rand = seeded(above ? 311 : 313), pick = picker(rand), t = new Table();
+  const rand = seeded(above ? 311 : 313), pick = picker(rand), t = new PointTable();
   for (let i = 0; i < count; i++) {
     const arm = rand() < 0.54 ? 0 : 1;
     const r = radius(rand, 2, ARM_ENDS[arm], (x) => armWeight(arm, x), 1.05);
@@ -96,7 +61,7 @@ function armStars(count: number, above: boolean): THREE.BufferGeometry {
 
 /** Young stars of the two broken arms. */
 function minorStars(count: number): THREE.BufferGeometry {
-  const rand = seeded(315), pick = picker(rand), t = new Table();
+  const rand = seeded(315), pick = picker(rand), t = new PointTable();
   for (let i = 0; i < count; i++) {
     const which = rand() < 0.62 ? 0 : 1, { from, to } = MINOR[which];
     const r = radius(rand, from, to, (x) => 0.12 + minorDensity(which, x), 5.8);
@@ -112,7 +77,7 @@ export interface PinkRegion { x: number; z: number; size: number }
 /** Star clouds and pink nebulae, in the two arms, the broken arms and stray spots
  *  between. All lie downstream of the dust, so they are drawn over it. */
 function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeometry; pink: PinkRegion[] } {
-  const rand = seeded(317), pick = picker(rand), stars = new Table(), glows = new Table(), pink: PinkRegion[] = [];
+  const rand = seeded(317), pick = picker(rand), stars = new PointTable(), glows = new PointTable(), pink: PinkRegion[] = [];
 
   // Very uneven: a few great star clouds, many small knots.
   const knot = (p: Spot, size: number, dim: number) => {
@@ -190,7 +155,7 @@ function youngClusters(): { stars: THREE.BufferGeometry; glows: THREE.BufferGeom
 /** Star formation picks up again where the bar ends: a small bright cluster at each
  *  tip. Arrives with the bar. */
 function barTips(): THREE.BufferGeometry {
-  const rand = seeded(331), t = new Table();
+  const rand = seeded(331), t = new PointTable();
   for (const arm of [0, 1]) {
     for (let i = 0; i < 8; i++) {
       const p = mainArmPoint(arm, 2.06 + rand() * 0.42, 0.05 + gaussian(rand) * 0.45, 0.03);
@@ -206,7 +171,7 @@ function barTips(): THREE.BufferGeometry {
 
 /** Pink beads strung on the nuclear ring. */
 function ringBeads(): THREE.BufferGeometry {
-  const rand = seeded(337), t = new Table();
+  const rand = seeded(337), t = new PointTable();
   for (let i = 0; i < 9; i++) {
     const a = ((i + rand() * 0.6) / 9) * TAU, r = 0.3 + gaussian(rand) * 0.012;
     t.add({ x: r * Math.cos(a), y: 0.01, z: r * Math.sin(a) }, '#ff7fa6', 0.55 + rand() * 0.4, 0.05 + rand() * 0.02);
@@ -217,7 +182,7 @@ function ringBeads(): THREE.BufferGeometry {
 /** Stars of the bulge and bar on one side of the dust, in blob coordinates (see
  *  VS_CORE_POINT). `share` is each blob's share of the light. */
 export function coreStars(count: number, above: boolean, share: readonly number[]): THREE.BufferGeometry {
-  const rand = seeded(above ? 347 : 349), pick = picker(rand), t = new Table(), blob = new Float32Array(count);
+  const rand = seeded(above ? 347 : 349), pick = picker(rand), t = new PointTable(), blob = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     let left = rand(), b = 0;
     while (b < share.length - 1 && left > share[b]) left -= share[b++];
@@ -234,7 +199,7 @@ export function coreStars(count: number, above: boolean, share: readonly number[
 /** The Globular Cluster of T4, seen from here: a soft ball, crowded in its middle, and the few of
  *  its stars that stand clear of it. Around the origin: it drifts. */
 export function globularCluster(): { stars: THREE.BufferGeometry; glow: THREE.BufferGeometry } {
-  const rand = seeded(367), pick = picker(rand), stars = new Table(), glow = new Table(), middle = { x: 0, y: 0, z: 0 };
+  const rand = seeded(367), pick = picker(rand), stars = new PointTable(), glow = new PointTable(), middle = { x: 0, y: 0, z: 0 };
   glow.add(middle, '#ffe2b8', 0.75, 0.17);
   glow.add(middle, '#fff0d8', 1.5, 0.08);
   for (let i = 0; i < 60; i++) {
@@ -247,7 +212,7 @@ export function globularCluster(): { stars: THREE.BufferGeometry; glow: THREE.Bu
 /** Sagittarius B2 as T4 left it: a dark cloud, or it would be lost against the bulge, and in it
  *  a pink region like the others, a little redder. */
 export function sagittariusB2(at: Spot): { cloud: THREE.BufferGeometry; fires: THREE.BufferGeometry } {
-  const rand = seeded(373), cloud = new Table(), fires = new Table();
+  const rand = seeded(373), cloud = new PointTable(), fires = new PointTable();
   const around = (far: number): Spot => ({ x: at.x + gaussian(rand) * far, y: at.y + gaussian(rand) * far * 0.4, z: at.z + gaussian(rand) * far });
   for (let i = 0; i < 6; i++) cloud.add(around(0.06), '#aebfcd', 0.36, 0.18 + 0.14 * rand());
   fires.add(at, '#ff4070', 0.2, 0.26);

@@ -211,7 +211,7 @@ export class CenterFlight {
       const now = restless(inward, seen, live.aspect) + restless(outward, seen, live.aspect) + stillThere(there, seen, live.aspect);
       if (now < least) [best, least] = [ahead, now];
     }
-    galaxy.skipAhead(best);
+    galaxy.circled.value += best;
   }
 
   private starsOfT5() {

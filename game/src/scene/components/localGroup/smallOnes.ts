@@ -1,9 +1,13 @@
-// study/table.ts — the small members of the Local Group: longitude, latitude, distance from the sun in kpc,
-// half-light radius in kpc, how long to wide, mass in stars, what kind, and to whom they belong.
-// From the Local Volume Database (Pace 2025, arXiv 2411.07424), as collected for the plan of T6.
+// localGroup/smallOnes.ts — the small members of the Local Group. PURE.
+//
+// From the Local Volume Database (Pace 2025, arXiv 2411.07424).
 
-export type Row = readonly [name: string, l: number, b: number, d: number, half: number, ratio: number, stars: number, kind: 'old' | 'mixed' | 'young', group: string];
-export const SMALL: readonly Row[] = [
+import type { Host } from './places';
+
+/** Longitude, latitude and distance from the sun (kpc), half-light radius (kpc), how round it is, how many
+ *  suns its stars weigh, what kind they are, and to whom it belongs. */
+type Row = readonly [name: string, l: number, b: number, d: number, half: number, ratio: number, suns: number, kind: 'old' | 'mixed' | 'young', host: Host];
+const ROWS: readonly Row[] = [
   ['Sagittarius Dwarf', 5.66, -14.38, 26.3, 2.63, 0.36, 43000000, 'old', 'ours'],
   ['Fornax Dwarf', 237.25, -65.66, 142.56, 0.825, 0.71, 39000000, 'old', 'ours'],
   ['Leo I', 225.98, 49.11, 258.23, 0.274, 0.7, 9100000, 'old', 'ours'],
@@ -62,3 +66,6 @@ export const SMALL: readonly Row[] = [
   ['Sextans A', 246.15, 39.88, 1406.05, 1.01, 0.83, 85000000, 'young', 'edge'],
   ['Sextans B', 233.2, 43.78, 1393.16, 0.43, 0.69, 100000000, 'young', 'edge'],
 ];
+export const SMALL = ROWS.map(([name, l, b, d, half, ratio, suns, kind, host]) => ({ name, from: { l, b, d }, half, ratio, suns, kind, host }));
+export type Small = (typeof SMALL)[number];
+export const smallOne = (name: string): Small => SMALL.find((s) => s.name === name)!;

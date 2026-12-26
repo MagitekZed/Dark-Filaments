@@ -2,7 +2,7 @@
 //
 // Every part is built once at full size, and every piece of it knows with which level it
 // comes. Owning more only moves the numbers below. Bar Structure and Sagittarius A* are not
-// among them: components/Galaxy.tsx.
+// among them: home.ts.
 //
 // Unit-tested in src/test/engine/t5_look.test.ts.
 
@@ -93,5 +93,10 @@ export class T5Shown {
     }
     this.aims = aims;
     this.begun = true;
+  }
+
+  /** As much is there as with that other one, this very moment. */
+  follow({ look }: T5Shown): void {
+    for (const part of PARTS) Object.assign(this.look[part], look[part]);
   }
 }

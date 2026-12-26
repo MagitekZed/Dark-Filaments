@@ -29,7 +29,7 @@ export interface TapFrame extends PartFrame {
 /** What createGalaxy.ts needs to show it. */
 export interface TapLight {
   answers: DiscAnswers;
-  uniforms: Record<'uWave' | 'uWaveFront' | 'uPlace' | 'uAnswers', THREE.IUniform>;
+  uniforms: Record<'uWave' | 'uWaveFront' | 'uWaveMost' | 'uPlace' | 'uAnswers', THREE.IUniform>;
 }
 
 export interface Tap {
@@ -37,6 +37,10 @@ export interface Tap {
   /** @param eye the camera T5 is drawn with at that moment */
   touch(tap: PullEvent, eye: THREE.PerspectiveCamera, width: number, height: number): void;
   update(frame: TapFrame): void;
+  /** Everything answers as brightly as with that other one, this very moment. */
+  follow(other: Tap): void;
+  /** Per part around the disc, how bright its lights are. */
+  lit: ReadonlyArray<readonly number[] | undefined>;
 }
 
 /** Of a wave's light, what a tap beside the disc sends through it. */
@@ -89,8 +93,21 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
     return best;
   };
 
+  const uniforms = { uWave: shared.uWave, uWaveFront: shared.uWaveFront, uWaveMost: shared.uWaveMost, uPlace: { value: answers.places }, uAnswers };
   return {
-    light: { answers, uniforms: { uWave: shared.uWave, uWaveFront: shared.uWaveFront, uPlace: { value: answers.places }, uAnswers } },
+    light: { answers, uniforms },
+    get lit() {
+      return parts.map((p) => p.touch?.lit.value);
+    },
+    follow({ light, lit: theirs }) {
+      const now = light.uniforms;
+      uniforms.uWave.value.forEach((wave, i) => wave.copy(now.uWave.value[i]));
+      uniforms.uPlace.value.forEach((place, i) => place.copy(now.uPlace.value[i]));
+      waves.front.copy(now.uWaveFront.value);
+      uAnswers.value = now.uAnswers.value;
+      answers.follow(light.answers);
+      parts.forEach(({ touch }, of) => touch?.lit.value.forEach((_, i, own) => { own[i] = theirs[of]![i]; }));
+    },
     touch({ screenX: x, screenY: y, touch: finger }, eye, width, height) {
       if (!now) return;
       const { look, disc, sceneClock } = now, under = new UnderFinger<never>(eye, width, height, x, y, finger), hit = inTheDisc(under.ray);

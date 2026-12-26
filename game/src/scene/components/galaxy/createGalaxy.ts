@@ -96,8 +96,8 @@ export interface Galaxy {
   group: THREE.Group;
   /** Where the stars around the center will be in so many seconds. */
   circling(inSeconds: number): THREE.Vector3[];
-  /** Moves them on. Only while they are not lit. */
-  skipAhead(seconds: number): void;
+  /** For how many seconds they have gone round. */
+  circled: { value: number };
   update(frame: { dt: number; sceneClock: number; look: GalaxyLook; bufferHeight: number }): void;
   dispose(): void;
 }
@@ -193,8 +193,7 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   near.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(orbits.flatMap(() => [2.2, 3.6, 7])), 3));
   near.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(orbits.map(() => 0.08)), 1));
   points('sagittarius-a-star', 7, near, sgrA);
-  const star = new THREE.Vector3();
-  let clock = 0;
+  const star = new THREE.Vector3(), circled = { value: 0 };
 
   // ── what was built in T4, still in its place ──
   type Light = readonly [color: readonly number[], size: number];
@@ -259,8 +258,8 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
 
   return {
     group,
-    circling: (inSeconds) => orbits.map((o) => onOrbit(o, clock + inSeconds, new THREE.Vector3())),
-    skipAhead: (seconds) => { clock += seconds; },
+    circling: (inSeconds) => orbits.map((o) => onOrbit(o, circled.value + inSeconds, new THREE.Vector3())),
+    circled,
     update({ dt, sceneClock, look, bufferHeight }) {
       halfHeight.value = bufferHeight / 2;
       apply(look);
@@ -268,9 +267,9 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
       nucleus.value = look.nucleus * wavering(sceneClock) * (1 + 0.35 * answers.center.value);
       const g = inGalaxy(globularAt(sceneClock));
       for (const part of cluster) part.position.set(g.x, g.y, g.z);
-      clock += dt;
+      circled.value += dt;
       if (look.sgrA <= 0) return;
-      orbits.forEach((o, i) => at.setXYZ(i, ...onOrbit(o, clock, star).toArray()));
+      orbits.forEach((o, i) => at.setXYZ(i, ...onOrbit(o, circled.value, star).toArray()));
       at.needsUpdate = true;
     },
     dispose() {

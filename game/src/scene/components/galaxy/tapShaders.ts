@@ -19,6 +19,7 @@ const f = (x: number) => x.toFixed(6);
 export const WAVE_GLSL = /* glsl */ `
 uniform vec4 uWave[${WAVES}];
 uniform vec3 uWaveFront;
+uniform float uWaveMost;
 /** The light of the waves there. ragged: so far, in units, this place is out of step. */
 float waveAt(vec3 p, float ragged) {
   float light = 0.0;
@@ -28,7 +29,7 @@ float waveAt(vec3 p, float ragged) {
     d /= d > 0.0 ? uWaveFront.x : uWaveFront.y;
     light += uWave[i].w * (exp(-d * d) + uWaveFront.z * exp(-e * e));
   }
-  return min(light, 1.0);
+  return min(light, uWaveMost);
 }
 float waveAt(vec3 p) { return waveAt(p, 0.0); }
 `;
