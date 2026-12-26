@@ -1,6 +1,6 @@
 # Tier 6: Local Group, the high point
 
-> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, but the tier stays closed to normal play. A test on a real phone, the science glossary and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
+> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, but the tier stays closed to normal play. A test on a real phone and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
 
 The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an exception, §13 says so.
 
@@ -96,7 +96,7 @@ Nothing in the game says what a card waits for. Whoever never buys one of the fi
 
 **The eight small galaxies:** NGC 147 first, because it stands in free sky in the first view and shows best what the line says; then from us toward Andromeda: Antlia II, Fornax, Cassiopeia II, NGC 185, Andromeda IX, Andromeda XXII, Messier 32.
 
-**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes. Four well-known ones fall outside it, and the Western Shelf lies over Andromeda's gold, where nobody could see it. *Stream B* stands in its place since the first check of the game. It is real and large, but its edge is hard to tell: only its two ends, its width and its color are published.
+**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes. Four well-known ones fall outside it, and the Western Shelf lies over Andromeda's gold, where nobody could see it. *Stream B* stands in its place since the first check of the game. It is real and large, but its edge is hard to tell: only its two ends, its middle, its width and its color are published. Two of the nine are not small galaxies drawn out: the Triangulum Stream is made of Triangulum's own stars, the North-East Structure most probably of Andromeda's (§12).
 
 **Names that go.** *Galactic Cluster* is an old word for an open star cluster. *Velocity Dispersion* is already used in T3. The number *fifty-four galaxies* is out of date: about 130 are known.
 
@@ -319,10 +319,19 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 ## 12. Facts, and how sure they are
 
-- **Checked in December 2026,** each with its source in the text file: the size of the group, Andromeda's approach at about 110 kilometers a second, the gas around Andromeda out to nearly two million light-years, the first visit of the Magellanic Clouds, the ring of large galaxies twelve million light-years out.
-- **Argued:** the mass of the group. Most new work says about 2.5 to 3.3 trillion suns; the method that uses only the fall of Andromeda says about 5. No text names a number.
-- **Papers of December 2026** have not been reviewed yet. The texts use only their size of the group, the speed of Andromeda, and that the two come near for the first time.
-- **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (nobody knows it), and the place of single gas clouds.
+Every line, card text and quiet line and what the picture claims were checked against the newest papers on 2026-12-26. The facts with their sources are in the [science glossary](science-glossary.md): T6, the eight small galaxies, the nine streams, the four giants, and precision risks 7 to 13.
+
+- **Sure:** the size of the group and its more than a hundred members, Andromeda's approach at about 110 kilometers a second, the gas around Andromeda out to nearly two million light-years, novae about once a week, the light and the size of NGC 604, how faint the streams are, and which small galaxy belongs to whom (Andromeda XXII to Triangulum: probably).
+- **Two lines were corrected.** Magellanic Clouds: "As a pair, the two Clouds came nearest to us", because the Small Cloud goes round the Large one and by itself still comes nearer. Triangulum: "About a third" of its disk is gas, not "More than a third"; the best values give 34 to 39 percent, its measurers say a third.
+- **Argued, and worded so that it stays true:** the first visit of the Clouds ("probably"), whether our gas reaches as far as Andromeda's ("if"), and the mass of the group. Most new work says about 2.5 to 3.2 trillion suns; the method that uses only the fall of Andromeda says about 5. No text names a number.
+- **Argued, and worded more firmly than that:** that the two Clouds passed through each other (the leading view; that they came very close is certain), and that Andromeda is the largest of the group (in stars and in size it is, in weight perhaps not).
+- **The ring of giants** was found again in 2024 by another method, but without two of its twelve: Maffei 1 and 2 stand farther off than was thought. None of the four in the picture is touched by that. Whether it is more than chance nobody knows.
+- **Open for the owner: the trillion stars.** The card of Andromeda and the last quiet line use NASA's number. By the weight of Andromeda's stars there are about 270 to 410 billion of them, and hardly 600 billion in the whole group (own calculation).
+- **Open for the owner: the North-East Structure,** the sixth stream. Most now take it for a piece of Andromeda's own disc that was thrown out, while the card says "stripped from smaller galaxies".
+- **Papers of December 2026** have mostly not been reviewed yet. No text rests on one alone.
+- **The streams lie where they are.** Laid over the published map again, all eight that are on it run inside its outlines. Stream B runs between its two published ends; how far away it is nobody has measured. Two studies take it for a part of what the Giant Stellar Stream's galaxy left behind.
+- **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky.
+- **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (hardly known), and how far each cloud of hydrogen stands beside its line.
 
 ---
 
@@ -366,7 +375,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list.
-- How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
+- How far each cloud of hydrogen stands beside its true line is chosen, four of the nine stand nearer to Triangulum than they do (§12), and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does.
 
 **Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
@@ -375,6 +384,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).
 - **2026-12-26:** first check of T6 in the game. Stream B in place of the Western Shelf (§3), the last view on a phone a little lower (§2), a list that slides to new cards (§3), the measured light of taps (§5).
 - **2026-12-26:** the owner said yes to all eight questions in §13. T5's three new numbers are in the game.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

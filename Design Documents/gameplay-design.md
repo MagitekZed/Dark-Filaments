@@ -21,7 +21,7 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 | T3 | Dwarf Spheroidal | **~10⁵-10⁷ M☉** (anchor ~10⁶·⁵) | Draco (~2×10⁷ M☉ virial), Ursa Minor (~2×10⁷), Sculptor (~3×10⁶), Sextans (~5×10⁶) — local-group dwarf spheroidals, dark-matter-dominated (Draco mass-to-light ~440) | **Added 2026-05-13 afternoon reshape.** Fills the 10⁵-10⁷ M☉ gap between Stellar Neighborhood (10³) and Galactic Arm (10¹⁰). Physics: hierarchical structure formation via minor mergers — dSphs are the surviving fossils of the population the Milky Way's halo was built from. Narrative hook: "the dark matter we are embedded in has a name." Carries the first patient-universe return calendar slot (24-48h Engaged Comp). Sources: McConnachie 2012 (arXiv:1204.1562); Mateo 1998 ARA&A; Bullock & Boylan-Kolchin 2017 (arXiv:1707.04256); IAU morphological classification (de Vaucouleurs). |
 | T4 | Galactic Arm | **~10¹⁰ M☉** | Major spiral-arm stellar content (Milky Way ~6×10¹⁰ M☉ across 4 arms + disk) | Anchors the (formerly T3) tier-up line "Ten billion suns, quietly held." The 10³ → 10¹⁰ jump previously here is now split: 10³ (T2) → 10⁶·⁵ (T3 dSph) → 10¹⁰ (T4). The "ten billion suns" beat still lands off a 10³·⁵× jump from dSph — drama from named scale + quiet verb, not from absolute cliff size. |
 | T5 | Galaxy | **~10¹² M☉** | Milky Way / Andromeda virial mass incl. dark halo | L* spiral. Locked. |
-| T6 | Local Group | **~3×10¹² – 10¹³ M☉** | Local Group total mass 2×10¹² – 5×10¹² M☉ (median ~5.27×10¹² M☉) | **The high point.** After this tier there are no new kinds of upgrades and no extras. |
+| T6 | Local Group | **~3×10¹² – 10¹³ M☉** | Local Group total mass: most new work 2.5 to 3.2×10¹² M☉, from the fall of Andromeda alone about 5×10¹² ([glossary](science-glossary.md), T6) | **The high point.** After this tier there are no new kinds of upgrades and no extras. |
 | T7 | Galactic Cluster | **~10¹⁵ M☉** | Virgo Cluster ~1.2×10¹⁵; Coma ~5×10¹⁵ | Modeled on Virgo. Our own group is *not* falling into it; it is moving away ([open points](open-points-t6-to-t11.md)). |
 | T8 | Supercluster | **~10¹⁷ M☉** | Laniakea Supercluster ~10¹⁷ M☉ | Modeled on Laniakea, which is not held together and will come apart ([open points](open-points-t6-to-t11.md)). |
 | T9 | Filament | **~10¹⁸ M☉** | Individual cosmic filaments 10¹⁴-10¹⁵; Sloan Great Wall (filament complex) ~10¹⁷ | **INTERPRETATION:** target requires reading T9 as a filament *complex / wall* (Sloan-class scaled up), not a single filament. Individual-filament mass is 3-4 dex below the target. Sim-tuner should know this is doing load-bearing work; resist softening the target. |
@@ -36,7 +36,7 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 
 ## Changelog
 
-- **0.14 (current)** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. No numbers changed.
+- **0.14 (current)** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. Two of its lines are corrected after the facts were checked: Magellanic Clouds and Triangulum. No numbers changed.
 - **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 - **0.12** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
 - **0.11** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
@@ -554,7 +554,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 
 ### Tier 6 — Local Group *(the high point)*
 
-*Upgrades, numbers, lines, the picture, both camera moves and the tap are in the game since 2026-12-26. Still missing: a test on a real phone, the science glossary and the sound. Until then normal play ends with T5, and the dev panel opens T6. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
+*Upgrades, numbers, lines, the picture, both camera moves and the tap are in the game since 2026-12-26. Still missing: a test on a real phone and the sound. Until then normal play ends with T5, and the dev panel opens T6. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
 
 There is another like us. Our galaxy hangs small and whole across from Andromeda, and the player lives beside Andromeda for days. When it is bought, the view goes past it once and stays on the other side. Until then "we" is our galaxy, from then on all of them. After T6 there are no new kinds of upgrades and no extras.
 
@@ -740,7 +740,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 
 ## 8. What Is Still Missing
 
-- For T6: a test on a real phone, its part of the science glossary, and the sound
+- For T6: a test on a real phone, and the sound
 - Upgrades and numbers for T7 to T11, after they are planned
 
 ---
