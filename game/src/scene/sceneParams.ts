@@ -97,6 +97,17 @@ export interface SwayFraming {
   elevation: { degrees: number; seconds: number };
 }
 
+interface Bloom {
+  strength: number;
+  radius: number;
+  threshold: number;
+  /** For a tier whose glow comes from stars of a pixel or two: in a less sharp picture
+   *  (stage/sharpness.ts) they lose their highest light, and it has to begin earlier. */
+  earlier?: number;
+}
+/** Where bloom begins in a picture drawn at a share of its full width. */
+export const thresholdAt = ({ threshold, earlier = 0 }: Bloom, share: number): number => threshold - earlier * (1 - share) ** 2;
+
 export interface TierSceneParams {
   /** Initial camera position the CosmicCanvas seeds for this tier. */
   cameraPosition: [number, number, number];
@@ -122,8 +133,11 @@ export interface TierSceneParams {
   restingEye?: boolean;
   /** How far the camera sees, if not 1000 units. */
   cameraFar?: number;
+  /** Stars, gas and dust, and nothing with an edge. So it is drawn with one sample to a pixel
+   *  (stage/LayerPass.ts): the same picture for two thirds of the time. */
+  onlyLight?: boolean;
   /** Bloom rig parameters for this tier (the spike tuned these per scene). */
-  bloom: { strength: number; radius: number; threshold: number };
+  bloom: Bloom;
 }
 
 // ─── T5 Galaxy ──────────────────────────────────────────────────────────
@@ -188,7 +202,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       // a loop: a little further round, one looks straight along its bright head.
       initialAzimuth: 1.65,
     },
-    bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
+    bloom: { strength: 0.5, radius: 0.7, threshold: 0.46, earlier: 0.375 },
   },
   4: {
     // Above the arm, looking along it past the galactic center (origin), which sits
@@ -198,6 +212,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     // Seeded pose only: cameraSway takes over on the first frame.
     cameraPosition: [-0.5, 48, 72],
     cameraFov: 64.5,
+    onlyLight: true,
     cameraSway: {
       // Tall keeps the center above the open upgrade menu: the bulge and the named
       // structures are bought from it. Wide keeps it below the mass readout.
@@ -216,6 +231,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     // for the whole disc to fit.
     cameraPosition: [0, 5.3, -29.6],
     cameraFov: 52,
+    onlyLight: true,
     cameraSway: {
       tall: { position: [0, 5.3, -29.6], target: [0, 1.4, 0], fov: 52 },
       wide: { position: [0, 3.6, -19.7], target: [0, 0.6, 0], fov: 38 },
@@ -229,6 +245,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     cameraPosition: [81.52, 32.15, -19.83],
     cameraFov: 33.86,
     restingEye: true,
+    onlyLight: true,
     // Its sky is drawn 2400 units out.
     cameraFar: 6000,
     // T5's, from which the view comes over without a seam.

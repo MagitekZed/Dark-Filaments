@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DeepStarfield } from '../components/DeepStarfield';
+import { drawing } from '../stage/drawing';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { createArm, ARM_SAMPLES } from '../components/arm/createArm';
 import { consumePulls } from '../feedback/pullEvents';
@@ -50,7 +51,7 @@ export function T4GalacticArm() {
   const hydrated = useStore((s) => s.snapshot !== null);
   const plain = useStore((s) => s.plainTaps);
   const taps = useTapOwnership();
-  const { camera, size, gl } = useThree();
+  const { camera, size } = useThree();
 
   const arm = useMemo(() => createArm(), []);
   // Disposed a beat after unmounting. React's development double-mount unmounts
@@ -93,7 +94,7 @@ export function T4GalacticArm() {
     }
 
     const dt = Math.min(delta, MAX_DT);
-    arm.update({ dt, sceneClock: clock.elapsedTime, levels, bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio() });
+    arm.update({ dt, sceneClock: clock.elapsedTime, levels, bufferHeight: drawing.height, pixelRatio: drawing.ratio });
   });
 
   return (

@@ -97,8 +97,8 @@ export function SolarWind({ swell }: { swell: THREE.IUniform<number> }) {
     return { threads, lit, material: lightMaterial(VERT, THREAD_FRAG, { uThreads: threads, uLit: lit, uSwell: swell }) };
   }, [swell]);
 
-  useFrame(({ clock, gl }) => {
-    const now = solarNow(clock, gl), wind = now?.wind ?? 0;
+  useFrame(({ clock }) => {
+    const now = solarNow(clock), wind = now?.wind ?? 0;
     lit.value = now ? besideBelt(now) : 0;
     threads.value = wind > 0 ? threadsAt(wind) + 40 * Math.min(1, wind) : 0;
     if (geometry.current) geometry.current.instanceCount = Math.min(MOST, Math.ceil(threads.value));

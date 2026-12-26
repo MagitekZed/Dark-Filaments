@@ -34,17 +34,17 @@ const EMBER: Tint = { far: [1.70, 0.80, 0.28], near: [1.50, 1.00, 0.52] }, EMBER
 
 /** What T1 makes of a tap. */
 function useTaps() {
-  const clock = useThree((s) => s.clock), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene);
+  const clock = useThree((s) => s.clock), scene = useThree((s) => s.scene);
   const plain = useStore((s) => s.plainTaps);
   return useMemo(() => {
     if (plain) return {};
     const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) => {
-      const now = solarNow(clock, gl), swell = scene.userData.starSwell ?? 1;
+      const now = solarNow(clock), swell = scene.userData.starSwell ?? 1;
       const touch = now && whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, swell, now, t);
       return touch ? touched(touch, sunTurned(t), swell, t) : null;
     };
     const power = () => {
-      const now = solarNow(clock, gl), coupling = now?.coupling ?? 0, photons = now?.photons ?? 0;
+      const now = solarNow(clock), coupling = now?.coupling ?? 0, photons = now?.photons ?? 0;
       const strong = coupling / (coupling + HALF_AT);
       return {
         more: Math.round(9 * strong),
@@ -58,7 +58,7 @@ function useTaps() {
       };
     };
     return { answer, power, onLand: feedSun, softCapAlive: 260 };
-  }, [plain, clock, gl, scene]);
+  }, [plain, clock, scene]);
 }
 
 export function T1SolarSystem() {

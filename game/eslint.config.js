@@ -22,7 +22,7 @@ const engineForbiddenPatterns = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist', 'playwright-report', 'test-results', '.vite']),
+  globalIgnores(['dist', 'dist-trial', 'playwright-report', 'test-results', '.vite']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

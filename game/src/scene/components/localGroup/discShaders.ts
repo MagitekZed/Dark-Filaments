@@ -191,6 +191,7 @@ export const FS_CORE = /* glsl */ `
 varying vec3 vFrom, vP;
 uniform vec3 uSize[${BLOBS}], uCol[${BLOBS}];
 uniform vec2 uTurn[${BLOBS}];
+uniform int uBlobs;
 uniform float uGain, uMost, uOpen;
 uniform vec4 uTapHow;
 float upTo(float x) { return 1.0 / (1.0 + exp(clamp(-x * (1.5976 + 0.07056 * x * x), -40.0, 40.0))); }
@@ -200,7 +201,7 @@ void main() {
   float cut = -vFrom.y / (abs(dir.y) < 1e-4 ? 1e-4 : dir.y);
   if (cut < 0.0) cut = 1e4;
   vec3 c = vec3(0.0);
-  for (int i = 0; i < ${BLOBS}; i++) {
+  for (int i = 0; i < uBlobs; i++) {
     vec3 p = turned(vFrom, uTurn[i]) / uSize[i], d = turned(dir, uTurn[i]) / uSize[i];
     float dd = dot(d, d), pd = dot(p, d), nearest = -pd / dd;
     float light = exp(-0.5 * max(0.0, dot(p, p) - pd * pd / dd)) / (sqrt(dd) * uSize[i].y);

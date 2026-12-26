@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { noiseTexture } from '../components/arm/armTextures';
 import { seeded } from '../components/seeded';
+import { drawing } from '../stage/drawing';
 import { DIRECTIONS, EyeAt, lightPaths, PATHS, POINTS, type LightPaths } from './lightPaths';
 import * as G from './sightShaders';
 
@@ -85,6 +86,8 @@ const val = <T>(value: T): { value: T } => ({ value });
 
 /** Of the texture with the clouds. */
 const SKY_SIZE = 768;
+/** No star is drawn smaller, in pixels. */
+const LEAST_PX = 2.4;
 
 /** One frame of it. Lights are 0..1. */
 export interface View {
@@ -194,8 +197,8 @@ export function* createSight(): Generator<void, Sight> {
   const uSkyLight = val(0), uGasLight = val(0), uBefore = val(0), uSky = val(sky.texture);
   const sight = add(all, 100, new THREE.Mesh(square, material(G.FULL_SCREEN, G.FS_SIGHT, { uFrom, uRound, uUnproject: val(camera.projectionMatrixInverse), uLook, uDistance, uPixel, uSky, uGas: val(gas.texture), uSkyLight, uGasLight, uBefore }, THREE.SrcAlphaFactor)));
 
-  const bent = { uImages, uTurn, uEye, uBend: val(1) }, uStars = val(0), uPx = val(3);
-  const far = [0, 1].map((other) => add(all, 101, new THREE.Points(field, material(G.VS_FAR, G.FS_FAR, { ...bent, uSky, uGain: uStars, uPx, uOther: val(other) }, THREE.OneFactor))));
+  const bent = { uImages, uTurn, uEye, uBend: val(1) }, uStars = val(0), uPx = val(3), uSmallest = val(3);
+  const far = [0, 1].map((other) => add(all, 101, new THREE.Points(field, material(G.VS_FAR, G.FS_FAR, { ...bent, uSky, uGain: uStars, uPx: uSmallest, uOther: val(other) }, THREE.OneFactor))));
 
   // Each near star twice: on its own side of the hole and on the other.
   const quads = own(new THREE.InstancedBufferGeometry()), places = new THREE.InstancedBufferAttribute(new Float32Array(NEAR_STARS * 2 * 3), 3).setUsage(THREE.DynamicDrawUsage);
@@ -271,8 +274,10 @@ export function* createSight(): Generator<void, Sight> {
       uAs.value = view.near;
       uGlare.value = view.glare;
       uOthers.value = view.beyond;
-      uStars.value = view.stars;
-      uPx.value = Math.max(2.4, 0.0038 * Math.min(width, height));
+      // In a less sharp picture (stage/sharpness.ts) a star that would get too small dims instead.
+      uPx.value = Math.max(LEAST_PX, (0.0038 * Math.min(width, height)) / drawing.share) * drawing.share;
+      uSmallest.value = Math.max(LEAST_PX, uPx.value);
+      uStars.value = view.stars * (uPx.value / uSmallest.value) ** 2;
       far[0].visible = view.stars > 0;
       far[1].visible = view.stars > 0 && r < 3000;
       uSkyLight.value = view.sky;
