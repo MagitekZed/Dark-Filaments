@@ -28,8 +28,8 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
 import { eye, lookFrom, restEye, restingView } from './components/localGroup/onStage';
-import { useSceneLevels } from './hooks/useEngineScene';
-import { useMove, wanted } from './moves/moveState';
+import { useMove } from './moves/moveState';
+import { restingPlace } from './moves/owed';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { orbitPlace, orbitSpeed, pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
 
@@ -163,31 +163,21 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
 
 // ─── T6's two resting views ─────────────────────────────────────────────
 //
-// Beside Andromeda until it is owned, beyond it from then on (moves/ways.ts). The way from the one to the
-// other is a move, and whoever draws that has the camera meanwhile (localGroup/onStage.ts).
-
-/** Once Andromeda is bought its move is asked for. If nobody does so for this long there is none (the dev
- *  panel can own it without), and the view changes at once. */
-const ASKED_WITHIN = 0.3;
+// Beside Andromeda until the view has crossed over, beyond it from then on (moves/ways.ts). The way from the one to the
+// other is a move, which has the camera meanwhile (moves/moves.ts). Without one (the dev panel can own
+// Andromeda without having bought it) the view changes at once.
 
 export function RestingEye({ active }: { active: boolean }) {
   const { camera, size } = useThree();
-  const levels = useSceneLevels(), hydrated = useStore((s) => s.snapshot !== null);
-  const meant = useRef<{ place: typeof eye.place; for: number } | null>(null);
+  const hydrated = useStore((s) => s.snapshot !== null);
+  const here = useRef(false);
 
   useFrame((_state, delta) => {
     if (!hydrated) return;
-    // As long as the crossing is still to come the eye is where it begins, also if a save brought
-    // Andromeda along and it begins again.
-    const place = levels.Andromeda && wanted.move !== 'crossing' ? 'P2' : 'P1', now = meant.current;
-    if (now?.place !== place) {
-      if (!now || (place === 'P1' && !eye.taken)) restEye(place);
-      meant.current = { place, for: 0 };
-    } else if (now.for < ASKED_WITHIN) {
-      const begun = useMove.getState().move !== null || eye.taken;
-      now.for = begun ? Infinity : now.for + delta;
-      if (!begun && now.for >= ASKED_WITHIN && eye.place !== place) restEye(place);
-    }
+    // The end of the crossing the eye spends at rest, while its line is read.
+    const place = useMove.getState().move ? eye.place : restingPlace();
+    if (!here.current || eye.place !== place) restEye(place);
+    here.current = true;
     if (eye.taken || !active) return;
     eye.seconds += delta;
     lookFrom(camera as PerspectiveCamera, restingView(size.width / Math.max(1, size.height)));

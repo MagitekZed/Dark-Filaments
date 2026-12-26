@@ -12,13 +12,6 @@ import { ARRIVE, CROSS } from '../../scene/moves/ways';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
 
-// Until Andromeda is among the upgrades, one that stands in for it.
-vi.mock('../../engine', async (load) => {
-  const engine = await load<typeof import('../../engine')>(), desc = 'There is the galaxy we were. '.repeat(6).trim();
-  const known = engine.UPGRADES.some((u) => u.name === 'Andromeda');
-  return known ? engine : { ...engine, UPGRADES: [...engine.UPGRADES, { name: 'Andromeda', tier: 6, maxLevels: 1, desc }] };
-});
-
 const ARRIVED = { of: ARRIVAL, level: 6 }, CROSSED = { of: ANDROMEDA_CARD, level: 1 };
 const ARRIVAL_LINE = wordsOf(ARRIVED), CROSSING_LINE = wordsOf(CROSSED), OTHER = 'Dust Lane Density', OTHER_LINE = wordsOf({ of: OTHER, level: 1 });
 const QUIET = { 6: ['A made-up line.'] };

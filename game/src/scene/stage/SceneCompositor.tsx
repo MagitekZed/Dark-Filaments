@@ -1,6 +1,7 @@
 // scene/stage/SceneCompositor.tsx — draws the live layer(s) through one bloom
 // chain, and flies the camera from one to the other when a new tier's layer
-// arrives (the math is transitions/nestedMove.ts).
+// arrives (the math is transitions/nestedMove.ts). From T5 to T6 it goes another way, and
+// once more inside T6: moves/moves.ts.
 //
 // Takes over rendering from R3F (useFrame priority 1), after every rig and
 // component in the layers has had its turn this frame.
@@ -14,20 +15,18 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { LayerPass, type Draw } from './LayerPass';
 import { alignNested, BODY_NAME, NESTED_NAME, setPresence } from './nested';
 import { SKY_NAME } from './SkyBackdrop';
-import type { LayerHandles } from './TierLayer';
+import type { LayerHandles } from './layerHandle';
 import { sceneParamsForTier } from '../sceneParams';
 import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type Nesting, type Placement, type Pose } from '../transitions/nestedMove';
 import { nestingFor } from '../transitions/nestings';
 import { prefersReducedMotion } from './reducedMotion';
 import { RoomForMenu } from './room';
+import { WarmUp } from './warmUp';
 import { centerFlight } from '../flight';
+import { Moves } from '../moves/moves';
+import { TIER_OF_MOVES } from '../moves/moveState';
 
-// Before the move starts the incoming scene's shaders are compiled off the main
-// thread, then it is drawn unseen for a couple of frames to upload its buffers.
-// Otherwise the first visit to a tier opens with a freeze.
 const { lerp } = THREE.MathUtils;
-const WARMUP_FRAMES = 2;
-const COMPILE_TIMEOUT_MS = 3000;
 // A slow frame advances the move by at most this much: it slows, never skips.
 const MAX_STEP_SECONDS = 1 / 20;
 const REDUCED_MOTION_SECONDS = 2;
@@ -82,12 +81,9 @@ const OLD_SCENE_FAR = 8000;
 
 interface Move {
   incomingId: number;
-  compiled: boolean;
-  frames: number;
+  warmUp: WarmUp;
   seconds: number;
   total: number;
-  /** How much of the picture is the new tier's, 0 to 1. */
-  over: number;
   done: boolean;
   nesting: Nesting;
   /** null with reduced motion: a dissolve in which nothing moves. */
@@ -129,6 +125,10 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   );
 
   const moveRef = useRef<Move | null>(null);
+  /** During a tier-up, how much of the picture is the new tier's, 0 to 1. */
+  const overRef = useRef(0);
+  const moves = useMemo(() => new Moves(), []);
+  useEffect(() => () => moves.leave(), [moves]);
   const room = useMemo(() => new RoomForMenu(), []);
   const tmp = useMemo(
     () => ({
@@ -144,7 +144,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     const incoming = incomingId != null ? handles.get(incomingId) : undefined;
 
     const aspect = size.width / Math.max(1, size.height);
-    room.step(delta, current.tier, size.width, size.height, incoming?.tier, moveRef.current?.over);
+    room.step(delta, current.tier, size.width, size.height, incoming?.tier, overRef.current);
     for (const h of incoming ? [current, incoming] : [current]) {
       if (h.camera.aspect !== aspect) h.camera.aspect = aspect;
       room.apply(h.camera, size.width, size.height);
@@ -154,20 +154,42 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
     const { layers, bloom, composer } = chain;
     let shown = 1;
-    const from = sceneParamsForTier(current.tier).bloom;
+    const from = sceneParamsForTier(current.tier).bloom, to = sceneParamsForTier(incoming?.tier ?? current.tier).bloom;
+    const glow = (share: number) => {
+      overRef.current = share;
+      bloom.strength = lerp(from.strength, to.strength, share);
+      bloom.radius = lerp(from.radius, to.radius, share);
+      bloom.threshold = lerp(from.threshold, to.threshold, share);
+    };
+    const longWay = current.tier === TIER_OF_MOVES - 1 && incoming?.tier === TIER_OF_MOVES;
+    if (!longWay && (incoming || current.tier !== TIER_OF_MOVES)) moves.leave();
 
     if (!incoming || incomingId == null) {
       moveRef.current = null;
       current.scene.userData.starSwell = current.scene.userData.leavingBy = undefined;
+      if (current.tier === TIER_OF_MOVES) shown = moves.inT6(current, delta);
       restSky(current.scene, current.camera);
       layers.draws.length = 0;
       layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
       current.taps.owned = true;
       current.taps.view = null;
-      bloom.strength = from.strength;
-      bloom.radius = from.radius;
-      bloom.threshold = from.threshold;
+      glow(0);
       centerFlight?.frame(current, layers.draws, bloom, gl, layers.target, delta);
+    } else if (longWay) {
+      centerFlight?.interrupt();
+      moveRef.current = null;
+      const { t6, unseen, light, over, rests } = moves.fromT5(current, incoming, gl, layers.target, delta);
+      shown = light;
+      restSky(current.scene, current.camera);
+      restSky(incoming.scene, incoming.camera);
+      layers.draws.length = 0;
+      if (!t6) layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
+      if (t6 || unseen) layers.draws.push({ scene: incoming.scene, camera: incoming.camera, part: 'all', weight: t6 ? 1 : 0 });
+      current.taps.owned = !t6;
+      incoming.taps.owned = t6;
+      current.taps.view = incoming.taps.view = null;
+      glow(over);
+      if (rests) onArrived();
     } else {
       centerFlight?.interrupt();
       let move = moveRef.current;
@@ -179,11 +201,9 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           : place(nesting, poseOf(current.camera), poseOf(incoming.camera), bodyTurn(incoming.scene, tmp.body));
         const started: Move = {
           incomingId,
-          compiled: false,
-          frames: 0,
+          warmUp: new WarmUp(gl, layers.target, incoming),
           seconds: 0,
           total: still ? REDUCED_MOTION_SECONDS : nesting.seconds,
-          over: 0,
           done: false,
           nesting,
           placement,
@@ -194,26 +214,15 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           newCamera: new THREE.PerspectiveCamera(),
         };
         move = moveRef.current = started;
-        // Shader variants depend on the bound target, so compile against the one
-        // the layer will really be drawn into.
-        const bound = gl.getRenderTarget();
-        gl.setRenderTarget(layers.target);
-        const compiling = gl.compileAsync(incoming.scene, incoming.camera);
-        gl.setRenderTarget(bound);
-        const ready = () => { started.compiled = true; };
-        compiling.then(ready, ready);
-        window.setTimeout(ready, COMPILE_TIMEOUT_MS);
       }
       // Less movement has just been chosen, on the way: the rest is left out.
       if (move.placement && prefersReducedMotion()) move.seconds = move.total;
-      const warm = move.compiled && move.frames >= WARMUP_FRAMES;
-      if (warm) move.seconds += Math.min(delta, MAX_STEP_SECONDS);
-      else if (move.compiled) move.frames++;
+      const readiness = move.warmUp.next(), unseen = readiness === 'draw unseen';
+      if (readiness === 'ready') move.seconds += Math.min(delta, MAX_STEP_SECONDS);
 
       const p = Math.min(1, move.seconds / move.total);
       const { placement, oldCamera, newCamera } = move;
       const oldScene = current.scene, newScene = incoming.scene;
-      const to = sceneParamsForTier(incoming.tier).bloom;
       const draws: Draw[] = [];
       let blend: number;
 
@@ -227,7 +236,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
         restSky(newScene, incoming.camera);
         if (!blend) draws.push({ scene: oldScene, camera: current.camera, part: 'all', weight: 1 });
         // Unseen while it warms up.
-        if (blend || (move.compiled && !warm)) draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: blend });
+        if (blend || unseen) draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: blend });
         aim(oldCamera, poseOf(current.camera), current.camera, current.camera.far);
         aim(newCamera, poseOf(incoming.camera), incoming.camera, incoming.camera.far);
       } else {
@@ -263,8 +272,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
           setPresence(nested, f.nested, 1 - f.oldLight);
         }
 
-        const warming = move.compiled && !warm;
-        if (warming) {
+        if (unseen) {
           // Unseen, from the rig's own pose, where the whole scene is in view.
           draws.push({ scene: newScene, camera: incoming.camera, part: 'all', weight: 0 });
         }
@@ -291,10 +299,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       current.taps.view = oldCamera;
       incoming.taps.view = newCamera;
 
-      bloom.strength = lerp(from.strength, to.strength, blend);
-      bloom.radius = lerp(from.radius, to.radius, blend);
-      bloom.threshold = lerp(from.threshold, to.threshold, blend);
-      move.over = blend;
+      glow(blend);
 
       if (p >= 1 && !move.done) {
         move.done = true;

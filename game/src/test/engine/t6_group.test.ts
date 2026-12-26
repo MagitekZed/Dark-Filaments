@@ -7,9 +7,10 @@ import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/crea
 import { DWARFS_AT } from '../../scene/components/localGroup/dwarfs';
 import { CARDS, ORDER, type Levels } from '../../scene/components/localGroup/groupLook';
 import { ANDROMEDA } from '../../scene/components/localGroup/members';
-import { arrival, lookFrom, restEye, type Place } from '../../scene/components/localGroup/onStage';
+import { arrival, lookFrom, restEye } from '../../scene/components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
 import { whatIsTouched, type Lens } from '../../scene/components/localGroup/tapFind';
+import type { Place } from '../../scene/moves/moveState';
 import { cross, rest } from '../../scene/moves/ways';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { storeApi } from '../../store';

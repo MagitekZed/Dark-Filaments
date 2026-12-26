@@ -88,8 +88,9 @@ describe('the eye of T6', () => {
 
   it('is handed over where it is, and swings from nothing once it is given back', () => {
     Object.assign(eye, { place: 'P1', seconds: 77 });
-    expectSame(takeEye(1), rest('P1', 1, 77));
+    takeEye();
     expect(eye.taken).toBe(true);
+    expectSame(restingView(1), rest('P1', 1, 77));
     restEye('P2');
     expect(eye).toEqual({ place: 'P2', seconds: 0, taken: false });
     expectSame(restingView(1), cross(CROSS.seconds, 1));

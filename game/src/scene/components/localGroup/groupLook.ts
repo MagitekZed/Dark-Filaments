@@ -6,16 +6,17 @@
 //
 // Unit-tested in src/test/engine/t6_look.test.ts.
 
+import { UPGRADES } from '../../../engine/data';
 import { glideTo, type Glide } from '../../hooks/useGlide';
 
-/** The cards of T6 in the author's order, and how many levels each has. A test holds them
- *  against the engine's. */
-export const CARDS = {
-  'Local Group Coupling': 9, 'Circumgalactic Medium': 12, 'Classical Novae': 6, 'Magellanic Clouds': 1, 'Dwarf Galaxies': 8,
-  'Magellanic Stream': 3, Andromeda: 1, Triangulum: 1, 'NGC 604': 1, 'Tidal Streams': 9, 'Council of Giants': 4,
-} as const;
-export type Card = keyof typeof CARDS;
-export const ORDER = Object.keys(CARDS) as Card[];
+/** The cards of T6 in the author's order. */
+export const ORDER = [
+  'Local Group Coupling', 'Circumgalactic Medium', 'Classical Novae', 'Magellanic Clouds', 'Dwarf Galaxies', 'Magellanic Stream',
+  'Andromeda', 'Triangulum', 'NGC 604', 'Tidal Streams', 'Council of Giants',
+] as const;
+export type Card = (typeof ORDER)[number];
+/** How many levels of each the engine sells. */
+export const CARDS = Object.fromEntries(ORDER.map((card) => [card, UPGRADES.find((u) => u.name === card)!.maxLevels])) as Record<Card, number>;
 export type Levels = Record<string, number>;
 
 /** How much there is of each, from 0 to 1 unless it says otherwise. */

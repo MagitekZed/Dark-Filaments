@@ -29,7 +29,8 @@
 // store. No other scene module imports engineClient (an ESLint rule enforces this).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TierLayer, type LayerHandles } from './stage/TierLayer';
+import type { LayerHandles } from './stage/layerHandle';
+import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
 import { Stage } from './stage/Stage';
 import { prewarmForTier } from './tiers/registry';

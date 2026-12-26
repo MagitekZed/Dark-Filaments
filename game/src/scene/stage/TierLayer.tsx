@@ -13,20 +13,10 @@ import * as THREE from 'three';
 import { CameraDrift, CameraSway, DevOrbitControls, RestingEye } from '../cameraRig';
 import { sceneForTier } from '../tiers/registry';
 import { neighbourhoodFraming, sceneParamsForTier } from '../sceneParams';
-import { TapOwnershipProvider, type TapOwnership } from '../feedback/tapOwner';
+import { TapOwnershipProvider } from '../feedback/tapOwner';
 import { lookThrough } from '../whereabouts';
+import type { LayerHandle, LayerHandles } from './layerHandle';
 import { useStore } from '../../store';
-
-export interface LayerHandle {
-  tier: number;
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
-  taps: TapOwnership;
-}
-
-/** Live layers by id. Owned by CosmicCanvas, filled by TierLayer, read by the
- *  compositor inside the frame loop (so a ref, not state). */
-export type LayerHandles = Map<number, LayerHandle>;
 
 interface TierLayerProps {
   id: number;

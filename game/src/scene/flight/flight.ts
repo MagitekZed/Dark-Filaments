@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import type { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import type { LayerHandle } from '../stage/TierLayer';
+import type { LayerHandle } from '../stage/layerHandle';
 import type { Draw } from '../stage/LayerPass';
 import { prefersReducedMotion } from '../stage/reducedMotion';
 import { smootherstep } from '../transitions/nestedMove';

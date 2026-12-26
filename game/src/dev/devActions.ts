@@ -36,6 +36,7 @@ import type { Params } from '../engine';
 // the Worker/harness surface). The dev layer imports it directly — the barrel
 // restriction guards engine purity (engine importing outward), not consumers.
 import type { ProfileParams } from '../engine/types';
+import { putRight } from '../scene/moves/owed';
 
 export type { BuyerProfile };
 export { BUYER_PROFILES };
@@ -60,6 +61,7 @@ export function devSkipToTier(tier: number): void {
 
 export function devFinishTier(): void {
   storeApi.getState().startJump('jump');
+  putRight(); // what is bought in one go, T6 shows without the way there
   sendFinishTier();
 }
 
@@ -103,6 +105,7 @@ export function devTimeSkipAutoBuy(
 
 function skip(seconds: number, profileParams: ProfileParams): void {
   storeApi.getState().startJump('skip');
+  putRight();
   sendTimeSkip(seconds, profileParams);
 }
 

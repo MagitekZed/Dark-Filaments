@@ -2,14 +2,23 @@
 // and on the way from T5 the picture begins as T5's own.
 import { describe, expect, it } from 'vitest';
 import { UPGRADES } from '../../engine/data';
+import { DWARFS } from '../../scene/components/localGroup/dwarfs';
+import { GIANTS } from '../../scene/components/localGroup/giants';
+import { WISPS } from '../../scene/components/localGroup/hydrogen';
+import { STRANDS } from '../../scene/components/localGroup/magellanicStream';
+import { TIDAL_LINES } from '../../scene/components/localGroup/tidalStreams';
 import { CARDS, groupLook, GroupShown, onArrival, ORDER, type Card, type Levels } from '../../scene/components/localGroup/groupLook';
 
 const everything: Levels = { ...CARDS };
 
 describe('groupLook', () => {
-  it('has the cards of T6 with as many levels as the engine sells', () => {
-    const sold = UPGRADES.filter((u) => u.tier === 6);
-    if (sold.length) expect(sold.map((u) => [u.name, u.maxLevels])).toEqual(Object.entries(CARDS));
+  it('knows every card of T6 the engine sells', () => {
+    expect(UPGRADES.filter((u) => u.tier === 6).map((u) => u.name)).toEqual(ORDER);
+  });
+
+  it('has a thing to show for every level of the cards that bring one each', () => {
+    expect([DWARFS.length, STRANDS.length, TIDAL_LINES.length, GIANTS.length, WISPS.length])
+      .toEqual([CARDS['Dwarf Galaxies'], CARDS['Magellanic Stream'], CARDS['Tidal Streams'], CARDS['Council of Giants'], CARDS['Local Group Coupling']]);
   });
 
   it('changes something with every level of every card, but for Andromeda, which moves the view', () => {

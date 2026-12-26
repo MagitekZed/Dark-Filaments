@@ -36,8 +36,8 @@ export function askForOwed(newVisit: boolean): boolean {
   return wanted.move !== null;
 }
 
-/** The view is where the universe is, and nothing is asked for. */
+/** The view is where the universe is, on no move, and nothing is asked for. */
 export function putRight(): void {
   wanted.move = null;
-  useMove.setState({ left: null });
+  useMove.setState({ move: null, left: null });
 }

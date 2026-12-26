@@ -4,7 +4,7 @@
 // The arrival goes from T5 across the dark to the place beside Andromeda. The crossing goes past
 // Andromeda once it is bought, and the view stays on the other side. Neither can be cut short.
 //
-// Whoever draws them (the scene) calls begin() with the first frame, goOn() with every one, and
+// Whoever draws them (moves.ts) calls begin() with the first frame, goOn() with every one, and
 // end() if T6 leaves the stage on the way. Everybody else only reads. Which move is still to
 // come, and where the view rests: owed.ts.
 
