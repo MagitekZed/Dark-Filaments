@@ -1,6 +1,7 @@
 // Where a narrator line stands (ui/linePlace.ts).
 import { describe, expect, it } from 'vitest';
-import { mayStay, placeLine, type Around, type Box } from '../../ui/linePlace';
+import { ANDROMEDA, arrive, cross, type V3, type View } from '../../scene/moves/ways';
+import { atSpot, mayStay, placeLine, spotFor, type Around, type Box } from '../../ui/linePlace';
 
 const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
@@ -106,5 +107,45 @@ describe('placeLine', () => {
     const beside = (x: number, blocked: number) => place({ ...wide, thing: [{ x, y: 270, r: 240 }], heart: [{ x: blocked, y: 270, r: 200 }] }).lean;
     expect(beside(300, -200)).toBe(0);
     expect(beside(980, 1500)).toBe(1);
+  });
+});
+
+describe('the lines of the two moves', () => {
+  const HERE = { scale: 1, x: 0, y: 0 }, SHAPES = [[1280, 720], [1920, 1080], [1024, 768], [768, 1024], [412, 915], [360, 640]];
+  /** Where a place of T6 is in the window, in pixels. */
+  const seen = ({ eye, to, up, fov }: View, at: V3, width: number, height: number) => {
+    const minus = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const unit = (a: V3): V3 => { const n = Math.hypot(...a); return [a[0] / n, a[1] / n, a[2] / n]; };
+    const product = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const ahead = unit(minus(to, eye)), right = unit(product(ahead, up)), high = product(right, ahead), d = minus(at, eye);
+    const pixels = height / 2 / Math.tan((fov * Math.PI) / 360) / dot(d, ahead);
+    return { x: width / 2 + dot(d, right) * pixels, y: height / 2 - dot(d, high) * pixels };
+  };
+
+  it('stand across the dark, between ours below and Andromeda above, as long as the arrival has its line', () => {
+    for (const [width, height] of SHAPES) for (const t of [22.4, 28, 34]) {
+      const line = { width: 340, height: 150 }, { y } = atSpot(spotFor('arrival', width, height, 0, HERE), line, width), view = arrive(t, width / height);
+      expect(seen(view, ANDROMEDA, width, height).y).toBeLessThan(y);
+      expect(seen(view, [0, 0, 0], width, height).y).toBeGreaterThan(y + line.height);
+    }
+  });
+
+  it('stand beside ours on a phone and under it on a wide window, clear of the column', () => {
+    for (const [width, height] of SHAPES) {
+      const upright = height > width, column = upright ? 0 : 380, spot = spotFor('crossing', width, height, column, HERE);
+      const line = { width: spot.widest, height: 200 }, at = atSpot(spot, line, width), ours = seen(cross(24, width / height), [0, 0, 0], width, height);
+      if (upright) expect(at.x).toBeGreaterThan(ours.x);
+      else expect(at.y).toBeGreaterThan(ours.y);
+      expect(at.x + line.width).toBeLessThanOrEqual(width - column);
+      expect(at.x).toBeGreaterThan(0);
+      expect(at.y + line.height).toBeLessThan(height);
+    }
+  });
+
+  it('go with the picture when the list of a phone opens', () => {
+    const room = { scale: 0.7, x: 62, y: 60 }, line = { width: 170, height: 176 };
+    const [full, small] = [HERE, room].map((r) => { const { x, y } = atSpot(spotFor('crossing', 412, 915, 0, r), line, 412); return { x, y: y + line.height / 2 }; });
+    expect(small.x).toBeCloseTo(full.x * room.scale + room.x);
+    expect(small.y).toBeCloseTo(full.y * room.scale + room.y);
   });
 });

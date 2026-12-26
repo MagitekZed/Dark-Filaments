@@ -1,0 +1,352 @@
+// The two moves of T6 and their lines (ui/narrator.ts, scene/moves): who asks for a move, the
+// arrival's line in two breaths, the crossing's, and what comes after a closed game.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EngineSnapshot } from '../../engine';
+import { storeApi } from '../../store';
+import { ANDROMEDA_CARD, askFor, begin, COMES_WITHIN_MS, end, goOn, LASTS, onTheWay, overAt, useMove, wanted } from '../../scene/moves/moveState';
+import { timesOf } from '../../scene/moves/moveTimes';
+import { owed, restingPlace } from '../../scene/moves/owed';
+import { isUnderWay } from '../../scene/moves/underWay';
+import { ARRIVE, CROSS } from '../../scene/moves/ways';
+import { Narrator, type Said } from '../../ui/narrator';
+import { ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
+
+// Until Andromeda is among the upgrades, one that stands in for it.
+vi.mock('../../engine', async (load) => {
+  const engine = await load<typeof import('../../engine')>(), desc = 'There is the galaxy we were. '.repeat(6).trim();
+  const known = engine.UPGRADES.some((u) => u.name === 'Andromeda');
+  return known ? engine : { ...engine, UPGRADES: [...engine.UPGRADES, { name: 'Andromeda', tier: 6, maxLevels: 1, desc }] };
+});
+
+const ARRIVED = { of: ARRIVAL, level: 6 }, CROSSED = { of: ANDROMEDA_CARD, level: 1 };
+const ARRIVAL_LINE = wordsOf(ARRIVED), CROSSING_LINE = wordsOf(CROSSED), OTHER = 'Dust Lane Density', OTHER_LINE = wordsOf({ of: OTHER, level: 1 });
+const QUIET = { 6: ['A made-up line.'] };
+let narrator: Narrator, onScreen: Said | null, heard: string[], seq: number, levels: Record<string, number>;
+
+/** What the engine tells the page. */
+const tell = (news: Partial<EngineSnapshot> = {}) => {
+  seq += 1;
+  storeApi.getState().applySnapshot({ seq, currentTier: 6, levels: { ...levels }, recentPurchase: null, recentTierUp: null, offlineReturn: null, ...news } as EngineSnapshot);
+};
+const buy = (name: string) => {
+  levels[name] = 1;
+  tell({ recentPurchase: { name, tier: 6, level: 1 } });
+};
+const tierUp = () => tell({ recentTierUp: { fromTier: 5, toTier: 6 } });
+const start = () => {
+  narrator = new Narrator((said) => {
+    if (said && said.text !== onScreen?.text) heard.push(said.text);
+    onScreen = said;
+  }, QUIET);
+};
+/** What a page thrown away and opened again leaves: the saved memory. */
+const openAgain = () => {
+  const saved = structuredClone(storeApi.getState().narrator);
+  narrator.stop();
+  end();
+  onScreen = null;
+  storeApi.getState().setNarrator(saved);
+  start();
+};
+/** So many seconds of the clock, with the move going on as long as there is one. */
+const play = (seconds: number, frame = 0.05) => {
+  for (let i = 0; i < Math.round(seconds / frame); i++) {
+    goOn(frame);
+    vi.advanceTimersByTime(1000 * frame);
+  }
+};
+/** Until the move is at this second. */
+const playTo = (second: number, frame = 0.05) => {
+  for (let i = 0; i < 1e4 && onTheWay.t < second && useMove.getState().move; i++) play(frame, frame);
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  [onScreen, heard, seq, levels] = [null, [], storeApi.getState().lastSeq, {}];
+  storeApi.setState({ lessMovement: 'off' });
+  storeApi.getState().setNarrator();
+  tell();
+  start();
+});
+afterEach(() => {
+  narrator.stop();
+  end();
+  Object.assign(LASTS, { arrival: ARRIVE.seconds, crossing: CROSS.seconds });
+  storeApi.setState({ lessMovement: 'device' });
+  vi.useRealTimers();
+});
+
+describe('the arrival', () => {
+  /** The compositor needs a moment until the new scene can be drawn. */
+  const arrive = () => {
+    tierUp();
+    play(2);
+    expect(onScreen).toBeNull();
+    begin('arrival');
+  };
+
+  it('has its line in two breaths, at their seconds of the move, and nobody asks for it', () => {
+    arrive();
+    expect(wanted.move).toBeNull();
+    expect(isUnderWay()).toBe(true);
+    playTo(10.9);
+    expect(onScreen).toBeNull();
+    playTo(11.1);
+    expect(onScreen).toEqual({ text: ARRIVAL_LINE, of: ARRIVAL, move: 'arrival', breaths: 1 });
+    playTo(22.3);
+    expect(onScreen?.breaths).toBe(1);
+    expect(owed('arrival')).toBe(true);
+    playTo(22.5);
+    expect(onScreen).toEqual({ text: ARRIVAL_LINE, of: ARRIVAL, move: 'arrival', breaths: 2 });
+    playTo(33.9);
+    expect(onScreen?.leaves).toBeUndefined();
+    expect(owed('arrival')).toBe(false);
+    playTo(34.1);
+    expect(onScreen).toMatchObject({ breaths: 2, leaves: 4000 });
+    playTo(38.2);
+    expect(onScreen).toBeNull();
+    play(30);
+    expect(heard).toEqual([ARRIVAL_LINE]);
+    expect(isUnderWay()).toBe(false);
+  });
+
+  it('keeps line and picture together on a slow computer, and if it was made longer', () => {
+    LASTS.arrival = 92;
+    arrive();
+    // Every frame takes a tenth of a second and counts as half of that.
+    const slowly = (second: number) => {
+      while (onTheWay.t < second) {
+        goOn(0.05);
+        vi.advanceTimersByTime(100);
+      }
+    };
+    slowly(10.95);
+    expect(onScreen).toBeNull();
+    slowly(11.1);
+    expect(onScreen?.breaths).toBe(1);
+    slowly(22.35);
+    expect(onScreen?.breaths).toBe(1);
+    slowly(22.5);
+    expect(onScreen?.breaths).toBe(2);
+    slowly(33.95);
+    expect(onScreen?.leaves).toBeUndefined();
+    slowly(34.1);
+    expect(onScreen?.leaves).toBe(4000);
+  });
+
+  it('makes what is on the screen give way, and all else waits until it is over', () => {
+    buy(OTHER);
+    play(1);
+    expect(onScreen?.text).toBe(OTHER_LINE);
+    tierUp();
+    expect(onScreen?.leaves).toBeLessThan(1000);
+    play(1);
+    begin('arrival');
+    playTo(45.9);
+    expect(heard).toEqual([OTHER_LINE, ARRIVAL_LINE]);
+    expect(onScreen).toBeNull();
+    play(1);
+    expect(onScreen?.text).toBe(OTHER_LINE);
+  });
+
+  it('begins again in the black on the next visit if it was cut off before its line could be read', () => {
+    arrive();
+    playTo(22);
+    openAgain();
+    expect(wanted).toEqual({ move: 'arrival', from: ARRIVE.again });
+    play(5);
+    expect(onScreen).toBeNull();
+    begin('arrival');
+    playTo(11.1);
+    expect(onScreen?.breaths).toBe(1);
+    playTo(33);
+    openAgain();
+    expect(wanted.move).toBeNull();
+    expect(owed('arrival')).toBe(false);
+  });
+
+  it('brings the line again to someone who looked away, as long as it can still be read', () => {
+    arrive();
+    playTo(18);
+    narrator.setPresent(false);
+    expect(onScreen).toBeNull();
+    narrator.setPresent(true);
+    play(3);
+    expect(onScreen?.breaths).toBe(1);
+    // The second breath waits until the first can have been read.
+    playTo(24);
+    expect(onScreen?.breaths).toBe(1);
+    playTo(33);
+    expect(onScreen?.breaths).toBe(2);
+    expect(owed('arrival')).toBe(false);
+  });
+
+  it('is shown once more to someone who had Settings open for all of it', () => {
+    arrive();
+    narrator.setPresent(false);
+    playTo(30);
+    narrator.setPresent(true);
+    playTo(46);
+    expect(heard).toEqual([]);
+    narrator.setPresent(false);
+    play(1);
+    narrator.setPresent(true);
+    expect(wanted).toEqual({ move: 'arrival', from: ARRIVE.again });
+  });
+
+  it('leaves its line to T6 at rest if it goes by too fast for reading, and does not begin again for it', () => {
+    LASTS.arrival = 10;
+    arrive();
+    playTo(46);
+    expect(heard).toEqual([]);
+    play(2);
+    expect(wanted.move).toBeNull();
+    expect(onScreen).toMatchObject({ text: ARRIVAL_LINE, breaths: 1 });
+    expect(onScreen?.move).toBeUndefined();
+    // Without a move the second breath comes when the first can have been read.
+    play(heardMs(breathsOf(ARRIVAL_LINE)[0]) / 1000);
+    expect(onScreen?.breaths).toBe(2);
+  });
+
+  it('is not waited for for ever', () => {
+    tierUp();
+    play(COMES_WITHIN_MS / 1000 - 1);
+    expect(onScreen).toBeNull();
+    play(2);
+    expect(onScreen?.text).toBe(ARRIVAL_LINE);
+  });
+
+  it('has the same line in its own times with less movement', () => {
+    storeApi.setState({ lessMovement: 'on' });
+    arrive();
+    const { line, goes, rests } = timesOf('arrival', true);
+    playTo(line[0] + 0.1);
+    expect(onScreen?.breaths).toBe(1);
+    playTo(line[1] - 0.1);
+    expect(onScreen?.breaths).toBe(1);
+    playTo(line[1] + 0.1);
+    expect(onScreen?.breaths).toBe(2);
+    playTo(goes!.at + 0.1);
+    expect(onScreen?.leaves).toBe(1000 * goes!.seconds);
+    expect(owed('arrival')).toBe(false);
+    playTo(rests);
+    expect(useMove.getState().move).toBeNull();
+  });
+});
+
+describe('the crossing', () => {
+  it('is asked for by buying Andromeda, and by no other purchase', () => {
+    buy(OTHER);
+    expect(wanted.move).toBeNull();
+    expect(restingPlace()).toBe('P1');
+    buy(ANDROMEDA_CARD);
+    expect(wanted).toEqual({ move: 'crossing', from: 0 });
+    // Bought, but nobody has been there.
+    expect(restingPlace()).toBe('P1');
+  });
+
+  it('has its line as the view comes to rest, which stays when the screen is back', () => {
+    buy(ANDROMEDA_CARD);
+    play(0.1);
+    begin('crossing');
+    playTo(CROSS.line - 0.1);
+    expect(onScreen).toBeNull();
+    playTo(CROSS.line + 0.1);
+    expect(onScreen).toEqual({ text: CROSSING_LINE, of: ANDROMEDA_CARD, move: 'crossing' });
+    playTo(overAt('crossing'));
+    expect(useMove.getState()).toEqual({ move: null, left: 'P2' });
+    play(0.5);
+    expect(owed('crossing')).toBe(false);
+    expect(onScreen?.leaves).toBeUndefined();
+    play((waveMs(CROSSING_LINE) + staysMs(CROSSING_LINE) - heardMs(CROSSING_LINE)) / 1000);
+    expect(onScreen?.leaves).toBe(4000);
+    expect(restingPlace()).toBe('P2');
+  });
+
+  it('begins again on the next visit if it was cut off before its line could be read, and only then', () => {
+    buy(ANDROMEDA_CARD);
+    begin('crossing');
+    playTo(CROSS.line + 1);
+    openAgain();
+    expect(restingPlace()).toBe('P1');
+    expect(wanted).toEqual({ move: 'crossing', from: 0 });
+    begin('crossing');
+    playTo(40);
+    play(1);
+    openAgain();
+    expect(wanted.move).toBeNull();
+    expect(restingPlace()).toBe('P2');
+  });
+
+  it('is not flown again for somebody who had Settings open: the line comes where the view is', () => {
+    buy(ANDROMEDA_CARD);
+    begin('crossing');
+    narrator.setPresent(false);
+    playTo(60);
+    expect(useMove.getState().move).toBeNull();
+    narrator.setPresent(true);
+    expect(wanted.move).toBeNull();
+    play(3);
+    expect(onScreen).toMatchObject({ text: CROSSING_LINE, move: 'crossing' });
+  });
+
+  it('comes after the arrival if Andromeda was bought on the way to it', () => {
+    tierUp();
+    begin('arrival');
+    playTo(30);
+    buy(ANDROMEDA_CARD);
+    expect(wanted.move).toBeNull();
+    playTo(46);
+    expect(wanted.move).toBe('crossing');
+    play(1);
+    expect(heard).toEqual([ARRIVAL_LINE]);
+  });
+
+  it('leaves its line to another tier, and does not hold it back for ever', () => {
+    buy(ANDROMEDA_CARD);
+    play(COMES_WITHIN_MS / 1000 - 1);
+    expect(onScreen).toBeNull();
+    play(2);
+    expect(onScreen?.text).toBe(CROSSING_LINE);
+    expect(onScreen?.move).toBeUndefined();
+    // Then nobody needs to go there any more.
+    play(heardMs(CROSSING_LINE) / 1000);
+    expect(wanted.move).toBeNull();
+    expect(restingPlace()).toBe('P2');
+
+    storeApi.getState().setNarrator({ due: [CROSSED], quiet: [] });
+    tell({ currentTier: 7 });
+    openAgain();
+    expect(wanted.move).toBeNull();
+    play(3);
+    expect(onScreen?.text).toBe(CROSSING_LINE);
+  });
+
+  it('gives way to a move that comes late, and is said there', () => {
+    buy(ANDROMEDA_CARD);
+    play(COMES_WITHIN_MS / 1000 + 1);
+    expect(onScreen?.text).toBe(CROSSING_LINE);
+    begin('crossing');
+    play(1);
+    expect(onScreen).toBeNull();
+    playTo(CROSS.line + 0.2);
+    expect(onScreen).toMatchObject({ text: CROSSING_LINE, move: 'crossing' });
+  });
+});
+
+describe('quiet', () => {
+  it('is not broken during a move, and is counted from its end', () => {
+    play(40);
+    askFor('crossing');
+    begin('crossing');
+    play(2, 0.5);
+    narrator.touched();
+    playTo(overAt('crossing'));
+    expect(heard).toEqual([]);
+    play(55, 0.5);
+    expect(heard).toEqual([]);
+    play(10, 0.5);
+    expect(heard).toEqual(QUIET[6]);
+  });
+});

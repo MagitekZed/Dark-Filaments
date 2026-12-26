@@ -7,6 +7,9 @@
 //   a hidden page or the end of a visit cuts short comes again.
 //   An arrival belongs to the move that is playing, so it does not wait: the line on screen
 //   makes way for it. A line nobody asked for makes way for a purchase, too.
+//   On the two moves of T6 (scene/moves) only the move's own line is spoken, at its second of
+//   the move. The narrator asks for these moves, because each is still to come for as long as its
+//   line is owed.
 //   After a quiet minute, with the hands still, one of the lines for that (quietLines.ts), at
 //   most once per visit.
 
@@ -15,7 +18,11 @@ import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
 import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
-import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
+import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName } from '../scene/moves/moveState';
+import { timesOf } from '../scene/moves/moveTimes';
+import { askForOwed, inTierOfMoves, moveOf, putRight } from '../scene/moves/owed';
+import { isUnderWay } from '../scene/moves/underWay';
+import { addLine, ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, RETURN_LINES } from './quietLines';
 import { NEW_VISIT_AFTER_MS } from './visit';
 
@@ -23,6 +30,10 @@ export interface Said {
   text: string;
   /** What it speaks of: an upgrade, an arrival, or nothing in particular (UNASKED). */
   of: string;
+  /** How many of its breaths have come, if it has more than one (narratorQueue.ts). */
+  breaths?: number;
+  /** The move of T6 it belongs to: then its place in the picture is made for it (linePlace.ts). */
+  move?: MoveName;
   /** Set once it goes: how long that takes, in ms. */
   leaves?: number;
 }
@@ -35,19 +46,22 @@ const ARRIVES_MS = 600;
 /** Magnetosphere speaks of the shell around the Earth, which rises once the Earth is in the
  *  picture. Its line waits for that, but not for ever. */
 const OF_THE_EARTH = 'Magnetosphere', LOOK_AGAIN_MS = 250, WAIT_AT_MOST_MS = 30_000;
+/** How soon at the earliest a move is asked again how far it has come: a slow one stands a while. */
+const A_FRAME_MS = 16;
 
 const MINUTE = 60_000;
 /** A quiet minute has no purchase, tier-up or line in it, and at its end nobody is tapping,
  *  but somebody was not long ago. */
 const QUIET_FOR = MINUTE, HANDS_STILL_FOR = 20_000, SEEN_WITHIN = 3 * MINUTE;
 const GREETING = 'greeting', QUIET = 'quiet', UNASKED = [GREETING, QUIET];
+const soon = (ms: number) => Math.min(LOOK_AGAIN_MS, Math.max(A_FRAME_MS, ms));
 const AWAY_SEC = 60, LONG_AWAY_SEC = 12 * 60 * 60;
 
 export class Narrator {
   private readonly show: (said: Said | null) => void;
   private readonly quietLines: typeof QUIET_LINES;
   private readonly unsubscribe: () => void;
-  private readonly stopFollowing: () => void;
+  private readonly stopFollowing: Array<() => void>;
   private readonly quietCheck: ReturnType<typeof setInterval> | undefined;
   private timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -63,6 +77,8 @@ export class Narrator {
   /** When the universe was opened with the line of Sagittarius A* still owed: then the view
    *  flies there as soon as T5 is on stage (scene/flight/first.ts). 0 once it does. */
   private flightDueSince = 0;
+  /** Since when a move of T6 is awaited, asked for or beginning with the tier-up. 0 once it is there. */
+  private moveDueSince = 0;
 
   private leftAt = 0;
   private lastEvent = Date.now();
@@ -73,7 +89,7 @@ export class Narrator {
     this.show = show;
     this.quietLines = quietLines;
     this.unsubscribe = storeApi.subscribe(this.listen);
-    this.stopFollowing = useFlight.subscribe(this.follow);
+    this.stopFollowing = [useFlight.subscribe(this.follow), useMove.subscribe(this.goAlong)];
     this.opened();
     if (Object.keys(quietLines).length > 0) this.quietCheck = setInterval(this.breakSilence, 5000);
     this.later(FIRST_PAUSE_MS, this.next);
@@ -81,7 +97,7 @@ export class Narrator {
 
   stop(): void {
     this.unsubscribe();
-    this.stopFollowing();
+    for (const stop of this.stopFollowing) stop();
     clearInterval(this.quietCheck);
     this.clear();
   }
@@ -93,6 +109,8 @@ export class Narrator {
     if (present) {
       this.lastTouch = this.lastEvent = Date.now();
       if (Date.now() - this.leftAt >= NEW_VISIT_AFTER_MS) this.spokeUnasked = false;
+      // Whoever was away while the line of the arrival stood gets it where it belongs.
+      if (this.moveDueSince || askForOwed(true)) this.moveDueSince = Date.now();
       this.later(FIRST_PAUSE_MS, this.next);
     } else {
       this.leftAt = Date.now();
@@ -121,12 +139,17 @@ export class Narrator {
 
   private opened(): void {
     this.flightDueSince = firstToCome() ? Date.now() : 0;
+    putRight();
+    this.moveDueSince = askForOwed(true) ? Date.now() : 0;
   }
 
   private owe(line: DueLine): void {
     this.lastEvent = Date.now();
     if (!wordsOf(line)) return;
     this.keep(({ due }) => ({ due: addLine(due, line) }));
+    const move = moveOf(line);
+    if (move) this.moveDueSince = Date.now();
+    if (move === 'crossing') askFor(move);
     if (!this.present) return;
     if (this.said && this.makesWay(this.said, line)) this.leave(MAKES_WAY_MS, ARRIVES_MS - MAKES_WAY_MS);
     else if (line.of === ARRIVAL) this.pause(ARRIVES_MS);
@@ -147,19 +170,64 @@ export class Narrator {
     if (!storeApi.getState().narrator.due.every(wordsOf)) this.keep(({ due }) => ({ due: due.filter(wordsOf) }));
     const { narrator } = storeApi.getState();
     if (!narrator.due.some((d) => d.of === OF_THE_EARTH)) this.waitsSince = 0;
-    const line = this.greeting ? undefined : narrator.due.find((d) => !this.mustWait(d));
-    if (this.greeting) this.speak(this.greeting, GREETING);
-    else if (line) this.speak(wordsOf(line), line.of, ({ due }) => ({ due: due.filter((d) => d !== line) }));
-    else if (narrator.due.length > 0) this.later(LOOK_AGAIN_MS, this.next);
-    this.greeting = '';
+    const greeting = isUnderWay() || this.moveComes() ? '' : this.greeting;
+    const line = greeting ? undefined : narrator.due.find((d) => !this.mustWait(d));
+    if (greeting) {
+      this.greeting = '';
+      this.speak(greeting, GREETING);
+    } else if (line) this.speakOwed(line);
+    else if (narrator.due.length > 0 || this.greeting) this.later(this.untilItsLine(), this.next);
   };
 
-  /** `heard`: what is remembered once it has stood long enough. */
-  private speak(text: string, of: string, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>): void {
+  private speakOwed(line: DueLine): void {
+    const move = moveOf(line), now = useMove.getState();
+    // The crossing's line may come, and may stay, after the view has settled beyond Andromeda.
+    const place = move && (now.move === move || (move === 'crossing' && now.left === 'P2')) ? move : undefined;
+    this.speak(wordsOf(line), line.of, ({ due }) => {
+      // Its move has not come and need not any more.
+      if (move && !now.move && this.moveDueSince) putRight();
+      if (move) this.moveDueSince = 0;
+      return { due: due.filter((d) => d !== line) };
+    }, place);
+  }
+
+  /** `heard`: what is remembered once all of it has stood long enough. On a move of T6 its
+   *  breaths come and it goes at their seconds of the move, elsewhere each breath comes when the
+   *  one before can have been read. */
+  private speak(text: string, of: string, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>, move?: MoveName): void {
     this.busy = true;
-    this.show((this.said = { text, of }));
-    if (heard) this.later(heardMs(text), () => this.keep(heard));
-    this.later(waveMs(text) + staysMs(text), () => this.leave(FADE_MS, PAUSE_MS));
+    const breaths = breathsOf(text), times = useMove.getState().move && move ? timesOf(move, onTheWay.still) : undefined;
+    const breathe = (n: number): void => {
+      this.show((this.said = { text, of, move, ...(breaths.length > 1 && { breaths: n }) }));
+      const breath = breaths[n - 1], goes = times?.goes;
+      if (n < breaths.length) {
+        this.later(heardMs(breath), () => this.atSecond(times?.line[n], () => breathe(n + 1)));
+        return;
+      }
+      if (heard) this.later(heardMs(breath), () => this.keep(heard));
+      if (goes) this.later(heardMs(breath), () => this.atSecond(goes.at, () => this.leave(1000 * goes.seconds, PAUSE_MS)));
+      else this.later(waveMs(breath) + staysMs(text), () => this.leave(FADE_MS, PAUSE_MS));
+    };
+    breathe(1);
+  }
+
+  /** As soon as the move has come to this second, however fast it goes. Without one at once. */
+  private atSecond(second: number | undefined, then: () => void): void {
+    const ms = second === undefined ? 0 : this.untilSecond(second);
+    if (ms <= 0) then();
+    else this.later(soon(ms), () => this.atSecond(second, then));
+  }
+
+  /** In ms, if the move goes on as it does. */
+  private untilSecond(second: number): number {
+    const { move } = useMove.getState();
+    return move ? (1000 * (second - onTheWay.t)) / paceOf(move) : 0;
+  }
+
+  /** How soon to look again whether something may be said. */
+  private untilItsLine(): number {
+    const { move } = useMove.getState(), ms = move ? this.untilSecond(timesOf(move, onTheWay.still).line[0]) : 0;
+    return ms > 0 ? soon(ms) : LOOK_AGAIN_MS;
   }
 
   private leave(ms: number, pause: number): void {
@@ -198,8 +266,43 @@ export class Narrator {
     if (stage === 'out' && said?.of === CENTER && !said.leaves) this.leave(1200, PAUSE_MS);
   };
 
+  /** One of the two moves of T6 begins, and what is on the screen makes way. Or it is over. */
+  private readonly goAlong = ({ move }: { move: MoveName | null }, before: { move: MoveName | null }): void => {
+    const { said } = this;
+    if (move === before.move) return;
+    if (move) {
+      this.moveDueSince = 0;
+      if (said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
+      else if (!said && this.present) this.next();
+      return;
+    }
+    // The quiet minute is counted from here.
+    this.lastEvent = Date.now();
+    // Cut off on the way: its line does not outlive it.
+    if (said?.move === 'arrival' && !said.leaves) this.leave(MAKES_WAY_MS, PAUSE_MS);
+    // Andromeda was bought on the way to it.
+    if (askForOwed(false)) this.moveDueSince = Date.now();
+  };
+
+  private moveComes(): boolean {
+    return Date.now() - this.moveDueSince < COMES_WITHIN_MS && inTierOfMoves();
+  }
+
+  /** The line of a move waits for its second, or until the view rests again, if it could no longer be
+   *  read before it has to go. */
+  private canBeRead(line: DueLine, move: MoveName): boolean {
+    const times = timesOf(move, onTheWay.still), pace = paceOf(move) / 1000;
+    let { t } = onTheWay;
+    if (t < times.line[0]) return false;
+    breathsOf(wordsOf(line)).forEach((breath, n) => { t = Math.max(t, times.line[n] ?? 0) + pace * heardMs(breath); });
+    return !times.goes || t <= times.goes.at;
+  }
+
   private mustWait(line: DueLine): boolean {
-    const { stage } = useFlight.getState();
+    const { stage } = useFlight.getState(), { move } = useMove.getState();
+    // On a move of T6, and for a moment before it, only what belongs to it is said.
+    if (move) return moveOf(line) !== move || !this.canBeRead(line, move);
+    if (this.moveComes()) return true;
     if (wanted.flight && line.of === CENTER) return true;
     if (stage) return stage !== 'there' || line.of !== CENTER || 1000 * atTheHole.stays < heardMs(wordsOf(line));
     if (line.of === CENTER && (storeApi.getState().snapshot?.currentTier ?? 5) === 5 && Date.now() - this.flightDueSince < WAIT_AT_MOST_MS) return true;
@@ -210,7 +313,7 @@ export class Narrator {
 
   private readonly breakSilence = (): void => {
     const now = Date.now(), { narrator, snapshot } = storeApi.getState();
-    if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0 || useFlight.getState().stage) return;
+    if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0 || isUnderWay() || this.moveComes()) return;
     const still = now - this.lastTouch;
     if (now - this.lastEvent < QUIET_FOR || still < HANDS_STILL_FOR || still > SEEN_WITHIN) return;
     const tier = snapshot?.currentTier ?? 0, lines = this.quietLines[tier] ?? [];

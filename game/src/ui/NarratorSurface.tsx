@@ -5,16 +5,21 @@
 // moves only while it is there and not yet fading: with the picture, if the window changes or
 // a phone's list opens or closes, and otherwise only out of the way of the column.
 //
+// A line can come in more than one breath. Its place is that of the whole line from the start, so
+// what stands there does not move when the rest comes.
+//
 // The narrator's voice is serif and italic, fades, and is never kept on the screen (Two-voice
 // UI rule).
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
 import { selectConsolidation, selectTier } from '../store/selectors';
+import type { MoveName } from '../scene/moves/moveState';
+import { roomFor } from '../scene/stage/room';
 import { whereabouts } from '../scene/whereabouts';
-import { mayStay, placeLine, type Box, type Place } from './linePlace';
+import { atSpot, mayStay, placeLine, spotFor, type Box, type Place, type Spot } from './linePlace';
 import { Narrator, type Said } from './narrator';
-import { ARRIVAL, waveMs } from './narratorQueue';
+import { ARRIVAL, breathsOf, waveMs } from './narratorQueue';
 import './narrator.css';
 
 /** How wide a line may be, in pixels: the one that finds the better place is taken. */
@@ -25,10 +30,16 @@ const LOW = 500, WIDTH_IF_LOW = 440;
 const LONG = 120;
 /** The soft edge of the wave and the room beside the letters, in em (narrator.css). */
 const EDGE = 8.8;
+/** From row to row, and what comes on top of that between two breaths, in em. */
+const ROW = 1.35, BREATH = 0.35;
 
 interface Row {
   text: string;
   width: number;
+  /** In em from the top. */
+  top: number;
+  /** Which breath it comes with, from 0. */
+  breath: number;
 }
 interface Block {
   rows: Row[];
@@ -39,25 +50,63 @@ interface Block {
   /** Pixels of an em. */
   em: number;
 }
+/** `there`: so many of its breaths had come when it had to break into other rows. These are there
+ *  at once, without another wave. */
+type Shown = Block & Omit<Place<Block>, 'shape'> & { there: number };
 
-/** The rows a line breaks into, as the browser sets it in at most this width. */
-function setIn(ruler: HTMLElement, text: string, widest: number): Block {
+const widestOf = (rows: readonly Row[]) => Math.max(...rows.map((r) => r.width));
+
+/** The rows a line breaks into, as the browser sets it in at most this width. A new breath begins
+ *  a row, and if asked for every sentence. */
+function setIn(ruler: HTMLElement, text: string, widest: number, sentences = false): Block {
   ruler.style.maxWidth = `${widest}px`;
-  ruler.replaceChildren(...text.split(' ').flatMap((word) => [Object.assign(document.createElement('span'), { textContent: word }), ' ']));
   const rows: Row[] = [];
-  let top = -Infinity, left = 0;
-  for (const word of ruler.querySelectorAll('span')) {
-    const box = word.getBoundingClientRect();
-    if (box.top > top + 4) {
-      rows.push({ text: '', width: 0 });
-      left = box.left;
+  let next = 0;
+  breathsOf(text).forEach((words, breath) => {
+    if (breath) next += BREATH;
+    for (const part of sentences ? words.replaceAll('. ', '.\n').split('\n') : [words]) {
+      ruler.replaceChildren(...part.split(' ').flatMap((word) => [Object.assign(document.createElement('span'), { textContent: word }), ' ']));
+      let top = -Infinity, left = 0;
+      for (const word of ruler.querySelectorAll('span')) {
+        const box = word.getBoundingClientRect();
+        if (box.top > top + 4) {
+          rows.push({ text: '', width: 0, top: next, breath });
+          next += ROW;
+          left = box.left;
+        }
+        top = box.top;
+        const row = rows[rows.length - 1];
+        row.text += (row.text && ' ') + word.textContent;
+        row.width = box.right - left;
+      }
     }
-    top = box.top;
-    const row = rows[rows.length - 1];
-    row.text += (row.text && ' ') + word.textContent;
-    row.width = box.right - left;
+  });
+  const em = parseFloat(getComputedStyle(ruler).fontSize);
+  return { rows, given: widest, width: widestOf(rows), height: next * em, em };
+}
+
+/** In the place made for it. Browsers even out the rows only of short texts. A long one is set
+ *  narrower for as long as it needs no more rows, so that no word is left alone on the last. */
+function setAtSpot(ruler: HTMLElement, text: string, { widest, sentences }: Spot): Block {
+  let best = setIn(ruler, text, widest, sentences);
+  if (sentences || breathsOf(text).length > 1) return best;
+  for (let width = widest - 6; width > 0.62 * widest && best.rows[best.rows.length - 1].width < 0.45 * best.width; width -= 6) {
+    const next = setIn(ruler, text, width);
+    if (next.rows.length > best.rows.length) break;
+    best = next;
   }
-  return { rows, given: widest, width: Math.max(...rows.map((r) => r.width)), height: ruler.offsetHeight, em: parseFloat(getComputedStyle(ruler).fontSize) };
+  return best;
+}
+
+/** During a move the menu is away, and is back, or opened again, while the crossing's line still
+ *  stands. So a column has its room from the start, or the line would break into other rows while
+ *  it is read. Only a phone held sideways has no such room to spare. */
+function spotOf(move: MoveName): Spot {
+  const { innerWidth, innerHeight } = window, state = useStore.getState(), { bottom } = state.menuCover;
+  const menu = document.getElementById('upgrade-menu')!.offsetWidth;
+  const column = menu < innerWidth && (innerHeight > LOW || state.menuOpen) ? menu : 0;
+  const room = bottom ? roomFor(selectTier(state), innerWidth, innerHeight, bottom) : { scale: 1, x: 0, y: 0 };
+  return spotFor(move, innerWidth, innerHeight, column, room);
 }
 
 const MARGIN = 24;
@@ -120,24 +169,38 @@ export function NarratorSurface() {
 
   return (
     <>
-      <p className="dfui-line-spoken" aria-live="polite">{said?.text}</p>
+      <p className="dfui-line-spoken" aria-live="polite">
+        {said && breathsOf(said.text).slice(0, said.breaths).map((breath) => <span key={breath}>{breath} </span>)}
+      </p>
       {said && <Line key={said.text} {...said} />}
     </>
   );
 }
 
-function Line({ text, of, leaves }: Said) {
+const STYLE_OF: Record<MoveName, string> = { arrival: 'dfui-line dfui-high-point', crossing: 'dfui-line dfui-crossed' };
+
+function Line({ text, of, breaths = 1, move, leaves }: Said) {
   const arrival = of === ARRIVAL;
-  const style = !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
+  const style = move ? STYLE_OF[move] : !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
   const cover = useStore((s) => s.menuCover);
   const ruler = useRef<HTMLDivElement>(null);
-  const [block, setBlock] = useState<(Block & Omit<Place<Block>, 'shape'>) | null>(null);
+  const [block, setBlock] = useState<Shown | null>(null);
+  const come = useRef(0);
   const placed = useRef<Place<Block> & { picture: string }>(null);
   const leaving = leaves !== undefined;
 
   useLayoutEffect(() => {
     if (leaving) return;
+    const put = (shape: Block, where: Omit<Place<Block>, 'shape'>) => setBlock((was) => {
+      const same = was?.rows.map((r) => r.text).join() === shape.rows.map((r) => r.text).join();
+      return { ...shape, ...where, there: was && !same ? come.current : (was?.there ?? 0) };
+    });
     const place = () => {
+      if (move) {
+        const spot = spotOf(move), shape = setAtSpot(ruler.current!, text, spot);
+        put(shape, { ...atSpot(spot, shape, window.innerWidth), lean: spot.lean });
+        return;
+      }
       const room = around(of), before = placed.current;
       // The picture moves only with these. If it did not, a line in nobody's way stays too.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
@@ -151,12 +214,13 @@ function Line({ text, of, leaves }: Said) {
       const { shape, ...where } = placeLine(shapes, { ...room, from: before });
       if (before) where.lean = before.lean;
       placed.current = { shape, ...where, picture };
-      setBlock({ ...shape, ...where });
+      put(shape, where);
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
-  }, [text, of, arrival, cover, leaving]);
+  }, [text, of, arrival, move, cover, leaving]);
+  useEffect(() => { come.current = breaths; }, [breaths]);
 
   // From wherever it is and however bright, also if it was fading already, only more slowly.
   const shown = useRef<HTMLDivElement>(null), fade = useRef<Animation>(null);
@@ -167,16 +231,20 @@ function Line({ text, of, leaves }: Said) {
     fade.current = shown.current.animate([{ opacity, transform }, { opacity: 0, transform }], { duration: leaves, easing: 'ease-in', fill: 'forwards' });
   }, [leaves]);
 
-  let after = 0;
-  const speed = block ? (block.rows.reduce((sum, r) => sum + r.width, 0) + EDGE * block.em) / waveMs(text) : 1;
-  const rows = block?.rows.map((r, i) => {
-    const style = {
-      transform: `translate(${(block.width - r.width) * block.lean}px, ${i * 1.35}em)`,
-      '--after': `${after}ms`,
-      '--takes': `${(r.width + EDGE * block.em) / speed}ms`,
-    } as CSSProperties;
-    after += r.width / speed;
-    return { text: r.text, style };
+  // Each breath is one wave of its own.
+  const rows = block && breathsOf(text).slice(0, breaths).flatMap((words, breath) => {
+    const own = block.rows.filter((r) => r.breath === breath);
+    const speed = (own.reduce((sum, r) => sum + r.width, 0) + EDGE * block.em) / waveMs(words);
+    let after = 0;
+    return own.map((r) => {
+      const style = {
+        transform: `translate(${(block.width - r.width) * block.lean}px, ${r.top}em)`,
+        '--after': breath < block.there ? '-60s' : `${after}ms`,
+        '--takes': `${(r.width + EDGE * block.em) / speed}ms`,
+      } as CSSProperties;
+      after += r.width / speed;
+      return { text: r.text, style };
+    });
   });
 
   return (
