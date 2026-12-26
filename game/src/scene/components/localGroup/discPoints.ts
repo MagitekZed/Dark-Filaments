@@ -50,8 +50,9 @@ export interface DiscSpec {
   calm?: number;
   /** How strongly its light is drawn out the way it turns. */
   streaks?: number;
-  /** Above this much light the color of the middle only deepens slowly and never runs to white. */
-  most?: number;
+  /** Above this much light the color of the middle only deepens slowly and never runs to white: on a tall
+   *  window and on a wide one. */
+  most?: readonly [tall: number, wide: number];
   /** How much of the disc's light gives way under the bulge, and how far out: smaller is farther. */
   yields?: number;
   yieldsTo?: number;

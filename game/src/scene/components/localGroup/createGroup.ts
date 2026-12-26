@@ -52,7 +52,7 @@ const BEFORE = { gas: 0, air: 4, hydrogen: 29, tapNovae: 60 };
 
 /** So much more light than their numbers in members.ts, on a tall window and on a wide one, so that the
  *  last picture passes T4's on every window. On a wide one less of Andromeda is in the picture. */
-const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.15], triangulum: [1.08, 1.16] };
+const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.2], triangulum: [1.08, 1.2] };
 /** What a short photograph leaves of the two that no card opens; and how much larger they are drawn. */
 const PALE = { light: 0.55, larger: 1.5 };
 
@@ -216,12 +216,12 @@ export class LocalGroup {
 
   private show({ onlyT5, slid, onlyT6 }: OnArrival, aspect: number): void {
     const { discs, ours } = this, look = groupLook(this.shown.levels), wide = Math.min(1, Math.max(0, Math.log(aspect / 0.45) / Math.log(1.78 / 0.45)));
-    for (const [name, disc] of discs) disc.gain(MORE[name] ? THREE.MathUtils.lerp(...MORE[name], wide) : onlyT6);
+    for (const [name, disc] of discs) disc.gain(MORE[name] ? THREE.MathUtils.lerp(...MORE[name], wide) : onlyT6, wide);
     discs.get('triangulum')!.open(look.triangulum);
     for (const name of ['large-cloud', 'small-cloud']) discs.get(name)!.open(look.clouds);
     for (const { spec } of PALE_ONES) {
       discs.get(spec.name)!.open(0);
-      discs.get(spec.name)!.gain(PALE.light * onlyT6);
+      discs.get(spec.name)!.gain(PALE.light * onlyT6, wide);
     }
     this.gas.show(look.gas, onlyT6);
     this.hydrogen.show(look.hydrogen, onlyT6);

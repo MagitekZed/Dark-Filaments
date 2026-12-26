@@ -12,8 +12,8 @@ import { discTap, type DiscTap } from './tapLight';
 /** A galaxy as it is drawn, in its own frame: EDGE units from its middle to where its light ends. */
 export interface Drawn {
   group: THREE.Group;
-  /** Its light as a whole. */
-  gain(k: number): void;
+  /** Its light as a whole. `wide`: 0 on a tall window, 1 on a wide one. */
+  gain(k: number, wide: number): void;
   /** 0: pale, as a short photograph shows it. 1: all of it. */
   open(k: number): void;
   /** On which side of the disc the eye is, and how far from its plane: 0 on its edge, 1 straight above. */
@@ -38,7 +38,7 @@ const EARLY_STARS = 0.35;
 
 export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pinks }: DiscPoints, shared: Shared): Drawn {
   const group = new THREE.Group(), tap = discTap(), { uNoise, uStill } = shared;
-  const uOpen = val(1), uVeil = val(0), uClosed = val(0), uHalfH = val(1), uGain = val(1);
+  const uOpen = val(1), uVeil = val(0), uClosed = val(0), uHalfH = val(1), uGain = val(1), uMost = val(1e3);
   const turns: Array<[THREE.Object3D, readonly [number, number]]> = [];
   const add = (object: THREE.Mesh | THREE.Points, turn: readonly [number, number]) => {
     put(group, object, turn[0]);
@@ -83,7 +83,7 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
   const box = new THREE.BoxGeometry(2 * far, 2 * high, 2 * far);
   // Drawn from inside it, too.
   for (const side of [0, 1]) {
-    add(new THREE.Mesh(box, paint(VS_CORE, FS_CORE, { ...blobs, uGain, uOpen, uMost: val(s.most ?? 1e3), uTapHow: tap.uTapHow }, { defines: { SIDE: side }, side: THREE.BackSide })), side ? TURN.coreBefore : TURN.coreBehind);
+    add(new THREE.Mesh(box, paint(VS_CORE, FS_CORE, { ...blobs, uGain, uOpen, uMost, uTapHow: tap.uTapHow }, { defines: { SIDE: side }, side: THREE.BackSide })), side ? TURN.coreBefore : TURN.coreBehind);
   }
 
   // ── the grain ──
@@ -112,8 +112,9 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
   light();
   return {
     group, tap, pinks, spec: s,
-    gain(k) {
+    gain(k, wide) {
       all = k;
+      if (s.most) uMost.value = THREE.MathUtils.lerp(...s.most, wide);
       light();
     },
     open(k) {
