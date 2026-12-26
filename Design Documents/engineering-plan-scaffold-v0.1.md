@@ -172,7 +172,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - The step is kept for the tab (`sessionStorage`), not in the save. The dev panel shows it and can force one.
 - **Light stays the same at every step,** within about one percent in T1, T2 and T4 to T6, two in T3. A point that would get smaller than its least size keeps that size and dims by as much. T3's glow comes from stars of a pixel or two, which lose their highest light in a less sharp picture, so there bloom begins earlier (`earlier` in `sceneParams.ts`).
 
-**What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 165.
+**What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 160.
 
 **How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. Title and numbers are there meanwhile. The same holds for another universe and for the dev panel's *View tier*.
 
