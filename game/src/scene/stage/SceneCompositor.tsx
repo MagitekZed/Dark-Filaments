@@ -107,12 +107,16 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   const { gl, size, viewport } = useThree();
 
   const chain = useMemo(() => {
+    // To ask the driver how each shader went takes time, and only a dev reads the answer.
+    gl.debug.checkShaderErrors = import.meta.env.DEV;
     const composer = new EffectComposer(gl);
     const layers = new LayerPass();
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0, 0, 0);
     composer.addPass(layers);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
+    // They are only ever painted over as a whole. A depth buffer for each would be 17 MB on a phone.
+    for (const buffer of [composer.renderTarget1, composer.renderTarget2, bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) buffer.depthBuffer = false;
     // Everything that is done with the finished scenes, for WarmUp to compile. (Not the last pass,
     // which draws to the canvas itself.)
     const passes = new THREE.Scene(), window = new THREE.PlaneGeometry(2, 2);

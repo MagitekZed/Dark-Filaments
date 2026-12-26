@@ -80,7 +80,7 @@ game/
   scripts/bundle-budget.mjs
   vite.shaders.ts         the build leaves out the comments inside the shaders
   src/
-    main.tsx  App.tsx     title or game; the dev panel only in development
+    main.tsx  App.tsx     title or game; the dev panel only on the dev server and in the trial build (§10)
     engine/               PURE: no React, no DOM, no Three
       data.ts             UPGRADES with the purchase lines, DEFAULT_PARAMS, SAVE_VERSION, TIERS
       core.ts  runner.ts  strategy.ts  offline.ts  sweep.ts  profiles.ts  save.ts
@@ -100,8 +100,8 @@ game/
       sceneParams.ts  cameraRig.tsx  layerState.ts
       whereabouts.ts      where on the screen the things are that the narrator speaks of
       stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
-                          bloom chain, getting a scene ready (warmUp.ts), the sky, nested tiers, room for the
-                          menu, less movement
+                          bloom chain, getting a scene ready (warmUp.ts), how sharp it is drawn (sharpness.ts,
+                          drawing.ts), the sky, nested tiers, room for the menu, less movement
       tiers/              T1 to T6, and registry.ts
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
       moves/              the two moves of T6: moves.ts (draws them), ways.ts (the way of the eye, pure),
@@ -126,7 +126,7 @@ game/
       clinicalDescriptions.ts   card texts
       TitleScreen.tsx  SettingsGear.tsx  SettingsPanel.tsx  lessMovement.ts
       chrome.css  settings.css  fonts.css
-    dev/                  the dev panel; not in the finished game
+    dev/                  the dev panel; not in the normal build
     test/engine/          Vitest
     test/ui/              Playwright, against the built game
 ```
@@ -141,7 +141,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - `tap.ts` — a tap: `tapTouches.ts` finds what is under the finger and how it answers, `tapWaves.ts` sends the wave of light (both pure and tested), `tapShaders.ts` is their GLSL. A part around the disc says itself where it can be touched and has a light for each place (`Touchable` in `part.ts`).
 - `uOutside` goes to 0 while the view flies to the center (`flight/`), and every part multiplies its light by it.
 - What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place.
-- Not yet measured on a phone. The largest layer by far is the glow of the Hot Coronal Halo, about two thirds of a phone's picture: if T5 is too slow there, begin with it.
+- Not yet measured on a phone. On the small graphics chip named below the dearest layers are the Outer gas, the light and the dust of the disc, and its 58,000 stars, about a millisecond each.
 
 **How T6 is built** (`scene/components/LocalGroup.tsx` and `localGroup/`). `createGroup.ts` puts the whole picture together and drives it.
 
@@ -157,10 +157,32 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
   - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
   - While Settings is open a move stands still, as it does while the page is hidden. Its line, cut off meanwhile, comes again on the way.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
-- **Before the engine has said which tier it is,** T1 stands in for it on stage. The canvas is black until then, or T1's sun would flash up whenever a later tier is opened.
 - **The tap.** `tapFind.ts` finds what is touched, `tapping.ts` lights it and lets the others answer, `tapLight.ts` is their GLSL.
 - **Building it** is cut into about 130 small steps (`groupPrewarm`), which run in idle moments of T5. What T5 has built already is shared. The first picture draws everything once without light, or the first purchase of each thing would begin with a jerk.
-- It takes about one and a half times as long to draw as T5. Not yet measured on a phone.
+- **The thin gas** fills the whole window twice. How it lies is worked out once into two small pictures (`thinGas.ts`), and again only while a new layer comes or after the graphics card was taken away from the page.
+- **What it costs.** It takes about one and a half times as long to draw as T4 or T5, the crossing no longer than the view after it. The dearest are the light, the dust and the middle of Andromeda and of Triangulum, about a millisecond each. Not yet measured on a phone.
+
+**How sharp the picture is drawn** (`stage/sharpness.ts`, `stage/drawing.ts`). Every phone shows the same things; one that is too slow shows them less sharp.
+
+- The scenes are drawn into smaller buffers, and the last pass spreads them over the canvas. The canvas itself never changes, or it would be empty for a moment. Bloom keeps the size of the canvas, or it would reach farther. Text is not part of it.
+- There are steps of 0.89 of the width each, down to half the width where the screen has two pixels to a point (six steps), and to 0.7 where it has one (three). More than two pixels to a point are never drawn.
+- The compositor hands every frame time to `Sharpness`, which is pure and has its tests with made-up phones. When frames take more than 20.5 ms for three seconds, it goes down one step, and then another every 0.7 seconds as long as that lasts. The slowest twelfth of the frames never counts, nor any frame while a tier is built or after the page was hidden.
+- If the last step is no faster than a sharper one, the drawing was not what took the time: an iPhone that saves its battery shows 30 frames a second whatever they cost. Then it goes back to the sharpest step that is as fast, and leaves it at that until the frames get slower or faster. Going down and back takes about seven seconds.
+- After 30 good seconds one step up is tried. Each time that goes wrong the next try waits twice as long. Another tier begins again with a short wait. While the view is on a way of its own the picture gets no sharper.
+- The step is kept for the tab (`sessionStorage`), not in the save. The dev panel shows it and can force one.
+- **Light stays the same at every step,** within about one percent in T1, T2 and T4 to T6, two in T3. A point that would get smaller than its least size keeps that size and dims by as much. T3's glow comes from stars of a pixel or two, which lose their highest light in a less sharp picture, so there bloom begins earlier (`earlier` in `sceneParams.ts`).
+
+**What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 165.
+
+**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. Title and numbers are there meanwhile. The same holds for another universe and for the dev panel's *View tier*.
+
+**Measured on a small chip** (the one built into an AMD Ryzen 9800X3D, two compute units, perhaps like a middling phone; milliseconds of its time for a frame of 412 x 915 points with two pixels to each, everything bought):
+
+| | T1 | T2 | T3 | T4 | T5 | T6, first view | T6, last view | Crossing |
+|---|---|---|---|---|---|---|---|---|
+| Before 2026-12-26 | 13 | 14 | 6 | 32 | 21 | 36 | 43 | 35 to 38 |
+| Now | 11 | 11 | 5 | 11 | 12 | 18 | 18 | 15 to 18 |
+| Now, last step of sharpness | 5 | 5 | 3 | 5 | 6 | 9 | 8 | |
 
 ---
 
@@ -586,7 +608,8 @@ G2/G3 → G6 (parallel with G5)
 | Save round-trip | Vitest (`save_migration.test.ts`, `persistence_boot.test.ts`, `save_code.test.ts`) | v5 round-trip; `<5`/`>5` refusal; what happens at the start; damaged save codes. |
 | Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Nine walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
 | Import purity | ESLint (`no-restricted-imports`) | `engine/**` accidentally importing React/Three/Zustand — the seam that keeps the engine portable. |
-| Bundle size | CI budget check | Three.js + R3F bloat creeping past a ceiling. |
+| Bundle size, no dev tools | CI budget check | Three.js + R3F bloat creeping past a ceiling, and the dev panel in the normal build. |
+| Sharpness, opening | Vitest (`sharpness.test.ts`, `warm_up.test.ts`) | A picture that swings between sharp and soft, or is seen half ready. |
 | Visual feel | **Human only** | Camera, click feedback, narrator timing, chrome legibility. The agent explicitly cannot verify feel — this is called out per phase. |
 
 **Locked harnesses (must stay green after any engine edit):** `parity.test.ts`, `validate_offline.test.ts`, `validate_subhalo.test.ts`, `profiles_smoke.test.ts`, `save_migration.test.ts`. The prototype's copies stay as the calibration tool's gate; the two sets diverge only when a deliberate retune lands in both.
@@ -623,7 +646,18 @@ Notes: `paths: ['game/**']` keeps CI from firing on prototype/design-doc edits. 
 
 ## 10. Dev tooling (env-gated)
 
-All dev tooling lives under `game/src/dev/` and mounts only when `import.meta.env.DEV` is true, so it tree-shakes out of the production build entirely (verified in G6 by grepping `dist/`). It maps directly onto Worker actions:
+All dev tooling lives under `game/src/dev/` and mounts only on the dev server and in the trial build. The condition is written out in `App.tsx` and `TierLayer.tsx` with values Vite puts in, so the whole panel drops out of the normal build. `scripts/bundle-budget.mjs` searches `dist/` for words that only the dev tools have, and fails if it finds one.
+
+**The trial build** is the game as players get it, with the dev panel, for trying it away from the computer it is made on:
+
+```
+cd game
+npm run build:trial        # into game/dist-trial/, which git ignores
+```
+
+The folder can be put as it is into any folder of a website: all addresses in it are relative. (For a fixed one: `npm run build:trial -- --base=/some-folder/`.) To look at it here first: `npx vite preview --mode trial --port 4180`. The fonts come from Google, as in the normal build. A universe played there is kept by that site's address, apart from any other. T6 is reached as on the dev server: *Consolidate at the end of T5* in the panel, or *T6* there. Opened on a phone, the small *dev* button is at the right under the wheel; the buttons are large enough for a finger, the panel scrolls, and its × stays in view.
+
+The tools map directly onto Worker actions:
 
 | Tool | Worker action | Purpose |
 |---|---|---|
@@ -632,6 +666,7 @@ All dev tooling lives under `game/src/dev/` and mounts only when `import.meta.en
 | ParamOverrides | `SET_PARAMS` | Live-edit cpm/engagement/baseMpc for feel-tuning. |
 | SnapshotInspector | — (reads store) | Raw `EngineSnapshot` view for debugging. |
 | SceneSwitcher | (local) | Force-mount any tier scene + free-orbit toggle — the scene-authoring camera. |
+| SharpnessTool | (local) | Shows how sharp the picture is drawn and what a frame takes; forces a step. |
 
 This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fast-forward / debug speed are dev-only and never reach the player-facing build.
 
@@ -646,8 +681,8 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### The scene
 
-3. **A scene** in `tiers/registry.ts`. Its sky goes into a `SkyBackdrop` that is a direct child of the scene. Slow setup goes into `PREWARM` there, in small steps.
-4. **Camera and bloom** in `sceneParams.ts`. With less movement the camera stands where its circle begins, or at `stillFrom` in its framing if that is the better place.
+3. **A scene** in `tiers/registry.ts`. Its sky goes into a `SkyBackdrop` that is a direct child of the scene. Slow setup goes into `PREWARM` there, in small steps, with that of any tier whose things it shows: a visit may begin with it.
+4. **Camera and bloom** in `sceneParams.ts`, and `onlyLight` if nothing in it has an edge. With less movement the camera stands where its circle begins, or at `stillFrom` in its framing if that is the better place.
 5. **The place of the tier before inside it** in `transitions/nestings.ts`: spot, size, angle. The new scene holds a copy of what that tier built, at that same place, in a group named `NESTED_NAME` (`stage/nested.ts`), which takes over as the old scene goes. Build both from the same seeded data, so that they are the same objects (`dwarfStars.ts`, `openClusterStars.ts`, `galaxyArmPoint`). Where one component can draw both, it is exact (`SolarSystem.tsx`, with `sameThing` in its nesting).
 6. **Its named one-shots** in `ONE_SHOT_NAMES` (`hooks/oneShotReconcile.ts`).
 7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
@@ -661,6 +696,8 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 - **Less movement:** ask `prefersReducedMotion()`. The view stands still, new things fade in where they are, a tap brings light and sends nothing across the picture.
 - **Flashing:** many lights at once share their brightness, and what is drawn in large numbers twinkles no faster than about 2.5 times a second. Measure with 40 taps a second: less than a quarter of the picture may flash.
 - **Points and the menu:** the open list of a phone can make the picture smaller. three gives points their size by distance alone, so `room.ts` tells its point materials the scale. A point shader of one's own that does not use `projectionMatrix[1][1]` has to multiply its size by `uLens[0]`.
+- **Pixels:** whoever counts in them asks `drawing` (`stage/drawing.ts`), never the canvas, which stays large when the picture gets less sharp. A point has a least size and below it dims by the square of what it lacks. Then look at every step of the dev panel's *Sharpness*: the light has to stay the same.
+- **Loops in shaders:** noise laid over itself in a loop takes its number from a uniform (`OCTAVES` in `sunShaders.ts`). With a fixed number Direct3D writes every turn out; one planet took five seconds to compile that way.
 - **Sprites grow without limit** when the camera passes among them during a tier-up. Cap them with `distantPoints`, or `NEAREST` in the arm's shaders.
 - **Slow drifts** run on the shared clock, not from the moment something is mounted, or they hop at the hand-over.
 

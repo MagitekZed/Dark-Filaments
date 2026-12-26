@@ -80,6 +80,7 @@ export class LayerPass extends Pass {
     const samples = any ? EDGE_SAMPLES : 0;
     if (this.target.samples === samples) return;
     this.target.samples = samples;
+    this.target.depthBuffer = any; // light hides nothing
     this.target.dispose(); // three makes it anew with the next picture
   }
 
