@@ -16,7 +16,7 @@ The owner is not a programmer and decides everything about the design: every rul
 | [visual-design.md](Design%20Documents/visual-design.md) | What each tier looks like, how taps answer, the screen, how lines appear |
 | [voice-samples.md](Design%20Documents/voice-samples.md) | The narrator's lines, the card texts, what is still to be written |
 | [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T5, with sources |
-| [t6-design-plan.md](Design%20Documents/t6-design-plan.md) | The complete plan for T6, a proposal until the owner has said yes |
+| [t6-design-plan.md](Design%20Documents/t6-design-plan.md) | The complete plan for T6. The owner has said yes to all of it (2026-12-26) |
 | [open-points-t6-to-t11.md](Design%20Documents/open-points-t6-to-t11.md) | Everything to settle when T7 to T11 are planned |
 | [visual-capability-scoping.md](Design%20Documents/visual-capability-scoping.md) | What the game can draw, and with what |
 | [engineering-plan-scaffold-v0.1.md](Design%20Documents/engineering-plan-scaffold-v0.1.md) | How `game/` is built. §11: what a new tier has to supply |
@@ -28,7 +28,7 @@ The owner is not a programmer and decides everything about the design: every rul
 
 ## Load-bearing rules
 
-The owner reviewed every rule on 2026-12-24. These hold, and they outrank every other document. A rule changes only when the owner says so, never silently: name the rule, what would be gained and what lost, and ask. Rules about the player do not bind tools the player never sees.
+The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the exceptions T6 needs. These hold, and they outrank every other document. A rule changes only when the owner says so, never silently: name the rule, what would be gained and what lost, and ask. Rules about the player do not bind tools the player never sees.
 
 ### What the game means
 
@@ -37,9 +37,9 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 - **The turn stays secret.** The game looks like a normal game about growing. It never hints at the turn and never explains its meaning. Practical things may be said plainly.
 - **Real names, real facts.** Nothing is invented. Only the tap upgrades may join a plain word to a real place (Stellar Coupling). Before a tier is finished, its facts are checked against the newest measurements.
 - **Mass is the only thing one spends.** It is counted in real solar masses (M☉), and each tier ends near the real mass of its place. The progress line fills only through certain named upgrades and cannot be spent.
-- **Everything bought keeps working.** Older upgrades go on giving mass, and later bonuses on everything raise them too; nothing is reset or frozen at a tier-up. Playing well brings the end closer.
+- **Everything bought keeps working.** Older upgrades go on giving mass, and later bonuses on everything raise them too; nothing is reset or frozen at a tier-up. Playing well brings the end closer. One exception: what T6's own cards give is the same for everybody, so that nobody rushes through the high point.
 - **What was not bought is gone for good.** The game says so once, in T1, where Consolidate is first met: "What is not bought here stays behind." stands under it. After that it is never mentioned, and no gap in the scene points to it.
-- **Two ways to play, both right.** Buying everything is slower at first and has become the faster way by T10. That turn is meant, not a mistake to tune away. Numbers are tuned tightly at T6 (about even), T10 and T11; before T6 the extras must only feel like a real cost. The game never says so.
+- **Two ways to play, both right.** Buying everything is slower at first and has become the faster way by T10. That turn is meant, not a mistake to tune away. Both stay about equally long at the top (T6); whoever bought everything gets faster from T7 on. Numbers are tuned tightly at T6 (about even), T10 and T11; before T6 the extras must only feel like a real cost. The game never says so.
 - **No way out.** Nothing one can buy slows the loss or changes the long number. After T6 there are no new kinds of upgrades and no extras.
 - **The number without a name.** A long number stands on the screen from the first minute. It has no name, nothing points at it, and it never moves before the first great loss (T7). Then it falls by one, and its name appears: *Causal Connections*. Its value today is a stand-in.
 - **The edge of reach** is what can ever be reached (the event horizon), not what has ever been seen.
@@ -67,27 +67,27 @@ The owner reviewed every rule on 2026-12-24. These hold, and they outrank every 
 ### What one sees
 
 - **A telescope image,** true to science and a little more beautiful. The game draws everything itself, without photos or paintings.
-- **True colors.** Old stars are gold, amber and red, young stars blue-white, gas where stars are born pink. The sky is black in every tier.
-- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist. One exception, allowed by the owner on 2026-12-24: the small galaxies of T5 stand nearer than they are, in their true direction and order, because otherwise they would be outside the picture.
+- **True colors.** Old stars are gold, amber and red, young stars blue-white, gas where stars are born pink. The sky is black in every tier; only in T6 the thin gas one buys turns it a very dark blue between the galaxies.
+- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist. Two exceptions, allowed by the owner: the small galaxies of T5 stand nearer than they are, because otherwise they would be outside the picture, and those of T6 stand farther from their large galaxy than they are, because otherwise they would be inside it. Both in their true direction.
 - **Light no eye can see** may be shown, thin and pale. **Dark matter is never drawn,** only the light it bends: thin and grey, to be found from the first level on by whoever looks, a little more with each level. The rates on the screen always include what it adds.
-- **Full, then empty.** T4 stays as it is. T5 stays calm and keeps its black sky even with everything bought. T6 is fuller, brighter and more colorful than T4. From T7 on the picture empties, until T11 is almost all black.
+- **Full, then empty.** T4 stays as it is. T5 stays calm and keeps its black sky even with everything bought. T6 is more colorful than T4 and in the end a little brighter: two great galaxies with dark between them, not a picture that fills every corner. From T7 on the picture empties, until T11 is almost all black.
 - **The sun of T1** is never still and is the brightest single thing in the game. Its glow never hides what stands next to it.
-- **One clear picture per tier.** What the next tier shows is there only as faint points in the sky.
+- **One clear picture per tier.** What the next tier shows is there only as faint points in the sky. T6 has two pictures, before and after Andromeda, and its last purchase is four galaxies that are not ours, small and far behind.
 - **Every purchase changes the picture,** and one can see what changed. A named thing appears as itself; more levels give more of the same; where a level is one real object, each level shows one. It grows or fades in at once, in full view. What was bought earlier is simply there.
 - **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why.
 - **Always the same.** A named thing looks the same for every player and on every visit. Places come from fixed seeds, never from `Math.random`; only small movements may vary.
-- **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares.
+- **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares. Once a purchase moves the view as well: when Andromeda is bought in T6, it goes past it and stays on the other side.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
 - **The flight to a black hole.** When Sagittarius A* is bought in T5, the view goes in to it once, evenly and without rushing (13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. If the game is closed before its line could be read, the flight begins again on return. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. The owner kept it after playing it (2026-12-24), as long as it does not stay the only moment of its kind: M87*, the blazing one, is meant for T7, and the way back after the end is the third move of this kind.
 
 ### Tapping and buying
 
-- **The whole screen is the tap.** There is no button for it. A tap answers to what it touches, in a way the real thing could, and shows the upgrades that strengthen it. The mass it gives is the same everywhere.
+- **The whole screen is the tap.** There is no button for it. A tap answers to what it touches, in a way the real thing could, and shows the upgrades that strengthen it. The mass it gives is the same everywhere in the picture. In T6 one card makes only the taps of the hand stronger, at most one a second, so that tapping counts again at the high point and nobody has to hurry.
 - **Answered with light, hardly with movement,** in every tier. Fast tapping moves nothing further than one tap does and never turns the picture white. No large part of the picture flashes more than three times a second.
 - **One word per action.** The tap says *Pull* (T1 to T3), *Bind* (T4, T5), *Gather* (T6, T7), *Hold* (T8, T9), *Reach* (T10, T11). *Consolidate* is only the tier-up, *Upgrades* only the menu.
 - **The word at the finger** shows at the first few taps of a visit, at the first few in a new tier, and again after a pause.
-- **Four things on a card:** name, one factual sentence, cost, level. No effects in numbers, no advice, no sorting, no "best buy", no progress in percent. Cards within reach get one quiet warm tone, the same for all and without blinking. The order is the author's. Finished cards shrink to one row and keep their place.
+- **Four things on a card:** name, one factual sentence, cost, level. No effects in numbers, no advice, no sorting, no "best buy", no progress in percent. Cards within reach get one quiet warm tone, the same for all and without blinking. The order is the author's. Finished cards shrink to one row and keep their place. A tier shows its whole list from the start; only in T6 it grows in four steps, because some lines are true only before Andromeda. If T5 with its ten cards feels like too much at once, it may grow there, too.
 - **One tap, one level.** No holding, no "buy many".
 - **Something new within reach:** when something never bought before can be bought, the thin line above *Upgrades* takes on the warm tone of the cards. It does not blink, count or name anything.
 - **Prices hold for every way of buying.** No way of buying lets a tier run away without end.
@@ -165,15 +165,14 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 - **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. T5 is built since then, and the owner plays it next.
 - **The flight to the black hole** in T5 stays: the owner has played it and likes it. The dev panel can start it at any time.
-- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is built and waits for the owner to play it. T6 was planned first, on the owner's wish (2026-12-24). Then it is built, T7 to T11 are planned together on paper, starting from the open points, and built: T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
+- **Build order,** agreed with the owner: finish each tier completely (numbers, scene, transition, text), let them play it, then start the next. T5 is built and waits for the owner to play it. T6 is planned and being built (since 2026-12-26). Then T7 to T11 are planned together on paper, starting from the open points, and built: T7 with the first losses; T8 to T10; T11 with the ending and the list of what was lost. Sound comes alongside from T5.
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels, Population II at 20, Dust Lane Density at 30 and HII Region at 75, and Subhalo multiplies only what T1 to T3 give. Without these limits a free spender runs away without end or finishes T5 in minutes. The owner agreed to the last three on 2026-12-24.
-- **T5** is built: all ten upgrades, taps, lines, card texts and numbers (look: visual-design §3; how its parts are made: engineering plan §3). Simulated players need about 72 to 75 hours for everything and 58 to 61 for only what is needed. The recommended texts are in; the owner may swap single ones, the other options stand in voice-samples.md. T5 ends in silence, with a full line and no button, until T6 exists. Its sound is still to come.
-- **T6 is planned** in full ([the plan](Design%20Documents/t6-design-plan.md)), with a trial that can be touched. Of the eight questions in its §13 the owner has answered five with yes (2026-12-26); 3, 6 and 7 are being talked about, and nothing of T6 is built before that. The trial's code is on the branch `work/t6-study`, to build from.
+- **T5** is built: all ten upgrades, taps, lines, card texts and numbers (look: visual-design §3; how its parts are made: engineering plan §3). Since 2026-12-26 it ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels, and Satellite Galaxies cost half. Simulated players need about 74 to 78 hours for everything and 55 to 56 for only what is needed. The recommended texts are in; the owner may swap single ones, the other options stand in voice-samples.md. T5 ends in silence, with a full line and no button, until T6 exists. Its sound is still to come.
+- **T6 is planned** in full ([the plan](Design%20Documents/t6-design-plan.md)), with a trial that can be touched. The owner said yes to all eight questions in its §13 (2026-12-26). It is being built on the branch `work/t6-build` in the order of its §11: first the two camera moves, for the owner to try. T5 keeps its *Consolidate* closed until T6 is finished.
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - Questions 3, 6 and 7 about T6.
   - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 with everything bought (speed, heat, the thin glows). None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.

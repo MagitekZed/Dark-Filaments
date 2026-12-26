@@ -264,7 +264,7 @@ A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last on
 T6 to T11 are planned together on paper after T5. What follows are the older ideas for their pictures, to start from. What is certain: T6 is fuller, brighter and more colorful than T4; from T7 on the picture empties; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
 
 ### Tier 6 — Local Group *(the high point; gets the most work)*
-*How it will look is worked out in [the plan for T6](t6-design-plan.md), which waits for the owner's yes. The lines below are the old idea.*
+*How it will look is worked out in [the plan for T6](t6-design-plan.md), which the owner said yes to on 2026-12-26. The lines below are the old idea.*
 
 **Scene:** Andromeda, the Milky Way and Triangulum, plus dozens of smaller galaxies, close enough together to fill the picture. The camera can see them all at once. Each one is a real galaxy with its own shape and colors, smaller than the one in T5. Faint threads of gas run between them.
 

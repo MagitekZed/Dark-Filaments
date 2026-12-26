@@ -21,7 +21,7 @@ A whole game takes weeks, with a few short visits a day. Mass keeps growing whil
 | T3 | Dwarf Spheroidal | finished |
 | T4 | Galactic Arm | finished |
 | T5 | Galaxy | built; the owner has not played it yet |
-| **T6** | **Local Group, the high point** | planned in full; waits for the owner's answers |
+| **T6** | **Local Group, the high point** | planned in full, with the owner's yes; being built |
 | T7 | Galactic Cluster; the first great loss, the Eridanus Reach | on paper |
 | T8 | Supercluster | on paper |
 | T9 | Filament; the title of the game explains itself | on paper |
