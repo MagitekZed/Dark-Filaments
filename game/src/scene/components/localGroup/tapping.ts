@@ -315,11 +315,11 @@ export class Tapping {
     const { slot, fresh } = slotFor(this.spots, (i) => this.spots[i].at.distanceTo(at), 1.6, (s) => s.value > SPENT || s.held > 0 || s.again.value > SPENT), spot = this.spots[slot];
     if (fresh) {
       spot.at.copy(at);
-      Object.assign(spot, { age: 0, value: 0, again: comesBack() });
+      // While it shines it stays what it is, or its gas would go out and on again as taps beside it fall on a stream.
+      Object.assign(spot, { age: 0, value: 0, again: comesBack(), gas });
       this.air.begin(slot, at);
     }
     spot.held = HELD;
-    spot.gas = gas;
     return spot;
   }
 

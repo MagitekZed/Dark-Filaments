@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/createGroup';
+import { seeded } from '../../scene/components/seeded';
 import { DWARFS_AT } from '../../scene/components/localGroup/dwarfs';
 import { CARDS, ORDER, type Levels } from '../../scene/components/localGroup/groupLook';
 import { ANDROMEDA } from '../../scene/components/localGroup/members';
@@ -184,6 +185,28 @@ describe('a tap in T6', () => {
       if (i > 40) most = Math.max(most, uTapPlace.value.reduce((sum, v) => sum + v.z, 0));
     }
     expect(most).toBeLessThan(2);
+  });
+});
+
+describe('the gas under the finger', () => {
+  it('never goes out at once, however fast one taps all over the picture', () => {
+    const lens = lensAt('P2'), air: THREE.ShaderMaterial[] = [], random = seeded(3);
+    group.root.traverse((o) => {
+      const material = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (material?.uniforms?.uShift && material.uniforms.uLight) air.push(material);
+    });
+    expect(air).toHaveLength(3);
+    const meshes = air.map((material) => group.root.getObjectsByProperty('material', material)[0]), light = () => meshes.map((o, i) => (o.visible ? (air[i].uniforms.uLight.value as number) : 0));
+    let before = light(), most = 0, brightest = 0;
+    for (let i = 0; i < 6 * 60; i++) {
+      for (let n = 0; n < (i % 3 ? 1 : 0); n++) tapping.touch(random() * W, (0.1 + 0.9 * random()) * H, false, lens);
+      step(everything, lens, DT);
+      const now = light();
+      now.forEach((k, j) => { most = Math.max(most, before[j] - k); brightest = Math.max(brightest, k); });
+      before = now;
+    }
+    expect(brightest).toBeGreaterThan(0.3);
+    expect(most).toBeLessThan(0.12);
   });
 });
 
