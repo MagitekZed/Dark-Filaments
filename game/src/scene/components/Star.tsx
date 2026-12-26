@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { OCTAVES } from './solar/sunShaders'
 
 interface StarProps {
   radius?: number
@@ -97,10 +98,11 @@ const FRAGMENT_SHADER = /* glsl */`
         f.y),
       f.z);
   }
+  uniform int uOctaves; // for the same reason as the sun's (solar/sunShaders.ts)
   float fbm(vec3 x) {
     float v = 0.0;
     float a = 0.5;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < uOctaves; i++) {
       v += a * noise(x);
       x *= 2.0;
       a *= 0.5;
@@ -208,6 +210,7 @@ export function Star({
   const surfaceMeshRef = useRef<THREE.Mesh>(null)
 
   const surfaceUniforms = useMemo(() => ({
+    uOctaves:     OCTAVES,
     uTime:        { value: 0 },
     uTemperature: { value: temperature },
     uBrightness:  { value: brightness },
