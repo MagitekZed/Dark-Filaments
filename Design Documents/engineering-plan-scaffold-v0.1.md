@@ -655,7 +655,7 @@ cd game
 npm run build:trial        # into game/dist-trial/, which git ignores
 ```
 
-The folder can be put as it is into any folder of a website: all addresses in it are relative. (For a fixed one: `npm run build:trial -- --base=/some-folder/`.) To look at it here first: `npx vite preview --mode trial --port 4180`. The fonts come from Google, as in the normal build. A universe played there is kept by that site's address, apart from any other. T6 is reached as on the dev server: *Consolidate at the end of T5* in the panel, or *T6* there. Opened on a phone, the small *dev* button is at the right under the wheel; the buttons are large enough for a finger, the panel scrolls, and its × stays in view.
+The folder can be put as it is into any folder of a website: all addresses in it are relative. (For a fixed one, in PowerShell: `npm run build:trial -- --base=/some-folder/`. Git Bash would turn that address into a path on the disk.) To look at it here first: `npx vite preview --mode trial --port 4180`. The fonts come from Google, as in the normal build. A universe played there is kept by that site's address, apart from any other. T6 is reached as on the dev server: *Consolidate at the end of T5* in the panel, or *T6* there. Opened on a phone, the small *dev* button is at the right under the wheel; the buttons are large enough for a finger, the panel scrolls, and its × stays in view.
 
 The tools map directly onto Worker actions:
 
