@@ -1,8 +1,9 @@
 // scene/feedback/MoteTrails.tsx — the streak of light behind each mote a tap draws in.
 
 import { useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { drawing } from '../stage/drawing'
 
 /** Per mote: where it is, where its trail ends, and its light. A dark one is not drawn. */
 export class Trails {
@@ -48,7 +49,6 @@ const CORNERS = new Uint16Array([0, 2, 1, 1, 2, 3])
 
 /** @param nearest a trail grows no wider on screen than it is this far from the camera */
 export function MoteTrails({ trails, width, nearest }: { trails: Trails; width: number; nearest: number }) {
-  const gl = useThree((s) => s.gl)
   const geometry = useRef<THREE.InstancedBufferGeometry>(null)
   const material = useMemo(() => ({
     vertexShader: VERT, fragmentShader: FRAG,
@@ -57,7 +57,7 @@ export function MoteTrails({ trails, width, nearest }: { trails: Trails; width: 
   }), [width, nearest])
 
   useFrame(() => {
-    material.uniforms.uHalf.value.set(gl.domElement.width / 2, gl.domElement.height / 2)
+    material.uniforms.uHalf.value.set(drawing.width / 2, drawing.height / 2)
     const attributes = geometry.current?.attributes
     if (attributes) for (const name of ['aHead', 'aTail', 'aColor']) attributes[name].needsUpdate = true
   })

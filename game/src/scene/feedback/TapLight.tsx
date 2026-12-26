@@ -1,8 +1,9 @@
 // scene/feedback/TapLight.tsx — draws the glows of a tier's taps (tapGlows.ts).
 
 import { useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { drawing } from '../stage/drawing'
 import { GLOW_FALLOFF, type TapGlows } from './tapGlows'
 
 const VERT = /* glsl */`
@@ -37,7 +38,6 @@ interface TapLightProps {
 }
 
 export function TapLight({ glows, width, color, nearest }: TapLightProps) {
-  const gl = useThree((s) => s.gl)
   const points = useRef<THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>>(null)
   const { at, light } = useMemo(
     () => ({ at: new Float32Array(glows.at.length * 3), light: new Float32Array(glows.at.length) }),
@@ -63,7 +63,7 @@ export function TapLight({ glows, width, color, nearest }: TapLightProps) {
     const { geometry, material } = points.current
     geometry.attributes.position.needsUpdate = true
     geometry.attributes.aLight.needsUpdate = true
-    material.uniforms.uHalfH.value = gl.domElement.height / 2
+    material.uniforms.uHalfH.value = drawing.height / 2
   })
 
   return (

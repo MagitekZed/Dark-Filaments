@@ -115,8 +115,8 @@ export function Magnetosphere({ planet, size, strength, tail }: (typeof SHELLS)[
     };
   }, [orbitRadius, size]);
 
-  useFrame(({ clock, gl }) => {
-    const now = solarNow(clock, gl);
+  useFrame(({ clock }) => {
+    const now = solarNow(clock);
     if (!now || !place.current) return;
     // It lights up with the planet in it.
     parts.lit.value = strength(now) * (1 + 1.4 * ANSWERS.bodies[body].value);

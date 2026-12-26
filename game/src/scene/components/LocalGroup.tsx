@@ -9,6 +9,7 @@ import { consumePulls } from '../feedback/pullEvents';
 import { useTapOwnership } from '../feedback/tapOwner';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { useMove } from '../moves/moveState';
+import { drawing } from '../stage/drawing';
 import { prefersReducedMotion } from '../stage/reducedMotion';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { DeepStarfield } from './DeepStarfield';
@@ -36,7 +37,7 @@ export function LocalGroupScene() {
   // Until the first engine snapshot nothing is known to be owned, which is not the same as owning
   // nothing: from there every purchase would come once more.
   const hydrated = useStore((s) => s.snapshot !== null);
-  const { gl, size, camera, scene } = useThree();
+  const { size, camera, scene } = useThree();
   const taps = useTapOwnership();
   const group = useMemo(() => new LocalGroup(), []);
   const skyOfT5 = useRef<THREE.Group>(null);
@@ -54,14 +55,14 @@ export function LocalGroupScene() {
   useLayoutEffect(() => {
     const nothing = () => {};
     scene.onBeforeRender = (_gl, _scene, eye) => {
-      const { onlyT5 } = group.before(eye as THREE.PerspectiveCamera, gl.domElement.height, gl.getPixelRatio());
+      const { onlyT5 } = group.before(eye as THREE.PerspectiveCamera, drawing.height, drawing.ratio);
       if (skyOfT5.current) dim(skyOfT5.current, onlyT5);
     };
     scene.onAfterRender = () => group.after();
     return () => {
       scene.onBeforeRender = scene.onAfterRender = nothing;
     };
-  }, [scene, group, gl]);
+  }, [scene, group]);
 
   useFrame(({ clock }, delta) => {
     if (!hydrated) return;
@@ -70,7 +71,7 @@ export function LocalGroupScene() {
     if (taps.owned) for (const e of consumePulls()) if (!moving) group.touch(e.screenX, e.screenY, e.touch, lens);
     group.step({
       levels, dt: Math.min(delta, MAX_DT), sceneClock: clock.elapsedTime, still: prefersReducedMotion(), lens, moving,
-      bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio(),
+      bufferHeight: drawing.height, pixelRatio: drawing.ratio,
     });
   });
 

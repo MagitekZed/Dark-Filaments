@@ -42,11 +42,22 @@ const UNDER_READOUTS_PX = 84, OVER_MENU_PX = 20;
 // three gives a star point its size by distance alone, whatever the lens. In a smaller
 // picture the stars would stay as large, and their light run together. So every point
 // material is told the scale of the picture. (An array, because three copies it by reference.)
-export const LENS = (ShaderLib.points.uniforms.uLens ??= { value: new Float32Array([1]) }) as IUniform<Float32Array>;
+//
+// And how sharp it is drawn (sharpness.ts), 1 for the full size. No point is drawn smaller than a
+// pixel: one that would have to be dims instead by as much.
+export const LENS = (ShaderLib.points.uniforms.uLens ??= { value: new Float32Array([1, 1]) }) as IUniform<Float32Array>;
 if (!ShaderLib.points.vertexShader.includes('uLens')) {
   ShaderLib.points.vertexShader = ShaderLib.points.vertexShader
-    .replace('uniform float scale;', 'uniform float scale;\nuniform float uLens[ 1 ];')
-    .replace('gl_PointSize *= ( scale', 'gl_PointSize *= uLens[ 0 ] * ( scale');
+    .replace('uniform float scale;', 'uniform float scale;\nuniform float uLens[ 2 ];\nvarying float vLess;')
+    .replace('gl_PointSize *= ( scale', 'gl_PointSize *= uLens[ 0 ] * ( scale')
+    .replace('#include <logdepthbuf_vertex>', /* glsl */ `
+      vLess = max( gl_PointSize, 1.0 ) * uLens[ 1 ];
+      gl_PointSize = max( gl_PointSize * uLens[ 1 ], 1.0 );
+      vLess *= vLess / ( gl_PointSize * gl_PointSize );
+      #include <logdepthbuf_vertex>`);
+  ShaderLib.points.fragmentShader = ShaderLib.points.fragmentShader
+    .replace('uniform float opacity;', 'uniform float opacity;\nvarying float vLess;')
+    .replace('vec4( diffuse, opacity )', 'vec4( diffuse, opacity * vLess )');
 }
 
 /** A point p of the full picture is drawn at `scale` * p + (x, y), in pixels. */

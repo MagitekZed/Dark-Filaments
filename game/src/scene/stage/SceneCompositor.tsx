@@ -6,25 +6,28 @@
 // Takes over rendering from R3F (useFrame priority 1), after every rig and
 // component in the layers has had its turn this frame.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { LayerPass, type Draw } from './LayerPass';
+import { building, drawing, keepSharpness, keptSharpness, useSharpness } from './drawing';
+import { lastStep, shareAt, Sharpness } from './sharpness';
 import { alignNested, BODY_NAME, NESTED_NAME, setPresence } from './nested';
 import { SKY_NAME } from './SkyBackdrop';
 import type { LayerHandles } from './layerHandle';
-import { sceneParamsForTier } from '../sceneParams';
+import { sceneParamsForTier, thresholdAt } from '../sceneParams';
 import { makePose, moveFrame, place, rideBody, smootherstep, toOld, travel, type Nesting, type Placement, type Pose } from '../transitions/nestedMove';
 import { nestingFor } from '../transitions/nestings';
 import { prefersReducedMotion } from './reducedMotion';
-import { RoomForMenu } from './room';
+import { LENS, RoomForMenu } from './room';
 import { WarmUp } from './warmUp';
 import { centerFlight } from '../flight';
 import { Moves } from '../moves/moves';
 import { TIER_OF_MOVES } from '../moves/moveState';
+import { isUnderWay } from '../moves/underWay';
 import { storeApi } from '../../store';
 import { selectForcedTier } from '../../store/selectors';
 
@@ -112,10 +115,21 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     return { composer, layers, bloom };
   }, [gl]);
 
-  useEffect(() => {
+  const sharpness = useMemo(() => new Sharpness(keptSharpness()), []);
+  /** Bloom and the last pass keep the size of the canvas; the scenes are drawn at a share of it. */
+  const drawAt = useCallback((step: number) => {
+    const share = shareAt(step), ratio = viewport.dpr * share, { composer, layers } = chain;
+    const [width, height] = [size.width, size.height].map((points) => (step ? Math.round(points * ratio) : points * ratio));
+    for (const buffer of [composer.renderTarget1, composer.renderTarget2, layers]) buffer.setSize(width, height);
+    Object.assign(drawing, { width, height, ratio, share });
+    LENS.value[1] = share;
+    useSharpness.setState({ step, last: lastStep(viewport.dpr) });
+  }, [chain, size.width, size.height, viewport.dpr]);
+  useLayoutEffect(() => {
     chain.composer.setPixelRatio(viewport.dpr);
     chain.composer.setSize(size.width, size.height);
-  }, [chain, size.width, size.height, viewport.dpr]);
+    drawAt(useSharpness.getState().forced ?? Math.min(sharpness.step, lastStep(viewport.dpr)));
+  }, [chain, drawAt, sharpness, size.width, size.height, viewport.dpr]);
 
   useEffect(
     () => () => {
@@ -134,6 +148,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   const room = useMemo(() => new RoomForMenu(), []);
   /** Until the engine has said where the universe is, T1 is on stage in its place, unseen. */
   const openRef = useRef(false);
+  const tierRef = useRef(0);
   const tmp = useMemo(
     () => ({
       pose: makePose(), oldPose: makePose(),
@@ -157,13 +172,13 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     }
 
     const { layers, bloom, composer } = chain;
-    let shown = 1;
+    let shown = 1, ready = true;
     const from = sceneParamsForTier(current.tier).bloom, to = sceneParamsForTier(incoming?.tier ?? current.tier).bloom;
     const glow = (share: number) => {
       overRef.current = share;
       bloom.strength = lerp(from.strength, to.strength, share);
       bloom.radius = lerp(from.radius, to.radius, share);
-      bloom.threshold = lerp(from.threshold, to.threshold, share);
+      bloom.threshold = lerp(thresholdAt(from, drawing.share), thresholdAt(to, drawing.share), share);
     };
     const longWay = current.tier === TIER_OF_MOVES - 1 && incoming?.tier === TIER_OF_MOVES;
     if (!longWay && (incoming || current.tier !== TIER_OF_MOVES)) moves.leave();
@@ -184,6 +199,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       moveRef.current = null;
       const { t6, unseen, light, over, rests } = moves.fromT5(current, incoming, gl, layers.target, delta);
       shown = light;
+      ready = t6;
       restSky(current.scene, current.camera);
       restSky(incoming.scene, incoming.camera);
       layers.draws.length = 0;
@@ -222,7 +238,8 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       // Less movement has just been chosen, on the way: the rest is left out.
       if (move.placement && prefersReducedMotion()) move.seconds = move.total;
       const readiness = move.warmUp.next(), unseen = readiness === 'draw unseen';
-      if (readiness === 'ready') move.seconds += Math.min(delta, MAX_STEP_SECONDS);
+      ready = readiness === 'ready';
+      if (ready) move.seconds += Math.min(delta, MAX_STEP_SECONDS);
 
       const p = Math.min(1, move.seconds / move.total);
       const { placement, oldCamera, newCamera } = move;
@@ -315,6 +332,17 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     openRef.current ||= snapshot !== null && (selectForcedTier(storeApi.getState()) ?? snapshot.currentTier) === current.tier;
     gl.domElement.style.opacity = `${openRef.current ? shown : 0}`;
     composer.render(delta);
+
+    // Only now, for the next frame: what is drawn in this one was told the size before.
+    if (tierRef.current !== current.tier) {
+      if (tierRef.current) sharpness.newScene();
+      tierRef.current = current.tier;
+    }
+    const { step, pace } = sharpness, last = lastStep(viewport.dpr), { forced, step: drawnAt, took } = useSharpness.getState();
+    const found = sharpness.frame(delta * 1000, { last, building: !openRef.current || !ready || building.now, moving: !!incoming || isUnderWay() });
+    if (sharpness.step !== step || sharpness.pace !== pace) keepSharpness(sharpness);
+    if (sharpness.took !== took) useSharpness.setState({ took: sharpness.took });
+    if ((forced ?? found) !== drawnAt) drawAt(forced ?? found);
   }, 1);
 
   return null;

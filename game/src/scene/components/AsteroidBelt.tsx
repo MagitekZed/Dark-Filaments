@@ -163,8 +163,8 @@ export function AsteroidBelt({
     return { before, material }
   }, [particleSize, sweeps, swell, knocks, radius])
 
-  useFrame(({ clock, gl }) => {
-    const now = solarNow(clock, gl)
+  useFrame(({ clock }) => {
+    const now = solarNow(clock)
     if (!now) return
     geomRef.current?.setDrawRange(0, Math.min(count, Math.round(shown(now))))
     before.value = Math.round((settled ?? shown)(now))

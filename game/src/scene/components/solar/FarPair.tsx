@@ -75,8 +75,8 @@ export function FarPair({ sunAt, scale, segments, swell }: FarPairProps) {
   const neptune = useRef<Group>(null);
   const pluto = useRef<Group>(null);
 
-  useFrame(({ clock, gl, camera, size }) => {
-    const now = solarNow(clock, gl), t = clock.elapsedTime;
+  useFrame(({ clock, camera, size }) => {
+    const now = solarNow(clock), t = clock.elapsedTime;
     if (!now || !system.current || !neptune.current || !pluto.current) return;
     if (now.resonance > 0 && !begun) {
       neptuneFrom.value = nearestSun(NEPTUNE_PATH, system.current, camera, size.width / size.height);

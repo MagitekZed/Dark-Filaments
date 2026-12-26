@@ -97,6 +97,17 @@ export interface SwayFraming {
   elevation: { degrees: number; seconds: number };
 }
 
+interface Bloom {
+  strength: number;
+  radius: number;
+  threshold: number;
+  /** For a tier whose glow comes from stars of a pixel or two: in a less sharp picture
+   *  (stage/sharpness.ts) they lose their highest light, and it has to begin earlier. */
+  earlier?: number;
+}
+/** Where bloom begins in a picture drawn at a share of its full width. */
+export const thresholdAt = ({ threshold, earlier = 0 }: Bloom, share: number): number => threshold - earlier * (1 - share) ** 2;
+
 export interface TierSceneParams {
   /** Initial camera position the CosmicCanvas seeds for this tier. */
   cameraPosition: [number, number, number];
@@ -123,7 +134,7 @@ export interface TierSceneParams {
   /** How far the camera sees, if not 1000 units. */
   cameraFar?: number;
   /** Bloom rig parameters for this tier (the spike tuned these per scene). */
-  bloom: { strength: number; radius: number; threshold: number };
+  bloom: Bloom;
 }
 
 // ─── T5 Galaxy ──────────────────────────────────────────────────────────
@@ -188,7 +199,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       // a loop: a little further round, one looks straight along its bright head.
       initialAzimuth: 1.65,
     },
-    bloom: { strength: 0.5, radius: 0.7, threshold: 0.46 },
+    bloom: { strength: 0.5, radius: 0.7, threshold: 0.46, earlier: 0.375 },
   },
   4: {
     // Above the arm, looking along it past the galactic center (origin), which sits

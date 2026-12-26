@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { useStore } from '../../../store';
+import { drawing } from '../../stage/drawing';
 import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { smootherstep } from '../../transitions/nestedMove';
 import { startProgress, stepProgress, type SolarProgress } from './progress';
@@ -22,7 +23,7 @@ const light = new THREE.Vector2(0, 0);
 /** Uniforms every part shares, by reference: written here once a frame. */
 export const FRAME = {
   uTime: { value: 0 },
-  /** Half the drawing buffer, in pixels. */
+  /** Half the size of the picture, in pixels. */
   uHalf: { value: new THREE.Vector2(1, 1) },
   uLight: { value: light },
   /** x: how far out the heliopause has been carried, 1 = all the way. y: how much of it
@@ -59,7 +60,7 @@ let time = -Infinity;
 export const shellAwaited = () => progress?.magnetosphere === 0 && !!useStore.getState().snapshot?.levels.Magnetosphere;
 
 /** null until the engine has said what is owned. */
-export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProgress | null {
+export function solarNow(clock: THREE.Clock): SolarProgress | null {
   const now = clock.elapsedTime;
   if (now === time) return progress;
   const { snapshot } = useStore.getState();
@@ -72,7 +73,7 @@ export function solarNow(clock: THREE.Clock, gl: THREE.WebGLRenderer): SolarProg
   stepAnswers(dt);
 
   FRAME.uTime.value = now;
-  gl.getDrawingBufferSize(FRAME.uHalf.value).divideScalar(2);
+  FRAME.uHalf.value.set(drawing.width / 2, drawing.height / 2);
   FRAME.uWindFront.value.set(progress.windFront, progress.gust);
   for (let i = 0; i < SHELLS.length; i++) {
     const { planet, size, strength } = SHELLS[i], a = orbitAngle(planet, now);

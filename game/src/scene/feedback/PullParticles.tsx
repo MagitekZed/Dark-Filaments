@@ -116,12 +116,12 @@ const FLASH_SIZE_MAX_MUL = 15      // largest flash = 15× the in-fall particle 
 const FLASH_VERT = /* glsl */`
   attribute vec3 color;
   attribute float aSize;
-  uniform float uScale, uNearest, uLens[1];
+  uniform float uScale, uNearest, uLens[2];
   varying vec3 vColor;
   void main() {
     vColor = color;
     vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uLens[0] * (uScale / max(-mvPos.z, uNearest));
+    gl_PointSize = aSize * uLens[0] * uLens[1] * (uScale / max(-mvPos.z, uNearest));
     gl_Position = projectionMatrix * mvPos;
   }
 `

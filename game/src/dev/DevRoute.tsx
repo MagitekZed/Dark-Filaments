@@ -49,6 +49,7 @@ import { restoreFlightSeconds } from './flightSeconds';
 import { MoveTool } from './MoveTool';
 import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
+import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
 import { Button } from './Button';
 import { section, sectionTitle, label, row } from './devStyles';
@@ -237,6 +238,7 @@ export function DevRoute() {
       <FlightTool />
       <MoveTool />
       <SceneSwitcher />
+      <SharpnessTool />
       <SnapshotInspector />
     </div>
   );

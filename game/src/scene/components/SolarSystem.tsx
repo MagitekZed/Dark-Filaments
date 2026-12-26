@@ -87,7 +87,7 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
     [sunAt, scale, segments, swell],
   );
 
-  useFrame(({ scene, clock, gl, camera, size }, dt) => {
+  useFrame(({ scene, clock, camera, size }, dt) => {
     if (!all.current) return;
     swell.value = scene.userData.starSwell ?? sunRadius;
     acrossFreePart(all.current.localToWorld(pointOn(EARTH_PATH, orbitAngle(EARTH, clock.elapsedTime), at)).project(camera), size.width, size.height);
@@ -98,7 +98,7 @@ export function SolarSystem({ scale = 1, sunAt, sunRadius = 1, detail = 1 }: Sol
     view.behindSun = Math.atan2(-at.z, -at.x);
     // Not drawn until it is known what is owned, or a sun that has been lit would show
     // as an ember first.
-    all.current.visible = solarNow(clock, gl) !== null;
+    all.current.visible = solarNow(clock) !== null;
   }, -2);
 
   return (

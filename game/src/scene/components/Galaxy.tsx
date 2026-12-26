@@ -8,6 +8,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type * as THREE from 'three';
 import { consumePulls } from '../feedback/pullEvents';
 import { useTapOwnership } from '../feedback/tapOwner';
+import { drawing } from '../stage/drawing';
 import { prefersReducedMotion } from '../stage/reducedMotion';
 import { useStore } from '../../store';
 import { useSceneLevels } from '../hooks/useEngineScene';
@@ -27,7 +28,7 @@ export function Galaxy() {
   // Until the first engine snapshot nothing is known to be owned, which is not the
   // same as owning nothing: easing from there would replay every purchase.
   const hydrated = useStore((s) => s.snapshot !== null);
-  const { gl, size, camera } = useThree();
+  const { size, camera } = useThree();
   const taps = useTapOwnership();
   const home = useMemo(() => new HomeGalaxy(), []);
   useEffect(() => {
@@ -57,7 +58,7 @@ export function Galaxy() {
     const answers = useMove.getState().move === null && (!flying || (eye && outside > ALL_BUT_THERE));
     if (taps.owned) for (const e of consumePulls()) if (answers) home.parts.touch(e, eye ?? taps.view ?? (camera as THREE.PerspectiveCamera), size.width, size.height);
     home.update({
-      levels, seconds, dt, sceneClock: clock.elapsedTime, still: prefersReducedMotion(), bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio(),
+      levels, seconds, dt, sceneClock: clock.elapsedTime, still: prefersReducedMotion(), bufferHeight: drawing.height, pixelRatio: drawing.ratio,
       // Only Sagittarius A* comes as if just bought if the first flight to it was cut off, for
       // that begins again.
       outside, flying, sgrAAgain: firstToCome(),

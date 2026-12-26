@@ -29,6 +29,7 @@
 // store. No other scene module imports engineClient (an ESLint rule enforces this).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { building } from './stage/drawing';
 import type { LayerHandles } from './stage/layerHandle';
 import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
@@ -75,12 +76,14 @@ export function CosmicCanvas() {
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 60));
     let stopped = false;
     const next = () => {
-      if (stopped || work.next().done) return;
-      idle(next);
+      if (stopped) return;
+      building.now = !work.next().done;
+      if (building.now) idle(next);
     };
     const start = window.setTimeout(() => idle(next), PREWARM_DELAY_MS);
     return () => {
       stopped = true;
+      building.now = false;
       window.clearTimeout(start);
     };
   }, [resting]);

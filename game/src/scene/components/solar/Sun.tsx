@@ -69,8 +69,8 @@ export function Sun({ scale, swell, detail }: SunProps) {
     };
   }, []);
 
-  useFrame(({ clock, gl }) => {
-    const photons = solarNow(clock, gl)?.photons ?? 0;
+  useFrame(({ clock }) => {
+    const photons = solarNow(clock)?.photons ?? 0;
     const flares = !prefersReducedMotion();
     const lit = smootherstep(photons / (flares ? LIGHTING_UP : 1));
     const flare = flares ? Math.exp(-(((photons - LIGHTING_UP * 0.8) / 0.09) ** 2)) : 0;
