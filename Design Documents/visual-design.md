@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.9 · Last updated 2026-12-24**
+**Version 0.11 · Last updated 2026-12-26**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.10 (current)** — 2026-12-25: T6 points to its new plan.
+- **0.11 (current)** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
+- **0.10** — 2026-12-25: T6 points to its new plan.
 - **0.9** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
 - **0.8** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing. The flight to the black hole stays (§3, Tier 5).
 - **0.7** — 2026-12-24: menu, screen, lines, settings, streaks, bent light and T5's sky as built, with their sizes and times.
@@ -322,7 +323,7 @@ A small word says what the tap does. It appears at the finger, drifts up a littl
 | 8–9 | *Hold* |
 | 10–11 | *Reach* |
 
-**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. A word seen thousands of times is no longer read; a rare one is noticed when it changes.
+**When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. Nor does a tap while the view is under way by itself (§6). A word seen thousands of times is no longer read; a rare one is noticed when it changes.
 
 Nothing points out the change from one word to the next. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
 
@@ -356,6 +357,11 @@ Three decimals under 1, two under 10, one under 1,000, then whole numbers with c
 
 ### At rest
 After half a minute without a touch, the mouse or a key, everything on the screen dims over four seconds to 14 percent, the long number too. If that number alone stayed bright, the game would point at it. When a tier is ready, *Consolidate* keeps its dark backing and only its letters and its border dim, to about 60 percent, so that it can be noticed. Any touch brings everything back at once and also does what it was meant to do. The one exception is *Consolidate*: it cannot be undone, and its note could not be read in the dark, so the touch that wakes the screen only wakes it. Nothing dims while the menu is open, or before the first tap of a new universe. The narrator's lines never dim.
+
+### While the view is under way by itself
+On the flight in T5 and on the two moves of T6 (the arrival, 46 seconds, and the crossing past Andromeda, 24) nothing competes with the picture. Everything on the screen dims to 14 percent within a second, *Consolidate* is gone, the open menu steps aside, and no word shows at the finger. Taps go on giving mass. Only the line that belongs to the move is spoken. A line that is on the screen as it begins makes way, and comes again afterwards if it could not be read.
+
+Afterwards the menu is back as it was, and sells nothing to someone who is still tapping. The screen comes back at the end of the arrival, and after the crossing as soon as its line can have been read once. Neither of the two can be cut short. If the game is closed before the line could be read, the next visit begins the crossing again, and the arrival at second 10, where ours hangs alone in the black. (An ordinary tier-up leaves the screen as it is.)
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
@@ -420,6 +426,8 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 ### How lines appear, stay and go
 **Every line lights up in one soft wave from left to right,** row after row, about as fast as one reads (0.4 seconds, and 0.115 for each word). It must be one wave of light. Letter after letter would look like typing. With less movement set, the line fades in as a whole.
 
+**A line can come in two breaths:** first one part, and later the rest in a wave of its own, under it and a little apart. It is one line in one place. The room for all of it is there from the start, so the first part does not move when the second comes, and all of it goes together. So far only the arrival in T6 has it: two sentences at second 11, while we are alone in the black, and "There is the other." at 22.4, when Andromeda stands whole. All of it goes from second 34 on. These are seconds of the move, not of the clock, so that line and picture stay together on a slow computer.
+
 **Only the line about the first great loss is suddenly there, whole.** It is the narrator interrupting themselves, and it can only be noticed because every other line comes in the wave.
 
 **A line stays long enough to be read twice:** half a second for each word, and at least eight seconds. There is no way to call it back.
@@ -428,14 +436,15 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 
 **Lines stand still.** Only the small word at a tap drifts. A line moves only if the window changes or the menu opens or closes while it is there: on a phone with the picture, on a wide window only to get out of the way of the column and of what steps beside it.
 
-**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one.
+**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one. The lines of the two moves in T6 have places made for them, because their pictures are always the same.
 
 ### Kinds of lines
 
 | Kind | Place | Size | How it goes |
 |---|---|---|---|
 | **Arrival in a tier** | Centered, high in the picture, in the sky above what it announces | Large (26pt); down to 18pt where the window is low | Slowly |
-| **The line of the high point (T6)** | Center | Largest in the game (32pt), and the longest there | Most slowly |
+| **The line of the high point (T6)** | Across the dark, between ours below and Andromeda above | Largest in the game: 32pt, 26pt on windows under 1,100 px, and on an upright phone as large as the dark allows (18 to 26pt) | With the view, as it sets out again |
+| **The crossing past Andromeda (T6)** | Beside our galaxy on a phone, in the dark under it on a wide window, clear of the column | Second largest: 26pt, down to 14pt on a small phone | Slowly; it stands longer than the screen is away |
 | **Purchase line** | Beside what it speaks of, never covering it; if that has no place of its own, in the upper third | 16pt | Slowly |
 | **Unprompted line, and the line on return** | Centered in the upper third | 16pt | Slowly |
 | **The first great loss** | Center | Large (28pt) | Slowly; it is the only one that is there at once, whole |
@@ -564,7 +573,7 @@ There are no marks between tiers. That the part of T1 shrinks to almost nothing 
 
 ### At a tier-up
 
-The line is full. The player presses *Consolidate*. During the camera move the filled part shrinks and the room opens, while the arrival line appears. The scene grows, the line grows, the narrator speaks: one breath. The line shrinks by the same factor every instant, like the camera's distance, and over the same nine seconds. With less movement set, it is right at once.
+The line is full. The player presses *Consolidate*. During the camera move the filled part shrinks and the room opens, while the arrival line appears. The scene grows, the line grows, the narrator speaks: one breath. The line shrinks by the same factor every instant, like the camera's distance, and over the same nine seconds. On the long way from T5 to T6 it waits until the view goes on to Andromeda, and draws together with it, from second 32 to 46. With less movement set, it is right at once.
 
 ### After T6
 
@@ -589,7 +598,7 @@ The line does not know that it also describes the end. It never comments and nev
 - **Buttons** are large enough for a thumb (44px or more).
 - **The menu** opens with a touch on *Upgrades*. There is no swipe from the bottom edge; on most phones that leaves the app.
 
-**Less movement.** If someone has set their device to show less movement, or chosen it in the settings, the game follows: the view stands still in every tier, a tier-up goes dark for a moment and comes back in the new place, new things fade in where they are, lines fade in as a whole, and taps are answered with light alone. The slow circling of the whole picture is what makes some people unwell. T2 is then seen from the side that shows the most of what can be bought.
+**Less movement.** If someone has set their device to show less movement, or chosen it in the settings, the game follows: the view stands still in every tier, a tier-up goes dark for a moment and comes back in the new place, the arrival in T6 is three still pictures and the crossing two, each giving way to the next through black in two seconds, new things fade in where they are, lines fade in as a whole, and taps are answered with light alone. The slow circling of the whole picture is what makes some people unwell. T2 is then seen from the side that shows the most of what can be bought.
 
 ---
 

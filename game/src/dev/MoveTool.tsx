@@ -70,9 +70,9 @@ function Second({ move }: { move: MoveName }) {
   useEffect(() => {
     let frame = 0;
     const show = () => {
-      const { t, still } = onTheWay, pace = paceOf(move);
+      const { t, still } = onTheWay, pace = paceOf(move), { rests } = timesOf(move, still);
       const clock = pace === 1 ? '' : ` (on the clock ${(t / pace).toFixed(1)})`;
-      if (text.current) text.current.textContent = `${move}, second ${t.toFixed(1)} of ${timesOf(move, still).rests}${clock}`;
+      if (text.current) text.current.textContent = `${move}, second ${t.toFixed(1)}${t < rests ? ` of ${rests}` : ', the view rests'}${clock}`;
       frame = requestAnimationFrame(show);
     };
     show();
