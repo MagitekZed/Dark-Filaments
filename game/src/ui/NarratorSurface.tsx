@@ -3,7 +3,8 @@
 // Who speaks and when is narrator.ts. Here a line is broken into rows, given its place
 // (linePlace.ts), lit by one wave of light (narrator.css) and faded out. It stands still. It
 // moves only while it is there and not yet fading: with the picture, if the window changes or
-// a phone's list opens or closes, and otherwise only out of the way of the column.
+// a phone's list opens or closes, and otherwise only out of the way of the column. If a phone is
+// turned the picture is another one at once, and so the line is set anew.
 //
 // A line can come in more than one breath. Its place is that of the whole line from the start, so
 // what stands there does not move when the rest comes.
@@ -53,8 +54,8 @@ interface Block {
   em: number;
 }
 /** `there`: so many of its breaths had come when it had to break into other rows. These are there
- *  at once, without another wave. */
-type Shown = Block & Omit<Place<Block>, 'shape'> & { there: number };
+ *  at once, without another wave. `atOnce`: it does not slide to where it is now. */
+type Shown = Block & Omit<Place<Block>, 'shape'> & { there: number; atOnce: boolean };
 
 const widestOf = (rows: readonly Row[]) => Math.max(...rows.map((r) => r.width));
 
@@ -113,6 +114,9 @@ function spotOf(move: MoveName): Spot {
   const room = bottom ? roomFor(selectTier(state), innerWidth, innerHeight, bottom) : { scale: 1, x: 0, y: 0 };
   return spotFor(move, innerWidth, innerHeight, column, room);
 }
+
+/** After a phone was turned its list becomes a column, or the other way round, within so many ms. */
+const TURNS_MS = 500, SOON_MS = 60;
 
 const MARGIN = 24;
 /** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
@@ -198,22 +202,26 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
   const ruler = useRef<HTMLDivElement>(null);
   const [block, setBlock] = useState<Shown | null>(null);
   const come = useRef(0);
-  const placed = useRef<Place<Block> & { picture: string }>(null);
+  const placed = useRef<Place<Block> & { picture: string }>(null), upright = useRef<boolean>(null), turned = useRef(-Infinity);
   const leaving = leaves !== undefined;
 
   useLayoutEffect(() => {
     if (leaving) return;
     const put = (shape: Block, where: Omit<Place<Block>, 'shape'>) => setBlock((was) => {
       const same = was?.rows.map((r) => r.text).join() === shape.rows.map((r) => r.text).join();
-      return { ...shape, ...where, there: was && !same ? come.current : (was?.there ?? 0) };
+      return { ...shape, ...where, there: was && !same ? come.current : (was?.there ?? 0), atOnce: justTurned() };
     });
+    const justTurned = () => performance.now() - turned.current < TURNS_MS;
     const place = () => {
+      const stands = window.innerHeight > window.innerWidth;
+      if (upright.current === !stands) turned.current = performance.now();
+      upright.current = stands;
       if (move) {
         const spot = spotOf(move), shape = setAtSpot(ruler.current!, text, spot);
         put(shape, { ...atSpot(spot, shape, window.innerWidth), lean: spot.lean });
         return;
       }
-      const room = around(of), before = placed.current;
+      const room = around(of), before = justTurned() ? null : placed.current;
       // The picture moves only with these. If it did not, a line in nobody's way stays too.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
       if (before?.picture === picture && mayStay({ ...before.shape, x: before.x, y: before.y }, room)) return;
@@ -229,9 +237,19 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
       placed.current = { shape, ...where, picture };
       put(shape, where);
     };
+    let again = 0;
+    const resized = () => {
+      place();
+      // The camera of an earlier tier has not been told yet.
+      window.clearTimeout(again);
+      if (justTurned()) again = window.setTimeout(place, SOON_MS);
+    };
     place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    window.addEventListener('resize', resized);
+    return () => {
+      window.clearTimeout(again);
+      window.removeEventListener('resize', resized);
+    };
   }, [text, of, arrival, move, cover, ready, leaving]);
   useEffect(() => { come.current = breaths; }, [breaths]);
 
@@ -267,7 +285,7 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
         <div
           ref={shown}
           className={style}
-          style={{ width: block.width, height: block.height, transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)` }}
+          style={{ width: block.width, height: block.height, transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)`, ...(block.atOnce && { transition: 'none' }) }}
           aria-hidden
         >
           {[' dfui-line-dark', ''].map((dark) =>
