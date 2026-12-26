@@ -29,19 +29,43 @@ const onScreen = (p: THREE.Vector3, { camera, width, height }: Lens): [number, n
   return [((x + 1) / 2) * width, ((1 - y) / 2) * height];
 };
 
+/** The pictures the thin gas has drawn beforehand. */
+let fields = 0;
+const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => void fields++ } as unknown as THREE.WebGLRenderer;
+
 for (const _ of groupPrewarm());
 const group = new LocalGroup(), { tapping } = group;
 const step = (levels: Levels, lens: Lens, seconds: number, still = false) => {
   for (let t = 0; t < seconds; t += DT) group.step({ levels, dt: DT, sceneClock: 300, still, lens, bufferHeight: H, pixelRatio: 1, moving: false });
 };
 const drawnFrom = (camera: THREE.PerspectiveCamera) => {
-  group.before(camera, H, 1);
+  group.before(gl, camera, H, 1);
   group.after();
 };
 const turnOf = (name: string) => (group.root.getObjectByName(name) as THREE.Group).renderOrder;
 
 describe('the picture of T6', () => {
   afterEach(() => { arrival.at = null; });
+
+  it('works out how the thin gas lies only while a layer of it comes', () => {
+    const lens = lensAt('P1'), { camera } = lens;
+    step({}, lens, 0.1);
+    drawnFrom(camera);
+    fields = 0;
+    for (let i = 0; i < 5; i++) drawnFrom(camera);
+    expect(fields).toBe(0);
+    for (let i = 0; i < 5; i++) {
+      step({ 'Circumgalactic Medium': 1 }, lens, DT);
+      drawnFrom(camera);
+    }
+    expect(fields).toBe(5);
+    step(everything, lens, 60);
+    drawnFrom(camera);
+    fields = 0;
+    step(everything, lens, 1);
+    drawnFrom(camera);
+    expect(fields).toBe(0);
+  });
 
   it('leaves nothing slow to build once it was prepared', () => {
     expect(groupPrewarm().next().done).toBe(true);
@@ -81,13 +105,13 @@ describe('the picture of T6', () => {
   it("begins the arrival with nothing in it but what T5 shows", () => {
     const { camera } = lensAt('P1'), gain = (name: string) => ((group.root.getObjectByName(name)!.children[0] as THREE.Mesh).material as THREE.ShaderMaterial).uniforms;
     arrival.at = 0;
-    expect(group.before(camera, H, 1).onlyT5).toBe(1);
+    expect(group.before(gl, camera, H, 1).onlyT5).toBe(1);
     expect(gain('large-cloud').uGain.value).toBe(0);
     expect(gain('small-rounds').uGain.value).toBe(0);
     expect(gain('small-rounds').uBright.value).toEqual([0, 0, 0, 0, 0]);
     expect(gain('satellite-galaxies').uOutside.value).toBe(1);
     arrival.at = null;
-    expect(group.before(camera, H, 1).onlyT5).toBe(0);
+    expect(group.before(gl, camera, H, 1).onlyT5).toBe(0);
     expect(gain('large-cloud').uGain.value).toBe(1);
     expect(gain('satellite-galaxies').uOutside.value).toBe(0);
   });

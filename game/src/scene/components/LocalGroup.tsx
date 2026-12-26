@@ -54,8 +54,8 @@ export function LocalGroupScene() {
   // that of a move.
   useLayoutEffect(() => {
     const nothing = () => {};
-    scene.onBeforeRender = (_gl, _scene, eye) => {
-      const { onlyT5 } = group.before(eye as THREE.PerspectiveCamera, drawing.height, drawing.ratio);
+    scene.onBeforeRender = (gl, _scene, eye) => {
+      const { onlyT5 } = group.before(gl, eye as THREE.PerspectiveCamera, drawing.height, drawing.ratio);
       if (skyOfT5.current) dim(skyOfT5.current, onlyT5);
     };
     scene.onAfterRender = () => group.after();
