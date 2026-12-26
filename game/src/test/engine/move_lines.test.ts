@@ -150,6 +150,16 @@ describe('the arrival', () => {
     expect(onScreen?.text).toBe(OTHER_LINE);
   });
 
+  it('hurries a line that is already going', () => {
+    buy(OTHER);
+    play((waveMs(OTHER_LINE) + staysMs(OTHER_LINE)) / 1000 + 0.5);
+    expect(onScreen?.leaves).toBe(4000);
+    askFor('arrival');
+    begin('arrival');
+    play(0.6);
+    expect(onScreen).toBeNull();
+  });
+
   it('begins again in the black on the next visit if it was cut off before its line could be read', () => {
     arrive();
     playTo(22);

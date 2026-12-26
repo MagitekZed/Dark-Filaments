@@ -272,8 +272,9 @@ export class Narrator {
     if (move === before.move) return;
     if (move) {
       this.moveDueSince = 0;
-      if (said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
-      else if (!said && this.present) this.next();
+      if (said) {
+        if (said.leaves !== MAKES_WAY_MS) this.leave(MAKES_WAY_MS, 0);
+      } else if (this.present) this.next();
       return;
     }
     // The quiet minute is counted from here.
