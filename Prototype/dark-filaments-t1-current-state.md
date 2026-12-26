@@ -4,7 +4,7 @@
 
 > Whenever this doc and the code disagree, **flag it explicitly** before assuming which is canonical.
 
-> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values set 2026-12-24 (see §1 Tier 5 below). SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
+> **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values set 2026-12-24 (see §1 Tier 5 below); T6 numerical values set 2026-12-25 (see §1 Tier 6 below). SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
 
 ---
 
@@ -201,7 +201,38 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 **Results before that** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 58 / 72 / 88, p2 61 / 75 / 105, p3 38 / 61 / 77, p4 31 / 58 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3×10¹³. Since 2026-12-24 Dust Lane Density and HII Region end at 30 and 75 levels, which hardly changes T4 for these four buyers, and Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
-**Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. T5 is the last tier there is, so `sweep.js` counts it as done at the second its gate is passed (before 2026-12-24 every run to T5 ended as unfinished).
+**Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. `sweep.js` counts the last tier there is as done at the second its gate is passed. Until 2026-12-26 that was T5, now it is T6.
+
+### Tier 6 — Local Group (numbers of 2026-12-25)
+
+Andromeda costs what the whole group weighs at most, 5×10¹² M☉, and is the dearest thing anybody needs. Every extra costs more. T1 to T5 are not changed. Reasons and runs: `Simulator/reports/t6-plan/numbers.md`. The list with its lines: gameplay-design.md §3, Tier 6.
+
+| # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec +/lvl | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Same for all | Comes after | Completionist |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Local Group Coupling  |   300,000,000,000 | 1.30 | 9 | 0.00 | 0 | 0 | **15,000**, and `handSec` **0.03** | 0 | 1.000 | 1.000 | Yes | | No |
+| 2 | Circumgalactic Medium |   350,000,000,000 | 1.12 | 12 | 0.00 | 0 | **8,000,000** | 0 | 0 | 1.000 | 1.000 | Yes | | No |
+| 3 | Classical Novae       |   600,000,000,000 | 1.25 | 6 | 0.00 | 0 | 0 | 0 | **20** | 1.000 | 1.000 | Yes | | No |
+| 4 | Magellanic Clouds     | 1,500,000,000,000 | 1.00 | 1 | **7.65625** | **12,000,000** | 0 | 0 | 0 | 1.000 | 1.000 | Yes | | No |
+| 5 | Dwarf Galaxies        | 1,600,000,000,000 | 1.09 | 8 | **2.50** | 0 | **2,000,000** | 0 | 0 | 1.000 | 1.000 | Yes | | No |
+| 6 | Magellanic Stream     | 5,500,000,000,000 | 1.05 | 3 | 0.00 | 0 | 0 | 0 | **20** | 1.000 | 1.000 | Yes | | **Yes** |
+| 7 | Andromeda             | 5,000,000,000,000 | 1.00 | 1 | **30.00** | 0 | 0 | 0 | 0 | **1.150** | 1.000 | | 4 and 5 complete; 1, 2 and 3 begun | No |
+| 8 | Triangulum            | 2,000,000,000,000 | 1.00 | 1 | **20.00** | **12,000,000** | 0 | 0 | 0 | 1.000 | 1.000 | Yes | 7 | No |
+| 9 | NGC 604               | 7,000,000,000,000 | 1.00 | 1 | 0.00 | 0 | 0 | 0 | 0 | **1.100** | **1.100** | | 8 | **Yes** |
+| 10 | Tidal Streams        | 5,500,000,000,000 | 1.06 | 9 | 0.00 | 0 | **7,000,000** | 0 | 0 | 1.000 | 1.000 | Yes | 7 | **Yes** |
+| 11 | Council of Giants    | 2,800,000,000,000 | 1.10 | 4 | **5.00** | 0 | 0 | 0 | 0 | 1.000 | 1.000 | | 8 | No |
+
+**Consolidation math:** 7.65625 + 8 × 2.5 + 30 + 20 + 4 × 5 = **97.65625** = 1.0 × 2.5⁵.
+
+**Four new fields on an upgrade:**
+- `sameForAll`: the bonuses of earlier tiers do not raise what the card gives. `core.ownShare` divides them out again, in `computeRates` and in `composeCarryChain`.
+- `after`: the card comes, and can be bought, when the named cards are complete. `begun`: and when each of the named ones has a level. `core.isOpen` reads both; the simulated buyers see only cards that have come.
+- `handSec`: for each level, the share of a second of everything that comes by itself which one tap of the hand adds. `computeRates` returns it as a fourth rate, `hand`. In simulated play it counts for at most one tap a second. The buyers do not value it.
+
+**Synergies:** none. Council of Giants gets one to a card of T7 when T7 is planned.
+
+**Results** (60 runs a kind, three visits a day, median hours, hoarder / rusher): completion 90 / 90, threshold 115 / 121. Andromeda after 26 / 28 and 89 / 97. Targets in `profiles.js`: 3.5 to 4 and 4 to 5 days.
+
+**The playtest page (`src/ui/playtest.js`) knows none of the new fields:** it shows and sells every card from the start, and its tap has no bonus for the hand. It also hands on to the next tier through `computeCarryover`, which does not know the bonuses of earlier tiers. T6 is played in the game. If the page is ever to play T6 and T7, it needs `isOpen`, `hand` and `composeCarryChain`.
 
 ### Synergies (cross-upgrade effects)
 
@@ -326,7 +357,7 @@ MPC = (1.0 + Σ over ALL owned U:     selfContrib_mpc(U) · synergyMult(U)) · �
 APS = (Σ over ALL owned U:           selfContrib_aps(U) · synergyMult(U)) · Π over ALL owned: allAps^N
 ```
 
-The runner and the playtest UI split this into a *carry payload* (raw Σ self·syn from prior tiers + cumulative Π allX^N from prior tiers) plus the *active tier* (its own raw Σ self·syn + its own Π allX^N), and combine them at every tick. There are no frozen amounts — every multiplier acquired in the active tier is applied to the carried raw floor live. Equivalent to walking every owned upgrade across every tier on every tick. `core.computeRates(state, upgrades, carry, params, synergyProviders)` returns `{ mps, mpc, aps }` under this rule and is the single source of truth.
+The runner and the playtest UI split this into a *carry payload* (raw Σ self·syn from prior tiers + cumulative Π allX^N from prior tiers) plus the *active tier* (its own raw Σ self·syn + its own Π allX^N), and combine them at every tick. There are no frozen amounts — every multiplier acquired in the active tier is applied to the carried raw floor live. Equivalent to walking every owned upgrade across every tier on every tick. `core.computeRates(state, upgrades, carry, params, synergyProviders)` returns `{ mps, mpc, aps }` under this rule and is the single source of truth. (Since T6 also `hand`, and the cards of T6 with `sameForAll` are the one exception to the rule: §1, Tier 6.)
 
 Carry payload shape (used in both `runner.js` tick loop and `playtest.js` live game):
 - `carry.allMps` / `allMpc` / `allAps` — cumulative product of `allX^N` from all owned prior-tier upgrades. Composes multiplicatively on each tier transition.

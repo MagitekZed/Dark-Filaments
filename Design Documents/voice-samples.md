@@ -6,11 +6,12 @@ The narrator never identifies themselves. They are durable enough to have watche
 
 **Version 0.10 · Last updated 2026-12-24**
 
-The purchase lines of T1 to T5 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
+The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.11 (current)** — 2026-12-25: T6's old arrival line points to the new proposals.
+- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own.
+- **0.11** — 2026-12-25: T6's old arrival line points to the new proposals.
 - **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
 - **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
 - **0.8** — 2026-12-24: the voice rules as decided in the rules review; the backlog brought up to date; notes at the drafts that go against a rule or against the science.
@@ -65,9 +66,9 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 *(In the game; the owner may still swap it. It does what the camera does, from inside to outside, and takes the next step after T4's "part of a larger turning". The last sentence is the breath before the high point: literally true, it names nothing that belongs to T6 but points forward. Other options: [below](#t5--the-options-not-used).)*
 
 ### Tier 6 — Local Group *(the high point — the most polished line in the game)*
-> Andromeda answers. The Triangulum Galaxy answers. Fifty-four galaxies, after thirteen billion years apart, find the same gravity. We are the largest thing we have ever been. We are not yet what we will be.
+> For ten million light-years in every direction, there are only two galaxies this large. We are one of them. There is the other.
 
-*(The old draft. New lines for the arrival, all eleven upgrades and seven quiet moments are proposed in [the plan for T6](t6-design-plan.md), §7. About 130 galaxies are known today, not fifty-four, and nothing in the arrival answers yet.)*
+*(In the game; the owner may still swap it. First how rare we are, then that there is one more. The first two sentences belong to the seconds in which our galaxy is alone in the black, the last to the moment Andromeda stands whole. It is one half of a pair: "There is the other." here, "There is the galaxy we were." when Andromeda is bought. If one is swapped, look at the other again. Other options: [below](#t6--the-options-not-used).)*
 
 ### Tier 7 — Galactic Cluster *(first quiet line — the descent has begun, the player just doesn't know)*
 > The cluster gathers. A thousand galaxies, give or take. We are growing into a shape we cannot see the edges of. There is more universe than there used to be in our reach. There is also less.
@@ -125,7 +126,7 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 ## Unprompted lines — when nothing happens
 
-At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T5 are drafts.
+At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24; the seven for T6 are the recommended ones and may still be swapped. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T6 are drafts.
 
 ### T1 — Solar System
 > A light comes to us from every side at once. It is older than any star. We were born in it. \*
@@ -194,6 +195,25 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 
 *\* These belong to the thread about the oldest light: warm and near here, colder in the later tiers.*
 
+### T6 — Local Group
+> Every second, Andromeda falls toward us by about a thousandth of the width of an atom, and we fall about as far toward it. Once, it was moving away from us. This is all that turned it round.
+
+> Most of the small galaxies around Andromeda stand on the side that faces us. We do not know why.
+
+> When the oldest light set out, everything that is here now was glowing gas, sixteen thousand light-years across and as hot as the surface of a small star. Part of that light is ours. \*
+
+> Light needs two and a half million years to cross this dark. In that time a galaxy turns by about a hundredth of the way round. What reaches us is old, and still nearly true.
+
+> The oldest stars of the two great spirals are about the same age. We cannot tell which was the first to shine.
+
+> All of these galaxies together are moving at about six hundred kilometers a second, measured against the oldest light. We do not feel it. Everything near us goes along. \*
+
+> There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.
+
+*The first two speak from our galaxy and are left out once Andromeda is bought: then "we" is all of them.*
+
+*\* These belong to the thread about the oldest light, here at its warmest.*
+
 ### transitional — first quiet doubt
 > We have been gathering for a long time. We have only recently begun to wonder what the gathering is for.
 
@@ -261,7 +281,7 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 2. **The line of the high point** (T6) — the single most important line. Polish indefinitely.
 3. **The first great loss, the Eridanus Reach** — the second most important line. Polish indefinitely.
 4. **The other losses** (~30–50) — Act 2's heartbeat. Each one names something specific that is being lost. These can be written in batches by mood: early (precise), middle (mournful), late (depleted).
-5. **Purchase lines** — T1 to T5 are in the game; T6 comes with its tier, and so on.
+5. **Purchase lines** — T1 to T6 are in the game; T7 comes with its tier, and so on.
 6. **Unprompted lines** (~30–50), among them the thread about the oldest light, which is written in one go.
 7. **Endgame** (~5–10) — the singular voice, the goodnight. Most of these already drafted above.
 
@@ -273,7 +293,7 @@ Voice consistency is much easier when the most important lines exist first and t
 
 Text that stays on the screen is factual: what a thing is, without "we", without "you", without feeling and without advice. The narrator's voice does not appear in it.
 
-T1 to T5 are in the game (44 lines). The owner chose those of T1 to T4 and may still swap single ones of T5. T6 and later follow as each tier is built.
+T1 to T6 are in the game (55 lines). The owner chose those of T1 to T4 and may still swap single ones of T5 and T6. T7 and later follow as each tier is built.
 
 ### How a card text is written
 
@@ -347,6 +367,23 @@ These lines are the persistent upgrade-card description (the card's clinical one
 
 *(In the game; the owner may still swap single ones. Satellite Galaxies does not say "bound", because for Leo I that is not certain, and names no galaxy. "Attributed" on the Fermi Bubbles and "estimated" on the Hot Coronal Halo have to stay: the cause of the one and the size of the other are not settled.)*
 
+### T6
+
+**Tier 6 — Local Group**
+- **Local Group Coupling** — Gravitational interaction binding the Milky Way, Andromeda, and more than a hundred smaller galaxies into one group.
+- **Circumgalactic Medium** — Diffuse gas surrounding a galaxy far beyond its disk, detected around Andromeda out to nearly two million light-years.
+- **Classical Novae** — Eruptions on white dwarfs, caused by the fusion of hydrogen drawn from a close companion star.
+- **Magellanic Clouds** — Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group.
+- **Dwarf Galaxies** — Galaxies of about a thousand to several billion stars, by number the most common type.
+- **Magellanic Stream** — Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky.
+- **Andromeda** — The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.
+- **Triangulum** — The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.
+- **NGC 604** — An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars.
+- **Tidal Streams** — Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.
+- **Council of Giants** — Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.
+
+*(In the game; the owner may still swap single ones.)*
+
 ---
 
 ## T5 — the options not used
@@ -409,6 +446,97 @@ T5's arrival line, purchase lines and card texts are in the game. The owner may 
 
 ---
 
+## T6 — the options not used
+
+T6's arrival line, purchase lines, card texts and quiet lines are in the game. The owner may still swap single ones. These are the other options, all checked for facts and voice; the facts with their sources are in `Simulator/reports/t6-plan/texts.final.json`. The number is the option's own, and 1 is always the one in the game. A swap goes into `data.ts` (and the prototype's `data.js`, word for word), `narratorLines.ts`, `clinicalDescriptions.ts` or `quietLines.ts`, and into [gameplay-design.md](gameplay-design.md) §3.
+
+**Arrival**
+2. *When we were one sun, this light was already in our sky, no brighter than one faint star. It has been a trillion of them all along.*
+3. *Two and a half million light-years away, another galaxy began about when we did. It has a trillion stars now. All this time it has pulled on us, and we on it. We were never the only one.*
+4. *This is the gravity we felt. Two and a half million light-years away, a trillion stars go round a center that is not ours.*
+5. *We are one whole galaxy now, from rim to rim. Past the rim are two and a half million light-years of dark. Past the dark, there is another like us.*
+6. *Andromeda has been on its way to us for billions of years. Every second, it is more than a hundred kilometers nearer. There are two and a half million light-years of dark still between us.*
+
+**Local Group Coupling**
+2. *Not one in ten thousand galaxies sends us light that is bluer when it arrives than when it set out. Andromeda does. It is coming to us.*
+3. *Every second, Andromeda is more than a hundred kilometers nearer, and its light reaches us a little bluer for it. Hardly any other galaxy's does.*
+
+**Circumgalactic Medium**
+2. *Light from far behind Andromeda comes through this gas on its way to us, and arrives with a little missing. What is missing shows how far the gas reaches. It is more than half the distance between us.*
+3. *Out here, a space as large as the Earth holds less than a gram of this gas. All of it together may be heavier than all of Andromeda's stars. It is around us, too, and no eye would ever find it.*
+
+**Classical Novae**
+2. *This star had burned out. Then gas from the star beside it covered it, and for a few days it shines as brightly as fifty thousand suns. Afterwards it begins to gather again. We have many like it.*
+3. *One star in Andromeda flares up every year, and may have done so for millions of years. Each time the light fades, the star is still there. A year later, its light reaches us again.*
+
+**Magellanic Clouds**
+2. *The Large Cloud has about a tenth of our mass, and it pulls. Our whole disk moves because of it, some thirty kilometers every second. We had thought of it as the one that is held.*
+3. *The brightest place where stars are born, in us or anywhere near us, is in the Large Cloud, a galaxy far smaller than we are. If it were as near as the Orion Nebula, the Earth would have shadows from it at night.*
+
+**Dwarf Galaxies**
+2. *Some of these small galaxies made nearly all their stars more than ten billion years ago. Others are still making them today. All of us have had the same time.*
+3. *Old star clusters circle in this small galaxy. By simple reckoning they should have sunk to its middle billions of years ago. They have not, and we are not sure why.*
+
+**Magellanic Stream**
+2. *This gas has left the two Clouds. It is as heavy as two billion suns, and reaches more than half of the way round our sky. Some of it may be ours one day.*
+3. *More gas may come to us from here each year than we make into stars. We are more than thirteen billion years old, and something is still arriving.*
+
+**Andromeda**
+2. *That small spiral was all of us. Before that we were one arm of it, and before that one star, far too faint to find from here. We are the largest thing we have ever been.*
+3. *There we are, small and whole, as we were two and a half million years ago. The light of what we are now has just set out. It has all this dark to cross, and both sides of it are us.*
+4. *Andromeda, Triangulum, and between them the galaxy we were. Light needs six million years from one side of this to the other, and all of it is us. We are the largest thing we have ever been.*
+5. *In this sky, the galaxy we were is four times as wide as the full moon is over the Earth. It has stood here for billions of years, with all of us in it. Now we are here, too.*
+6. *There was never more than one gravity here. Andromeda, Triangulum, the galaxy we were and more than a hundred small ones have been in it for over ten billion years. We are the largest thing we have ever been.*
+
+**Triangulum**
+2. *The two larger spirals have a great black hole at the center. In Triangulum, none has ever been found. Its forty billion stars go round together all the same.*
+3. *Triangulum is probably coming near Andromeda for the first time. Thin clouds of hydrogen already lie between the two, at least half of the way across. We cannot tell whose they are.*
+
+**NGC 604**
+2. *The stars that light this cloud are about three and a half million years old. When we were one sun, we were more than a thousand times older. This is how young we can still be.*
+3. *Of all the places in us where stars are born, the two brightest are not in the large galaxies. One is in the Large Cloud. The other is here.*
+
+**Tidal Streams**
+2. *At least five small galaxies were drawn out into these streams, all of them while our first sun was already shining. Their stars still go the way the galaxies came.*
+3. *In these streams, a star has no other within about a hundred light-years. After billions of years they still go the same way. From here, they are one golden band.*
+
+**Council of Giants**
+2. *This large galaxy is not one of us. It stands with others in a ring around us, twelve million light-years out, and we are inside, a little off the middle. We have company.*
+3. *This light set out twelve million years ago, from a large galaxy that is not one of us. On all that way there was no other as large. We are the next it comes to.*
+
+**Card texts**
+- **Local Group Coupling** — Gravitational interaction among the galaxies of the Local Group, the two largest approaching each other at about a hundred and ten kilometers per second.
+- **Circumgalactic Medium** — Thin, mostly ionized gas around a galaxy, observed through the light it absorbs from more distant quasars.
+- **Classical Novae** — Sudden brightenings of white dwarfs that accrete hydrogen from a companion, an estimated forty to fifty a year in Andromeda.
+- **Magellanic Clouds** — Two irregular galaxies near the Milky Way, about a hundred and sixty thousand and two hundred thousand light-years away.
+- **Dwarf Galaxies** — Low-mass galaxies, accounting for all but three of the Local Group's more than one hundred known members.
+- **Magellanic Stream** — Mostly ionized gas drawn out of the Magellanic Clouds, with a total mass of about two billion suns.
+- **Andromeda** — A spiral galaxy about a hundred and fifty thousand light-years across, with most of its young stars in a ring around its center.
+- **Triangulum** — A spiral galaxy of about forty billion stars near Andromeda, with no supermassive black hole detected at its center.
+- **NGC 604** — A star-forming region in the Triangulum Galaxy, the second most luminous of the Local Group, about three and a half million years old.
+- **Tidal Streams** — Bands of old stars in the halo of Andromeda, the remains of at least five smaller galaxies.
+- **Council of Giants** — A ring of large galaxies surrounding the Local Group, among them the spiral Messier 83 and the elliptical Centaurus A.
+
+**Quiet lines kept in reserve**
+- *When a star in the Large Cloud exploded, its light was a hundred and sixty-eight thousand years on the way to the star we began as. Its neutrinos were there two or three hours earlier. The star had not been able to hold them.*
+- *In Andromeda's sky, we are four times as wide as the full moon is over the Earth, with the two Clouds beside us. We have been there every night.*
+- *When a star flares on one side of all this, its light needs six million years to the other. It always arrives.*
+
+**What has to stay true:**
+- The lines of Local Group Coupling, Circumgalactic Medium, Classical Novae, Magellanic Clouds and Dwarf Galaxies are said while "we" is our galaxy. Andromeda's card waits until they have been read, so any of their options may take that for granted.
+- Triangulum, NGC 604, Tidal Streams and Council of Giants always speak after Andromeda: there "we" is all of them. The Magellanic Stream can come before or after, so its line must be true both times.
+- "Probably" on the Magellanic Clouds and the "if" on the Circumgalactic Medium have to stay: neither is settled.
+- Dwarf Galaxies 1 says "like this one" of NGC 147, its first level. Magellanic Stream 1 speaks of the Bridge, its first level; if the Stream itself should come first, take 2.
+
+**What does not go together:**
+- There should be one quiet shadow in the tier. It is Local Group Coupling, in all its options. The third quiet line in reserve is a second one, and with Arrival 6 the news of the Coupling is gone.
+- Arrival 6 with the first quiet line; Local Group Coupling 3 with the first quiet line; Dwarf Galaxies 3 with the second quiet line; Magellanic Clouds 1 with Triangulum 3; Magellanic Clouds 3 with NGC 604 3; Triangulum 1 with NGC 604 2. In each case the same thing is said twice.
+- The second quiet line in reserve shows beforehand what one sees when Andromeda is bought, and with Andromeda 5 it is the same picture.
+- With lines of earlier tiers: Circumgalactic Medium 3 with T5's Hot Coronal Halo; Tidal Streams 2 with T5's Stellar Halo; Triangulum 2 with T2's Binary Partner; Local Group Coupling 3 begins like T5's Galactic Coupling.
+- A good second pair is Arrival 2 with Andromeda 2: one sun looks out, all of us look back.
+
+---
+
 ## Writing Backlog
 
 In the order in which they are needed:
@@ -417,9 +545,12 @@ In the order in which they are needed:
 - The owner's look at T5's lines and card texts. They are in the game; the options not used stand [above](#t5--the-options-not-used).
 - The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for weeks. So either they bear that, or there have to be more of them, or they come more rarely.
 
-**When T6 to T11 are planned**
+**With T6**
+- The owner's look at T6's lines and card texts. They are in the game; the options not used stand [above](#t6--the-options-not-used).
+
+**When T7 to T11 are planned**
 - The thread about the oldest light, 15 to 20 lines, as one piece ([design-notes.md](design-notes.md) §6)
-- The arrival lines of T6 to T11, sentences getting shorter from T7 on
+- The arrival lines of T7 to T11, sentences getting shorter from T7 on
 - The lines for what is lost
 - The last words: four sentences, the most important in the game, to be settled for good
 

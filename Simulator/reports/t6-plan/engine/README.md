@@ -1,6 +1,6 @@
 # T6 in both engines
 
-The numbers of Tier 6 as code: a script that builds them into the game's engine and the prototype's, and the checks for them. Written on 2026-12-25 against commit `7468bdc`. Nothing of it is in the game yet. The numbers are in `../slate.json`, why they are so in `../numbers.md`.
+The numbers of Tier 6 as code: a script that builds them into the game's engine and the prototype's, and the checks for them. Written on 2026-12-25 against commit `7468bdc`. Since 2026-12-26 it is in the game and the prototype, so `patch.mjs` and `run.mjs` have done their work. The numbers are in `../slate.json`, why they are so in `../numbers.md`.
 
 | File | What it is |
 |---|---|

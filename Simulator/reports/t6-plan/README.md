@@ -1,6 +1,6 @@
 # The plan for Tier 6: numbers, texts, code
 
-What a builder needs beside the design plan (`Design Documents/t6-design-plan.md`). Nothing here is in the game yet, and nothing in the game reads it.
+What a builder needs beside the design plan (`Design Documents/t6-design-plan.md`). The numbers and the recommended texts are in the game since 2026-12-26; nothing in the game reads these files.
 
 | Here | What it is |
 |---|---|
