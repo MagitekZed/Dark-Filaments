@@ -28,7 +28,8 @@
 // dead-code-eliminate the entire dev/ subtree (DevRoute + the five tools +
 // devActions) from the production bundle — dev tooling never reaches the
 // player-facing build. The grep-the-bundle check in G6 confirms zero dev
-// strings survive in dist/.
+// strings survive in dist/. The one build that carries the panel is `npm run build:trial`,
+// the version the owner tries online; its mode is just as static.
 
 import { useLayoutEffect, useState } from 'react';
 import { CosmicCanvas } from './scene/CosmicCanvas';
@@ -74,7 +75,7 @@ export default function App() {
       ) : (
         <GameChrome begins={begins} />
       )}
-      {import.meta.env.DEV && <DevRoute />}
+      {(import.meta.env.DEV || import.meta.env.MODE === 'trial') && <DevRoute />}
     </>
   );
 }
