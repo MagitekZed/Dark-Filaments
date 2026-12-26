@@ -3,7 +3,8 @@
 // Who speaks and when is narrator.ts. Here a line is broken into rows, given its place
 // (linePlace.ts), lit by one wave of light (narrator.css) and faded out. It stands still. It
 // moves only while it is there and not yet fading: with the picture, if the window changes or
-// a phone's list opens or closes, and otherwise only out of the way of the column.
+// a phone's list opens or closes, and otherwise only out of the way of the column. If a phone is
+// turned the picture is another one at once, and so the line is set anew.
 //
 // A line can come in more than one breath. Its place is that of the whole line from the start, so
 // what stands there does not move when the rest comes.
@@ -17,7 +18,7 @@ import { selectConsolidation, selectTier } from '../store/selectors';
 import type { MoveName } from '../scene/moves/moveState';
 import { roomFor } from '../scene/stage/room';
 import { whereabouts } from '../scene/whereabouts';
-import { atSpot, mayStay, placeLine, spotFor, type Box, type Place, type Spot } from './linePlace';
+import { atSpot, LOW, mayStay, placeLine, spotFor, type Box, type Place, type Spot } from './linePlace';
 import { Narrator, type Said } from './narrator';
 import { ARRIVAL, breathsOf, waveMs } from './narratorQueue';
 import './narrator.css';
@@ -27,7 +28,7 @@ const WIDTHS = [340, 250], ARRIVAL_WIDTHS = [720, 560];
 /** On a phone, where something has to stay whole beside it, narrower, too. */
 const WIDTH_BESIDE = 190;
 /** In a window as low as a phone held sideways, few rows can matter more. */
-const LOW = 500, WIDTH_IF_LOW = 440;
+const WIDTHS_IF_LOW = [440, 380, 340, 300, 250];
 /** An arrival's line with more letters than this has smaller ones. */
 const LONG = 120;
 /** The soft edge of the wave and the room beside the letters, in em (narrator.css). */
@@ -53,8 +54,8 @@ interface Block {
   em: number;
 }
 /** `there`: so many of its breaths had come when it had to break into other rows. These are there
- *  at once, without another wave. */
-type Shown = Block & Omit<Place<Block>, 'shape'> & { there: number };
+ *  at once, without another wave. `atOnce`: it does not slide to where it is now. */
+type Shown = Block & Omit<Place<Block>, 'shape'> & { there: number; atOnce: boolean };
 
 const widestOf = (rows: readonly Row[]) => Math.max(...rows.map((r) => r.width));
 
@@ -114,26 +115,31 @@ function spotOf(move: MoveName): Spot {
   return spotFor(move, innerWidth, innerHeight, column, room);
 }
 
+/** After a phone was turned its list becomes a column, or the other way round, within so many ms. */
+const TURNS_MS = 500, SOON_MS = 60;
+
 const MARGIN = 24;
 /** The places of what stands at the edges (chrome.css), wherever it is right now: it may be
  *  on its way there. The settings wheel, the long number, "Upgrades", and above that
  *  Consolidate, which may come at any time, in T1 with a line under it. Beside the column of a
  *  phone held sideways the number is under the wheel. */
-const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40 }, UNDER_WHEEL = { y: WHEEL, width: 150, height: 40 };
-const UPGRADES = { width: 160, height: 56 };
+const WHEEL = 76, NUMBER = { width: 230, height: 150, overMenu: 40, ifLow: 60 }, UNDER_WHEEL = { y: WHEEL, width: 150, height: 40 };
+const UPGRADES = { width: 160, height: 56, ifLow: 48 };
 const CONSOLIDATE = { width: 300, height: 52, line: 24 };
 /** What stands in the middle, with the line under Consolidate, and its distance from the column. */
 const WIDEST = 230, BESIDE_COLUMN = 8, NARROW = 1200;
 /** At least so far from the numbers at the top: a row that begins closer to them reads on from them. */
 const BESIDE_NUMBERS = 40;
 
-function around(of: string): Parameters<typeof placeLine>[1] {
+function around(of: string): Parameters<typeof placeLine>[1] & { narrow?: boolean } {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
-  const arriving = of === ARRIVAL, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
-  const numberHigh = cover.bottom ? NUMBER.overMenu : NUMBER.height;
-  const number = cover.right && innerHeight <= LOW && innerWidth < NARROW ? UNDER_WHEEL : { y: height - numberHigh, width: NUMBER.width, height: numberHigh };
+  const low = innerHeight <= LOW, arriving = of === ARRIVAL, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const numberHigh = cover.bottom ? NUMBER.overMenu : low ? NUMBER.ifLow : NUMBER.height, upgradesHigh = low ? UPGRADES.ifLow : UPGRADES.height;
+  const number = cover.right && low && innerWidth < NARROW ? UNDER_WHEEL : { y: height - numberHigh, width: NUMBER.width, height: numberHigh };
   const middle = Math.min(innerWidth / 2, width - BESIDE_COLUMN - WIDEST / 2);
+  // Of T6's line the last quarter is one card. Until that is nearly complete no line has to keep clear of Consolidate.
+  const { value, threshold, ready } = selectConsolidation(state), comes = !arriving && (ready || selectTier(state) !== 6 || value > 0.9 * threshold);
   const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
     const { x, y, width, height } = el.getBoundingClientRect();
@@ -146,9 +152,9 @@ function around(of: string): Parameters<typeof placeLine>[1] {
       ...readouts,
       { x: width - WHEEL, y: 0, width: WHEEL, height: WHEEL },
       { x: width - number.width, ...number },
-      { x: middle - UPGRADES.width / 2, y: height - UPGRADES.height, ...UPGRADES },
+      { x: middle - UPGRADES.width / 2, y: height - upgradesHigh, width: UPGRADES.width, height: upgradesHigh },
       // It has just been pressed when a tier begins, and is not back so soon.
-      ...(arriving ? [] : [{ x: middle - CONSOLIDATE.width / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !selectConsolidation(state).ready }]),
+      ...(!comes ? [] : [{ x: middle - CONSOLIDATE.width / 2, y: height - toConsolidate, width: CONSOLIDATE.width, height: toConsolidate, maybe: !ready }]),
     ],
     ...whereabouts(of, innerWidth, innerHeight, arriving),
   };
@@ -192,30 +198,35 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
   const arrival = of === ARRIVAL;
   const style = move ? STYLE_OF[move] : !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
   const cover = useStore((s) => s.menuCover);
+  const ready = useStore((s) => selectConsolidation(s).ready);
   const ruler = useRef<HTMLDivElement>(null);
   const [block, setBlock] = useState<Shown | null>(null);
   const come = useRef(0);
-  const placed = useRef<Place<Block> & { picture: string }>(null);
+  const placed = useRef<Place<Block> & { picture: string }>(null), upright = useRef<boolean>(null), turned = useRef(-Infinity);
   const leaving = leaves !== undefined;
 
   useLayoutEffect(() => {
     if (leaving) return;
     const put = (shape: Block, where: Omit<Place<Block>, 'shape'>) => setBlock((was) => {
       const same = was?.rows.map((r) => r.text).join() === shape.rows.map((r) => r.text).join();
-      return { ...shape, ...where, there: was && !same ? come.current : (was?.there ?? 0) };
+      return { ...shape, ...where, there: was && !same ? come.current : (was?.there ?? 0), atOnce: justTurned() };
     });
+    const justTurned = () => performance.now() - turned.current < TURNS_MS;
     const place = () => {
+      const stands = window.innerHeight > window.innerWidth;
+      if (upright.current === !stands) turned.current = performance.now();
+      upright.current = stands;
       if (move) {
         const spot = spotOf(move), shape = setAtSpot(ruler.current!, text, spot);
         put(shape, { ...atSpot(spot, shape, window.innerWidth), lean: spot.lean });
         return;
       }
-      const room = around(of), before = placed.current;
+      const room = around(of), before = justTurned() ? null : placed.current;
       // The picture moves only with these. If it did not, a line in nobody's way stays too.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
       if (before?.picture === picture && mayStay({ ...before.shape, x: before.x, y: before.y }, room)) return;
-      const beside = room.kept?.length && window.innerHeight > window.innerWidth ? [WIDTH_BESIDE] : [];
-      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
+      const beside = room.narrow && window.innerHeight > window.innerWidth ? [WIDTH_BESIDE] : [];
+      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? WIDTHS_IF_LOW : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
       // Once it is there it keeps the side its rows are set to, and the rows as long as they fit.
       // But not those it was squeezed into: a phone just turned upright has the column in it
       // for one moment more, and next to no room beside it.
@@ -226,10 +237,20 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
       placed.current = { shape, ...where, picture };
       put(shape, where);
     };
+    let again = 0;
+    const resized = () => {
+      place();
+      // The camera of an earlier tier has not been told yet.
+      window.clearTimeout(again);
+      if (justTurned()) again = window.setTimeout(place, SOON_MS);
+    };
     place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [text, of, arrival, move, cover, leaving]);
+    window.addEventListener('resize', resized);
+    return () => {
+      window.clearTimeout(again);
+      window.removeEventListener('resize', resized);
+    };
+  }, [text, of, arrival, move, cover, ready, leaving]);
   useEffect(() => { come.current = breaths; }, [breaths]);
 
   // From wherever it is and however bright, also if it was fading already, only more slowly.
@@ -264,7 +285,7 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
         <div
           ref={shown}
           className={style}
-          style={{ width: block.width, height: block.height, transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)` }}
+          style={{ width: block.width, height: block.height, transform: `translate(${Math.round(block.x)}px, ${Math.round(block.y)}px)`, ...(block.atOnce && { transition: 'none' }) }}
           aria-hidden
         >
           {[' dfui-line-dark', ''].map((dark) =>

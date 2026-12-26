@@ -7,7 +7,7 @@
 // the scene turns or shifts against anything else. Taps are read through the same lens and
 // land where the finger is, on the way as well.
 
-import { ShaderLib, type IUniform, type PerspectiveCamera, type Vector3 } from 'three';
+import { MathUtils, ShaderLib, type IUniform, type PerspectiveCamera, type Vector3 } from 'three';
 import { storeApi } from '../../store';
 import { smootherstep } from '../transitions/nestedMove';
 import { prefersReducedMotion } from './reducedMotion';
@@ -17,6 +17,8 @@ import { prefersReducedMotion } from './reducedMotion';
 interface Subject {
   /** From and to, as shares of the window's height. */
   down: readonly [number, number];
+  /** To there on phones that are less tall (9 : 16) and on tablets, if that is farther down. */
+  squat?: number;
   /** The picture keeps its upper left corner, beyond which lies what must not be seen,
    *  and gets no smaller than this, or the center comes under the readouts. */
   cornered?: number;
@@ -30,9 +32,12 @@ const SUBJECT: Record<number, Subject> = {
   4: { down: [0, 0.9], cornered: 0.8 },
   5: { down: [0.38, 0.74] },
   // Andromeda and ours in the first view, all three in the last.
-  6: { down: [0.03, 0.86] },
+  6: { down: [0.03, 0.86], squat: 0.94 },
 };
 const ANY: Subject = { down: [0.25, 0.75] };
+
+/** Width to height of a long phone, and of one that is less tall. */
+const LONG = 0.45, SQUAT = 0.5625;
 
 const SECONDS = 0.7;
 /** The readouts lie across the top of a narrow window, the Upgrades label above the menu:
@@ -70,8 +75,8 @@ export interface Room {
 /** Over a list that takes `bottom` pixels the subject fits into the free part and stands in
  *  its middle. From side to side the picture stays centered. */
 export function roomFor(tier: number, width: number, height: number, bottom: number, out: Room = { scale: 1, x: 0, y: 0 }): Room {
-  const { down, cornered } = SUBJECT[tier] ?? ANY;
-  const from = down[0] * height, to = down[1] * height, start = UNDER_READOUTS_PX, end = height - bottom - OVER_MENU_PX;
+  const { down, squat = down[1], cornered } = SUBJECT[tier] ?? ANY;
+  const from = down[0] * height, to = MathUtils.mapLinear(MathUtils.clamp(width / height, LONG, SQUAT), LONG, SQUAT, down[1], squat) * height, start = UNDER_READOUTS_PX, end = height - bottom - OVER_MENU_PX;
   const scale = (out.scale = Math.min(1, Math.max(cornered ?? 0, (end - start) / (to - from))));
   out.x = cornered ? 0 : (width * (1 - scale)) / 2;
   out.y = cornered ? 0 : (start + end - scale * (from + to)) / 2;

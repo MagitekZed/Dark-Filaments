@@ -26,6 +26,8 @@ const named = ([x, z]: [number, number], size: number, kind: 'pink' | 'blue') =>
 //
 // A large warm bulge, tight arms, and the ring 10 kpc out where most of its new stars are born, dust along
 // it. Long axis 38 degrees, tipped 77, the north-west side nearer, the south-west end coming toward us.
+// Its middle is held back (`most`), because the sun of T1 is the brightest single thing in the game: it is
+// about as bright as that is on average, and darker than that is in its bright moments. Tapped, too.
 
 export const ANDROMEDA_SKY: Sky = { ra: 10.6847, dec: 41.269 };
 const inAndromeda = { lie: lieOf(ANDROMEDA_SKY, 37.7, 77, 307.7, true), reach: 23 };
@@ -34,7 +36,7 @@ export const ANDROMEDA: Member<DiscSpec> = {
   spec: {
     name: 'andromeda', seed: 31, loose: 0.12, fall: 0.58, ragged: 0.12,
     inner: '#cba079', outer: '#aea6a8', young: '#78adff', split: [0.08, 0.5], disc: 0.95,
-    calm: 0.03, streaks: 0.5, most: 0.88, yields: 0.9, yieldsTo: 7, keeps: 2.25, veil: 0.93,
+    calm: 0.03, streaks: 0.5, most: [0.8, 0.4], yields: 0.9, yieldsTo: 7, keeps: 2.25, veil: 0.93,
     arms: { many: 2, pitch: 8.5, phase: 0.6, narrow: 2.2, from: 0.3, to: 0.9, light: 0.22, stray: 0.9 },
     floc: { light: 0.2, cot: 6.2, turns: 3, from: 0.3 },
     rings: [{ at: 0.45, wide: 0.06, light: 1.12, even: 0.12 }, { at: 0.66, wide: 0.055, light: 0.42, even: 0 }, { at: 0.31, wide: 0.05, light: 0.2, even: 0 }],

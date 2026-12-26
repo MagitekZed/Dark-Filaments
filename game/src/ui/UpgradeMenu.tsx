@@ -77,13 +77,14 @@ function showNew(before: Places, list: HTMLElement): void {
   for (const { a, now } of moving) a.currentTime = now;
 }
 
-/** A new card fades in, and those it has pushed on slide there from where they were. */
+/** A new card fades in, and those it has pushed on slide there from where they were. With less movement
+ *  these come up softly where they are now, from dim and not from nothing, or the whole list would blink. */
 function slideFrom(before: Places, list: HTMLElement): void {
-  const timing = { duration: SLIDES_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
+  const timing = { duration: SLIDES_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }, still = prefersReducedMotion();
   for (const [card, { x, y }] of placesIn(list)) {
-    const was = before.get(card);
-    if (!was) card.animate([{ opacity: 0 }, { opacity: 1 }], timing);
-    else if ((was.x !== x || was.y !== y) && !prefersReducedMotion()) card.animate([{ transform: `translate(${was.x - x}px, ${was.y - y}px)` }, { transform: 'none' }], timing);
+    const was = before.get(card), stays = was && was.x === x && was.y === y;
+    if (!was || (still && !stays)) card.animate([{ opacity: was ? 0.3 : 0 }, { opacity: 1 }], timing);
+    else if (!stays) card.animate([{ transform: `translate(${was.x - x}px, ${was.y - y}px)` }, { transform: 'none' }], timing);
   }
 }
 

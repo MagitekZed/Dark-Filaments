@@ -43,13 +43,23 @@ Measured the same way for all, a wide window / a phone. The higher, the brighter
 |---|---|---|---|---|
 | T5 finished | 27 / 24 | 0.2 / 0.2 % | 56 / 62 % | 24 / 24 |
 | T4 finished, the middle of its swing | 74 / 80 (72 to 78 / 77 to 83) | 2.8 / 1.5 % | 1 / 1 % | 23 / 25 |
-| Beside Andromeda, nothing bought | 51 / 58 | 0.3 / 0.3 % | 46 / 40 % | 19 / 20 |
-| Beside Andromeda, before it is bought | 66 / 73 | 0.3 / 0.3 % | 3 / 3 % | 30 / 30 |
-| Just crossed, Triangulum still pale | 62 / 67 | 1.6 / 1.5 % | 12 / 4 % | 33 / 31 |
-| **The end, only what is needed** | **75 / 82** | 2.0 / 1.7 % | 11 / 3 % | **34 / 32** |
-| The end, everything | 78 / 86 | 2.3 / 1.9 % | 11 / 3 % | 33 / 31 |
+| Beside Andromeda, nothing bought | 52 / 59 | 0.3 / 0.3 % | 45 / 38 % | 19 / 20 |
+| Beside Andromeda, before it is bought | 67 / 74 | 0.3 / 0.3 % | 3 / 3 % | 30 / 29 |
+| Just crossed, Triangulum still pale | 61 / 65 | 1.1 / 1.4 % | 12 / 6 % | 34 / 32 |
+| **The end, only what is needed** | **76 / 82** | 1.7 / 1.6 % | 11 / 4 % | **34 / 34** |
+| The end, everything | 78 / 85 | 1.9 / 1.8 % | 11 / 4 % | 33 / 32 |
 
 **What this says plainly.** In color T6 passes T4 well before the crossing. In light it passes T4 only at the end, and only by a point or two. Beside Andromeda it stays darker than T4 on both shapes: by about a third on arrival, by a little just before the crossing. Just after the crossing there is a little less light than before it, until Triangulum is bought. And it is never as full: T4 reaches every corner, T6 is two great discs with dark between them. The rule asks for fuller, brighter and more colorful, so this needs the owner's yes (§13).
+
+**Andromeda's middle and the sun of T1.** The sun has to stay the brightest single thing in the game. Compared patch by patch on 2026-12-26 the middle of Andromeda was brighter on a wide window, by up to a tenth. It is held back now, and its disc has a little more light instead, so that the sums above hold. Brightness of the brightest patch in the last view, 1 is pure white; the sun of the finished T1 on average, and in its brightest moment:
+
+| Patch, px | Andromeda, 1920 px / phone | The sun, 1920 px / phone | At its brightest |
+|---|---|---|---|
+| 6 | 0.92 / 0.92 | 0.92 / 0.93 | 0.96 / 0.97 |
+| 24 | 0.90 / 0.87 | 0.87 / 0.88 | 0.92 / 0.92 |
+| 48, about the sun's own disc | 0.84 / 0.81 | 0.83 / 0.83 | 0.89 / 0.90 |
+
+Tapped, both get brighter, and the sun stays ahead. In larger patches Andromeda has more light, because its middle is larger than the sun.
 
 ### How the things look
 
@@ -296,7 +306,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - Our galaxy as each player left it in T5, with its bent light and its hot halo, small. The trial always shows it complete and lets those two fade.
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.
 - **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5 on the computer it was made on. If a phone is too slow, only the sharpness goes down; nothing is left out.
-- Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. This was not measured.
+- Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. (Measured and held back on 2026-12-26, §2.)
 - The end of the tier: a full line, silence and no button until T7 exists, as in T5 today.
 - The dev panel starts both moves at any time.
 
@@ -385,6 +395,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 ## Changelog
 
 - **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).
+- **2026-12-26:** Andromeda's middle no longer outshines the sun of T1; the table in §2 measured again.
 - **2026-12-26:** first check of T6 in the game. Stream B in place of the Western Shelf (§3), the last view on a phone a little lower (§2), a list that slides to new cards (§3), the measured light of taps (§5).
 - **2026-12-26:** the owner said yes to all eight questions in §13. T5's three new numbers are in the game.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

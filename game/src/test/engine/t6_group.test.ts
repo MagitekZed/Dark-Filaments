@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/createGroup';
+import { seeded } from '../../scene/components/seeded';
 import { DWARFS_AT } from '../../scene/components/localGroup/dwarfs';
 import { CARDS, ORDER, type Levels } from '../../scene/components/localGroup/groupLook';
 import { ANDROMEDA } from '../../scene/components/localGroup/members';
@@ -12,6 +13,7 @@ import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/p
 import { whatIsTouched, type Lens } from '../../scene/components/localGroup/tapFind';
 import type { Place } from '../../scene/moves/moveState';
 import { cross, rest } from '../../scene/moves/ways';
+import { GALAXY_VIEW_TILT } from '../../scene/sceneParams';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { storeApi } from '../../store';
 
@@ -216,6 +218,28 @@ describe('a tap in T6', () => {
   });
 });
 
+describe('the gas under the finger', () => {
+  it('never goes out at once, however fast one taps all over the picture', () => {
+    const lens = lensAt('P2'), air: THREE.ShaderMaterial[] = [], random = seeded(3);
+    group.root.traverse((o) => {
+      const material = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (material?.uniforms?.uShift && material.uniforms.uLight) air.push(material);
+    });
+    expect(air).toHaveLength(3);
+    const meshes = air.map((material) => group.root.getObjectsByProperty('material', material)[0]), light = () => meshes.map((o, i) => (o.visible ? (air[i].uniforms.uLight.value as number) : 0));
+    let before = light(), most = 0, brightest = 0;
+    for (let i = 0; i < 6 * 60; i++) {
+      for (let n = 0; n < (i % 3 ? 1 : 0); n++) tapping.touch(random() * W, (0.1 + 0.9 * random()) * H, false, lens);
+      step(everything, lens, DT);
+      const now = light();
+      now.forEach((k, j) => { most = Math.max(most, before[j] - k); brightest = Math.max(brightest, k); });
+      before = now;
+    }
+    expect(brightest).toBeGreaterThan(0.3);
+    expect(most).toBeLessThan(0.12);
+  });
+});
+
 describe("the narrator's lines in T6", () => {
   afterEach(() => {
     lookThrough(null);
@@ -249,16 +273,57 @@ describe("the narrator's lines in T6", () => {
     storeApi.setState({ snapshot });
   });
 
-  it('never stand on ours in the last view, where it is small', () => {
+  it.each([['P1', 1280, 720], ['P1', 412, 915], ['P1', 915, 412], ['P2', 1280, 720], ['P2', 412, 915], ['P2', 667, 375]] as const)('never stand on ours, nor on the bright middle of Andromeda, %s %i x %i', (place, width, height) => {
+    const lens = lensAt(place, width, height);
+    restEye(place);
+    lookThrough({ tier: 6, camera: lens.camera, clock });
+    for (const of of ['quiet', ...ORDER]) {
+      const kept = whereabouts(of, width, height).kept!, covers = (p: THREE.Vector3) => {
+        const [x, y] = onScreen(p, lens);
+        return kept.some((c) => Math.hypot(c.x - x, c.y - y) < c.r);
+      };
+      // Also out in its disc, and not far beyond it.
+      for (const [far, there] of [[0, true], [2.5, true], [4.5, true], [9, false]] as const) {
+        const p = new THREE.Vector3(far, 0, 0).applyEuler(new THREE.Euler(...GALAXY_VIEW_TILT));
+        expect(covers(p), `${of} ${far}`).toBe(there);
+      }
+      expect(covers(ANDROMEDA_AT), of).toBe(of !== 'Dwarf Galaxies');
+    }
+  });
+
+  it('have a narrow place beside ours on a phone, but for that about NGC 604', () => {
     restEye('P2');
     lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock });
-    const { snapshot } = storeApi.getState(), kept = (of: string) => whereabouts(of, 412, 915).kept!, [x, y] = onScreen(new THREE.Vector3(), lensAt('P2', 412, 915));
-    expect(kept('Tidal Streams')).toEqual([]);
-    storeApi.setState({ snapshot: { levels: { Andromeda: 1, Triangulum: 1 } } as never });
-    const ours = kept('Triangulum');
-    expect(ours.every((c) => Math.hypot(c.x - x, c.y - y) < 80)).toBe(true);
-    // And what speaks of neither Triangulum nor what is in it keeps off that, too.
-    expect(kept('Council of Giants').length).toBe(ours.length + 1);
+    const { snapshot } = storeApi.getState(), narrow = (of: string) => whereabouts(of, 412, 915).narrow;
+    expect(narrow('Tidal Streams')).toBe(false);
+    storeApi.setState({ snapshot: { levels: { Andromeda: 1 } } as never });
+    expect(narrow('Tidal Streams')).toBe(true);
+    expect(narrow('NGC 604')).toBe(false);
+    storeApi.setState({ snapshot });
+  });
+
+  it('hang where they can on a phone held sideways, if they speak of the whole of Andromeda', () => {
+    lookThrough({ tier: 6, camera: lensAt('P1', 915, 412).camera, clock });
+    for (const of of ORDER.slice(0, 3)) expect(whereabouts(of, 915, 412).thing, of).toEqual([]);
+    expect(whereabouts('Magellanic Clouds', 915, 412).thing).toHaveLength(2);
+  });
+
+  it('find their things at once where a turned phone shows them, though the camera has not been told yet', () => {
+    const asked = (cameraOf: [number, number]) => {
+      lookThrough({ tier: 6, camera: lensAt('P1', ...cameraOf).camera, clock });
+      return whereabouts('Magellanic Clouds', 915, 412).thing;
+    };
+    asked([412, 915]).forEach((c, i) => expect(Math.hypot(c.x - asked([915, 412])[i].x, c.y - asked([915, 412])[i].y)).toBeLessThan(0.01));
+  });
+
+  it('keep off the small galaxies that were bought', () => {
+    lookThrough({ tier: 6, camera: lensAt('P1').camera, clock });
+    const { snapshot } = storeApi.getState(), many = (level: number) => {
+      storeApi.setState({ snapshot: { levels: { 'Dwarf Galaxies': level } } as never });
+      return whereabouts('Magellanic Stream', W, H).heart.length;
+    };
+    // Now, and at three moments while the line stands.
+    expect(many(6) - many(0)).toBe(6 * 4);
     storeApi.setState({ snapshot });
   });
 });
