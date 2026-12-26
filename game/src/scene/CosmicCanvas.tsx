@@ -107,7 +107,7 @@ export function CosmicCanvas() {
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0 }}
+      style={{ position: 'fixed', inset: 0, background: '#000' }}
       onPointerUp={handlePointerUp}
     >
       <Stage camera={{ position: params.cameraPosition, fov: params.cameraFov }}>

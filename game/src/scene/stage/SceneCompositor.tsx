@@ -25,6 +25,8 @@ import { WarmUp } from './warmUp';
 import { centerFlight } from '../flight';
 import { Moves } from '../moves/moves';
 import { TIER_OF_MOVES } from '../moves/moveState';
+import { storeApi } from '../../store';
+import { selectForcedTier } from '../../store/selectors';
 
 const { lerp } = THREE.MathUtils;
 // A slow frame advances the move by at most this much: it slows, never skips.
@@ -130,6 +132,8 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   const moves = useMemo(() => new Moves(), []);
   useEffect(() => () => moves.leave(), [moves]);
   const room = useMemo(() => new RoomForMenu(), []);
+  /** Until the engine has said where the universe is, T1 is on stage in its place, unseen. */
+  const openRef = useRef(false);
   const tmp = useMemo(
     () => ({
       pose: makePose(), oldPose: makePose(),
@@ -307,7 +311,9 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       }
     }
 
-    gl.domElement.style.opacity = `${shown}`;
+    const { snapshot } = storeApi.getState();
+    openRef.current ||= snapshot !== null && (selectForcedTier(storeApi.getState()) ?? snapshot.currentTier) === current.tier;
+    gl.domElement.style.opacity = `${openRef.current ? shown : 0}`;
     composer.render(delta);
   }, 1);
 

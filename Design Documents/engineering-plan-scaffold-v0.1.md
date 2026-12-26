@@ -100,10 +100,12 @@ game/
       sceneParams.ts  cameraRig.tsx  layerState.ts
       whereabouts.ts      where on the screen the things are that the narrator speaks of
       stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
-                          bloom chain, the sky, nested tiers, room for the menu, less movement
+                          bloom chain, getting a scene ready (warmUp.ts), the sky, nested tiers, room for the
+                          menu, less movement
       tiers/              T1 to T6, and registry.ts
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
-      moves/              the two moves of T6: ways.ts (the way of the eye, pure), moveState.ts
+      moves/              the two moves of T6: moves.ts (draws them), ways.ts (the way of the eye, pure),
+                          moveTimes.ts, moveState.ts, owed.ts (which is still to come), underWay.ts
       components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5) and localGroup/ (T6), see below,
                           and what tiers share
       flight/             the view into Sagittarius A* and back (T5)
@@ -149,6 +151,12 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - `ours.ts` — our galaxy, T5's own (`galaxy/home.ts`), with its extras or without. As long as T5 is on stage, too, it copies T5's turn, clocks and light in every frame. So the first picture of the arrival is the last one of T5.
 - **Order.** There is no depth test, and the eye goes round everything. So just before each picture (`before()`, called through the scene's `onBeforeRender`) the large ones are put in order from the farthest to the nearest, and each turns its own layers to the side the eye is on. It follows whichever camera draws the scene, the rig's or that of a move. `veil.ts` lets a galaxy hide what stands behind it.
 - **The eye.** `onStage.ts` is all that whoever draws a move needs: `takeEye()`, `lookFrom()`, `restEye()`, and `arrival.at`, the second of the arrival at which the picture is drawn. At rest `RestingEye` in `cameraRig.tsx` holds the camera.
+- **The two moves.** `moves/moves.ts` draws them. The compositor asks it in every frame, for the tier-up from T5 (`fromT5`) and whenever T6 is alone on stage (`inT6`).
+  - T6's scene contains T5's picture, so only that one scene is drawn, from the first frame on. T5 stays on stage until the view rests, because the galaxy turns as it does there and the move sets out from T5's camera, which goes on swaying. That way neither place nor speed jumps.
+  - A move that is asked for later (`askFor`: the dev panel, or a game that was closed on the way) has no T5. The arrival then comes out of the dark. The crossing waits until the scene has been there for a second and a half.
+  - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
+  - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
+- **Before the engine has said which tier it is,** T1 stands in for it on stage. The canvas is black until then, or T1's sun would flash up whenever a later tier is opened.
 - **The tap.** `tapFind.ts` finds what is touched, `tapping.ts` lights it and lets the others answer, `tapLight.ts` is their GLSL.
 - **Building it** is cut into about 130 small steps (`groupPrewarm`), which run in idle moments of T5. What T5 has built already is shared. The first picture draws everything once without light, or the first purchase of each thing would begin with a jerk.
 - It takes about one and a half times as long to draw as T5. Not yet measured on a phone.

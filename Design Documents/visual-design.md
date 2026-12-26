@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.11 · Last updated 2026-12-26**
+**Version 0.12 · Last updated 2026-12-26**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.11 (current)** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
+- **0.12 (current)** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
+- **0.11** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
 - **0.10** — 2026-12-25: T6 points to its new plan.
 - **0.9** — 2026-12-24: T5 is built. What all ten upgrades look like, what more levels do, how taps answer, its light and its limits (§3, Tier 5); dark matter in T5, the taps and the word at the finger brought up to date (§3, §4, §5).
 - **0.8** — 2026-12-24: on a wide window the picture stays where it is when the upgrade menu opens, and shows through the column (§6, §7). The owner's wish after playing. The flight to the black hole stays (§3, Tier 5).
@@ -265,11 +266,16 @@ A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last on
 T6 to T11 are planned together on paper after T5. What follows are the older ideas for their pictures, to start from. What is certain: T6 is fuller, brighter and more colorful than T4; from T7 on the picture empties; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
 
 ### Tier 6 — Local Group *(the high point; gets the most work)*
-*How it will look is worked out in [the plan for T6](t6-design-plan.md), which the owner said yes to on 2026-12-26. The lines below are the old idea.*
+*How it will look is worked out in [the plan for T6](t6-design-plan.md), which the owner said yes to on 2026-12-26. The two moves are built; for the rest the lines below are the old idea.*
+
+**The two moves** (`game/src/scene/moves`), the longest of the game. What happens at which second is in §4 of the plan. The dev panel starts both at any time and can change how long they take.
+
+- *The arrival from T5, 46 seconds.* It sets out from where T5 is seen from at that moment, and no picture gives way to another: our galaxy goes on turning as it did and shrinks, with everything the player has built. If the game was closed before the line could be read, the next visit comes out of the dark at second 10, where ours hangs alone in the black.
+- *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda.
+- Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
+- *With less movement set* they are three still pictures and two (§12). Chosen on the way, it leaves out the rest.
 
 **Scene:** Andromeda, the Milky Way and Triangulum, plus dozens of smaller galaxies, close enough together to fill the picture. The camera can see them all at once. Each one is a real galaxy with its own shape and colors, smaller than the one in T5. Faint threads of gas run between them.
-
-**The move into it** should be the longest of the game. The galaxy the player has just built becomes one of the bright points in the new scene. The sound reaches its fullest track, and the line of the high point appears.
 
 ### Tier 7 — Galactic Cluster
 **Scene:** A thousand galaxies as bright points in a roughly spherical swarm. The larger ones near the camera can still be seen as spirals; far ones are only points with a soft glow. Wisps of gas hang between the groups.
