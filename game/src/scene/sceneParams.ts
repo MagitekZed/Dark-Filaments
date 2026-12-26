@@ -133,6 +133,9 @@ export interface TierSceneParams {
   restingEye?: boolean;
   /** How far the camera sees, if not 1000 units. */
   cameraFar?: number;
+  /** Stars, gas and dust, and nothing with an edge. So it is drawn with one sample to a pixel
+   *  (stage/LayerPass.ts): the same picture for two thirds of the time. */
+  onlyLight?: boolean;
   /** Bloom rig parameters for this tier (the spike tuned these per scene). */
   bloom: Bloom;
 }
@@ -209,6 +212,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     // Seeded pose only: cameraSway takes over on the first frame.
     cameraPosition: [-0.5, 48, 72],
     cameraFov: 64.5,
+    onlyLight: true,
     cameraSway: {
       // Tall keeps the center above the open upgrade menu: the bulge and the named
       // structures are bought from it. Wide keeps it below the mass readout.
@@ -227,6 +231,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     // for the whole disc to fit.
     cameraPosition: [0, 5.3, -29.6],
     cameraFov: 52,
+    onlyLight: true,
     cameraSway: {
       tall: { position: [0, 5.3, -29.6], target: [0, 1.4, 0], fov: 52 },
       wide: { position: [0, 3.6, -19.7], target: [0, 0.6, 0], fov: 38 },
@@ -240,6 +245,7 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
     cameraPosition: [81.52, 32.15, -19.83],
     cameraFov: 33.86,
     restingEye: true,
+    onlyLight: true,
     // Its sky is drawn 2400 units out.
     cameraFar: 6000,
     // T5's, from which the view comes over without a seam.

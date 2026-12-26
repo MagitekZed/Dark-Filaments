@@ -6,7 +6,8 @@
 // both stay whole while only the difference between the two skies is blended.
 //
 // Each is drawn into a buffer with several samples to a pixel, or the planets would have
-// stairs for edges. It is the only such buffer: everything after works on the result.
+// stairs for edges. It is the only such buffer: everything after works on the result. Where
+// there is only light it has one sample, which is a third less work.
 
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
@@ -51,7 +52,7 @@ export class LayerPass extends Pass {
   /** Where a scene is drawn before it is added to the picture. */
   readonly target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: EDGE_SAMPLES, resolveDepthBuffer: false });
 
-  private readonly add = new THREE.ShaderMaterial({
+  readonly add = new THREE.ShaderMaterial({
     uniforms: { tDiffuse: { value: null }, uWeight: { value: 1 } },
     vertexShader: COPY_VERT,
     fragmentShader: COPY_FRAG,
@@ -72,6 +73,14 @@ export class LayerPass extends Pass {
   constructor() {
     super();
     this.needsSwap = false; // result goes in readBuffer, like RenderPass
+  }
+
+  /** Whether anything with an edge is about to be drawn. */
+  set edges(any: boolean) {
+    const samples = any ? EDGE_SAMPLES : 0;
+    if (this.target.samples === samples) return;
+    this.target.samples = samples;
+    this.target.dispose(); // three makes it anew with the next picture
   }
 
   override setSize(width: number, height: number): void {

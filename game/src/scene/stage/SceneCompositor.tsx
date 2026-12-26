@@ -28,18 +28,19 @@ import { centerFlight } from '../flight';
 import { Moves } from '../moves/moves';
 import { TIER_OF_MOVES } from '../moves/moveState';
 import { isUnderWay } from '../moves/underWay';
-import { storeApi } from '../../store';
-import { selectForcedTier } from '../../store/selectors';
 
 const { lerp } = THREE.MathUtils;
 // A slow frame advances the move by at most this much: it slows, never skips.
 const MAX_STEP_SECONDS = 1 / 20;
 const REDUCED_MOTION_SECONDS = 2;
 const TAPS_CHANGE_HANDS_AT = 0.4;
+/** The first picture of a visit was black for as long as it took to get ready. It comes up as fast. */
+const COMES_UP_SECONDS = 0.8;
 
 interface SceneCompositorProps {
   handles: LayerHandles;
-  currentId: number;
+  /** null: nothing is on stage yet. */
+  currentId: number | null;
   incomingId: number | null;
   onArrived: () => void;
 }
@@ -112,7 +113,11 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     composer.addPass(layers);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
-    return { composer, layers, bloom };
+    // Everything that is done with the finished scenes, for WarmUp to compile. (Not the last pass,
+    // which draws to the canvas itself.)
+    const passes = new THREE.Scene(), window = new THREE.PlaneGeometry(2, 2);
+    for (const material of [layers.add, bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]) passes.add(new THREE.Mesh(window, material));
+    return { composer, layers, bloom, passes };
   }, [gl]);
 
   const sharpness = useMemo(() => new Sharpness(keptSharpness()), []);
@@ -146,8 +151,11 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   const moves = useMemo(() => new Moves(), []);
   useEffect(() => () => moves.leave(), [moves]);
   const room = useMemo(() => new RoomForMenu(), []);
-  /** Until the engine has said where the universe is, T1 is on stage in its place, unseen. */
-  const openRef = useRef(false);
+  /** The scene that was put on stage without a tier-up, first of all the one a visit begins with. It is
+   *  black until all of it is there. `seconds`: since then. */
+  const openingRef = useRef<{ id: number | null; warmUp: WarmUp | null; seconds: number }>({ id: null, warmUp: null, seconds: 0 });
+  /** The scene that came last by a tier-up, once it was ready. */
+  const cameRef = useRef<number | null>(null);
   const tierRef = useRef(0);
   const tmp = useMemo(
     () => ({
@@ -158,7 +166,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   );
 
   useFrame((_state, delta) => {
-    const current = handles.get(currentId);
+    const current = currentId !== null && handles.get(currentId);
     if (!current) return;
     const incoming = incomingId != null ? handles.get(incomingId) : undefined;
 
@@ -172,6 +180,26 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     }
 
     const { layers, bloom, composer } = chain;
+    layers.edges = !(incoming ? [current, incoming] : [current]).every((h) => sceneParamsForTier(h.tier).onlyLight);
+    const opening = openingRef.current;
+    if (opening.id !== currentId) {
+      opening.id = currentId;
+      if (cameRef.current !== currentId) Object.assign(opening, { warmUp: new WarmUp(gl, layers.target, current, chain.passes), seconds: 0 });
+    }
+    if (opening.warmUp) {
+      const next = opening.warmUp.next();
+      gl.domElement.style.opacity = '0';
+      if (next !== 'ready') {
+        if (next === 'wait') return;
+        restSky(current.scene, current.camera);
+        layers.draws.splice(0, Infinity, { scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
+        composer.render(delta);
+        return;
+      }
+      opening.warmUp = null;
+    }
+    opening.seconds += Math.min(delta, MAX_STEP_SECONDS);
+
     let shown = 1, ready = true;
     const from = sceneParamsForTier(current.tier).bloom, to = sceneParamsForTier(incoming?.tier ?? current.tier).bloom;
     const glow = (share: number) => {
@@ -209,6 +237,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       incoming.taps.owned = t6;
       current.taps.view = incoming.taps.view = null;
       glow(over);
+      if (t6) cameRef.current = incomingId;
       if (rests) onArrived();
     } else {
       centerFlight?.interrupt();
@@ -239,7 +268,10 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       if (move.placement && prefersReducedMotion()) move.seconds = move.total;
       const readiness = move.warmUp.next(), unseen = readiness === 'draw unseen';
       ready = readiness === 'ready';
-      if (ready) move.seconds += Math.min(delta, MAX_STEP_SECONDS);
+      if (ready) {
+        cameRef.current = incomingId;
+        move.seconds += Math.min(delta, MAX_STEP_SECONDS);
+      }
 
       const p = Math.min(1, move.seconds / move.total);
       const { placement, oldCamera, newCamera } = move;
@@ -328,9 +360,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       }
     }
 
-    const { snapshot } = storeApi.getState();
-    openRef.current ||= snapshot !== null && (selectForcedTier(storeApi.getState()) ?? snapshot.currentTier) === current.tier;
-    gl.domElement.style.opacity = `${openRef.current ? shown : 0}`;
+    gl.domElement.style.opacity = `${shown * smootherstep(Math.min(1, opening.seconds / COMES_UP_SECONDS))}`;
     composer.render(delta);
 
     // Only now, for the next frame: what is drawn in this one was told the size before.
@@ -339,7 +369,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       tierRef.current = current.tier;
     }
     const { step, pace } = sharpness, last = lastStep(viewport.dpr), { forced, step: drawnAt, took } = useSharpness.getState();
-    const found = sharpness.frame(delta * 1000, { last, building: !openRef.current || !ready || building.now, moving: !!incoming || isUnderWay() });
+    const found = sharpness.frame(delta * 1000, { last, building: !ready || building.now || opening.seconds < COMES_UP_SECONDS, moving: !!incoming || isUnderWay() });
     if (sharpness.step !== step || sharpness.pace !== pace) keepSharpness(sharpness);
     if (sharpness.took !== took) useSharpness.setState({ took: sharpness.took });
     if ((forced ?? found) !== drawnAt) drawAt(forced ?? found);

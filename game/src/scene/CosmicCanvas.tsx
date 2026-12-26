@@ -35,7 +35,7 @@ import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
 import { Stage } from './stage/Stage';
 import { prewarmForTier } from './tiers/registry';
-import { initialLayers, settle, syncLayers } from './layerState';
+import { initialLayers, settle, syncLayers, type LayerState } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
 import { firePull } from './feedback/pullEvents';
 import { centerFlight } from './flight';
@@ -46,6 +46,8 @@ import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selec
 import { sendClick } from '../workers/engineClient';
 
 const PREWARM_DELAY_MS = 3000;
+/** So long at a time the first scene is built before the page has its turn again. */
+const BUILD_MS = 12;
 
 export function CosmicCanvas() {
   const engineTier = useStore(selectTier);
@@ -57,19 +59,39 @@ export function CosmicCanvas() {
 
   const tier = forcedTier ?? engineTier;
   const forced = forcedTier != null;
+  const known = useStore((s) => s.snapshot !== null) || forced;
 
-  const [stage, setStage] = useState(() => initialLayers(tier));
+  const [stage, setStage] = useState<LayerState | null>(null);
   const handles = useRef<LayerHandles>(new Map()).current;
+
+  // The first scene of a visit. Nothing is on stage until the engine has said where the universe is,
+  // and what takes long to build is there: a little at a time, so that the page goes on meanwhile.
+  const empty = stage === null;
+  useEffect(() => {
+    if (!known || !empty) return;
+    const work = prewarmForTier(tier);
+    let later: number | undefined;
+    const build = () => {
+      for (const until = performance.now() + BUILD_MS; performance.now() < until; ) {
+        if (!work.next().done) continue;
+        setStage(initialLayers(tier));
+        return;
+      }
+      later = window.setTimeout(build);
+    };
+    build();
+    return () => window.clearTimeout(later);
+  }, [known, empty, tier]);
 
   // The tier-up and the new tier arrive in the same snapshot, so one reducer
   // sees both; two effects would each act on half of it.
   useEffect(() => {
-    setStage((s) => syncLayers(s, { tier, forced, tierUp: recentTierUp }));
+    setStage((s) => s && syncLayers(s, { tier, forced, tierUp: recentTierUp }));
   }, [tier, forced, recentTierUp]);
 
   // Build the next tier's scene ahead of time, between frames, once this one has
   // settled in.
-  const resting = stage.incoming ? null : stage.current.tier;
+  const resting = !stage || stage.incoming ? null : stage.current.tier;
   useEffect(() => {
     if (resting === null) return;
     const work = prewarmForTier(resting + 1);
@@ -88,7 +110,7 @@ export function CosmicCanvas() {
     };
   }, [resting]);
 
-  const handleArrived = useCallback(() => setStage(settle), []);
+  const handleArrived = useCallback(() => setStage((s) => s && settle(s)), []);
 
   // Tap surface — pointer-up on the canvas wrapper. Fires the click-feedback
   // pull burst at the tap point AND the engine CLICK (optimistic reflect +
@@ -104,9 +126,8 @@ export function CosmicCanvas() {
     centerFlight?.tapped(e.clientX, e.clientY);
   }, []);
 
-  const { current, incoming } = stage;
-  const params = sceneParamsForTier(current.tier);
-  const layers = incoming ? [current, incoming] : [current];
+  const params = sceneParamsForTier(stage?.current.tier ?? tier);
+  const layers = stage ? [stage.current, ...(stage.incoming ? [stage.incoming] : [])] : [];
 
   return (
     <div
@@ -121,8 +142,8 @@ export function CosmicCanvas() {
         ))}
         <SceneCompositor
           handles={handles}
-          currentId={current.id}
-          incomingId={incoming?.id ?? null}
+          currentId={stage?.current.id ?? null}
+          incomingId={stage?.incoming?.id ?? null}
           onArrived={handleArrived}
         />
       </Stage>
