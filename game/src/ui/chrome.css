@@ -504,16 +504,16 @@
   animation: dfui-fade-in 1000ms ease-out;
 }
 
-/* While the view flies to the center of T5 nothing competes with it. */
-.dfui-flying :is(.dfui-consolidation, .dfui-mass > *, .dfui-stats > *, .dfui-causal > *, .dfui-settings, .dfui-upgrade-hit, .dfui-consolidate > *) {
+/* While the view is under way by itself nothing competes with it. */
+.dfui-under-way :is(.dfui-consolidation, .dfui-mass > *, .dfui-stats > *, .dfui-causal > *, .dfui-settings, .dfui-upgrade-hit, .dfui-consolidate > *) {
   transition-duration: 900ms;
 }
 
-.dfui-flying .dfui-upgrade-hit {
+.dfui-under-way .dfui-upgrade-hit {
   pointer-events: none;
 }
 
-.dfui-flying .dfui-consolidate {
+.dfui-under-way .dfui-consolidate {
   visibility: hidden;
 }
 

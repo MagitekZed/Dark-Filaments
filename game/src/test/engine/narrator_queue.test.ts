@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { UPGRADES } from '../../engine/data';
 import type { DueLine } from '../../engine';
-import { addLine, ARRIVAL, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
+import { addLine, ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
 import { TIER_UP_LINES } from '../../ui/narratorLines';
 
 const get = (name: string) => UPGRADES.find((u) => u.name === name)!;
@@ -31,6 +31,17 @@ describe('wordsOf', () => {
 
   it('never uses an exclamation point or addresses the player', () => {
     expect(ALL.map(wordsOf).filter((text) => /!|\b(you|your)\b/i.test(text))).toEqual([]);
+  });
+});
+
+describe('breaths', () => {
+  it('are two for the arrival in T6, which waits for Andromeda, and one for every other line', () => {
+    expect(breathsOf(wordsOf({ of: ARRIVAL, level: 6 })).at(-1)).toBe('There is the other.');
+    expect(ALL.filter((line) => breathsOf(wordsOf(line)).length > 1)).toEqual([{ of: ARRIVAL, level: 6 }]);
+  });
+
+  it('take as long as the same words in one', () => {
+    for (const time of [waveMs, staysMs, heardMs]) expect(time('One, two.\nAnd three.')).toBe(time('One, two. And three.'));
   });
 });
 

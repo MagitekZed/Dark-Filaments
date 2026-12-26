@@ -18,7 +18,7 @@
 //
 // When nobody has touched the game for half a minute all of it dims (useAtRest), and
 // Consolidate less than the rest. The narrator does not. It also dims, at once, while the
-// view flies to the center of T5 (scene/flight).
+// view is under way by itself (scene/moves/underWay.ts).
 //
 // One word per action (Two-voice UI rule): the tap word shows only at a tap,
 // Consolidate is only the tier-up button, Upgrades is the label that opens and closes
@@ -33,7 +33,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { onPull } from '../scene/feedback/pullEvents';
-import { useFlight } from '../scene/flight/flightState';
+import { useUnderWay } from '../scene/moves/underWay';
 import { storeApi, useStore } from '../store';
 import { selectConsolidation, selectSomethingNew } from '../store/selectors';
 import { sendTierUp } from '../workers/engineClient';
@@ -75,12 +75,12 @@ export function GameChrome({ begins }: { begins: boolean }) {
     storeApi.getState().setMenuOpen(open);
   }, []);
 
-  const flying = useFlight((s) => s.stage !== null);
+  const underWay = useUnderWay();
   // Escape closes the menu and leaves the keyboard where it was opened from. While the view
-  // flies the menu is away, and comes back as it was.
+  // is under way the menu is away, and comes back as it was.
   const upgradesRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!menuOpen || flying) return;
+    if (!menuOpen || underWay) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || storeApi.getState().activeModal) return;
       openMenu(false);
@@ -88,14 +88,14 @@ export function GameChrome({ begins }: { begins: boolean }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen, flying, openMenu]);
+  }, [menuOpen, underWay, openMenu]);
 
   useEffect(() => {
     // The menu is back by itself, and Upgrades rises with it, maybe under a finger that taps the scene.
-    if (flying) return () => { menuMoved.current = performance.now(); };
-  }, [flying]);
+    if (underWay) return () => { menuMoved.current = performance.now(); };
+  }, [underWay]);
   const onUpgrades = () => {
-    if (flying) return;
+    if (underWay) return;
     // On a slow phone it is still under the finger at the second of two quick taps.
     if (performance.now() - menuMoved.current >= MENU_MOVES_MS) openMenu(!menuOpen);
   };
@@ -108,12 +108,12 @@ export function GameChrome({ begins }: { begins: boolean }) {
 
   const notBegun = newUniverse && tapCount === 0;
   const breathing = newUniverse && tapCount >= ONBOARDING_TAP_BREATHE && !menuEverOpened;
-  const atRest = (useAtRest(flying) && !menuOpen && !notBegun) || flying;
+  const atRest = (useAtRest(underWay) && !menuOpen && !notBegun) || underWay;
 
   return (
     <>
       <div
-        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''} ${flying ? 'dfui-flying' : ''}`}
+        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''} ${underWay ? 'dfui-under-way' : ''}`}
         style={{ bottom: cover.bottom, '--df-beside': `${cover.right}px` } as CSSProperties}
         onKeyDown={stopHeldKeys}
         data-ui-root
@@ -129,7 +129,7 @@ export function GameChrome({ begins }: { begins: boolean }) {
           type="button"
           className={`dfui-upgrade-hit ${menuOpen ? 'dfui-closes' : ''} ${somethingNew ? 'dfui-something-new' : ''} ${breathing ? 'dfui-breathing' : ''}`}
           data-ui
-          aria-expanded={menuOpen && !flying}
+          aria-expanded={menuOpen && !underWay}
           aria-controls="upgrade-menu"
           onClick={onUpgrades}
         >

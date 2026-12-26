@@ -24,6 +24,10 @@ export function wordsOf({ of, level }: DueLine): string {
 /** An arrival first, then the named things, then the rest. */
 const rank = ({ of }: DueLine): number => (of === ARRIVAL ? 0 : BY_NAME.get(of)?.maxLevels === 1 ? 1 : 2);
 
+/** Where a line stops for breath there is a line break in its text. What comes after it lights up
+ *  later, in a wave of its own (narrator.ts), under the rest. */
+export const breathsOf = (text: string): string[] => text.split('\n');
+
 /** Adds a line to those due, after all of its own rank. Only the latest arrival counts. */
 export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
   if (due.some((d) => d.of === line.of && d.level === line.level)) return [...due];
@@ -34,7 +38,7 @@ export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
 
 // ── how long, in ms ─────────────────────────────────────────────────────────
 
-const words = (text: string): number => text.split(' ').length;
+const words = (text: string): number => text.split(/\s+/).length;
 
 /** The wave of light crosses the words about as fast as one reads. */
 export const waveMs = (text: string): number => 400 + 115 * words(text);
