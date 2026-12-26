@@ -1,6 +1,6 @@
 # Tier 6: Local Group, the high point
 
-> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **It is a proposal until the owner has said yes** (§13 lists what needs that yes). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Nothing of T6 is in the game yet. All players in it are simulated, and nothing was measured on a real phone.
+> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Nothing of T6 is in the game yet. All players in it are simulated, and nothing was measured on a real phone.
 
 The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an exception, §13 says so.
 
@@ -326,12 +326,13 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 ## 13. What needs the owner's yes
 
-Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation is yes to all eight.
+Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation was yes to all eight.
 
 **The owner's answers, 2026-12-26:**
 
-- **Yes:** 1 (the picture is full enough), 2 (Andromeda moves the view), 4 (the dark blue), 5 (the small galaxies stand farther out), 8 (the four far galaxies).
-- **Being talked about:** 3 (the owner likes it, and asks whether earlier tiers should have it too, sparingly), 6 (all right, but from the turning point on those who buy everything are meant to get faster), 7 (to be explained first).
+- **Yes to all eight.**
+- **About 3:** T1 to T5 keep their whole list from the start. T5 shows ten cards at once; if that feels like too much when the owner plays it, its list may grow, too.
+- **About 6:** from the turning point on, those who buy everything are meant to get faster. That begins with T7, right after the top; T6 itself is the same for everybody. How much faster is decided with T7.
 - **Texts:** the recommended ones, for now.
 
 **1. The picture is richer in color than T4, and in the end a little brighter, but not fuller.**
@@ -372,5 +373,5 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
-- **2026-12-26:** the owner's answers in §13: five times yes, three still being talked about.
+- **2026-12-26:** the owner said yes to all eight questions in §13. T5's three new numbers are in the game.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

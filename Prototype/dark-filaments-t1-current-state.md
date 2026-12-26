@@ -174,17 +174,17 @@ Bot reference: T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Readi
 
 Comp-vs-Thr T4 calendar gap (informational only under CD-2/NEW-1 loose pre-peak): p1 vs p3 cumulative for T2 to T4 -4%; p2 vs p4 +8%.
 
-### Tier 5 — Galaxy (numbers of 2026-12-24)
+### Tier 5 — Galaxy (numbers of 2026-12-24, three of them changed on 2026-12-26)
 
 New numbers for the present scale of mass. The Milky Way with its dark halo weighs about 10¹² M☉ and Dark Matter Halo costs 1.5×10¹². The upgrades, their order, kinds and synergies and the shares of the progress line are unchanged. T1 to T4 are byte-identical.
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec ×self | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Galactic Rotation  |       150,000,000 | 1.17 | **45** | 0.00  | **8,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | Stellar Halo       |       250,000,000 | 1.17 | **45** | 0.00  | **12,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 1 | Galactic Rotation  |       150,000,000 | 1.17 | **35** | 0.00  | **8,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | Stellar Halo       |       250,000,000 | 1.17 | **35** | 0.00  | **12,000** | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
 | 3 | Galactic Coupling  |       400,000,000 | 1.34 | **25** | 0.00  |  0.000 | 1.000 | **8,000** | 0.000 | 1.000 | 1.000 | No |
 | 4 | Galactic Fountain  |       600,000,000 | 1.42 | **20** | 0.00  |  0.000 | 1.000 |  0.000 | **2.000** | 1.000 | 1.000 | No |
-| 5 | Satellite Galaxies | 6,000,000,000,000 | 1.20 |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **30.000** | 1.000 | 1.000 | **Yes** |
+| 5 | Satellite Galaxies | 3,000,000,000,000 | 1.20 |  5 | 0.00  |  0.000 | 1.000 |  0.000 | **30.000** | 1.000 | 1.000 | **Yes** |
 | 6 | Bar Structure      |    30,000,000,000 | 1.00 |  1 | **3.75**  | 0.000 | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
 | 7 | Fermi Bubbles      | 1,000,000,000,000 | 1.00 |  1 | 0.00  |  0.000 | 1.000 |  0.000 | 0.000 | **1.400** | 1.000 | **Yes** |
 | 8 | Sagittarius A*     |   200,000,000,000 | 1.00 |  1 | **3.75**  | **2,500,000** | 1.000 |  0.000 | 0.000 | 1.000 | 1.000 | No |
@@ -197,7 +197,9 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 **Hot Coronal Halo** is the first upgrade that raises two channels (`allMps` and `allMpc`). Automatic pulls are worth one `mpc` each, so it raises all income by a fifth.
 
-**Results** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 58 / 72 / 88, p2 61 / 75 / 105, p3 38 / 61 / 77, p4 31 / 58 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3×10¹³. Since 2026-12-24 Dust Lane Density and HII Region end at 30 and 75 levels, which hardly changes T4 for these four buyers, and Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
+**On 2026-12-26** Galactic Rotation and Stellar Halo went from 45 to 35 levels and Satellite Galaxies from 6 to 3 trillion, so that T5 ends quieter and T6 lasts. The median hours are then 74, 78, 55 and 56 for p1 to p4.
+
+**Results before that** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 58 / 72 / 88, p2 61 / 75 / 105, p3 38 / 61 / 77, p4 31 / 58 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3×10¹³. Since 2026-12-24 Dust Lane Density and HII Region end at 30 and 75 levels, which hardly changes T4 for these four buyers, and Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
 **Reproduce:** `node Prototype/src/test/harness.js --primary-only --target t5 --seed 1 --n 20`. T5 is the last tier there is, so `sweep.js` counts it as done at the second its gate is passed (before 2026-12-24 every run to T5 ended as unfinished).
 

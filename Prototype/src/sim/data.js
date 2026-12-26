@@ -753,8 +753,8 @@
     // needed could never fill it.
     //
     // Limits: each level of Galactic Rotation makes every level of Stellar Halo worth 6% more,
-    // so the two together pay back more than their price grows. Their 45 levels bound that: with
-    // 50 the rate at the end would be twice as high. Galactic Coupling (25) and Galactic
+    // so the two together pay back more than their price grows. Their 35 levels bound that,
+    // and let T5 end quietly enough for T6 to last (2026-12-26; it was 45). Galactic Coupling (25) and Galactic
     // Fountain (20) end where a level costs as much as a named thing.
     //
     // Synergies: Bar Structure → Galactic Rotation × 1.5, Galactic Rotation → Stellar Halo
@@ -764,7 +764,7 @@
     // Hot Coronal Halo raises both what comes by itself (allMps) and the mass of a pull (allMpc).
     //
     // Stackables (5)
-    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
+    { name: "Galactic Rotation",  tier: 5, initCost: 150000000, costGrowth: 1.17, maxLevels: 35, consolidation: 0.0,
       baseMps: 8000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -772,7 +772,7 @@
       synergies: [{ target: "Stellar Halo", multiplier: 1.06 }],
       completionist: false,
       desc: "At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning." },
-    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 45, consolidation: 0.0,
+    { name: "Stellar Halo",       tier: 5, initCost: 250000000, costGrowth: 1.17, maxLevels: 35, consolidation: 0.0,
       baseMps: 12000.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
@@ -796,7 +796,7 @@
       synergies: [],
       completionist: false,
       desc: "At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place." },
-    { name: "Satellite Galaxies", tier: 5, initCost: 6000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
+    { name: "Satellite Galaxies", tier: 5, initCost: 3000000000000, costGrowth: 1.20, maxLevels: 5, consolidation: 0.0,
       baseMps: 0,   addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 30.000, selfAps: 1.0,

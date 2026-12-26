@@ -10,7 +10,7 @@ import { MUCH } from './t5Arrivals';
 yieldBetweenTests();
 
 describe('engine parity — T5', () => {
-  it.each([['completion', 3e13], ['threshold', 1.2e12]] as const)('runSimulation T5 %s: headline + finalState identical', (mode, mass) => {
+  it.each([['completion', 1e13], ['threshold', 1.2e12]] as const)('runSimulation T5 %s: headline + finalState identical', (mode, mass) => {
     const from = () => structuredClone({ tier: 5, mode, carryFrom: { ...MUCH, mass } });
     const ts = tsRunner.runSimulation(PARAMS, from());
     const js = proto.runner.runSimulation(PARAMS, from());

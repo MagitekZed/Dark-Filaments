@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.10 · Last updated 2026-12-24**
+**Version 0.12 · Last updated 2026-12-26**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T4 are tuned to them. The rows from T6 on are
 
 ## Changelog
 
-- **0.11 (current)** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
+- **0.12 (current)** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
+- **0.11** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
 - **0.10** — 2026-12-24: the notes on T5's upgrades fit its new lines and its picture (§3, Tier 5; §6). No numbers changed.
 - **0.9** — 2026-12-24: new numbers for T5, set to the real mass of the Milky Way. With them Subhalo stops multiplying what T4 gives, and Dust Lane Density and HII Region end at 30 and 75 levels: §3, Tier 5, "Calibration outcomes".
 - **0.8** — 2026-12-24: Consolidate, the line under it and the black hole of T5 as built or being tried. No numbers changed.
@@ -477,11 +478,11 @@ After the arm, the whole galaxy comes into view: rotation, halo, bar, center, sa
 
 | # | Name | Type | Per-level effect | Synergy role | Notes |
 |---|---|---|---|---|---|
-| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 45` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | The turning of the disk. *At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning.* |
-| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 45` | Receives B | Old, metal-poor stars in a wide cloud around the disk, many of them from small galaxies that fell in. *Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it.* |
+| 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 35` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | The turning of the disk. *At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning.* |
+| 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 35` | Receives B | Old, metal-poor stars in a wide cloud around the disk, many of them from small galaxies that fell in. *Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it.* |
 | 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25` | none | The tap of the galaxy, as T1's Stellar Coupling is that of the sun, and its line takes up the three millimeters of T1. *Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years.* |
 | 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Exploding stars throw gas out of the disk, and it falls back. *At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place.* |
-| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 6T`, `costGrowth: 1.20`, `maxLevels: 5` (6.0, 7.2, 8.6, 10.4 and 12.4 trillion) | Provides C | One real small galaxy per level: Sagittarius Dwarf, Ursa Minor, Carina, Canes Venatici I, Leo I. Not the Magellanic Clouds, which belong to T6. *More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same.* |
+| 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 3T`, `costGrowth: 1.20`, `maxLevels: 5` (3.0, 3.6, 4.3, 5.2 and 6.2 trillion) | Provides C | One real small galaxy per level: Sagittarius Dwarf, Ursa Minor, Carina, Canes Venatici I, Leo I. Not the Magellanic Clouds, which belong to T6. *More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same.* |
 
 **One-shots (5) in order:**
 
@@ -512,7 +513,7 @@ Hot Coronal Halo stands alone.
 
 **Scale.** The Milky Way with its dark halo weighs about 10¹² M☉, and Dark Matter Halo costs 1.5×10¹². The line can only be filled with a mass of that order in hand. Everything else is priced below it, except Hot Coronal Halo and Satellite Galaxies, which come after it for most players, like Globular Cluster and High-Velocity Cloud in T4.
 
-**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 45 levels each bound that. With 50 the rate at the end would be twice as high, and buying everything would take less than three days. Galactic Coupling ends at 25 and Galactic Fountain at 20.
+**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 35 levels each bound that. Until 2026-12-26 it was 45, and Satellite Galaxies cost twice as much. T5 now ends quieter, so that whoever buys everything does not rush through T6; T5 itself takes about as long as before: 74 and 78 hours for the two who buy everything, 55 and 56 for the two who buy only what is needed. The table below is from before that. Galactic Coupling ends at 25 and Galactic Fountain at 20.
 
 **What decides the length is what a player brings from T4.** Until 2026-12-24 Subhalo also multiplied what T4 gives, as soon as the player entered T5, and the rate jumped at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything. Now it multiplies only what T1 to T3 give, and the rate stays as it was. (The rise on entering T4 has the same cause and stays: what T3 gives comes under Subhalo there, and T4 is tuned with it.) Since the same day Dust Lane Density and HII Region end at 30 and 75 levels in T4, because a free spender drove them to 10¹⁰ a second. The middle of every kind of player now arrives with 10⁶ to 4×10⁷ a second.
 
