@@ -9,7 +9,7 @@
 //   - CameraSway: a bounded swing, for a tier composed from one side.
 //   - RestingEye: T6's two resting views. It lets go of the camera during a move.
 //   - DevOrbitControls: drei <OrbitControls>, mounted ONLY when devSlice.freeOrbit
-//     is true. TierLayer has it behind `import.meta.env.DEV`, so none of it is in
+//     is true. TierLayer has it behind a static condition, so none of it is in
 //     the shipped game.
 //   - useOrbitControlsRef(): the typed ref hook, against three-stdlib's actual
 //     OrbitControlsImpl element type (the type drei forwards its ref to). This

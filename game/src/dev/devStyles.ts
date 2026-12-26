@@ -7,6 +7,9 @@
 
 import type { CSSProperties } from 'react';
 
+/** The panel is used with a finger: what is pressed has to be larger. */
+export const FINGER = window.matchMedia('(pointer: coarse)').matches;
+
 export const section: CSSProperties = {
   borderTop: '1px solid #1d2839',
   padding: '0.7rem 0',
@@ -27,7 +30,8 @@ export const input: CSSProperties = {
   color: '#cde',
   border: '1px solid #2a3a52',
   borderRadius: 4,
-  fontSize: 11,
+  // Safari zooms into a field with smaller letters.
+  ...(FINGER ? { fontSize: 16, minHeight: 32 } : { fontSize: 11 }),
   fontFamily: 'monospace',
 };
 

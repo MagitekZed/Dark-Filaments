@@ -2,6 +2,7 @@
 // one that cannot be pressed right now is faded. Dev-only.
 
 import type { ComponentProps, CSSProperties } from 'react';
+import { FINGER } from './devStyles';
 
 const base: CSSProperties = {
   marginRight: '0.35rem',
@@ -12,7 +13,7 @@ const base: CSSProperties = {
   border: '1px solid #2a3a52',
   borderRadius: 4,
   cursor: 'pointer',
-  fontSize: 11,
+  ...(FINGER ? { fontSize: 14, minWidth: 40, minHeight: 40, touchAction: 'manipulation' } : { fontSize: 11 }),
   fontFamily: 'inherit',
 };
 

@@ -1,14 +1,14 @@
 // dev/DevRoute.tsx — the dev panel mount (scaffold §7 G6 / §3 / §10).
 //
-// LOAD-BEARING: mounted ONLY behind a static `import.meta.env.DEV` guard in
-// App.tsx (`{import.meta.env.DEV && <DevRoute />}`). That static guard is what
-// lets Vite/Rollup dead-code-eliminate this entire subtree (and everything it
-// imports) from the production bundle. Verified in G6/G7 by grepping dist/ for
-// distinctive labels and finding zero matches. Dev tooling must never reach the
-// player-facing build — this is the dev-tooling carve-out of the long-burn rule.
+// LOAD-BEARING: mounted ONLY behind the static condition in App.tsx: on the dev
+// server and in the trial build, which goes to nobody but the owner. That is what
+// lets Vite drop this entire subtree (and everything it imports) from the normal
+// build. scripts/bundle-budget.mjs searches it for distinctive labels of this panel.
+// Dev tooling must never reach the player-facing build — this is the dev-tooling
+// carve-out of the long-burn rule.
 //
-// Activation: an always-visible compact panel in dev mode, togglable with the
-// backtick key (`).
+// Activation: the small "dev" button at the right, or the backtick key (`). On a phone
+// the buttons and fields are large enough for a finger (devStyles.ts).
 //
 // The panel is organised as a game-flow test harness, in three groups:
 //   State            — readout + elapsed (real vs simulated) + owned upgrades.
@@ -52,7 +52,7 @@ import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
 import { Button } from './Button';
-import { section, sectionTitle, label, row } from './devStyles';
+import { FINGER, section, sectionTitle, label, row } from './devStyles';
 
 function fmt(n: number): string {
   if (!Number.isFinite(n)) return '—';
@@ -139,7 +139,7 @@ export function DevRoute() {
     // Under the settings wheel, and beside the column also under the long number, which stands
     // there on a phone held sideways.
     return (
-      <div style={{ position: 'fixed', top: besideMenu ? 110 : 70, right: 10 + besideMenu, zIndex: 100 }}>
+      <div style={{ position: 'fixed', top: `calc(${besideMenu ? 110 : 70}px + env(safe-area-inset-top, 0px))`, right: `calc(${10 + besideMenu}px + env(safe-area-inset-right, 0px))`, zIndex: 100 }}>
         <Button onClick={() => setPanelOpen(true)} title="dev panel (`)">
           dev
         </Button>
@@ -152,16 +152,17 @@ export function DevRoute() {
       ref={panelRef}
       // While the column is open it stands at the left, off Consolidate and "Upgrades".
       style={{
-        position: 'fixed', top: 10, [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: underWay ? 'hidden' : 'visible',
-        boxSizing: 'border-box', width: 388, maxWidth: `calc(100vw - ${20 + besideMenu}px)`, maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
+        position: 'fixed', top: 'calc(10px + env(safe-area-inset-top, 0px))', [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: underWay ? 'hidden' : 'visible',
+        boxSizing: 'border-box', width: 388, maxWidth: `calc(100vw - ${20 + besideMenu}px)`, maxHeight: 'calc(100dvh - 20px - env(safe-area-inset-top, 0px))', overflowY: 'auto', overscrollBehavior: 'contain',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',
         backdropFilter: 'blur(6px)', border: '1px solid #1d2839',
-        borderRadius: 8, padding: '0.6rem 0.8rem', lineHeight: 1.5,
-        fontSize: 12,
+        borderRadius: 8, padding: '0 0.8rem 0.6rem', lineHeight: 1.5,
+        fontSize: FINGER ? 13 : 12,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+      {/* It stays in view while the rest scrolls, or on a phone the panel could not be closed. */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', position: 'sticky', top: 0, padding: '0.6rem 0 0.2rem', background: '#080b12', zIndex: 1 }}>
         <h2
           style={{ color: '#8ab', margin: 0, fontSize: 13, cursor: 'pointer', userSelect: 'none' }}
           onClick={() => setPanelOpen(false)}

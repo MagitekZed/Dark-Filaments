@@ -11,6 +11,10 @@
 // Budgets are picked with headroom over the v0.1 baseline:
 //   main entry chunk  ~349 kB gzipped  → budget 450 kB gzipped
 //   engine worker     ~14  kB gzipped  → budget 120 kB gzipped (separate)
+//
+// It also searches the built files for the dev panel, which only the dev server and the trial
+// build have (`npm run build:trial`, dist-trial/, which has no budget).
+//
 // The worker chunk is budgeted on its own, NOT folded into the main-chunk check,
 // because it is a distinct entry the browser loads off the render thread.
 
@@ -105,9 +109,30 @@ for (const f of workerFiles) {
   }
 }
 
+// The dev panel must not be in there. These words are written only in src/dev and in the camera a dev
+// turns by hand; if one is renamed there, this says so instead of finding nothing for ever.
+const ONLY_IN_DEV = {
+  'Dark Filaments — dev tools': 'src/dev/DevRoute.tsx',
+  'Fast-forward (time-skip)': 'src/dev/FastForward.tsx',
+  'dev-flight-times': 'src/dev/flightSeconds.ts',
+  'Sharpness: ': 'src/dev/SharpnessTool.tsx',
+  'enableDamping': 'src/scene/cameraRig.tsx',
+};
+const GAME = join(__dirname, '..');
+const built = [join(GAME, 'dist', 'index.html'), ...assets.map((f) => join(ASSETS_DIR, f))].map((f) => readFileSync(f, 'utf8'));
+for (const [word, source] of Object.entries(ONLY_IN_DEV)) {
+  if (!readFileSync(join(GAME, source), 'utf8').includes(word)) {
+    console.error(`[bundle-budget] FAIL: "${word}" is no longer in ${source}; put another word of the dev tools on the list.`);
+    failed = true;
+  } else if (built.some((text) => text.includes(word))) {
+    console.error(`[bundle-budget] FAIL: the dev tools are in the build: "${word}" (${source}).`);
+    failed = true;
+  }
+}
+
 if (failed) {
   process.exit(1);
 }
 
-console.log('[bundle-budget] PASS: all chunks within budget.');
+console.log('[bundle-budget] PASS: all chunks within budget, and no dev tools in them.');
 process.exit(0);
