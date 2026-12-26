@@ -328,6 +328,12 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation is yes to all eight.
 
+**The owner's answers, 2026-12-26:**
+
+- **Yes:** 1 (the picture is full enough), 2 (Andromeda moves the view), 4 (the dark blue), 5 (the small galaxies stand farther out), 8 (the four far galaxies).
+- **Being talked about:** 3 (the owner likes it, and asks whether earlier tiers should have it too, sparingly), 6 (all right, but from the turning point on those who buy everything are meant to get faster), 7 (to be explained first).
+- **Texts:** the recommended ones, for now.
+
 **1. The picture is richer in color than T4, and in the end a little brighter, but not fuller.**
 *Rule:* T6 is fuller, brighter and more colorful than T4. *Gained:* two great galaxies with dark between them, which no other tier has. *Lost:* a picture that fills every corner; for the time beside Andromeda, four fifths of the tier for those who buy only what is needed, it is darker than T4. *If no:* the first view gets more light and more things before T6 is built.
 
@@ -366,4 +372,5 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** the owner's answers in §13: five times yes, three still being talked about.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

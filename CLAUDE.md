@@ -169,11 +169,11 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 - **T1 to T4 are finished:** numbers, scenes, transitions, taps, and every line chosen by the owner. How each looks and answers: visual-design §3.
 - **Pace of T3 and T4** stays: about 29 to 37 hours each for engaged players. Subhalo ends at 10 levels, Population II at 20, Dust Lane Density at 30 and HII Region at 75, and Subhalo multiplies only what T1 to T3 give. Without these limits a free spender runs away without end or finishes T5 in minutes. The owner agreed to the last three on 2026-12-24.
 - **T5** is built: all ten upgrades, taps, lines, card texts and numbers (look: visual-design §3; how its parts are made: engineering plan §3). Simulated players need about 72 to 75 hours for everything and 58 to 61 for only what is needed. The recommended texts are in; the owner may swap single ones, the other options stand in voice-samples.md. T5 ends in silence, with a full line and no button, until T6 exists. Its sound is still to come.
-- **T6 is planned** in full ([the plan](Design%20Documents/t6-design-plan.md)), with a trial that can be touched. Eight questions in its §13 wait for the owner; nothing of T6 is built before that. The trial's code is on the branch `work/t6-study`, to build from.
+- **T6 is planned** in full ([the plan](Design%20Documents/t6-design-plan.md)), with a trial that can be touched. Of the eight questions in its §13 the owner has answered five with yes (2026-12-26); 3, 6 and 7 are being talked about, and nothing of T6 is built before that. The trial's code is on the branch `work/t6-study`, to build from.
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - The eight questions about T6.
+  - Questions 3, 6 and 7 about T6.
   - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 with everything bought (speed, heat, the thin glows). None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.
