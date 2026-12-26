@@ -87,7 +87,7 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 - **Answered with light, hardly with movement,** in every tier. Fast tapping moves nothing further than one tap does and never turns the picture white. No large part of the picture flashes more than three times a second.
 - **One word per action.** The tap says *Pull* (T1 to T3), *Bind* (T4, T5), *Gather* (T6, T7), *Hold* (T8, T9), *Reach* (T10, T11). *Consolidate* is only the tier-up, *Upgrades* only the menu.
 - **The word at the finger** shows at the first few taps of a visit, at the first few in a new tier, and again after a pause.
-- **Four things on a card:** name, one factual sentence, cost, level. No effects in numbers, no advice, no sorting, no "best buy", no progress in percent. Cards within reach get one quiet warm tone, the same for all and without blinking. The order is the author's. Finished cards shrink to one row and keep their place. A tier shows its whole list from the start; only in T6 it grows in four steps, because some lines are true only before Andromeda. If T5 with its ten cards feels like too much at once, it may grow there, too.
+- **Four things on a card:** name, one factual sentence, cost, level. No effects in numbers, no advice, no sorting, no "best buy", no progress in percent. Cards within reach get one quiet warm tone, the same for all and without blinking. The order is the author's. Finished cards shrink to one row and keep their place. A tier shows its whole list from the start; only in T6 it grows in four steps, because some lines are true only before Andromeda, and the list slides by itself to a new card that would be out of sight. If T5 with its ten cards feels like too much at once, it may grow there, too.
 - **One tap, one level.** No holding, no "buy many".
 - **Something new within reach:** when something never bought before can be bought, the thin line above *Upgrades* takes on the warm tone of the cards. It does not blink, count or name anything.
 - **Prices hold for every way of buying.** No way of buying lets a tier run away without end.
@@ -173,7 +173,7 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
 - **Waiting on the owner:**
-  - The two camera moves of T6, and whether the list may slide by itself to a new card that would be out of sight (built, only T6 needs it).
+  - The two camera moves of T6: their speed, and whether the lines can be read in time.
   - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 and T6 with everything bought (speed, heat, the thin glows). None of it has been on one.
 - **Ideas for later,** in this order: quick taps join into a stream, rare surprises, a tiny buzz on phones that can.

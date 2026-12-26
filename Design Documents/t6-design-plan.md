@@ -88,7 +88,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 3. **Triangulum** and **Tidal Streams** come after the crossing.
 4. **NGC 604** and **Council of Giants** come after Triangulum.
 
-When a new card comes below the edge of the open list, the list slides up just far enough to show its name and price, once the hand has rested. Otherwise the tier can look finished on a phone right after the crossing. (Built after the first check of the game, and still to be confirmed by the owner.)
+When a new card comes below the edge of the open list, the list slides up just far enough to show its name and price, once the hand has rested. Otherwise the tier can look finished on a phone right after the crossing. (Built after the first check of the game. The owner said yes on 2026-12-26.)
 
 Nothing in the game says what a card waits for. Whoever never buys one of the first three cards waits for Andromeda in vain; they are the cheapest in the list, so this should hardly happen.
 

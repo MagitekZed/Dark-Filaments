@@ -385,7 +385,7 @@ Afterwards the menu is back as it was, and sells nothing to someone who is still
 - **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line that scrolls away with the cards. It stands nowhere else.
 - **A card** shows four things: name, level and cost in one row, one factual sentence below. Where they do not fit, level and cost go under the name together. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
 - **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
-- **In T6 the list grows** in four steps ([gameplay-design.md](gameplay-design.md) §3). A new card fades in at its place, a moment after the last tap in the menu. If its name and price would be out of sight, the list slides just far enough to show them. (The sliding waits for the owner's word.)
+- **In T6 the list grows** in four steps ([gameplay-design.md](gameplay-design.md) §3). A new card fades in at its place, a moment after the last tap in the menu. If its name and price would be out of sight, the list slides just far enough to show them. (The owner said yes to the sliding on 2026-12-26.)
 - Only the upgrades of the current tier are in it. What was not bought before a tier-up is gone for good.
 
 ### Something new within reach
