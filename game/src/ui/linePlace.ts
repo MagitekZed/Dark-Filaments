@@ -31,7 +31,10 @@ export interface Around {
   /** What it speaks of, where that is now, and where it will be while the line stands. */
   thing: readonly Circle[];
   later: readonly Circle[];
+  /** The bright middle of the picture: it keeps off that if it can. */
   heart: readonly Circle[];
+  /** What it must not cover either. */
+  kept?: readonly Circle[];
   /** How far down its middle should rather be, as a share. If nothing is said, as high as it
    *  can. */
   level?: number;
@@ -77,7 +80,7 @@ export interface Place<Shape> {
 }
 
 /** Of the shapes a line can be set in, the one that finds the best place, and that place. */
-export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, seen, taken, thing, later, heart, level = 0, from }: Around): Place<Shape> {
+export function placeLine<Shape extends { width: number; height: number }>(shapes: readonly Shape[], { free, seen, taken, thing, later, heart, kept = [], level = 0, from }: Around): Place<Shape> {
   // What is out of the picture has no beside, unless it comes in.
   const [now, soon] = [thing, later].map((circles) => circles.filter((c) => between(seen, c) < 0));
   const near = now.length ? now : soon, everywhere = [...thing, ...later];
@@ -94,7 +97,7 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
         const moved = from ? (20 * Math.hypot(x - from.x, y - from.y)) / diagonal : 0;
         const wish = beside + aside + 0.6 * Math.abs(down - level) + height / free.height + moved;
         if (wish >= least) continue; // what it covers only makes it worse
-        const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 0.1 * reaches(box, heart, 0);
+        const covers = taken.reduce((sum, t) => sum + inTheWay(box, t), 0) + 0.8 * reaches(box, everywhere, 0) + 2 * reaches(box, kept, 0) + 0.1 * reaches(box, heart, 0);
         const cost = wish + covers + 0.1 * reaches(box, everywhere, GAP);
         if (cost < least) [best, least] = [{ ...box, shape }, cost];
       }
@@ -135,7 +138,7 @@ export function spotFor(move: MoveName, width: number, height: number, column: n
     const [down, widest] = upright ? [0.565, Math.min(560, width - 44)] : low ? [0.6, 560] : [0.592, Math.min(860, width - 80)];
     return { x: width / 2, y: over(down), lean: 0.5, below: 0, widest, sentences: false };
   }
-  if (upright) return { x: 0.495 * width * room.scale + room.x, y: over(0.527), lean: 0, below: 0, widest: 0.47 * width, sentences: false };
+  if (upright) return { x: 0.495 * width * room.scale + room.x, y: over(0.568), lean: 0, below: 0, widest: 0.47 * width, sentences: false };
   const free = width - column, widest = low ? Math.min(420, Math.max(250, 0.5 * free)) : Math.min(620, 0.46 * width, 0.56 * free);
   return { x: Math.min(0.6 * width, free - OFF_COLUMN - widest / 2), y: over(low ? 0.64 : 0.66), lean: 0.5, below: low ? 0 : over(OURS_ENDS), widest, sentences: !low };
 }

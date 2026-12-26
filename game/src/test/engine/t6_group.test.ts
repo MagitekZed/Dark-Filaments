@@ -218,6 +218,19 @@ describe("the narrator's lines in T6", () => {
     expect(many('NGC 604')).toBeGreaterThan(closed);
     storeApi.setState({ snapshot });
   });
+
+  it('never stand on ours in the last view, where it is small', () => {
+    restEye('P2');
+    lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock });
+    const { snapshot } = storeApi.getState(), kept = (of: string) => whereabouts(of, 412, 915).kept!, [x, y] = onScreen(new THREE.Vector3(), lensAt('P2', 412, 915));
+    expect(kept('Tidal Streams')).toEqual([]);
+    storeApi.setState({ snapshot: { levels: { Andromeda: 1, Triangulum: 1 } } as never });
+    const ours = kept('Triangulum');
+    expect(ours.every((c) => Math.hypot(c.x - x, c.y - y) < 80)).toBe(true);
+    // And what speaks of neither Triangulum nor what is in it keeps off that, too.
+    expect(kept('Council of Giants').length).toBe(ours.length + 1);
+    storeApi.setState({ snapshot });
+  });
 });
 
 it('is thrown away without a trace', () => {

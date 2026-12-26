@@ -47,6 +47,14 @@ describe('placeLine', () => {
     expect(gap(line, thing)).toBeGreaterThan(0);
   });
 
+  it('does not cover what has to stay whole, and rather lies over what is bright', () => {
+    // Between two bright ones there is something small, on the way to its thing.
+    const small = { x: 206, y: 400, r: 30 }, bright = [{ x: 206, y: 130, r: 160 }, { x: 206, y: 660, r: 160 }];
+    const line = place({ thing: [small], heart: bright, kept: [{ ...small, r: 45 }] }, [WIDE]);
+    expect(gap(line, { ...small, r: 45 })).toBeGreaterThanOrEqual(0);
+    expect(bright.some((c) => gap(line, c) < 0)).toBe(true);
+  });
+
   it('hangs in the upper third when it speaks of nothing in particular, or of something out of the picture', () => {
     for (const thing of [[], [{ x: 900, y: 400, r: 30 }]]) {
       const line = place({ thing });

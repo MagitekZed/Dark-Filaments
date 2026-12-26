@@ -24,6 +24,8 @@ import './narrator.css';
 
 /** How wide a line may be, in pixels: the one that finds the better place is taken. */
 const WIDTHS = [340, 250], ARRIVAL_WIDTHS = [720, 560];
+/** On a phone, where something has to stay whole beside it, narrower, too. */
+const WIDTH_BESIDE = 190;
 /** In a window as low as a phone held sideways, few rows can matter more. */
 const LOW = 500, WIDTH_IF_LOW = 440;
 /** An arrival's line with more letters than this has smaller ones. */
@@ -85,11 +87,10 @@ function setIn(ruler: HTMLElement, text: string, widest: number, sentences = fal
   return { rows, given: widest, width: widestOf(rows), height: next * em, em };
 }
 
-/** In the place made for it. Browsers even out the rows only of short texts. A long one is set
- *  narrower for as long as it needs no more rows, so that no word is left alone on the last. */
-function setAtSpot(ruler: HTMLElement, text: string, { widest, sentences }: Spot): Block {
-  let best = setIn(ruler, text, widest, sentences);
-  if (sentences || breathsOf(text).length > 1) return best;
+/** Browsers even out the rows only of short texts. A long one is set narrower for as long as it needs
+ *  no more rows, so that no word is left alone on the last. */
+function setEvenly(ruler: HTMLElement, text: string, widest: number): Block {
+  let best = setIn(ruler, text, widest);
   for (let width = widest - 6; width > 0.62 * widest && best.rows[best.rows.length - 1].width < 0.45 * best.width; width -= 6) {
     const next = setIn(ruler, text, width);
     if (next.rows.length > best.rows.length) break;
@@ -97,6 +98,10 @@ function setAtSpot(ruler: HTMLElement, text: string, { widest, sentences }: Spot
   }
   return best;
 }
+
+/** In the place made for it. */
+const setAtSpot = (ruler: HTMLElement, text: string, { widest, sentences }: Spot): Block =>
+  sentences || breathsOf(text).length > 1 ? setIn(ruler, text, widest, sentences) : setEvenly(ruler, text, widest);
 
 /** During a move the menu is away, and is back, or opened again, while the crossing's line still
  *  stands. So a column has its room from the start, or the line would break into other rows while
@@ -119,6 +124,8 @@ const UPGRADES = { width: 160, height: 56 };
 const CONSOLIDATE = { width: 300, height: 52, line: 24 };
 /** What stands in the middle, with the line under Consolidate, and its distance from the column. */
 const WIDEST = 230, BESIDE_COLUMN = 8, NARROW = 1200;
+/** At least so far from the numbers at the top: a row that begins closer to them reads on from them. */
+const BESIDE_NUMBERS = 40;
 
 function around(of: string): Parameters<typeof placeLine>[1] {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
@@ -130,7 +137,7 @@ function around(of: string): Parameters<typeof placeLine>[1] {
   const toConsolidate = under + CONSOLIDATE.height + (selectTier(state) === 1 ? CONSOLIDATE.line : 0);
   const readouts = [...document.querySelectorAll('.dfui-mass, .dfui-stats')].map((el): Box => {
     const { x, y, width, height } = el.getBoundingClientRect();
-    return { x: x - 16, y: y - 10, width: width + 32, height: height + 20 };
+    return { x: x - BESIDE_NUMBERS, y: y - 10, width: width + 2 * BESIDE_NUMBERS, height: height + 20 };
   });
   return {
     free: { x: MARGIN, y: MARGIN, width: width - 2 * MARGIN, height: height - 2 * MARGIN },
@@ -207,12 +214,13 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
       // The picture moves only with these. If it did not, a line in nobody's way stays too.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
       if (before?.picture === picture && mayStay({ ...before.shape, x: before.x, y: before.y }, room)) return;
-      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : WIDTHS).map((w) => Math.min(w, room.free.width));
+      const beside = room.kept?.length && window.innerHeight > window.innerWidth ? [WIDTH_BESIDE] : [];
+      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? [WIDTH_IF_LOW, ...WIDTHS] : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
       // Once it is there it keeps the side its rows are set to, and the rows as long as they fit.
       // But not those it was squeezed into: a phone just turned upright has the column in it
       // for one moment more, and next to no room beside it.
       const keeps = before && before.shape.width <= room.free.width && before.shape.given >= Math.min(...widths);
-      const shapes = keeps ? [before.shape] : widths.map((w) => setIn(ruler.current!, text, w));
+      const shapes = keeps ? [before.shape] : widths.map((w) => (w === WIDTH_BESIDE ? setEvenly : setIn)(ruler.current!, text, w));
       const { shape, ...where } = placeLine(shapes, { ...room, from: before });
       if (before) where.lean = before.lean;
       placed.current = { shape, ...where, picture };

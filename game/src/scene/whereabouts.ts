@@ -74,6 +74,7 @@ const satellite: Things = () => [[satelliteAt(SATELLITES[0]), 1.2 * SATELLITES[0
 const around = (middle: THREE.Vector3, lie: THREE.Quaternion, radius: number, count: number, reach: number): Ball[] =>
   ring(radius, reach, count).map(([p]) => [p.applyQuaternion(lie).add(middle), reach]);
 const OURS_LIES = new THREE.Quaternion().setFromEuler(TILT);
+const ours = (): Ball[] => [...around(at(0, 0, 0), OURS_LIES, 2.4, 10, 2), ...around(at(0, 0, 0), OURS_LIES, 4.4, 14, 1.6)];
 const wideWindow = () => looking!.camera.aspect > 1;
 /** The first three lines speak of Andromeda, or of its light. On a wide window there is room beside it. A
  *  phone has none: there the first one stands beside its cloud, and the others hang where they can. */
@@ -120,7 +121,7 @@ const THINGS: Record<number, Record<string, Things>> = {
     'Stellar Halo': disc, 'Galactic Coupling': disc, 'Hot Coronal Halo': disc,
     'Fermi Bubbles': lobes, 'Satellite Galaxies': satellite,
   },
-  // Each line comes with the first level. That of Andromeda has a place of its own (moves/moveState.ts).
+  // Each line comes with the first level. That of Andromeda has a place of its own (spotFor in ui/linePlace.ts).
   6: {
     'Local Group Coupling': (t) => (wideWindow() ? besideAndromeda(t) : firstWisp(t)), 'Circumgalactic Medium': besideAndromeda, 'Classical Novae': besideAndromeda,
     'Magellanic Clouds': bothClouds(3.4, 2.4), 'Magellanic Stream': bothClouds(2.2, 2.2),
@@ -145,14 +146,18 @@ const HEART: Record<number, (clock: number, of: string) => Ball[]> = {
   ],
   4: (t) => [...bulge(t), ...arm(t), ...(owned('Globular Cluster') ? [ball(globularAt(t), 2.2)] : [])],
   5: disc,
-  // Ours and the Clouds are small and stand between the two others. A line about NGC 604 may lie over
-  // the galaxy that is in.
+  // A line about NGC 604 may lie over the galaxy that is in. That of the small galaxies says "like this
+  // one", and on a phone there is room beside it only on Andromeda's dim lower rim.
   6: (_, of) => [
-    [ANDROMEDA_AT, 4], ...around(ANDROMEDA_AT, ANDROMEDA.lie, 5, 10, 3),
+    ...ours(), [ANDROMEDA_AT, 4], ...(of === 'Dwarf Galaxies' && !wideWindow() ? [] : around(ANDROMEDA_AT, ANDROMEDA.lie, 5, 10, 3)),
     ...(owned('Triangulum') ? [[TRIANGULUM_AT, 3] as const, ...(of === 'NGC 604' ? [] : around(TRIANGULUM_AT, TRIANGULUM.lie, 4.4, 10, 1.6))] : []),
-    ...around(at(0, 0, 0), OURS_LIES, 2.4, 10, 2), ...around(at(0, 0, 0), OURS_LIES, 4.4, 14, 1.6),
     ...around(LARGE_CLOUD_AT, LARGE_CLOUD.lie, 1.6, 8, 1.8), ...around(SMALL_CLOUD_AT, SMALL_CLOUD.lie, 1.1, 6, 1.3),
   ],
+};
+/** What a line must not cover. In the last view of T6 ours is so small that a line over it puts it out;
+ *  and one that speaks of neither Triangulum nor what is in it does not stand on that. */
+const KEPT: Record<number, (of: string) => Ball[]> = {
+  6: (of) => (!owned('Andromeda') || of === 'NGC 604' ? [] : [...ours(), ...(owned('Triangulum') && of !== 'Triangulum' ? [[TRIANGULUM_AT, 5.2] as const] : [])]),
 };
 
 /** The newest layer's camera and clock. */
@@ -185,11 +190,11 @@ const LEFT_BEHIND = 0.06;
 const BESIDE_THE_HOLE = 1 / 3;
 
 /** Where the thing is that a line has to stand beside, where it will be while the line stands,
- *  and what the line should rather not cover in that time. `of`: an upgrade, or anything else
+ *  and what the line should rather not cover in that time (`kept`: not at all). `of`: an upgrade, or anything else
  *  for a line about nothing in particular. `arriving`: the camera is on its way out, and what
  *  is left behind shrinks from the middle of the picture into its place. `level`: see
  *  ui/linePlace.ts. */
-export function whereabouts(of: string, width: number, height: number, arriving = false): Record<'thing' | 'later' | 'heart', Circle[]> & { level?: number } {
+export function whereabouts(of: string, width: number, height: number, arriving = false): Record<'thing' | 'later' | 'heart', Circle[]> & { kept?: Circle[]; level?: number } {
   if (!looking) return { thing: [], later: [], heart: [] };
   const there = atTheHole.places?.(width, height);
   if (there) return { thing: [there.ring], later: [], heart: [there.ring, ...there.stars], level: BESIDE_THE_HOLE };
@@ -206,5 +211,5 @@ export function whereabouts(of: string, width: number, height: number, arriving 
   });
   const thing = THINGS[tier]?.[of], heart = seen(HEART[tier] && ((t) => HEART[tier](t, of)), [0, ...LATER]);
   if (arriving) heart.push({ x: (width / 2) * room.scale + room.x, y: (height / 2) * room.scale + room.y, r: LEFT_BEHIND * height * room.scale });
-  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart };
+  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart, kept: seen(KEPT[tier] && (() => KEPT[tier](of)), [0]) };
 }

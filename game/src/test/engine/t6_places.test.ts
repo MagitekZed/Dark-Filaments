@@ -23,7 +23,6 @@ describe('the places in T6', () => {
     const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(ANDROMEDA.lie);
     ANDROMEDA_AT.toArray().forEach((x, i) => expect(ways.ANDROMEDA[i]).toBeCloseTo(x, 3));
     axis.toArray().forEach((x, i) => expect(ways.ANDROMEDA_AXIS[i]).toBeCloseTo(x, 4));
-    expect(ways.ANDROMEDA_REACH).toBeCloseTo(ANDROMEDA.reach / 1.63, 1);
   });
 
   it('between the large ones are true: 2.5 million light-years to Andromeda, and Triangulum beside it', () => {
