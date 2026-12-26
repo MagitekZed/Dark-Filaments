@@ -5,7 +5,8 @@
 // narrative position, matching gameplay-design §3). NO sort controls, no filter,
 // no best-buy reordering — the prose-first rule forbids player-facing sort. At its
 // top stands the name of the place, and nowhere else in the game. In T6 the list grows:
-// `cards` says which have come (useCards.ts), each at its own place.
+// `cards` says which have come (useCards.ts), each at its own place. If a new one comes where one
+// cannot see its name and price, the list slides to it.
 //
 // The scene stays in use beside it: the menu says how much of the window it takes
 // (menuCover), and what it would cover of the chrome steps aside. Only the phone's list moves
@@ -24,6 +25,7 @@ import { NO_COVER } from '../store/uiSlice';
 import { onPull } from '../scene/feedback/pullEvents';
 import { useUnderWay } from '../scene/moves/underWay';
 import { prefersReducedMotion } from '../scene/stage/reducedMotion';
+import { slideToNew } from './cards';
 import { UpgradeCard } from './UpgradeCard';
 
 // Taps closer together than this are one run of tapping.
@@ -61,6 +63,20 @@ function useMenuCover(menuOpen: boolean) {
 type Places = ReadonlyMap<Element, DOMRect>;
 const placesIn = (list: HTMLElement): Places => new Map([...list.children].map((card) => [card, card.getBoundingClientRect()]));
 
+/** Nothing else would say that there is something new below the edge. */
+function showNew(before: Places, list: HTMLElement): void {
+  const { top, bottom } = list.getBoundingClientRect(), { paddingTop, paddingBottom } = getComputedStyle(list);
+  // A card above may be shrinking just now. What counts is where everything will be after that.
+  const moving = list.getAnimations({ subtree: true }).map((a) => ({ a, now: a.currentTime ?? 0 }));
+  for (const { a } of moving) a.currentTime = a.effect!.getComputedTiming().endTime!;
+  const fresh = [...list.children].filter((card) => !before.has(card)).map((card) => ({
+    top: card.getBoundingClientRect().top,
+    bottom: card.querySelector('.dfui-card-row')!.getBoundingClientRect().bottom,
+  }));
+  list.scrollTop += slideToNew(fresh, top + parseFloat(paddingTop), bottom - parseFloat(paddingBottom));
+  for (const { a, now } of moving) a.currentTime = now;
+}
+
 /** A new card fades in, and those it has pushed on slide there from where they were. */
 function slideFrom(before: Places, list: HTMLElement): void {
   const timing = { duration: SLIDES_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' };
@@ -72,9 +88,9 @@ function slideFrom(before: Places, list: HTMLElement): void {
 }
 
 export function UpgradeMenu({ cards }: { cards: readonly string[] }) {
-  // For a flight to the center of T5 it steps aside, and is back afterwards.
-  const flying = useUnderWay(); // or for one of the two moves of T6
-  const menuOpen = useStore((s) => s.menuOpen) && !flying;
+  // While the view is under way by itself it steps aside, and is back afterwards.
+  const underWay = useUnderWay();
+  const menuOpen = useStore((s) => s.menuOpen) && !underWay;
   const tierNow = useStore(selectTier);
   const levels = useStore(useShallow(selectLevels));
   const affordable = useStore(useShallow(selectAffordable));
@@ -96,6 +112,7 @@ export function UpgradeMenu({ cards }: { cards: readonly string[] }) {
       const from = placesIn(list.current!);
       if (inView) moved.current = { until: performance.now() + MOVES_MS, from };
       flushSync(() => setListed({ tier: tierNow, there, small: finished, seen: menuOpen }));
+      if (listed.tier === tierNow) showNew(from, list.current!);
       if (inView) slideFrom(from, list.current!);
     }, inView ? RESTED_MS : menuOpen ? 0 : GONE_MS);
     return () => window.clearTimeout(wait);
@@ -111,20 +128,20 @@ export function UpgradeMenu({ cards }: { cards: readonly string[] }) {
   // - The menu rises under the finger that opened it. Until the tapping pauses once,
   //   nothing is bought: a double tap on Upgrades is not a purchase.
   // - While cards move up or down, a tap counts only for a card that was under it before, too.
-  // - After a flight it comes back by itself, maybe under a finger that taps the scene.
+  // - After a move of the view it comes back by itself, maybe under a finger that taps the scene.
   //   Then that tapping has to come to a longer pause.
   const lastTap = useRef(-Infinity), pause = useRef(PAUSE_MS), onScene = useRef(-Infinity);
   const held = useRef<HTMLElement>(null);
   useEffect(() => onPull(() => { onScene.current = performance.now(); }), []);
   useLayoutEffect(() => {
-    if (flying) held.current = document.activeElement as HTMLElement;
+    if (underWay) held.current = document.activeElement as HTMLElement;
     else if (held.current) {
       // Whoever bought with the keyboard goes on from the same card.
       held.current.focus({ preventScroll: true });
       held.current = null;
       if (menuOpen && performance.now() - onScene.current < RESTED_MS) pause.current = RESTED_MS;
     }
-  }, [flying, menuOpen]);
+  }, [underWay, menuOpen]);
   useEffect(() => {
     if (menuOpen) lastTap.current = performance.now();
   }, [menuOpen]);

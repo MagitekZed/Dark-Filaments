@@ -31,6 +31,13 @@ export interface Telling {
   move: MoveName | null;
 }
 
+/** How far the list has to slide up for the names and prices of new cards to be seen: just far enough,
+ *  and never so far that the first of them leaves at the top. `fresh`: from the upper edge of each to
+ *  under its price. `top`, `bottom`: what one sees of the list. */
+export function slideToNew(fresh: ReadonlyArray<{ top: number; bottom: number }>, top: number, bottom: number): number {
+  return fresh.length ? Math.min(fresh[0].top - top, Math.max(0, fresh[fresh.length - 1].bottom - bottom)) : 0;
+}
+
 /** Of the cards that have come, those the list shows, in the same order. */
 export function cardsThere(open: readonly string[], levels: Levels, { due, speaking, move }: Telling): string[] {
   const unheard = (names: readonly string[]) => due.some((line) => names.includes(line.of));

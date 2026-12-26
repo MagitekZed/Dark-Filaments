@@ -7,7 +7,7 @@ import { DEFAULT_PARAMS } from '../../engine/data';
 import { useMove } from '../../scene/moves/moveState';
 import { storeApi } from '../../store';
 import { selectSomethingNew } from '../../store/selectors';
-import { cardsThere, stillTrue } from '../../ui/cards';
+import { cardsThere, slideToNew, stillTrue } from '../../ui/cards';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, wordsOf } from '../../ui/narratorQueue';
 import { QUIET_LINES } from '../../ui/quietLines';
@@ -17,6 +17,25 @@ import { inT6, MUCH6 } from './t6Arrivals';
 const T6 = activeUpgradesFor(6), NAMES = T6.map((u) => u.name);
 const FIRST_SIX = NAMES.slice(0, 6), FIRST_FIVE = NAMES.slice(0, 5);
 const SECOND = 1000, MINUTE = 60 * SECOND;
+
+describe('slideToNew', () => {
+  /** What one sees of the list goes from 0 to 300. */
+  const slide = (...fresh: Array<[top: number, bottom: number]>) => slideToNew(fresh.map(([top, bottom]) => ({ top, bottom })), 0, 300);
+
+  it('shows the name and price of a new card, and no more than that', () => {
+    expect(slide([280, 320])).toBe(20);
+    expect(slide([500, 540])).toBe(240);
+    expect(slide([250, 290])).toBe(0);
+    expect(slide()).toBe(0);
+  });
+  it('shows two that come together, but never so that the first is lost', () => {
+    expect(slide([260, 300], [360, 400])).toBe(100);
+    expect(slide([100, 140], [700, 740])).toBe(100);
+  });
+  it('goes back to one that has come above', () => {
+    expect(slide([-200, -160])).toBe(-200);
+  });
+});
 
 describe('cardsThere', () => {
   const NOTHING = { due: [], speaking: '', move: null };
