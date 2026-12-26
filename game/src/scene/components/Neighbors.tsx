@@ -45,13 +45,14 @@ void main() {
 }
 `;
 const FRAGMENT = /* glsl */ `
+uniform float uLight;
 varying vec2 vAt;
 varying vec3 vLight;
 void main() {
   float d = dot(vAt, vAt);
   if (d > 1.0) discard;
   // A little brighter in the middle, and no edge.
-  gl_FragColor = vec4(vLight * (0.6 * exp(-d * 5.0) + 0.4 * exp(-d * 28.0)) * (1.0 - d), 1.0);
+  gl_FragColor = vec4(uLight * vLight * (0.6 * exp(-d * 5.0) + 0.4 * exp(-d * 28.0)) * (1.0 - d), 1.0);
 }
 `;
 
@@ -69,12 +70,15 @@ function smudges(): THREE.InstancedBufferGeometry {
   return geometry;
 }
 
+/** All of them. T6 lets it go out as the view leaves. */
+const UNIFORMS = { uLight: { value: 1 } };
+
 export function Neighbors() {
   const geometry = useMemo(() => smudges(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} frustumCulled={false}>
-      <shaderMaterial vertexShader={VERTEX} fragmentShader={FRAGMENT} transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+      <shaderMaterial vertexShader={VERTEX} fragmentShader={FRAGMENT} uniforms={UNIFORMS} transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
   );
 }

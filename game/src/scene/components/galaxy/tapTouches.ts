@@ -151,6 +151,9 @@ const RUNS = 2.6, RUN_DEEP = 0.42, RUN_GAP = 0.45;
 /** The stars that light in tapped dust: where along the lane, from the finger, and how bright. */
 export const STARS_ALONG = [[-0.5, 0.5], [-0.27, 1], [-0.19, 0.35], [0.03, 0.7], [0.12, 0.4], [0.41, 0.85]] as const;
 
+/** What there is only one of. */
+const SINGLE = ['center', 'globular', 'sgrB2', 'dwarf', 'ring'] as const;
+
 export class DiscAnswers {
   readonly center = lit();
   readonly globular = lit();
@@ -171,6 +174,13 @@ export class DiscAnswers {
   private readonly runs: Array<{ from: number; side: number; age: number } | null> = [null, null, null];
   private sinceRun = Infinity;
   private readonly rand = seeded(503);
+
+  /** Shines just as that other one does. */
+  follow(other: DiscAnswers): void {
+    for (const key of SINGLE) this[key].value = other[key].value;
+    this.blobs.splice(0, Infinity, ...other.blobs);
+    this.newborn.forEach((star, i) => star.copy(other.newborn[i]));
+  }
 
   /** @param at the place in the disc it was tapped at, or the nearest one */
   answer(touch: Touch, at: Vector3): void {
@@ -222,7 +232,7 @@ export class DiscAnswers {
   /** @param passing how much light of a wave there is at a place just now
    *  @param still nothing runs: the bar lights up where it is */
   step(dt: number, bar: number, passing: (x: number, z: number) => number, still: boolean): void {
-    for (const key of ['center', 'globular', 'sgrB2', 'dwarf', 'ring'] as const) stepLit(this[key], dt, FADES[key], RISES);
+    for (const key of SINGLE) stepLit(this[key], dt, FADES[key], RISES);
     this.placeLit.forEach((l, i) => stepLit(l, dt, FADES.place[this.places[i].w], RISES));
     const light = this.placeLit.reduce((sum, l) => sum + l.value, this.center.value);
     this.share += (Math.min(1, TOGETHER / Math.max(light, 1e-6)) - this.share) * Math.min(1, 8 * dt);

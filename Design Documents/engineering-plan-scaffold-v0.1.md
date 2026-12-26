@@ -101,9 +101,11 @@ game/
       whereabouts.ts      where on the screen the things are that the narrator speaks of
       stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
                           bloom chain, the sky, nested tiers, room for the menu, less movement
-      tiers/              T1 to T5, and registry.ts
+      tiers/              T1 to T6, and registry.ts
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
-      components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5, see below), and what tiers share
+      moves/              the two moves of T6: ways.ts (the way of the eye, pure), moveState.ts
+      components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5) and localGroup/ (T6), see below,
+                          and what tiers share
       flight/             the view into Sagittarius A* and back (T5)
       feedback/           taps: what is under the finger, motes, light
       hooks/              owned levels, named one-shots, gliding to a new value
@@ -129,7 +131,7 @@ game/
 
 CI is `.github/workflows/ci.yml` in the root of the repository.
 
-**How T5 is built** (`scene/components/Galaxy.tsx` and `galaxy/`). The disc, its arms, the bar and the center are one piece, `createGalaxy.ts`. Everything else one buys in T5 is a part in a file of its own:
+**How T5 is built** (`scene/components/Galaxy.tsx` and `galaxy/`). `home.ts` is our galaxy as the player has made it; T6 shows the same one, small. The disc, its arms, the bar and the center are one piece, `createGalaxy.ts`. Everything else one buys in T5 is a part in a file of its own:
 
 - `part.ts` — what all parts have in common: the interface `Part`, one set of shared uniforms, the GLSL every shader begins with, and `ORDER`, which alone decides what is drawn over what. Light is only ever added, without a depth test. A part that is not owned is still drawn, off the screen, so that its shader is ready before the purchase.
 - `t5Look.ts` — levels to pictures, pure and tested. How many levels there are it reads from the engine, so new limits need no change here. Every part is built once at full size, and each of its pieces knows with which level it comes (`comesWith`). Two values follow the levels, one fast and one slow; what lies between them is new and has more light.
@@ -138,6 +140,18 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - `uOutside` goes to 0 while the view flies to the center (`flight/`), and every part multiplies its light by it.
 - What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place.
 - Not yet measured on a phone. The largest layer by far is the glow of the Hot Coronal Halo, about two thirds of a phone's picture: if T5 is too slow there, begin with it.
+
+**How T6 is built** (`scene/components/LocalGroup.tsx` and `localGroup/`). `createGroup.ts` puts the whole picture together and drives it.
+
+- `groupLook.ts` — levels to pictures, pure and tested, as `t5Look.ts` is for T5. A level may be a fraction, so a purchase only moves a number.
+- `places.ts` — where everything stands, from the catalogs, in T5's own frame, and how much farther out what belongs to a large galaxy is drawn. `members.ts` and `smallOnes.ts` hold the facts about each.
+- `disc.ts` draws any galaxy with a disc from a handful of numbers (`discPoints.ts`, `discShaders.ts`), so Andromeda and Triangulum are the same code. The rest has a file each: `clouds.ts`, `dwarfs.ts`, `smallRounds.ts` (the small ones nobody buys here), `magellanicStream.ts`, `tidalStreams.ts`, `hydrogen.ts` (Local Group Coupling), `thinGas.ts` (Circumgalactic Medium), `novae.ts`, `nebula.ts`, `giants.ts`, `farGalaxies.ts` (the sky).
+- `ours.ts` — our galaxy, T5's own (`galaxy/home.ts`), with its extras or without. As long as T5 is on stage, too, it copies T5's turn, clocks and light in every frame. So the first picture of the arrival is the last one of T5.
+- **Order.** There is no depth test, and the eye goes round everything. So just before each picture (`before()`, called through the scene's `onBeforeRender`) the large ones are put in order from the farthest to the nearest, and each turns its own layers to the side the eye is on. It follows whichever camera draws the scene, the rig's or that of a move. `veil.ts` lets a galaxy hide what stands behind it.
+- **The eye.** `onStage.ts` is all that whoever draws a move needs: `takeEye()`, `lookFrom()`, `restEye()`, and `arrival.at`, the second of the arrival at which the picture is drawn. At rest `RestingEye` in `cameraRig.tsx` holds the camera.
+- **The tap.** `tapFind.ts` finds what is touched, `tapping.ts` lights it and lets the others answer, `tapLight.ts` is their GLSL.
+- **Building it** is cut into about 130 small steps (`groupPrewarm`), which run in idle moments of T5. What T5 has built already is shared. The first picture draws everything once without light, or the first purchase of each thing would begin with a jerk.
+- It takes about one and a half times as long to draw as T5. Not yet measured on a phone.
 
 ---
 
@@ -643,7 +657,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### Tests that know the tiers
 
-`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`.
+`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`.
 
 ### How a tier-up works
 

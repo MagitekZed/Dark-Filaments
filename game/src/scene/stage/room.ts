@@ -29,6 +29,8 @@ const SUBJECT: Record<number, Subject> = {
   3: { down: [0.14, 0.94] },
   4: { down: [0, 0.9], cornered: 0.8 },
   5: { down: [0.38, 0.74] },
+  // Andromeda and ours in the first view, all three in the last.
+  6: { down: [0.03, 0.86] },
 };
 const ANY: Subject = { down: [0.25, 0.75] };
 

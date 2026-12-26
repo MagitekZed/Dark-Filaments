@@ -1,6 +1,6 @@
 // galaxy/part.ts — what the parts of T5 that are bought have in common: one file for each,
 // one interface, one set of shared uniforms. They are put together in parts.ts and driven by
-// components/Galaxy.tsx.
+// home.ts.
 //
 // All of them follow these rules:
 //   - Everything is built once, from fixed seeds. A purchase only moves a number.
@@ -36,6 +36,8 @@ export interface Part {
   goesWith: 'sky' | 'axis' | 'disc';
   update(frame: PartFrame): void;
   touch?: Touchable;
+  /** If something moves in it: how far it is round, 0..1. Nothing else decides where it is. */
+  round?: { value: number };
   dispose(): void;
 }
 
@@ -55,6 +57,8 @@ export function sharedUniforms() {
      *  In the frame of the turning disc. Written by tap.ts, as is the shape of their fronts. */
     uWave: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 0, 0)) },
     uWaveFront: { value: new THREE.Vector3(1, 1, 0) },
+    /** All of them together are nowhere brighter than this. In T6, seen from far away, it is more. */
+    uWaveMost: { value: 1 },
     /** The disc's turn, for parts that do not turn with it. */
     uTurn: { value: 0 },
   };

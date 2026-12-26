@@ -117,6 +117,11 @@ export interface TierSceneParams {
    * cameraDrift. Two poses, blended by aspect ratio between tall and wide.
    */
   cameraSway?: SwayFraming;
+  /** T6 has two resting views, and the way between them is a move of its own (moves/ways.ts). Then
+   *  RestingEye in cameraRig.tsx holds the camera. */
+  restingEye?: boolean;
+  /** How far the camera sees, if not 1000 units. */
+  cameraFar?: number;
   /** Bloom rig parameters for this tier (the spike tuned these per scene). */
   bloom: { strength: number; radius: number; threshold: number };
 }
@@ -217,6 +222,16 @@ export const TIER_SCENE_PARAMS: Record<number, TierSceneParams> = {
       azimuth: { degrees: 14, seconds: 190 },
       elevation: { degrees: 3, seconds: 127 },
     },
+    bloom: { strength: 0.45, radius: 0.6, threshold: 0.45 },
+  },
+  6: {
+    // Beside Andromeda, on a wide window. Seeded pose only: restingEye.
+    cameraPosition: [81.52, 32.15, -19.83],
+    cameraFov: 33.86,
+    restingEye: true,
+    // Its sky is drawn 2400 units out.
+    cameraFar: 6000,
+    // T5's, from which the view comes over without a seam.
     bloom: { strength: 0.45, radius: 0.6, threshold: 0.45 },
   },
 };

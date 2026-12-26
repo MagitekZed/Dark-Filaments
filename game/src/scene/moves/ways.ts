@@ -1,8 +1,10 @@
-// study/ways.ts — where the eye is in T6: the two resting views, the arrival from T5 and the
+// moves/ways.ts — where the eye is in T6: the two resting views, the arrival from T5 and the
 // crossing over Andromeda, for any window shape. PURE: no three.js, no state, no clock.
 //
-// Places are in the study's units (one unit is one of T5's, 13 kpc between galaxies), in T5's own
+// Places are in the scene's units (one unit is one of T5's, 13 kpc between galaxies), in T5's own
 // frame, so the arrival begins exactly where T5 rests.
+//
+// Unit-tested in src/test/engine/t6_ways.test.ts.
 //
 // The upright phone and the wide window share one place for the eye. What differs is how the
 // view is rolled about its own axis (in space nothing is up) and how wide the lens is: what
@@ -84,7 +86,7 @@ export function glide(x: number, rise: number, fall: number): number {
 const during = (t: number, from: number, to: number, rise: number, fall: number) => glide((t - from) / (to - from), rise, fall);
 
 // ── the places ──
-/** Andromeda's middle and the axis of its disc, as study/main.ts puts them. */
+/** Andromeda's middle and the axis of its disc, as components/localGroup draws it. */
 export const ANDROMEDA: V3 = [50.8219, 29.7819, -10.3853];
 export const ANDROMEDA_AXIS: V3 = [-0.55899, 0.67894, 0.476];
 /** How far from its middle Andromeda's light is drawn. */

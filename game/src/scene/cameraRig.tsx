@@ -7,6 +7,7 @@
 //   - CameraDrift: slow curated azimuthal drift around the system center
 //     (folded from the spike's MainScene CameraDrift).
 //   - CameraSway: a bounded swing, for a tier composed from one side.
+//   - RestingEye: T6's two resting views. It lets go of the camera during a move.
 //   - DevOrbitControls: drei <OrbitControls>, mounted ONLY when devSlice.freeOrbit
 //     is true. TierLayer has it behind `import.meta.env.DEV`, so none of it is in
 //     the shipped game.
@@ -26,6 +27,9 @@ import { OrbitControls } from '@react-three/drei';
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useStore } from '../store';
+import { eye, lookFrom, restEye, restingView } from './components/localGroup/onStage';
+import { useSceneLevels } from './hooks/useEngineScene';
+import { useMove, wanted } from './moves/moveState';
 import { prefersReducedMotion } from './stage/reducedMotion';
 import { orbitPlace, orbitSpeed, pickDriftFraming, type DriftFraming, type SwayFraming } from './sceneParams';
 
@@ -152,6 +156,41 @@ export function CameraSway({ active, framing }: CameraSwayProps) {
     camera.position.set(tx + flat * Math.sin(az), ty + pose.distance * Math.sin(el), tz + flat * Math.cos(az));
     camera.lookAt(tx, ty, tz);
     camera.rotateX(pose.tip);
+  });
+
+  return null;
+}
+
+// ─── T6's two resting views ─────────────────────────────────────────────
+//
+// Beside Andromeda until it is owned, beyond it from then on (moves/ways.ts). The way from the one to the
+// other is a move, and whoever draws that has the camera meanwhile (localGroup/onStage.ts).
+
+/** Once Andromeda is bought its move is asked for. If nobody does so for this long there is none (the dev
+ *  panel can own it without), and the view changes at once. */
+const ASKED_WITHIN = 0.3;
+
+export function RestingEye({ active }: { active: boolean }) {
+  const { camera, size } = useThree();
+  const levels = useSceneLevels(), hydrated = useStore((s) => s.snapshot !== null);
+  const meant = useRef<{ place: typeof eye.place; for: number } | null>(null);
+
+  useFrame((_state, delta) => {
+    if (!hydrated) return;
+    // As long as the crossing is still to come the eye is where it begins, also if a save brought
+    // Andromeda along and it begins again.
+    const place = levels.Andromeda && wanted.move !== 'crossing' ? 'P2' : 'P1', now = meant.current;
+    if (now?.place !== place) {
+      if (!now || (place === 'P1' && !eye.taken)) restEye(place);
+      meant.current = { place, for: 0 };
+    } else if (now.for < ASKED_WITHIN) {
+      const begun = useMove.getState().move !== null || eye.taken;
+      now.for = begun ? Infinity : now.for + delta;
+      if (!begun && now.for >= ASKED_WITHIN && eye.place !== place) restEye(place);
+    }
+    if (eye.taken || !active) return;
+    eye.seconds += delta;
+    lookFrom(camera as PerspectiveCamera, restingView(size.width / Math.max(1, size.height)));
   });
 
   return null;

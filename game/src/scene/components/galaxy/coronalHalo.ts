@@ -60,17 +60,17 @@ export function createCoronalHalo(shared: Shared): Part {
   const uUpright = { value: new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(...GALAXY_VIEW_TILT)) };
   const m = light(VERTEX, FRAGMENT, { ...shared, uGain, uFront, uSway, uUpright, uLit: lit, uColor: { value: new THREE.Color(...linear('#aebad6', 0.043)) } });
   shop.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), ORDER.corona);
-  let clock = 0;
+  const round = { value: 0 };
   return {
-    object: shop.group, goesWith: 'sky', dispose: shop.dispose, touch: { spots: () => [], lit },
+    object: shop.group, goesWith: 'sky', round, dispose: shop.dispose, touch: { spots: () => [], lit },
     update({ dt, look, still }) {
       const { now } = look.corona;
       // It spreads outward from the disc, and has more light then than it will keep: so thin a
       // glow is seen only while it changes.
       uGain.value = (still ? now : 1 - (1 - now) ** 3) * (1 + 3.5 * now * (1 - now)) * shared.uOutside.value;
       uFront.value = still ? 2 * REACH : 4 + 1.5 * REACH * now;
-      if (!still) clock = (clock + dt / SWAY) % 1;
-      uSway.value = Math.sin(clock * 2 * Math.PI);
+      if (!still) round.value = (round.value + dt / SWAY) % 1;
+      uSway.value = Math.sin(round.value * 2 * Math.PI);
     },
   };
 }

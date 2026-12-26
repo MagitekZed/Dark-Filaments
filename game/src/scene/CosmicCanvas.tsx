@@ -70,13 +70,12 @@ export function CosmicCanvas() {
   const resting = stage.incoming ? null : stage.current.tier;
   useEffect(() => {
     if (resting === null) return;
-    const steps = [...prewarmForTier(resting + 1)];
+    const work = prewarmForTier(resting + 1);
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 60));
     let stopped = false;
     const next = () => {
-      if (stopped) return;
-      steps.shift()?.();
-      if (steps.length > 0) idle(next);
+      if (stopped || work.next().done) return;
+      idle(next);
     };
     const start = window.setTimeout(() => idle(next), PREWARM_DELAY_MS);
     return () => {

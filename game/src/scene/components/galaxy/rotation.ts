@@ -85,7 +85,7 @@ export function createRotation(shared: Shared): Part {
       aOrbit: { size: 4, values: orbits }, aLight: { size: 4, values: lights }, aTrail: { size: 3, values: trails },
     }), m), above ? ORDER.rotationAbove : ORDER.rotationBelow));
   return {
-    object: shop.group, goesWith: 'disc', dispose: shop.dispose,
+    object: shop.group, goesWith: 'disc', round: uRound, dispose: shop.dispose,
     update({ dt, look, still }) {
       setShown(uShown, look.rotation);
       if (!still) uRound.value = (uRound.value + dt / ROUND) % 1;

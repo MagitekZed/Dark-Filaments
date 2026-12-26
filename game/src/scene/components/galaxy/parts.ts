@@ -12,7 +12,7 @@ import { sharedUniforms, type Part } from './part';
 import { createRotation } from './rotation';
 import { createSatellites } from './satellites';
 import { createStellarHalo } from './stellarHalo';
-import { createTap, type TapFrame } from './tap';
+import { createTap, type Tap, type TapFrame } from './tap';
 
 export interface PartsFrame extends TapFrame {
   bufferHeight: number;
@@ -22,8 +22,12 @@ export interface PartsFrame extends TapFrame {
 }
 
 export function createParts() {
-  const shared = sharedUniforms();
-  const all: readonly Part[] = [createRotation, createFountain, createOuterGas, createStellarHalo, createFermiBubbles, createCoronalHalo, createSatellites, createDarkMatterHalo].map((create) => create(shared));
+  const shared = sharedUniforms(), uSatellites = { value: 1 };
+  let satellites = 1;
+  const all: readonly Part[] = [
+    ...[createRotation, createFountain, createOuterGas, createStellarHalo, createFermiBubbles, createCoronalHalo].map((create) => create(shared)),
+    createSatellites({ ...shared, uOutside: uSatellites }), createDarkMatterHalo(shared),
+  ];
   const tap = createTap(shared, all);
   return {
     /** What to hang where. */
@@ -35,10 +39,28 @@ export function createParts() {
       shared.uHalfH.value = frame.bufferHeight / 2;
       shared.uDensity.value = frame.pixelRatio;
       shared.uOutside.value = frame.outside;
+      uSatellites.value = frame.outside * satellites;
       shared.uTurn.value = frame.turn;
       tap.update(frame);
       for (const part of all) part.update(frame);
     },
+    all, tap,
+    /** How much there is of the small galaxies as T5 draws them. In T6 they have other places. */
+    showSatellites(k: number): void {
+      satellites = k;
+      uSatellites.value = shared.uOutside.value * k;
+    },
+    /** Everything is where it is with those others, and as bright, this very moment. */
+    follow(others: GalaxyParts): void {
+      all.forEach(({ round }, i) => {
+        if (round) round.value = others.all[i].round!.value;
+      });
+      tap.follow(others.tap);
+    },
     dispose: () => all.forEach((p) => p.dispose()),
   };
+}
+export interface GalaxyParts {
+  all: readonly Part[];
+  tap: Tap;
 }
