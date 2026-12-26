@@ -23,8 +23,11 @@ export const placeOwned = (): Place => (storeApi.getState().snapshot?.levels[AND
 /** Where the view of T6 rests now. */
 export const restingPlace = (): Place => useMove.getState().left ?? (owed('crossing') ? 'P1' : placeOwned());
 
-/** The tier, before the engine has said which one it is, too. */
-export const inTierOfMoves = (): boolean => (storeApi.getState().snapshot?.currentTier ?? TIER_OF_MOVES) === TIER_OF_MOVES;
+/** Of the tier on stage, which the dev panel can choose. Also before the engine has said which one it is. */
+export const inTierOfMoves = (): boolean => {
+  const { forcedTier, snapshot } = storeApi.getState();
+  return (forcedTier ?? snapshot?.currentTier ?? TIER_OF_MOVES) === TIER_OF_MOVES;
+};
 
 /** Asks for the crossing if it is still to come, and on a new visit for the arrival. True if one of
  *  them is to begin now. */

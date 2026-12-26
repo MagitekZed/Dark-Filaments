@@ -306,6 +306,16 @@ describe('the crossing', () => {
     expect(heard).toEqual([ARRIVAL_LINE]);
   });
 
+  it('is waited for as well where T6 is only looked at, from the dev panel', () => {
+    tell({ currentTier: 5 });
+    storeApi.getState().setForcedTier(6);
+    storeApi.getState().setNarrator({ due: [CROSSED], quiet: [] });
+    expect(wanted.move).toBe('crossing');
+    play(2);
+    expect(onScreen).toBeNull();
+    storeApi.getState().setForcedTier(null);
+  });
+
   it('leaves its line to another tier, and does not hold it back for ever', () => {
     buy(ANDROMEDA_CARD);
     play(COMES_WITHIN_MS / 1000 - 1);
