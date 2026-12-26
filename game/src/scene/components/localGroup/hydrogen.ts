@@ -24,9 +24,9 @@ const LIGHT = 0.155;
  *  where each one stands beside it is chosen, so that none hides behind a disc. The first ones stand in
  *  free sky in the first view, or nobody would see what the first levels bring. */
 const PLACED: ReadonlyArray<readonly [along: number, beside: number, above: number, size: number, ratio: number, turn: number, more?: number]> = [
-  [0.8, -2, -0.25, 1.4, 0.5, 1.4, 2.3], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2],
-  [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9],
-  [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 2], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.47, -4, -0.96, 1.4, 0.55, 0.8],
+  [0.8, -2, -0.25, 1.4, 0.5, 1.4, 2.3], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2, 2.2],
+  [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1, 2.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9],
+  [0.53, 4.01, -0.43, 1.75, 0.5, 2.4, 3.4], [0.47, -0.72, -2.6, 1.6, 0.5, 2.9, 1.3], [0.47, -4, -0.96, 1.4, 0.55, 0.8, 2.2],
 ];
 export const WISPS: readonly Wisp[] = (() => {
   const way = TRIANGULUM_AT.clone().sub(ANDROMEDA_AT), beside = way.clone().cross(skyAxes(ANDROMEDA_SKY).away).normalize(), above = way.clone().cross(beside).normalize();

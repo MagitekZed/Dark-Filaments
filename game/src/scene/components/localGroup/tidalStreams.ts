@@ -1,10 +1,15 @@
 // localGroup/tidalStreams.ts — Tidal Streams: nine real streams of old stars, one for each level, eight
 // around Andromeda and one around Triangulum, after the published map (PAndAS: McConnachie et al. 2018,
 // arXiv 1810.08234, figure 12). The numbers are the middle lines of its outlined shapes, read off the
-// figure by eye.
+// figure by eye. Stream B has no outline there, because its edge is hard to tell. It is drawn from the
+// two ends and the width its finders give (Ibata et al. 2007, arXiv 0704.1318; Chapman et al. 2008,
+// arXiv 0808.0755).
+//
+// Of the known ones these can be seen in the last view, on a phone and on a wide window. The Western
+// Shelf would lie over Andromeda's gold, gold on gold.
 //
 // How far behind or in front of Andromeda they are is measured for the Giant Stream (McConnachie 2003,
-// Conn 2016) and for C and D (Conn 2016). For Stream A and the shelves it is a sketch. Nothing here is
+// Conn 2016) and for C and D (Conn 2016). For Streams A and B and the shelf it is a sketch. Nothing here is
 // drawn as a glow of its own: fine gold stars, and only so much light under them that they hold
 // together.
 
@@ -37,7 +42,7 @@ const TIDAL: readonly Tidal[] = [
   { name: 'Stream D', line: [[2.5, 1.5, -10, 0.3], [3.05, 0, 0, 0.35], [2.7, -1.5, 10, 0.35], [1.9, -2.7, 20, 0.3]], stars: 2300, bright: 1, rich: 0.35, seed: 3 },
   { name: 'Stream C, the richer part', line: [[2.7, 1.5, 0, 0.35], [3.5, 0.7, 5, 0.4], [3.95, -1.3, 15, 0.45], [3.75, -2.8, 28, 0.4], [3.1, -3.9, 40, 0.3]], stars: 2700, bright: 1.05, rich: 0.75, seed: 5 },
   { name: 'Eastern Shelf', line: [[1.15, 1.85, -26, 0.35], [1.75, 1.55, -30, 0.45], [2.0, 0.9, -30, 0.45], [1.8, 0.3, -26, 0.4], [1.4, -0.05, -20, 0.3]], stars: 2600, bright: 1.1, rich: 0.9, seed: 7 },
-  { name: 'Western Shelf', line: [[-0.35, 1.6, -40, 0.3], [-1.1, 1.45, -46, 0.4], [-1.75, 0.8, -48, 0.45], [-1.95, 0, -44, 0.4], [-1.75, -0.5, -40, 0.3]], stars: 2600, bright: 1.1, rich: 0.9, seed: 9 },
+  { name: 'Stream B', line: [[5.15, -2.1, 0, 0.45], [4.75, -2.9, 0, 0.55], [4.1, -3.9, 0, 0.55], [3.0, -5.0, 0, 0.45]], stars: 2600, bright: 1.05, rich: 0.55, seed: 9 },
   { name: 'Triangulum Stream', line: [[11.9, -12.5, 0, 0.45], [11.75, -11.6, 0, 0.5], [11.5, -10.9, 0, 0.45], [11.35, -10.05, 0, 0.3], [11.2, -9.2, 0, 0.45], [10.8, -8.5, 0, 0.55], [10.3, -8.0, 0, 0.45]], stars: 2800, bright: 1.05, rich: 0.5, seed: 11, aroundTriangulum: true },
   { name: 'North-East Structure', line: [[1.35, 2.3, -50, 0.45], [1.65, 2.7, -54, 0.6], [1.95, 3.05, -56, 0.5]], stars: 1900, bright: 1, rich: 0.6, seed: 13 },
   { name: 'Stream C, the poorer part', line: [[2.3, 1.9, 60, 0.35], [3.3, 1.2, 62, 0.4], [3.6, -0.6, 60, 0.5], [3.55, -2.3, 54, 0.5], [2.9, -3.6, 48, 0.4]], stars: 2300, bright: 0.95, rich: 0.2, seed: 15 },

@@ -1,6 +1,7 @@
 // localGroup/novae.ts — Classical Novae: single stars in Andromeda that flare and fade. Each level lets
-// one more of them burn at a time. Where and when is fixed by the scene's clock alone, so every player
-// sees the same ones.
+// one more of them burn at a time. Their places come from fixed seeds, the same for every player, one
+// after the other. Which of them burns at a moment depends on when its level was bought: a new one
+// flares at once.
 
 import * as THREE from 'three';
 import * as G from '../galaxy/galaxyShaders';

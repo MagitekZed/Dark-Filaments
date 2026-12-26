@@ -45,9 +45,13 @@ const TOGETHER = { fronts: 1.0, gone: 1.0, places: 1.7, spots: 1.4 };
 /** And all of it over the whole picture: the light of each times how much of the picture it runs through.
  *  So a galaxy that fills half the window never lights half the window. */
 const PICTURE = 0.15;
+/** Its middle, if that is touched, counts for so much of it. */
+const MIDDLE = 0.3;
 /** The second light at the touched place, when the answers are back: when (times the way to the farthest
  *  that answered), how bright, how softly. */
 const BACK = { after: 1.55, light: 1.5, up: 0.35, down: 1.0 };
+/** Seconds until a great one that was bought is nearly open. */
+const OPENS = 2.6;
 /** Ours answers with T5's own wave, so many times brighter. */
 const OURS_MORE = 2.3;
 /** The great ones answer first, then the Clouds, then the eight small ones. They answer before they are
@@ -187,12 +191,16 @@ export class Tapping {
     return touched;
   }
 
-  /** Something was bought: it comes in its own light, and all others answer it once. */
+  /** Something was bought: it comes in its own light, and all others answer it once. A great one opens
+   *  slowly, and its light leaves once most of it is there: a flash before that would look like something
+   *  else. */
   bought(name: string): void {
-    const one = this.named(name);
-    one.all.hit(1);
-    if (one.great && !this.still) this.runThrough(one, 0, 0, true, 0.8);
-    this.send(one.at, 0.9, this.answering(one.at, one, true));
+    const one = this.named(name), leaves = () => this.send(one.at, 0.9, this.answering(one.at, one, true));
+    if (one.great) this.later.push({ at: this.clock + OPENS, go: leaves });
+    else {
+      one.all.hit(1);
+      leaves();
+    }
   }
 
   step(dt: number, lens: Lens): void {
@@ -383,7 +391,7 @@ export class Tapping {
       });
       uTapPlace.value.forEach((v, i) => v.set(one.places[i].x, one.places[i].z, shines(one.places[i], this.shares.places), one.places[i].what));
     } else if (on) this.showOurs(one, fronts);
-    return one.covers * (0.5 * one.all.value + one.share * through);
+    return one.covers * (0.5 * one.all.value + MIDDLE * one.core.value + one.share * through);
   }
 
   /** Ours has T5's own waves and places (galaxy/tap.ts). While nothing answers, that has them. */
