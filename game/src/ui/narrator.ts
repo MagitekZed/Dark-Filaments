@@ -20,7 +20,7 @@ import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
 import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName } from '../scene/moves/moveState';
 import { timesOf } from '../scene/moves/moveTimes';
-import { askForOwed, inTierOfMoves, moveOf, putRight } from '../scene/moves/owed';
+import { askForOwed, inTierOfMoves, moveOf, owed, putRight } from '../scene/moves/owed';
 import { isUnderWay } from '../scene/moves/underWay';
 import { stillTrue } from './cards';
 import { addLine, ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
@@ -85,6 +85,8 @@ export class Narrator {
   private lastEvent = Date.now();
   private lastTouch = Date.now();
   private spokeUnasked = false;
+  /** Which of the lines for the quiet minute is on the screen. */
+  private quietOne = '';
 
   constructor(show: (said: Said | null) => void, quietLines = QUIET_LINES) {
     this.show = show;
@@ -112,7 +114,11 @@ export class Narrator {
       if (Date.now() - this.leftAt >= NEW_VISIT_AFTER_MS) this.spokeUnasked = false;
       // Whoever was away while the line of the arrival stood gets it where it belongs.
       if (this.moveDueSince || askForOwed(true)) this.moveDueSince = Date.now();
-      this.later(FIRST_PAUSE_MS, this.next);
+      const { move } = useMove.getState();
+      // A move has waited. Its still picture waits for all of its line, too.
+      if (move && onTheWay.still && owed(move)) onTheWay.t = Math.min(onTheWay.t, timesOf(move, true).line[0]);
+      // On the way the line comes sooner, or there would be no time left to read it.
+      this.later(move ? ARRIVES_MS : FIRST_PAUSE_MS, this.next);
     } else {
       this.leftAt = Date.now();
       this.clear();
@@ -130,6 +136,11 @@ export class Narrator {
       if (bought) this.owe({ of: bought.name, level: bought.level });
       if (up) this.owe({ of: ARRIVAL, level: up.toTier });
       if (back && back.elapsedSec >= AWAY_SEC) this.greeting = back.elapsedSec >= LONG_AWAY_SEC ? RETURN_LINES.long : RETURN_LINES.short;
+      // Another tab has played on to T6. Its lines came before its tier, so the move has not been asked for.
+      const late = !up && now.currentTier !== before.snapshot?.currentTier && askForOwed(true);
+      if (late) this.moveDueSince = Date.now();
+      // A quiet line can have stopped being true with a jump of the dev panel.
+      if (this.said && !this.said.leaves && (late || (this.said.of === QUIET && quietAfter(this.quietOne, now.levels)))) this.leave(MAKES_WAY_MS, PAUSE_MS);
     }
     // Another universe has taken this one's place.
     if (narrator !== before.narrator && narrator !== this.kept) {
@@ -150,7 +161,12 @@ export class Narrator {
     this.keep(({ due }) => ({ due: addLine(due, line) }));
     const move = moveOf(line);
     if (move) this.moveDueSince = Date.now();
-    if (move === 'crossing') askFor(move);
+    if (move === 'crossing') {
+      // The dev panel may have shown it before. It still sets out from beside Andromeda.
+      const { move: now, left } = useMove.getState();
+      if (!now && left === 'P2') putRight();
+      askFor(move);
+    }
     if (!this.present) return;
     if (this.said && this.makesWay(this.said, line)) this.leave(MAKES_WAY_MS, ARRIVES_MS - MAKES_WAY_MS);
     else if (line.of === ARRIVAL) this.pause(ARRIVES_MS);
@@ -323,6 +339,7 @@ export class Narrator {
     const numbers = lines.map((_, i) => `${tier}.${i + 1}`), next = numbers.findIndex((n) => !narrator.quiet.includes(n) && !quietAfter(n, snapshot?.levels ?? {}));
     if (next < 0) return;
     this.spokeUnasked = true;
+    this.quietOne = numbers[next];
     this.speak(lines[next], QUIET, ({ quiet }) => ({ quiet: [...quiet, numbers[next]] }));
   };
 

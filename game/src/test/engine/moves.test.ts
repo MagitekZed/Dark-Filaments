@@ -129,6 +129,22 @@ describe('the arrival from T5', () => {
     expect(inT6()).toBe(1);
   });
 
+  it('stands still while Settings is open, and goes on from there', async () => {
+    await tierUp();
+    for (let i = 0; i < 300; i++) fromT5();
+    const { t } = onTheWay;
+    storeApi.setState({ activeModal: 'settings' });
+    for (let i = 0; i < 600; i++) fromT5();
+    expect(onTheWay.t).toBe(t);
+    storeApi.setState({ activeModal: null });
+    fromT5();
+    expect(onTheWay.t).toBeCloseTo(t + FRAME, 5);
+    // Less movement can be chosen there, and ends it.
+    storeApi.setState({ activeModal: 'settings', lessMovement: 'on' });
+    expect(fromT5().rests).toBe(true);
+    storeApi.setState({ activeModal: null });
+  });
+
   it('takes longer if the frames are slow, and leaves nothing out', async () => {
     await tierUp();
     const before = onTheWay.t;
@@ -283,6 +299,17 @@ describe('a move that is asked for', () => {
     expect(inT6()).toBe(1);
     expect(apart(viewOf(t6.camera), rest('P1', WIDE))).toBeLessThan(0.01);
     expectClean();
+  });
+
+  it('does not begin while Settings is open', () => {
+    for (let i = 0; i < 200; i++) inT6();
+    askFor('crossing');
+    storeApi.setState({ activeModal: 'settings' });
+    for (let i = 0; i < 300; i++) expect(inT6()).toBe(1);
+    expect(still()).toBe(true);
+    storeApi.setState({ activeModal: null });
+    inT6();
+    expect(useMove.getState().move).toBe('crossing');
   });
 
   it('waits for the engine', () => {

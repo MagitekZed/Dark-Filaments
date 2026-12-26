@@ -7,6 +7,7 @@
 //   After a tier-up T5 stays on stage until the view rests beside Andromeda, though it is not
 //   drawn any more: our galaxy goes on turning as it turns there, and the move sets out from
 //   where T5's camera is, which goes on swaying.
+//   While Settings is open a move stands still, as it does while the page is hidden.
 //   Asked for later (moveState.ts), there is no T5. The arrival then comes out of the dark, and
 //   the crossing sets out from where the view of T6 rests.
 //
@@ -29,6 +30,8 @@ const MAX_STEP = 1 / 20;
 const ON_STAGE: Record<MoveName, number> = { arrival: 0.2, crossing: 1.5 };
 /** Seconds for the picture to go dark before such an arrival, and to come out of the dark. */
 const DARKENS = 0.6, LIGHTS_UP = 1.2;
+/** So much of a move passes in one frame, in seconds. */
+const stepOf = (delta: number) => (storeApi.getState().activeModal ? 0 : Math.min(delta, MAX_STEP));
 
 /** What is to be drawn in this frame of the way from T5. */
 interface Seen {
@@ -70,14 +73,14 @@ export class Moves {
       this.warmUp = null;
       wanted.move = null;
       this.start('arrival');
-    } else if (this.now) this.go(Math.min(delta, MAX_STEP));
+    } else if (this.now) this.go(stepOf(delta));
     const { shows, light } = this.look(t6.camera, t5.camera);
     return { t6: true, light, over: this.now ? glide(shows / ARRIVE.seconds, 0.5, 0.5) : 1, rests: !this.now };
   }
 
   /** T6 alone is on stage, at rest or on a move of its own. Returns how bright the picture is. */
   inT6(t6: LayerHandle, delta: number): number {
-    const dt = Math.min(delta, MAX_STEP), fresh = this.layer !== t6;
+    const dt = stepOf(delta), fresh = this.layer !== t6;
     if (fresh) {
       this.leave();
       this.layer = t6;
@@ -88,7 +91,7 @@ export class Moves {
     else this.light = dark ? Math.max(0, this.light - dt / DARKENS) : Math.min(1, this.light + dt / LIGHTS_UP);
     const before = this.now;
     if (before) this.go(dt);
-    else if (asked && this.onStage > ON_STAGE[asked] && !(dark && this.light > 0)) this.start(asked);
+    else if (asked && dt && this.onStage > ON_STAGE[asked] && !(dark && this.light > 0)) this.start(asked);
     // At rest the scene holds its camera itself (RestingEye).
     const { light } = before || this.now ? this.look(t6.camera) : { light: 1 };
     return light * glide(this.light, 0.5, 0.5);

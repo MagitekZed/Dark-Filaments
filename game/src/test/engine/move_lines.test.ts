@@ -185,7 +185,41 @@ describe('the arrival', () => {
     expect(owed('arrival')).toBe(false);
   });
 
-  it('is shown once more to someone who had Settings open for all of it', () => {
+  it('has its line on the way for whoever looks away and comes back, at whatever second', () => {
+    for (const lessMovement of ['off', 'on'] as const) {
+      storeApi.setState({ lessMovement });
+      const { line, goes } = timesOf('arrival', lessMovement === 'on');
+      for (let away = line[0] + 0.2; away < goes!.at; away += 0.4) {
+        storeApi.getState().setNarrator();
+        arrive();
+        playTo(away);
+        const read = !owed('arrival');
+        // The move stands still meanwhile, the clock does not.
+        narrator.setPresent(false);
+        vi.advanceTimersByTime(8000);
+        narrator.setPresent(true);
+        playTo(goes!.at - 0.1);
+        if (!read) expect(onScreen, `away at second ${away.toFixed(1)}`).toMatchObject({ move: 'arrival', breaths: 2 });
+        expect(owed('arrival')).toBe(false);
+        end();
+        play(3);
+      }
+    }
+  });
+
+  it('is asked for if another tab has played on to T6', () => {
+    tell({ currentTier: 5 });
+    storeApi.getState().setNarrator({ due: [ARRIVED], quiet: [] });
+    expect(wanted.move).toBeNull();
+    tell();
+    expect(wanted).toEqual({ move: 'arrival', from: ARRIVE.again });
+    play(1);
+    begin('arrival');
+    playTo(11.1);
+    expect(onScreen).toMatchObject({ text: ARRIVAL_LINE, move: 'arrival' });
+  });
+
+  it('is shown once more if all of it went by while nobody was there', () => {
     arrive();
     narrator.setPresent(false);
     playTo(30);
@@ -282,7 +316,28 @@ describe('the crossing', () => {
     expect(restingPlace()).toBe('P2');
   });
 
-  it('is not flown again for somebody who had Settings open: the line comes where the view is', () => {
+  it('sets out from beside Andromeda also if the dev panel has shown it before', () => {
+    askFor('crossing');
+    begin('crossing');
+    playTo(60);
+    expect(restingPlace()).toBe('P2');
+    buy(ANDROMEDA_CARD);
+    expect(restingPlace()).toBe('P1');
+    expect(wanted).toEqual({ move: 'crossing', from: 0 });
+  });
+
+  it('is asked for if another tab has bought Andromeda, and this one was still in T5', () => {
+    tell({ currentTier: 5 });
+    storeApi.getState().setNarrator({ due: [CROSSED], quiet: [] });
+    levels[ANDROMEDA_CARD] = 1;
+    tell();
+    expect(wanted.move).toBe('crossing');
+    expect(restingPlace()).toBe('P1');
+    play(2);
+    expect(onScreen).toBeNull();
+  });
+
+  it('is not flown again if it went by while nobody was there: the line comes where the view is', () => {
     buy(ANDROMEDA_CARD);
     begin('crossing');
     narrator.setPresent(false);
@@ -361,5 +416,13 @@ describe('quiet', () => {
     expect(heard).toEqual([]);
     play(10, 0.5);
     expect(heard).toEqual(QUIET[6]);
+  });
+
+  it('leaves if a jump of the dev panel has made its line untrue', () => {
+    while (!onScreen) play(0.5);
+    expect(heard).toEqual(QUIET[6]);
+    tell({ levels: { [ANDROMEDA_CARD]: 1 } });
+    play(1);
+    expect(onScreen).toBeNull();
   });
 });
