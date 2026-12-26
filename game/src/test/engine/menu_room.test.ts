@@ -3,9 +3,11 @@
 // (scene/whereabouts.ts), and when the line above "Upgrades" says that something new is within
 // reach.
 import { afterEach, describe, expect, it } from 'vitest';
-import { Clock, PerspectiveCamera, Vector3 } from 'three';
+import { Clock, Euler, PerspectiveCamera, Vector3 } from 'three';
 import { acrossFreePart, roomFor, RoomForMenu } from '../../scene/stage/room';
-import { orbitPlace, sceneParamsForTier } from '../../scene/sceneParams';
+import { lookFrom } from '../../scene/components/localGroup/onStage';
+import { rest } from '../../scene/moves/ways';
+import { GALAXY_VIEW_TILT, orbitPlace, sceneParamsForTier } from '../../scene/sceneParams';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { selectSomethingNew } from '../../store/selectors';
 import { storeApi, type GameStore } from '../../store';
@@ -18,6 +20,18 @@ describe('roomFor', () => {
     const [width, height, { bottom }] = PHONE, { scale, y } = roomFor(3, width, height, bottom);
     expect(0.14 * height * scale + y).toBeGreaterThan(80);
     expect(0.94 * height * scale + y).toBeLessThan(height - bottom);
+  });
+  it("keeps ours in T6 clear of the word Upgrades, which stands just above the list", () => {
+    for (const [width, height, bottom] of [[412, 915, 274], [390, 844, 253], [360, 640, 212], [320, 568, 212]]) {
+      const camera = new PerspectiveCamera(50, width / height), { scale, y } = roomFor(6, width, height, bottom);
+      lookFrom(camera, rest('P1', width / height));
+      // The lower end of its bright disc.
+      const lowest = Math.max(...Array.from({ length: 24 }, (_, i) => {
+        const p = new Vector3(3 * Math.cos(i), 0, 3 * Math.sin(i)).applyEuler(new Euler(...GALAXY_VIEW_TILT)).project(camera);
+        return (0.5 - p.y / 2) * height * scale + y;
+      }));
+      expect(lowest, `${width} x ${height}`).toBeLessThan(height - bottom - 37);
+    }
   });
   it('never makes the picture larger, nor moves the corner of T4', () => {
     for (const [width, height, { bottom }] of [PHONE, SMALL]) {

@@ -749,6 +749,7 @@
 }
 
 .dfui-card-cost {
+  margin-left: auto;
   font-family: var(--df-serif);
   font-weight: 400;
   font-size: min(15pt, 4.85vw);
@@ -838,6 +839,11 @@
 .dfui-small .dfui-card-desc {
   opacity: 0;
   visibility: hidden;
+}
+
+/* It takes no room either, or a long name would push the word into a second row. */
+.dfui-small .dfui-card-level {
+  position: absolute;
 }
 
 .dfui-card-level,

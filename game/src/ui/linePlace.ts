@@ -124,7 +124,7 @@ export interface Spot {
 /** At least so far from the window's edges, and from the column. */
 const EDGE = 12, OFF_COLUMN = 28;
 /** A window as low as a phone held sideways. */
-const LOW = 500;
+export const LOW = 500;
 /** Seen from beyond Andromeda, on a wide window: so far down, as a share. */
 const OURS_ENDS = 0.49;
 
