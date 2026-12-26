@@ -295,7 +295,7 @@
   //                               formation fossils]
   //   T4  Galactic Arm         — the climb begins (1-2 d)
   //   T5  Galaxy               — galaxy emerges (3-4 d)
-  //   T6  Local Group          — THE PEAK (5-7 d)
+  //   T6  Local Group          — THE PEAK (3.5-4 d; numbers of 2026-12-25)
   //   T7  Galactic Cluster     — descent begins / Eridanus Reach (4-6 d)
   //   T8  Supercluster         — descent body (5-7 d)
   //   T9  Filament             — approaching inversion (4-6 d)
@@ -321,7 +321,7 @@
       3:  { low: 24 * H,   high: 48 * H,   label: 'T3 Dwarf Spheroidal (first patient-universe return)' },
       4:  { low: 1 * D,    high: 2 * D,    label: 'T4 Galactic Arm (the climb begins)' },
       5:  { low: 3 * D,    high: 4 * D,    label: 'T5 Galaxy (galaxy emerges)' },
-      6:  { low: 5 * D,    high: 7 * D,    label: 'T6 Local Group PEAK' },
+      6:  { low: 3.5 * D,  high: 4 * D,    label: 'T6 Local Group PEAK' },
       7:  { low: 4 * D,    high: 6 * D,    label: 'T7 Galactic Cluster (descent begins / Eridanus Reach)' },
       8:  { low: 5 * D,    high: 7 * D,    label: 'T8 Supercluster (descent body)' },
       9:  { low: 4 * D,    high: 6 * D,    label: 'T9 Filament (approaching inversion)' },
@@ -334,7 +334,7 @@
       3:  { low: 22 * H,   high: 44 * H,   label: 'T3 Dwarf Spheroidal (first patient-universe return)' },
       4:  { low: 1 * D,    high: 1.5 * D,  label: 'T4 Galactic Arm (the climb begins)' },
       5:  { low: 2 * D,    high: 3 * D,    label: 'T5 Galaxy (galaxy emerges)' },
-      6:  { low: 3 * D,    high: 5 * D,    label: 'T6 Local Group PEAK' },
+      6:  { low: 4 * D,    high: 5 * D,    label: 'T6 Local Group PEAK' },
       7:  { low: 4 * D,    high: 6 * D,    label: 'T7 Galactic Cluster (descent begins / Eridanus Reach)' },
       8:  { low: 5 * D,    high: 7 * D,    label: 'T8 Supercluster (descent body)' },
       9:  { low: 6 * D,    high: 8 * D,    label: 'T9 Filament (approaching inversion)' },

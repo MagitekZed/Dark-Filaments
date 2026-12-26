@@ -229,7 +229,7 @@ describe('a quiet minute', () => {
 
   it('has lines of its own in every tier that is built, each written once', () => {
     const all = Object.values(QUIET_LINES).flat();
-    expect(Object.keys(QUIET_LINES)).toEqual(['1', '2', '3', '4', '5']);
+    expect(Object.keys(QUIET_LINES)).toEqual(['1', '2', '3', '4', '5', '6']);
     expect(new Set(all).size).toBe(all.length);
     for (const line of all) expect(line).not.toMatch(/!|\b[Yy]ou(rs?)?\b|\bI\b/);
   });

@@ -16,7 +16,7 @@
 // accurate specifics, never by sentiment.
 //
 // Drafted by the writer agent, grounded in Design Documents/science-glossary.md.
-// T1–T5 (44 lines); T6+ attach as their tiers are built. A missing entry
+// T1–T6 (55 lines); T7+ attach as their tiers are built. A missing entry
 // leaves the card without a text, never with invented prose.
 
 export const CLINICAL_DESC: Record<string, string> = {
@@ -74,6 +74,19 @@ export const CLINICAL_DESC: Record<string, string> = {
   'Sagittarius A*': "The Milky Way's central supermassive black hole, its mass measured from the orbits of individual stars.",
   'Hot Coronal Halo': 'The hot, ionized phase of the circumgalactic medium, extending an estimated two hundred kiloparsecs from the galactic center.',
   'Dark Matter Halo': 'The extended gravitating mass that encloses a galaxy, inferred from orbital speeds its visible matter cannot account for.',
+
+  // ── T6 Local Group ──
+  'Local Group Coupling': 'Gravitational interaction binding the Milky Way, Andromeda, and more than a hundred smaller galaxies into one group.',
+  'Circumgalactic Medium': 'Diffuse gas surrounding a galaxy far beyond its disk, detected around Andromeda out to nearly two million light-years.',
+  'Classical Novae': 'Eruptions on white dwarfs, caused by the fusion of hydrogen drawn from a close companion star.',
+  'Magellanic Clouds': 'Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group.',
+  'Dwarf Galaxies': 'Galaxies of about a thousand to several billion stars, by number the most common type.',
+  'Magellanic Stream': 'Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky.',
+  'Andromeda': 'The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.',
+  'Triangulum': 'The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.',
+  'NGC 604': 'An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars.',
+  'Tidal Streams': 'Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.',
+  'Council of Giants': 'Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.',
 };
 
 export function clinicalDescFor(name: string): string {

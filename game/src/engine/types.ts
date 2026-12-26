@@ -32,6 +32,15 @@ export interface Upgrade {
   synergies: Synergy[];
   carryMpsMult?: number; // hidden channel (Subhalo, T3)
   completionist: boolean;
+  /** What it gives is the same for everyone: the bonuses of earlier tiers do not raise it. */
+  sameForAll?: boolean;
+  /** Its card comes when these cards of the same tier are complete. */
+  after?: string[];
+  /** And when each of these cards of the same tier has at least one level. */
+  begun?: string[];
+  /** Only for the hand: what one tap adds for each level, as a share of a second of everything
+   *  that comes by itself. It counts for one tap a second. */
+  handSec?: number;
   /** What the narrator says of its first purchase, or of each level. */
   desc?: string;
   descByLevel?: string[];
@@ -96,6 +105,8 @@ export interface Params {
   autoBuyOn?: boolean;
   autoBuyMode?: 'completion' | 'threshold';
   autoBuySaveVpc?: number;
+  /** The dev panel lets the game go on into a tier that is not finished yet. */
+  unfinishedToo?: boolean;
 }
 
 export interface TierMeta {
@@ -114,10 +125,13 @@ export interface EngineSnapshot {
   mps: number;
   mpc: number;
   aps: number;
+  hand: number; // what a tap adds to mpc once a second (0 without an upgrade for it)
+  handFree: boolean; // whether the next tap gets it
+  open: string[]; // the cards that have come
   currentTier: number;
   consolidation: number;
   consolidationThreshold: number;
-  consolidationReady: boolean; // the tier-up gate is open, and there is a next tier
+  consolidationReady: boolean; // the tier-up gate is open, and one may go on to the next tier
   levels: Record<string, number>;
   affordable: string[]; // upgrade names the player can afford right now
   recentPurchase: { name: string; tier: number; level: number } | null;

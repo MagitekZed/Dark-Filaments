@@ -38,12 +38,13 @@ export function levelsAtFirstLook(prev: Record<string, number> | null, owned: Re
 
 // Keyed by tier, in slate order. Mirrors the engine's one-shots by name
 // (src/test/engine/one_shot_reconcile.test.ts checks the two stay in step).
-// Galactic Bulge is a 7-level one-shot: read its level from useSceneLevels, not
-// just its presence here.
+// Galactic Bulge is a 7-level one-shot, and so are Dwarf Galaxies (8) and Council of
+// Giants (4): read their level from useSceneLevels, not just their presence here.
 export const ONE_SHOT_NAMES: Record<number, string[]> = {
   1: ['Orbital Resonance', 'Heliopause', 'First Photons'],
   2: ['Binary Partner', 'Peculiar Velocity', 'Open Cluster', 'Moving Group'],
   3: ['Orphan Stream', 'Sculptor Dwarf', 'Draco Dwarf', 'Sagittarius Stream'],
   4: ['Galactic Bulge', 'Sagittarius B2', 'Globular Cluster', 'Active Nucleus'],
   5: ['Bar Structure', 'Fermi Bubbles', 'Sagittarius A*', 'Hot Coronal Halo', 'Dark Matter Halo'],
+  6: ['Magellanic Clouds', 'Dwarf Galaxies', 'Andromeda', 'Triangulum', 'NGC 604', 'Council of Giants'],
 };

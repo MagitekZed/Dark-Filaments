@@ -3,6 +3,8 @@
 // Three rates for the whole universe (never per upgrade: that would belong on a card,
 // and cards show no numbers but their cost): mass per second, mass per tap, and, once
 // something taps by itself, those taps per second. Clinical register.
+// Mass per tap is what a tap brings at one a second. From T6 on quicker ones bring less
+// (Local Group Coupling), and the number stands still all the same.
 //
 // Object-returning selector (selectRates) is consumed via useShallow per the
 // Zustand v5 getSnapshot-loop guard in selectors.ts.
@@ -15,7 +17,7 @@ import { fmtMass, fmtRate, fmtAps } from './format';
 
 export function MassReadout() {
   const mass = useStore(selectMass);
-  const { mps, mpc, aps } = useStore(useShallow(selectRates));
+  const { mps, mpc, aps, hand } = useStore(useShallow(selectRates));
 
   return (
     <div className="dfui-readouts">
@@ -31,7 +33,7 @@ export function MassReadout() {
         <span>{fmtRate(mps, 's')}</span>
         <span className="dfui-sep">·</span>
         <span className="dfui-stats-taps">
-          <span>{fmtRate(mpc, 'tap')}</span>
+          <span>{fmtRate(mpc + hand, 'tap')}</span>
           {aps > 0 && (
             <>
               <span className="dfui-sep">·</span>

@@ -244,7 +244,7 @@
       const mpc = rates.mpc, mps = rates.mps, aps = rates.aps;
 
       // 2. Income.
-      const clickInc = mpc * cpm / 60 * effEngagement;
+      const clickInc = mpc * cpm / 60 * effEngagement + rates.hand * Math.min(1, cpm / 60 * effEngagement);
       const passInc = mps;
       const autoInc = aps * mpc;
       ws.mass += clickInc + passInc + autoInc;

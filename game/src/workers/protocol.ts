@@ -32,7 +32,7 @@ export type WorkerMessage =
   | { type: 'SAVE'; payload: SavePayloadV5 }
   | { type: 'TRANSITION'; fromTier: number; toTier: number }
   | { type: 'PURCHASE_OK'; upgrade: string; level: number }
-  | { type: 'PURCHASE_REJECTED'; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' }
+  | { type: 'PURCHASE_REJECTED'; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' | 'waits' }
   | { type: 'JUMPED'; skip: SkipReport | null }
   | { type: 'ERROR'; message: string };
 

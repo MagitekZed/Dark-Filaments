@@ -215,8 +215,8 @@ function check(name, ok, detail) {
   check('parseTargetTier: 3 -> 3', harness.parseTargetTier('3') === 3);
   // 2026-05-13 ladder renumber: MAX_TIER bumped from 4 to 5 (T3 Dwarf
   // Spheroidal inserted; old T4 Galaxy renumbered to T5).
-  check('parseTargetTier: null defaults to MAX_TIER (5 today)',
-    harness.parseTargetTier(null) === 5);
+  check('parseTargetTier: null defaults to MAX_TIER (6 today)',
+    harness.parseTargetTier(null) === 6);
 }
 
 // -----------------------------------------------------------------------
@@ -241,9 +241,11 @@ function check(name, ok, detail) {
   // final tier moved T10→T11. New T2 Stellar Association inserted as
   // day-1-milestone bridge between Solar System (T1) and Stellar
   // Neighborhood (now T3, was T2).
-  check('targets.completion T6 PEAK = 5-7 days',
-    profiles.ENGAGED_TARGETS.completion[6].low === 5 * 86400 &&
-    profiles.ENGAGED_TARGETS.completion[6].high === 7 * 86400);
+  check('targets.completion T6 PEAK = 3.5-4 days, threshold 4-5',
+    profiles.ENGAGED_TARGETS.completion[6].low === 3.5 * 86400 &&
+    profiles.ENGAGED_TARGETS.completion[6].high === 4 * 86400 &&
+    profiles.ENGAGED_TARGETS.threshold[6].low === 4 * 86400 &&
+    profiles.ENGAGED_TARGETS.threshold[6].high === 5 * 86400);
   check('targets: T10 inversion (Completion shorter than Threshold)',
     profiles.ENGAGED_TARGETS.completion[10].high < profiles.ENGAGED_TARGETS.threshold[10].low);
   check('targets.completion T2 Stellar Neighborhood = 2-8 hours (day-1 bridge slot, post 2026-05-13 afternoon reshape)',
@@ -256,11 +258,11 @@ function check(name, ok, detail) {
   const totalCompT11 = profiles.totalTargetSecondsThroughTier('completion', 11);
   // 2026-05-13 11-tier renumber: cumulative target through final tier
   // includes the new T2 (2-8h) but otherwise mirrors the 2026-05-12 totals
-  // (28-41 days Completion). The 2-8h T2 vs. the prior absence is a net
+  // (28-41 days Completion; 26.5-38 since T6 got its numbers, 2026-12-26). The 2-8h T2 vs. the prior absence is a net
   // +2-8h, which lands inside the day-scale per-tier rounding. Band check
   // generous to absorb a few hours of shift.
-  check('totalTargetSecondsThroughTier: completion T11 within 28-42 day band',
-    totalCompT11 && totalCompT11.low >= 28 * 86400 && totalCompT11.high <= 42 * 86400,
+  check('totalTargetSecondsThroughTier: completion T11 within 26-42 day band',
+    totalCompT11 && totalCompT11.low >= 26 * 86400 && totalCompT11.high <= 42 * 86400,
     'low=' + (totalCompT11 && (totalCompT11.low / 86400).toFixed(1)) + 'd high=' + (totalCompT11 && (totalCompT11.high / 86400).toFixed(1)) + 'd');
   const totalThrT11 = profiles.totalTargetSecondsThroughTier('threshold', 11);
   check('totalTargetSecondsThroughTier: threshold T11 > completion T11 (inversion)',

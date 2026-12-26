@@ -18,7 +18,7 @@ import * as core from '../engine/core';
 import * as runner from '../engine/runner';
 import * as strategy from '../engine/strategy';
 import { reconstructFromOfflineWindow } from '../engine/offline';
-import { UPGRADES, DEFAULT_PARAMS } from '../engine/data';
+import { UPGRADES, DEFAULT_PARAMS, LAST_FINISHED_TIER } from '../engine/data';
 import { CAUSAL_CONNECTIONS_PLACEHOLDER } from './protocol';
 import type {
   EngineState,
@@ -38,6 +38,11 @@ const canAfford = (mass: number, cost: number): boolean => mass >= cost * (1 - 1
 // offline.ts's derivation. Auto-expands as new tiers' upgrades land.
 export function maxTierFor(upgrades: Upgrade[]): number {
   return Math.max(...upgrades.map(u => (u.tier == null ? 1 : u.tier)));
+}
+
+// The last tier one can go on to. Whoever is in a later one already plays on there.
+export function lastOpenTier({ unfinishedToo }: Params): number {
+  return unfinishedToo ? maxTierFor(UPGRADES) : LAST_FINISHED_TIER;
 }
 
 // Consolidation threshold for a tier under the canonical engine formula
@@ -220,15 +225,17 @@ export function applyTick(
 }
 
 // applyClick — PURE tap-income accrual. One tap == one mpc of mass (mirrors the
-// prototype pull(): state.mass += computeMpc()). count batches taps. Mutates s.
+// prototype pull(): state.mass += computeMpc()). count batches taps; `handTaps` of them
+// also get what only the hand gives, one a second. Mutates s.
 export function applyClick(
   s: EngineState,
   activeUpgrades: Upgrade[],
   params: Params,
   count: number,
+  handTaps = Math.min(count, 1),
 ): EngineState {
   const rates = computeLiveRates(s, activeUpgrades, params);
-  const inc = rates.mpc * count;
+  const inc = rates.mpc * count + rates.hand * handTaps;
   s.mass += inc;
   s.massGainedClicks += inc;
   s.totalClicks += count;
@@ -237,7 +244,7 @@ export function applyClick(
 
 export type BuyOutcome =
   | { ok: true; upgrade: string; level: number }
-  | { ok: false; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' };
+  | { ok: false; upgrade: string; reason: 'unaffordable' | 'maxed' | 'unknown' | 'waits' };
 
 // applyBuy — PURE player-driven purchase. Validates affordability authoritatively
 // via core.cost (NOT strategy). On success: decrement mass, increment level,
@@ -250,6 +257,7 @@ export function applyBuy(
 ): BuyOutcome {
   const u = activeUpgrades.find(x => x.name === upgradeName);
   if (!u) return { ok: false, upgrade: upgradeName, reason: 'unknown' };
+  if (!core.isOpen(u, s.levels, activeUpgrades)) return { ok: false, upgrade: upgradeName, reason: 'waits' };
   const level = s.levels[u.name] || 0;
   const c = core.cost(u, level);
   if (c == null) return { ok: false, upgrade: upgradeName, reason: 'maxed' };
@@ -273,9 +281,8 @@ export type TierUpOutcome =
 
 // applyTierUp — PURE consolidation-gate commit. Recomposes carry across ALL
 // prior tiers (carryInto), advances the tier, resets
-// consolidation, opens a new tier snapshot. Mutates s.
-export function applyTierUp(s: EngineState): TierUpOutcome {
-  const maxTier = maxTierFor(UPGRADES);
+// consolidation, opens a new tier snapshot. Goes no further than `maxTier`. Mutates s.
+export function applyTierUp(s: EngineState, maxTier = maxTierFor(UPGRADES)): TierUpOutcome {
   if (s.consolidation + CONSOLIDATION_EPS < s.consolidationThreshold) {
     return { ok: false, reason: 'gate-closed' };
   }
@@ -316,12 +323,14 @@ export interface TimeSkipResult {
 // code stamps tiers reached inside a window in seconds from the window's own start;
 // here they are put on the universe's clock, so "time in this tier" stays right.
 // Once there is nothing left to buy the rest is waiting, as all of it is without
-// purchases.
+// purchases. It goes no further than `maxTier`.
 export function applyTimeSkip(
   s: EngineState,
   seconds: number,
   profileParams: ProfileParams,
+  maxTier = maxTierFor(UPGRADES),
 ): TimeSkipResult {
+  const upgrades = UPGRADES.filter((u) => u.tier <= Math.max(maxTier, s.currentTier));
   const end = s.tickCount + Math.floor(seconds);
   const tierUps: TimeSkipResult['tierUps'] = [];
   let state = s;
@@ -329,7 +338,7 @@ export function applyTimeSkip(
   let buying = !!profileParams.allowPurchases;
   while (buying && state.tickCount < end) {
     const from = state;
-    const r = reconstructFromOfflineWindow(from, end - from.tickCount, profileParams);
+    const r = reconstructFromOfflineWindow(from, end - from.tickCount, { ...profileParams, upgrades });
     state = r.newState as EngineState;
     const startMs = from.tickCount * 1000;
     state.tierSnapshots.forEach((snap, i) => {
@@ -358,7 +367,7 @@ function wait(s: EngineState, seconds: number, { cpm = 0, engagement = 1 }: Prof
   const active = activeUpgradesFor(state.currentTier);
   const taps = (cpm / 60) * engagement * DEFAULT_PARAMS.perTierEngagement[state.currentTier] * seconds;
   applyTick(state, active, DEFAULT_PARAMS, seconds);
-  applyClick(state, active, DEFAULT_PARAMS, taps);
+  applyClick(state, active, DEFAULT_PARAMS, taps, Math.min(taps, seconds));
   return state;
 }
 
@@ -370,7 +379,7 @@ const JUMP_WINDOW_SEC = 6 * 3600;
 // take more than half a day, so a window without a purchase does not mean stuck.
 function buysWithinADay(s: EngineState): boolean {
   const { mass, levels } = wait(s, 86400, JUMP_PLAYER);
-  return activeUpgradesFor(s.currentTier).some((u) => canAfford(mass, core.cost(u, levels[u.name] || 0) ?? Infinity));
+  return activeUpgradesFor(s.currentTier).some((u) => core.isOpen(u, levels, UPGRADES) && canAfford(mass, core.cost(u, levels[u.name] || 0) ?? Infinity));
 }
 
 // playThrough — PURE. Plays on from `s` until every upgrade of `tier` is bought and
@@ -455,7 +464,7 @@ export function applyAutoStep(
   };
   const action = strategy.decideAction(s, stratParams, activeUpgrades);
   if (action.action === 'transition') {
-    const out = applyTierUp(s);
+    const out = applyTierUp(s, lastOpenTier(params));
     if (out.ok) return { transitioned: true, fromTier: out.fromTier, toTier: out.toTier };
     return { transitioned: false };
   }
@@ -477,10 +486,12 @@ export function deriveSnapshot(
   recentTierUp: { fromTier: number; toTier: number } | null,
   offlineReturn: { elapsedSec: number; massGained: number } | null,
   tapsCounted: number,
+  handFree = true,
 ): EngineSnapshot {
   const rates = computeLiveRates(s, activeUpgrades, params);
   const affordable: string[] = [];
-  for (const u of activeUpgrades) {
+  const open = activeUpgrades.filter((u) => core.isOpen(u, s.levels, activeUpgrades));
+  for (const u of open) {
     const level = s.levels[u.name] || 0;
     const c = core.cost(u, level);
     if (c != null && canAfford(s.mass, c)) affordable.push(u.name);
@@ -497,10 +508,13 @@ export function deriveSnapshot(
     mps: rates.mps,
     mpc: rates.mpc,
     aps: rates.aps,
+    hand: rates.hand,
+    handFree,
+    open: open.map((u) => u.name),
     currentTier: s.currentTier,
     consolidation: s.consolidation,
     consolidationThreshold: s.consolidationThreshold,
-    consolidationReady: s.currentTier < maxTierFor(UPGRADES) && s.consolidation + CONSOLIDATION_EPS >= s.consolidationThreshold,
+    consolidationReady: s.currentTier < lastOpenTier(params) && s.consolidation + CONSOLIDATION_EPS >= s.consolidationThreshold,
     levels: Object.assign({}, s.levels),
     affordable,
     recentPurchase,

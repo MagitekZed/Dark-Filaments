@@ -19,4 +19,8 @@ export const TIER_UP_LINES: Readonly<Record<number, string>> = {
     'From inside, this was a pale band across the dark. ' +
     'Now we are all of it, two hundred billion stars from rim to rim. ' +
     'We can feel the next gravity already.',
+  6:
+    'For ten million light-years in every direction, there are only two galaxies this large. ' +
+    'We are one of them. ' +
+    'There is the other.',
 };

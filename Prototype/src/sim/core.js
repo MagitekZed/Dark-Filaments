@@ -104,6 +104,22 @@
     return sum * mult;
   }
 
+  // A card that gives everyone the same (sameForAll, from T6 on): what the bonuses of the tiers
+  // before its own would add to it is taken out again. `before` is their product.
+  function ownShare(u, before) {
+    return u.sameForAll ? 1 / before : 1;
+  }
+
+  // A card that waits comes when the cards named under `after` are complete and those named
+  // under `begun` have at least one level.
+  function isOpen(u, levels, upgrades) {
+    const reached = (names, complete) => (names || []).every((name) => {
+      const first = upgrades.find((x) => x.name === name);
+      return !first || (levels[name] || 0) >= (complete ? first.maxLevels : 1);
+    });
+    return reached(u.after, true) && reached(u.begun, false);
+  }
+
   // computeRates(state, upgrades, carry, params, synergyProviders?) — single-pass
   // composed-rate computation. Returns { mpc, mps, aps } where every owned ×all
   // multiplier across BOTH the carry payload AND the active tier applies to the
@@ -147,9 +163,9 @@
       const N = state.levels[u.name];
       if (!N) continue;
       const syn = synergyMult(u.name, state.levels, upgrades, providers);
-      sumMps += selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn;
-      sumMpc += selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
-      sumAps += selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
+      sumMps += selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * ownShare(u, allMpsCarry);
+      sumMpc += selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn * ownShare(u, allMpcCarry);
+      sumAps += selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn * ownShare(u, allApsCarry);
       allMps *= Math.pow(u.allMps, N);
       allMpc *= Math.pow(u.allMpc, N);
       allAps *= Math.pow(u.allAps, N);
@@ -175,11 +191,14 @@
       hiddenMpsFactor *= Math.pow(aEff, N);
     }
 
-    return {
-      mps: (carryMps * hiddenMpsFactor + sumMps) * allMps * allMpsCarry,
-      mpc: (baseMpc + carryMpc + sumMpc) * allMpc * allMpcCarry,
-      aps: (carryAps + sumAps) * allAps * allApsCarry,
-    };
+    const mps = (carryMps * hiddenMpsFactor + sumMps) * allMps * allMpsCarry;
+    const mpc = (baseMpc + carryMpc + sumMpc) * allMpc * allMpcCarry;
+    const aps = (carryAps + sumAps) * allAps * allApsCarry;
+    // Only for the hand: a share of a second of everything that comes by itself. What pulls by
+    // itself never gets it, and it counts for one tap a second.
+    let share = 0;
+    for (const u of providers) share += (u.handSec || 0) * (state.levels[u.name] || 0);
+    return { mps, mpc, aps, hand: share * (mps + aps * mpc) };
   }
 
   // cost(upgrade, level): cost to buy the next level when currently at `level`.
@@ -210,6 +229,8 @@
     computeMps,
     computeAps,
     computeRates,
+    ownShare,
+    isOpen,
     cost,
     getUpgradeFlavor,
   };

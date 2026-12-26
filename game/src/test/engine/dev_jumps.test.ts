@@ -5,16 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import {
   activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, computeLiveRates, deriveSnapshot,
-  finishTier, freshEngineState, playToTier,
+  finishTier, freshEngineState, lastOpenTier, playToTier,
 } from '../../workers/engineCore';
-import { DEFAULT_PARAMS } from '../../engine/data';
+import { DEFAULT_PARAMS, LAST_FINISHED_TIER } from '../../engine/data';
 import { cost } from '../../engine/core';
 import { UPGRADES, reconstructFromOfflineWindow, type EngineState } from '../../engine';
-import type { ProfileParams } from '../../engine/types';
+import type { Params, ProfileParams } from '../../engine/types';
 import { createDevSlice, type DevSlice } from '../../store/devSlice';
 import { selectMass } from '../../store/selectors';
 import type { GameStore } from '../../store';
 import { inT5, LITTLE } from './t5Arrivals';
+import { inT6, MUCH6 } from './t6Arrivals';
 
 const PLAYER = { cpm: 60, allowPurchases: true, mode: 'completion' as const, saveVpcThreshold: 1.5 };
 const ownsAllOf = (s: EngineState, tier: number) =>
@@ -36,6 +37,19 @@ describe('the mass counter', () => {
     expect(eleven).toBeCloseTo(ten * 1.1, 12);
     applyClick(s, t1, DEFAULT_PARAMS, 1);
     expect(shown(s, 11, 11)).toBeCloseTo(eleven, 12);
+  });
+
+  it('shows at once what only the hand gives, once a second, and never takes it back', () => {
+    const s = inT6(MUCH6), t6 = activeUpgradesFor(6);
+    s.levels['Local Group Coupling'] = 9;
+    const { mpc, hand } = computeLiveRates(s, t6, DEFAULT_PARAMS);
+    const seen = (handFree: boolean, uncounted: number) => selectMass({
+      snapshot: deriveSnapshot(s, t6, DEFAULT_PARAMS, 1, false, null, null, null, 0, handFree), tapsSent: uncounted,
+    } as GameStore) - s.mass;
+    expect([seen(true, 0), seen(false, 0)]).toEqual([0, 0]);
+    expect(seen(true, 1) / (mpc + hand)).toBeCloseTo(1, 6);
+    expect(seen(true, 5) / (5 * mpc + hand)).toBeCloseTo(1, 6);
+    expect(seen(false, 5) / (5 * mpc)).toBeCloseTo(1, 6);
   });
 
   it('comes down when mass is spent, however much was tapped', () => {
@@ -104,16 +118,36 @@ describe('dev jumps', () => {
   }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {
-    expect(playToTier(freshEngineState(0), 6)).toBeNull();
+    expect(playToTier(freshEngineState(0), 7)).toBeNull();
     expect(playToTier(freshEngineState(0), 0)).toBeNull();
   });
 
-  it('offers a tier-up at an open gate, but not where there is no next tier', () => {
-    const offered = (tier: number) => {
-      const s = { ...freshEngineState(0), currentTier: tier, consolidation: 40, consolidationThreshold: 40 };
-      return deriveSnapshot(s, activeUpgradesFor(tier), DEFAULT_PARAMS, 1, false, null, null, null, 0).consolidationReady;
-    };
-    expect([1, 2, 3, 4, 5].map(offered)).toEqual([true, true, true, true, false]);
+  describe('a tier that is not finished', () => {
+    const PANEL = { ...DEFAULT_PARAMS, unfinishedToo: true };
+    const atItsGate = (tier: number) => ({ ...freshEngineState(0), currentTier: tier, consolidation: 40, consolidationThreshold: 40 });
+
+    it('is offered only while the dev panel allows it, and nowhere is one offered that does not exist', () => {
+      const offered = (params: Params) => [1, 2, 3, 4, 5, 6].map((tier) =>
+        deriveSnapshot(atItsGate(tier), activeUpgradesFor(tier), params, 1, false, null, null, null, 0).consolidationReady);
+      expect(LAST_FINISHED_TIER).toBe(5);
+      expect(offered(DEFAULT_PARAMS)).toEqual([true, true, true, true, false, false]);
+      expect(offered(PANEL)).toEqual([true, true, true, true, true, false]);
+    });
+
+    it('is not entered by auto-buy or a skip either, but one who is in it plays on', () => {
+      const done = { ...inT5(LITTLE), mass: 1e14 };
+      for (const u of activeUpgradesFor(5)) done.levels[u.name] = u.maxLevels;
+      done.consolidation = done.consolidationThreshold;
+      const autoBuy = (params: Params) => applyAutoStep(structuredClone(done), activeUpgradesFor(5), { ...params, autoBuyOn: true }).toTier;
+      expect([autoBuy(DEFAULT_PARAMS), autoBuy(PANEL)]).toEqual([undefined, 6]);
+
+      const skipped = (from: EngineState, params: Params) => applyTimeSkip(from, 600, PLAYER, lastOpenTier(params)).state;
+      expect([skipped(done, DEFAULT_PARAMS).currentTier, skipped(done, PANEL).currentTier]).toEqual([5, 6]);
+      expect(skipped(done, DEFAULT_PARAMS).tickCount).toBe(done.tickCount + 600);
+      const inside = skipped(skipped(done, PANEL), DEFAULT_PARAMS);
+      expect(inside.currentTier).toBe(6);
+      expect(inside.levels['Magellanic Clouds']).toBe(1);
+    });
   });
 
   it('puts tiers reached in a skip on the universe clock', () => {
@@ -126,10 +160,10 @@ describe('dev jumps', () => {
 
   it('passes every second of a skip, also at the last open gate and beyond a month', () => {
     const everything = Object.fromEntries(UPGRADES.map((u) => [u.name, Math.min(u.maxLevels, 9)]));
-    const last = { ...jump.state, currentTier: 5, levels: everything, consolidation: 40, consolidationThreshold: 2.5 ** 4 };
+    const last = { ...jump.state, currentTier: 6, levels: everything, consolidation: 100, consolidationThreshold: 2.5 ** 5 };
     const skipped = (sec: number, player: ProfileParams) => {
       const { state } = applyTimeSkip(last, sec, player);
-      expect([state.tickCount - last.tickCount, state.currentTier, state.levels]).toEqual([sec, 5, everything]);
+      expect([state.tickCount - last.tickCount, state.currentTier, state.levels]).toEqual([sec, 6, everything]);
       return state;
     };
     // Second by second, the taps included, the calibration's own play earns the same.

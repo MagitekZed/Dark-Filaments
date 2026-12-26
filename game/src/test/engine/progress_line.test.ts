@@ -7,7 +7,7 @@ const gates = Object.values(TIER_CONFIGS).map((t) => t.consolidationThreshold);
 
 describe('the progress line', () => {
   it('starts empty once, and every later tier about a third full', () => {
-    expect(gates.map((gate) => Math.round(filled(0, gate) * 100))).toEqual([0, 29, 36, 38, 39]);
+    expect(gates.map((gate) => Math.round(filled(0, gate) * 100))).toEqual([0, 29, 36, 38, 39, 40]);
   });
 
   it('is full exactly when the gate is open, and never more than full', () => {

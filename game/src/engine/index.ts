@@ -11,7 +11,7 @@
 // import them directly. They satisfy the purity rule.
 
 export {
-  UPGRADES, DEFAULT_PARAMS, SAVE_VERSION, TIERS,
+  UPGRADES, DEFAULT_PARAMS, SAVE_VERSION, TIERS, LAST_FINISHED_TIER,
 } from './data';
 export {
   selfContrib, synergyMult, computeRates, cost,

@@ -23,7 +23,7 @@ describe('wordsOf', () => {
     expect(new Set(lines).size).toBe(7);
   });
 
-  it('has a line for every upgrade in T1-T5, and none for what it does not know', () => {
+  it('has a line for every upgrade in T1-T6, and none for what it does not know', () => {
     expect(ALL.filter((line) => !wordsOf(line))).toEqual([]);
     expect(wordsOf({ of: 'Nothing', level: 1 })).toBe('');
     expect(wordsOf({ of: ARRIVAL, level: 11 })).toBe('');

@@ -45,7 +45,20 @@ export const QUIET_LINES: Readonly<Record<number, readonly string[]>> = {
     'Our stars have shone for thirteen billion years. With all the others, they have not made a tenth of the light that was there before them.',
     'Something disturbed our disk hundreds of millions of years ago. Many of its stars still rise and sink together. We have not settled yet.',
   ],
+  6: [
+    'Every second, Andromeda falls toward us by about a thousandth of the width of an atom, and we fall about as far toward it. Once, it was moving away from us. This is all that turned it round.',
+    'Most of the small galaxies around Andromeda stand on the side that faces us. We do not know why.',
+    'When the oldest light set out, everything that is here now was glowing gas, sixteen thousand light-years across and as hot as the surface of a small star. Part of that light is ours.',
+    'Light needs two and a half million years to cross this dark. In that time a galaxy turns by about a hundredth of the way round. What reaches us is old, and still nearly true.',
+    'The oldest stars of the two great spirals are about the same age. We cannot tell which was the first to shine.',
+    'All of these galaxies together are moving at about six hundred kilometers a second, measured against the oldest light. We do not feel it. Everything near us goes along.',
+    'There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.',
+  ],
 };
+
+/** The first two of T6 speak from our galaxy, and are left out once Andromeda is ours, too. */
+export const quietAfter = (number: string, levels: Readonly<Record<string, number>>): boolean =>
+  ['6.1', '6.2'].includes(number) && levels.Andromeda > 0;
 
 /** Spoken on coming back after a minute or more, and after half a day or more: the longer
  *  the absence, the quieter the line. Not written yet. */

@@ -8,11 +8,13 @@ import { UPGRADES } from '../engine';
 import type { GameStore } from './index';
 
 // Mass: the engine's own figure plus any taps it has not counted yet (§12.2). A tap
-// shows at once, and a purchase brings the counter down as soon as it is made.
+// shows at once, and a purchase brings the counter down as soon as it is made. The first of
+// them gets what only the hand gives, if no other tap has had it in this second.
 export const selectMass = (s: GameStore): number => {
   if (!s.snapshot) return 0;
-  const { mass, mpc, tapsCounted } = s.snapshot;
-  return mass + Math.max(0, s.tapsSent - tapsCounted) * mpc;
+  const { mass, mpc, hand, handFree, tapsCounted } = s.snapshot;
+  const uncounted = Math.max(0, s.tapsSent - tapsCounted);
+  return mass + uncounted * mpc + (uncounted && handFree ? hand : 0);
 };
 
 // ZUSTAND v5 GOTCHA (load-bearing for every consumer): selectors that BUILD a
@@ -24,10 +26,12 @@ export const selectMass = (s: GameStore): number => {
 // trips React's "getSnapshot should be cached to avoid an infinite loop", which
 // crashes the render. Primitive selectors (selectMass/Tier/CausalConnections/
 // Paused) are safe bare. This applies to the G5 chrome too.
-export const selectRates = (s: GameStore): { mps: number; mpc: number; aps: number } => ({
+// `hand` is what a tap of the hand brings on top of `mpc`, once a second.
+export const selectRates = (s: GameStore): { mps: number; mpc: number; aps: number; hand: number } => ({
   mps: s.snapshot?.mps ?? 0,
   mpc: s.snapshot?.mpc ?? 0,
   aps: s.snapshot?.aps ?? 0,
+  hand: s.snapshot?.hand ?? 0,
 });
 
 export const selectTier = (s: GameStore): number => s.snapshot?.currentTier ?? 1;

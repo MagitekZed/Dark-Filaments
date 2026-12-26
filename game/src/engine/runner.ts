@@ -90,7 +90,7 @@ function buildTierConfig(tier: number, dataMod: typeof data): TierConfig {
 // upgrades into data.UPGRADES; the formula handles consolidationThreshold.
 export const TIER_CONFIGS: Record<number, TierConfig> = (function () {
   const cfg: Record<number, TierConfig> = {};
-  const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5];
+  const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5, 6];
   for (const t of TIERS_IMPLEMENTED) cfg[t] = buildTierConfig(t, data);
   return cfg;
 })();
@@ -244,13 +244,14 @@ export function composeCarryChain(
   for (let priorT = 1; priorT < currentTier; priorT++) {
     const priorTUpgrades = upgradesForTier(allUpgrades, priorT);
     const share = shareInCarry(priorT, priorFinal.levels, allUpgrades, coreMod);
+    const before = { mps: allMps, mpc: allMpc, aps: allAps };
     for (const u of priorTUpgrades) {
       const N = priorFinal.levels[u.name] || 0;
       if (N === 0) continue;
       const syn = coreMod.synergyMult(u.name, priorFinal.levels, priorTUpgrades, synProviders);
-      baseMps += coreMod.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share;
-      baseMpc += coreMod.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
-      baseAps += coreMod.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
+      baseMps += coreMod.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share * coreMod.ownShare(u, before.mps);
+      baseMpc += coreMod.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn * coreMod.ownShare(u, before.mpc);
+      baseAps += coreMod.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn * coreMod.ownShare(u, before.aps);
       allMps *= Math.pow(u.allMps, N);
       allMpc *= Math.pow(u.allMpc, N);
       allAps *= Math.pow(u.allAps, N);
@@ -468,7 +469,7 @@ export function runSimulation(params: AnyParams, scenario: Scenario): {
     let clickInc = 0, passInc = 0, autoInc = 0;
     const massIn = state.mass;
     if (tick > 0 && !transitioned) {
-      clickInc = mpc * p.cpm / 60 * effEngagement;
+      clickInc = mpc * p.cpm / 60 * effEngagement + rates.hand * Math.min(1, p.cpm / 60 * effEngagement);
       passInc = mps;
       autoInc = aps * mpc;
       state.mass += clickInc + passInc + autoInc;

@@ -1,11 +1,12 @@
 // The worker against a clock that jumps: what it counts, and what it tells the page.
 // It runs here for real, with a stand-in for its global scope.
 
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_OFFLINE_SEC } from '../../store/bootDecision';
 import { BACKGROUND_SNAPSHOT_HZ, DEFAULT_CORE_HZ, DEFAULT_SNAPSHOT_HZ } from '../../workers/protocol';
 import type { Action, EngineSnapshot, WorkerMessage } from '../../workers/protocol';
 import { DEFAULT_PARAMS } from '../../engine/data';
+import { inT6, MUCH6 } from './t6Arrivals';
 
 const WORKER = '../../workers/engine.worker.ts';
 let snapshots: EngineSnapshot[];
@@ -62,6 +63,81 @@ it('a page frozen in full view hears it too', () => {
   vi.advanceTimersByTime(1000);
   expect(told()).toHaveLength(1);
   expect(told()[0]).toBeGreaterThanOrEqual(3600);
+});
+
+describe('what only the hand gives', () => {
+  beforeEach(() => {
+    const state = inT6(MUCH6);
+    state.levels['Local Group Coupling'] = 9;
+    send({ type: 'INIT', state, params: DEFAULT_PARAMS, offlineSec: 0 });
+  });
+  /** How many of these taps got it: what they brought beyond their own mass. */
+  const got = (tap: () => void) => {
+    const { mass, mps, mpc, aps, hand, tickCount, tapsCounted } = last();
+    tap();
+    vi.advanceTimersByTime(250);
+    const now = last();
+    const byItself = (now.tickCount - tickCount) * (mps + aps * mpc), taps = now.tapsCounted - tapsCounted;
+    return (now.mass - mass - byItself - taps * mpc) / hand;
+  };
+  const tapFor = (seconds: number, perSec: number) => () => {
+    for (let i = 0; i < seconds * perSec; i++) {
+      send({ type: 'CLICK' });
+      vi.advanceTimersByTime(1000 / perSec);
+    }
+  };
+
+  it('goes to one tap a second, however fast one taps', () => {
+    expect(got(tapFor(10, 1))).toBeCloseTo(10, 3);
+    vi.advanceTimersByTime(5000);
+    for (const perSec of [2, 8, 40]) {
+      const count = got(tapFor(10, perSec));
+      expect(count).toBeGreaterThan(9.9);
+      expect(count).toBeLessThan(11.1);
+      vi.advanceTimersByTime(5000);
+    }
+  });
+
+  it('does not wait for a later tap when nobody has tapped for a while', () => {
+    vi.advanceTimersByTime(60_000);
+    expect(got(() => { for (let i = 0; i < 5; i++) send({ type: 'CLICK' }); })).toBeCloseTo(1, 3);
+  });
+
+  it('is told to the page: free, then used, then free again a second later', () => {
+    vi.advanceTimersByTime(1000);
+    expect(last().handFree).toBe(true);
+    send({ type: 'CLICK' });
+    vi.advanceTimersByTime(250);
+    expect(last().handFree).toBe(false);
+    vi.advanceTimersByTime(1000);
+    expect(last().handFree).toBe(true);
+  });
+
+  it("counts the auto-clicker's taps as the hand's, also many at once when time runs fast", () => {
+    send({ type: 'SET_TICK_HZ', coreHz: 60, snapshotHz: DEFAULT_SNAPSHOT_HZ });
+    send({ type: 'CLICK' });
+    vi.advanceTimersByTime(250);
+    // Sixty taps a minute at 60 times the speed, sent every twentieth of a second.
+    const count = got(() => { for (let i = 0; i < 40; i++) { vi.advanceTimersByTime(50); send({ type: 'CLICK', count: 3 }); } });
+    expect(count).toBeGreaterThan(115);
+    expect(count).toBeLessThanOrEqual(120.001);
+  });
+});
+
+it('T5 ends without a tier-up, until the dev panel allows it', () => {
+  const state = inT6(MUCH6, 5);
+  state.consolidation = state.consolidationThreshold;
+  send({ type: 'INIT', state, params: DEFAULT_PARAMS, offlineSec: 0 });
+  send({ type: 'TIER_UP' });
+  vi.advanceTimersByTime(250);
+  expect([last().consolidationReady, last().currentTier]).toEqual([false, 5]);
+  send({ type: 'SET_PARAMS', patch: { unfinishedToo: true } });
+  expect(last().consolidationReady).toBe(true);
+  send({ type: 'TIER_UP' });
+  expect([last().currentTier, last().recentTierUp]).toEqual([6, { fromTier: 5, toTier: 6 }]);
+  send({ type: 'SET_PARAMS', patch: { unfinishedToo: false } });
+  send({ type: 'BUY', upgrade: 'Local Group Coupling' });
+  expect([last().currentTier, last().levels['Local Group Coupling']]).toEqual([6, 1]);
 });
 
 it('every dev jump is answered, paused or not, also one that changes nothing', () => {

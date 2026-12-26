@@ -40,6 +40,7 @@ import {
   applyBuy,
   applyTierUp,
   applyTimeSkip,
+  lastOpenTier,
   playToTier,
   finishTier,
   deriveSnapshot,
@@ -62,6 +63,10 @@ interface Runtime {
   seq: number;
   // Taps received since the worker started. Survives INIT: the client's own count does.
   tapsCounted: number;
+  // Seconds since the last tap. What only the hand gives goes to one tap a second. A finger
+  // sends each tap by itself; the dev's auto-clicker sends several seconds' at once when time
+  // runs fast, and then as many of them get it.
+  sinceTap: number;
   // One-shot snapshot riders, cleared after the next snapshot post.
   recentPurchase: { name: string; tier: number; level: number } | null;
   recentTierUp: { fromTier: number; toTier: number } | null;
@@ -85,6 +90,7 @@ const rt: Runtime = {
   paused: false,
   seq: 0,
   tapsCounted: 0,
+  sinceTap: 1,
   recentPurchase: null,
   recentTierUp: null,
   offlineReturn: null,
@@ -105,7 +111,7 @@ function postSnapshot(): void {
   rt.seq += 1;
   const snap = deriveSnapshot(
     rt.state, rt.activeUpgrades, rt.params, rt.seq, rt.paused,
-    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted,
+    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted, rt.sinceTap > 0,
   );
   post({ type: 'SNAPSHOT', snapshot: snap });
   // Clear one-shot riders once they have ridden out on a snapshot.
@@ -164,6 +170,7 @@ function catchUp(): void {
   rt.nextTickAt = Math.min(rt.nextTickAt, now + rt.coreIntervalMs);
   const due = Math.floor((now - rt.nextTickAt) / rt.coreIntervalMs) + 1;
   rt.nextTickAt += due * rt.coreIntervalMs;
+  rt.sinceTap += due;
   if (due > MAX_LIVE_TICKS) {
     const { tickCount, mass } = rt.state;
     applyTick(rt.state, rt.activeUpgrades, rt.params, Math.min(due, MAX_OFFLINE_SEC));
@@ -235,7 +242,8 @@ function handleAction(action: Action): void {
     }
     case 'CLICK': {
       const count = action.count != null && action.count > 0 ? action.count : 1;
-      applyClick(rt.state, rt.activeUpgrades, rt.params, count);
+      applyClick(rt.state, rt.activeUpgrades, rt.params, count, Math.min(count, rt.sinceTap));
+      rt.sinceTap = 0;
       rt.tapsCounted += count;
       // No immediate snapshot — clicks are reflected optimistically on the main
       // thread; the next ~4 Hz snapshot reconciles. Posting per-click would
@@ -248,7 +256,7 @@ function handleAction(action: Action): void {
       break;
     }
     case 'TIER_UP': {
-      const out = applyTierUp(rt.state);
+      const out = applyTierUp(rt.state, lastOpenTier(rt.params));
       if (out.ok) announceTierUp(out.fromTier, out.toTier);
       // gate-closed / max-tier are silent no-ops; the UI gates the affordance.
       break;
@@ -274,7 +282,7 @@ function handleAction(action: Action): void {
       // Dev fast-forward, with the dev's chosen profile params (allowPurchases per
       // a buyer profile, etc.).
       const { tickCount, mass } = rt.state;
-      adopt(applyTimeSkip(rt.state, action.seconds, action.profileParams || {}).state);
+      adopt(applyTimeSkip(rt.state, action.seconds, action.profileParams || {}, lastOpenTier(rt.params)).state);
       postSnapshot();
       post({
         type: 'JUMPED',

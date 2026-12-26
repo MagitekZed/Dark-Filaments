@@ -63,6 +63,22 @@ export function classify(upgrades: Upgrade[]): Classification {
   return { stackables, oneShots, completionists };
 }
 
+// A card that gives everyone the same (sameForAll, from T6 on): what the bonuses of the tiers
+// before its own would add to it is taken out again. `before` is their product.
+function ownShare(u: Upgrade, before: number): number {
+  return u.sameForAll ? 1 / before : 1;
+}
+
+// A card that waits comes when the cards named under `after` are complete and those named
+// under `begun` have at least one level.
+function isOpen(u: Upgrade, levels: Record<string, number>, upgrades: Upgrade[]): boolean {
+  const reached = (names: string[] | undefined, complete: boolean) => (names || []).every((name) => {
+    const first = upgrades.find((x) => x.name === name);
+    return !first || (levels[name] || 0) >= (complete ? first.maxLevels : 1);
+  });
+  return reached(u.after, true) && reached(u.begun, false);
+}
+
 // Look up an upgrade by name (small-list linear scan; N is tiny).
 function find(upgrades: Upgrade[], name: string): Upgrade | null {
   for (const u of upgrades) if (u.name === name) return u;
@@ -180,7 +196,7 @@ export function stackableVpc(
   let mpcSum = 0, mpcMult = 1;
   for (const uu of upgrades) {
     const N = state.levels[uu.name] || 0;
-    mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+    mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
     mpcMult *= Math.pow(uu.allMpc, N);
   }
   const mpc = (params.baseMpc + (params.carryMpc || 0) + mpcSum) * mpcMult * carry.allMpc;
@@ -188,7 +204,7 @@ export function stackableVpc(
   let apsSum = 0, apsMult = 1;
   for (const uu of upgrades) {
     const N = state.levels[uu.name] || 0;
-    apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+    apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
     apsMult *= Math.pow(uu.allAps, N);
   }
   const aps = ((params.carryAps || 0) + apsSum) * apsMult * carry.allAps;
@@ -234,11 +250,11 @@ export function stackableVpc(
     delta = carryMpsVal * deltaFactor * gMps * carry.allMps;
   } else if (u.addMpc > 0 || (u.baseMpc > 0 && u.selfMpc !== 1.0)) {
     // Click-based stackable. Marginal income per second from one extra level.
-    const dSelf = marginalSelf(u.baseMpc, u.addMpc, u.selfMpc);
+    const dSelf = marginalSelf(u.baseMpc, u.addMpc, u.selfMpc) * ownShare(u, carry.allMpc);
     delta = dSelf * gMpc * synSelf * carry.allMpc * (cpm / 60 * engagement + aps);
   } else if (u.addAps > 0 || (u.baseAps > 0 && u.selfAps !== 1.0)) {
     // Auto-click stackable. Self contribution × MPC, plus any synergy gift.
-    const dSelf = marginalSelf(u.baseAps, u.addAps, u.selfAps);
+    const dSelf = marginalSelf(u.baseAps, u.addAps, u.selfAps) * ownShare(u, carry.allAps);
     const selfDelta = dSelf * gAps * synSelf * carry.allAps * mpc;
     let synergyGift = 0;
     if (u.synergies && u.synergies.length > 0) {
@@ -265,7 +281,7 @@ export function stackableVpc(
     delta = selfDelta + synergyGift;
   } else {
     // Default: passive M/sec stackable (or consolidation-only stackable, see fallback below).
-    const dSelf = marginalSelf(u.baseMps, u.addMps, u.selfMps);
+    const dSelf = marginalSelf(u.baseMps, u.addMps, u.selfMps) * ownShare(u, carry.allMps);
     let selfDelta = dSelf * gMps * synSelf * carry.allMps;
     // Synergy gift to target (legacy v1.2.1: providers' VPC includes their gift).
     if (u.synergies && u.synergies.length > 0) {
@@ -335,11 +351,11 @@ export function oneShotVpc(name: string, state: AnyState, params: AnyParams, upg
   let mpsSum = 0, mpsMult = 1, mpcSum = 0, mpcMult = 1, apsSum = 0, apsMult = 1;
   for (const uu of upgrades) {
     const N = state.levels[uu.name] || 0;
-    mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+    mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * ownShare(uu, carry.allMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
     mpsMult *= Math.pow(uu.allMps, N);
-    mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+    mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
     mpcMult *= Math.pow(uu.allMpc, N);
-    apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+    apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
     apsMult *= Math.pow(uu.allAps, N);
   }
   // Option-C semantic: see stackableVpc above. Carry floors are RAW Σ self·syn
@@ -363,12 +379,12 @@ export function oneShotVpc(name: string, state: AnyState, params: AnyParams, upg
 
   // Component C: base M/sec floor (e.g. FP +1.0 base MPS → 1.0 × globalMps × allMpsCarry).
   if (u.baseMps > 0) {
-    value += u.baseMps * gMps * carry.allMps;
+    value += u.baseMps * gMps * carry.allMps * ownShare(u, carry.allMps);
   }
 
   // Component D: base M/click floor.
   if (u.baseMpc > 0) {
-    value += u.baseMpc * gMpc * carry.allMpc * (cpm / 60 * engagement + aps);
+    value += u.baseMpc * gMpc * carry.allMpc * ownShare(u, carry.allMpc) * (cpm / 60 * engagement + aps);
   }
 
   // Component E: synergy provider one-shots (e.g. HP → SC ×1.5).
@@ -457,7 +473,7 @@ export function decideAction(state: AnyState, params: AnyParams, upgrades: Upgra
   // Pre-compute costs.
   const costs: Record<string, number | null> = {};
   for (const u of upgrades) {
-    costs[u.name] = nextCost(u, state.levels[u.name] || 0);
+    costs[u.name] = isOpen(u, state.levels, upgrades) ? nextCost(u, state.levels[u.name] || 0) : null;
   }
 
   // 2. Cheapest affordable unowned one-shot.
@@ -563,11 +579,11 @@ export function decideAction(state: AnyState, params: AnyParams, upgrades: Upgra
     let mpsSum = 0, mpsMult = 1, mpcSum = 0, mpcMult = 1, apsSum = 0, apsMult = 1;
     for (const uu of upgrades) {
       const N = state.levels[uu.name] || 0;
-      mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+      mpsSum += selfContrib(N, uu.baseMps, uu.addMps, uu.selfMps) * ownShare(uu, carry.allMps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
       mpsMult *= Math.pow(uu.allMps, N);
-      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+      mpcSum += selfContrib(N, uu.baseMpc, uu.addMpc, uu.selfMpc) * ownShare(uu, carry.allMpc) * synergyMult(uu.name, state.levels, upgrades, synProviders);
       mpcMult *= Math.pow(uu.allMpc, N);
-      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
+      apsSum += selfContrib(N, uu.baseAps, uu.addAps, uu.selfAps) * ownShare(uu, carry.allAps) * synergyMult(uu.name, state.levels, upgrades, synProviders);
       apsMult *= Math.pow(uu.allAps, N);
     }
     // Option-C semantic: carry floors are RAW Σ self·syn, re-multiplied by
@@ -587,7 +603,7 @@ export function decideAction(state: AnyState, params: AnyParams, upgrades: Upgra
       const u = find(upgrades, name);
       const lvl = state.levels[name] || 0;
       if (lvl >= (u as Upgrade).maxLevels) continue;
-      const c = nextCost(u as Upgrade, lvl);
+      const c = costs[name];
       if (c == null) continue;
       if (best == null || c < best) best = c;
     }

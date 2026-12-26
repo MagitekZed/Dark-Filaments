@@ -76,7 +76,7 @@
       else if (typeof require !== 'undefined') dataMod = require('./data.js');
     } catch (e) { dataMod = null; }
     const cfg = {};
-    const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5];
+    const TIERS_IMPLEMENTED = [1, 2, 3, 4, 5, 6];
     for (const t of TIERS_IMPLEMENTED) cfg[t] = buildTierConfig(t, dataMod);
     return cfg;
   })();
@@ -218,13 +218,14 @@
     for (let priorT = 1; priorT < currentTier; priorT++) {
       const priorTUpgrades = upgradesForTier(allUpgrades, priorT);
       const share = shareInCarry(priorT, priorFinal.levels, allUpgrades, core);
+      const before = { mps: allMps, mpc: allMpc, aps: allAps };
       for (const u of priorTUpgrades) {
         const N = priorFinal.levels[u.name] || 0;
         if (N === 0) continue;
         const syn = core.synergyMult(u.name, priorFinal.levels, priorTUpgrades, synProviders);
-        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share;
-        baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn;
-        baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn;
+        baseMps += core.selfContrib(N, u.baseMps, u.addMps, u.selfMps) * syn * share * core.ownShare(u, before.mps);
+        baseMpc += core.selfContrib(N, u.baseMpc, u.addMpc, u.selfMpc) * syn * core.ownShare(u, before.mpc);
+        baseAps += core.selfContrib(N, u.baseAps, u.addAps, u.selfAps) * syn * core.ownShare(u, before.aps);
         allMps *= Math.pow(u.allMps, N);
         allMpc *= Math.pow(u.allMpc, N);
         allAps *= Math.pow(u.allAps, N);
@@ -439,7 +440,7 @@
       let clickInc = 0, passInc = 0, autoInc = 0;
       const massIn = state.mass;
       if (tick > 0 && !transitioned) {
-        clickInc = mpc * p.cpm / 60 * effEngagement;
+        clickInc = mpc * p.cpm / 60 * effEngagement + rates.hand * Math.min(1, p.cpm / 60 * effEngagement);
         passInc = mps;
         autoInc = aps * mpc;
         state.mass += clickInc + passInc + autoInc;

@@ -63,6 +63,11 @@ export function devFinishTier(): void {
   sendFinishTier();
 }
 
+/** Normal play ends with the last finished tier; with this one can go on from there. */
+export function devLetOn(on: boolean): void {
+  sendSetParams({ unfinishedToo: on });
+}
+
 // ── FastForward ───────────────────────────────────────────────────────────
 //
 // Pure-idle: accrue mass at current rates over `seconds`, no purchases. cpm 0 so
