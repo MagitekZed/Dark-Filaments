@@ -278,6 +278,14 @@ describe("the narrator's lines in T6", () => {
     expect(whereabouts('Magellanic Clouds', 915, 412).thing).toHaveLength(2);
   });
 
+  it('find their things at once where a turned phone shows them, though the camera has not been told yet', () => {
+    const asked = (cameraOf: [number, number]) => {
+      lookThrough({ tier: 6, camera: lensAt('P1', ...cameraOf).camera, clock });
+      return whereabouts('Magellanic Clouds', 915, 412).thing;
+    };
+    asked([412, 915]).forEach((c, i) => expect(Math.hypot(c.x - asked([915, 412])[i].x, c.y - asked([915, 412])[i].y)).toBeLessThan(0.01));
+  });
+
   it('keep off the small galaxies that were bought', () => {
     lookThrough({ tier: 6, camera: lensAt('P1').camera, clock });
     const { snapshot } = storeApi.getState(), many = (level: number) => {

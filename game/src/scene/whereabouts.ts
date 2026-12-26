@@ -158,7 +158,9 @@ const HEART: Record<number, (clock: number, of: string) => Ball[]> = {
   // one", and on a phone there is room beside it only on Andromeda's dim rim.
   6: (_, of) => [
     ...(of === 'Dwarf Galaxies' && (!wide || low) ? [[ANDROMEDA_AT, 2.5] as const] : [[ANDROMEDA_AT, 4] as const, ...around(ANDROMEDA_AT, ANDROMEDA.lie, 5, 10, 3)]),
-    ...(owned('Triangulum') ? [[TRIANGULUM_AT, 3] as const, ...(of === 'NGC 604' ? [] : around(TRIANGULUM_AT, TRIANGULUM.lie, 4.4, 10, 1.6))] : []),
+    // Still pale, it counts where there is room beside it.
+    ...(owned('Triangulum') || wide ? [[TRIANGULUM_AT, 3] as const] : []),
+    ...(owned('Triangulum') && of !== 'NGC 604' ? around(TRIANGULUM_AT, TRIANGULUM.lie, 4.4, 10, 1.6) : []),
     ...around(LARGE_CLOUD_AT, LARGE_CLOUD.lie, 1.6, 8, 1.8), ...around(SMALL_CLOUD_AT, SMALL_CLOUD.lie, 1.1, 6, 1.3), ...dwarfs(),
   ],
 };
