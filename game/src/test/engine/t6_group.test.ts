@@ -31,7 +31,8 @@ const onScreen = (p: THREE.Vector3, { camera, width, height }: Lens): [number, n
 
 /** The pictures the thin gas has drawn beforehand. */
 let fields = 0;
-const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => void fields++ } as unknown as THREE.WebGLRenderer;
+let lost = false;
+const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => void fields++, properties: { has: () => !lost } } as unknown as THREE.WebGLRenderer;
 
 for (const _ of groupPrewarm());
 const group = new LocalGroup(), { tapping } = group;
@@ -65,6 +66,11 @@ describe('the picture of T6', () => {
     step(everything, lens, 1);
     drawnFrom(camera);
     expect(fields).toBe(0);
+    // Unless the graphics card was taken away meanwhile.
+    lost = true;
+    drawnFrom(camera);
+    lost = false;
+    expect(fields).toBe(2);
   });
 
   it('leaves nothing slow to build once it was prepared', () => {

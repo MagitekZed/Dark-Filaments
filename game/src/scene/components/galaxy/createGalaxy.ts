@@ -23,6 +23,7 @@
 
 import * as THREE from 'three';
 import { noiseTexture } from '../arm/armTextures';
+import { flatRound } from '../flatRound';
 import { seeded } from '../seeded';
 import { coreStars, globularCluster, sagittariusB2, TABLES } from './galaxyBuffers';
 import { ARM_HOME, globularAt, inGalaxy, SGR_B2, wavering } from '../arm/armMath';
@@ -128,16 +129,16 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   }
 
   // ── the disc: its light, and the dust that cuts into it ──
-  const plane = new THREE.PlaneGeometry(DISC.end * 2, DISC.end * 2).rotateX(-Math.PI / 2);
+  const lit = flatRound(DISC.end), dusty = flatRound(6.4);
   const light = material(G.VS_PLANE, G.FS_LIGHT, { ...tapped, uNoise: noise, uBar: bar, uRing: ring, uGain: val(EXPOSURE) }, 'light');
   const dust = material(G.VS_PLANE, G.FS_DUST, {
     ...tapped, uNoise: noise, uBar: bar, uGain: val(1),
     uLane: val([...barLane(0), ...barLane(1)].map(([x, z]) => new THREE.Vector2(x, z))),
   }, 'dust');
   light.side = dust.side = THREE.DoubleSide;
-  disposables.add(plane).add(light).add(dust);
-  add('disc-light', 1, new THREE.Mesh(plane, light));
-  add('disc-dust', 4, new THREE.Mesh(plane, dust));
+  disposables.add(lit).add(dusty).add(light).add(dust);
+  add('disc-light', 1, new THREE.Mesh(lit, light));
+  add('disc-dust', 4, new THREE.Mesh(dusty, dust));
 
   // ── the bulge and bar, one half on each side of the dust ──
   const blobs = {

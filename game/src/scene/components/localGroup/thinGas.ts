@@ -115,7 +115,9 @@ export function createThinGas(into: THREE.Object3D, order: number, shared: Share
         one.mesh.visible = layers > 0;
         one.uOwn.value = layers;
         const shows = `${layers} ${uStill.value}`;
-        if (shows === one.shows) continue;
+        // A phone may take the graphics card away from a page it has put aside. The picture is gone then,
+        // and three.js knows nothing of it any more.
+        if (shows === one.shows && gl.properties.has(one.field)) continue;
         one.shows = shows;
         const bound = gl.getRenderTarget();
         gl.setRenderTarget(one.field);

@@ -5,6 +5,7 @@
 // Own frame as in disc.ts: the disc in y = 0, EDGE units from the middle to where its light ends.
 
 import * as THREE from 'three';
+import { flatRound } from '../flatRound';
 import * as G from '../galaxy/galaxyShaders';
 import { PointTable } from '../pointTable';
 import { gaussian, seeded } from '../seeded';
@@ -133,7 +134,7 @@ export function createCloud(s: CloudSpec, shared: Shared): Drawn {
   const uGain = val(1), uOpen = val(1), uStars = val(1), uPinks = val(1), uHalfH = val(1);
   const limbs = Array.from({ length: LIMBS }, (_, i) => s.limbs[i] ?? NO_LIMB), patches = Array.from({ length: PATCHES }, (_, i) => s.patches[i] ?? NO_PATCH);
   group.name = s.name;
-  put(group, new THREE.Mesh(new THREE.PlaneGeometry(EDGE * 2.4, EDGE * 2.4).rotateX(-Math.PI / 2), paint(G.VS_PLANE, FRAGMENT, {
+  put(group, new THREE.Mesh(flatRound(1.15 * EDGE), paint(G.VS_PLANE, FRAGMENT, {
     uNoise, uStill, uGain, uOpen, uSeed: val(s.seed % 13), ...tap,
     uBody: val(new THREE.Vector4(...s.body.at, s.body.long, s.body.wide)), uTurn: val(new THREE.Vector2(Math.cos(s.body.turn), Math.sin(s.body.turn))), uBodyCol: val(rgb(s.body.color, s.body.light)),
     uLimb: val(limbs.map((l) => new THREE.Vector4(...l.from, ...l.to))), uLimbWide: val(limbs.map((l) => new THREE.Vector2(...l.wide))), uLimbCol: val(limbs.map((l) => rgb(l.color, l.light))),
