@@ -1,8 +1,11 @@
 // ui/linePlace.ts — where a narrator line stands: beside what it speaks of and never over
 // it, off the bright middle of the picture if it can, clear of the readouts and of all that
-// stands at the bottom. A line about nothing in particular hangs in the upper third. PURE.
+// stands at the bottom. A line about nothing in particular hangs in the upper third. The lines of
+// T6's two moves have places made for them, because their pictures are always the same. PURE.
 // Unit-tested in src/test/engine/line_place.test.ts.
 
+import type { MoveName } from '../scene/moves/moveState';
+import type { Room } from '../scene/stage/room';
 import type { Circle } from '../scene/whereabouts';
 
 export interface Box {
@@ -101,4 +104,43 @@ export function placeLine<Shape extends { width: number; height: number }>(shape
   // The part of the thing nearest to it.
   const next = near.reduce((a, b) => (between(best, b) < between(best, a) ? b : a), near[0]);
   return { shape, x, y, lean: !next ? 0.5 : next.x < x ? 0 : next.x > x + best.width ? 1 : 0.5 };
+}
+
+/** A place made for one line, in pixels. */
+export interface Spot {
+  /** The middle of its height, and its middle from side to side, or its left edge if `lean` is 0. */
+  x: number;
+  y: number;
+  lean: 0 | 0.5;
+  /** What stands above it ends here. */
+  below: number;
+  widest: number;
+  /** Every sentence begins a row. */
+  sentences: boolean;
+}
+/** At least so far from the window's edges, and from the column. */
+const EDGE = 12, OFF_COLUMN = 28;
+/** A window as low as a phone held sideways. */
+const LOW = 500;
+/** Seen from beyond Andromeda, on a wide window: so far down, as a share. */
+const OURS_ENDS = 0.49;
+
+/** Of the arrival: across the dark, between ours below and Andromeda above. Of the crossing: on a phone
+ *  beside ours, on a wide window in the dark under ours and Triangulum, clear of the `column` of
+ *  upgrades, open or not. `room`: where the picture goes over the open list of a phone. The line
+ *  goes with it. */
+export function spotFor(move: MoveName, width: number, height: number, column: number, room: Room): Spot {
+  const upright = height > width, low = height < LOW, over = (y: number) => y * height * room.scale + room.y;
+  if (move === 'arrival') {
+    const [down, widest] = upright ? [0.565, Math.min(560, width - 44)] : low ? [0.6, 560] : [0.592, Math.min(860, width - 80)];
+    return { x: width / 2, y: over(down), lean: 0.5, below: 0, widest, sentences: false };
+  }
+  if (upright) return { x: 0.495 * width * room.scale + room.x, y: over(0.527), lean: 0, below: 0, widest: 0.47 * width, sentences: false };
+  const free = width - column, widest = low ? Math.min(420, Math.max(250, 0.5 * free)) : Math.min(620, 0.46 * width, 0.56 * free);
+  return { x: Math.min(0.6 * width, free - OFF_COLUMN - widest / 2), y: over(low ? 0.64 : 0.66), lean: 0.5, below: low ? 0 : over(OURS_ENDS), widest, sentences: !low };
+}
+
+/** The upper left corner of a line of this size there. */
+export function atSpot({ x, y, lean, below }: Spot, { width, height }: Pick<Box, 'width' | 'height'>, windowWidth: number): { x: number; y: number } {
+  return { x: Math.max(EDGE, Math.min(x - width * lean, windowWidth - width - EDGE)), y: Math.max(below, y - height / 2) };
 }

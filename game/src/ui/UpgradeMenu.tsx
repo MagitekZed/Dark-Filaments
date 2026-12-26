@@ -22,7 +22,7 @@ import { useStore } from '../store';
 import { selectTier, selectLevels, selectAffordable } from '../store/selectors';
 import { NO_COVER } from '../store/uiSlice';
 import { onPull } from '../scene/feedback/pullEvents';
-import { useFlight } from '../scene/flight/flightState';
+import { useUnderWay } from '../scene/moves/underWay';
 import { prefersReducedMotion } from '../scene/stage/reducedMotion';
 import { UpgradeCard } from './UpgradeCard';
 
@@ -73,7 +73,7 @@ function slideFrom(before: Places, list: HTMLElement): void {
 
 export function UpgradeMenu({ cards }: { cards: readonly string[] }) {
   // For a flight to the center of T5 it steps aside, and is back afterwards.
-  const flying = useFlight((s) => s.stage !== null);
+  const flying = useUnderWay(); // or for one of the two moves of T6
   const menuOpen = useStore((s) => s.menuOpen) && !flying;
   const tierNow = useStore(selectTier);
   const levels = useStore(useShallow(selectLevels));

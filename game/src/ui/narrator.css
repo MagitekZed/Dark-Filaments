@@ -36,6 +36,42 @@
   }
 }
 
+/* The lines of T6's two moves: across the dark the largest of the game, on the other side of
+   Andromeda the second largest. On a phone as large as the dark between the galaxies allows. */
+.dfui-line.dfui-high-point {
+  font-size: 32pt;
+}
+.dfui-line.dfui-crossed {
+  font-size: 26pt;
+}
+
+@media (max-width: 1100px) {
+  .dfui-line.dfui-high-point {
+    font-size: 26pt;
+  }
+  .dfui-line.dfui-crossed {
+    font-size: 21pt;
+  }
+}
+
+@media (max-width: 620px) {
+  .dfui-line.dfui-high-point {
+    font-size: clamp(18pt, min(6.65vw, 3.3dvh), 26pt);
+  }
+  .dfui-line.dfui-crossed {
+    font-size: clamp(14pt, 1.9dvh, 17.5pt);
+  }
+}
+
+@media (max-height: 500px) {
+  .dfui-line.dfui-high-point {
+    font-size: 19.5pt;
+  }
+  .dfui-line.dfui-crossed {
+    font-size: 16pt;
+  }
+}
+
 /* The rows it would break into, measured before it is shown. */
 .dfui-ruler {
   visibility: hidden;
@@ -119,6 +155,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dfui-line {
     transition: none;
+  }
+  .dfui-line-row {
     animation: dfui-line-in 1200ms ease-out;
   }
   .dfui-line-sweep,

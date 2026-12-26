@@ -1,0 +1,43 @@
+// moves/owed.ts — which of the two moves of T6 is still to come, and where the view rests until
+// then. Unit-tested in src/test/engine/move_lines.test.ts.
+//
+// As with the first flight in T5, nothing is remembered but the line: it is owed from the
+// purchase or the tier-up on until it has stood long enough to be read, and that is saved. So if
+// the game was closed before, the next visit begins the move again.
+
+import { storeApi } from '../../store';
+import type { DueLine } from '../../engine';
+import { ARRIVAL } from '../../ui/narratorQueue';
+import { timesOf } from './moveTimes';
+import { ANDROMEDA_CARD, askFor, TIER_OF_MOVES, useMove, wanted, type MoveName, type Place } from './moveState';
+
+/** The move a line belongs to. */
+export const moveOf = ({ of, level }: DueLine): MoveName | null =>
+  of === ARRIVAL && level === TIER_OF_MOVES ? 'arrival' : of === ANDROMEDA_CARD ? 'crossing' : null;
+
+/** Nobody can have read its line yet. */
+export const owed = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move);
+
+/** Where the universe is: beside Andromeda until it is bought and the view has crossed. */
+export const placeOwned = (): Place => (storeApi.getState().snapshot?.levels[ANDROMEDA_CARD] ? 'P2' : 'P1');
+/** Where the view of T6 rests now. */
+export const restingPlace = (): Place => useMove.getState().left ?? (owed('crossing') ? 'P1' : placeOwned());
+
+/** The tier, before the engine has said which one it is, too. */
+export const inTierOfMoves = (): boolean => (storeApi.getState().snapshot?.currentTier ?? TIER_OF_MOVES) === TIER_OF_MOVES;
+
+/** Asks for the crossing if it is still to come, and on a new visit for the arrival. True if one of
+ *  them is to begin now. */
+export function askForOwed(newVisit: boolean): boolean {
+  if (useMove.getState().move || !inTierOfMoves()) return false;
+  if (wanted.move) return true;
+  if (newVisit && owed('arrival')) askFor('arrival', timesOf('arrival', false).again);
+  else if (owed('crossing') && useMove.getState().left !== 'P2') askFor('crossing');
+  return wanted.move !== null;
+}
+
+/** The view is where the universe is, and nothing is asked for. */
+export function putRight(): void {
+  wanted.move = null;
+  useMove.setState({ left: null });
+}

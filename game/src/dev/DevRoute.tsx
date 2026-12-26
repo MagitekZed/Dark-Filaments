@@ -25,7 +25,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
-import { useFlight } from '../scene/flight/flightState';
+import { useUnderWay } from '../scene/moves/underWay';
 import {
   selectMass, selectRates, selectTier, selectConsolidation,
   selectAffordable, selectCausalConnections, selectPaused,
@@ -46,6 +46,8 @@ import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
 import { restoreFlightSeconds } from './flightSeconds';
+import { MoveTool } from './MoveTool';
+import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SnapshotInspector } from './SnapshotInspector';
 import { Button } from './Button';
@@ -78,13 +80,16 @@ export function DevRoute() {
   const setAppView = useStore((s) => s.setAppView);
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   const besideMenu = useStore((s) => s.menuCover.right);
-  const flying = useFlight((s) => s.stage !== null);
+  const underWay = useUnderWay();
   const [confirmReset, setConfirmReset] = useState(false);
   // Changes with every Restart, for the tool that keeps a draft of its own.
   const [restarts, setRestarts] = useState(0);
 
   // These run whether or not the panel is open.
-  useEffect(restoreFlightSeconds, []);
+  useEffect(() => {
+    restoreFlightSeconds();
+    restoreMoveSeconds();
+  }, []);
   useAutoClicker();
   const clock = usePlayClock();
 
@@ -146,7 +151,7 @@ export function DevRoute() {
       ref={panelRef}
       // While the column is open it stands at the left, off Consolidate and "Upgrades".
       style={{
-        position: 'fixed', top: 10, [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: flying ? 'hidden' : 'visible',
+        position: 'fixed', top: 10, [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: underWay ? 'hidden' : 'visible',
         boxSizing: 'border-box', width: 388, maxWidth: `calc(100vw - ${20 + besideMenu}px)`, maxHeight: 'calc(100vh - 20px)', overflowY: 'auto',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         color: '#cde', background: 'rgba(8, 11, 18, 0.86)',
@@ -230,6 +235,7 @@ export function DevRoute() {
       <CameraTools />
       <TapLook />
       <FlightTool />
+      <MoveTool />
       <SceneSwitcher />
       <SnapshotInspector />
     </div>

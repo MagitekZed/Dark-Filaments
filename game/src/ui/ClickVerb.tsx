@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { onPull } from '../scene/feedback/pullEvents';
-import { useFlight } from '../scene/flight/flightState';
+import { isUnderWay } from '../scene/moves/underWay';
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { createVerbPacer, meets, startAbove, verbForTier } from './clickVerbs';
@@ -43,8 +43,8 @@ export function ClickVerb() {
     const stopHearing = onPull(({ screenX, screenY, touch }) => {
       const now = performance.now();
       const tier = selectTier(useStore.getState());
-      // On the flight to the center of T5 there is no word but the narrator's.
-      if (useFlight.getState().stage) return;
+      // While the view is under way there is no word but the narrator's.
+      if (isUnderWay()) return;
       const boxOf = (q: string) => document.querySelector(q)?.getBoundingClientRect() ?? [];
       const y = startAbove(LETTERED.flatMap(boxOf), screenX, screenY - (touch ? ABOVE_FINGER_PX : ABOVE_CURSOR_PX));
       if ([LINE].flatMap(boxOf).some((line) => meets(line, screenX, y)) || !pacer.says(now, tier)) return;
