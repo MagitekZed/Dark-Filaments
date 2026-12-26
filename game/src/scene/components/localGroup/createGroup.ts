@@ -71,7 +71,7 @@ function groupsIn(root: THREE.Object3D): THREE.Group[] {
   return all;
 }
 
-export interface GroupFrame {
+interface GroupFrame {
   levels: Levels;
   dt: number;
   sceneClock: number;
@@ -92,12 +92,21 @@ export class LocalGroup {
   private readonly shown = new GroupShown();
   private readonly things: Thing[] = [];
   readonly discs = new Map<string, Drawn>();
-  private readonly gas; private readonly hydrogen; private readonly magellanicStream; private readonly tidalStreams;
-  private readonly dwarfs; private readonly rounds; private readonly giants; private readonly novae; private readonly ngc604; private readonly far;
+  private readonly novae;
+  private readonly ngc604;
+  private readonly gas;
+  private readonly hydrogen;
+  private readonly magellanicStream;
+  private readonly tidalStreams;
+  private readonly rounds;
+  private readonly dwarfs;
+  private readonly giants;
+  private readonly far;
   readonly tapping: Tapping;
   /** Of T5's small galaxies, how many were bought. */
   private satellites = 0;
-  private drawn = 0;
+  private drawnOnce = false;
+  /** Shown for that one picture only. */
   private hidden: THREE.Object3D[] = [];
   private readonly toEye = new THREE.Vector3();
 
@@ -190,7 +199,8 @@ export class LocalGroup {
     this.size(bufferHeight / 2, pixelRatio);
     this.order(camera.position);
     // At first all of it is drawn once without light, so that no purchase and no move begins with a jerk.
-    if (this.drawn++ === 0) {
+    if (!this.drawnOnce) {
+      this.drawnOnce = true;
       this.root.traverse((o) => {
         if (o.visible) return;
         this.hidden.push(o);
@@ -237,7 +247,7 @@ export class LocalGroup {
   private order(from: THREE.Vector3): void {
     const { uVeilAt, uVeilAxis, uVeilFar } = this.shared;
     [ANDROMEDA, TRIANGULUM].forEach(({ spec }, i) => {
-      const { at, axis, scale } = this.things[i], open = spec.name === 'triangulum' ? groupLook(this.shown.levels).triangulum : 1;
+      const { at, axis, scale } = this.things[i], open = spec.name === 'triangulum' ? Math.min(1, this.shown.levels.Triangulum) : 1;
       uVeilAt.value[i].copy(at);
       uVeilAxis.value[i].copy(axis);
       uVeilFar.value[i].set(EDGE * scale, spec.veil! * open);

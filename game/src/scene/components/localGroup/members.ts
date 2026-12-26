@@ -107,7 +107,7 @@ export const PALE_ONES: ReadonlyArray<Member<DiscSpec>> = [IC10, NGC6822];
 
 // ── the two Clouds ──────────────────────────────────────────────────────────
 
-export interface CloudMember extends Member<CloudSpec> {
+interface CloudMember extends Member<CloudSpec> {
   /** So many units from the middle of ours at the least, and so much larger still than the large ones. */
   least: number;
   larger: number;

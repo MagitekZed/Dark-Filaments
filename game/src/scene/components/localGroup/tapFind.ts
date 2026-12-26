@@ -23,7 +23,7 @@ export interface Large {
   /** Not for ours, which T5 draws. */
   drawn?: Drawn;
 }
-export interface SmallThing {
+interface SmallThing {
   name: string;
   at: THREE.Vector3;
   size: number;

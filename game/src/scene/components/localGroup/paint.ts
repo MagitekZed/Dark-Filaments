@@ -65,7 +65,7 @@ export function disposeOf(root: THREE.Object3D): void {
 
 /** Something that takes long to make. It is made once per session, since it is the same in every
  *  universe: in small steps in idle moments, or what is missing of it as soon as it is needed. */
-export interface Slowly<T> {
+interface Slowly<T> {
   /** One step more. False if there was nothing left to do. */
   step(): boolean;
   get(): T;

@@ -19,7 +19,7 @@ export const ORDER = Object.keys(CARDS) as Card[];
 export type Levels = Record<string, number>;
 
 /** How much there is of each, from 0 to 1 unless it says otherwise. */
-export interface GroupLook {
+interface GroupLook {
   /** Clouds of hydrogen toward Triangulum, 0 to 9. */
   hydrogen: number;
   /** Layers of thin gas around each of the two, 0 to 6. */

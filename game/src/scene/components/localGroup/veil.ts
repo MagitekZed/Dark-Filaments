@@ -19,7 +19,7 @@ export const veilUniforms = () => ({
   uVeilAxis: val([new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1, 0)]),
   uVeilFar: val([new THREE.Vector2(1, 0), new THREE.Vector2(1, 0)]),
 });
-export type Veils = ReturnType<typeof veilUniforms>;
+type Veils = ReturnType<typeof veilUniforms>;
 
 export const SEEN_PAST = /* glsl */ `
 uniform vec3 uVeilAt[2], uVeilAxis[2];

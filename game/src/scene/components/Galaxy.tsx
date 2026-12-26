@@ -13,6 +13,7 @@ import { useStore } from '../../store';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { HomeGalaxy, homeOfT5 } from './galaxy/home';
 import { firstToCome } from '../flight/first';
+import { useMove } from '../moves/moveState';
 import { atTheCenter } from '../flight/flightState';
 
 // A long frame (a hidden tab) must not swing the disc: during T4→T5 the camera is
@@ -52,8 +53,9 @@ export function Galaxy() {
     home.turn(dt);
     if (!hydrated) return;
     // On the flight to the center a tap lights up nothing, but for its last moments, when the
-    // whole galaxy is all but there again.
-    if (taps.owned) for (const e of consumePulls()) if (!flying || (eye && outside > ALL_BUT_THERE)) home.parts.touch(e, eye ?? taps.view ?? (camera as THREE.PerspectiveCamera), size.width, size.height);
+    // whole galaxy is all but there again. On the way to T6 it lights up nothing either.
+    const answers = useMove.getState().move === null && (!flying || (eye && outside > ALL_BUT_THERE));
+    if (taps.owned) for (const e of consumePulls()) if (answers) home.parts.touch(e, eye ?? taps.view ?? (camera as THREE.PerspectiveCamera), size.width, size.height);
     home.update({
       levels, seconds, dt, sceneClock: clock.elapsedTime, still: prefersReducedMotion(), bufferHeight: gl.domElement.height, pixelRatio: gl.getPixelRatio(),
       // Only Sagittarius A* comes as if just bought if the first flight to it was cut off, for

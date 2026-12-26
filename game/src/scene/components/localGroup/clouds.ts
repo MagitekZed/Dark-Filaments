@@ -17,14 +17,14 @@ import { discTap, TAP_DISC } from './tapLight';
 
 type Place = readonly [x: number, z: number];
 /** A drawn-out body of stars from one end to the other, with its width at both. */
-export interface Limb {
+interface Limb {
   from: Place;
   to: Place;
   wide: readonly [number, number];
   light: number;
   color: string;
 }
-export interface Patch {
+interface Patch {
   at: Place;
   size: number;
   light: number;

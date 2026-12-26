@@ -117,7 +117,7 @@ export const DWARF_STARS = DWARFS.map((d, i) => inOneStep(() => starsOf(d, LONG[
 
 /** The pale point each is before. */
 const EARLY = { light: 0.5, pixels: 2.6 };
-export interface DwarfShown {
+interface DwarfShown {
   at: THREE.Vector3;
   /** `k`: 0 the pale point, 1 all of it. */
   show(k: number, light: number): void;
