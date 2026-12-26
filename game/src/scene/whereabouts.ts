@@ -12,7 +12,16 @@ import { armPoint, globularAt, SGR_B2 } from './components/arm/armMath';
 import { alongStream, COMPANIONS, DSPH_RADIUS, STREAMS } from './components/dwarfStars';
 import { LOBE, lobeRadius } from './components/galaxy/fermiBubbles';
 import { DISC } from './components/galaxy/galaxyMath';
-import { satelliteAt, SATELLITES } from './components/galaxy/satellites';
+import { KPC, satelliteAt, SATELLITES } from './components/galaxy/satellites';
+import { EDGE } from './components/localGroup/discPoints';
+import { DWARFS, DWARFS_AT } from './components/localGroup/dwarfs';
+import { GIANTS } from './components/localGroup/giants';
+import { WISPS } from './components/localGroup/hydrogen';
+import { LARGE_CLOUD_AT, SMALL_CLOUD_AT } from './components/localGroup/magellanicStream';
+import { ANDROMEDA, LARGE_CLOUD, NGC604, SMALL_CLOUD, TRIANGULUM } from './components/localGroup/members';
+import { eye as eyeOfT6, lookFrom, restingView } from './components/localGroup/onStage';
+import { ANDROMEDA_AT, TRIANGULUM_AT } from './components/localGroup/places';
+import { TIDAL_LINES } from './components/localGroup/tidalStreams';
 import { BROWN_DWARFS, FIELD_STARS, PARTNER, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from './components/neighbours';
 import { OPEN_CLUSTER } from './components/openClusterStars';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
@@ -60,6 +69,19 @@ const lobes: Things = () => [0.25, 0.45, 0.65, 0.85, -0.85].map((t): Ball => [at
 /** The line comes with the first level. */
 const satellite: Things = () => [[satelliteAt(SATELLITES[0]), 1.2 * SATELLITES[0].size[0]]];
 
+// ── T6 ──
+/** A ring of balls in the disc of one of the large galaxies: how far out, how many, how large. */
+const around = (middle: THREE.Vector3, lie: THREE.Quaternion, radius: number, count: number, reach: number): Ball[] =>
+  ring(radius, reach, count).map(([p]) => [p.applyQuaternion(lie).add(middle), reach]);
+const OURS_LIES = new THREE.Quaternion().setFromEuler(TILT);
+const wideWindow = () => looking!.camera.aspect > 1;
+/** The first three lines speak of Andromeda, or of its light. On a wide window there is room beside it. A
+ *  phone has none: there the first one stands beside its cloud, and the others hang where they can. */
+const besideAndromeda: Things = () => (wideWindow() ? [[ANDROMEDA_AT, 6], ...around(ANDROMEDA_AT, ANDROMEDA.lie, 9.5, 14, 3.2)] : []);
+const firstWisp: Things = () => [[WISPS[0].at, 1.3 * WISPS[0].size]];
+const bothClouds = (large: number, small: number): Things => () => [[LARGE_CLOUD_AT, large], [SMALL_CLOUD_AT, small]];
+const NGC604_AT = at(NGC604.x, 0, NGC604.z).multiplyScalar(TRIANGULUM.reach / KPC / EDGE).applyQuaternion(TRIANGULUM.lie).add(TRIANGULUM_AT);
+
 /** What the line of an upgrade speaks of, by the tier it is bought in. The rest have no one
  *  place in the picture. */
 const THINGS: Record<number, Record<string, Things>> = {
@@ -98,9 +120,19 @@ const THINGS: Record<number, Record<string, Things>> = {
     'Stellar Halo': disc, 'Galactic Coupling': disc, 'Hot Coronal Halo': disc,
     'Fermi Bubbles': lobes, 'Satellite Galaxies': satellite,
   },
+  // Each line comes with the first level. That of Andromeda has a place of its own (moves/moveState.ts).
+  6: {
+    'Local Group Coupling': (t) => (wideWindow() ? besideAndromeda(t) : firstWisp(t)), 'Circumgalactic Medium': besideAndromeda, 'Classical Novae': besideAndromeda,
+    'Magellanic Clouds': bothClouds(3.4, 2.4), 'Magellanic Stream': bothClouds(2.2, 2.2),
+    'Dwarf Galaxies': () => [[DWARFS_AT[0], 1.6 * DWARFS[0].half]],
+    Triangulum: () => [[TRIANGULUM_AT, 5.2]], 'NGC 604': () => [[NGC604_AT, 1.4]],
+    // On a phone its faint end runs through the one dark place that has room for the line.
+    'Tidal Streams': () => TIDAL_LINES[0].line.slice(0, wideWindow() ? 5 : 3).map((p) => [p, 0.9]),
+    'Council of Giants': () => [[GIANTS[0].at, GIANTS[0].reach]],
+  },
 };
 /** The brightest and fullest part of a tier's picture. A line keeps off it if it can. */
-const HEART: Record<number, Things> = {
+const HEART: Record<number, (clock: number, of: string) => Ball[]> = {
   1: sun,
   2: (t) => [
     ball(OUR_SUN, 1.6), ball(PARTNER.position, 1.1), ball(BROWN_DWARFS[0], 0.35), ...(owned('Open Cluster') ? cluster(t) : []),
@@ -113,6 +145,14 @@ const HEART: Record<number, Things> = {
   ],
   4: (t) => [...bulge(t), ...arm(t), ...(owned('Globular Cluster') ? [ball(globularAt(t), 2.2)] : [])],
   5: disc,
+  // Ours and the Clouds are small and stand between the two others. A line about NGC 604 may lie over
+  // the galaxy that is in.
+  6: (_, of) => [
+    [ANDROMEDA_AT, 4], ...around(ANDROMEDA_AT, ANDROMEDA.lie, 5, 10, 3),
+    ...(owned('Triangulum') ? [[TRIANGULUM_AT, 3] as const, ...(of === 'NGC 604' ? [] : around(TRIANGULUM_AT, TRIANGULUM.lie, 4.4, 10, 1.6))] : []),
+    ...around(at(0, 0, 0), OURS_LIES, 2.4, 10, 2), ...around(at(0, 0, 0), OURS_LIES, 4.4, 14, 1.6),
+    ...around(LARGE_CLOUD_AT, LARGE_CLOUD.lie, 1.6, 8, 1.8), ...around(SMALL_CLOUD_AT, SMALL_CLOUD.lie, 1.1, 6, 1.3),
+  ],
 };
 
 /** The newest layer's camera and clock. */
@@ -126,6 +166,7 @@ function lookAhead(seconds: number, aspect: number): void {
   eye.copy(camera);
   eye.view = null;
   eye.updateProjectionMatrix();
+  if (sceneParamsForTier(tier).restingEye && !eyeOfT6.taken) return lookFrom(eye, restingView(aspect, seconds));
   const drift = tier === 2 ? neighbourhoodFraming(aspect) : sceneParamsForTier(tier).cameraDrift;
   if (drift && !prefersReducedMotion()) {
     const [x, z] = drift.center ?? [0, 0], azimuth = Math.atan2(eye.position.x - x, eye.position.z - z);
@@ -163,7 +204,7 @@ export function whereabouts(of: string, width: number, height: number, arriving 
       return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
     });
   });
-  const thing = THINGS[tier]?.[of], heart = seen(HEART[tier], [0, ...LATER]);
+  const thing = THINGS[tier]?.[of], heart = seen(HEART[tier] && ((t) => HEART[tier](t, of)), [0, ...LATER]);
   if (arriving) heart.push({ x: (width / 2) * room.scale + room.x, y: (height / 2) * room.scale + room.y, r: LEFT_BEHIND * height * room.scale });
   return { thing: seen(thing, [0]), later: seen(thing, LATER), heart };
 }

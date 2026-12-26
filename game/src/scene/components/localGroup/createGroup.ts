@@ -91,10 +91,10 @@ export class LocalGroup {
   private readonly ours = new Ours();
   private readonly shown = new GroupShown();
   private readonly things: Thing[] = [];
-  private readonly discs = new Map<string, Drawn>();
+  readonly discs = new Map<string, Drawn>();
   private readonly gas; private readonly hydrogen; private readonly magellanicStream; private readonly tidalStreams;
   private readonly dwarfs; private readonly rounds; private readonly giants; private readonly novae; private readonly ngc604; private readonly far;
-  private readonly tapping: Tapping;
+  readonly tapping: Tapping;
   /** Of T5's small galaxies, how many were bought. */
   private satellites = 0;
   private drawn = 0;
@@ -138,7 +138,7 @@ export class LocalGroup {
   }
 
   /** All that a finger can find. */
-  private world(): TapWorld {
+  world(): TapWorld {
     const along = (path: THREE.Vector3[]) => new THREE.CatmullRomCurve3(path).getPoints(40), { giants, dwarfs } = this;
     return {
       large: this.things,

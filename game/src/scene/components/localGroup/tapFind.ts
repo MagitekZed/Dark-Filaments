@@ -1,7 +1,7 @@
 // localGroup/tapFind.ts — what a tap in T6 touches: a galaxy, however small on the screen, a place in
 // one of the three great discs, a stream, a cloud of gas, or the dark between them. PURE.
 //
-// Unit-tested in src/test/engine/t6_tap.test.ts.
+// Unit-tested in src/test/engine/t6_group.test.ts.
 
 import * as THREE from 'three';
 import { UnderFinger } from '../../feedback/touch';

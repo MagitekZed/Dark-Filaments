@@ -6,7 +6,7 @@
 // galaxy has one amount of light for all of them, and a new light leaves at most every GAP seconds: the
 // newest place waits for its turn.
 //
-// Unit-tested in src/test/engine/t6_tap.test.ts.
+// Unit-tested in src/test/engine/t6_group.test.ts.
 
 import * as THREE from 'three';
 import { HELD, lit, slotFor, SPENT, stepLit, type Lit } from '../../feedback/touch';
@@ -141,7 +141,7 @@ export class Tapping {
   private readonly ours: TapLight['uniforms'];
   private readonly novae;
   private readonly air;
-  private readonly ones: One[];
+  readonly ones: readonly One[];
   private readonly places: Place[];
   private readonly spots: Spot[] = Array.from({ length: SPOTS }, () => ({ ...lit(), at: new THREE.Vector3(), age: 0, again: comesBack(), gas: true }));
   private readonly strangers: Lit[];
