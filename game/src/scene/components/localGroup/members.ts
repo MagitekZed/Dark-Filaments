@@ -126,11 +126,11 @@ export const LARGE_CLOUD: CloudMember = {
     ],
     patches: [
       { at: large(98, 14), size: 0.95, light: 0.30, color: '#8fb4ff' }, { at: large(62, 145), size: 1.15, light: 0.20, color: '#86b0ff' },
-      { at: large(-145, 175), size: 0.75, light: 0.22, color: '#90b6ff' }, { at: large(-10, 85), size: 0.7, light: 0.17, color: '#9cbcff' },
+      { at: large(-145, 175), size: 0.75, light: 0.22, color: '#90b6ff' }, { at: large(11, 81), size: 0.7, light: 0.17, color: '#9cbcff' },
       { at: large(45, -103), size: 0.7, light: 0.17, color: '#9cbcff' }, { at: large(-150, -20), size: 0.9, light: 0.12, color: '#9cbcff' },
     ],
     pinks: [
-      { at: large(-145, 175), size: 1.0 }, { at: large(-10, 85), size: 0.75 }, { at: large(45, -103), size: 0.7 },
+      { at: large(-145, 175), size: 1.0 }, { at: large(11, 81), size: 0.75 }, { at: large(45, -103), size: 0.7 },
       { at: large(104, -22), size: 0.8 }, { at: large(66, 130), size: 0.55 }, { at: large(-75, -40), size: 0.5 },
     ],
     great: { at: large(98, 14), size: 1.35 }, stars: 1500,

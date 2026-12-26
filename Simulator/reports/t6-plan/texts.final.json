@@ -105,12 +105,12 @@
   {
    "upgrade": "Magellanic Clouds",
    "recommend": 0,
-   "why": "Two old neighbors turn out to be guests. \"Probably\" has to stay, a second visit is still defended. It does not say that they are leaving again, which would be a second shadow.",
+   "why": "Two old neighbors turn out to be guests. \"Probably\" has to stay, a second visit is still defended. It does not say that they are leaving again, which would be a second shadow. Changed 26 December, the facts for the science glossary: \"As a pair\", because the Small Cloud by itself is still coming nearer.",
    "options": [
     {
-     "text": "The two Clouds came nearest to us less than a hundred million years ago, probably for the first time. We thought they had always been with us.",
-     "fact": "The Large Cloud passed its nearest point some fifty million years ago, in any case less than a hundred; most studies take it for a first visit. For the Small Cloud the same follows from its speed (own rough estimate, about forty million years).",
-     "source": "https://www.cosmos.esa.int/web/gaia/dr4-neighbouring-galaxies (nearest point of the Large Cloud); https://arxiv.org/abs/2510.03395 (first visit, a second one \"strongly disfavored\"); https://arxiv.org/abs/2306.04837 (the other view); Small Cloud: plan/check-src/calc.mjs"
+     "text": "As a pair, the two Clouds came nearest to us less than a hundred million years ago, probably for the first time. We thought they had always been with us.",
+     "fact": "The Large Cloud passed its nearest point 48 to 78 million years ago, and most studies take it for a first visit. The Small Cloud goes round it and still comes nearer to us, by 10 to 12 kilometers a second, so the line is true of the two only as a pair: their common middle was nearest 35 to 60 million years ago (own calculation).",
+     "source": "https://arxiv.org/abs/2609.38277 (review of September 2026: nearest point, speeds, first visit); https://www.cosmos.esa.int/web/gaia/dr4-neighbouring-galaxies; https://arxiv.org/abs/2510.03395 (first visit, a second one \"strongly disfavored\"); https://arxiv.org/abs/2306.04837 and https://arxiv.org/abs/2604.10281 (the other view)"
     },
     {
      "text": "The Large Cloud has about a tenth of our mass, and it pulls. Our whole disk moves because of it, some thirty kilometers every second. We had thought of it as the one that is held.",
@@ -208,12 +208,12 @@
   {
    "upgrade": "Triangulum",
    "recommend": 0,
-   "why": "It names what one sees, blue and pink all through, and ends on it. True before the crossing and after it: \"as old as we are\" holds whoever \"we\" is, \"the rest of us\" did not. Changed 25 December, second check: its card now always comes after the crossing, so Triangulum is one of us: \"the rest of us\".",
+   "why": "It names what one sees, blue and pink all through, and ends on it. True before the crossing and after it: \"as old as we are\" holds whoever \"we\" is, \"the rest of us\" did not. Changed 25 December, second check: its card now always comes after the crossing, so Triangulum is one of us: \"the rest of us\". Changed 26 December, the facts for the science glossary: \"About a third\" instead of \"More than a third\".",
    "options": [
     {
-     "text": "More than a third of Triangulum's disk is still gas, and new stars are beginning all through it. It is as old as the rest of us, and its brightest stars are all new.",
-     "fact": "About 2.8 to 3.2 billion suns of gas against 3 to 6 billion in stars, so 35 to 50 percent. Its oldest stars are more than ten billion years old, like ours; its brightest are blue and red giants of a few million to some ten million years.",
-     "source": "https://en.wikipedia.org/wiki/Triangulum_Galaxy; https://arxiv.org/abs/1409.2665 (gas and stars, 4.8 billion suns in stars); oldest stars: https://arxiv.org/abs/astro-ph/0605580"
+     "text": "About a third of Triangulum's disk is still gas, and new stars are beginning all through it. It is as old as the rest of us, and its brightest stars are all new.",
+     "fact": "About 2.4 to 3 billion suns of gas against 4.8 billion in stars, so 34 to 39 percent; its measurers say half as much gas as stars, a third (2025). With other values for the stars, 3 to 7.6 billion, it is 24 to 50 percent. Its oldest stars are more than ten billion years old, like ours; its brightest are blue and red giants of a few million to some ten million years.",
+     "source": "https://arxiv.org/abs/2507.01158 (half as much gas as stars); https://arxiv.org/abs/1409.2665 and https://arxiv.org/abs/1706.04248 (gas and stars); oldest stars: https://arxiv.org/abs/astro-ph/0605580"
     },
     {
      "text": "The two larger spirals have a great black hole at the center. In Triangulum, none has ever been found. Its forty billion stars go round together all the same.",

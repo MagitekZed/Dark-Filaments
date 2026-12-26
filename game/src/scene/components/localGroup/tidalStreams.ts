@@ -5,6 +5,9 @@
 // two ends and the width its finders give (Ibata et al. 2007, arXiv 0704.1318; Chapman et al. 2008,
 // arXiv 0808.0755).
 //
+// Not each is a small galaxy drawn out into a band: the Eastern Shelf is a shell of the galaxy that left the
+// Giant Stream, and the stars of the North-East Structure were probably thrown out of Andromeda's own disc.
+//
 // Of the known ones these can be seen in the last view, on a phone and on a wide window. The Western
 // Shelf would lie over Andromeda's gold, gold on gold.
 //
