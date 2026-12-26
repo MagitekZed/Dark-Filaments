@@ -155,6 +155,7 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 - Styling is plain CSS (`game/src/ui/*.css`), without Tailwind.
 - **localStorage** for the save, written only by `game/src/store/persistence.ts`
 - Planned with sound: **Web Audio API** for slow blends of about two minutes between tracks, **Tone.js + Howler.js** for short sounds
+- **Online for the owner to try:** the trial build at [zedtlabs.dev/Dark-Filaments](https://zedtlabs.dev/Dark-Filaments/), on GitHub Pages, with the dev panel in it. Every push to `main` that touches `game/` replaces it (`.github/workflows/pages.yml`, `npm run build:trial`). The normal build never has the panel.
 - Planned: static hosting (Netlify or Cloudflare Pages) at **darkfilaments.io**, with darkfilaments.com as a spare
 
 Everything lives in text files that Claude Code can edit; hence no game engine such as Unity. The stack can change like a rule: with a strong reason, and by asking.
