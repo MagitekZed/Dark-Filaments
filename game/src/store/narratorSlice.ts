@@ -7,7 +7,7 @@ import type { NarratorMemory } from '../engine';
 
 export interface NarratorSlice {
   narrator: NarratorMemory;
-  /** What the line on the screen speaks of, or ''. Not saved. */
+  /** What the line on the screen speaks of, or '' if there is none or no card waits for it. Not saved. */
   speaking: string;
   /** Without a memory: a new universe, or a save from before there was one. What is not as
    *  this version writes it is left out. */
@@ -21,7 +21,7 @@ export const createNarratorSlice: StateCreator<NarratorSlice, [], [], NarratorSl
   speaking: '',
 
   setNarrator(memory) {
-    const due = listed(memory?.due, (line) => typeof line?.of === 'string' && typeof line.level === 'number');
+    const due = listed(memory?.due, (line) => typeof line?.of === 'string' && typeof line.level === 'number' && typeof (line.begun ?? 0) === 'number');
     set({ narrator: { due, quiet: listed(memory?.quiet, (number) => /^\d+\.\d+$/.test(number)) } });
   },
 });

@@ -19,7 +19,7 @@ import type { MoveName } from '../scene/moves/moveState';
 import { roomFor } from '../scene/stage/room';
 import { whereabouts } from '../scene/whereabouts';
 import { atSpot, LOW, mayStay, placeLine, spotFor, type Box, type Place, type Spot } from './linePlace';
-import { Narrator, type Said } from './narrator';
+import { holdsBack, Narrator, type Said } from './narrator';
 import { ARRIVAL, breathsOf, waveMs } from './narratorQueue';
 import './narrator.css';
 
@@ -163,7 +163,7 @@ function around(of: string): Parameters<typeof placeLine>[1] & { narrow?: boolea
 export function NarratorSurface() {
   const [said, setSaid] = useState<Said | null>(null);
   useEffect(() => {
-    const show = (now: Said | null) => { setSaid(now); useStore.setState({ speaking: now?.of ?? '' }); };
+    const show = (now: Said | null) => { setSaid(now); useStore.setState({ speaking: holdsBack(now) }); };
     const narrator = new Narrator(show);
     const look = () => narrator.setPresent(document.visibilityState === 'visible' && !useStore.getState().activeModal);
     const touched = () => narrator.touched();

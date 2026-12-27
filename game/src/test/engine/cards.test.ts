@@ -8,7 +8,7 @@ import { useMove } from '../../scene/moves/moveState';
 import { storeApi } from '../../store';
 import { selectSomethingNew } from '../../store/selectors';
 import { cardsThere, slideToNew, stillTrue } from '../../ui/cards';
-import { Narrator, type Said } from '../../ui/narrator';
+import { holdsBack, Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, wordsOf } from '../../ui/narratorQueue';
 import { QUIET_LINES } from '../../ui/quietLines';
 import { activeUpgradesFor, applyBuy, deriveSnapshot } from '../../workers/engineCore';
@@ -83,7 +83,7 @@ describe('with the narrator', () => {
   const show = (said: Said | null) => {
     onScreen = said;
     if (said && said.of !== heard.at(-1)) heard.push(said.of);
-    storeApi.setState({ speaking: said?.of ?? '' });
+    storeApi.setState({ speaking: holdsBack(said) });
   };
   const open = () => { narrator = new Narrator(show, {}); };
   const tell = (bought?: string) => {
@@ -157,16 +157,32 @@ describe('with the narrator', () => {
     expect(until('Andromeda')).toBeLessThan(3 * 60);
   });
 
-  it('comes after a few visits also to one who never stays longer than twenty seconds', () => {
+  /** Closes the game and opens it again from its save. */
+  const closeAndOpen = () => {
+    const saved = JSON.parse(JSON.stringify(storeApi.getState().narrator)) as NarratorMemory;
+    narrator.stop();
+    storeApi.setState({ speaking: '' });
+    wait(60 * MINUTE);
+    storeApi.getState().setNarrator(saved);
+    open();
+  };
+
+  // Of five lines the longest needs eleven seconds until it can have been read, and a visit begins with a pause.
+  it.each([[20, 6], [14, 8], [10, 15], [6, 15]])('comes after a few visits also to one who never stays longer than %i seconds', (seconds, most) => {
     buyFirstFive();
-    let visits = 0;
-    for (; visits < 20 && !list().includes('Andromeda'); visits++) {
-      wait(20 * SECOND);
-      narrator.setPresent(false);
-      wait(60 * MINUTE);
-      narrator.setPresent(true);
+    let visits = 1;
+    for (; visits < 30; visits++, closeAndOpen()) {
+      wait(seconds * SECOND);
+      if (list().includes('Andromeda')) break;
     }
-    expect(visits).toBeLessThanOrEqual(6);
+    expect(visits).toBeLessThanOrEqual(most);
+    // It stays, whatever is spoken then, and what was not heard yet can still be heard.
+    const left = storeApi.getState().narrator.due.length;
+    closeAndOpen();
+    heard = [];
+    for (let s = 0; s < 5 * 60; s++, wait(SECOND)) expect(list()).toContain('Andromeda');
+    expect(new Set(heard).size).toBe(left);
+    expect(storeApi.getState().narrator.due).toEqual([]);
   });
 
   it('is not held up by a line this version has no words for', () => {

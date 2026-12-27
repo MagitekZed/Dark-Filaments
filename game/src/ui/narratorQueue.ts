@@ -36,6 +36,14 @@ export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
   return at < 0 ? [...kept, line] : [...kept.slice(0, at), line, ...kept.slice(at)];
 }
 
+/** A line that a short visit cuts off begins anew in the next one. Whoever never stays long enough would
+ *  get the same one for ever. So after so many times the others have their turn first, and no card
+ *  waits for it any more (cards.ts). It is still due until it has been heard. */
+const TIMES = 3;
+const turns = ({ begun = 0 }: DueLine): number => Math.floor(begun / TIMES);
+export const givesWay = (line: DueLine): boolean => turns(line) > 0;
+export const inTurn = (due: readonly DueLine[]): DueLine[] => [...due].sort((a, b) => turns(a) - turns(b));
+
 // ── how long, in ms ─────────────────────────────────────────────────────────
 
 const words = (text: string): number => text.split(/\s+/).length;

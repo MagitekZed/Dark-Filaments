@@ -7,11 +7,14 @@
 //   card comes once those lines have been read.
 //   After: what lies beyond comes when the view has crossed and the line of Andromeda can have
 //   been read.
-// Nobody may wait for ever because of this, so it ends by itself after a while (useCards.ts).
+// Nobody may wait for ever because of this. A line that was cut off three times holds nothing back any more,
+// so it also ends for one who only ever looks in for some seconds. And whatever a page still waits for
+// after ten minutes comes all the same (useCards.ts).
 
 import { UPGRADES, upgradesForTier } from '../engine';
 import type { DueLine } from '../engine';
 import { ANDROMEDA_CARD, type MoveName } from '../scene/moves/moveState';
+import { givesWay } from './narratorQueue';
 
 const T6 = upgradesForTier(UPGRADES, 6), at = T6.findIndex((u) => u.name === ANDROMEDA_CARD);
 /** What Andromeda waits for in the engine: the first five cards. */
@@ -24,7 +27,8 @@ type Levels = Readonly<Record<string, number>>;
  *  one of the first five is still due. */
 export const stillTrue = (of: string, levels: Levels): boolean => !levels[ANDROMEDA_CARD] || !BEFORE.includes(of);
 
-/** What the narrator is at: the lines not heard yet, and what the one on the screen is of. */
+/** What the narrator is at: the lines not heard yet, and what the one on the screen is of, or '' if that
+ *  one holds nothing back any more. */
 export interface Telling {
   due: readonly DueLine[];
   speaking: string;
@@ -40,7 +44,7 @@ export function slideToNew(fresh: ReadonlyArray<{ top: number; bottom: number }>
 
 /** Of the cards that have come, those the list shows, in the same order. */
 export function cardsThere(open: readonly string[], levels: Levels, { due, speaking, move }: Telling): string[] {
-  const unheard = (names: readonly string[]) => due.some((line) => names.includes(line.of));
+  const unheard = (names: readonly string[]) => due.some((line) => names.includes(line.of) && !givesWay(line));
   const waits = (name: string): boolean => {
     if (levels[name]) return false;
     if (name === ANDROMEDA_CARD) return unheard(BEFORE) || BEFORE.includes(speaking);

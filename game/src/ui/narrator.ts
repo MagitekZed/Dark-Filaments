@@ -4,7 +4,8 @@
 //
 //   One line at a time, with a pause after each. What is due waits in the store and is saved
 //   with the universe, until it has stood long enough to be read. So a line that a tier-up,
-//   a hidden page or the end of a visit cuts short comes again.
+//   a hidden page or the end of a visit cuts short comes again. One that was cut short three
+//   times lets the others speak first.
 //   An arrival belongs to the move that is playing, so it does not wait: the line on screen
 //   makes way for it. A line nobody asked for makes way for a purchase, too.
 //   On the two moves of T6 (scene/moves) only the move's own line is spoken, at its second of
@@ -26,7 +27,7 @@ import { askForOwed, inTierOfMoves, moveOf, owed, putRight } from '../scene/move
 import { isUnderWay } from '../scene/moves/underWay';
 import { comingUp } from '../scene/stage/drawing';
 import { stillTrue } from './cards';
-import { addLine, ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
+import { addLine, ARRIVAL, breathsOf, givesWay, heardMs, inTurn, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, quietAfter, RETURN_LINES } from './quietLines';
 import { NEW_VISIT_AFTER_MS } from './visit';
 
@@ -38,9 +39,13 @@ export interface Said {
   breaths?: number;
   /** The move of T6 it belongs to: then its place in the picture is made for it (linePlace.ts). */
   move?: MoveName;
+  /** It was begun so often that no card waits for it any more. */
+  givesWay?: boolean;
   /** Set once it goes: how long that takes, in ms. */
   leaves?: number;
 }
+/** What cards may wait for while this is on the screen (cards.ts). */
+export const holdsBack = (said: Said | null): string => (said && !said.givesWay ? said.of : '');
 
 const FADE_MS = 4000, MAKES_WAY_MS = 500;
 const PAUSE_MS = 1200, FIRST_PAUSE_MS = 2500;
@@ -202,10 +207,10 @@ export class Narrator {
     const { narrator } = storeApi.getState();
     if (!narrator.due.some((d) => d.of === OF_THE_EARTH)) this.waitsSince = 0;
     const greeting = isUnderWay() || this.moveComes() ? '' : this.greeting;
-    const line = greeting ? undefined : narrator.due.find((d) => !this.mustWait(d));
+    const line = greeting ? undefined : inTurn(narrator.due).find((d) => !this.mustWait(d));
     if (greeting) {
       this.greeting = '';
-      this.speak(greeting, GREETING);
+      this.speak({ text: greeting, of: GREETING });
     } else if (line) this.speakOwed(line);
     else if (narrator.due.length > 0 || this.greeting) this.later(this.untilItsLine(), this.next);
   };
@@ -214,22 +219,25 @@ export class Narrator {
     const move = moveOf(line), now = useMove.getState();
     // The crossing's line may come, and may stay, after the view has settled beyond Andromeda.
     const place = move && (now.move === move || (move === 'crossing' && now.left === 'P2')) ? move : undefined;
-    this.speak(wordsOf(line), line.of, ({ due }) => {
+    const begun = { ...line, begun: (line.begun ?? 0) + 1 };
+    this.keep(({ due }) => ({ due: due.map((d) => (d === line ? begun : d)) }));
+    this.speak({ text: wordsOf(line), of: line.of, move: place, ...(givesWay(begun) && { givesWay: true }) }, ({ due }) => {
       // Its move has not come and need not any more.
       if (move && !now.move && this.moveDueSince) putRight();
       if (move) this.moveDueSince = 0;
-      return { due: due.filter((d) => d !== line) };
-    }, place);
+      return { due: due.filter((d) => d !== begun) };
+    });
   }
 
   /** `heard`: what is remembered once all of it has stood long enough. On a move of T6 its
    *  breaths come and it goes at their seconds of the move, elsewhere each breath comes when the
    *  one before can have been read. */
-  private speak(text: string, of: string, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>, move?: MoveName): void {
+  private speak(line: Said, heard?: (memory: NarratorMemory) => Partial<NarratorMemory>): void {
     this.busy = true;
+    const { text, move } = line;
     const breaths = breathsOf(text), times = useMove.getState().move && move ? timesOf(move, onTheWay.still) : undefined;
     const breathe = (n: number): void => {
-      this.show((this.said = { text, of, move, ...(breaths.length > 1 && { breaths: n }) }));
+      this.show((this.said = { ...line, ...(breaths.length > 1 && { breaths: n }) }));
       const breath = breaths[n - 1], goes = times?.goes;
       if (n < breaths.length) {
         this.later(heardMs(breath), () => this.atSecond(times?.line[n], () => breathe(n + 1)));
@@ -353,7 +361,7 @@ export class Narrator {
     if (next < 0) return;
     this.spokeUnasked = true;
     this.quietOne = numbers[next];
-    this.speak(lines[next], QUIET, ({ quiet }) => ({ quiet: [...quiet, numbers[next]] }));
+    this.speak({ text: lines[next], of: QUIET }, ({ quiet }) => ({ quiet: [...quiet, numbers[next]] }));
   };
 
   private keep(change: (memory: NarratorMemory) => Partial<NarratorMemory>): void {

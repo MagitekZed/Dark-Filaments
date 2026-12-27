@@ -50,7 +50,7 @@ describe('purchases', () => {
     const line = first('Dust Lane Density'), text = wordsOf(line);
     expect(onScreen).toEqual({ text, of: line.of });
     wait(heardMs(text) - 100);
-    expect(due()).toEqual([line]);
+    expect(due()).toEqual([{ ...line, begun: 1 }]);
     wait(200);
     expect(due()).toEqual([]);
     expect(onScreen?.text).toBe(text);
@@ -106,6 +106,25 @@ describe('a page nobody sees', () => {
     n.setPresent(true);
     wait(MINUTE);
     expect(heard.slice(1)).toEqual([wordsOf(first('Dust Lane Density')), wordsOf(first('HII Region'))]);
+  });
+
+  it('does not let one line keep all others from one who only ever looks in for some seconds', () => {
+    const n = start(), [long, other] = ['Sagittarius B2', 'HII Region'].map((name) => wordsOf(first(name)));
+    n.setPresent(false);
+    buy('Sagittarius B2');
+    buy('HII Region');
+    for (let visit = 0; visit < 6; visit++) {
+      n.setPresent(true);
+      wait(5000);
+      n.setPresent(false);
+      wait(MINUTE);
+    }
+    expect(heard).toEqual([long, long, long, other, other, other]);
+    // With time enough both are heard, each once.
+    n.setPresent(true);
+    wait(2 * MINUTE);
+    expect(heard.slice(6)).toEqual([long, other]);
+    expect(due()).toEqual([]);
   });
 
   it('speaks what a saved universe still had to say, and stops for another universe', () => {

@@ -200,6 +200,8 @@ export interface Milestone {
 export interface DueLine {
   of: string;
   level: number;
+  /** How often it has been begun and not been heard to the end. */
+  begun?: number;
 }
 
 export interface NarratorMemory {
