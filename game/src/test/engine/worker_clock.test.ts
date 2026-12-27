@@ -93,24 +93,40 @@ describe('what only the hand gives', () => {
     for (const perSec of [2, 8, 40]) {
       const count = got(tapFor(10, perSec));
       expect(count).toBeGreaterThan(9.9);
-      expect(count).toBeLessThan(11.1);
+      // And the one that was kept.
+      expect(count).toBeLessThan(12.1);
       vi.advanceTimersByTime(5000);
     }
   });
 
-  it('does not wait for a later tap when nobody has tapped for a while', () => {
-    vi.advanceTimersByTime(60_000);
-    expect(got(() => { for (let i = 0; i < 5; i++) send({ type: 'CLICK' }); })).toBeCloseTo(1, 3);
+  it('is not lost to a finger that is a little early or late', () => {
+    // Around the engine's own second, so that two taps fall into one of them and none into the next.
+    vi.advanceTimersByTime(500);
+    expect(got(() => {
+      for (let i = 0; i < 100; i++) {
+        const late = 60 * Math.sin(i * i);
+        vi.advanceTimersByTime(500 + late);
+        send({ type: 'CLICK' });
+        vi.advanceTimersByTime(500 - late);
+      }
+    })).toBeCloseTo(100, 3);
   });
 
-  it('is told to the page: free, then used, then free again a second later', () => {
-    vi.advanceTimersByTime(1000);
-    expect(last().handFree).toBe(true);
+  it('is kept for one second at most: after a long pause two quick taps get it, and no third', () => {
+    vi.advanceTimersByTime(60_000);
+    expect(got(() => { for (let i = 0; i < 5; i++) send({ type: 'CLICK' }); })).toBeCloseTo(2, 3);
+  });
+
+  it('is told to the page: for how many taps there is some', () => {
+    vi.advanceTimersByTime(60_000);
+    const told = () => { vi.advanceTimersByTime(250); return last().handFree; };
+    expect(told()).toBe(2);
     send({ type: 'CLICK' });
-    vi.advanceTimersByTime(250);
-    expect(last().handFree).toBe(false);
-    vi.advanceTimersByTime(1000);
-    expect(last().handFree).toBe(true);
+    expect(told()).toBe(1);
+    send({ type: 'CLICK' });
+    expect(told()).toBe(0);
+    vi.advanceTimersByTime(750);
+    expect(told()).toBe(1);
   });
 
   it("counts the auto-clicker's taps as the hand's, also many at once when time runs fast", () => {

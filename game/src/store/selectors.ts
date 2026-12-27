@@ -9,12 +9,12 @@ import type { GameStore } from './index';
 
 // Mass: the engine's own figure plus any taps it has not counted yet (§12.2). A tap
 // shows at once, and a purchase brings the counter down as soon as it is made. The first of
-// them gets what only the hand gives, if no other tap has had it in this second.
+// them get what only the hand gives, as many as the engine says.
 export const selectMass = (s: GameStore): number => {
   if (!s.snapshot) return 0;
   const { mass, mpc, hand, handFree, tapsCounted } = s.snapshot;
   const uncounted = Math.max(0, s.tapsSent - tapsCounted);
-  return mass + uncounted * mpc + (uncounted && handFree ? hand : 0);
+  return mass + uncounted * mpc + Math.min(uncounted, handFree) * hand;
 };
 
 // ZUSTAND v5 GOTCHA (load-bearing for every consumer): selectors that BUILD a

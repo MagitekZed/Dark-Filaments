@@ -128,8 +128,7 @@ export interface EngineSnapshot {
   mpc: number;
   aps: number;
   hand: number; // what a tap adds to mpc once a second (0 without an upgrade for it)
-  handFree: boolean; // whether the next tap gets it
-  handCounted: number; // how many of the taps counted got it
+  handFree: number; // so many of the next taps get it
   open: string[]; // the cards that have come
   currentTier: number;
   consolidation: number;

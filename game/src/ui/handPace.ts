@@ -5,7 +5,7 @@
 // Every tap stands for the time since the one before it, and the pace is the average of that over the last
 // seconds. So it is exact as soon as somebody taps evenly, and it does not go up and down between their
 // taps, as a plain count of the last seconds would. It goes up at once. When the next tap is overdue it
-// sinks, fast at first and then slower, until nothing is left.
+// sinks, softly at both ends, until nothing is left.
 //
 // It counts taps and not mass, so that a purchase shows at once in all of the number.
 
@@ -16,7 +16,9 @@ import type { GameStore } from '../store';
 const PATIENCE = 1.2, BUSY = 0.1;
 /** A finger is no clock. The pace is a round one, and another one only if it is so far off, both in taps a
  *  second, or in seconds for one tap where that is slower. */
-const ROUND = 0.1, OFF = 0.07;
+const ROUND = 0.1, OFF = 0.1;
+/** A step down of less than this part is taken at once. Sinking, it would keep the last digits running. */
+const STEP = 0.05;
 
 const fromOne = (pace: number) => (pace >= 1 ? pace - 1 : 1 - 1 / pace);
 const toPace = (off: number) => (off >= 0 ? 1 + off : 1 / (1 - off));
@@ -32,7 +34,7 @@ interface Stretch {
  *  the game run faster. */
 class Pace {
   private stretches: Stretch[] = [];
-  /** At the last tap it was so high, and goes down to its pace if that is lower. */
+  /** At the last tap it was so high, and goes down to its pace from there. */
   private high = 0;
   private pace = 0;
   private overdue = 0;
@@ -54,7 +56,7 @@ class Pace {
     }
     const is = fromOne(sum / (to - from));
     if (begins || Math.abs(is - fromOne(this.pace)) > OFF) this.pace = toPace(Math.round(is / ROUND) * ROUND);
-    this.high = Math.max(before, this.pace);
+    this.high = before * (1 - STEP) > this.pace ? before : this.pace;
     this.overdue = to + (PATIENCE * (to - from)) / count + BUSY * second;
   }
 
@@ -62,9 +64,11 @@ class Pace {
   at(now: number, lately: number): number {
     const last = this.stretches.at(-1);
     if (!last) return 0;
-    const left = (since: number, t: number) => (1 - Math.min(1, Math.max(0, t - since) / lately)) ** 2;
-    const on = this.pace + (this.high - this.pace) * left(last.to, Math.min(now, this.overdue));
-    return on * left(this.overdue, now);
+    const gone = (since: number, t: number) => Math.min(1, Math.max(0, t - since) / lately);
+    const on = this.pace + (this.high - this.pace) * (1 - gone(last.to, Math.min(now, this.overdue))) ** 2;
+    // A tap that is only a little late is hardly seen to be.
+    const late = gone(this.overdue, now);
+    return on * (1 - late) ** 3 * (1 + 3 * late);
   }
 
   /** From when on it changes, if nobody taps. */
@@ -82,18 +86,17 @@ export interface HandPace {
 }
 export const AT_REST: HandPace = { taps: 0, first: 0 };
 
-/** What it hears of the store. The engine says which taps really got what only the hand gives. */
-export type Heard = Pick<GameStore, 'tapsSent' | 'snapshot' | 'liveSpeed'>;
+/** What it hears of the store. */
+export type Heard = Pick<GameStore, 'tapsSent' | 'liveSpeed'>;
 
 export class HandMeter {
   private readonly taps = new Pace();
   private readonly first = new Pace();
   private sent: number;
-  private counted: number;
-  /** Of the first ones, those shown before the engine has said so. */
-  private ahead = 0;
   private lastTap = -Infinity;
-  private lastFirst = -Infinity;
+  /** The engine's own rule (engine.worker.ts), without its ticks: of what only the hand gives, a tap gets as
+   *  much as seconds have passed unused, one at most, and one of them is kept for a later tap. */
+  private unused = 1;
   /** Seconds of the game that have passed at `heard`. */
   private passed = 0;
   private heard = 0;
@@ -102,10 +105,9 @@ export class HandMeter {
 
   /** `seconds`: so long a tap counts as one of the last. Taps from before do not count. All times given to
    *  it and by it are the player's own, in seconds. */
-  constructor(seconds: number, { tapsSent, snapshot, liveSpeed }: Heard) {
+  constructor(seconds: number, { tapsSent, liveSpeed }: Heard) {
     this.seconds = seconds;
     this.sent = tapsSent;
-    this.counted = snapshot?.handCounted ?? 0;
     this.speed = liveSpeed;
   }
 
@@ -117,34 +119,19 @@ export class HandMeter {
   }
 
   /** Whether there is something new. */
-  hear({ tapsSent, snapshot, liveSpeed }: Heard, at: number): boolean {
-    const now = this.inGame(at);
+  hear({ tapsSent, liveSpeed }: Heard, at: number): boolean {
+    const now = this.inGame(at), taps = tapsSent - this.sent;
     this.passed = now;
     this.heard = at;
     this.speed = liveSpeed;
-    const add = (pace: Pace, taps: number) => pace.add(taps, this.lastTap, this.lately, liveSpeed);
-
-    const taps = tapsSent - this.sent, told = snapshot?.handCounted ?? 0;
-    let first = 0;
-    if (taps > 0) {
-      this.lastTap = now;
-      add(this.taps, taps);
-      // The engine will count it so: it said that the next one gets it, or a second has passed.
-      if ((snapshot?.handFree && !this.ahead) || now - this.lastFirst >= 1) {
-        first = 1;
-        this.ahead++;
-      }
-    }
-    const news = Math.max(0, told - this.counted), known = Math.min(news, this.ahead);
-    this.ahead = snapshot?.tapsCounted === tapsSent ? 0 : this.ahead - known;
-    first += news - known;
     this.sent = tapsSent;
-    this.counted = told;
-    if (first > 0) {
-      add(this.first, first);
-      this.lastFirst = this.lastTap;
-    }
-    return taps > 0 || first > 0;
+    if (taps <= 0) return false;
+    const free = this.unused + now - this.lastTap, first = Math.min(taps, free);
+    this.unused = Math.min(1, free - first);
+    this.lastTap = now;
+    this.taps.add(taps, now, this.lately, liveSpeed);
+    this.first.add(first, now, this.lately, liveSpeed);
+    return true;
   }
 
   at(at: number): HandPace {

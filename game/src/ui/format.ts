@@ -59,12 +59,13 @@ export function fmtRate(n: number, per: string): string {
 }
 
 /** Mass per second, which rises above `floor` while the hand taps. Under 1 it then keeps the decimals that the
- *  floor and one `tap` are written with, so that it does not change its length at every step. */
+ *  floor and one `tap` are written with, so that it does not change its length at every step. So does the
+ *  nothing with which a universe begins. */
 export function fmtLiving(n: number, floor: number, tap: number): string {
   const decimals = Math.max(...[floor, tap].map((x) => rate(x).split('.')[1]?.length ?? 0));
   const small = Number(n.toFixed(decimals));
-  if (n <= floor) return fmtRate(n, 's');
-  return small > 0 && small < 1 ? `${digits(small, decimals)} ${SUN}/s` : fmtRate(small, 's');
+  if (n && n <= floor) return fmtRate(n, 's');
+  return small < 1 ? `${digits(small, decimals)} ${SUN}/s` : fmtRate(small, 's');
 }
 
 /** Automatic taps per second. Only the old row shows them (OldRates.tsx). */

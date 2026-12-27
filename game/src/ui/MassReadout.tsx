@@ -53,7 +53,7 @@ function Rates() {
   const write = (n: number) => fmtLiving(n, floor, tap);
   const shown = plus(row === 'living' ? pace : AT_REST);
   // It keeps the room of all it may be, or the number behind it would go to and fro.
-  const room = [floor, floor && floor + tap, plus(most)].map(write).join('\n');
+  const room = [floor, floor + tap, plus(most)].map(write).join('\n');
 
   return (
     <div className="dfui-stats">

@@ -12,18 +12,25 @@ import { inT6, LITTLE6, MUCH6 } from './t6Arrivals';
 
 const LATELY = 3, WORKER = '../../workers/engine.worker.ts';
 const at = (perSec: number, seconds: number, from = 0) => Array.from({ length: perSec * seconds }, (_, i) => from + i / perSec);
+/** The same by a finger: each pause up to so large a part of it too long or too short. */
+const finger = (perSec: number, seconds: number, part: number) => {
+  const taps = [0];
+  for (let i = 1; taps.at(-1)! < seconds; i++) taps.push(taps.at(-1)! + (1 + part * Math.sin(i * i)) / perSec);
+  return taps;
+};
 
 /** Taps a second as shown, a hundred times a second, where every tap is told at once and none is anything
  *  special. */
 function shown(taps: number[], until: number, lately = LATELY) {
-  const heard: Heard = { tapsSent: 0, snapshot: null, liveSpeed: 1 }, meter = new HandMeter(lately, heard);
-  const all: number[] = [];
+  const heard: Heard = { tapsSent: 0, liveSpeed: 1 }, meter = new HandMeter(lately, heard);
+  const all: number[] = [], first: number[] = [];
   let next = 0;
   for (let t = 0; t <= until; t += 0.01) {
     for (; next < taps.length && taps[next] <= t + 1e-9; next++) meter.hear({ ...heard, tapsSent: next + 1 }, taps[next]);
     all.push(meter.at(t).taps);
+    first.push(meter.at(t).first);
   }
-  return { all, from: (a: number, b = until) => all.slice(Math.round(a * 100), Math.round(b * 100)), meter };
+  return { all, first, from: (a: number, b = until) => all.slice(Math.round(a * 100), Math.round(b * 100)), meter };
 }
 
 describe('how fast the hand taps', () => {
@@ -45,18 +52,20 @@ describe('how fast the hand taps', () => {
       expect(was - pace).toBeLessThan(0.01 * perSec);
       return pace;
     });
-    expect(from(overdue + LATELY / 2)[0]).toBeLessThan(0.26 * perSec);
+    // Softly at first too, so that a tap which is a little late is hardly seen to be.
+    expect(from(overdue + 0.1)[0]).toBeGreaterThan(0.99 * perSec);
+    expect(from(overdue + LATELY / 2)[0]).toBeLessThan(0.32 * perSec);
     expect(Math.max(...from(overdue + LATELY + 0.02))).toBe(0);
   });
 
-  it('a tap never takes it down, however unevenly somebody taps', () => {
+  it('a tap never takes it down by more than one sees, however unevenly somebody taps', () => {
     const gaps = [0.3, 2.1, 0.2, 0.2, 1.4, 1, 2.9, 0.1, 3.3, 0.8, 0.9, 1.6, 7, 0.5];
     let t = 0;
-    const taps = gaps.map((gap) => (t += gap)), heard: Heard = { tapsSent: 0, snapshot: null, liveSpeed: 1 }, meter = new HandMeter(LATELY, heard);
+    const taps = gaps.map((gap) => (t += gap)), heard: Heard = { tapsSent: 0, liveSpeed: 1 }, meter = new HandMeter(LATELY, heard);
     taps.forEach((now, i) => {
       const before = meter.at(now).taps;
       meter.hear({ ...heard, tapsSent: i + 1 }, now);
-      expect(meter.at(now).taps).toBeGreaterThanOrEqual(before);
+      expect(meter.at(now).taps).toBeGreaterThanOrEqual(0.95 * before);
       expect(meter.at(now).taps).toBeGreaterThan(0.3);
     });
   });
@@ -65,6 +74,17 @@ describe('how fast the hand taps', () => {
     // Up to a twentieth of a second early or late.
     const { from } = shown(at(1, 60).map((t, i) => t + 0.05 * Math.sin(i * 7.3)), 60);
     expect(new Set(from(0.1, 59)).size).toBe(1);
+  });
+
+  it.each([1.1, 1.3, 1.5, 2, 5])('at %f a second by a finger every second has its tap, and what only the hand gives stands still', (perSec) => {
+    const { first } = shown(finger(perSec, 60, 0.2), 60);
+    for (const share of first) expect(share).toBeCloseTo(1, 3);
+  });
+
+  it('at five a second by a finger the last digits do not run: it changes with a tap at most, and not with every one', () => {
+    const { from } = shown(finger(5, 60, 0.2), 60), after = from(5, 59);
+    expect(after.filter((pace, i) => i && pace !== after[i - 1]).length / 54).toBeLessThan(2);
+    for (const pace of after) expect(Math.abs(pace - 5)).toBeLessThan(0.6);
   });
 
   it('says from when on it changes, and does not change before', () => {
@@ -80,7 +100,7 @@ describe('how fast the hand taps', () => {
 describe('beside what really arrives', () => {
   let last: EngineSnapshot;
   let scope: { postMessage: (m: WorkerMessage) => void; onmessage: (ev: { data: Action }) => void };
-  let store: Heard, meter: HandMeter;
+  let store: Pick<GameStore, 'tapsSent' | 'liveSpeed' | 'snapshot'>, meter: HandMeter;
   const now = () => Date.now() / 1000;
   const start = async (state: ReturnType<typeof inT6>) => {
     vi.useFakeTimers({ now: 1_800_000_000_000 });
@@ -90,7 +110,6 @@ describe('beside what really arrives', () => {
       if (m.type !== 'SNAPSHOT') return;
       last = m.snapshot;
       store = { ...store, snapshot: last };
-      meter?.hear(store, now());
     };
     vi.stubGlobal('self', scope);
     await import(/* @vite-ignore */ WORKER);
@@ -160,6 +179,23 @@ describe('beside what really arrives', () => {
       expect((all[0] - floor) / (came - floor)).toBeGreaterThan(0.95);
       expect((all[0] - floor) / (came - floor)).toBeLessThan(1.05);
       expect(Math.min(...all)).toBeGreaterThanOrEqual(floor);
+    });
+
+  // Also groups of quick taps, of which two at most find a second that is still unused.
+  it.each([['1 a second', finger(1, 80, 0.2)], ['1.2 a second', finger(1.2, 80, 0.2)], ['3 a second', finger(3, 80, 0.2)],
+    ['two at once every other second', at(0.5, 80).flatMap((t) => [t, t + 0.2])]] as const)(
+    '%s by a finger: the number says what comes in', async (_, taps) => {
+      await start(reached(9));
+      const floor = says(), { mass, tickCount } = last, begun = now();
+      let sum = 0, times = 0;
+      for (const [i, t] of taps.entries()) {
+        for (; now() - begun < t - 0.025; times++) { vi.advanceTimersByTime(50); sum += says() - floor; }
+        if (i) tap();
+      }
+      vi.advanceTimersByTime(250);
+      const came = (last.mass - mass) / (last.tickCount - tickCount) - floor;
+      expect(sum / times / came).toBeGreaterThan(0.93);
+      expect(sum / times / came).toBeLessThan(1.07);
     });
 
   it('at any speed of the dev panel, the auto-clicker brings as much a second', async () => {

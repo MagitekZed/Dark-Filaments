@@ -43,13 +43,13 @@ describe('the mass counter', () => {
     const s = inT6(MUCH6), t6 = activeUpgradesFor(6);
     s.levels['Local Group Coupling'] = 9;
     const { mpc, hand } = computeLiveRates(s, t6, DEFAULT_PARAMS);
-    const seen = (handFree: boolean, uncounted: number) => selectMass({
+    const seen = (handFree: number, uncounted: number) => selectMass({
       snapshot: deriveSnapshot(s, t6, DEFAULT_PARAMS, 1, false, null, null, null, 0, handFree), tapsSent: uncounted,
     } as GameStore) - s.mass;
-    expect([seen(true, 0), seen(false, 0)]).toEqual([0, 0]);
-    expect(seen(true, 1) / (mpc + hand)).toBeCloseTo(1, 6);
-    expect(seen(true, 5) / (5 * mpc + hand)).toBeCloseTo(1, 6);
-    expect(seen(false, 5) / (5 * mpc)).toBeCloseTo(1, 6);
+    expect([seen(2, 0), seen(0, 0)]).toEqual([0, 0]);
+    expect(seen(2, 1) / (mpc + hand)).toBeCloseTo(1, 6);
+    expect(seen(1, 5) / (5 * mpc + hand)).toBeCloseTo(1, 6);
+    expect(seen(0, 5) / (5 * mpc)).toBeCloseTo(1, 6);
   });
 
   it('comes down when mass is spent, however much was tapped', () => {

@@ -63,12 +63,11 @@ interface Runtime {
   seq: number;
   // Taps received since the worker started. Survives INIT: the client's own count does.
   tapsCounted: number;
-  // So many of them got what only the hand gives.
-  handCounted: number;
-  // Seconds since the last tap. What only the hand gives goes to one tap a second. A finger
-  // sends each tap by itself; the dev's auto-clicker sends several seconds' at once when time
-  // runs fast, and then as many of them get it.
-  sinceTap: number;
+  // Seconds in which nobody has got yet what only the hand gives. That goes to one tap a second.
+  // One such second is kept for a later tap: a finger is no clock, and with two taps in one second
+  // and none in the next it would lose a share. A finger sends each tap by itself; the dev's
+  // auto-clicker sends several seconds' at once when time runs fast, and as many of them get it.
+  unused: number;
   // One-shot snapshot riders, cleared after the next snapshot post.
   recentPurchase: { name: string; tier: number; level: number } | null;
   recentTierUp: { fromTier: number; toTier: number } | null;
@@ -92,8 +91,7 @@ const rt: Runtime = {
   paused: false,
   seq: 0,
   tapsCounted: 0,
-  handCounted: 0,
-  sinceTap: 1,
+  unused: 1,
   recentPurchase: null,
   recentTierUp: null,
   offlineReturn: null,
@@ -114,7 +112,7 @@ function postSnapshot(): void {
   rt.seq += 1;
   const snap = deriveSnapshot(
     rt.state, rt.activeUpgrades, rt.params, rt.seq, rt.paused,
-    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted, rt.sinceTap > 0, rt.handCounted,
+    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted, Math.min(2, rt.unused),
   );
   post({ type: 'SNAPSHOT', snapshot: snap });
   // Clear one-shot riders once they have ridden out on a snapshot.
@@ -173,7 +171,7 @@ function catchUp(): void {
   rt.nextTickAt = Math.min(rt.nextTickAt, now + rt.coreIntervalMs);
   const due = Math.floor((now - rt.nextTickAt) / rt.coreIntervalMs) + 1;
   rt.nextTickAt += due * rt.coreIntervalMs;
-  rt.sinceTap += due;
+  rt.unused += due;
   if (due > MAX_LIVE_TICKS) {
     const { tickCount, mass } = rt.state;
     applyTick(rt.state, rt.activeUpgrades, rt.params, Math.min(due, MAX_OFFLINE_SEC));
@@ -245,10 +243,9 @@ function handleAction(action: Action): void {
     }
     case 'CLICK': {
       const count = action.count != null && action.count > 0 ? action.count : 1;
-      const handTaps = Math.min(count, rt.sinceTap);
+      const handTaps = Math.min(count, rt.unused);
       applyClick(rt.state, rt.activeUpgrades, rt.params, count, handTaps);
-      rt.handCounted += handTaps;
-      rt.sinceTap = 0;
+      rt.unused = Math.min(1, rt.unused - handTaps);
       rt.tapsCounted += count;
       // No immediate snapshot — clicks are reflected optimistically on the main
       // thread; the next ~4 Hz snapshot reconciles. Posting per-click would
