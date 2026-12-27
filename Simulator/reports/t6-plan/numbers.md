@@ -4,6 +4,8 @@ Written 2026-12-25 for the lead and the owner. All players here are simulated; n
 
 *Needed only* buys what the next tier needs, *everything* also buys the extras. Three visits a day of 15 minutes, at about 8, 14 and 21 o'clock, unless it says otherwise. The exact numbers are in `slate.json`. The code and the simulator lie beside this file, in `engine/` and `simulator/`.
 
+> **2026-12-26:** T4's HII Region has other numbers since this was written, and the players in `simulator/arrivals.json` have played T1 to T5 again with them. The four main kinds now take 114 / 121 h (needed only) and 92 / 94 h (everything), with the crossing after 91 / 96 and 28 / 28 h. Nobody gets stuck. The tables below are the older ones.
+
 ## 0. What changed on 25 December 2026
 
 - **Tidal Streams wait for Andromeda.** Their line is false before it. Those who buy extras first now have 37 h at the top instead of 11.
