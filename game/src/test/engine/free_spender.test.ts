@@ -123,6 +123,26 @@ describe('T5 with everything bought', () => {
     });
 });
 
+// A card does not say how many levels there are. So nobody may lose much by stopping early:
+// everything else bought, a third fewer levels of one card, and what comes in at the end of its tier.
+describe('a player who stops a card at two thirds, not knowing that there is more', () => {
+  const income = (tier: number, levels: Record<string, number>) => {
+    const s = inT5({ mass: 0, levels }, tier);
+    const { mps, mpc, aps } = computeLiveRates(s, activeUpgradesFor(tier), P);
+    return mps + aps * mpc;
+  };
+  // Cards with 99 levels have no end one could reach.
+  const all = (tier: number) => Object.fromEntries(
+    UPGRADES.filter((u) => u.tier <= tier).map((u) => [u.name, u.maxLevels === 99 ? 25 : u.maxLevels]));
+  const ending = UPGRADES.filter((u) => u.tier > 1 && u.maxLevels > 2 && u.maxLevels < 99 && !u.consolidation);
+
+  it.each(ending.map((u) => [u.name, u] as const))('%s: keeps about half of the income or more', (_, u) => {
+    const levels = all(u.tier);
+    const early = { ...levels, [u.name]: Math.round((u.maxLevels * 2) / 3) };
+    expect(income(u.tier, levels) / income(u.tier, early)).toBeLessThan(2.2);
+  });
+});
+
 describe('a save with more levels than can be owned now', () => {
   const rates = (s: EngineState) => computeLiveRates(s, activeUpgradesFor(s.currentTier), P);
   const FULL = Object.fromEntries(UPGRADES.filter((u) => u.tier === 3).map((u) => [u.name, u.maxLevels]));

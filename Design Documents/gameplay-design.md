@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.14 · Last updated 2026-12-26**
+**Version 0.15 · Last updated 2026-12-26**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 
 ## Changelog
 
-- **0.14 (current)** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. No numbers changed.
+- **0.15 (current)** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
+- **0.14** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. No numbers changed.
 - **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 - **0.12** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
 - **0.11** — 2026-12-25: the old notes on T6 point to its new plan. No numbers changed.
@@ -397,10 +398,10 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
 | 1 | **Dust Lane Density** | passive +Mass/sec | 150,000 | 1.135 | 30 | `baseMps: 80, selfMps: 1.12` | Synergy provider B: × HII Region 1.06/lvl. *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.* |
-| 2 | **HII Region** | passive +Mass/sec | 240,000 | 1.135 | 75 | `baseMps: 120, selfMps: 1.12` | Glow effect; receives synergies B (within-tier from DLD) and D (cross-tier from Local Bubble). *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
+| 2 | **HII Region** | passive +Mass/sec | 30,000,000 | 1.07 | 75 | `addMps: 800, selfMps: 1.016` | Glow effect; receives synergies B and C (within-tier from DLD and High-Velocity Cloud) and D (cross-tier from Local Bubble). The first level is dear, so it comes after the first dust lanes: in the second visit for whoever has much, in the third for whoever has little. *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
 | 3 | **Proper Motion** | click +Mass/click | 450,000 | 1.34 | 99 | `addMpc: 160` | Receives synergy A (Sagittarius B2 ×1.5 flat). *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.* |
 | 4 | **Spiral Density Wave** | APS (autoclicker) | 600,000 | 1.42 | 99 | `addAps: 2.00` | First T4 APS. *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.* |
-| 5 | **High-Velocity Cloud** | APS (autoclicker), **completionist** | 3,000,000,000 | 2.05 | 5 | `addAps: 4.00` | Synergy provider C: × Dust Lane Density 1.10/lvl (cross-stat). Second APS family in T4 (completionist). **The biggest Comp-vs-Threshold lever in the slate** — its 3B mass commit and 5-level grind carry most of the path-split weight. *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.* |
+| 5 | **High-Velocity Cloud** | APS (autoclicker), **completionist** | 3,000,000,000 | 2.05 | 5 | `addAps: 4.00` | Synergy provider C: × HII Region 1.15/lvl (cross-stat): clouds like this one bring the disk fresh gas for new stars. Second APS family in T4 (completionist). **The biggest Comp-vs-Threshold lever in the slate** — its 3B mass commit and 5-level grind carry most of the path-split weight. *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.* |
 
 **One-shots (4) in order:**
 
@@ -419,32 +420,45 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 |---|---|---|---|---|
 | A | **Sagittarius B2** (T4 one-shot) | **Proper Motion** (T4 stackable) | × 1.5 flat | Within-tier: flat one-shot → click stackable (mirrors T2 Binary Partner → Microlensing) |
 | B | **Dust Lane Density** (T4 stackable) | **HII Region** (T4 stackable) | × 1.06 per level | Within-tier: stackable per-level same-family (both passive Mps; mirrors T2 Roche Lobe → Local Bubble shape) |
-| C | **High-Velocity Cloud** (T4 completionist stackable) | **Dust Lane Density** (T4 stackable) | × 1.10 per level | Within-tier: stackable cross-stat (APS provider → passive target; mirrors T2 Brown Dwarf → Roche Lobe completionist-extension role) |
+| C | **High-Velocity Cloud** (T4 completionist stackable) | **HII Region** (T4 stackable; until 2026-12-26 Dust Lane Density, × 1.10) | × 1.15 per level | Within-tier: stackable cross-stat (APS provider → passive target; mirrors T2 Brown Dwarf → Roche Lobe completionist-extension role) |
 | **D** | **Local Bubble** (T2 stackable) | **HII Region** (T4 stackable) | × (1 + 0.04 × levels_of_Local_Bubble) — additive kind | **Cross-tier — first cross-tier synergy in the game** (spans T2 → T4; pre-renumber it was T2 → T3 across one tier). Felt encoding of "stats carry over between tiers." Encoded with `kind: "additive"` (engine extension to support `1 + addPerLvl × N` in addition to the existing multiplicative `m^N`). Physics verified per Zucker 2022 (Local Bubble swept the local ISM — its cavity boundary continues to shape star-forming regions at galactic-arm scale tens of Myr later); science-director Phase 1 cleared the two-tier span as physically honest. Used sparingly going forward — not propagated to every tier automatically. |
 | **E** | **Active Nucleus** (T4 transition gate) | **Sagittarius A*** (T5 one-shot) | × 1.5 flat (multiplicative on Sgr A*'s `baseMps`) | **Cross-tier outbound — declared on the T4 provider, target lands in T5.** Resolves via the existing `synergyMult` provider-list path (no engine extension). Fires unconditionally once T5 is active since Active Nucleus is the T4→T5 transition gate (non-completionist). |
 
-**Magnitude band:** T4 stackable flats sit at ~50–60× T2's first-stackable scale (DLD `baseMps: 80` × `selfMps: 1.12` vs T2 SK `baseMps: 2` × `selfMps: 1.115`; ramped output at typical play levels lands in the band). Stackable `initCost` opens in the 150K–600K Mass range; HVC (completionist stackable) sits ~10⁴× the entry stackable to keep its 5-level grind weighty against late-T4 carry-amplified income.
+**Magnitude band:** T4 stackable flats sit at ~50–60× T2's first-stackable scale (DLD `baseMps: 80` × `selfMps: 1.12` vs T2 SK `baseMps: 2` × `selfMps: 1.115`; ramped output at typical play levels lands in the band). Stackable `initCost` opens in the 150K–600K Mass range, HII Region at 30M; HVC (completionist stackable) sits ~10⁴× the entry stackable to keep its 5-level grind weighty against late-T4 carry-amplified income.
 
 **Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (tight only at T6, T10 and T11; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
 
-#### Calibration outcomes (prices of iter #9, 2026-05-14; results with Dust Lane Density at most 30 levels and HII Region 75, 2026-12-24)
+#### Calibration outcomes (prices of iter #9, 2026-05-14; HII Region and what High-Velocity Cloud strengthens, 2026-12-26)
 
-**Calendar targets — all 4 engaged primary pairings inside their band** (median of 100 runs; without the two limits: 29, 34, 30 and 33 h):
+**Calendar targets — all 4 engaged primary pairings inside their band** (median of 100 runs; before 2026-12-26: 30.2, 36.0, 29.9 and 33.2 h):
 
 | Pairing | T4 calendar p50 | Target | Drift |
 |---|---|---|---|
-| p1 engaged × comp-hoarder | 30.2 h | 24-48h Engaged Comp | -16.1% |
-| p2 engaged × comp-rusher  | 36.0 h | 24-48h Engaged Comp |  +0.1% |
+| p1 engaged × comp-hoarder | 30.6 h | 24-48h Engaged Comp | -15.0% |
+| p2 engaged × comp-rusher  | 35.3 h | 24-48h Engaged Comp |  -1.9% |
 | p3 engaged × thr-hoarder  | 29.9 h | 24-36h Engaged Thr  |  -0.3% |
-| p4 engaged × thr-rusher   | 33.2 h | 24-36h Engaged Thr  | +10.5% |
+| p4 engaged × thr-rusher   | 29.5 h | 24-36h Engaged Thr  |  -1.7% |
 
-0% DNF across all 4 primary pairings.
+0% DNF across all 4 primary pairings. The medians move by two or three hours with the times of the visits; over 300 runs they are 31.8, 35.3, 30.3 and 31.1 h (before: 30.2, 37.4, 30.0 and 33.0).
+
+**Stopping a card early costs little.** A card does not say how many levels it has, and the owner stopped HII Region at 50 of 75 without knowing that there were more. Until 2026-12-26 each of its levels made all of them 12% stronger and cost 13.5% more, 75 times over, so level 70 paid for itself as fast as level 10 and the last third brought nine tenths of what T4 gives. Now the levels add up almost evenly. In return the first one costs 30 million instead of 240,000, because the same strength from the start would cut T4 to half its length. High-Velocity Cloud strengthens HII Region, so that whoever buys everything still takes enough along into T5. Tried and left: dearer growth alone (T4 takes 42 to 47 h for those who buy everything, and stopping early still costs 2.4 days), 60 or 45 levels (still 2.0 and 1.8 days), the same even levels from 240,000 on (T4 in 6 to 17 h), new numbers for HII Region alone (T4 only 28 h for those who buy what is needed, T5 9 hours longer for everything).
+
+| Left out, everything else bought | T1 to T6 without a break take longer by | Income at the end of T4 |
+|---|---|---|
+| HII Region 51 to 75, before | 2.8 days | 1/9.6 |
+| **HII Region 51 to 75, now** | **0.7 days** | **1/2.1** |
+| Dust Lane Density 21 to 30 | 0.8 days | 1/1.7 |
+| High-Velocity Cloud 4 and 5 | 0.25 days | 1/1.3 |
+
+With three visits a day of 15 minutes, whoever buys everything but stops HII Region at 50 leaves T6 0.7 days later than with all 75 (before: 3.0), and at 38 a day later (before: 4.1). `game/src/test/engine/free_spender.test.ts` makes sure, for every card whose levels end, that about half of the income or more stays without the last third.
+
+**Players who buy whatever is lit** take longer in T4 than before: always the cheapest card 32 h instead of 22, always the first lit card 41 instead of 28, at random 26 instead of 25. Nobody gets stuck.
 
 **Reading B mass anchors:**
-- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.9–5.5×10¹⁰ M☉** — ~2× the 10¹⁰ named scale; within ±0.5 dex of the Reading B target. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶⁵.
-- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.9–3.2×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
+- **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.0–4.3×10¹⁰ M☉** — ~4× the 10¹⁰ named scale. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶.
+- **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.3–2.7×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
 
-**Mass-band ratios across pairings: 2.5–3.2× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
+**Mass-band ratios across pairings (before 2026-12-26): 2.5–3.2× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
 
 **Comp-vs-Threshold gap (informational only under CD-2/NEW-1):** -4% cumulative for T2 to T4 on the hoarder pairings (p1 vs p3), +8% on the rusher pairings (p2 vs p4). Negligible at T4 under the loose-pre-peak reframe.
 
@@ -515,7 +529,7 @@ Hot Coronal Halo stands alone.
 
 **Scale.** The Milky Way with its dark halo weighs about 10¹² M☉, and Dark Matter Halo costs 1.5×10¹². The line can only be filled with a mass of that order in hand. Everything else is priced below it, except Hot Coronal Halo and Satellite Galaxies, which come after it for most players, like Globular Cluster and High-Velocity Cloud in T4.
 
-**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 35 levels each bound that. Until 2026-12-26 it was 45, and Satellite Galaxies cost twice as much. T5 now ends quieter, so that whoever buys everything does not rush through T6; T5 itself takes about as long as before: 74 and 78 hours for the two who buy everything, 55 and 56 for the two who buy only what is needed. The table below is from before that. Galactic Coupling ends at 25 and Galactic Fountain at 20.
+**Limits.** Galactic Rotation and Stellar Halo strengthen each other and would pay back more than their price grows; 35 levels each bound that. Until 2026-12-26 it was 45, and Satellite Galaxies cost twice as much. T5 now ends quieter, so that whoever buys everything does not rush through T6; T5 itself takes about as long as before: 74 and 78 hours for the two who buy everything, 55 and 56 for the two who buy only what is needed. With HII Region's new numbers, since the same day, it is 77 and 83, 58 and 56: whoever buys everything brings 1.1 to 1.2×10⁷ a second from T4 instead of 1.6 to 2.2. The table below is from before both. Galactic Coupling ends at 25 and Galactic Fountain at 20.
 
 **What decides the length is what a player brings from T4.** Until 2026-12-24 Subhalo also multiplied what T4 gives, as soon as the player entered T5, and the rate jumped at the tier-up: 16-fold for the median player who bought only what was needed, 104-fold for one who bought everything. Now it multiplies only what T1 to T3 give, and the rate stays as it was. (The rise on entering T4 has the same cause and stays: what T3 gives comes under Subhalo there, and T4 is tuned with it.) Since the same day Dust Lane Density and HII Region end at 30 and 75 levels in T4, because a free spender drove them to 10¹⁰ a second. The middle of every kind of player now arrives with 10⁶ to 4×10⁷ a second.
 
@@ -588,15 +602,15 @@ There is another like us. Our galaxy hangs small and whole across from Andromeda
 
 **Scale.** Andromeda costs 5×10¹² M☉, the upper end of what is measured for the whole group, and is the dearest thing anybody needs. Every extra costs more than that.
 
-Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher:
+Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher, with HII Region's numbers of 2026-12-26:
 
 | | Only what is needed | Everything |
 |---|---|---|
-| Hours in T6 | 115 / 121 | 90 / 90 |
-| Andromeda after | 89 / 97 h | 26 / 28 h |
-| Left after Andromeda | 24 / 24 h | 63 / 64 h |
-| Leaves T6 on day | 10.3 / 10.4 | 9.4 / 10.4 |
-| Highest mass | 9.8 / 9.4 trillion | 25 / 26 trillion |
+| Hours in T6 | 114 / 121 | 92 / 94 |
+| Andromeda after | 91 / 96 h | 28 / 28 h |
+| Left after Andromeda | 24 / 24 h | 65 / 66 h |
+| Leaves T6 on day | 10.3 / 10.3 | 9.9 / 10.4 |
+| Highest mass | 9.2 / 9.0 trillion | 25 / 25 trillion |
 
 **About even** means here that both ways leave T6 on about the same day of the game. The targets are 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 

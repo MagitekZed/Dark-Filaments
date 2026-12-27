@@ -141,7 +141,7 @@ T4 introduces AC/sec (autoclicker) income channels for the first time, so the AC
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec +/lvl | M/sec ×self | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Dust Lane Density   |       150,000 | 1.135 | **30** | 0.00  | **80.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
-| 2 | HII Region          |       240,000 | 1.135 | **75** | 0.00  | **120.000** | 0.000 | **1.120** |  0.000 | 0.000 | 1.000 | 1.000 | No |
+| 2 | HII Region          |    30,000,000 | 1.07  | **75** | 0.00  |  0.000 | **800.000** | **1.016** |  0.000 | 0.000 | 1.000 | 1.000 | No |
 | 3 | Proper Motion       |       450,000 | 1.34  | 99 | 0.00  |  0.000 | 0.000 | 1.000 | **160.000** | 0.000 | 1.000 | 1.000 | No |
 | 4 | Spiral Density Wave |       600,000 | 1.42  | 99 | 0.00  |  0.000 | 0.000 | 1.000 |  0.000 | **2.000** | 1.000 | 1.000 | No |
 | 5 | High-Velocity Cloud |   3,000,000,000 | 2.05  |  5 | 0.00  |  0.000 | 0.000 | 1.000 |  0.000 | **4.000** | 1.000 | 1.000 | **Yes** |
@@ -157,20 +157,22 @@ T4 introduces AC/sec (autoclicker) income channels for the first time, so the AC
 **Synergies (4 within-tier + 1 cross-tier outbound = 5 total):**
 - A: Sagittarius B2 → Proper Motion ×1.5 flat (one-shot → click stackable)
 - B: Dust Lane Density → HII Region ×1.06/lvl (regular passive → regular passive)
-- C: High-Velocity Cloud → Dust Lane Density ×1.10/lvl (completionist APS → regular passive, cross-stat)
+- C: High-Velocity Cloud → HII Region ×1.15/lvl (completionist APS → regular passive, cross-stat; until 2026-12-26 → Dust Lane Density ×1.10/lvl)
 - D: Local Bubble (T2) → HII Region ×(1 + 0.04 × LB_level) additive (cross-tier; spans T2 → T4; first cross-tier synergy in the game; physics verified per Zucker 2022, science-director Phase 1)
 - E (cross-tier outbound to T5): Active Nucleus → Sagittarius A* (T5) ×1.5 flat (one-shot → one-shot; resolves via existing `synergyMult` provider-list path)
 
-**Calibration outcomes (engaged primary pairings, median of 100 runs, with the limits of 2026-12-24):**
+**HII Region has new numbers since 2026-12-26.** It was 240,000 / 1.135 / base 120 / ×1.12: each level made all of them 12% stronger, and the last 25 of 75 brought nine tenths of T4's income, though a card does not say how many levels there are. Now its levels add up almost evenly (n × 800 × 1.016^(n−1)) and the first one is dearer. Why, and what else was tried: gameplay-design.md §3, Tier 4. **The simulated buyers now see that Dust Lane Density strengthens HII Region,** because `stackableVpc` counts such a gift only for a target with `addMps`, `addMpc` or `addAps`, and HII Region had none of them. They buy all 30 dust levels now; before, the two threshold buyers stopped at 17 and 9. With the old numbers and that knowledge they would have needed 25.6 / 29.4 / 24.6 / 24.9 h for T4 (300 runs).
+
+**Calibration outcomes (engaged primary pairings, median of 100 runs, numbers of 2026-12-26):**
 
 | Pairing | Mode | T4 dur p50 | T4 band | Drift | Mass p50 | Ratio |
 |---|---|---|---|---|---|---|
-| p1 engaged × comp-hoarder | Comp | 30.2 h | 24-48 h | -16.1% | 3.22e+11 | 3.2× above-band |
-| p2 engaged × comp-rusher | Comp | 36.0 h | 24-48 h | +0.1% | 2.92e+11 | 2.9× above-band |
-| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 5.53e+10 | 2.8× above-band |
-| p4 engaged × thr-rusher | Thr | 33.2 h | 24-36 h | +10.5% | 4.92e+10 | 2.5× above-band |
+| p1 engaged × comp-hoarder | Comp | 30.6 h | 24-48 h | -15.0% | 2.3e+11 | 2.3× |
+| p2 engaged × comp-rusher | Comp | 35.3 h | 24-48 h | -1.9% | 2.7e+11 | 2.7× |
+| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 4.3e+10 | 2.2× |
+| p4 engaged × thr-rusher | Thr | 29.5 h | 24-36 h | -1.7% | 4.0e+10 | 2.0× |
 
-Bot reference: T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Reading B target 10¹⁰ named scale; Comp 5× named acceptable per CD-2/NEW-1 — pre-peak Comp overshoot 2-3× expected, T4 lands 5× because mass commit from HVC + GC + AN is ~30× Thr's commit).
+Bot reference (older numbers): T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Reading B target 10¹⁰ named scale; Comp 5× named acceptable per CD-2/NEW-1 — pre-peak Comp overshoot 2-3× expected, T4 lands 5× because mass commit from HVC + GC + AN is ~30× Thr's commit).
 
 Comp-vs-Thr T4 calendar gap (informational only under CD-2/NEW-1 loose pre-peak): p1 vs p3 cumulative for T2 to T4 -4%; p2 vs p4 +8%.
 
@@ -197,7 +199,7 @@ New numbers for the present scale of mass. The Milky Way with its dark halo weig
 
 **Hot Coronal Halo** is the first upgrade that raises two channels (`allMps` and `allMpc`). Automatic pulls are worth one `mpc` each, so it raises all income by a fifth.
 
-**On 2026-12-26** Galactic Rotation and Stellar Halo went from 45 to 35 levels and Satellite Galaxies from 6 to 3 trillion, so that T5 ends quieter and T6 lasts. The median hours are then 74, 78, 55 and 56 for p1 to p4.
+**On 2026-12-26** Galactic Rotation and Stellar Halo went from 45 to 35 levels and Satellite Galaxies from 6 to 3 trillion, so that T5 ends quieter and T6 lasts. The median hours were then 74, 78, 55 and 56 for p1 to p4 (60 runs), and 77, 83, 58 and 56 with HII Region's new numbers of the same day.
 
 **Results before that** (engaged pairings, 100 runs, hours p10 / p50 / p90): p1 58 / 72 / 88, p2 61 / 75 / 105, p3 38 / 61 / 77, p4 31 / 58 / 78, none unfinished. Threshold peak 2×10¹² M☉, Completion 3×10¹³. Since 2026-12-24 Dust Lane Density and HII Region end at 30 and 75 levels, which hardly changes T4 for these four buyers, and Subhalo multiplies only what T1 to T3 give: `shareInCarry` in `runner.js` divides what later tiers put into `carryMps` by its factor before `computeRates` multiplies. T1 to T4 are not changed by that. All players tried and their hours: gameplay-design.md §3, Tier 5.
 
@@ -230,7 +232,7 @@ Andromeda costs what the whole group weighs at most, 5×10¹² M☉, and is the 
 
 **Synergies:** none. Council of Giants gets one to a card of T7 when T7 is planned.
 
-**Results** (60 runs a kind, three visits a day, median hours, hoarder / rusher): completion 90 / 90, threshold 115 / 121. Andromeda after 26 / 28 and 89 / 97. Targets in `profiles.js`: 3.5 to 4 and 4 to 5 days.
+**Results** (60 runs a kind, three visits a day, median hours, hoarder / rusher): completion 92 / 94, threshold 114 / 121. Andromeda after 28 / 28 and 91 / 96. Targets in `profiles.js`: 3.5 to 4 and 4 to 5 days.
 
 **The playtest page (`src/ui/playtest.js`) knows none of the new fields:** it shows and sells every card from the start, and its tap has no bonus for the hand. It also hands on to the next tier through `computeCarryover`, which does not know the bonuses of earlier tiers. T6 is played in the game. If the page is ever to play T6 and T7, it needs `isOpen`, `hand` and `composeCarryChain`.
 
@@ -250,7 +252,7 @@ A new effect type at T1 — owned upgrades can multiply the *self-contribution* 
 | **Brown Dwarf (T2)** | **Subhalo (T3)** | **+0.03/lvl** | **stackable per-level (additive — `kind: "additive"`)** | **Second cross-tier synergy in the game** (locked Step D iter #10, 2026-05-13). β_C = 0.03 user-ratified. Voice-coherent: BD is T2's unlit-mass upgrade, Subhalo is its named follow-on at the next mass scale. |
 | Sagittarius B2 (T4) | Proper Motion (T4) | **1.5×** | flat one-shot | Mirrors BP→Microlensing pattern. *(Was T3 pre-renumber.)* |
 | Dust Lane Density (T4) | HII Region (T4) | **1.06/lvl** | stackable per-level (multiplicative) | Both passive Mps. *(Was T3 pre-renumber.)* |
-| High-Velocity Cloud (T4) | Dust Lane Density (T4) | **1.10/lvl** | stackable cross-stat (multiplicative) | T4 completionist APS provider → passive target. *(Was T3 pre-renumber.)* |
+| High-Velocity Cloud (T4) | HII Region (T4) | **1.15/lvl** | stackable cross-stat (multiplicative) | T4 completionist APS provider → passive target. *(Until 2026-12-26: Dust Lane Density, 1.10/lvl.)* |
 | **Local Bubble (T2)** | **HII Region (T4)** | **+0.04/lvl** | **stackable per-level (additive — `kind: "additive"`)** | **First cross-tier synergy in the game** (pre-renumber: T2 LB → T3 HII Region). Resolves as `1 + 0.04 × levels_of_Local_Bubble`. |
 | Active Nucleus (T4) | Sagittarius A* (T5) | **1.5×** | flat one-shot (cross-tier) | Cross-tier one-shot → one-shot; resolves via `synergyMult` provider-list. *(Was T3 → T4 pre-renumber.)* |
 
