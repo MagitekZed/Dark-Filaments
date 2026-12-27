@@ -4,7 +4,7 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.13 · Last updated 2026-12-26**
+**Version 0.14 · Last updated 2026-12-26**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 

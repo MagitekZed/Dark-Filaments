@@ -305,7 +305,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - The arrival is a new kind of move. `nestedMove.ts` makes one even move of nine seconds between two scenes; this one goes out, waits, goes on, and draws T5 and T6 in one space. It needs an entry `5->6` in `nestings.ts` and the move from `ways.ts`, which the progress line follows between seconds 32 and 46.
 - Our galaxy as each player left it in T5, with its bent light and its hot halo, small. The trial always shows it complete and lets those two fade.
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.
-- **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5 on the computer it was made on. If a phone is too slow, only the sharpness goes down; nothing is left out.
+- **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5. Since 2026-12-26 that is less than T4 or T5 took before, on a small graphics chip ([engineering plan](engineering-plan-scaffold-v0.1.md) §3); a real phone is still to be tried. If one is too slow, only the sharpness goes down, step by step; nothing is left out.
 - Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. (Measured and held back on 2026-12-26, §2.)
 - The end of the tier: a full line, silence and no button until T7 exists, as in T5 today.
 - The dev panel starts both moves at any time.
