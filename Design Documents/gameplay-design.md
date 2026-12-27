@@ -122,6 +122,8 @@ Total active engagement at the Engaged profile: ~25-30 hours across the Completi
 
 **Both ways to play are right.** That buying everything becomes the faster way is meant; it is not a mistake to tune away.
 
+**Patient tapping makes the game a little shorter:** 2 to 5 percent for about 25 minutes of it a day, 10 to 15 percent for two hours. Whoever never taps loses nothing. The numbers stand in §5.
+
 ### 1.6 The investment-amplification mechanic
 
 Recognize this as a design feature, not noise:
@@ -303,7 +305,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 |---|---|---|---|---|---|---|---|
 | 1 | **Population II** | passive +Mass/sec | 25,000 | 1.135 | 20 | `baseMps: 8.0, selfMps: 1.12` | Synergy provider B: × Subhalo `1 + 0.015 × level` (additive). *Old stars, metal-poor, made before the universe had much else to make them from. The heavier ones burned out long ago. This is the light of survivors.* |
 | 2 | **Subhalo** *(dark matter)* | multiplier on what earlier tiers give per second | 40,000 | 1.16 | 10 | `carryMpsMult: 1.08` (α=1.08 per level, chosen by the owner). Its effect is part of the rate on the screen. | Receives synergies B (Population II, additive `1 + 0.015 × level`) and C (T2 Brown Dwarf, additive `1 + 0.03 × level`). Synergies compound the per-level coefficient BEFORE exponentiation, so every level pays back more than its price grows: `maxLevels` is what bounds it. *The dark matter was here first. The gas fell in after it and became stars. We are the part that lit.* |
-| 3 | **RR Lyrae** | click +Mass/click | 60,000 | 1.34 | 99 | `addMpc: 12.0` | Receives synergy A (Orphan Stream ×1.5 flat). Magnitude tuned for steep witness-phase engagement curve (`perTierEngagement[3] = 0.15`); click income share stays small (~1.5 M/s vs ~1000+ M/s passive carry) — clicking is decorative at T3 by design. *This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end.* |
+| 3 | **RR Lyrae** | click +Mass/click | 60,000 | 1.34 | 99 | `addMpc: 12.0`; for the hand `handSec: 0.04`, up to level 10 (§5) | Receives synergy A (Orphan Stream ×1.5 flat). A tap's own mass stays small beside what earlier tiers give per second, so since 2026-12-27 each level also gives the hand a share of that. *This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end.* |
 | 4 | **Velocity Dispersion** *(completionist)* | APS (autoclicker), **completionist max-5** | 400,000 | 2.05 | 5 | `addAps: 0.20` | Synergy provider: × Population II 1.10/lvl (cross-stat completionist-extension, mirrors T4 HVC → DLD shape). Five serial saves post-Consolidation for the Comp-path completionist arc. *The stars here move too fast for their own weight to hold them, and they have not scattered.* |
 
 **One-shots (4) in order:**
@@ -383,7 +385,7 @@ On the moderate schedule all four become slower, the two completion buyers most:
 
 **Surfaced design tensions** (informational, not blocking):
 1. T1 mass band ratio 0.60-0.71× is under the 0.7 floor — pre-existing T1 retune outcome at cpm-60 vs the cpm-100 bot reference; not introduced by Step D.
-2. Click income share at T3 is small (~1.5 M/sec from clicks vs ~1000+ M/sec passive carry). Clicking is decorative at T3, consistent with the steep witness-phase engagement curve.
+2. Click income share at T3 is small (~1.5 M/sec from clicks vs ~1000+ M/sec passive carry). Clicking was decorative at T3 until 2026-12-27; since then the hand gets a share of what comes by itself (§5).
 
 **Report path:** `Simulator/reports/2026-05-13T20-44-37-276Z/` (raw.csv + report.md + step-d-landing.md).
 
@@ -399,7 +401,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 |---|---|---|---|---|---|---|---|
 | 1 | **Dust Lane Density** | passive +Mass/sec | 150,000 | 1.135 | 30 | `baseMps: 80, selfMps: 1.12` | Synergy provider B: × HII Region 1.06/lvl. *The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives.* |
 | 2 | **HII Region** | passive +Mass/sec | 30,000,000 | 1.07 | 75 | `addMps: 800, selfMps: 1.016` | Glow effect; receives synergies B and C (within-tier from DLD and High-Velocity Cloud) and D (cross-tier from Local Bubble). The first level is dear, so it comes after the first dust lanes: in the second visit for whoever has much, in the third for whoever has little. *Young stars light the gas they were born from. They strip its electrons away, and the electrons fall back. The falling is what glows.* |
-| 3 | **Proper Motion** | click +Mass/click | 450,000 | 1.34 | 99 | `addMpc: 160` | Receives synergy A (Sagittarius B2 ×1.5 flat). *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.* |
+| 3 | **Proper Motion** | click +Mass/click | 450,000 | 1.34 | 99 | `addMpc: 160`; for the hand `handSec: 0.025`, up to level 20 (§5) | Receives synergy A (Sagittarius B2 ×1.5 flat). *The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving.* |
 | 4 | **Spiral Density Wave** | APS (autoclicker) | 600,000 | 1.42 | 99 | `addAps: 2.00` | First T4 APS. *Stars drift into the arm, crowd together, and leave. We keep our shape while everything in us is replaced.* |
 | 5 | **High-Velocity Cloud** | APS (autoclicker), **completionist** | 3,000,000,000 | 2.05 | 5 | `addAps: 4.00` | Synergy provider C: × HII Region 1.15/lvl (cross-stat): clouds like this one bring the disk fresh gas for new stars. Second APS family in T4 (completionist). **The biggest Comp-vs-Threshold lever in the slate** — its 3B mass commit and 5-level grind carry most of the path-split weight. *The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back.* |
 
@@ -496,7 +498,7 @@ After the arm, the whole galaxy comes into view: rotation, halo, bar, center, sa
 |---|---|---|---|---|---|
 | 1 | **Galactic Rotation** | passive +Mass/sec | `baseMps: 8000`, `selfMps: 1.12`, `initCost: 150M`, `costGrowth: 1.17`, `maxLevels: 35` (exponential per-level via selfMps; same shape as T4's Dust Lane Density and HII Region) | Receives A (×1.5 flat from Bar Structure); provides B (×1.06/lvl to Stellar Halo) | The turning of the disk. *At first our stars went every way, and we hardly turned at all. Within a billion years or two, the new ones were going round together. This is still that turning.* |
 | 2 | **Stellar Halo** | passive +Mass/sec | `baseMps: 12000`, `selfMps: 1.12`, `initCost: 250M`, `costGrowth: 1.17`, `maxLevels: 35` | Receives B | Old, metal-poor stars in a wide cloud around the disk, many of them from small galaxies that fell in. *Some ten billion years ago, a galaxy fell into us. Many of these were its stars. They have been with us longer than they were ever with it.* |
-| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25` | none | The tap of the galaxy, as T1's Stellar Coupling is that of the sun, and its line takes up the three millimeters of T1. *Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years.* |
+| 3 | **Galactic Coupling** | click +Mass/click | `addMpc: 8000`, `initCost: 400M`, `costGrowth: 1.34`, `maxLevels: 25`; for the hand `handSec: 0.025`, up to level 20 (§5) | none | The tap of the galaxy, as T1's Stellar Coupling is that of the sun, and its line takes up the three millimeters of T1. *Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years.* |
 | 4 | **Galactic Fountain** | APS (autoclicker) | `addAps: 2`, `initCost: 600M`, `costGrowth: 1.42`, `maxLevels: 20` | Receives C (×1.10/lvl from Satellite Galaxies) | Exploding stars throw gas out of the disk, and it falls back. *At any moment, about a tenth of our disk's hydrogen is above it or below it, on its way up or coming down. We are never all in one place.* |
 | 5 | **Satellite Galaxies** | APS (autoclicker), **completionist** (max 5) | `addAps: 30`, `initCost: 3T`, `costGrowth: 1.20`, `maxLevels: 5` (3.0, 3.6, 4.3, 5.2 and 6.2 trillion) | Provides C | One real small galaxy per level: Sagittarius Dwarf, Ursa Minor, Carina, Canes Venatici I, Leo I. Not the Magellanic Clouds, which belong to T6. *More than sixty small galaxies are known around us. There may be two hundred more, too faint to have been found. They go where we go all the same.* |
 
@@ -555,7 +557,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 
 **Nobody gets stuck and nothing runs away.** With every card bought T5 itself gives 2 to 4×10⁸ a second, more for a player who brings many automatic pulls, and what was brought along grows threefold. Every run came to its end: one visit a day, never a tap, 30 days away, one favourite above all. Only someone who refuses every other card until all five Satellite Galaxies are bought waits for weeks or months.
 
-**Taps.** For a player who buys only what is needed, one tap a second is about 0.6 percent of what comes in during a visit in T4, and in T5 about 1.5 percent in the first visits and 0.5 at the end. Much more is not possible: 30 to 50 pulls a second come over from T4 by themselves, each worth as much as a tap. Galactic Coupling and Hot Coronal Halo raise both. Galactic Fountain gives only 2 pulls a level, like Spiral Density Wave, so that a tap still counts beside it. Visits fill 3 percent of the day, so ten taps a second instead of none do not shorten the tier noticeably; for someone who plays without a break it is about a twentieth.
+**Taps.** The mass of a single tap is next to nothing here, less than one percent of what comes by itself in a second: 30 to 50 pulls a second come over from T4, each worth as much as a tap, and Galactic Coupling and Hot Coronal Halo raise both. What makes tapping worth it is the share for the hand (§5). With everything bought, one tap a second brings 1.4 times what comes by itself. Whoever plays without a break and taps gets through T5 in less than half the time.
 
 `game/src/test/engine/free_spender.test.ts` and `parity.t5.test.ts` hold this.
 
@@ -595,7 +597,7 @@ There is another like us. Our galaxy hangs small and whole across from Andromeda
 - **The same for everybody** (`sameForAll`). The bonuses of T1 to T5 do not raise what these cards give. Andromeda and NGC 604 are bonuses themselves and raise everything, old and new.
 - **The list grows in four steps** (`after`, `begun`), each card at its own place. Cards 1 to 6 are there on arrival. **Andromeda** comes when 4 and 5 are complete and 1, 2 and 3 have one level each. **Triangulum** and **Tidal Streams** come after Andromeda, **NGC 604** and **Council of Giants** after Triangulum. A card that has not come cannot be bought, is not lit and is nothing new within reach. Nothing in the game says what a card waits for.
 - **Two cards also wait for the narrator.** What is said of cards 1 to 5 is true only until Andromeda is bought, so its card comes when those lines have been read and are gone. Triangulum and Tidal Streams come when the view has crossed and Andromeda's line can have been read. Should a line ever not get its turn, the card comes all the same after ten minutes in view. If the dev panel buys Andromeda before that, the lines that are no longer true are dropped.
-- **Only for the hand** (`handSec`). Each level of Local Group Coupling adds 3 percent of a second of everything that comes by itself to a tap, for at most one tap a second. What pulls by itself never gets it. The number per tap at the top left includes it and stands still: it holds for one tap a second, and quicker ones bring less.
+- **Only for the hand** (`handSec`). Each level of Local Group Coupling adds 3 percent of a second of everything that comes by itself to a tap, for at most one tap a second. What pulls by itself never gets it. Since 2026-12-27 the tap cards of T3 to T5 do the same (§5), and with all of them a tap here is worth 1.67 seconds. The number per tap at the top left includes it and stands still: it holds for one tap a second, and quicker ones bring less.
 - **Council of Giants** gives nothing here. In T7 each level makes one card stronger, × 1.1. Which one is decided with T7.
 
 #### Calibration outcomes (2026-12-25)
@@ -614,9 +616,11 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 **About even** means here that both ways leave T6 on about the same day of the game. The targets are 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 
+**Whoever taps** is through sooner. With 25 minutes a day it is up to 5 hours less. With two hours a day T6 takes 79 hours for everything and 105 to 108 for only what is needed. Andromeda still comes on the second day for those who buy everything (after 26 hours), and about 50 hours are left after it instead of 62 to 64. For only what is needed 24 stay 24.
+
 **The mass stands above that of the group for a while,** about twice for those who buy only what is needed, five times for those who buy everything. No price cures it.
 
-**Nobody gets stuck** who buys one level of each of the first three cards, and nothing runs away. One who refuses them for ever waits in front of Andromeda in vain. Without the limit on the hand, fast tapping would cut the tier to a third.
+**Nobody gets stuck** who buys one level of each of the first three cards, and nothing runs away. One who refuses them for ever waits in front of Andromeda in vain. Without the limit on the hand, ten taps a second without a break would finish the tier in four hours; with it they need 29, as one tap a second does (nobody tapping: 75).
 
 `game/src/test/engine/t6.test.ts` holds this, `cards.test.ts` the list.
 
@@ -723,7 +727,47 @@ How it looks, what exactly it holds and how it comes: visual-design.md §9 and t
 
 How a tap looks and how its strength rises to T6 and then fades is described in visual-design.md §4.
 
-In T6 one card makes only the taps of the hand stronger, at most one a second (§3).
+### What a tap is worth
+
+In T1 and T2 a tap has a mass of its own, and that is a lot there. Later it would be nothing, because what comes by itself grows much faster. So from T3 on the tap card of each tier also gives the hand a **share** (`handSec`): on top of its own mass, one tap brings so much of what comes by itself in a second.
+
+- The shares add up over the tiers, because everything bought keeps working.
+- At most one tap a second gets the share. Quicker ones bring their own mass alone. What pulls by itself never gets it.
+- Levels beyond a certain number add nothing more to it (`handLevels`). They go on making each tap heavier, and with it every pull. So the share has an end, though two of the cards have up to 99 levels.
+- The card says nothing of this, as no card says what it does in numbers.
+
+| Card | For each level | Levels that count | One tap at the end of the tier | An hour of waiting, tapped through once a second (before 2026-12-27) |
+|---|---|---|---|---|
+| RR Lyrae (T3) | 0.04 s | 10 of 99 | 0.4 s | 33 minutes (43) |
+| Proper Motion (T4) | 0.025 s | 20 of 99 | 0.9 s | 32 (60) |
+| Galactic Coupling (T5) | 0.025 s | 20 of 25 | 1.4 s | 25 (60) |
+| Local Group Coupling (T6) | 0.03 s | all 9 | 1.67 s | 22 (47) |
+
+The last two columns are for a player who has bought everything. T1 (38 minutes) and T2 (27) stay as they were. At the beginning of T4 the hour is 42 minutes, of T5 32, of T6 25.
+
+### How much shorter patient tapping makes the game
+
+The targets are the owner's (2026-12-27). Percent of calendar time in T3 to T6, compared with the same player on the same visits who never taps. One tap a second; mean of eight ways of buying with 120 players each: the four buyers the numbers are tuned with, always the cheapest, always the first lit card, at random, and everything.
+
+| | Target | T3 | T4 | T5 | T6 | **Together** | Between the ways of buying |
+|---|---|---|---|---|---|---|---|
+| Never taps | as before | 0 | 0 | 0 | 0 | **0** | to the last digit |
+| 25 minutes a day, in three visits of 15 | 2 to 5 | 4.4 | 4.6 | 3.0 | 3.2 | **3.6** | 1.7 to 5.3 |
+| Two hours a day, in three visits of 40 | 10 to 15 | 10.3 | 15.0 | 11.9 | 14.3 | **13.4** | 10.6 to 18.4 |
+| *25 minutes, before* | | 3.4 | 0.4 | 0 | 0.5 | *0.7* | |
+| *Two hours, before* | | 8.6 | 1.2 | 0 | 1.8 | *2.1* | |
+
+In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on when one taps. The same 25 minutes in one visit a day save 5.9 percent, the two hours in a single evening 17.7. Whoever always buys the first lit card gains the most, 18. A single tier can come out quite differently, because it ends in a visit and these lie hours apart.
+
+**Day and night.** One tap a second without a break takes a player through T3 in 7 to 19 hours, T4 in 7 to 12, T5 in 13 to 27 and T6 in 31 to 40, about twice as fast as without the share. An auto-clicker with ten or forty taps a second is hardly faster from T4 on, because a second tap in the same second brings no more than a hundredth of a second of what comes by itself (at the beginning of T4 up to a tenth), and later a thousandth. In T3 it still brings its old full value, at the end of the tier mostly 0.1 to 0.5 seconds. So forty a second finish T3 in half an hour to two hours, and ten in 3 to 6 hours, as before.
+
+**The cards.** None of the four decides everything for the hand. A player who buys everything but RR Lyrae and taps two hours a day needs 0.3 of 8.8 days more for T3 to T6; without Proper Motion 0.5. Galactic Coupling is the dear one to leave out, 2.5 days, but for whoever never taps just as much: it makes every pull heavier, and did so before. Stopping one of them at two thirds of the levels that count costs at most five hours more than it costs somebody who never taps. A player who buys nothing but tap cards until each has 25 levels needs months, as before.
+
+`game/src/test/engine/hand_tap.test.ts` holds the shares, their end and the two targets.
+
+After the high point tapping is to become less of a thing; how is an [open point](open-points-t6-to-t11.md#taps).
+
+### What a tap does
 
 What a tap is *worth* and what it *does* part ways in late Act 2. It is worth more, through all the upgrades that raise it, but less and less of what it sets off arrives. The numbers say up; the picture says down. That contradiction is the descent in pure form.
 

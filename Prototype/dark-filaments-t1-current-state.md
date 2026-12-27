@@ -228,13 +228,26 @@ Andromeda costs what the whole group weighs at most, 5×10¹² M☉, and is the 
 **Four new fields on an upgrade:**
 - `sameForAll`: the bonuses of earlier tiers do not raise what the card gives. `core.ownShare` divides them out again, in `computeRates` and in `composeCarryChain`.
 - `after`: the card comes, and can be bought, when the named cards are complete. `begun`: and when each of the named ones has a level. `core.isOpen` reads both; the simulated buyers see only cards that have come.
-- `handSec`: for each level, the share of a second of everything that comes by itself which one tap of the hand adds. `computeRates` returns it as a fourth rate, `hand`. In simulated play it counts for at most one tap a second. The buyers do not value it.
+- `handSec`: for each level, the share of a second of everything that comes by itself which one tap of the hand adds. `computeRates` returns it as a fourth rate, `hand`. In simulated play it counts for at most one tap a second. The buyers do not value it. Since 2026-12-27 three cards of T3 to T5 have it as well, with `handLevels` (below).
 
 **Synergies:** none. Council of Giants gets one to a card of T7 when T7 is planned.
 
 **Results** (60 runs a kind, three visits a day, median hours, hoarder / rusher): completion 92 / 94, threshold 114 / 121. Andromeda after 28 / 28 and 91 / 96. Targets in `profiles.js`: 3.5 to 4 and 4 to 5 days.
 
-**The playtest page (`src/ui/playtest.js`) knows none of the new fields:** it shows and sells every card from the start, and its tap has no bonus for the hand. It also hands on to the next tier through `computeCarryover`, which does not know the bonuses of earlier tiers. T6 is played in the game. If the page is ever to play T6 and T7, it needs `isOpen`, `hand` and `composeCarryChain`.
+**The playtest page (`src/ui/playtest.js`) knows none of the new fields:** it shows and sells every card from the start, and its tap has no bonus for the hand, so from T3 on a tap there brings less than in the game. It also hands on to the next tier through `computeCarryover`, which does not know the bonuses of earlier tiers. T6 is played in the game. If the page is ever to play T6 and T7, it needs `isOpen`, `hand` and `composeCarryChain`.
+
+### The share of the hand (T3 to T6, 2026-12-27)
+
+A tap brings its own mass (`mpc`) and, once a second, `hand` = share × (`mps` + `aps` × `mpc`). The share adds up over all tiers: Σ `handSec` × min(level, `handLevels`). Levels beyond `handLevels` add nothing to it; without the field all levels count.
+
+| Card | `handSec` | `handLevels` | Share with everything bought |
+|---|---|---|---|
+| RR Lyrae (T3) | 0.04 | 10 | 0.40 at the end of T3 |
+| Proper Motion (T4) | 0.025 | 20 | 0.90 at the end of T4 |
+| Galactic Coupling (T5) | 0.025 | 20 | 1.40 at the end of T5 |
+| Local Group Coupling (T6) | 0.03 | all 9 | 1.67 at the end of T6 |
+
+`mps`, `mpc` and `aps` do not change, so whoever never taps plays exactly as before. The buyers above tap 0.15 times a second in T3 down to 0.04 in T6 (`perTierEngagement`). Their medians move by at most two and a half hours (100 runs, T3 / T4 / T5: 30.1 / 30.7 / 75.8, 36.4 / 35.3 / 81.9, 32.4 / 29.9 / 56.3 and 30.7 / 29.2 / 57.0 h; T6 within two hours of the table above), so the tables stand. What it does for people who tap: gameplay-design.md §5.
 
 ### Synergies (cross-upgrade effects)
 

@@ -74,7 +74,7 @@ If the lead or the owner wants no gate: it works, nobody gets stuck. But then th
 
 **Tidal Streams: mass per second.** As pulls (15 a second a level) the hours are the same: 91 / 91 against 90 / 90. Mass per second is better because it gives everyone the same (a pull is worth twice as much to a player who bought everything), because the Stream is already the extra that pulls, and because these stars lie still while what pulls should flow.
 
-**The hand: 3 percent a level, at most one tap a second.**
+**The hand: 3 percent a level, at most one tap a second.** (The hours here are from before 2026-12-27. Since then the tap cards of T3 to T5 add 1.4 seconds to it: `gameplay-design.md` §5. `hand.js` counts them.)
 
 | | No taps | One a second | Ten a second |
 |---|---|---|---|
