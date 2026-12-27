@@ -202,6 +202,9 @@ export interface DueLine {
   level: number;
   /** How often it has been begun and not been heard to the end. */
   begun?: number;
+  /** How often the view has set out to where it belongs (scene/moves/owed.ts). Counted only for the
+   *  crossing in T6. */
+  tries?: number;
 }
 
 export interface NarratorMemory {

@@ -2,16 +2,21 @@
 // arrival's line in two breaths, the crossing's, and what comes after a closed game.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EngineSnapshot } from '../../engine';
+import { showMove } from '../../dev/showMove';
+import { UPGRADES, upgradesForTier, type EngineSnapshot, type NarratorMemory } from '../../engine';
+import { serializeState } from '../../engine/save';
 import { storeApi } from '../../store';
+import { readSaveCode, writeSaveCode } from '../../store/saveCode';
 import { ANDROMEDA_CARD, askFor, begin, COMES_WITHIN_MS, end, goOn, LASTS, onTheWay, overAt, useMove, wanted } from '../../scene/moves/moveState';
 import { timesOf } from '../../scene/moves/moveTimes';
 import { owed, restingPlace } from '../../scene/moves/owed';
 import { isUnderWay } from '../../scene/moves/underWay';
 import { comingUp } from '../../scene/stage/drawing';
 import { ARRIVE, CROSS } from '../../scene/moves/ways';
-import { Narrator, type Said } from '../../ui/narrator';
+import { cardsThere } from '../../ui/cards';
+import { holdsBack, Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
+import { freshEngineState } from '../../workers/engineCore';
 
 const ARRIVED = { of: ARRIVAL, level: 6 }, CROSSED = { of: ANDROMEDA_CARD, level: 1 };
 const ARRIVAL_LINE = wordsOf(ARRIVED), CROSSING_LINE = wordsOf(CROSSED), OTHER = 'Dust Lane Density', OTHER_LINE = wordsOf({ of: OTHER, level: 1 });
@@ -34,9 +39,8 @@ const start = () => {
     onScreen = said;
   }, QUIET);
 };
-/** What a page thrown away and opened again leaves: the saved memory. */
-const openAgain = () => {
-  const saved = structuredClone(storeApi.getState().narrator);
+/** What a page thrown away and opened again leaves: the saved memory. Or another save is opened. */
+const openAgain = (saved: NarratorMemory = structuredClone(storeApi.getState().narrator)) => {
   narrator.stop();
   end();
   onScreen = null;
@@ -417,6 +421,195 @@ describe('the crossing', () => {
     expect(onScreen).toBeNull();
     playTo(CROSS.line + 0.2);
     expect(onScreen).toMatchObject({ text: CROSSING_LINE, move: 'crossing' });
+  });
+});
+
+describe('the crossing that was cut off three times', () => {
+  const tries = () => storeApi.getState().narrator.due.find((line) => line.of === ANDROMEDA_CARD)?.tries;
+  /** It is played up to this second, and the page is thrown away. */
+  const cutOff = (second: number) => {
+    expect(wanted).toEqual({ move: 'crossing', from: 0 });
+    expect(restingPlace()).toBe('P1');
+    begin('crossing');
+    playTo(second);
+    expect(owed('crossing')).toBe(true);
+    openAgain();
+  };
+  const cutOffThreeTimes = () => {
+    buy(ANDROMEDA_CARD);
+    for (const second of [0, 3, 17]) cutOff(second);
+  };
+  /** The view is on the other side from the first moment on, and nothing else is awaited. */
+  const expectBeyond = () => {
+    expect(wanted.move).toBeNull();
+    expect(useMove.getState()).toEqual({ move: null, left: null });
+    expect(restingPlace()).toBe('P2');
+    expect(isUnderWay()).toBe(false);
+  };
+
+  it('is not played again, whenever that was: the view rests beyond, and the line comes there and is read', () => {
+    const read = CROSS.line + heardMs(CROSSING_LINE) / 1000;
+    for (const second of [0, 0.05, 1, 12, CROSS.line - 0.1, CROSS.line + 0.1, CROSS.seconds, read - 0.2]) {
+      levels = {};
+      storeApi.getState().setNarrator();
+      buy(ANDROMEDA_CARD);
+      for (let i = 0; i < 3; i++) cutOff(second);
+      expectBeyond();
+      play(2.4);
+      expect(onScreen, `cut off at second ${second}`).toBeNull();
+      play(0.2);
+      expect(onScreen).toMatchObject({ text: CROSSING_LINE, of: ANDROMEDA_CARD, move: 'crossing' });
+      play(heardMs(CROSSING_LINE) / 1000);
+      expect(owed('crossing')).toBe(false);
+      expect(onScreen?.leaves).toBeUndefined();
+      play((waveMs(CROSSING_LINE) + staysMs(CROSSING_LINE) - heardMs(CROSSING_LINE)) / 1000 + 1);
+      expect(onScreen).toMatchObject({ text: CROSSING_LINE, leaves: 4000 });
+      heard = [];
+      openAgain();
+      expectBeyond();
+      play(5);
+      expect(heard).toEqual([]);
+    }
+  });
+
+  it('is counted with its first frame, and not when it is only asked for', () => {
+    buy(ANDROMEDA_CARD);
+    openAgain();
+    openAgain();
+    expect(tries()).toBeUndefined();
+    begin('crossing');
+    expect(tries()).toBe(1);
+    playTo(60);
+    expect(tries()).toBeUndefined();
+    expect(owed('crossing')).toBe(false);
+  });
+
+  it('does not come back if the line is cut off there, however often, and then holds no card back', () => {
+    cutOffThreeTimes();
+    const beyond = () => {
+      const { narrator: { due }, speaking } = storeApi.getState(), names = upgradesForTier(UPGRADES, 6).map((u) => u.name);
+      return cardsThere(names, levels, { due, speaking, move: useMove.getState().move }).includes('Triangulum');
+    };
+    for (let visit = 0; visit < 6; visit++) {
+      expectBeyond();
+      play(3);
+      expect(onScreen).toMatchObject({ text: CROSSING_LINE, move: 'crossing' });
+      expect(beyond()).toBe(visit >= 2);
+      expect(holdsBack(onScreen)).toBe(visit >= 2 ? '' : ANDROMEDA_CARD);
+      openAgain();
+    }
+    play(3 + heardMs(CROSSING_LINE) / 1000);
+    expect(owed('crossing')).toBe(false);
+    expect(beyond()).toBe(true);
+  });
+
+  it('goes on as the same try if the page was only hidden, also for a day', () => {
+    buy(ANDROMEDA_CARD);
+    begin('crossing');
+    for (const [second, away] of [[2, 1000], [9, 60_000], [15, 24 * 60 * 60_000], [23, 5000]]) {
+      playTo(second);
+      narrator.setPresent(false);
+      vi.advanceTimersByTime(away);
+      narrator.setPresent(true);
+      expect(useMove.getState().move).toBe('crossing');
+      expect(onTheWay.t).toBeCloseTo(second, 0);
+      expect(tries()).toBe(1);
+    }
+    // Too late for the line on the way: it comes when the view rests.
+    play(20);
+    expect(heard).toContain(CROSSING_LINE);
+    expect(owed('crossing')).toBe(false);
+    expect(restingPlace()).toBe('P2');
+  });
+
+  it('is counted from here on in a save from before there was a count', () => {
+    levels[ANDROMEDA_CARD] = 1;
+    tell();
+    openAgain({ due: [{ ...CROSSED, begun: 7 }], quiet: [] });
+    for (const second of [1, 1, 1]) cutOff(second);
+    expectBeyond();
+  });
+
+  it('takes its count along: into a save code, to another tab, and one step back', async () => {
+    buy(ANDROMEDA_CARD);
+    cutOff(4);
+    begin('crossing');
+    const save = { ...serializeState(freshEngineState()), narrator: storeApi.getState().narrator };
+    const { narrator: there } = (await readSaveCode(await writeSaveCode(save))) as typeof save;
+    expect(there.due).toEqual([{ ...CROSSED, tries: 2 }]);
+    // Another universe comes in between.
+    openAgain({ due: [], quiet: [] });
+    openAgain(there);
+    cutOff(4);
+    expectBeyond();
+    // A tab that takes up what another one has saved does so without opening again.
+    storeApi.getState().setNarrator({ due: [CROSSED], quiet: [] });
+    expect(wanted.move).toBe('crossing');
+    storeApi.getState().setNarrator(structuredClone({ ...there, due: [{ ...CROSSED, tries: 3 }] }));
+    expectBeyond();
+  });
+
+  it('is not begun anew by a universe that has only just bought Andromeda', () => {
+    cutOffThreeTimes();
+    levels = {};
+    openAgain({ due: [], quiet: [] });
+    tell();
+    expect(restingPlace()).toBe('P1');
+    buy(ANDROMEDA_CARD);
+    cutOff(1);
+    expect(wanted.move).toBe('crossing');
+  });
+
+  it('is the same with less movement', () => {
+    storeApi.setState({ lessMovement: 'on' });
+    buy(ANDROMEDA_CARD);
+    for (const second of [0, 1, timesOf('crossing', true).line[0] + 1]) cutOff(second);
+    expectBeyond();
+    play(3);
+    expect(onScreen).toMatchObject({ text: CROSSING_LINE, move: 'crossing' });
+  });
+
+  it('is shown by the dev panel at any time, sets out from beside Andromeda, and counts nothing', () => {
+    buy(ANDROMEDA_CARD);
+    for (let i = 0; i < 5; i++) {
+      showMove('crossing');
+      expect(restingPlace()).toBe('P1');
+      begin('crossing');
+      playTo(2);
+      end();
+      expect(tries()).toBe(0);
+    }
+    openAgain();
+    for (let i = 0; i < 3; i++) cutOff(2);
+    expectBeyond();
+    showMove('crossing');
+    expect(wanted.move).toBe('crossing');
+    expect(restingPlace()).toBe('P1');
+    begin('crossing');
+    playTo(2);
+    expect(tries()).toBe(3);
+    openAgain();
+    expectBeyond();
+  });
+
+  it('leaves its line without a place of its own where another tier is on stage', () => {
+    cutOffThreeTimes();
+    storeApi.getState().setForcedTier(4);
+    play(3);
+    expect(onScreen?.text).toBe(CROSSING_LINE);
+    expect(onScreen?.move).toBeUndefined();
+    storeApi.getState().setForcedTier(null);
+  });
+
+  it('is a rule for the crossing alone: the arrival begins again however often', () => {
+    tierUp();
+    for (let i = 0; i < 6; i++) {
+      begin('arrival');
+      playTo(ARRIVE.line[0] - 0.5);
+      expect(storeApi.getState().narrator.due).toEqual([ARRIVED]);
+      openAgain();
+      expect(wanted).toEqual({ move: 'arrival', from: ARRIVE.again });
+    }
   });
 });
 
