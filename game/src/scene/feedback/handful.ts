@@ -109,6 +109,7 @@ export class Handful {
     this.age[i] = -(m.wait ?? 0);
     this.over[i] = m.seconds + Math.max(m.star, m.flash > 0 ? FLASH : 0);
     this.landing[i] = m.onLand;
+    this.alive++;
     this.sent++;
     return true;
   }

@@ -46,9 +46,9 @@ export function* groupPrewarm(): Generator<void> {
 // ── what is drawn when ──────────────────────────────────────────────────────
 
 /** The turns of the groups. Among the large ones each takes its own, from this one on. */
-const TURN = { giants: 1, magellanicStream: 6, large: 10, small: 30, tidalStreams: 31 };
+const TURN = { giants: 1, magellanicStream: 6, large: 10, small: 30, tidalStreams: 31, tap: 40 };
 /** What is in no group of its own comes before all of them, in this order. */
-const BEFORE = { gas: 0, air: 4, hydrogen: 29, tapNovae: 60 };
+const BEFORE = { gas: 0, air: 4, hydrogen: 29 };
 
 /** So much more light than their numbers in members.ts, on a tall window and on a wide one, so that the
  *  last picture passes T4's on every window. On a wide one less of Andromeda is in the picture. */
@@ -143,7 +143,11 @@ export class LocalGroup {
     this.tidalStreams = createTidalStreams(root, TURN.tidalStreams, shared);
     this.far = createFarGalaxies();
     this.sky = this.far.group;
-    this.tapping = new Tapping(this.world(), shared, ours.tapped, root, { air: BEFORE.air, novae: BEFORE.tapNovae });
+    // Last of all, or the discs would hide what a tap throws and lights in front of them.
+    const taps = new THREE.Group();
+    taps.renderOrder = TURN.tap;
+    root.add(taps);
+    this.tapping = new Tapping(this.world(), shared, ours.tapped, root, taps, BEFORE.air);
   }
 
   /** All that a finger can find. */
@@ -238,7 +242,8 @@ export class LocalGroup {
   private size(half: number, density: number): void {
     for (const { drawn, scale } of this.things) drawn?.sized(half * scale);
     this.novae.sized(half * this.things[0].scale);
-    for (const small of [this.magellanicStream, this.tidalStreams, this.rounds, this.far, this.tapping]) small.sized(half);
+    for (const small of [this.magellanicStream, this.tidalStreams, this.rounds, this.far]) small.sized(half);
+    this.tapping.sized(half, density);
     this.dwarfs.sized(half, density);
     this.giants.sized(half, density);
   }

@@ -32,19 +32,19 @@ export function createTapNovae(into: THREE.Object3D, order: number) {
   const c = new THREE.Color();
   put(into, new THREE.Points(g, paint(G.VS_POINT, NOVA_FRAGMENT, { uHalfH, uGain: val(1), uMinPx: val(2) })), order);
   return {
-    /** @param large about 1 */
-    flare(place: THREE.Vector3, large: number) {
+    /** @param large about 1  @param wait seconds until it flares */
+    flare(place: THREE.Vector3, large: number, wait: number) {
       if (all.some((n) => n.age < SAME.seconds && n.at.distanceTo(place) < SAME.units)) return;
       const oldest = all.reduce((a, b) => (b.age > a.age ? b : a));
       oldest.at.copy(place);
-      oldest.age = 0;
+      oldest.age = -wait;
       oldest.large = large;
     },
     step(dt: number, still: boolean) {
       all.forEach((n, i) => {
         n.age += dt;
         // Up at once, and slowly out again, redder and redder.
-        const up = still ? smoothstep(n.age, 0, 0.4) : 1 - Math.exp(-n.age * 24), k = n.age > LASTS ? 0 : up * Math.exp(-n.age / 1.5) * n.large;
+        const up = still ? smoothstep(n.age, 0, 0.4) : 1 - Math.exp(-n.age * 24), k = n.age < 0 || n.age > LASTS ? 0 : up * Math.exp(-n.age / 1.5) * n.large;
         c.copy(HOT).lerp(WARM, smoothstep(n.age, 0.25, 1.4)).lerp(RED, smoothstep(n.age, 1.4, 3.6)).multiplyScalar(1.6 * k);
         at.setXYZ(i, ...n.at.toArray());
         color.setXYZ(i, c.r, c.g, c.b);
@@ -86,9 +86,6 @@ void main() {
   float torn = 0.08 + 1.1 * smoothstep(0.3, 0.85, n.r * 0.65 + n.b * 0.2 + m.b * 0.15);
   gl_FragColor = vec4(vec3(0.058, 0.069, 0.105) * uLight * torn * exp(-3.0 * r) * edge * edge, 1.0);
 }`;
-/** Of the shorter side of the window, how far it reaches. */
-const ACROSS = 0.32;
-
 /** Which piece of the gas is there: always the same at the same place, and thick in its middle. */
 function pieceAt({ x, y, z }: THREE.Vector3, out: THREE.Vector2): void {
   let most = -Infinity;
@@ -112,14 +109,15 @@ export function createTapAir(into: THREE.Object3D, order: number, many: number, 
       all[which].mesh.position.copy(at);
       pieceAt(at, all[which].uShift.value);
     },
-    /** @param light 0 to 1  @param age seconds since it began */
-    show(which: number, light: number, age: number, still: boolean, { camera, width, height }: Lens) {
+    /** @param light 0 to 1  @param age seconds since it began  @param far how far it reaches, of the shorter
+     *  side of the window */
+    show(which: number, light: number, age: number, still: boolean, { camera, width, height }: Lens, far: number) {
       const { mesh, uSize, uLight } = all[which];
       mesh.visible = light > 0.004;
       if (!mesh.visible) return;
       uLight.value = light;
       const depth = Math.max(4, -p.copy(mesh.position).applyMatrix4(camera.matrixWorldInverse).z), unit = (camera.projectionMatrix.elements[5] * height) / 2 / depth;
-      uSize.value = ((ACROSS * Math.min(width, height)) / unit) * (still ? 1.1 : 0.85 + 0.35 * (1 - Math.exp(-age / 0.9)));
+      uSize.value = ((far * Math.min(width, height)) / unit) * (still ? 1.1 : 0.85 + 0.35 * (1 - Math.exp(-age / 0.9)));
     },
   };
 }
