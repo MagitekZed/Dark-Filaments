@@ -738,14 +738,14 @@ In T1 and T2 a tap has a mass of its own, and that is a lot there. Later it woul
 - Levels beyond a certain number add nothing more to it (`handLevels`). They go on making each tap heavier, and with it every pull. So the share has an end, though two of the cards have up to 99 levels.
 - The card says nothing of this, as no card says what it does in numbers.
 
-| Card | For each level | Levels that count | One tap at the end of the tier | An hour of waiting, tapped through once a second (before 2026-12-27) |
+| Card | For each level | Levels that count | Share at the end of the tier | An hour of waiting at the end of the tier, tapped through once a second (before 2026-12-27) |
 |---|---|---|---|---|
-| RR Lyrae (T3) | 0.04 s | 10 of 99 | 0.4 s | 33 minutes (43) |
-| Proper Motion (T4) | 0.025 s | 20 of 99 | 0.9 s | 32 (60) |
-| Galactic Coupling (T5) | 0.025 s | 20 of 25 | 1.4 s | 25 (60) |
-| Local Group Coupling (T6) | 0.03 s | all 9 | 1.67 s | 22 (47) |
+| RR Lyrae (T3) | 0.04 s | 10 of 99 | 0.4 s | 34 to 44 minutes (38 to 58) |
+| Proper Motion (T4) | 0.025 s | 20 of 99 | 0.9 s | 32 to 34 (60) |
+| Galactic Coupling (T5) | 0.025 s | 20 of 25 | 1.4 s | 25 to 27 (60) |
+| Local Group Coupling (T6) | 0.03 s | all 9 | 1.67 s | 22 to 25 (47 to 55) |
 
-The last two columns are for a player who has bought everything. The 33 minutes at the end of T3 need ten levels of RR Lyrae. Most players leave T3 with fewer, and for them an hour becomes 34 to 49 minutes there, 32 to 38 at the end of T4, 25 to 30 at the end of T5 and 22 to 26 at the end of T6. T1 (38 minutes) and T2 (27) stay as they were. At the beginning of T4 the hour is 42 minutes, of T5 32, of T6 25.
+The share is that of a player who has bought everything. The hour is the median for each of eight ways of buying. In T3 it differs most, because a tap's own mass still counts there: with everything bought and ten levels of RR Lyrae it is 40 minutes, and less for somebody who has put more into tapping. At the beginning of T4 the hour is 42 to 47 minutes, of T5 32 to 34, of T6 25 to 27. T1 (38 minutes) and T2 (27) stay as they were.
 
 ### How much shorter patient tapping makes the game
 
