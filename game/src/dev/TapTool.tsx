@@ -11,7 +11,7 @@ import { wish, wishRecommended } from './keptTapWishes';
 import { FINGER, label, note, row, section, sectionTitle } from './devStyles';
 
 /** The tiers whose taps throw motes. */
-const TIERS: ReadonlyArray<5 | 6> = [5];
+const TIERS: ReadonlyArray<5 | 6> = [5, 6];
 
 type Slider = { of: Exclude<keyof Wishes, 'old'>; name: string; from: number; to: number; only?: 5 | 6 };
 /** In percent of what is recommended; the wave in percent of the one there was before. */
