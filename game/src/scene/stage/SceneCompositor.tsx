@@ -375,7 +375,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       tierRef.current = current.tier;
     }
     const { step, pace } = sharpness, last = lastStep(viewport.dpr), { forced, step: drawnAt, took } = useSharpness.getState();
-    const found = sharpness.frame(delta * 1000, { last, building: !ready || building.now || opening.seconds < COMES_UP_SECONDS, moving: !!incoming || isUnderWay() });
+    const found = sharpness.frame(delta * 1000, { last, building: !ready || building.now || comingUp.now, moving: !!incoming || isUnderWay() });
     if (sharpness.step !== step || sharpness.pace !== pace) keepSharpness(sharpness);
     if (sharpness.took !== took) useSharpness.setState({ took: sharpness.took });
     if ((forced ?? found) !== drawnAt) drawAt(forced ?? found);
