@@ -129,6 +129,26 @@
   z-index: -1; /* behind the letters */
 }
 
+/* Mass per second. In `data-room` stands all it may be, a row each: the widest gives it its width. */
+.dfui-per-second {
+  display: inline-block;
+}
+
+.dfui-per-second::after {
+  content: attr(data-room);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+/* Somebody taps, and it stands above what comes by itself. */
+.dfui-tapped {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* The old row of three (OldRates.tsx). */
 .dfui-stats-taps {
   display: inline-flex;
   align-items: center;
@@ -479,6 +499,9 @@
 .dfui-causal > *,
 .dfui-consolidate-note {
   transition: var(--df-wakes);
+}
+.dfui-stats > .dfui-per-second {
+  transition: var(--df-wakes), color 500ms ease-out;
 }
 .dfui-settings,
 .dfui-upgrade-hit {
