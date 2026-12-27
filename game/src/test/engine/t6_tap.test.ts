@@ -136,6 +136,22 @@ describe('the handful in T6', () => {
     }
   });
 
+  it('puts no nova out for a new one, however fast the taps all over the gold', () => {
+    const t6 = stage('P1', BEFORE), gold = t6.where(is('star'), 24), novae = tapping.drawn.mesh.parent!.children.find((o) => (o as THREE.Points).isPoints) as THREE.Points;
+    const color = novae.geometry.getAttribute('aCol').array as Float32Array, lights = () => Array.from({ length: color.length / 3 }, (_, i) => Math.max(...color.subarray(3 * i, 3 * i + 3)));
+    let flared = 0;
+    for (const perSecond of [2, 5, 12]) for (let i = 0; i < 6 * 60; i++) {
+      if (i % Math.round(60 / perSecond) === 0) tapping.touch(...gold[(i * 7) % gold.length], true, t6.lens);
+      const was = lights();
+      t6.step(DT);
+      lights().forEach((now, nth) => {
+        if (was[nth] > 0.05) expect(now).toBeGreaterThan(0.85 * was[nth]);
+        if (now > was[nth] + 0.3) flared++;
+      });
+    }
+    expect(flared).toBeGreaterThan(30);
+  });
+
   it('drives what the sliders of the dev panel say, and gives back the old taps', () => {
     const t6 = stage('P1', BEFORE), [[x, y]] = t6.where(is('ring'), 1), tapped = (wishes: Partial<typeof RECOMMENDED>) => {
       Object.assign(tapWishes[6], RECOMMENDED, wishes);
