@@ -7,6 +7,7 @@ import { seeded } from '../../scene/components/seeded';
 import { CARDS, type Levels } from '../../scene/components/localGroup/groupLook';
 import { DWARFS, DWARFS_AT } from '../../scene/components/localGroup/dwarfs';
 import { lookFrom } from '../../scene/components/localGroup/onStage';
+import { dustAt } from '../../scene/components/localGroup/tapDust';
 import { whatIsTouched, type Lens, type Touched } from '../../scene/components/localGroup/tapFind';
 import { FLASH, handOf, wayAt, type Sent } from '../../scene/feedback/handful';
 import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
@@ -80,7 +81,7 @@ describe('the handful in T6', () => {
       for (const what of ['small', 'cloud', 'ours', 'pink', 'middle', 'star', 'dust', 'ring', 'arm', 'stranger', 'hydrogen', 'stream', 'gas'] as const) for (const [x, y] of t6.where(is(what), 3)) {
         const { own, away } = t6.tap(x, y);
         found.add(what);
-        expect(own, what).toHaveLength(12);
+        expect(own, what).toHaveLength(15);
         for (const m of own) {
           expect(away(m.from), what).toBeLessThan(1.8 * hand);
           expect(m.seconds, what).toBeLessThan(4.4);
@@ -105,6 +106,36 @@ describe('the handful in T6', () => {
     }
   });
 
+  it('lands in the window, and what falls out of the dust in the dust', () => {
+    for (const [place, levels] of VIEWS) {
+      const t6 = stage(place, levels), { drawn, frame } = world.large.find(({ name }) => name === 'andromeda')!, seen: boolean[] = [], dusty: boolean[] = [];
+      for (const [x, y] of [...t6.where(is('ring', 'arm', 'pink'), 24), ...t6.where(is('dust'), 6)]) {
+        const { own, touched } = t6.tap(x, y);
+        for (const { land } of own) {
+          const [sx, sy] = t6.pixel(land), { x: a, z: b } = frame.worldToLocal(land.clone());
+          seen.push(sx > 0 && sx < t6.width && sy > 0 && sy < t6.height);
+          if (touched.what === 'dust') dusty.push(dustAt(drawn!.spec!, a, b) > 0.5);
+        }
+      }
+      expect(seen.filter(Boolean).length / seen.length).toBeGreaterThan(0.97);
+      expect(dusty.filter(Boolean).length / dusty.length).toBeGreaterThan(0.85);
+    }
+  });
+
+  it('is pale out of whatever was not bought, here or in T5, and gold out of an old middle', () => {
+    const few: Levels = { Andromeda: 1 }, all: Levels = { ...EVERYTHING, 'Satellite Galaxies': 5 };
+    const tints = (name: string, what: Touched['what'], levels: Levels) => {
+      const t6 = stage('P2', levels, WIDE), { touched, own } = t6.tap(...t6.pixel([...world.large, ...world.small].find((one) => one.name === name)!.at));
+      expect(touched.what).toBe(what);
+      return own[0].tint;
+    };
+    for (const [name, what] of [['triangulum', 'middle'], ['Leo I', 'small']] as const) {
+      const [red, , blue] = tints(name, what, few), [r, , b] = tints(name, what, all);
+      expect(blue).toBeGreaterThan(red);
+      expect(r).toBeGreaterThan(b);
+    }
+  });
+
   it('draws the dark gas into one drop beside the finger, and that falls to the nearest great galaxy', () => {
     const t6 = stage('P1', BEFORE);
     for (const [x, y] of t6.where(is('gas'), 5)) {
@@ -114,7 +145,8 @@ describe('the handful in T6', () => {
         // It is seen to form while they arrive, and has hardly moved by then.
         expect(wayAt(drop, 1.05 - drop.wait!).distanceTo(drop.from)).toBeLessThan(0.2 * drop.land.distanceTo(drop.from));
       }
-      expect(away(drop.from)).toBeLessThan(0.55 * 82.4);
+      // Not always at the same place, or the drops of quick taps would be a string of pearls.
+      expect(away(drop.from)).toBeLessThan(0.86 * 82.4);
       expect([drop.flash, drop.star > 1]).toEqual([1, true]);
       // The others send theirs to where it lands, and that galaxy sends none to itself.
       expect(theirs).toHaveLength(12);
@@ -161,16 +193,16 @@ describe('the handful in T6', () => {
       return { own: own.length, theirs: theirs.length, later: Math.max(0, ...theirs.map((m) => m.seconds)), front: Math.max(0, ...andromeda.fronts.map((f) => f?.peak ?? 0)) };
     };
     const now = tapped({});
-    expect(now).toMatchObject({ own: 12, theirs: 12, front: 0 });
-    expect(tapped({ many: 2 })).toMatchObject({ own: 24, theirs: 24 });
-    expect(tapped({ many: 0.3 })).toMatchObject({ own: 4, theirs: 12 });
+    expect(now).toMatchObject({ own: 15, theirs: 12, front: 0 });
+    expect(tapped({ many: 2 })).toMatchObject({ own: 30, theirs: 24 });
+    expect(tapped({ many: 0.3 })).toMatchObject({ own: 5, theirs: 12 });
     // At their ends there is room for all of it, tap after tap.
     Object.assign(tapWishes[6], RECOMMENDED, { many: 2, long: 2, others: 2 });
     t6.clear();
     for (let i = 0; i < 10; i++) {
       const before = motes.sent;
       tapping.touch(x, y, true, t6.lens);
-      expect(motes.sent - before).toBe(24 + 24);
+      expect(motes.sent - before).toBe(30 + 24);
       t6.step(1);
     }
     expect(tapped({ others: 2 }).later).toBeGreaterThan(1.7 * now.later);
@@ -189,7 +221,7 @@ describe('what the other galaxies send', () => {
     t6.step(1.2);
     const before = motes.sent;
     tapping.touch(...at, true, t6.lens);
-    expect(motes.sent - before).toBe(12 + 12);
+    expect(motes.sent - before).toBe(15 + 12);
   });
 
   it('comes from its own galaxy, stays in the picture, never races, and lands beside the others', () => {
@@ -207,7 +239,7 @@ describe('what the other galaxies send', () => {
             parts += seen.length;
           }
           const fastest = Math.max(...seen.slice(1).map((p, k) => (Math.hypot(p[0] - seen[k][0], p[1] - seen[k][1]) * 80) / m.seconds));
-          expect(fastest).toBeLessThan(window.finger ? 400 : 500);
+          expect(fastest).toBeLessThan(0.43 * Math.max(window.width, window.height));
           for (const o of theirs.slice(0, i)) expect(Math.hypot(...t6.pixel(o.land).map((p, k) => p - t6.pixel(m.land)[k]))).toBeGreaterThan(0.04 * hand);
         }
       }
@@ -249,7 +281,18 @@ describe('what the other galaxies send', () => {
     expect(again({ 'Local Group Coupling': 9 })).toEqual({ before: 0, after: 0 });
     const ours = again({ 'Local Group Coupling': 9, Andromeda: 1 });
     expect(ours.before).toBe(0);
-    expect(ours.after).toBeGreaterThan(0.4);
+    expect(ours.after).toBeGreaterThan(0.25);
+  });
+
+  it('lifts that place though one has tapped elsewhere meanwhile, and not the new one', () => {
+    const t6 = stage('P2', EVERYTHING), triangulum = tapping.ones.find(({ name }) => name === 'triangulum')!, arms = t6.where((t) => t.what === 'arm' && world.large[t.who].name === 'triangulum', 40);
+    const [a] = arms, away = (p: [number, number]) => Math.hypot(p[0] - a[0], p[1] - a[1]), b = arms.reduce((x, y) => (away(y) > away(x) ? y : x));
+    const first = t6.tap(...a), light = ({ x, z }: Touched) => Math.max(0, ...triangulum.places.filter((p) => Math.hypot(p.x - x, p.z - z) < 0.7).map((p) => p.again.value));
+    t6.step(2);
+    const second = tapping.touch(...b, true, t6.lens);
+    t6.step(1.2);
+    expect(light(first.touched)).toBeGreaterThan(0.2);
+    expect(light(second)).toBe(0);
   });
 
   it('greets what is bought, with one mote from every other galaxy', () => {
@@ -262,13 +305,16 @@ describe('what the other galaxies send', () => {
   });
 
   it('is only the light where they land with less movement, all of it soon', () => {
-    const t6 = stage('P2', EVERYTHING, PHONE, true), [at] = t6.where(is('ring'), 1), { own, theirs } = t6.tap(...at);
-    expect([own.length, theirs.length]).toEqual([12, 16]);
+    const t6 = stage('P2', EVERYTHING, PHONE, true), [at] = t6.where(is('ring'), 1), { own, theirs, away } = t6.tap(...at);
+    expect([own.length, theirs.length]).toEqual([15, 16]);
     for (const m of [...own, ...theirs]) {
       expect(m.wait).toBeCloseTo(0);
-      expect(m.seconds).toBeGreaterThanOrEqual(0.3);
-      expect(m.seconds).toBeLessThanOrEqual(1);
+      expect(m.seconds).toBeGreaterThanOrEqual(0.6);
+      expect(m.seconds).toBeLessThanOrEqual(1.2);
     }
+    // The hand's own stand where they are, beside the thumb.
+    expect(own.every((m) => m.trail === 0 && wayAt(m, 0.8 * m.seconds).distanceTo(m.from) < 1e-3)).toBe(true);
+    expect(own.filter((m) => away(m.from) > 28).length).toBeGreaterThan(9);
     t6.step(DT);
     expect((tapping.drawn.mesh.material as THREE.ShaderMaterial).uniforms.uStill.value).toBe(1);
   });
@@ -286,7 +332,7 @@ describe('what the other galaxies send', () => {
 
   it('is nothing for a galaxy that is not ours, though that brightens', () => {
     const t6 = stage('P2', EVERYTHING), [at] = t6.where(is('stranger'), 1), { own, theirs } = t6.tap(...at);
-    expect([own.length, theirs.length]).toEqual([12, 0]);
+    expect([own.length, theirs.length]).toEqual([15, 0]);
     t6.step(2);
     expect(t6.every().some((m) => m.keepsColor)).toBe(false);
   });

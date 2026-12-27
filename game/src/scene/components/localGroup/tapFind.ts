@@ -57,7 +57,8 @@ export interface Touched {
 }
 
 /** Of Andromeda's radius: where its middle ends, its gold disc, and its ring. */
-const MIDDLE = 0.13, GOLD = 0.345, RING = [0.365, 0.52] as const, DUSTY = 0.95;
+const MIDDLE = 0.13, GOLD = 0.345, DUSTY = 0.95;
+export const RING = [0.365, 0.52] as const;
 /** Smaller pink regions than this cannot be touched by themselves: on a phone there would be nothing
  *  else. */
 const PINK = 0.68;

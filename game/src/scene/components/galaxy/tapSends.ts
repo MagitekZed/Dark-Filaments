@@ -10,7 +10,7 @@ import { Vector3 } from 'three';
 import type { Sent } from '../../feedback/handful';
 import { between, blend, type Rgb } from '../../feedback/mote';
 import {
-  beside, drawnOut, EMBER, FAINT, FALLS_FAR, flung, fromAround, hands, landing, many, mote, NEWBORN, OLD_STAR, outAndBack, REDDENED, spread,
+  acrossThePicture, beside, circling, drawnOut, EMBER, FAINT, FALLS_FAR, flung, fromAround, hands, landing, many, mote, NEWBORN, OLD_STAR, outAndBack, REDDENED, spread, within,
   type Axes, type Back, type Curve, type Hand, type Span,
 } from '../../feedback/throws';
 import { BAR_ANGLE, barLane, mainArmPoint, type Spot } from './galaxyMath';
@@ -31,7 +31,7 @@ export interface TapPower {
 }
 
 /** One tap. All places are in the frame of the turning disc, in which the motes stay. */
-export interface Throw extends Pick<Hand, 'from' | 'see' | 'eye' | 'hand' | 'wishes'> {
+export interface Throw extends Pick<Hand, 'from' | 'see' | 'eye' | 'hand' | 'window' | 'wishes'> {
   /** What was touched. small: a small galaxy or a cluster; torn: one that is being pulled apart. */
   what: 'arm' | 'region' | 'dust' | 'disc' | 'bar' | 'center' | 'sgrB2' | 'small' | 'torn' | 'bubble' | 'sky';
   /** Which arm the dust is of. */
@@ -62,10 +62,12 @@ const ON_REGION: Back = { ...ON_ARM, thrown: [0.8, 1.4], lift: [0.9, 0.99], outw
 const BETWEEN_ARMS: Back = { ...ON_ARM, thrown: [0.6, 1.1], outward: 1, seconds: [1.1, 2.0] };
 const RING: Span = [0.75, 1.3];
 
-/** How far to each side of straight up gas rises in a Fermi Bubble, in radians. */
-const OPENS = 0.8;
+/** Gas that rises in a Fermi Bubble sets out above the finger, or the thumb would hide it: so far up, and so
+ *  far to each side, where it leans outward by so many radians; how far it comes, and how much of that at
+ *  once. It is thin, and no two motes of it are alike. */
+const RISES = { above: [0.15, 0.65] as Span, beside: 0.45, opens: 0.8, far: [0.6, 1.8] as Span, atOnce: 0.5, size: [0.03, 0.08] as Span };
 /** The radius of a head. */
-const SIZE: Span = [0.05, 0.08];
+const SIZE: Span = [0.04, 0.09];
 /** With all of Galactic Coupling: how much farther away the nearest and the farthest land, and how much
  *  longer that takes. */
 const FARTHER: Span = [0.2, 0.65], LONGER = 0.15;
@@ -84,7 +86,10 @@ export function motesOf(tap: Throw): Sent[] {
     case 'sgrB2': return back(n, ON_ARM, circle(from), { tint: NEWBORN });
     case 'bar': return downTheBar(t, n, gas);
     case 'center': return fromAround(t, n, { ring: RING, seconds: [0.8, 1.7] }, () => new Vector3(between(-0.08, 0.08), 0, between(-0.08, 0.08)), { tint: OLD_STAR, star: 0, flash: power.hole ? 0 : 0.5 });
-    case 'small': return many(n, (part) => mote(t, { thrown: flung(t, part, [0.45, 1.15], [-0.5, 0.5], t.eye), land: beside(t.goal, 0.15), seconds: between(1.1, 2.0), tint: OLD_STAR, flash: 0, star: 0 }));
+    case 'small': return many(n, (part) => {
+      const thrown = flung(t, part, [0.45, 1.15], [-0.5, 0.5], t.eye);
+      return mote(t, { thrown, drift: circling(t, thrown, t.eye[2]), land: beside(t.goal, 0.15), seconds: between(1.1, 2.0), tint: OLD_STAR, flash: 0, star: 0 });
+    });
     case 'torn': return drawnOut(t, n, (s) => t.goal.clone().addScaledVector(t.long ?? UP, s), { far: [0.4, 1.3], seconds: [1.6, 2.4], most: 2.3 }, { tint: OLD_STAR });
     case 'bubble': return rising(t, n);
     case 'sky': return ontoTheRim(t, n);
@@ -123,17 +128,18 @@ function intoTheLane(t: Thrown, n: number): Sent[] {
 function downTheBar(t: Thrown, n: number, tint: Rgb): Sent[] {
   const { from } = t, half = from.x * Math.cos(BAR_ANGLE) + from.z * Math.sin(BAR_ANGLE) < 0 ? 1 : 0, [x, z] = barLane(half)[0];
   return many(n, (part) => {
-    const land = new Vector3(x + between(-0.03, 0.03), 0.02, z + between(-0.03, 0.03));
-    return mote(t, { thrown: flung(t, part, [0.5, 0.95], [0.45, 0.85], DISC), land, slide: land.clone().sub(from).multiplyScalar(0.85), seconds: between(1.2, 2.2), tint, flash: 0.7, star: 0, onLand: t.onRing });
+    const land = new Vector3(x + between(-0.03, 0.03), 0.02, z + between(-0.03, 0.03)), thrown = flung(t, part, [0.5, 0.95], [0.45, 0.85], DISC);
+    return mote(t, { thrown, drift: circling(t, thrown, UP), land, slide: land.clone().sub(from).multiplyScalar(0.85), seconds: between(1.2, 2.2), tint, flash: 0.7, star: 0, onLand: t.onRing });
   });
 }
 
 /** Away from the middle, opening like the bubble itself, thinner and thinner. */
 function rising(t: Thrown, n: number): Sent[] {
-  const { from, eye: [, , near] } = t, away = new Vector3(0, Math.sign(t.goal.y) || 1, 0), side = away.clone().cross(near).normalize();
-  return many(n, (part, i) => {
-    const turn = 2 * (part - 0.5) * OPENS, way = away.clone().multiplyScalar(Math.cos(turn)).addScaledVector(side, Math.sin(turn)).multiplyScalar(spread([0.6, 1.5], i, 0) * hands(t));
-    return mote(t, { thrown: way.clone().multiplyScalar(0.7), land: from.clone().add(way), pow: 1, k: 2.2, seconds: between(1.4, 2.2), tint: FAINT, flash: 0, star: 0 });
+  const { eye: [, , near] } = t, hand = hands(t), up = new Vector3(0, Math.sign(t.goal.y) || 1, 0), side = up.clone().cross(near).normalize();
+  return many(n, (part) => {
+    const out = 2 * part - 1, turn = out * RISES.opens, from = t.from.clone().addScaledVector(up, within(RISES.above) * hand).addScaledVector(side, out * RISES.beside * hand);
+    const way = up.clone().multiplyScalar(Math.cos(turn)).addScaledVector(side, Math.sin(turn)).multiplyScalar(within(RISES.far) * hand);
+    return mote({ ...t, size: RISES.size }, { from, thrown: way.clone().multiplyScalar(RISES.atOnce), land: from.clone().add(way), pow: 1, seconds: between(1.2, 2.4), tint: FAINT, flash: 0, star: 0 });
   });
 }
 
@@ -142,7 +148,7 @@ function ontoTheRim(t: Thrown, n: number): Sent[] {
   const round = Math.atan2(t.goal.z, t.goal.x);
   return many(n, (part) => {
     const a = round + between(-0.2, 0.2), r = between(4.6, 5.8), land = new Vector3(Math.cos(a) * r, 0, Math.sin(a) * r);
-    return mote(t, { ...FALLS_FAR, thrown: flung(t, part, [0.45, 1.25], [-0.6, 0.6], t.eye), land, tint: FAINT, seconds: Math.min(3.2, between(0.9, 1.3) + t.see(land).away / 125) });
+    return mote(t, { ...FALLS_FAR, thrown: flung(t, part, [0.45, 1.25], [-0.6, 0.6], t.eye), land, tint: FAINT, seconds: Math.min(3.2, between(0.9, 1.3) + t.see(land).away / 125) }, acrossThePicture(t));
   });
 }
 

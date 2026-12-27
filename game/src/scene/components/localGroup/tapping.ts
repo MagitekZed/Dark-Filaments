@@ -13,7 +13,7 @@
 // Unit-tested in src/test/engine/t6_group.test.ts and t6_tap.test.ts.
 
 import * as THREE from 'three';
-import { Bucket, Handful, handOf, type Sent } from '../../feedback/handful';
+import { Bucket, Handful, handOf, standing, type Sent } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
 import { between } from '../../feedback/mote';
 import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
@@ -25,6 +25,7 @@ import { DWARFS } from './dwarfs';
 import { CARDS, type Card, type Levels } from './groupLook';
 import { put, val } from './paint';
 import type { Shared } from './shared';
+import { FROM_T5 } from './smallRounds';
 import { toScene, whatIsTouched, type Large, type Lens, type TapWorld, type Touched } from './tapFind';
 import { FRONTS, GONE, PLACE, PLACES, SPOTS } from './tapLight';
 import { createTapAir, createTapNovae } from './tapOwnLight';
@@ -35,23 +36,28 @@ const { smoothstep } = THREE.MathUtils;
 
 /** The touched place: how fast it lights (1 / s), and in how long it dims to a third. */
 const RISES = 22, FADES = 0.85;
+/** Places closer together than this are one, whose light goes on: in a disc, and in the dark, in units. */
+const SAME_PLACE = 0.7, SAME_SPOT = 1.6;
 /** Seconds between two answers of the others, and before there were motes. */
 const GAP = 1, GAP_BEFORE = 0.4;
 
 /** Room for so many motes at once, and how much of it a tap's own may fill: the rest is for those from the
  *  other galaxies. So many fly, and so many stars shine, at their full light. */
 const SLOTS = 204, OWN_SLOTS = 176, FULLY_LIT = { flying: 48, stars: 14 };
-/** So many motes a second can be thrown for as long as one likes: two full handfuls. */
-const REFILL = 24;
-/** Of the light a touched place had when there was nothing else to see, and of a middle's. */
-const PLACE_LIGHT = 0.8, MIDDLE_LIGHT = 2 / 3;
+/** So many motes a second can be thrown for as long as one likes: a little more than a full handful. */
+const REFILL = 18;
+/** Of the light a touched place had when there was nothing else to see, before the crossing and after it, when
+ *  the eye stands close and the motes would be lost in it; and of a middle's. */
+const PLACE_LIGHT = { far: 0.8, near: 0.55 }, MIDDLE_LIGHT = 2 / 3;
 /** Where a mote sets out its galaxy shines a little: a great one there at its rim, a small one as a whole.
  *  And the touched place, with each that lands. */
-const SETS_OUT = { great: 0.5, small: 0.3, rim: 0.62 }, LANDS = 0.6;
+const SETS_OUT = { great: 0.5, small: 0.3, rim: 0.62 }, LANDS = 0.4;
 /** The gas under the finger: how far it is lit, of the shorter side of the window. */
 const AIR = { now: 0.2, before: 0.32 };
 /** After the crossing the great ones send so many in file, if nobody was answered within the last seconds. */
 const THREAD = { many: 3, after: 3 };
+/** With less movement: after how many seconds a star comes up. */
+const STANDS = [0.6, 1.2] as const;
 /** Seconds in which the motes fade if less movement is chosen while they fly. */
 const STOPS = 0.5;
 /** A mote behind one of the two great discs shines through it, weaker, as the small galaxies do. */
@@ -246,14 +252,14 @@ export class Tapping {
       answered = () => this.leaveAsBefore(touched, place);
     } else {
       const { camera, width, height } = lens, hand = handOf(finger, width, height);
-      const { motes, goal, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
+      const { motes, goal, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, window: { width, height }, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
       for (const mote of motes) if (this.motes.alive < OWN_SLOTS * timesAsMany(wishes)) this.sends(mote);
       // They are not ours: nobody answers them.
       if (stranger) return touched;
       const place = this.lights(touched);
       if (nova) this.flares(touched, nova.at, this.still ? 0 : nova.wait);
       answered = (then) => {
-        this.leave(touched, place, goal, hand, then);
+        this.leave(touched, goal, hand, then);
         if (wishes.wave > 0) this.leaveAsBefore(touched, place, wishes.wave);
       };
     }
@@ -326,21 +332,25 @@ export class Tapping {
   private get gap(): number {
     return tapWishes[6].old ? GAP_BEFORE : GAP;
   }
-  /** With less movement only the stars come up, one after the other. */
+  /** With less movement the hand's own stand around the finger, and then the stars come up, one after the other.
+   *  Where the others send theirs from there is a light already (setsOut). */
   private sends(mote: Sent): void {
-    this.motes.send(this.still ? { ...mote, seconds: between(0.3, 1), wait: 0 } : mote);
+    const seconds = between(...STANDS);
+    this.motes.send(!this.still ? mote : mote.keepsColor ? { ...mote, seconds, wait: 0 } : standing(mote, seconds));
   }
 
-  /** It was not bought yet, or cannot be. */
+  /** It was not bought yet, here or in T5, or it is one of the large ones that cannot be. (The faint small ones
+   *  nobody can buy have nothing but old stars to send.) */
   private pale(one: One | null): boolean {
-    const nth = DWARFS.findIndex((d) => d.name === one?.name), card = one && (nth >= 0 ? 'Dwarf Galaxies' : CARD_OF[one.name]);
-    return card ? (this.levels[card] ?? 0) <= Math.max(0, nth) : !!one?.large && !one.great;
+    const nth = (all: ReadonlyArray<{ name: string }>) => all.findIndex(({ name }) => name === one?.name), here = nth(DWARFS), before = nth(FROM_T5);
+    const card = here >= 0 ? 'Dwarf Galaxies' : before >= 0 ? 'Satellite Galaxies' : one && CARD_OF[one.name];
+    return card ? (this.levels[card] ?? 0) <= Math.max(0, here, before) : !!one?.large && !one.great;
   }
 
   /** Each of them lets motes go to that place, one after the other. */
   private gathers(from: readonly One[], goal: Goal, inFile: number, hand: number, { camera, width, height }: Lens, lands?: () => void): void {
     const wishes = tapWishes[6], under = new UnderFinger<never>(camera, width, height, 0, 0, false), every = (n: number) => Math.max(1, Math.round(n * wishes.many));
-    const all = gather(from.map((one) => ({ name: one.name, at: one.at, many: every(one.great ? inFile : 1), pale: this.pale(one) })), goal, { see: (p) => under.see(p), eye: eyeOf(camera), hand, wishes }, { width, height });
+    const all = gather(from.map((one) => ({ name: one.name, at: one.at, many: every(one.great ? inFile : 1), pale: this.pale(one) })), goal, { see: (p) => under.see(p), eye: eyeOf(camera), hand, window: { width, height }, wishes });
     all.forEach(({ wait, motes }, i) => {
       for (const mote of motes) this.sends({ ...mote, onLand: lands });
       this.later.push({ at: this.clock + (this.still ? 0 : wait), go: () => this.setsOut(from[i], goal.at) });
@@ -352,8 +362,10 @@ export class Tapping {
     else one.all.hit(SETS_OUT.small);
   }
   /** A place in a great galaxy shines softly. */
-  private shinesAt(one: One, { x, z }: THREE.Vector3, much: number): void {
-    this.placeIn(one, x, z, PLACE.young).again.hit(much);
+  private shinesAt(one: One, { x, z }: { x: number; z: number }, much: number): void {
+    const place = this.placeIn(one, x, z, PLACE.young);
+    // If all are taken by others elsewhere, only the stars show it.
+    if (Math.hypot(place.x - x, place.z - z) < SAME_PLACE) place.again.hit(much);
   }
 
   // ── what answers ──────────────────────────────────────────────────────────
@@ -425,10 +437,18 @@ export class Tapping {
     place.held = HELD;
     return place;
   }
+  /** It shines again, softly, as an answer lands there. Which light that is one sees only then: meanwhile
+   *  another tap may have it. */
+  private shinesAgain({ what, who, at, x, z }: Touched): void {
+    const one = this.oneOf({ what, who, at, x, z });
+    if (!one) this.spots.find((s) => s.at.distanceTo(at) < SAME_SPOT)?.again.hit(LANDS);
+    else if (what === 'small') one.all.hit(LANDS);
+    else this.shinesAt(one, { x, z }, LANDS);
+  }
   /** The one of its places that can light there. */
   private placeIn(one: One, x: number, z: number, kind: number): Place {
     const busy = (p: Place) => p.value * this.shares.places > 0.16 || p.held > 0 || p.again.value > 0.1;
-    const { slot, fresh } = slotFor(one.places, (i) => Math.hypot(one.places[i].x - x, one.places[i].z - z), 0.7, busy), place = one.places[slot];
+    const { slot, fresh } = slotFor(one.places, (i) => Math.hypot(one.places[i].x - x, one.places[i].z - z), SAME_PLACE, busy), place = one.places[slot];
     if (fresh) Object.assign(place, { x, z, what: kind, value: 0, again: comesBack() });
     return place;
   }
@@ -439,7 +459,7 @@ export class Tapping {
 
   /** In the dark between them. */
   private spotAt(at: THREE.Vector3, gas: boolean): Spot {
-    const { slot, fresh } = slotFor(this.spots, (i) => this.spots[i].at.distanceTo(at), 1.6, (s) => s.value > SPENT || s.held > 0 || s.again.value > SPENT), spot = this.spots[slot];
+    const { slot, fresh } = slotFor(this.spots, (i) => this.spots[i].at.distanceTo(at), SAME_SPOT, (s) => s.value > SPENT || s.held > 0 || s.again.value > SPENT), spot = this.spots[slot];
     if (fresh) {
       spot.at.copy(at);
       // While it shines it stays what it is, or its gas would go out and on again as taps beside it fall on a stream.
@@ -456,10 +476,10 @@ export class Tapping {
     this.sinceLeft = 0;
   }
   /** The others answer. */
-  private leave(touched: Touched, place: Touchable, goal: Goal, hand: number, lens: Lens): void {
+  private leave(touched: Touched, goal: Goal, hand: number, lens: Lens): void {
     // What falls out of the dark into a galaxy is answered by all others.
     const into = goal.of && this.named(goal.of.name), all = this.answering(goal.at, this.oneOf(touched) ?? into ?? null), ours = (this.levels.Andromeda ?? 0) > 0;
-    const lands = into ? () => this.shinesAt(into, into.large!.frame.worldToLocal(goal.at.clone()), LANDS) : () => place.again.hit(LANDS);
+    const lands = into ? () => this.shinesAt(into, into.large!.frame.worldToLocal(goal.at.clone()), LANDS) : () => this.shinesAgain(touched);
     this.gathers(all, goal, ours && this.sinceLeft >= THREAD.after ? THREAD.many : 1, hand, lens, ours ? lands : undefined);
   }
   /** Before there were motes light left the place. @param reach how much of it is wanted */
@@ -493,8 +513,8 @@ export class Tapping {
 
   /** Of the light touched places had before there were motes. */
   private get strength(): { place: number; middle: number } {
-    const { old, bright } = tapWishes[6];
-    return old ? { place: 1, middle: 1 } : { place: PLACE_LIGHT * bright, middle: Math.min(1, MIDDLE_LIGHT * bright) };
+    const { old, bright } = tapWishes[6], { far, near } = PLACE_LIGHT;
+    return old ? { place: 1, middle: 1 } : { place: ((this.levels.Andromeda ?? 0) > 0 ? near : far) * bright, middle: Math.min(1, MIDDLE_LIGHT * bright) };
   }
 
   private showSmall(which: number, one: One): void {

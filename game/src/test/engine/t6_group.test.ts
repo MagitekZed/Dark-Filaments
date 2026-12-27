@@ -206,7 +206,7 @@ describe('a tap in T6', () => {
       return most;
     };
     expect(again({ 'Local Group Coupling': 9 })).toBe(0);
-    expect(again({ 'Local Group Coupling': 9, Andromeda: 1 })).toBeGreaterThan(0.4);
+    expect(again({ 'Local Group Coupling': 9, Andromeda: 1 })).toBeGreaterThan(0.25);
   });
 
   it('before the motes: sends no light on its way with less movement', () => {

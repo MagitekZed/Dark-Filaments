@@ -2,8 +2,8 @@
 //
 // A tap writes down where each mote sets out, where it is thrown and where it lands. From then on only
 // its age moves, and the shader does the rest (handfulMesh.ts), by one formula for all of them: it hangs
-// where it was thrown to, falls faster and faster, and ends in a flash that leaves a star. The handful is
-// as large as the hand, not as the galaxy. No mote is ever cut short.
+// where it was thrown to, drifting on a little, falls faster and faster, and ends in a flash that leaves a
+// star. The handful is as large as the hand, not as the galaxy. No mote is ever cut short.
 //
 // What each touched thing sends: tapSends.ts of each tier. T1 to T4 have motes of their own, which all
 // fall to one body or into one arm.
@@ -18,6 +18,8 @@ export interface Sent {
   from: Vector3;
   /** How far it is flung before it falls. */
   thrown: Vector3;
+  /** How it drifts on while it hangs, in units a second. At rest a handful would stand in the air like confetti. */
+  drift?: Vector3;
   land: Vector3;
   /** The last stretch of its way, along an arm or a lane. */
   slide?: Vector3;
@@ -34,7 +36,8 @@ export interface Sent {
   tint: Rgb;
   /** The radius of its head. */
   size: number;
-  /** Of its way, what its tail covers. */
+  /** Seconds of its way that its tail covers once it falls. With 0 it does not fly but stands where it is
+   *  (standing). */
   trail: number;
   /** How strongly it flashes as it lands, and how long it is a star then. With neither it goes out on the
    *  last of its way. */
@@ -63,6 +66,7 @@ const starlight = (since: number, lives: number): number => (lives > 0 ? smooth(
 export class Handful {
   readonly from: Float32Array;
   readonly thrown: Float32Array;
+  readonly drift: Float32Array;
   readonly land: Float32Array;
   /** And the seconds in which it comes up. */
   readonly slide: Float32Array;
@@ -87,7 +91,7 @@ export class Handful {
   /** @param most so many fly, and so many stars shine, at their full light */
   constructor(slots: number, most: { flying: number; stars: number }) {
     const of = (size: number) => new Float32Array(slots * size);
-    [this.from, this.thrown, this.land, this.slide] = [of(3), of(3), of(3), of(4)];
+    [this.from, this.thrown, this.drift, this.land, this.slide] = [of(3), of(3), of(3), of(3), of(4)];
     [this.look, this.time, this.kind] = [of(4), of(4), of(4)];
     this.age = of(1).fill(NEVER);
     this.over = of(1);
@@ -101,6 +105,7 @@ export class Handful {
     if (i < 0) return false;
     m.from.toArray(this.from, 3 * i);
     m.thrown.toArray(this.thrown, 3 * i);
+    this.drift.set(m.drift?.toArray() ?? [0, 0, 0], 3 * i);
     m.land.toArray(this.land, 3 * i);
     this.slide.set([...(m.slide?.toArray() ?? [0, 0, 0]), m.comes ?? AT_ONCE], 4 * i);
     this.look.set([...m.tint, m.size], 4 * i);
@@ -140,7 +145,7 @@ export class Handful {
 
   /** Everything is where it is with that other one, and as bright, this very moment. */
   follow(other: Handful): void {
-    if (this.sent !== other.sent) for (const key of ['from', 'thrown', 'land', 'slide', 'look', 'time', 'kind', 'over'] as const) this[key].set(other[key]);
+    if (this.sent !== other.sent) for (const key of ['from', 'thrown', 'drift', 'land', 'slide', 'look', 'time', 'kind', 'over'] as const) this[key].set(other[key]);
     this.age.set(other.age);
     Object.assign(this.share, other.share);
     this.sent = other.sent;
@@ -153,9 +158,10 @@ export class Handful {
 export class Bucket {
   private holds = Infinity;
 
-  /** @param handful how many a full tap takes. Two of those are the most there can be. */
+  /** @param handful how many a full tap takes. It holds one and a half of those at the most, or the first quick
+   *  taps would fill the air. */
   step(dt: number, perSecond: number, handful: number): void {
-    this.holds = Math.min(2 * handful, this.holds + perSecond * dt);
+    this.holds = Math.min(1.5 * handful, this.holds + perSecond * dt);
   }
 
   /** How many a tap gets that would like so many: never fewer than three. */
@@ -168,12 +174,20 @@ export class Bucket {
 
 const base = new Vector3();
 /** THE formula: where a mote is so many seconds after it set out. The same as in the shader. */
-export function wayAt({ from, thrown, land, slide, seconds, pow, k, near = 1 }: Sent, age: number, out = new Vector3()): Vector3 {
+export function wayAt({ from, thrown, drift, land, slide, seconds, pow, k, near = 1 }: Sent, age: number, out = new Vector3()): Vector3 {
   const t = Math.max(0, age), q = Math.min(1, t / seconds), even = q ** pow, fall = even / (even + (1 - even) * near);
   base.copy(land);
   if (slide) base.addScaledVector(slide, q * q - 1);
-  return out.copy(from).addScaledVector(thrown, 1 - Math.exp(-k * t)).sub(base).multiplyScalar(1 - fall).add(base);
+  out.copy(from).addScaledVector(thrown, 1 - Math.exp(-k * t));
+  if (drift) out.addScaledVector(drift, t);
+  return out.sub(base).multiplyScalar(1 - fall).add(base);
 }
+
+/** One that stands is gone before a way so steep has moved it. */
+const STANDS = { comes: 0.25, pow: 99 };
+/** The same mote with less movement: it comes up where it would have hung, stands there, and goes out. Then
+ *  its star comes up where it would have landed. */
+export const standing = (m: Sent, seconds: number): Sent => ({ ...m, from: m.from.clone().add(m.thrown), thrown: new Vector3(), drift: undefined, slide: undefined, near: 1, seconds, wait: 0, comes: STANDS.comes, pow: STANDS.pow, trail: 0 });
 
 /** How far to go along a curve, in units, until one is so many pixels away from the finger. An arm that
  *  runs away from the eye looks short, and only this keeps what lands there out from under the thumb.

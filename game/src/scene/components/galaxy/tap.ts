@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import type { PullEvent } from '../../feedback/pullEvents';
-import { Bucket, Handful, handOf } from '../../feedback/handful';
+import { Bucket, Handful, handOf, standing } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
 import { between } from '../../feedback/mote';
 import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
@@ -59,10 +59,12 @@ export interface Tap {
 /** Room for so many motes at once. So many fly, and so many stars shine, at their full light. */
 const SLOTS = 144, FULLY_LIT = { flying: 36, stars: 10 };
 /** So many motes a second can be thrown for as long as one likes, without Galactic Coupling and with all
- *  of it: a full handful about every half second. */
-const REFILL = [20, 24] as const;
+ *  of it: a full handful about every second. */
+const REFILL = [16, 18] as const;
 /** Of the light a touched place had when there was nothing else to see, and of the center's. */
 const PLACE = 0.7, CENTER = 2 / 3;
+/** With less movement: after how many seconds a star comes up. */
+const STANDS = [0.6, 1.2] as const;
 /** Seconds in which the motes fade if less movement is chosen while they fly. */
 const STOPS = 0.5;
 
@@ -208,12 +210,12 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
       const off = ['small', 'torn', 'bubble', 'sky'].includes(thrown.what);
       for (const mote of motesOf({
         ...thrown, from: off ? ray.closestPointToPoint(thrown.goal, new THREE.Vector3()) : from,
-        see: (p) => under.see(toScene(p)), eye: [axes[0], axes[1], axes[2]], hand: handOf(finger, width, height), many: bucket.take(handful(power)), power, wishes, onRing: () => answers.arrive(),
+        see: (p) => under.see(toScene(p)), eye: [axes[0], axes[1], axes[2]], hand: handOf(finger, width, height), window: { width, height }, many: bucket.take(handful(power)), power, wishes, onRing: () => answers.arrive(),
       })) {
         // The disc turns under what stands in the sky.
         if (stands) mote.land.applyAxisAngle(up, -GALAXY_SPIN_RATE * mote.seconds);
-        // With less movement only the stars come up, one after the other.
-        if (motes.alive < SLOTS * timesAsMany(wishes)) motes.send(still ? { ...mote, seconds: between(0.3, 1), wait: 0 } : mote);
+        // With less movement they stand around the finger, and then the stars come up, one after the other.
+        if (motes.alive < SLOTS * timesAsMany(wishes)) motes.send(still ? standing(mote, between(...STANDS)) : mote);
       }
     },
     update(frame) {

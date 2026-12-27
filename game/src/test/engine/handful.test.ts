@@ -1,7 +1,7 @@
 // The handful of motes a tap throws in T5 and T6: one formula, one pool, and a bucket they come out of.
 import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { Bucket, FLASH, Handful, handOf, soFar, wayAt, type Sent } from '../../scene/feedback/handful';
+import { Bucket, FLASH, Handful, handOf, soFar, standing, wayAt, type Sent } from '../../scene/feedback/handful';
 
 const DT = 1 / 60;
 const mote = (more: Partial<Sent> = {}): Sent => ({
@@ -16,7 +16,7 @@ const run = (pool: Handful, seconds: number, each?: (t: number) => void) => {
 
 describe('the way of a mote', () => {
   it('begins under the finger, hangs, and ends where it lands, at its fastest', () => {
-    for (const m of [mote(), mote({ slide: new Vector3(1.8, 0, 0) }), mote({ near: 0.3, pow: 1.8, k: 0.9 })]) {
+    for (const m of [mote(), mote({ drift: new Vector3(0, 0, 1) }), mote({ slide: new Vector3(1.8, 0, 0) }), mote({ near: 0.3, pow: 1.8, k: 0.9 })]) {
       expect(wayAt(m, 0).distanceTo(m.from)).toBeCloseTo(0, 6);
       expect(wayAt(m, m.seconds).distanceTo(m.land)).toBeCloseTo(0, 6);
       expect(wayAt(m, m.seconds + 1).distanceTo(m.land)).toBeCloseTo(0, 6);
@@ -26,6 +26,13 @@ describe('the way of a mote', () => {
     expect(wayAt(m, 0.45).y).toBeGreaterThan(0.85 * m.thrown.y);
     expect(speed(0.45)).toBeLessThan(0.35 * speed(1.38));
     expect(speed(1.38)).toBeGreaterThan(speed(1.1));
+  });
+
+  it('stands where it would have hung with less movement, and then its star is where it would have landed', () => {
+    const m = mote({ drift: new Vector3(0, 0, 1), slide: new Vector3(1.8, 0, 0), wait: 0.4 }), still = standing(m, 0.8), hangs = m.from.clone().add(m.thrown);
+    for (const t of [0, 0.2, 0.4, 0.68]) expect(wayAt(still, t).distanceTo(hangs)).toBeLessThan(1e-6);
+    expect(wayAt(still, 0.8).distanceTo(m.land)).toBeCloseTo(0, 6);
+    expect([still.wait, still.trail, still.star]).toEqual([0, 0, m.star]);
   });
 
   it('crosses the picture evenly though it comes from far away', () => {
@@ -105,7 +112,7 @@ describe('Handful', () => {
     one.send(mote());
     run(one, 0.5);
     other.follow(one);
-    for (const key of ['from', 'thrown', 'land', 'slide', 'look', 'time', 'kind', 'age'] as const) expect(other[key]).toEqual(one[key]);
+    for (const key of ['from', 'thrown', 'drift', 'land', 'slide', 'look', 'time', 'kind', 'age'] as const) expect(other[key]).toEqual(one[key]);
     run(one, 0.3);
     other.follow(one);
     expect(other.age[0]).toBeCloseTo(0.8, 1);

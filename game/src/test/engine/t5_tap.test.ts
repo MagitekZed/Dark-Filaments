@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { globularAt, inGalaxy, SGR_B2 } from '../../scene/components/arm/armMath';
 import type { GalaxyLook } from '../../scene/components/galaxy/createGalaxy';
 import { pinkRegions } from '../../scene/components/galaxy/galaxyBuffers';
-import { BAR_ANGLE, mainArmPoint, minorArmPoint } from '../../scene/components/galaxy/galaxyMath';
+import { ARM_ENDS, BAR_ANGLE, mainArmPoint, minorArmPoint } from '../../scene/components/galaxy/galaxyMath';
 import { createParts } from '../../scene/components/galaxy/parts';
 import { satelliteAt, SATELLITES } from '../../scene/components/galaxy/satellites';
 import { fullHandful, motesOf, type Throw } from '../../scene/components/galaxy/tapSends';
@@ -13,7 +13,7 @@ import { T5Shown, TOP } from '../../scene/components/galaxy/t5Look';
 import { acrossArm, armAt, DiscAnswers, dustAcross, whatIsTouched, type Touch, type Touchable } from '../../scene/components/galaxy/tapTouches';
 import { carried, DiscWaves } from '../../scene/components/galaxy/tapWaves';
 import { seeded } from '../../scene/components/seeded';
-import { wayAt } from '../../scene/feedback/handful';
+import { wayAt, type Sent } from '../../scene/feedback/handful';
 import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import { restOfT5 } from '../../scene/moves/ways';
 import { GALAXY_SPIN_RATE, GALAXY_VIEW_TILT, sceneParamsForTier } from '../../scene/sceneParams';
@@ -262,6 +262,11 @@ describe('a tap in T5', () => {
     return {
       parts, motes, step, inScene, pixel,
       tap: (x: number, y: number) => parts.touch({ screenX: x, screenY: y, touch: window.finger }, camera, window.width, window.height),
+      /** Where on the screen the i-th is just now. */
+      wayOf: (i: number) => {
+        const v = (of: Float32Array, size = 3) => new THREE.Vector3().fromArray(of, size * i), [pow, k, near] = motes.kind.slice(4 * i);
+        return pixel(inScene(wayAt({ from: v(motes.from), thrown: v(motes.thrown), drift: v(motes.drift), land: v(motes.land), slide: v(motes.slide, 4), seconds: motes.time[4 * i], pow, k, near } as Sent, motes.age[i])));
+      },
       /** Where on the screen those land that become stars. */
       landings: () => Array.from(motes.age.keys()).filter((i) => motes.age[i] < 100 && motes.time[4 * i + 1] > 0).map((i) => pixel(inScene(new THREE.Vector3().fromArray(motes.land, 3 * i)))),
       /** As if no tap had been. */
@@ -277,8 +282,8 @@ describe('a tap in T5', () => {
   it('throws a handful from whatever it touches: from under the finger, and nowhere without end', () => {
     const [x, y, z] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)], from = new THREE.Vector3(3, 0, 1);
     const thrown: Omit<Throw, 'what'> = {
-      from, goal: new THREE.Vector3(3, 1, 1), long: x, arm: 0, eye: [x, y, z], hand: 82, many: 12, power: { full: 0.5, born: 1, hot: true, hole: true }, wishes: RECOMMENDED, onRing: () => {},
-      see: (p) => ({ sx: 30 * p.x, sy: -30 * p.y, away: 30 * p.distanceTo(from), unit: 30 }),
+      from, goal: new THREE.Vector3(3, 1, 1), long: x, arm: 0, eye: [x, y, z], hand: 82, window: { width: 1e6, height: 1e6 }, many: 12, power: { full: 0.5, born: 1, hot: true, hole: true }, wishes: RECOMMENDED, onRing: () => {},
+      see: (p) => ({ sx: 5e5 + 30 * p.x, sy: 5e5 - 30 * p.y, away: 30 * p.distanceTo(from), unit: 30 }),
     };
     for (const what of ['arm', 'region', 'dust', 'disc', 'bar', 'center', 'sgrB2', 'small', 'torn', 'bubble', 'sky'] as const) {
       const all = motesOf({ ...thrown, what });
@@ -308,6 +313,45 @@ describe('a tap in T5', () => {
       expect(beside.filter(Boolean).length / beside.length).toBeGreaterThan(0.9);
       t5.parts.dispose();
     }
+  });
+
+  it('throws them to all sides, on an arm up to its very ends', () => {
+    const t5 = stage(EVERYTHING);
+    for (const arm of [0, 1]) for (const r of [2.23, 3.4, ARM_ENDS[arm] - 0.21, ARM_ENDS[arm] - 0.1, ARM_ENDS[arm] - 0.02]) {
+      const at = mainArmPoint(arm, r, 0.4, 0);
+      expect(armAt(at.x, at.z)).not.toBeNull();
+      t5.clear();
+      t5.step(0.3);
+      const before = t5.motes.sent;
+      t5.tap(...t5.pixel(t5.inScene(at)));
+      const hangs = Array.from({ length: t5.motes.sent - before }, (_, i) => t5.pixel(t5.inScene(new THREE.Vector3().fromArray(t5.motes.from, 3 * i).add(new THREE.Vector3().fromArray(t5.motes.thrown, 3 * i))))[0]);
+      expect(Math.max(...hangs) - Math.min(...hangs), `${arm} at ${r}`).toBeGreaterThan(55);
+    }
+    t5.parts.dispose();
+  });
+
+  it('keeps every mote moving, or a handful would stand in the air like confetti', () => {
+    const t5 = stage(EVERYTHING), slow: number[] = [];
+    t5.tap(...t5.pixel(t5.inScene(mainArmPoint(0, 4.4, 1.2, 0))));
+    const at = () => Array.from({ length: t5.motes.sent }, (_, i) => t5.wayOf(i));
+    for (let t = 0; t < 1; t += 0.1) {
+      const was = at();
+      t5.step(0.1);
+      const speeds = at().map(([x, y], i) => Math.hypot(x - was[i][0], y - was[i][1]) / 0.1).sort((a, b) => a - b);
+      slow.push(speeds[speeds.length >> 1]);
+    }
+    expect(Math.min(...slow)).toBeGreaterThan(18);
+    t5.parts.dispose();
+  });
+
+  it('lets gas rise in a Fermi Bubble beside the thumb from the first moment on', () => {
+    const t5 = stage(EVERYTHING), [x, y] = [229, 346];
+    t5.tap(x, y);
+    expect(t5.parts.all.find((p) => p.object.name === 'fermi-bubbles')!.touch!.lit.value.length).toBeGreaterThan(0);
+    t5.step(0.15);
+    const beside = Array.from({ length: t5.motes.sent }, (_, i) => t5.wayOf(i)).filter((p) => Math.hypot(p[0] - x, p[1] - y) > 28 && p[1] < y);
+    expect(beside.length).toBeGreaterThan(9);
+    t5.parts.dispose();
   });
 
   it('shows Galactic Coupling and the hot halo: more motes, longer tails, carried farther', () => {
@@ -374,8 +418,8 @@ describe('a tap in T5', () => {
     t5.step(DT);
     expect(uniforms.uStill.value).toBe(1);
     const lands = Array.from({ length: t5.motes.sent }, (_, i) => t5.motes.time[4 * i]);
-    expect(Math.min(...lands)).toBeGreaterThanOrEqual(0.3);
-    expect(Math.max(...lands)).toBeLessThanOrEqual(1);
+    expect(Math.min(...lands)).toBeGreaterThanOrEqual(0.6);
+    expect(Math.max(...lands)).toBeLessThanOrEqual(1.2);
     t5.parts.dispose();
   });
 
@@ -386,7 +430,7 @@ describe('a tap in T5', () => {
       here.step(DT);
       there.step(DT);
       there.parts.follow(here.parts);
-      for (const key of ['from', 'thrown', 'land', 'slide', 'look', 'time', 'kind', 'age'] as const) expect(there.motes[key]).toEqual(here.motes[key]);
+      for (const key of ['from', 'thrown', 'drift', 'land', 'slide', 'look', 'time', 'kind', 'age'] as const) expect(there.motes[key]).toEqual(here.motes[key]);
     }
     expect(there.motes.alive).toBeGreaterThanOrEqual(15);
     for (const { parts } of [here, there]) parts.dispose();

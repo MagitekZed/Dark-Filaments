@@ -29,22 +29,31 @@ export interface Hand {
   disc: Axes;
   /** To the right, up, and toward the eye. */
   eye: Axes;
-  /** Its size in pixels. */
+  /** Its size in pixels, and that of the window. */
   hand: number;
+  window: { width: number; height: number };
   /** The radius of a head. */
   size: Span;
-  /** Of its way, what the tail of a mote covers. */
+  /** Seconds of its way that the tail of a mote covers. */
   trail: number;
   /** Along a curve they land no farther away than so many units. */
   most: number;
   wishes: Wishes;
 }
 
-/** No mote is faster than so many hands a second. */
-const FASTEST = 3.8;
+/** No mote is faster than so many hands a second; and one that crosses the picture, if that is more, than so
+ *  much of the longer side of the window: a hand never gets larger than a hand, but its way does. */
+const FASTEST = 3.8, ACROSS = 0.42;
+/** So many hands at least from where a mote hangs to where it lands, as it is seen; or it is thrown so many
+ *  times as far. */
+const FALLS = 0.25, FARTHER = 1.6;
+/** So many pixels at least from where it lands to the edge of the window. */
+const INSIDE = 6;
 /** How a mote falls: from where it hangs back into the disc, in from around, and a long way. */
-const HANGS = { pow: 2.6, k: 7 }, FALLS_IN = { pow: 1.7, k: 7 };
+const HANGS = { pow: 2.3, k: 7 }, FALLS_IN = { pow: 1.7, k: 7 };
 export const FALLS_FAR = { pow: 2, k: 7 };
+/** How fast it drifts on while it hangs, in hands a second. */
+const DRIFTS = 0.55;
 /** Seconds a new star stands. */
 const STAR: Span = [1.2, 1.9];
 export const ROUND = 2 * Math.PI;
@@ -59,16 +68,25 @@ export const many = (n: number, one: (part: number, i: number) => Sent): Sent[] 
 /** One hand in units, where the finger is. */
 export const hands = ({ see, from, hand, wishes }: Hand): number => (hand * wishes.far) / see(from).unit;
 
-/** What all of them have in common. */
-export function mote({ see, from, hand, size, trail, wishes }: Hand, m: Pick<Sent, 'land' | 'seconds'> & Partial<Sent>): Sent {
+/** How fast one may be that crosses the picture, in pixels a second. */
+export const acrossThePicture = ({ hand, window }: Pick<Hand, 'hand' | 'window'>): number => Math.max(FASTEST * hand, ACROSS * Math.max(window.width, window.height));
+
+/** What all of them have in common. @param fastest in pixels a second */
+export function mote({ see, from, hand, size, trail, wishes }: Hand, m: Pick<Sent, 'land' | 'seconds'> & Partial<Sent>, fastest = FASTEST * hand * wishes.far): Sent {
   const made: Sent = {
     from, thrown: new Vector3(), ...HANGS, tint: PALE, flash: 1, star: within(STAR), trail, ...m,
     size: (within(size) * wishes.large * hand) / see(from).unit,
   };
+  const land = see(made.land), hanging = () => see(made.from.clone().add(made.thrown));
+  let hangs = hanging();
+  // Thrown to just where it lands it would only stand there.
+  if (Math.hypot(land.sx - hangs.sx, land.sy - hangs.sy) < FALLS * hand) {
+    made.thrown = made.thrown.clone().multiplyScalar(FARTHER);
+    hangs = hanging();
+  }
   // It is fastest as it lands. One that has far to go takes a little longer.
-  const land = see(made.land), hangs = see(made.from.clone().add(made.thrown)), joins = made.slide ? see(made.land.clone().sub(made.slide)) : land;
-  const arrives = (to: number, from: number, slides: number) => made.pow * (to - from) + 2 * (to - slides);
-  const seconds = Math.hypot(arrives(land.sx, hangs.sx, joins.sx), arrives(land.sy, hangs.sy, joins.sy)) / (FASTEST * hand * wishes.far);
+  const joins = made.slide ? see(made.land.clone().sub(made.slide)) : land, arrives = (to: number, from: number, slides: number) => made.pow * (to - from) + 2 * (to - slides);
+  const seconds = Math.hypot(arrives(land.sx, hangs.sx, joins.sx), arrives(land.sy, hangs.sy, joins.sy)) / fastest;
   return { ...made, seconds: Math.max(made.seconds, seconds) * wishes.long };
 }
 
@@ -78,15 +96,27 @@ export function flung(t: Hand, part: number, long: Span, lift: Span, [a, b, up]:
   return new Vector3().addScaledVector(a, flat * Math.cos(part * ROUND)).addScaledVector(b, flat * Math.sin(part * ROUND)).addScaledVector(up, far * high);
 }
 
+/** Drifting on that way; or to the side of the throw, all the same way round the axis, as things circle there. */
+export const drifting = (t: Hand, way: Vector3): Vector3 => way.clone().setLength(DRIFTS * hands(t));
+export const circling = (t: Hand, thrown: Vector3, axis: Vector3): Vector3 => drifting(t, axis.clone().cross(thrown));
+
 /** A curve through the touched place: where one is after so many units, outward if more than 0, or the way
  *  the disc turns. `across`: beside its middle, in half-widths of what runs there. */
 export type Curve = (s: number, across?: number) => Vector3;
 const STEP = 0.05;
 /** Where on the curve something lands that goes so many hands away from the finger, `way` along it. If the
- *  curve ends before that, it goes the other way. */
-export function landing({ see, hand, wishes, most }: Hand, curve: Curve, far: number, way: 1 | -1): number {
-  const away = (s: number) => see(curve(s)).away, px = far * hand * wishes.far, s = soFar(away, px, way * STEP, most);
-  return away(s) < px ? soFar(away, px, -way * STEP, most) : s;
+ *  curve ends before that, or leaves the window, it goes the other way. */
+export function landing({ see, hand, window, wishes, most }: Hand, curve: Curve, far: number, way: 1 | -1): number {
+  const goes = (to: number, px = far * hand * wishes.far) => {
+    const s = soFar((s) => see(curve(s)).away, px, to * STEP, most), { sx, sy, away } = see(curve(s));
+    const seen = Math.min(sx, sy, window.width - sx, window.height - sy) > INSIDE;
+    return { s, good: (seen ? 2 : 0) + (away < px ? 0 : 1) };
+  };
+  const there = goes(way);
+  if (there.good === 3) return there.s;
+  // A little farther than those that go that way by themselves, or they would lie on top of each other.
+  const back = goes(-way, 1.3 * far * hand * wishes.far);
+  return back.good > there.good ? back.s : there.s;
 }
 
 /** Out from under the finger, up out of the disc, and back into it. */
@@ -106,7 +136,7 @@ export function outAndBack(t: Hand, n: number, how: Back, curve: Curve, as: Part
     // What is thrown outward lands outward, or they would cross each other under the finger.
     const turn = part - 0.5, way = Math.abs(turn) * 2 < how.outward ? 1 : -1, across = between(-0.3, 0.6), own: Curve = (s) => curve(s, across);
     const land = own(landing(t, own, spread(how.far, i, first), way)).addScaledVector(a, between(-0.06, 0.06)).addScaledVector(b, between(-0.06, 0.06)).addScaledVector(up, 0.02);
-    return mote(t, { thrown: flung(t, turn, how.thrown, how.lift, [outward, side, up]), land, slide: land.clone().sub(from).multiplyScalar(0.6), seconds: within(how.seconds), ...as });
+    return mote(t, { thrown: flung(t, turn, how.thrown, how.lift, [outward, side, up]), drift: drifting(t, outward).multiplyScalar(way), land, slide: land.clone().sub(from).multiplyScalar(0.6), seconds: within(how.seconds), ...as });
   });
 }
 
@@ -123,12 +153,13 @@ export function fromAround(t: Hand, n: number, { ring, seconds, plane: [a, b, up
   });
 }
 
-/** Out along a line to both sides, one after the other, as something is drawn out that is pulled apart.
+/** Out along a line to both sides, one after the other, as something is drawn out that is pulled apart: half
+ *  of the way at once, and then farther and farther.
  *  @param most so many units along it from the touched place, at most */
 export function drawnOut(t: Hand, n: number, line: Curve, { far, seconds, most }: { far: Span; seconds: Span; most: number }, as: Partial<Sent>): Sent[] {
   const hand = hands(t), first = Math.random(), along = line(0.1).sub(line(-0.1)).normalize();
   return many(n, (_, i) => {
     const way = i % 2 ? 1 : -1, off = spread(far, i, first), land = beside(line(Math.max(-most, Math.min(most, landing(t, line, off, way)))), 0.12);
-    return mote(t, { thrown: beside(new Vector3(), 0.35 * hand).addScaledVector(along, off * way * hand), land, slide: land.clone().sub(t.from).multiplyScalar(0.7), seconds: within(seconds), flash: 0, star: 0, ...as });
+    return mote(t, { thrown: beside(new Vector3(), 0.35 * hand).addScaledVector(along, 0.5 * off * way * hand), drift: drifting(t, along).multiplyScalar(way), land, slide: land.clone().sub(t.from).multiplyScalar(0.7), seconds: within(seconds), flash: 0, star: 0, ...as });
   });
 }

@@ -18,10 +18,15 @@ const NEW_STAR = 'vec3(1.1, 1.5, 2.4)', TURNS = [0.1, 0.6] as const;
 const LARGEST = 14;
 /** No tail is longer than so many heads. */
 const LONGEST_TAIL = 8.5;
+/** While it is thrown a mote has only so much of its tail, and all of it only as it falls, from and to these
+ *  parts of its way. Otherwise all the tails of a handful together are a star of rays around the finger. */
+const TAIL = { thrown: 0.3, falls: [0.25, 0.6] } as const;
+/** One that stands where it is goes out between these parts of its time. */
+const STANDS = [0.45, 0.85] as const;
 
 /** @param glsl what the scene adds, @param light what it makes of a mote's light, by its place \`at\` */
 const vertex = (glsl: string, light: string) => /* glsl */ `
-attribute vec3 aFrom, aThrown, aLand;
+attribute vec3 aFrom, aThrown, aDrift, aLand;
 attribute vec4 aSlide, aLook, aTime, aKind; // as in handful.ts
 attribute float aAge;
 uniform float uHalfH, uDensity, uStill, uBright, uLargest;
@@ -33,7 +38,7 @@ ${glsl}
 vec3 wayAt(float age) {
   float q = clamp(age / aTime.x, 0.0, 1.0), even = pow(q, aKind.x), fall = even / (even + (1.0 - even) * aKind.z);
   vec3 base = aLand - aSlide.xyz * (1.0 - q * q);
-  return base + (aFrom + aThrown * (1.0 - exp(-aKind.y * age)) - base) * (1.0 - fall);
+  return base + (aFrom + aThrown * (1.0 - exp(-aKind.y * age)) + aDrift * age - base) * (1.0 - fall);
 }
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -41,8 +46,9 @@ void main() {
   vec3 color = aLook.rgb;
   if (aAge < 0.0) return;
   if (since < 0.0) {
-    // With less movement set only where it lands is seen.
-    shine = smoothstep(0.0, aSlide.w, aAge) * (1.0 - uStill) * uShares.x;
+    // With less movement set no other one is seen before it lands.
+    bool stands = aKind.w <= 0.0;
+    shine = smoothstep(0.0, aSlide.w, aAge) * (stands ? 1.0 - smoothstep(${f(STANDS[0])}, ${f(STANDS[1])}, aAge / aTime.x) : 1.0 - uStill) * uShares.x;
     if (aTime.y + aTime.z <= 0.0) shine *= 1.0 - smoothstep(0.78, 1.0, aAge / aTime.x);
   } else {
     flash = aTime.z * max(0.0, 1.0 - since / ${f(FLASH)}) * (1.0 - uStill);
@@ -53,7 +59,8 @@ void main() {
   vec3 at = wayAt(aAge);
   shine *= ${light};
   if (shine <= 0.002) return;
-  vec4 a = projectionMatrix * modelViewMatrix * vec4(wayAt(max(0.0, aAge - aKind.w * (1.0 - uStill))), 1.0), b = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
+  float tail = aKind.w * mix(${f(TAIL.thrown)}, 1.0, smoothstep(${f(TAIL.falls[0])}, ${f(TAIL.falls[1])}, aAge / aTime.x)) * (1.0 - uStill);
+  vec4 a = projectionMatrix * modelViewMatrix * vec4(wayAt(max(0.0, aAge - tail)), 1.0), b = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
   if (min(a.w, b.w) < 0.5) return;
   float wanted = aLook.w * (since < 0.0 ? 1.0 : 0.8 + 1.4 * flash) * projectionMatrix[1][1] * uHalfH / b.w, radius = clamp(wanted, 1.5, uLargest * uDensity);
   vec2 px = vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * uHalfH, head = b.xy / b.w * px, along = head - a.xy / a.w * px;
@@ -86,7 +93,7 @@ export function createHandfulMesh(pool: Handful, uniforms: Record<'uHalfH' | 'uD
     quads.setAttribute(name, attribute);
     return attribute;
   };
-  const fixed = [each('aFrom', pool.from), each('aThrown', pool.thrown), each('aLand', pool.land), each('aSlide', pool.slide), each('aLook', pool.look), each('aTime', pool.time), each('aKind', pool.kind)];
+  const fixed = [each('aFrom', pool.from), each('aThrown', pool.thrown), each('aDrift', pool.drift), each('aLand', pool.land), each('aSlide', pool.slide), each('aLook', pool.look), each('aTime', pool.time), each('aKind', pool.kind)];
   const age = each('aAge', pool.age);
   const uShares = { value: new THREE.Vector3(1, 1, 1) }, uStill = { value: 0 }, uBright = { value: 1 }, uLargest = { value: LARGEST };
   const material = new THREE.ShaderMaterial({

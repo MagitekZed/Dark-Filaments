@@ -40,9 +40,10 @@ const inMainArm = (n: number, r: number, arm: number) => r > 2.2 && r < ARM_ENDS
  *  many units along it, outward if more than 0. Null between the arms. */
 export function armAt(x: number, z: number): ((s: number, across: number) => Spot) | null {
   const outward = Math.sin(ARM.pitch), held = (r: number, from: number, to: number) => Math.min(to, Math.max(from, r));
+  // It ends a little before the arm does, but not before the touched place, or it would have no direction there.
   for (const arm of [0, 1]) {
     const { n, r } = acrossArm(arm, x, z);
-    if (inMainArm(n, r, arm)) return (s, across) => mainArmPoint(arm, held(r + s * outward, 2.25, ARM_ENDS[arm] - 0.2), across, 0);
+    if (inMainArm(n, r, arm)) return (s, across) => mainArmPoint(arm, held(r + s * outward, Math.min(r, 2.25), Math.max(r, ARM_ENDS[arm] - 0.2)), across, 0);
   }
   const L = Math.log(Math.max(Math.hypot(x, z), 0.02)), a = Math.atan2(z, x), r = Math.exp(L);
   const which = MINOR.findIndex(({ from, to }, i) => r > from && r < to && Math.abs(wrap(a - 0.5 * (nearAngle(L) + farAngle(L)) - i * Math.PI) * 0.34) / MINOR_SIGMA < 1.4);
