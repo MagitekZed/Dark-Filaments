@@ -284,7 +284,7 @@ export class DiscAnswers {
     });
     BLOBS.forEach((b, i) => {
       const x = b.at * bar;
-      let light = 0.36 * passing(x * Math.cos(BAR_ANGLE), x * Math.sin(BAR_ANGLE)) + (i < 2 ? 0.2 * this.center.value : 0) + 0.45 * this.strength.place * this.bar.value * Math.exp(-(((x - this.barAt) / BAR_DEEP) ** 2));
+      let light = 0.36 * passing(x * Math.cos(BAR_ANGLE), x * Math.sin(BAR_ANGLE)) + (i < 2 ? 0.2 * this.center.value : 0) + 0.85 * this.strength.place * this.bar.value * Math.exp(-(((x - this.barAt) / BAR_DEEP) ** 2));
       for (const run of this.runs) {
         if (!run) continue;
         // Up at once, and out again once it has reached the middle.
