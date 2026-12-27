@@ -274,7 +274,8 @@ describe('a tap in T5', () => {
     };
     for (const what of ['arm', 'region', 'dust', 'disc', 'bar', 'center', 'sgrB2', 'small', 'torn', 'bubble', 'sky'] as const) {
       const all = motesOf({ ...thrown, what });
-      expect(all, what).toHaveLength(12);
+      // Out of the hot halo come some only over the disc.
+      expect(all, what).toHaveLength(['arm', 'region', 'dust', 'disc'].includes(what) ? 12 : 10);
       for (const m of all) {
         expect(m.from.distanceTo(from), what).toBeLessThan((1.5 * 82) / 30);
         for (const t of [0.1, 0.5, 1, 3]) expect(wayAt(m, t).distanceTo(from), what).toBeLessThan(9);
@@ -321,7 +322,7 @@ describe('a tap in T5', () => {
   it('in the black sky lights nothing in the disc before something lands there', () => {
     const t5 = stage(EVERYTHING);
     t5.tap(110, 790);
-    expect(t5.motes.sent).toBe(18);
+    expect(t5.motes.sent).toBe(15);
     let first = Infinity;
     for (let t = DT; t < 4; t += DT) {
       t5.step(DT);
@@ -368,6 +369,19 @@ describe('a tap in T5', () => {
     expect(Math.min(...lands)).toBeGreaterThanOrEqual(0.3);
     expect(Math.max(...lands)).toBeLessThanOrEqual(1);
     t5.parts.dispose();
+  });
+
+  it('goes on in T6 as it was in T5: the motes fly on where they are', () => {
+    const here = stage(EVERYTHING), there = stage(EVERYTHING);
+    here.tap(...here.pixel(here.inScene(mainArmPoint(0, 4.4, 1.2, 0))));
+    for (let i = 0; i < 30; i++) {
+      here.step(DT);
+      there.step(DT);
+      there.parts.follow(here.parts);
+      for (const key of ['from', 'thrown', 'land', 'slide', 'look', 'time', 'kind', 'age'] as const) expect(there.motes[key]).toEqual(here.motes[key]);
+    }
+    expect(there.motes.alive).toBeGreaterThanOrEqual(15);
+    for (const { parts } of [here, there]) parts.dispose();
   });
 
   it('sends no wave, but for as much of one as the dev panel asks for', () => {
