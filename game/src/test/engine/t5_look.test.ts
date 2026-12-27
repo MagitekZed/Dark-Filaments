@@ -108,7 +108,7 @@ describe('the parts of T5', () => {
   it('are all built, each hung where it belongs', () => {
     const parts = createParts(), names = (['sky', 'axis', 'disc'] as const).map((w) => parts.those(w).map((o) => o.name).sort());
     expect(names).toEqual([
-      ['dark-matter-halo', 'hot-coronal-halo', 'satellite-galaxies'], ['fermi-bubbles', 'stellar-halo'], ['galactic-fountain', 'galactic-rotation', 'outer-gas'],
+      ['dark-matter-halo', 'hot-coronal-halo', 'satellite-galaxies'], ['fermi-bubbles', 'stellar-halo'], ['galactic-fountain', 'galactic-rotation', 'handful', 'outer-gas'],
     ]);
     parts.dispose();
   });

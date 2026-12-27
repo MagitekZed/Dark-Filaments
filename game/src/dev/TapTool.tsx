@@ -54,7 +54,7 @@ export function TapTool() {
             </span>
             <input
               type="range" min={from} max={to} step={5} value={percent(of)} disabled={now.old}
-              style={{ width: '100%', margin: 0, height: FINGER ? 32 : 18 }}
+              style={{ width: '100%', margin: 0, height: FINGER ? 32 : 18, accentColor: '#4a6aa0', colorScheme: 'dark' }}
               onChange={(e) => change({ [of]: Number(e.target.value) / 100 })}
             />
           </label>

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { globularAt, inGalaxy, SGR_B2 } from '../../scene/components/arm/armMath';
 import type { GalaxyLook } from '../../scene/components/galaxy/createGalaxy';
 import { pinkRegions } from '../../scene/components/galaxy/galaxyBuffers';
-import { BAR_ANGLE, mainArmPoint, minorArmPoint } from '../../scene/components/galaxy/galaxyMath';
+import { BAR_ANGLE, BLOBS, mainArmPoint, minorArmPoint } from '../../scene/components/galaxy/galaxyMath';
 import { createParts } from '../../scene/components/galaxy/parts';
 import { satelliteAt, SATELLITES } from '../../scene/components/galaxy/satellites';
 import { fullHandful, motesOf, type Throw } from '../../scene/components/galaxy/tapSends';
@@ -130,6 +130,18 @@ describe('DiscAnswers', () => {
     run(answers, 3, () => answers.answer({ what: 'arm' }, new THREE.Vector3(3 * Math.cos(++i % 5), 0, 3 * Math.sin(i % 5))));
     expect(answers.places.filter((p) => p.z > 0.1)).toHaveLength(5);
     expect(answers.places.reduce((sum, p) => sum + p.z, 0)).toBeLessThan(1.6);
+  });
+
+  it('lights the bar softly where it is touched', () => {
+    const answers = new DiscAnswers(), along = (i: number) => answers.blobs[i];
+    answers.answer({ what: 'bar' }, new THREE.Vector3(1.76 * Math.cos(BAR_ANGLE), 0, 1.76 * Math.sin(BAR_ANGLE)));
+    run(answers, 0.12);
+    // The last blob is that tip of the bar, the one before it the other.
+    expect(along(BLOBS.length - 1)).toBeGreaterThan(0.25);
+    expect(along(BLOBS.length - 2)).toBeLessThan(0.01);
+    expect(answers.ring.value).toBe(0);
+    run(answers, 8);
+    expect(Math.max(...answers.blobs)).toBeLessThan(0.01);
   });
 
   it('lights the ring a little with every mote that comes down the bar, and never more than fully', () => {

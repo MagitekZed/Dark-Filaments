@@ -137,7 +137,7 @@ export function whatIsTouched(eye: PerspectiveCamera, width: number, height: num
 // ── how it answers ──────────────────────────────────────────────────────────
 
 /** Seconds in which each dies down to a third. */
-const FADES = { center: 0.9, globular: 0.9, sgrB2: 1.0, dwarf: 0.9, ring: 0.8, place: [0.8, 1.1, 1.3, 1.2] };
+const FADES = { center: 0.9, globular: 0.9, sgrB2: 1.0, dwarf: 0.9, ring: 0.8, bar: 0.8, place: [0.8, 1.1, 1.3, 1.2] };
 /** How fast they come up: most of the way in a tenth of a second. */
 const RISES = 17;
 /** What the disc's shaders tell the places apart by (touchedAt in tapShaders.ts). */
@@ -148,6 +148,8 @@ const SAME = [0.9, 0.7, 0.25, 0.6];
 export const PLACES = 6;
 /** Of the light one place has, what all of them may have together. */
 const TOGETHER = 1.05;
+/** How much of the bar answers a touch, to each side, in units. */
+const BAR_DEEP = 0.5;
 /** What one mote that has come down the bar adds to the light of the ring, of all it can have. */
 const ARRIVES = 0.15;
 /** Before the motes. The light on its way along the bar: units a second, and how much of the bar it covers. */
@@ -157,7 +159,7 @@ const RUNS = 2.6, RUN_DEEP = 0.42, RUN_GAP = 0.45;
 export const STARS_ALONG = [[-0.5, 0.5], [-0.27, 1], [-0.19, 0.35], [0.03, 0.7], [0.12, 0.4], [0.41, 0.85]] as const;
 
 /** What there is only one of. */
-const SINGLE = ['center', 'globular', 'sgrB2', 'dwarf', 'ring'] as const;
+const SINGLE = ['center', 'globular', 'sgrB2', 'dwarf', 'ring', 'bar'] as const;
 
 export class DiscAnswers {
   readonly center = lit();
@@ -166,6 +168,8 @@ export class DiscAnswers {
   readonly dwarf = lit();
   /** The small ring of new stars, when what fell in along the bar arrives. */
   readonly ring = lit();
+  /** The bar, where it is touched. */
+  readonly bar = lit();
   /** Per place: x, z, how bright, and what it is. */
   readonly places = Array.from({ length: PLACES }, () => new Vector4());
   /** Per blob of the bulge and the bar (BLOBS in galaxyMath.ts): how much light runs through it. */
@@ -178,6 +182,8 @@ export class DiscAnswers {
 
   /** Of its full light, what each place has. */
   private share = 1;
+  /** Where along the bar that is. */
+  private barAt = 0;
   /** Light that is still to come to the ring. */
   private arriving = 0;
   private readonly placeLit = Array.from({ length: PLACES }, lit);
@@ -202,8 +208,10 @@ export class DiscAnswers {
         return this.around(at);
       case 'around': return this.around(at);
       case 'region': return void this.hold(KIND.region, touch.region.x, touch.region.z);
-      // It only leads the motes to the ring, which lights as they arrive.
-      case 'bar': return;
+      case 'bar':
+        // Softly, where it is touched. The ring lights as the motes arrive.
+        if (!busy(this.bar)) this.barAt = at.x * Math.cos(BAR_ANGLE) + at.z * Math.sin(BAR_ANGLE);
+        return hold(this.bar);
       case 'dust': return void this.lane(touch.arm, at);
       case 'arm': return void this.hold(KIND.arm, at.x, at.z);
       case 'disc': case 'beside': return void this.hold(KIND.disc, at.x, at.z);
@@ -276,7 +284,7 @@ export class DiscAnswers {
     });
     BLOBS.forEach((b, i) => {
       const x = b.at * bar;
-      let light = 0.36 * passing(x * Math.cos(BAR_ANGLE), x * Math.sin(BAR_ANGLE)) + (i < 2 ? 0.2 * this.center.value : 0);
+      let light = 0.36 * passing(x * Math.cos(BAR_ANGLE), x * Math.sin(BAR_ANGLE)) + (i < 2 ? 0.2 * this.center.value : 0) + 0.45 * this.strength.place * this.bar.value * Math.exp(-(((x - this.barAt) / BAR_DEEP) ** 2));
       for (const run of this.runs) {
         if (!run) continue;
         // Up at once, and out again once it has reached the middle.
