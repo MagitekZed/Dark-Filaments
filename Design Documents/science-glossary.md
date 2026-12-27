@@ -3,11 +3,12 @@
 > Reference document for all locked science terms used in the game.
 > Current scope: T1 to T6. T7 to T11 follow as they are built.
 
-**Version 0.7 · 2026-12-26**
+**Version 0.8 · 2026-12-27**
 
 ## Changelog
 
-- **0.7 (current)** — 2026-12-26: the facts behind the taps of T5 and T6, at the end.
+- **0.8 (current)** — 2026-12-27: the owner has allowed that four clouds of hydrogen in T6 stand nearer to Triangulum than they do (precision risk 12).
+- **0.7** — 2026-12-26: the facts behind the taps of T5 and T6, at the end.
 - **0.6** — 2026-12-26: T6: the tier, its eleven upgrades, the eight small galaxies, nine streams and four giants it shows, the facts behind its seven quiet lines, and precision risks 7 to 13. The entries that pointed ahead to T6 are settled. Two of its lines were corrected: Magellanic Clouds ("As a pair, the two Clouds came nearest", because the Small one by itself still comes nearer) and Triangulum ("About a third", not "More than a third").
 - **0.5** — 2026-12-24: T5: the tier, its ten upgrades and the small galaxies it shows, with the facts behind its lines, card texts and picture. The entries that pointed ahead to T5 are settled. Corrected: the mass and distance of Sagittarius A*, and the age and cause of the Fermi Bubbles, which are open.
 - **0.4** — 2026-12-24: Subhalo's effect is part of the rates on the screen; dark matter shows only in the light it bends.
@@ -209,7 +210,7 @@ This doc may eventually become a player-facing artifact (an extension of the Inv
 
 **Council of Giants** — *Stackable, 4 levels, T6 transition gate.* A real name, from a paper of 2014: twelve large galaxies on a ring around our group, 12.2 million light-years in radius, its middle 2.6 million from us. In 2024 a search by computer found the ring again, without Maffei 1 and 2, which stand farther off than had been thought: ten are left. Its finder says himself that it may be an accident that they stand so. The four levels are four of the ten, those behind our galaxy in the last view (below). Seen from them, we and Andromeda stand 1.3 to 4.1 degrees apart (own calculation): *"two bright spirals, close together."* Fits T6 as the gate, because none of them is ours. [McCall 2014](https://arxiv.org/abs/1403.3667); [Olex et al. 2024](https://arxiv.org/abs/2403.06187); [Anand et al. 2019](https://arxiv.org/abs/1901.05981) (Maffei); [Local Sheet (Wikipedia)](https://en.wikipedia.org/wiki/Local_Sheet) (the table).
 
-*Drawn by eye or by choice, not measured: how far Streams A and B, the Eastern Shelf and the North-East Structure stand before or behind Andromeda; where single arms, dust clouds and star clouds of the large galaxies lie, except those named below; the outlines of both Clouds; how far away the Magellanic Stream is; how far four of the nine clouds of hydrogen are along their way (precision risk 12). That everything is drawn larger than it is, and what belongs to a large galaxy farther out, the owner has allowed ([the plan](t6-design-plan.md), §2 and §13).*
+*Drawn by eye or by choice, not measured: how far Streams A and B, the Eastern Shelf and the North-East Structure stand before or behind Andromeda; where single arms, dust clouds and star clouds of the large galaxies lie, except those named below; the outlines of both Clouds; how far away the Magellanic Stream is; how far four of the nine clouds of hydrogen are along their way (precision risk 12). That everything is drawn larger than it is, what belongs to a large galaxy farther out, and those four clouds nearer to Triangulum, the owner has allowed ([the plan](t6-design-plan.md), §2 and §13).*
 
 ---
 
@@ -339,7 +340,7 @@ Terms and statements whose in-game framing is more specific than the published l
 
 11. **"Stars pulled out of galaxies by the tides of another" (T6 Tidal Streams card).** The wording covers all nine things it brings. Until 2026-12-26 it said "stripped from smaller galaxies", which is true of seven. The Triangulum Stream is made of Triangulum's own outer stars, and the North-East Structure most probably of stars from Andromeda's own disc. Neither name is ever shown.
 
-12. **The nine clouds of hydrogen (T6 Local Group Coupling).** The real ones lie at 0.40 to 0.56 of the way from Andromeda to Triangulum, as we see it (own calculation from the published places). In the picture five stand at 0.47 to 0.53 and four, those of the first four levels, at 0.74 to 0.80, so that the first ones can be seen in free sky. How far each stands beside the line is chosen as well.
+12. **The nine clouds of hydrogen (T6 Local Group Coupling).** The real ones lie at 0.40 to 0.56 of the way from Andromeda to Triangulum, as we see it (own calculation from the published places). In the picture five stand at 0.47 to 0.53 and four, those of the first four levels, at 0.74 to 0.80, so that the first ones can be seen in free sky. The owner has allowed it. How far each stands beside the line is chosen as well.
 
 13. **"Largest" (T6 Andromeda card) and "a ring" (T6 Council of Giants).** Andromeda is the largest in stars and in size; in weight, dark matter included, ours may be as heavy or heavier. The ring is there on the map, whether something made it or not. **No correction needed.**
 

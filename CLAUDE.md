@@ -28,7 +28,7 @@ The owner is not a programmer and decides everything about the design: every rul
 
 ## Load-bearing rules
 
-The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the exceptions T6 needs. These hold, and they outrank every other document. A rule changes only when the owner says so, never silently: name the rule, what would be gained and what lost, and ask. Rules about the player do not bind tools the player never sees.
+The owner reviewed every rule on 2026-12-24, and on 2026-12-26 and 27 allowed the exceptions T6 needs. These hold, and they outrank every other document. A rule changes only when the owner says so, never silently: name the rule, what would be gained and what lost, and ask. Rules about the player do not bind tools the player never sees.
 
 ### What the game means
 
@@ -45,7 +45,7 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 - **The edge of reach** is what can ever be reached (the event horizon), not what has ever been seen.
 - **The oldest light** (the cosmic microwave background) only ever gets colder.
 - **The end is approached, never reached.** "Goodnight" is the narrator's act, not the universe's.
-- **A game of weeks.** A few short visits a day; about 5 to 6 weeks buying everything, 7 to 8 buying only what is needed. No player can speed it up.
+- **A game of weeks.** A few short visits a day; about 5 to 6 weeks buying everything, 7 to 8 buying only what is needed. Patient tapping shortens it a little: T3 to T6 by 2 to 5 percent for 25 minutes a day, by 10 to 15 for two hours. Whoever never taps loses nothing.
 - **The universe is patient.** Time never stops, not even in the menu, and mass grows while the player is away. The progress line moves only by purchases, and a tier-up happens only when the player presses the button.
 - **A quiet return.** Coming back leads straight into the game, without a message about what was earned. The narrator says one quiet line, never bad news first, and never speaks to an empty room.
 - **Each universe is played once.** Starting again brings no bonus.
@@ -59,7 +59,7 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 - **Fact and feeling.** Every line holds a true, exact fact and a feeling, with "we" inside the fact or in the turn at the end. If it could hang in a museum, or has no fact in it, it is not finished. The owner picks the final text.
 - **Two voices.** Text that fades is the narrator. Text that stays is factual: no "we", no "you", no feeling, no advice. Only the last words and the list of what was lost are the narrator's and stay.
 - **What was said is gone.** Nothing can be read again while the universe lives: no log, no history, no replay. So a line stays long enough to be read twice. After the end, a list of everything lost appears.
-- **No line is lost by accident.** Every line written for a purchase gets its time on the screen once, even if the game is closed or a tier-up comes in between. It is spoken at the first purchase; Galactic Bulge speaks at all seven levels. Named things speak before the others. There are no second versions of lines.
+- **No line is lost by accident.** Every line written for a purchase gets its time on the screen once, even if the game is closed or a tier-up comes in between. It is spoken at the first purchase; Galactic Bulge speaks at all seven levels. Named things speak before the others. One exception, because it is very rare: a line of T6's first five cards that short visits have cut off three times is not waited for any more, and is not said if Andromeda is bought before its turn. There are no second versions of lines.
 - **A line and its thing belong together.** A purchase line comes with what it speaks of, stands beside it, does not cover it, and can be read over any background.
 - **How lines appear.** In one soft wave of light from left to right, about as fast as one reads, never like typing. Only the line about the first great loss is suddenly there, whole. Lines stand still.
 - **When nothing happens,** the narrator speaks at most once per visit, after a quiet minute, and never the same line twice in one universe.
@@ -68,7 +68,7 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 
 - **A telescope image,** true to science and a little more beautiful. The game draws everything itself, without photos or paintings.
 - **True colors.** Old stars are gold, amber and red, young stars blue-white, gas where stars are born pink. The sky is black in every tier; only in T6 the thin gas one buys turns it a very dark blue between the galaxies.
-- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist. Two exceptions, allowed by the owner: the small galaxies of T5 stand nearer than they are, because otherwise they would be outside the picture, and those of T6 stand farther from their large galaxy than they are, because otherwise they would be inside it. Both in their true direction.
+- **Size may be false, place and kind may not.** Things may be drawn far larger than they are. Nothing is put where it is not, and nothing is shown that does not exist. Three exceptions, allowed by the owner: the small galaxies of T5 stand nearer than they are, because otherwise they would be outside the picture, and those of T6 stand farther from their large galaxy than they are, because otherwise they would be inside it, both in their true direction; and four small clouds of hydrogen in T6 stand nearer to Triangulum than they do.
 - **Light no eye can see** may be shown, thin and pale. **Dark matter is never drawn,** only the light it bends: thin and grey, to be found from the first level on by whoever looks, a little more with each level. The rates on the screen always include what it adds.
 - **Full, then empty.** T4 stays as it is. T5 stays calm and keeps its black sky even with everything bought. T6 is more colorful than T4 and in the end a little brighter: two great galaxies with dark between them, not a picture that fills every corner. From T7 on the picture empties, until T11 is almost all black.
 - **The sun of T1** is never still and is the brightest single thing in the game. Its glow never hides what stands next to it.
@@ -76,14 +76,14 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 - **Every purchase changes the picture,** and one can see what changed. A named thing appears as itself; more levels give more of the same; where a level is one real object, each level shows one. It grows or fades in at once, in full view. What was bought earlier is simply there.
 - **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why.
 - **Always the same.** A named thing looks the same for every player and on every visit. Places come from fixed seeds, never from `Math.random`; only small movements may vary.
-- **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares. Once a purchase moves the view as well: when Andromeda is bought in T6, it goes past it and stays on the other side.
+- **One camera move.** A tier-up is one move through one space. The old place ends up small inside the new one, where it really is. Nothing cuts, jumps or flares. Once a purchase moves the view as well: when Andromeda is bought in T6, it goes past it and stays on the other side. After this was cut off three times it is not played again, and the view rests there.
 - **The view belongs to the game.** The player cannot turn it. The way back through all the places opens after the end.
 - **What works by itself works calmly.** Something flows, falls or runs; single automatic taps are not shown.
 - **The flight to a black hole.** When Sagittarius A* is bought in T5, the view goes in to it once, evenly and without rushing (13 seconds in, 5 there, 9 back), and shows it as it really is, with its line. If the game is closed before its line could be read, the flight begins again on return. A tap on the center goes there again, which nothing in the game says; later visits can be cut short. The owner kept it after playing it (2026-12-24), as long as it does not stay the only moment of its kind: M87*, the blazing one, is meant for T7, and the way back after the end is the third move of this kind.
 
 ### Tapping and buying
 
-- **The whole screen is the tap.** There is no button for it. A tap answers to what it touches, in a way the real thing could, and shows the upgrades that strengthen it. The mass it gives is the same everywhere in the picture. In T6 one card makes only the taps of the hand stronger, at most one a second, so that tapping counts again at the high point and nobody has to hurry.
+- **The whole screen is the tap.** There is no button for it. A tap answers to what it touches, in a way the real thing could, and shows the upgrades that strengthen it. The mass it gives is the same everywhere in the picture. From T3 to T6 the tap card of each tier also gives the hand a share of what comes by itself, for one tap a second, so that tapping stays worth it and nobody has to hurry. After the high point it becomes less.
 - **Answered with light, hardly with movement,** in every tier. Fast tapping moves nothing further than one tap does and never turns the picture white. No large part of the picture flashes more than three times a second.
 - **One word per action.** The tap says *Pull* (T1 to T3), *Bind* (T4, T5), *Gather* (T6, T7), *Hold* (T8, T9), *Reach* (T10, T11). *Consolidate* is only the tier-up, *Upgrades* only the menu.
 - **The word at the finger** shows at the first few taps of a visit, at the first few in a new tier, and again after a pause.
@@ -97,6 +97,7 @@ The owner reviewed every rule on 2026-12-24, and on 2026-12-26 allowed the excep
 
 - **The upgrade menu** is a low list on a phone and a column at the side on a wide window. On a phone the picture moves over a little and stays whole. On a wide window nothing moves: the column lies over the picture, and the picture shows through it, more at its left than at its right. What is bought appears at once, with its line, while the menu stays open, and one can go on tapping the scene. *Upgrades* opens and closes it; it never closes by itself.
 - **The name of the place** is one small, plain line at the top of that menu, and nowhere else.
+- **Two rates under the mass.** Mass per second is all that comes by itself; while somebody taps it rises by what their taps bring, and sinks back softly. The other is what a tap brings. Automatic taps are named nowhere.
 - **The progress line never empties.** During the camera move the filled part shrinks to the left and new room opens on the right. A new tier begins about a third full.
 - **At rest.** After about half a minute without a touch everything on the screen dims until it is barely there, the long number too. Any touch brings it back at once. Consolidate stays clear enough to be noticed.
 - **Nothing that does not work yet,** and nothing one cannot understand: no unexplained short forms, large numbers in words.
@@ -132,7 +133,7 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Game — `game/`
 
-- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 435, so T7 to T11 need tiers that load by themselves, or a higher limit.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 436, so T7 to T11 need tiers that load by themselves, or a higher limit.
 - The parity tests compare the engine with the prototype's. A changed number goes into both `game/src/engine/data.ts` and `Prototype/src/sim/data.js`.
 - React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
 - A scene that writes a new kind of three.js element (`<torusGeometry>`) adds its class to `game/src/scene/stage/elements.ts`. A test says so if it is forgotten.
@@ -162,7 +163,7 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 
 ---
 
-## State of play (2026-12-26)
+## State of play (2026-12-27)
 
 - **Now:** what the owner decided in the rules review is built for T1 to T5: the menu, the screen, the narrator with thirty quiet lines, the streaks and the bent light, T5's sky, less movement, and settings with a save code. The owner has begun to play it. After that first look the wide menu became see-through and the picture stands still behind it. T5 is built since then, and the owner plays it next.
 - **The flight to the black hole** in T5 stays: the owner has played it and likes it. The dev panel can start it at any time.
@@ -173,7 +174,7 @@ Everything lives in text files that Claude Code can edit; hence no game engine s
 - **T6 is in the game, but closed in normal play.** The owner said yes to all of [the plan](Design%20Documents/t6-design-plan.md) (2026-12-26). Built: numbers, cards, lines, the picture, taps, and both camera moves, the arrival (46 seconds) and the crossing past Andromeda (24). The owner has played it through once, at raised speed, and both moves stay as they are (2026-12-26). The dev panel opens the way (*Consolidate at the end of T5*) and starts either move. Still to come (plan §11): a real phone, playing it through, sound.
 - **Not written yet:** the two lines for coming back, after a short and after a long absence. Until then the narrator is silent on return.
 - **Saving:** the worker counts every second once by the wall clock; time away counts up to 30 days; only the tab being played writes. Described at the top of `store/persistence.ts`.
-- **Being worked on (2026-12-27):** the taps of T5 and T6 throw a handful of motes again, and no light runs through the galaxies any more (visual-design §3, §4). The owner had found the old ones too large and not tactile. They look for the balance with the sliders in the dev panel (*Taps, T5* and *Taps, T6*) and send back the line of numbers. Then the old light and the sliders are deleted (engineering plan §3).
+- **Being worked on (2026-12-27):** the taps of T5 and T6 throw a handful of motes again, and no light runs through the galaxies any more (visual-design §3, §4). The owner had found the old ones too large and not tactile. They look for the balance with the sliders in the dev panel (*Taps, T5* and *Taps, T6*) and send back the line of numbers. Then the old light and the sliders are deleted (engineering plan §3). New too: tapping is worth it from T3 on (gameplay-design §5), and mass per second rises while somebody taps (visual-design §6). The dev panel compares it with the old row (*Numbers*); when the owner has chosen, the old row and its switch are deleted.
 - **Waiting on the owner:**
   - Playing T5. After *Finish this tier* in the dev panel the picture is too bright for some seconds, because everything arrives at once.
   - A test on a real phone, an iPhone too: menu, wave of light, taps, copying and pasting a save code, and T5 and T6 with everything bought (speed, heat, the thin glows). None of it has been on one.

@@ -23,8 +23,9 @@ const BEYOND = T6.slice(at + 1).map((u) => u.name);
 
 type Levels = Readonly<Record<string, number>>;
 
-/** Whether the line of a card may still be spoken. Only the dev tools can buy Andromeda while
- *  one of the first five is still due. */
+/** Whether the line of a card may still be spoken. Andromeda can be bought while one of the first five
+ *  is still due, if no card waited for that any more. Then it is not said: the owner allowed it, because
+ *  it is very rare. */
 export const stillTrue = (of: string, levels: Levels): boolean => !levels[ANDROMEDA_CARD] || !BEFORE.includes(of);
 
 /** What the narrator is at: the lines not heard yet, and what the one on the screen is of, or '' if that

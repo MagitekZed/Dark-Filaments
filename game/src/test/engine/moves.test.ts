@@ -270,6 +270,17 @@ describe('a move that is asked for', () => {
     expect(frames * FRAME).toBeCloseTo(1.5, 1);
   });
 
+  it('is over for good after three tries: the first picture is the one from beyond, and nothing moves', () => {
+    const given = { ...CROSSED, tries: 3 };
+    universe({ [ANDROMEDA_CARD]: 1 }, [given]);
+    for (let i = 0; i < 300; i++) {
+      expect(inT6()).toBe(1);
+      expect(eye.place).toBe('P2');
+      expect(apart(viewOf(t6.camera), rest('P2', WIDE))).toBeLessThan(0.2);
+    }
+    expectClean();
+  });
+
   it('is one blend with less movement', () => {
     storeApi.setState({ lessMovement: 'on' });
     for (let i = 0; i < 200; i++) inT6();

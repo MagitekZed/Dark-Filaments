@@ -192,7 +192,18 @@ describe('with the narrator', () => {
     expect(until('Andromeda')).toBeLessThan(3 * 60);
   });
 
-  // Only the dev panel can: it buys from the engine, not from the list.
+  it('bought before a line that was cut off three times has its turn, that line is not said any more', () => {
+    buyFirstFive();
+    for (let visits = 0; visits < 30 && !list().includes('Andromeda'); visits++, closeAndOpen()) wait(6 * SECOND);
+    expect(storeApi.getState().narrator.due.some(({ of }) => FIRST_FIVE.includes(of))).toBe(true);
+    heard = [];
+    buy('Andromeda');
+    wait(5 * MINUTE);
+    expect(heard).toEqual(['Andromeda']);
+    expect(storeApi.getState().narrator.due).toEqual([]);
+  });
+
+  // In the middle of them only the dev panel can: it buys from the engine, not from the list.
   it('bought while the lines before it are still due, it silences them, and the list goes on', () => {
     buyFirstFive();
     wait(3 * SECOND);

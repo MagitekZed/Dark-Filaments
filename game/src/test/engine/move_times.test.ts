@@ -45,6 +45,15 @@ describe('the times', () => {
     for (const move of MOVES) for (const still of [false, true]) expect(timesOf(move, still).again).toBeLessThan(timesOf(move, still).line[0]);
   });
 
+  it('count the crossing as tried once the view has set out, well before its line, and never the arrival', () => {
+    expect(timesOf('crossing', false).counts).toBeLessThan(CROSS.line);
+    // With less movement when the first picture has gone.
+    const { counts, line } = timesOf('crossing', true);
+    expect(counts).toBeLessThan(line[0]);
+    expect(stillAt('crossing', counts!).light).toBeLessThan(0.05);
+    for (const still of [false, true]) expect(timesOf('arrival', still).counts).toBeUndefined();
+  });
+
   it('draw the progress line together only while the view goes on to Andromeda', () => {
     expect(LINE_DRAWS_TOGETHER[1]).toBe(timesOf('arrival', false).rests);
     expect(LINE_DRAWS_TOGETHER[0]).toBeGreaterThan(timesOf('arrival', false).line[1]);
@@ -79,9 +88,9 @@ describe('still pictures', () => {
 describe('a move', () => {
   it('counts its seconds, and gives the screen back at its end', () => {
     begin('arrival');
-    expect(useMove.getState()).toEqual({ move: 'arrival', left: null });
+    expect(useMove.getState()).toMatchObject({ move: 'arrival', left: null });
     expect(playToItsEnd()).toBeCloseTo(46, 1);
-    expect(useMove.getState()).toEqual({ move: null, left: 'P1' });
+    expect(useMove.getState()).toMatchObject({ move: null, left: 'P1' });
     begin('crossing');
     expect(playToItsEnd()).toBeCloseTo(overAt('crossing'), 1);
     expect(overAt('crossing')).toBeGreaterThanOrEqual(CROSS.seconds);
@@ -126,6 +135,6 @@ describe('a move', () => {
     goOn(3);
     less(true);
     goOn(1 / 60);
-    expect(useMove.getState()).toEqual({ move: null, left: 'P2' });
+    expect(useMove.getState()).toMatchObject({ move: null, left: 'P2' });
   });
 });

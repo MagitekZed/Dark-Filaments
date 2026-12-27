@@ -94,7 +94,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 **Which cards are there when.** The list grows in four steps, the same for every player, each card always at its own place:
 
 1. Cards 1 to 6 are there on arrival.
-2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the lines of cards 1 to 5 have been read. All five are true only before the crossing: afterwards "we" is something else. A line that a short visit has cut off three times is not waited for any more, so whoever only ever looks in for some seconds gets on, too.
+2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the lines of cards 1 to 5 have been read. All five are true only before the crossing: afterwards "we" is something else. A line that a short visit has cut off three times is not waited for any more, so whoever only ever looks in for some seconds gets on, too. If Andromeda is then bought before that line has its turn, it is not said any more (§13).
 3. **Triangulum** and **Tidal Streams** come after the crossing.
 4. **NGC 604** and **Council of Giants** come after Triangulum.
 
@@ -147,7 +147,7 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 **Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest.
 
-**If the game is closed.** During the crossing, before its line could be read: it begins again on return, as T5's flight does. During the arrival, before its line could be read: the next visit fades in at second 10, where ours hangs alone in the black, and goes on from there. Otherwise the largest line of the game would stand over a bright picture it was not made for.
+**If the game is closed.** During the crossing, before its line could be read: it begins again on return, as T5's flight does, but not for ever. After it was cut off three times, the view simply rests on the other side from the first picture on. The line comes there like any other and stays owed until it could be read, and the cards beyond Andromeda come as after a crossing that was seen (the owner's decision, 2026-12-27). A crossing counts as cut off only from its third second on, when one can first see that something moves; with less movement from its first. So a short glance uses nothing up. A page that was only hidden goes on with the same crossing. During the arrival, before its line could be read: the next visit fades in at second 10, where ours hangs alone in the black, and goes on from there. Otherwise the largest line of the game would stand over a bright picture it was not made for.
 
 ---
 
@@ -360,7 +360,7 @@ Every line, card text and quiet line and what the picture claims were checked ag
 - **The North-East Structure,** the sixth stream, stays. Most now take it for a piece of Andromeda's own disc that was thrown out. The card said "stripped from smaller galaxies" until 2026-12-26; its new wording is true of all nine.
 - **Papers of December 2026** have mostly not been reviewed yet. No text rests on one alone.
 - **The streams lie where they are.** Laid over the published map again, all eight that are on it run inside its outlines. Stream B runs between its two published ends; how far away it is nobody has measured. Two studies take it for a part of what the Giant Stellar Stream's galaxy left behind.
-- **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky.
+- **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky. The owner has allowed it (§13).
 - **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (hardly known), and how far each cloud of hydrogen stands beside its line.
 
 ---
@@ -400,13 +400,18 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 **8. The four far galaxies are the last purchase, though they are not ours.**
 *Rule:* what the next tier shows is there only as faint points. *Gained:* from the high point one sees what comes next, and it is the way out. *Lost:* the last thing one buys up there does not belong to us. *If no:* Triangulum is the last thing one needs, and one can leave a few hours after the great moment.
 
+**Two small exceptions, allowed by the owner on 2026-12-27:**
+
+- *Four clouds of hydrogen,* those of the first four levels of Local Group Coupling, may stand nearer to Triangulum than they do (§12). *Rule:* nothing is put where it is not.
+- *A line that is not said.* A line of the first five cards that short visits have cut off three times is not waited for any more. If Andromeda is bought before its turn comes, it is not said, because by then it would be false. *Rule:* no line is lost by accident. Allowed because it is very rare.
+
 **Smaller things beside the rules:**
 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
-- How far each cloud of hydrogen stands beside its true line is chosen, four of the nine stand nearer to Triangulum than they do (§12), and Andromeda's gas is drawn to about half of its measured reach.
-- A move that was closed before its line could be read begins again on return, as T5's flight does.
+- How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
+- A move that was closed before its line could be read begins again on return, as T5's flight does. The crossing not for ever: after three that were cut off it is not played any more (§4).
 
 **Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
 
@@ -414,7 +419,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
-- **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10).
+- **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). The crossing is not played again after it was cut off three times (§4). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).
 - **2026-12-26:** the tap rewritten as built (§5): a handful of motes from the finger, and one from each galaxy that answers, instead of light that runs through the galaxies and across the dark. The owner had found that too big, and nothing in it could be felt. After a check: 15 motes instead of 12, answers within five seconds on every window, drops that do not line up, and a tap that shows beside the finger with less movement, too.
 - **2026-12-26:** Andromeda's card comes also to one who never stays long enough to read the lines before it (§3). Circinus comes up under the open list on most windows (§13).
 - **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).

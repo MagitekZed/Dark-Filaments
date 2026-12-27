@@ -21,7 +21,7 @@ export const createNarratorSlice: StateCreator<NarratorSlice, [], [], NarratorSl
   speaking: '',
 
   setNarrator(memory) {
-    const due = listed(memory?.due, (line) => typeof line?.of === 'string' && typeof line.level === 'number' && typeof (line.begun ?? 0) === 'number');
+    const due = listed(memory?.due, (line) => typeof line?.of === 'string' && [line.level, line.begun ?? 0, line.tries ?? 0].every((n) => typeof n === 'number'));
     set({ narrator: { due, quiet: listed(memory?.quiet, (number) => /^\d+\.\d+$/.test(number)) } });
   },
 });

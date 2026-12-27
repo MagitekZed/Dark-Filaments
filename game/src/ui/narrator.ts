@@ -10,7 +10,7 @@
 //   makes way for it. A line nobody asked for makes way for a purchase, too.
 //   On the two moves of T6 (scene/moves) only the move's own line is spoken, at its second of
 //   the move. The narrator asks for these moves, because each is still to come for as long as its
-//   line is owed.
+//   line is owed, the crossing at most three times.
 //   While a visit opens and the picture is not there yet, nothing is said, and nothing that is
 //   awaited is given up.
 //   After a quiet minute, with the hands still, one of the lines for that (quietLines.ts), at
@@ -21,9 +21,9 @@ import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
 import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
-import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName } from '../scene/moves/moveState';
+import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName, type MoveState } from '../scene/moves/moveState';
 import { timesOf } from '../scene/moves/moveTimes';
-import { askForOwed, inTierOfMoves, moveOf, owed, putRight } from '../scene/moves/owed';
+import { askForOwed, inTierOfMoves, moveOf, owed, putRight, restingPlace } from '../scene/moves/owed';
 import { isUnderWay } from '../scene/moves/underWay';
 import { comingUp } from '../scene/stage/drawing';
 import { stillTrue } from './cards';
@@ -169,13 +169,13 @@ export class Narrator {
   private owe(line: DueLine): void {
     this.lastEvent = Date.now();
     if (!wordsOf(line)) return;
-    this.keep(({ due }) => ({ due: addLine(due, line) }));
-    const move = moveOf(line);
+    const move = moveOf(line), { move: now, left } = useMove.getState(), crosses = move === 'crossing' && !now;
+    // The dev panel may have shown the crossing before. It still sets out from beside Andromeda, and
+    // has all its tries.
+    this.keep(({ due }) => ({ due: addLine(crosses ? due.filter((d) => moveOf(d) !== move) : due, line) }));
     if (move) this.moveDueSince = Date.now();
-    if (move === 'crossing') {
-      // The dev panel may have shown it before. It still sets out from beside Andromeda.
-      const { move: now, left } = useMove.getState();
-      if (!now && left === 'P2') putRight();
+    if (crosses) {
+      if (left === 'P2') putRight();
       askFor(move);
     }
     if (!this.present) return;
@@ -218,7 +218,7 @@ export class Narrator {
   private speakOwed(line: DueLine): void {
     const move = moveOf(line), now = useMove.getState();
     // The crossing's line may come, and may stay, after the view has settled beyond Andromeda.
-    const place = move && (now.move === move || (move === 'crossing' && now.left === 'P2')) ? move : undefined;
+    const place = move && (now.move === move || (move === 'crossing' && inTierOfMoves() && restingPlace() === 'P2')) ? move : undefined;
     const begun = { ...line, begun: (line.begun ?? 0) + 1 };
     this.keep(({ due }) => ({ due: due.map((d) => (d === line ? begun : d)) }));
     this.speak({ text: wordsOf(line), of: line.of, move: place, ...(givesWay(begun) && { givesWay: true }) }, ({ due }) => {
@@ -306,8 +306,9 @@ export class Narrator {
   };
 
   /** One of the two moves of T6 begins, and what is on the screen makes way. Or it is over. */
-  private readonly goAlong = ({ move }: { move: MoveName | null }, before: { move: MoveName | null }): void => {
+  private readonly goAlong = ({ move, tried }: MoveState, before: MoveState): void => {
     const { said } = this;
+    if (tried && !before.tried) this.keep(({ due }) => ({ due: due.map((d) => (moveOf(d) === move ? { ...d, tries: (d.tries ?? 0) + 1 } : d)) }));
     if (move === before.move) return;
     if (move) {
       this.moveDueSince = 0;

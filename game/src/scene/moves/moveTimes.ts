@@ -17,18 +17,21 @@ export interface MoveTimes {
   again: number;
   /** The view has come to rest. */
   rests: number;
+  /** From here on it counts as a try (owed.ts): before, nobody can see that anything moves. Without
+   *  this it is not counted. */
+  counts?: number;
 }
 
 const MOVING: Record<MoveName, MoveTimes> = {
   arrival: { line: [ARRIVE.line[0], ARRIVE.line[1]], goes: { at: ARRIVE.line[2], seconds: 4 }, again: ARRIVE.again, rests: ARRIVE.seconds },
-  crossing: { line: [CROSS.line], again: 0, rests: CROSS.seconds },
+  crossing: { line: [CROSS.line], again: 0, rests: CROSS.seconds, counts: 3 },
 };
 
 /** With less movement. Arrival: T5, across the dark, beside Andromeda; the middle one stays until its
  *  line can have been read twice, and is black again only once the line has gone. */
 const STILL: Record<MoveName, MoveTimes> = {
   arrival: { line: [3.4, 9.4], goes: { at: 18.5, seconds: 0.9 }, again: 2, rests: 21.5 },
-  crossing: { line: [2.4], again: 0, rests: 2 },
+  crossing: { line: [2.4], again: 0, rests: 2, counts: 1 },
 };
 export const timesOf = (move: MoveName, still: boolean): MoveTimes => (still ? STILL : MOVING)[move];
 

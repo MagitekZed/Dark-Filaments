@@ -165,7 +165,7 @@ describe('a page nobody sees', () => {
   it('leaves out of a damaged memory what it cannot use', () => {
     const damaged = (memory: unknown) => storeApi.getState().setNarrator(memory as NarratorMemory);
     const line = first('Active Nucleus');
-    damaged({ due: [null, line, { of: 3, level: 1 }, 'Subhalo'], quiet: ['4.2', null, 'A whole text.'] });
+    damaged({ due: [null, line, { of: 3, level: 1 }, { ...line, tries: 'often' }, 'Subhalo'], quiet: ['4.2', null, 'A whole text.'] });
     expect(storeApi.getState().narrator).toEqual({ due: [line], quiet: ['4.2'] });
     damaged({ due: 'Active Nucleus', quiet: 7 });
     expect(storeApi.getState().narrator).toEqual({ due: [], quiet: [] });

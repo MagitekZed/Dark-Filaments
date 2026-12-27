@@ -157,6 +157,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - **The two moves.** `moves/moves.ts` draws them. The compositor asks it in every frame, for the tier-up from T5 (`fromT5`) and whenever T6 is alone on stage (`inT6`).
   - T6's scene contains T5's picture, so only that one scene is drawn, from the first frame on. T5 stays on stage until the view rests, because the galaxy turns as it does there and the move sets out from T5's camera, which goes on swaying. That way neither place nor speed jumps.
   - A move that is asked for later (`askFor`: the dev panel, or a game that was closed on the way) has no T5. The arrival then comes out of the dark. The crossing waits until the scene has been there for a second and a half.
+  - **How often the crossing is tried** is kept with the line it owes (`tries` in `DueLine`). The narrator counts as soon as one can see the view move (`counts` in `moveTimes.ts`: its third second, with less movement its first), and `persistence.ts` saves at once, because a phone throws a page away without a word. From three on `owed.ts` neither asks for it nor lets the view rest beside Andromeda, whether the line has been read or not. The dev panel's button (`dev/showMove.ts`) counts nothing. The arrival and the first flight of T5 are not counted. With the game open in two tabs, each change from one to the other begins the crossing again and can use up a try; to tell that apart is not worth it.
   - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
   - While Settings is open a move stands still, as it does while the page is hidden. Its line, cut off meanwhile, comes again on the way.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
@@ -387,7 +388,8 @@ interface UiSlice {
 }
 // narratorSlice — what the narrator still owes, and which quiet lines it has said.
 // Saved with the universe. Who speaks when: ui/narrator.ts
-// Each due line also says how often it was begun and cut off (narratorQueue.ts).
+// Each due line also says how often it was begun and cut off (narratorQueue.ts), and that of
+// Andromeda how often the crossing past it was tried (scene/moves/owed.ts).
 interface NarratorSlice { narrator: { due: DueLine[]; quiet: string[] }; }
 // devSlice — only meaningful on the dev route
 interface DevSlice {
@@ -560,7 +562,7 @@ Phases written top-down so a fresh session executes in order. Owner column: `app
 
 ### Phase G3 — Save + persistence + offline boot
 **Estimate:** 1 session. **Prereqs:** G1 (save.ts), G2 (engineClient). **Blocks:** the patient-universe return + welcome-back.
-- `persistence.ts`: boot-restore (read localStorage → INIT worker with `offlineSec = now - savedAt`, pure-idle accrual) + 10 s autosave (REQUEST_SAVE → write) + saves on hide, on `beforeunload`, and after every purchase and tier-up.
+- `persistence.ts`: boot-restore (read localStorage → INIT worker with `offlineSec = now - savedAt`, pure-idle accrual) + 10 s autosave (REQUEST_SAVE → write) + saves on hide, on `beforeunload`, after every purchase and tier-up, and as soon as the crossing in T6 counts as a try.
 - Hidden, frozen and second tabs (§4.3).
 - `offlineReturn` surfaced on the snapshot → the narrator (`ui/narrator.ts`; quiet, unannounced — load-bearing welcome-back rule).
 - **Verify:** buy upgrades, refresh → state restored; close tab for a measured gap, reopen → mass accrued matches a hand-computed pure-idle window; `save_migration.test.ts` green; refusing a `version: 4` save starts fresh.
