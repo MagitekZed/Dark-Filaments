@@ -160,7 +160,8 @@ describe('somebody who taps day and night', () => {
 
   it.each(BUYERS)('%s: no tier is over in minutes, and from T4 on quicker taps hardly help', (_, buyer) => {
     const once = hours(buyer, 1), quick = hours(buyer, 40);
-    // In T3 the tap's own mass still counts, and with forty a second the tier takes half an hour at least. As before.
+    // In T3 the tap's own mass still counts, and with forty a second these buyers take half an hour at least. Who also
+    // reckons with the taps when choosing a card is through in twenty minutes, as before there was a share.
     [0.4, 5, 10, 24].forEach((least, i) => {
       expect(quick[i]).toBeGreaterThan(least);
       if (i) expect(quick[i]).toBeGreaterThan(0.8 * once[i]);

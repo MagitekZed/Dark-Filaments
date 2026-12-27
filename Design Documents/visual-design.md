@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.15 · Last updated 2026-12-26**
+**Version 0.16 · Last updated 2026-12-27**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.15 (current)** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
+- **0.16 (current)** — 2026-12-27: two rates under the mass instead of three. The first is all that comes by itself, and it rises while somebody taps (§6, "The two rates").
+- **0.15** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
 - **0.14** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
 - **0.13** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
 - **0.12** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
@@ -383,13 +384,13 @@ Three decimals under 1, two under 10, one under 1,000, then whole numbers with c
 
 The first number lives, like the meter for damage a second in other games:
 
-- **It is what really comes in.** Every tap stands for the time since the one before it, and the pace of the hand is the average of that over the last three seconds, times what a tap is worth now. So a steady hand sees a number that stands still: at one tap a second it is what comes by itself and one tap more, from the first tap on. At five a second it rises for three seconds and then stands still. Quicker taps count with what they really bring, which is less where a card makes only one tap a second stronger.
-- **A finger is no clock.** The pace is rounded to a tenth of a tap, so small unevenness does not show. The rounding is off by seven hundredths of a tap a second at most.
-- **It goes up at once and down softly.** When the next tap is overdue (after about 1.3 seconds at one tap a second) the number sinks for three seconds, fast at first and then slower, until it is back at what comes by itself. It never shows less than that. A tap never takes it down.
+- **It is what really comes in.** Every tap stands for the time since the one before it, and the pace of the hand is the average of that over the last three seconds, times what a tap is worth now. So a steady hand sees a number that stands still: at one tap a second it is what comes by itself and one tap more, from the first tap on. At five a second it rises for three seconds, and then only its last digits change now and then. Quicker taps count with what they really bring, which is less where a card makes only one tap a second stronger.
+- **A finger is no clock.** The pace is rounded to a tenth of a tap and changes only when it is off by more than that, so small unevenness does not show. What only the hand gives goes to one tap a second, and one second without a tap is kept for a later one: so a hand that taps a little faster than once a second sees that part stand quite still.
+- **It goes up at once and down softly.** When the next tap is overdue (after about 1.3 seconds at one tap a second) the number sinks for three seconds, softly at first and softly at the end, until it is back at what comes by itself. At the high point it comes down from nearly three times that, and a tap that is only a little late is hardly seen to be. It never shows less than what comes by itself, and no tap takes it down by a step one would notice.
 - **A single tap** shows its whole worth for 1.3 seconds and then sinks. That is longer than it is worth, on purpose: otherwise the first tap could hardly be seen.
 - **A purchase or a tier-up** changes the number at once, in one step. Whoever comes back to the page finds it at rest.
 - **A little brighter** while it stands above what comes by itself (94 percent white instead of 78), and nothing else: no color, no arrow, no plus sign, no word. It changes at most ten times a second, and not at all while nobody taps.
-- **Nothing beside it moves.** On a wide window the first number keeps the room of the widest it may be, so the second does not go to and fro. It is pushed aside once at most in a visit, and then keeps its new place: at the first tap of a new universe, where *0 M☉/s* becomes *0.0012 M☉/s*, or when quick taps give the first number more digits than one tap a second would. On a phone the two stand one under the other.
+- **Nothing beside it moves.** On a wide window the first number keeps the room of the widest it may be, so the second does not go to and fro. A new universe begins with *0.0000 M☉/s* and not with *0*, so that the first tap moves nothing. It is pushed aside once at most in a visit, and then keeps its new place: when quick taps give the first number more digits than one tap a second would. On a phone the two stand one under the other.
 
 How many seconds count is still for the owner to try. The dev panel has a slider for it (*Numbers*, 1 to 10 seconds), and shows the number without the taps, or the old row of three.
 

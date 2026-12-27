@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.15 · Last updated 2026-12-26**
+**Version 0.16 · Last updated 2026-12-27**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 
 ## Changelog
 
-- **0.15 (current)** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
+- **0.16 (current)** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2).
+- **0.15** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
 - **0.14** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. Two of its lines are corrected after the facts were checked: Magellanic Clouds and Triangulum. No numbers changed.
 - **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 - **0.12** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
@@ -122,7 +123,7 @@ Total active engagement at the Engaged profile: ~25-30 hours across the Completi
 
 **Both ways to play are right.** That buying everything becomes the faster way is meant; it is not a mistake to tune away.
 
-**Patient tapping makes the game a little shorter:** 2 to 5 percent for about 25 minutes of it a day, 10 to 15 percent for two hours. Whoever never taps loses nothing. The numbers stand in §5.
+**Patient tapping makes the game a little shorter:** T3 to T6 together take 2 to 5 percent less time for about 25 minutes of it a day, and 10 to 15 percent less for two hours. Whoever never taps loses nothing. The numbers stand in §5.
 
 ### 1.6 The investment-amplification mechanic
 
@@ -616,7 +617,7 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 **About even** means here that both ways leave T6 on about the same day of the game. The targets are 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 
-**Whoever taps** is through sooner. With 25 minutes a day it is up to 5 hours less. With two hours a day T6 takes 73 to 79 hours for everything, a little less than its target, and 105 to 108 for only what is needed. Andromeda still comes on the second day for those who buy everything (after 26 to 34 hours), and 44 to 52 hours are left after it instead of 50 to 64. For only what is needed 24 stay 24.
+**Whoever taps** is through sooner. With 25 minutes a day it is up to 5 hours less. With two hours a day T6 takes 73 to 79 hours for everything, a little less than its target, and 105 to 108 for only what is needed. Andromeda still comes on the second day for those who buy everything (after 26 to 34 hours), and 44 to 52 hours are left after it instead of 50 to 64. For only what is needed it is 24 hours in this table and 12 to 24 for others who play that way, whether they tap or not: it depends on whether the last purchases fall into the next visit or into the one a day later.
 
 **The mass stands above that of the group for a while,** about twice for those who buy only what is needed, five times for those who buy everything. No price cures it.
 
@@ -733,6 +734,7 @@ In T1 and T2 a tap has a mass of its own, and that is a lot there. Later it woul
 
 - The shares add up over the tiers, because everything bought keeps working.
 - At most one tap a second gets the share. Quicker ones bring their own mass alone. What pulls by itself never gets it.
+- A finger is no clock. One second without a tap is kept for a later tap, never more than one, so that somebody who is now a little early and now a little late loses nothing.
 - Levels beyond a certain number add nothing more to it (`handLevels`). They go on making each tap heavier, and with it every pull. So the share has an end, though two of the cards have up to 99 levels.
 - The card says nothing of this, as no card says what it does in numbers.
 
@@ -743,7 +745,7 @@ In T1 and T2 a tap has a mass of its own, and that is a lot there. Later it woul
 | Galactic Coupling (T5) | 0.025 s | 20 of 25 | 1.4 s | 25 (60) |
 | Local Group Coupling (T6) | 0.03 s | all 9 | 1.67 s | 22 (47) |
 
-The last two columns are for a player who has bought everything. T1 (38 minutes) and T2 (27) stay as they were. At the beginning of T4 the hour is 42 minutes, of T5 32, of T6 25.
+The last two columns are for a player who has bought everything. The 33 minutes at the end of T3 need ten levels of RR Lyrae. Most players leave T3 with fewer, and for them an hour becomes 34 to 49 minutes there, 32 to 38 at the end of T4, 25 to 30 at the end of T5 and 22 to 26 at the end of T6. T1 (38 minutes) and T2 (27) stay as they were. At the beginning of T4 the hour is 42 minutes, of T5 32, of T6 25.
 
 ### How much shorter patient tapping makes the game
 
@@ -757,9 +759,9 @@ The targets are the owner's (2026-12-27). Percent of calendar time in T3 to T6, 
 | *25 minutes, before* | | 3.4 | 0.4 | 0 | 0.5 | *0.7* | |
 | *Two hours, before* | | 8.6 | 1.2 | 0 | 1.8 | *2.1* | |
 
-In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on when one taps. The same 25 minutes in one visit a day save 5.9 percent, the two hours in a single evening 17.7. Whoever always buys the first lit card gains the most, 18. A single tier can come out quite differently, because it ends in a visit and these lie hours apart.
+In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on when one taps. The same 25 minutes in one visit a day save 5.9 percent, the two hours in a single evening 17.7. Whoever always buys the first lit card gains the most, 18. **Whoever leaves the tap cards aside gains next to nothing** (0.1 percent and 1), for it is these cards that make a tap strong. The progress line does not need them. A single tier can come out quite differently, because it ends in a visit and these lie hours apart.
 
-**Day and night.** One tap a second without a break takes a player through T3 in 7 to 19 hours, T4 in 7 to 12, T5 in 13 to 27 and T6 in 31 to 40, about twice as fast as without the share. An auto-clicker with ten or forty taps a second is hardly faster from T4 on, because a second tap in the same second brings no more than a hundredth of a second of what comes by itself (at the beginning of T4 up to a tenth), and later a thousandth. In T3 it still brings its old full value, at the end of the tier mostly 0.1 to 0.5 seconds. So forty a second finish T3 in half an hour to two hours, and ten in 3 to 6 hours, as before.
+**Day and night.** One tap a second without a break takes a player through T3 in 6 to 19 hours, T4 in 5.5 to 13, T5 in 13 to 28 and T6 in 29 to 41, from T4 on about twice as fast as without the share. The quickest is somebody who buys only what is needed and reckons with the taps when choosing a card. An auto-clicker with ten or forty taps a second is hardly faster from T4 on, because a second tap in the same second brings no more than a hundredth of a second of what comes by itself (at the beginning of T4 up to a tenth), and later a thousandth. In T3 it still brings its old full value, at the end of the tier mostly 0.1 to 0.5 seconds. So T3 is over in 1 to 12 hours with ten a second and in 20 minutes to 9 hours with forty, as before 2026-12-27. T4 takes the quickest of them more than 4 hours, T5 12 and T6 28.
 
 **The cards.** None of the four decides everything for the hand. A player who buys everything but RR Lyrae and taps two hours a day needs 0.3 of 8.8 days more for T3 to T6; without Proper Motion 0.5. Galactic Coupling is the dear one to leave out, 2.5 days, but for whoever never taps just as much: it makes every pull heavier, and did so before. Stopping one of them at two thirds of the levels that count costs at most five hours more than it costs somebody who never taps. A player who buys nothing but tap cards until each has 25 levels needs months, as before.
 

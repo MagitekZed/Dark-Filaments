@@ -410,7 +410,7 @@ export const selectConsolidation= (s) => ({ value: s.snapshot?.consolidation ?? 
 export const selectAffordable   = (s) => s.snapshot?.affordable ?? [];
 ```
 
-Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` counts a tap as sent; each snapshot says how many of them its `mass` already includes (`tapsCounted`), and `selectMass` adds the rest at the current mass per tap. So a tap shows at once, no snapshot takes it back, and spending shows with the snapshot that follows it. The snapshot also says how many of the taps got what only the hand gives (`handCounted`); `ui/handPace.ts` needs that to show what quick taps really bring. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
+Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` counts a tap as sent; each snapshot says how many of them its `mass` already includes (`tapsCounted`), and `selectMass` adds the rest at the current mass per tap. So a tap shows at once, no snapshot takes it back, and spending shows with the snapshot that follows it. The snapshot also says how many of the next taps get what only the hand gives (`handFree`), so that this shows at once, too. `ui/handPace.ts` counts by the same rule as the worker, without asking it: one tap a second, and one unused second is kept. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
 
 ### 4.6 Save v5 payload (`SavePayloadV5`)
 
