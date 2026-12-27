@@ -1,0 +1,6 @@
+// node arr3.js : players at the moment they enter T3, as the calibration has them (engaged timing), four buyers and four free ones -> t3.json
+const S=require('./sim.js'),fs=require('fs'); const w=S.world(S.NONE); const out={}; const N=120;
+for(const b of ['comp-hoarder','comp-rusher','thr-hoarder','thr-rusher'])out[b]=Array.from({length:N},(_,i)=>{const e=S.play({s:S.fresh(w),cal:0},S.calibrated(b),S.engaged('realistic-engaged',1,i),w,S.tapsCal,3,{cpmFor:(t,c)=>c});return{s:e.s,cal:e.cal,rest:e.rest};});
+const F={cheapest:()=>S.free(S.PICK.cheapest),first:()=>S.free(S.PICK.first),random:i=>S.free(S.PICK.random(i)),owner:()=>S.free(S.PICK.cheapest,{all:true,want:S.OWN})};
+for(const b in F)out[b]=Array.from({length:N},(_,i)=>{const e=S.play({s:S.fresh(w),cal:0},F[b](i),S.engaged('realistic-engaged',1,i),w,()=>1,3);return{s:e.s,cal:e.cal,rest:e.rest};});
+fs.writeFileSync(__dirname+'/t3.json',JSON.stringify(out)); for(const b in out){const r=out[b].map(e=>S.rates(e.s,w));console.log(b.padEnd(14),'enters T3 after h',S.pct(out[b].map(e=>e.cal/3600),.5).toFixed(1),'income',S.pct(r.map(x=>x.A),.5).toFixed(2),'a tap',S.pct(r.map(x=>x.mpc),.5).toFixed(2),'mass',S.pct(out[b].map(e=>e.s.mass),.5).toExponential(1));}

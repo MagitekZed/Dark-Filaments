@@ -765,7 +765,7 @@ In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on whe
 
 **The cards.** None of the four decides everything for the hand. A player who buys everything but RR Lyrae and taps two hours a day needs 0.3 of 8.8 days more for T3 to T6; without Proper Motion 0.5. Galactic Coupling is the dear one to leave out, 2.5 days, but for whoever never taps just as much: it makes every pull heavier, and did so before. Stopping one of them at two thirds of the levels that count costs at most five hours more than it costs somebody who never taps. A player who buys nothing but tap cards until each has 25 levels needs months, as before.
 
-`game/src/test/engine/hand_tap.test.ts` holds the shares, their end and the two targets.
+`game/src/test/engine/hand_tap.test.ts` holds the shares, their end and the two targets. How it was measured, and how to do it again for a later tier: [Simulator/reports/tapping](../Simulator/reports/tapping/README.md).
 
 After the high point tapping is to become less of a thing; how is an [open point](open-points-t6-to-t11.md#taps).
 
