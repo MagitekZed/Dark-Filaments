@@ -616,7 +616,7 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 **About even** means here that both ways leave T6 on about the same day of the game. The targets are 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 
-**Whoever taps** is through sooner. With 25 minutes a day it is up to 5 hours less. With two hours a day T6 takes 79 hours for everything and 105 to 108 for only what is needed. Andromeda still comes on the second day for those who buy everything (after 26 hours), and about 50 hours are left after it instead of 62 to 64. For only what is needed 24 stay 24.
+**Whoever taps** is through sooner. With 25 minutes a day it is up to 5 hours less. With two hours a day T6 takes 73 to 79 hours for everything, a little less than its target, and 105 to 108 for only what is needed. Andromeda still comes on the second day for those who buy everything (after 26 to 34 hours), and 44 to 52 hours are left after it instead of 50 to 64. For only what is needed 24 stay 24.
 
 **The mass stands above that of the group for a while,** about twice for those who buy only what is needed, five times for those who buy everything. No price cures it.
 
