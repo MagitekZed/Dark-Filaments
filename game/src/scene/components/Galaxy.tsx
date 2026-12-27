@@ -59,8 +59,8 @@ export function Galaxy() {
     if (taps.owned) for (const e of consumePulls()) if (answers) home.parts.touch(e, eye ?? taps.view ?? (camera as THREE.PerspectiveCamera), size.width, size.height);
     home.update({
       levels, seconds, dt, sceneClock: clock.elapsedTime, still: prefersReducedMotion(), bufferHeight: drawing.height, pixelRatio: drawing.ratio,
-      // Only Sagittarius A* comes as if just bought if the first flight to it was cut off, for
-      // that begins again.
+      // Only Sagittarius A* comes as if just bought if the first flight to it was cut off and
+      // begins again.
       outside, flying, sgrAAgain: firstToCome(),
     });
   });

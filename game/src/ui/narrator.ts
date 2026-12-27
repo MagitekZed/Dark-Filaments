@@ -10,7 +10,8 @@
 //   makes way for it. A line nobody asked for makes way for a purchase, too.
 //   On the two moves of T6 (scene/moves) only the move's own line is spoken, at its second of
 //   the move. The narrator asks for these moves, because each is still to come for as long as its
-//   line is owed, the crossing at most three times.
+//   line is owed. It also counts how often they, and the first flight in T5, were tried: after three
+//   times the line is spoken where the view rests.
 //   While a visit opens and the picture is not there yet, nothing is said, and nothing that is
 //   awaited is given up.
 //   After a quiet minute, with the hands still, one of the lines for that (quietLines.ts), at
@@ -20,14 +21,14 @@ import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
 import { firstToCome } from '../scene/flight/first';
-import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
+import { atTheHole, CENTER, useFlight, wanted, type FlightState } from '../scene/flight/flightState';
 import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName, type MoveState } from '../scene/moves/moveState';
 import { timesOf } from '../scene/moves/moveTimes';
-import { askForOwed, inTierOfMoves, moveOf, owed, putRight, restingPlace } from '../scene/moves/owed';
+import { askForOwed, inTierOfMoves, moveOf, owed, putRight, restingPlace, toCome } from '../scene/moves/owed';
 import { isUnderWay } from '../scene/moves/underWay';
 import { comingUp } from '../scene/stage/drawing';
 import { stillTrue } from './cards';
-import { addLine, ARRIVAL, breathsOf, givesWay, heardMs, inTurn, staysMs, waveMs, wordsOf } from './narratorQueue';
+import { addLine, ARRIVAL, breathsOf, givesWay, heardMs, inTurn, sameLine, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, quietAfter, RETURN_LINES } from './quietLines';
 import { NEW_VISIT_AFTER_MS } from './visit';
 
@@ -35,6 +36,8 @@ export interface Said {
   text: string;
   /** What it speaks of: an upgrade, an arrival, or nothing in particular (UNASKED). */
   of: string;
+  /** If it was owed: which level of that, or of an arrival which tier. */
+  level?: number;
   /** How many of its breaths have come, if it has more than one (narratorQueue.ts). */
   breaths?: number;
   /** The move of T6 it belongs to: then its place in the picture is made for it (linePlace.ts). */
@@ -169,12 +172,14 @@ export class Narrator {
   private owe(line: DueLine): void {
     this.lastEvent = Date.now();
     if (!wordsOf(line)) return;
-    const move = moveOf(line), { move: now, left } = useMove.getState(), crosses = move === 'crossing' && !now;
-    // The dev panel may have shown the crossing before. It still sets out from beside Andromeda, and
-    // has all its tries.
-    this.keep(({ due }) => ({ due: addLine(crosses ? due.filter((d) => moveOf(d) !== move) : due, line) }));
+    const move = moveOf(line), { move: now, left } = useMove.getState();
+    // The dev panel may have shown it before. Now it is real: it has all its tries, and whoever waits
+    // for it to be owed (flight/first.ts) is to hear of it.
+    this.keep(({ due }) => ({ due: due.filter((d) => !sameLine(d, line)) }));
+    this.keep(({ due }) => ({ due: addLine(due, line) }));
     if (move) this.moveDueSince = Date.now();
-    if (crosses) {
+    if (move === 'crossing' && !now) {
+      // It sets out from beside Andromeda.
       if (left === 'P2') putRight();
       askFor(move);
     }
@@ -187,9 +192,19 @@ export class Narrator {
   }
 
   private makesWay(said: Said, line: DueLine): boolean {
-    if (line.of === ARRIVAL || !stillTrue(said.of, storeApi.getState().snapshot?.levels ?? {})) return true;
+    // On the arrival its line stays, whatever is bought meanwhile.
+    if (line.of === ARRIVAL || (said.move !== 'arrival' && !this.isTrue(said))) return true;
     return UNASKED.includes(said.of) && said.leaves !== MAKES_WAY_MS && !this.mustWait(line);
   }
+
+  private isTrue(line: Pick<Said, 'of' | 'level'>): boolean {
+    return stillTrue(line, storeApi.getState().snapshot?.levels ?? {});
+  }
+
+  /** Whether it is still to be said. A save can hold lines this version has no words for, and one can have
+   *  stopped being true. The arrival's stays for as long as the arrival is still to be seen. */
+  private readonly holds = (line: DueLine): boolean =>
+    !!wordsOf(line) && (this.isTrue(line) || (moveOf(line) === 'arrival' && (useMove.getState().move === 'arrival' || toCome('arrival'))));
 
   private readonly next = (): void => {
     this.clear();
@@ -201,9 +216,7 @@ export class Narrator {
       this.later(LOOK_AGAIN_MS, this.next);
       return;
     }
-    // A save can hold lines this version has no words for, and one can have stopped being true.
-    const { levels } = storeApi.getState().snapshot ?? {}, holds = (d: DueLine) => wordsOf(d) && stillTrue(d.of, levels ?? {});
-    if (!storeApi.getState().narrator.due.every(holds)) this.keep(({ due }) => ({ due: due.filter(holds) }));
+    if (!storeApi.getState().narrator.due.every(this.holds)) this.keep(({ due }) => ({ due: due.filter(this.holds) }));
     const { narrator } = storeApi.getState();
     if (!narrator.due.some((d) => d.of === OF_THE_EARTH)) this.waitsSince = 0;
     const greeting = isUnderWay() || this.moveComes() ? '' : this.greeting;
@@ -221,11 +234,12 @@ export class Narrator {
     const place = move && (now.move === move || (move === 'crossing' && inTierOfMoves() && restingPlace() === 'P2')) ? move : undefined;
     const begun = { ...line, begun: (line.begun ?? 0) + 1 };
     this.keep(({ due }) => ({ due: due.map((d) => (d === line ? begun : d)) }));
-    this.speak({ text: wordsOf(line), of: line.of, move: place, ...(givesWay(begun) && { givesWay: true }) }, ({ due }) => {
+    this.speak({ text: wordsOf(line), of: line.of, level: line.level, move: place, ...(givesWay(begun) && { givesWay: true }) }, ({ due }) => {
       // Its move has not come and need not any more.
       if (move && !now.move && this.moveDueSince) putRight();
       if (move) this.moveDueSince = 0;
-      return { due: due.filter((d) => d !== begun) };
+      // It may have been counted as tried meanwhile.
+      return { due: due.filter((d) => !sameLine(d, line)) };
     });
   }
 
@@ -297,8 +311,9 @@ export class Narrator {
    *  about it, if it can still be read before the view leaves. As that leaves it goes, before
    *  the light of the galaxy's middle comes up behind it. If it cannot have been read by then,
    *  it is spoken in T5. */
-  private readonly follow = ({ stage }: { stage: string | null }): void => {
+  private readonly follow = ({ stage, tried }: FlightState, before: FlightState): void => {
     const { said } = this;
+    if (tried && !before.tried) this.count(({ of }) => of === CENTER);
     if (stage) this.flightDueSince = 0;
     if (stage === 'in' && said && !said.leaves) this.leave(MAKES_WAY_MS, 0);
     if (stage === 'there' && !said && this.present) this.next();
@@ -308,7 +323,7 @@ export class Narrator {
   /** One of the two moves of T6 begins, and what is on the screen makes way. Or it is over. */
   private readonly goAlong = ({ move, tried }: MoveState, before: MoveState): void => {
     const { said } = this;
-    if (tried && !before.tried) this.keep(({ due }) => ({ due: due.map((d) => (moveOf(d) === move ? { ...d, tries: (d.tries ?? 0) + 1 } : d)) }));
+    if (tried && !before.tried) this.count((line) => moveOf(line) === move);
     if (move === before.move) return;
     if (move) {
       this.moveDueSince = 0;
@@ -324,6 +339,11 @@ export class Narrator {
     // Andromeda was bought on the way to it.
     if (askForOwed(false)) this.moveDueSince = Date.now();
   };
+
+  /** The view has been seen to set out to where this line belongs. */
+  private count(is: (line: DueLine) => boolean): void {
+    this.keep(({ due }) => ({ due: due.map((d) => (is(d) ? { ...d, tries: (d.tries ?? 0) + 1 } : d)) }));
+  }
 
   private moveComes(): boolean {
     return Date.now() - this.moveDueSince < COMES_WITHIN_MS && inTierOfMoves();
@@ -344,6 +364,8 @@ export class Narrator {
     // On a move of T6, and for a moment before it, only what belongs to it is said.
     if (move) return moveOf(line) !== move || !this.canBeRead(line, move);
     if (this.moveComes()) return true;
+    // The arrival's line, once Andromeda is bought: only the arrival can still show what it says.
+    if (!this.isTrue(line)) return true;
     if (wanted.flight && line.of === CENTER) return true;
     if (stage) return stage !== 'there' || line.of !== CENTER || 1000 * atTheHole.stays < heardMs(wordsOf(line));
     if (line.of === CENTER && (storeApi.getState().snapshot?.currentTier ?? 5) === 5 && Date.now() - this.flightDueSince < WAIT_AT_MOST_MS) return true;

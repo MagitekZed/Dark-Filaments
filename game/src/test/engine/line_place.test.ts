@@ -1,6 +1,12 @@
 // Where a narrator line stands (ui/linePlace.ts).
-import { describe, expect, it } from 'vitest';
-import { ANDROMEDA, arrive, cross, type V3, type View } from '../../scene/moves/ways';
+import { Clock, PerspectiveCamera, Vector3 } from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import { lookFrom, restEye } from '../../scene/components/localGroup/onStage';
+import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
+import { ANDROMEDA, arrive, cross, rest, type V3, type View } from '../../scene/moves/ways';
+import { lookThrough, whereabouts } from '../../scene/whereabouts';
+import { storeApi } from '../../store';
+import { ARRIVAL } from '../../ui/narratorQueue';
 import { atSpot, placeLine, spotFor, staysAt, type Around, type Box } from '../../ui/linePlace';
 
 const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
@@ -183,5 +189,60 @@ describe('the lines of the two moves', () => {
     expect(atSpot(spot, line, 320).y + line.height).toBeGreaterThan(316);
     expect(atSpot(spot, line, 320, 316).y + line.height).toBe(316);
     expect(atSpot(spot, { ...line, height: 120 }, 320, 316)).toEqual(atSpot(spot, { ...line, height: 120 }, 320));
+  });
+});
+
+describe("the line of T6's arrival, when the view rests already", () => {
+  afterEach(() => {
+    lookThrough(null);
+    storeApi.setState({ snapshot: null });
+  });
+  /** Where it stands, in letters of `em` pixels, and where the galaxies are. */
+  const stands = (width: number, height: number, em: number) => {
+    const camera = new PerspectiveCamera(50, width / height, 0.1, 6000), upright = height > width, low = height <= 500;
+    restEye('P1');
+    lookFrom(camera, rest('P1', width / height));
+    lookThrough({ tier: 6, camera, clock: new Clock(false) });
+    // On a wide window the column has its room from the start.
+    const free = { x: 24, y: 24, width: width - 48 - (upright || low ? 0 : Math.min(380, 0.32 * width)), height: height - 48 };
+    const taken = [{ x: 0, y: 0, width: upright ? width : 420, height: upright ? 105 : low ? 74 : 118 }, { x: width - 230, y: height - (low ? 60 : 150), width: 230, height: 150 }];
+    const shapes = [{ width: Math.min(13 * em, free.width), height: 5.75 * em }, { width: 9.3 * em, height: 7.1 * em }];
+    const around = whereabouts(ARRIVAL, width, height), { shape, x, y, lean } = placeLine(shapes, { free, seen: free, taken, ...around });
+    const at = (p: Vector3) => { const { x, y } = p.clone().project(camera); return { x: ((x + 1) / 2) * width, y: ((1 - y) / 2) * height, r: 0 }; };
+    // First what it must not cover of ours, then Andromeda's bright middle.
+    return { line: { x, y, ...shape }, lean, kept: around.kept!.slice(0, 25), andromeda: at(ANDROMEDA_AT), triangulum: at(TRIANGULUM_AT) };
+  };
+
+  it.each([[1280, 720, 28], [1366, 768, 30], [1440, 900, 31.7], [1920, 1080, 34.7], [2560, 1080, 34.7], [3440, 1440, 34.7], [1024, 768, 22.5], [900, 700, 21.3]])('is beside Andromeda and off ours and Triangulum, %i x %i', (width, height, em) => {
+    for (const bought of [{}, { 'Magellanic Clouds': 1, 'Dwarf Galaxies': 8, 'Magellanic Stream': 3 }]) {
+      storeApi.setState({ snapshot: { levels: bought } as never });
+      const { line, lean, kept, andromeda, triangulum } = stands(width, height, em);
+      expect(line.x + line.width).toBeLessThan(andromeda.x - 0.25 * height);
+      expect(lean).toBe(1);
+      expect(line.y).toBeGreaterThan(118);
+      for (const c of kept) expect(gap(line, c)).toBeGreaterThan(0);
+      // Its last words are "There is the other.": pale Triangulum is not meant.
+      expect(gap(line, triangulum)).toBeGreaterThan(0.5 * height);
+    }
+  });
+
+  it.each([[915, 412], [844, 390], [740, 360], [667, 375]])('leaves the middles of the galaxies free on a phone held sideways, %i x %i', (width, height) => {
+    const { line, kept, triangulum } = stands(width, height, 21.3);
+    for (const c of [...kept, triangulum]) expect(gap(line, c)).toBeGreaterThan(0);
+  });
+
+  it.each([[412, 915, 27.5], [360, 640, 21.3], [320, 568, 21.3]])('is above the middle of Andromeda on a phone, %i x %i', (width, height, em) => {
+    const { line, andromeda } = stands(width, height, em);
+    expect(line.y + line.height).toBeLessThan(andromeda.y);
+    expect(line.y).toBeGreaterThan(105);
+  });
+
+  it('has wishes of its own, which the others do not have', () => {
+    stands(1280, 720, 28);
+    expect(whereabouts(ARRIVAL, 1280, 720).level).toBeGreaterThan(0);
+    for (const of of ['Circumgalactic Medium', 'quiet']) {
+      expect(whereabouts(of, 1280, 720).level).toBeUndefined();
+      expect(whereabouts(of, 1280, 720).kept!.length).toBe(whereabouts(ARRIVAL, 1280, 720).kept!.length - 2);
+    }
   });
 });

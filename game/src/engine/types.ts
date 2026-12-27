@@ -204,8 +204,8 @@ export interface DueLine {
   level: number;
   /** How often it has been begun and not been heard to the end. */
   begun?: number;
-  /** How often the view was seen to set out to where it belongs (scene/moves/owed.ts). Counted only
-   *  for the crossing in T6. */
+  /** How often the view was seen to set out to where it belongs (scene/moves/owed.ts): on the first
+   *  flight in T5, or on one of the two moves of T6. */
   tries?: number;
 }
 

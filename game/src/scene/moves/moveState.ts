@@ -11,7 +11,7 @@
 import { create } from 'zustand';
 import { heardMs, wordsOf } from '../../ui/narratorQueue';
 import { prefersReducedMotion } from '../stage/reducedMotion';
-import { timesOf } from './moveTimes';
+import { countsAt, timesOf } from './moveTimes';
 import { ARRIVE, CROSS } from './ways';
 
 export type MoveName = 'arrival' | 'crossing';
@@ -27,7 +27,7 @@ export interface MoveState {
   /** Where the last move of this visit has left the view. null: there was none, and it is where
    *  the universe is (restingPlace in owed.ts). */
   left: Place | null;
-  /** The last one has come so far that it counts as a try (`counts` in moveTimes.ts). */
+  /** The last one has come so far that it counts as a try (countsAt in moveTimes.ts). */
   tried: boolean;
 }
 export const useMove = create<MoveState>(() => ({ move: null, left: null, tried: false }));
@@ -52,10 +52,12 @@ export function askFor(move: MoveName, from = 0): void {
 /** Whoever waits for a move gives up after this long: its scene may not be on stage. */
 export const COMES_WITHIN_MS = 30_000;
 
+let counts = 0;
 export function begin(move: MoveName): void {
   const from = wanted.move === move ? wanted.from : 0, still = prefersReducedMotion();
   wanted.move = null;
   Object.assign(onTheWay, { t: from && still ? timesOf(move, true).again : from, still });
+  counts = countsAt(move, still, onTheWay.t);
   useMove.setState({ move, tried: false });
 }
 
@@ -71,7 +73,7 @@ export function goOn(seconds: number): void {
   const { move, tried } = useMove.getState();
   if (!move) return;
   onTheWay.t += seconds * paceOf(move);
-  if (!tried && onTheWay.t >= (timesOf(move, onTheWay.still).counts ?? Infinity)) useMove.setState({ tried: true });
+  if (!tried && onTheWay.t >= counts) useMove.setState({ tried: true });
   // Less movement has just been chosen, on the way: the rest is left out.
   if (onTheWay.t >= overAt(move) || (!onTheWay.still && prefersReducedMotion())) end();
 }

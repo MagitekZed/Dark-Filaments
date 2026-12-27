@@ -72,6 +72,18 @@
   }
 }
 
+/* The line of T6's arrival when the view rests already: larger than the others there, as far as the dark
+   beside Andromeda allows. That grows with the window, and on a wide one with its shorter side. */
+.dfui-line.dfui-settled {
+  font-size: clamp(16pt, 3dvh, 26pt);
+}
+
+@media (orientation: landscape) {
+  .dfui-line.dfui-settled {
+    font-size: clamp(16pt, min(3.9dvh, 2.2vw), 26pt);
+  }
+}
+
 /* The rows it would break into, measured before it is shown. */
 .dfui-ruler {
   visibility: hidden;

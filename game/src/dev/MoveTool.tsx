@@ -47,6 +47,11 @@ export function MoveTool() {
         meanwhile, and the second it is at stands at the lower left. View back: the view goes to where this universe really
         is, after a move that nobody paid for. If a move is so short that its line cannot be read, the line comes afterwards.
       </p>
+      <p style={note}>
+        If the game is closed after the third second of a move and before its line can be read, the move begins again on the
+        next visit. After three such tries the view rests, and the line comes there. The move that a button starts is not one
+        of the three. The line of the arrival comes at rest only while Andromeda is not bought: after that it is not true any more.
+      </p>
       {move && <Second move={move} />}
     </div>
   );

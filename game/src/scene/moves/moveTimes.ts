@@ -17,21 +17,18 @@ export interface MoveTimes {
   again: number;
   /** The view has come to rest. */
   rests: number;
-  /** From here on it counts as a try (owed.ts): before, nobody can see that anything moves. Without
-   *  this it is not counted. */
-  counts?: number;
 }
 
 const MOVING: Record<MoveName, MoveTimes> = {
   arrival: { line: [ARRIVE.line[0], ARRIVE.line[1]], goes: { at: ARRIVE.line[2], seconds: 4 }, again: ARRIVE.again, rests: ARRIVE.seconds },
-  crossing: { line: [CROSS.line], again: 0, rests: CROSS.seconds, counts: 3 },
+  crossing: { line: [CROSS.line], again: 0, rests: CROSS.seconds },
 };
 
 /** With less movement. Arrival: T5, across the dark, beside Andromeda; the middle one stays until its
  *  line can have been read twice, and is black again only once the line has gone. */
 const STILL: Record<MoveName, MoveTimes> = {
   arrival: { line: [3.4, 9.4], goes: { at: 18.5, seconds: 0.9 }, again: 2, rests: 21.5 },
-  crossing: { line: [2.4], again: 0, rests: 2, counts: 1 },
+  crossing: { line: [2.4], again: 0, rests: 2 },
 };
 export const timesOf = (move: MoveName, still: boolean): MoveTimes => (still ? STILL : MOVING)[move];
 
@@ -42,6 +39,14 @@ const BLENDS: Record<MoveName, ReadonlyArray<{ from: number; shows: number }>> =
   arrival: [{ from: 1, shows: 26 }, { from: 19.5, shows: ARRIVE.seconds }],
   crossing: [{ from: 0, shows: CROSS.seconds }],
 };
+
+/** So many seconds after the view has set out one can see that it moves, or with less movement that the
+ *  picture before has gone. From then on it counts as a try (owed.ts), in T5 as well (flight/flight.ts). */
+export const SEEN_AFTER = { moving: 3, still: 1 } as const;
+/** The second from which on a move that begins at second `from` counts. */
+export const countsAt = (move: MoveName, still: boolean, from: number): number =>
+  still ? Math.max(from, BLENDS[move][0].from) + SEEN_AFTER.still : from + SEEN_AFTER.moving;
+
 /** The still picture at a second of a move with less movement: `shows` is the second of the way it is
  *  taken from (for arrive() and cross() in ways.ts), `light` how bright it is, 0 to 1. */
 export function stillAt(move: MoveName, t: number): { shows: number; light: number } {

@@ -3,17 +3,19 @@
 // afterwards, however a move ends.
 
 import * as THREE from 'three';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { EngineSnapshot } from '../../engine';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { showMove } from '../../dev/showMove';
+import type { DueLine, EngineSnapshot } from '../../engine';
 import { arrival, eye, lookFrom, restEye, restingView, viewOf } from '../../scene/components/localGroup/onStage';
 import { Moves } from '../../scene/moves/moves';
-import { ANDROMEDA_CARD, askFor, onTheWay, overAt, useMove, wanted } from '../../scene/moves/moveState';
-import { timesOf } from '../../scene/moves/moveTimes';
+import { ANDROMEDA_CARD, askFor, onTheWay, overAt, useMove, wanted, type MoveName } from '../../scene/moves/moveState';
+import { countsAt, timesOf } from '../../scene/moves/moveTimes';
 import { putRight, restingPlace } from '../../scene/moves/owed';
 import { ARRIVE, CROSS, rest, restOfT5, type View } from '../../scene/moves/ways';
 import type { LayerHandle } from '../../scene/stage/layerHandle';
 import { storeApi } from '../../store';
-import { ARRIVAL } from '../../ui/narratorQueue';
+import { Narrator, type Said } from '../../ui/narrator';
+import { ARRIVAL, wordsOf } from '../../ui/narratorQueue';
 
 const FRAME = 1 / 60, WIDE = 16 / 9, TALL = 412 / 915;
 const ARRIVED = { of: ARRIVAL, level: 6 }, CROSSED = { of: ANDROMEDA_CARD, level: 1 };
@@ -26,7 +28,7 @@ const into = {} as THREE.WebGLRenderTarget;
 const layer = (tier: number): LayerHandle => ({ tier, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(50, WIDE, 0.1, 6000), taps: { owned: false, view: null } });
 let t5: LayerHandle, t6: LayerHandle, moves: Moves, swayed: number, seq: number;
 
-const universe = (levels: Record<string, number>, due = [] as Array<{ of: string; level: number }>) => {
+const universe = (levels: Record<string, number>, due: DueLine[] = []) => {
   storeApi.getState().setNarrator({ due, quiet: [] });
   storeApi.getState().applySnapshot({ seq: (seq += 1), currentTier: 6, levels, recentPurchase: null, recentTierUp: null, offlineReturn: null } as unknown as EngineSnapshot);
   putRight(); // as the narrator does for every universe
@@ -323,10 +325,119 @@ describe('a move that is asked for', () => {
     expect(useMove.getState().move).toBe('crossing');
   });
 
+  it('does not come after three arrivals that were cut off: the first picture is the one beside Andromeda', () => {
+    universe({}, [{ ...ARRIVED, tries: 3 }]);
+    for (let i = 0; i < 300; i++) {
+      expect(inT6()).toBe(1);
+      expect(arrival.at).toBeNull();
+      expect(apart(viewOf(t6.camera), rest('P1', WIDE))).toBeLessThan(0.2);
+    }
+    expectClean();
+  });
+
   it('waits for the engine', () => {
     storeApi.setState({ snapshot: null });
     askFor('crossing');
     for (let i = 0; i < 300; i++) inT6();
     expect(still()).toBe(true);
+  });
+});
+
+// With the narrator, who asks for them and counts, and a page that is thrown away and opened again.
+describe('cut off again and again', () => {
+  let narrator: Narrator, onScreen: Said | null;
+  const LINES: Record<MoveName, DueLine> = { arrival: ARRIVED, crossing: CROSSED };
+  const levelsOf = (move: MoveName): Record<string, number> => (move === 'crossing' ? { [ANDROMEDA_CARD]: 1 } : {});
+  const due = () => storeApi.getState().narrator.due;
+  const open = (levels: Record<string, number>, memory: DueLine[]) => {
+    narrator?.stop();
+    moves.leave();
+    [t6, moves, onScreen] = [layer(6), new Moves(), null];
+    universe(levels, memory);
+    restEye(restingPlace());
+    narrator = new Narrator((said) => (onScreen = said), {});
+  };
+  const frame = (draw: () => unknown = inT6) => {
+    const seen = draw();
+    vi.advanceTimersByTime(1000 * FRAME);
+    return seen;
+  };
+  /** Until a move has begun, and then until its second `t`, or for so long. Then the page is thrown away. */
+  const cutOff = (move: MoveName, t: number, atLeast: number) => {
+    for (let i = 0; i < 300 && still(); i++) frame();
+    expect(useMove.getState().move).toBe(move);
+    for (const until = Math.max(t, onTheWay.t + atLeast); onTheWay.t < until;) frame();
+    open(levelsOf(move), structuredClone(due()));
+  };
+  const expectNothingMoves = (place: 'P1' | 'P2', seconds: number) => {
+    for (let i = 0; i < seconds / FRAME; i++) {
+      expect(frame()).toBe(1);
+      expect(eye.place).toBe(place);
+      // Only the small swing it always has.
+      expect(apart(viewOf(t6.camera), rest(place, WIDE, eye.seconds))).toBeLessThan(0.01);
+      expectClean();
+    }
+  };
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    narrator.stop();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['arrival', 0], ['arrival', 12], ['arrival', 22.3], ['arrival', 24], ['crossing', 0], ['crossing', 12], ['crossing', 22.5], ['crossing', 24],
+  ] as const)('the %s at second %i is given up after the third time, and its line comes where the view rests', (move, t) => {
+    const place = move === 'arrival' ? 'P1' : 'P2';
+    open(levelsOf(move), [LINES[move]]);
+    for (let i = 1; i <= 3; i++) {
+      cutOff(move, t, 3.1);
+      expect(due()).toMatchObject([{ ...LINES[move], tries: i }]);
+    }
+    expectNothingMoves(place, 2.4);
+    expect(onScreen).toBeNull();
+    expectNothingMoves(place, 0.2);
+    expect(onScreen).toMatchObject({ text: wordsOf(LINES[move]), of: LINES[move].of });
+    expectNothingMoves(place, 14);
+    expect(due()).toEqual([]);
+  });
+
+  it.each([['arrival', false], ['crossing', false], ['arrival', true], ['crossing', true]] as const)('the %s is not counted before one can see it, less movement: %s', (move, still) => {
+    storeApi.setState({ lessMovement: still ? 'on' : 'off' });
+    open(levelsOf(move), [LINES[move]]);
+    const { again } = timesOf(move, still), counts = countsAt(move, still, again);
+    for (let i = 0; i < 5; i++) cutOff(move, counts - 0.1, 0);
+    expect(due()).toMatchObject([LINES[move]]);
+    expect(due()[0].tries).toBeUndefined();
+    cutOff(move, counts + 0.1, 0);
+    expect(due()).toMatchObject([{ tries: 1 }]);
+  });
+
+  it.each(['arrival', 'crossing'] as const)('the third %s is played like the one before, though it is given up from the moment it counts', (move) => {
+    const watched = () => {
+      const seen: unknown[] = [];
+      for (let i = 0; i < 50 / FRAME; i++) seen.push([frame(), viewOf(t6.camera), arrival.at, onScreen?.text, onScreen?.breaths, onScreen?.leaves, useMove.getState().move]);
+      return seen;
+    };
+    open(levelsOf(move), [{ ...LINES[move], tries: 1 }]);
+    const second = watched();
+    open(levelsOf(move), [{ ...LINES[move], tries: 2 }]);
+    expect(watched()).toEqual(second);
+    expect(due()).toEqual([]);
+  });
+
+  it('the arrival with the tier-up counts as the first, and is played whatever the dev panel has shown', () => {
+    open({}, [{ ...ARRIVED, tries: 3 }]);
+    showMove('arrival');
+    for (let i = 0; i < 300; i++) frame();
+    expect(useMove.getState().move).toBe('arrival');
+    expect(due()).toMatchObject([{ tries: 3 }]);
+    open({}, structuredClone(due()));
+    storeApi.getState().applySnapshot({ ...storeApi.getState().snapshot!, seq: (seq += 1), recentTierUp: { fromTier: 5, toTier: 6 } });
+    expect(due()).toEqual([ARRIVED]);
+    for (let i = 0; i < 10; i++) frame(fromT5);
+    expect(useMove.getState().move).toBe('arrival');
+    for (let i = 0; i < 4 / FRAME; i++) frame(fromT5);
+    expect(due()).toEqual([{ ...ARRIVED, tries: 1 }]);
   });
 });

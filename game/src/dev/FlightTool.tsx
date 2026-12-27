@@ -2,23 +2,16 @@
 // it, owned or not, and change how long it takes. The times stay until the tab is closed.
 // Dev-only.
 
-import { useStore, storeApi } from '../store';
+import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
-import { addLine } from '../ui/narratorQueue';
-import { CENTER, flyToCenter, useFlight } from '../scene/flight/flightState';
+import { useFlight } from '../scene/flight/flightState';
 import { Button } from './Button';
 import { setFlightSeconds } from './flightSeconds';
+import { showFlight } from './showMove';
 import { section, sectionTitle, row, input, label, note } from './devStyles';
 
 const PARTS = [['in', 'in'], ['there', 'there'], ['out', 'back']] as const;
 const LONGEST = 30;
-
-function flyNow() {
-  flyToCenter('visit');
-  // With its line each time, as when it is bought.
-  const { narrator } = storeApi.getState();
-  storeApi.getState().setNarrator({ ...narrator, due: addLine(narrator.due, { of: CENTER, level: 1 }) });
-}
 
 export function FlightTool() {
   const { stage, seconds } = useFlight();
@@ -41,13 +34,18 @@ export function FlightTool() {
             />{' '}s
           </label>
         ))}
-        <Button disabled={!inT5 || stage !== null} onClick={flyNow}>Fly now</Button>
+        <Button disabled={!inT5 || stage !== null} onClick={showFlight}>Fly now</Button>
       </div>
       <p style={note}>
         This panel hides meanwhile. A tap turns it round, and the galaxy is back within five seconds, except the first
         time, right after buying it: that one is seen to its end. Once it is owned, a single tap on the middle of the
         galaxy flies there too, if there was no other tap for a few seconds. If the view stays there for less than four
         seconds, its line waits for the galaxy, or nobody could read it.
+      </p>
+      <p style={note}>
+        If the game is closed after the third second of the first flight and before its line can be read, it begins again on
+        the next visit. After three such tries T5 is simply there, and the line comes there. The flight that Fly now starts
+        is not one of the three.
       </p>
     </div>
   );

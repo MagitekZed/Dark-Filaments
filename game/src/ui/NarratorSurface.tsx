@@ -15,7 +15,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '../store';
 import { selectConsolidation, selectTier } from '../store/selectors';
-import type { MoveName } from '../scene/moves/moveState';
+import { TIER_OF_MOVES, type MoveName } from '../scene/moves/moveState';
 import { roomFor } from '../scene/stage/room';
 import { whereabouts } from '../scene/whereabouts';
 import { atSpot, LOW, placeLine, spotFor, staysAt, type Box, type Place, type Spot } from './linePlace';
@@ -25,6 +25,8 @@ import './narrator.css';
 
 /** How wide a line may be, in pixels: the one that finds the better place is taken. */
 const WIDTHS = [340, 250], ARRIVAL_WIDTHS = [720, 560];
+/** In em, for the line of T6's arrival when the view rests already: its first breath takes three rows or four. */
+const SETTLED_WIDTHS = [13.2, 9.5];
 /** On a phone, where something has to stay whole beside it, narrower, too. */
 const WIDTH_BESIDE = 190;
 /** In a window as low as a phone held sideways, few rows can matter more. */
@@ -106,11 +108,14 @@ const setAtSpot = (ruler: HTMLElement, text: string, { widest, sentences }: Spot
 
 /** During a move the menu is away, and is back, or opened again, while the crossing's line still
  *  stands. So a column has its room from the start, or the line would break into other rows while
- *  it is read. Only a phone held sideways has no such room to spare. */
+ *  it is read, or go across the picture. Only a phone held sideways has no such room to spare. */
+function columnWidth(): number {
+  const { innerWidth, innerHeight } = window, menu = document.getElementById('upgrade-menu')!.offsetWidth;
+  return menu < innerWidth && (innerHeight > LOW || useStore.getState().menuOpen) ? menu : 0;
+}
+
 function spotOf(move: MoveName): Spot {
-  const { innerWidth, innerHeight } = window, state = useStore.getState(), { bottom } = state.menuCover;
-  const menu = document.getElementById('upgrade-menu')!.offsetWidth;
-  const column = menu < innerWidth && (innerHeight > LOW || state.menuOpen) ? menu : 0;
+  const { innerWidth, innerHeight } = window, state = useStore.getState(), { bottom } = state.menuCover, column = columnWidth();
   const room = bottom ? roomFor(selectTier(state), innerWidth, innerHeight, bottom) : { scale: 1, x: 0, y: 0 };
   return spotFor(move, innerWidth, innerHeight, column, room);
 }
@@ -131,10 +136,10 @@ const WIDEST = 230, BESIDE_COLUMN = 8, NARROW = 1200;
 /** At least so far from the numbers at the top: a row that begins closer to them reads on from them. */
 const BESIDE_NUMBERS = 40;
 
-function around(of: string): Parameters<typeof placeLine>[1] & { narrow?: boolean } {
+function around(of: string, arriving: boolean): Parameters<typeof placeLine>[1] & { narrow?: boolean } {
   const { innerWidth, innerHeight } = window, state = useStore.getState(), cover = state.menuCover;
   const width = innerWidth - cover.right, height = innerHeight - cover.bottom;
-  const low = innerHeight <= LOW, arriving = of === ARRIVAL, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
+  const low = innerHeight <= LOW, under = cover.bottom ? 54 : Math.min(120, Math.max(56, 0.18 * height));
   const numberHigh = cover.bottom ? NUMBER.overMenu : low ? NUMBER.ifLow : NUMBER.height, upgradesHigh = low ? UPGRADES.ifLow : UPGRADES.height;
   const number = cover.right && low && innerWidth < NARROW ? UNDER_WHEEL : { y: height - numberHigh, width: NUMBER.width, height: numberHigh };
   const middle = Math.min(innerWidth / 2, width - BESIDE_COLUMN - WIDEST / 2);
@@ -194,9 +199,11 @@ export function NarratorSurface() {
 
 const STYLE_OF: Record<MoveName, string> = { arrival: 'dfui-line dfui-high-point', crossing: 'dfui-line dfui-crossed' };
 
-function Line({ text, of, breaths = 1, move, leaves }: Said) {
-  const arrival = of === ARRIVAL;
-  const style = move ? STYLE_OF[move] : !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
+function Line({ text, of, level, breaths = 1, move, leaves }: Said) {
+  // T6's arrival has a move of its own. If that is not to be seen any more, the view has settled beside
+  // Andromeda, and the line stands there as any other.
+  const settled = !move && of === ARRIVAL && level === TIER_OF_MOVES, arrival = of === ARRIVAL && !settled;
+  const style = move ? STYLE_OF[move] : settled ? 'dfui-line dfui-settled' : !arrival ? 'dfui-line' : text.length > LONG ? 'dfui-line dfui-arrival dfui-long' : 'dfui-line dfui-arrival';
   const cover = useStore((s) => s.menuCover);
   const ready = useStore((s) => selectConsolidation(s).ready);
   const ruler = useRef<HTMLDivElement>(null);
@@ -223,7 +230,8 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
         put(shape, { ...atSpot(spot, shape, window.innerWidth, bottom), lean: spot.lean });
         return;
       }
-      const room = around(of), before = justTurned() ? null : placed.current;
+      const room = around(of, arrival), before = justTurned() ? null : placed.current;
+      if (settled) room.free.width = Math.min(room.free.width, window.innerWidth - columnWidth() - 2 * MARGIN);
       // The picture moves only with these. If it did not, a line in nobody's way stays, too, or goes
       // down a little.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
@@ -233,11 +241,12 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
         return;
       }
       const beside = room.narrow && window.innerHeight > window.innerWidth ? [WIDTH_BESIDE] : [];
-      const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? WIDTHS_IF_LOW : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
+      const em = parseFloat(getComputedStyle(ruler.current!).fontSize);
+      const widths = (arrival ? ARRIVAL_WIDTHS : settled ? SETTLED_WIDTHS.map((w) => w * em) : window.innerHeight <= LOW ? WIDTHS_IF_LOW : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
       // Once it is there it keeps the side its rows are set to, and the rows as long as they fit.
       // But not those it was squeezed into: a phone just turned upright has the column in it
       // for one moment more, and next to no room beside it.
-      const keeps = before && before.shape.width <= room.free.width && before.shape.given >= Math.min(...widths);
+      const keeps = before && (!settled || before.shape.em === em) && before.shape.width <= room.free.width && before.shape.given >= Math.min(...widths);
       const shapes = keeps ? [before.shape] : widths.map((w) => (w === WIDTH_BESIDE ? setEvenly : setIn)(ruler.current!, text, w));
       const { shape, ...where } = placeLine(shapes, { ...room, from: before });
       if (before) where.lean = before.lean;
@@ -257,7 +266,7 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
       window.clearTimeout(again);
       window.removeEventListener('resize', resized);
     };
-  }, [text, of, arrival, move, cover, ready, leaving]);
+  }, [text, of, arrival, settled, move, cover, ready, leaving]);
   useEffect(() => { come.current = breaths; }, [breaths]);
 
   // From wherever it is and however bright, also if it was fading already, only more slowly.

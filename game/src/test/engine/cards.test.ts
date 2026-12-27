@@ -49,14 +49,23 @@ describe('cardsThere', () => {
     expect(cardsThere(NAMES, { ...complete, Andromeda: 1, Triangulum: 1 }, NOTHING)).toEqual(NAMES);
   });
 
-  it('keeps Andromeda back while a line of the first five is due or on the screen, and for no other line', () => {
-    for (const of of FIRST_FIVE) {
+  it('keeps Andromeda back while the arrival\'s line or one of the first five is due or on the screen, and for no other line', () => {
+    for (const of of [ARRIVAL, ...FIRST_FIVE]) {
       expect(cardsThere(withAndromeda, complete, { ...NOTHING, due: [line(of)] })).toEqual(FIRST_SIX);
       expect(cardsThere(withAndromeda, complete, { ...NOTHING, speaking: of })).toEqual(FIRST_SIX);
     }
-    for (const of of ['Magellanic Stream', 'Dark Matter Halo', ARRIVAL, 'quiet']) {
+    for (const of of ['Magellanic Stream', 'Dark Matter Halo', 'quiet']) {
       expect(cardsThere(withAndromeda, complete, { due: [line(of)], speaking: of, move: null })).toEqual(withAndromeda);
     }
+  });
+
+  it('waits for a line of the first five until it was cut off three times, and for the arrival\'s however often', () => {
+    const due = (of: string, begun: number) => ({ ...NOTHING, due: [{ of, level: of === ARRIVAL ? 6 : 1, begun, tries: 3 }] });
+    for (const of of FIRST_FIVE) {
+      expect(cardsThere(withAndromeda, complete, due(of, 2))).toEqual(FIRST_SIX);
+      expect(cardsThere(withAndromeda, complete, due(of, 3))).toEqual(withAndromeda);
+    }
+    for (const begun of [2, 3, 30]) expect(cardsThere(withAndromeda, complete, due(ARRIVAL, begun))).toEqual(FIRST_SIX);
   });
 
   it('keeps what lies beyond back until the view has crossed and the line can have been read', () => {
@@ -73,8 +82,12 @@ describe('cardsThere', () => {
   });
 
   it('says what is no longer true once Andromeda is ours', () => {
-    expect(NAMES.filter((n) => !stillTrue(n, { Andromeda: 1 }))).toEqual(FIRST_FIVE);
-    expect(NAMES.filter((n) => !stillTrue(n, { Andromeda: 0 }))).toEqual([]);
+    expect(NAMES.filter((n) => !stillTrue(line(n), { Andromeda: 1 }))).toEqual(FIRST_FIVE);
+    expect(NAMES.filter((n) => !stillTrue(line(n), { Andromeda: 0 }))).toEqual([]);
+    // Of the arrivals only the one beside Andromeda speaks of the time before.
+    const arrivals = [5, 6, 7].map((level) => ({ of: ARRIVAL, level }));
+    expect(arrivals.map((one) => stillTrue(one, { Andromeda: 1 }))).toEqual([true, false, true]);
+    expect(arrivals.map((one) => stillTrue(one, {}))).toEqual([true, true, true]);
   });
 });
 
@@ -190,6 +203,40 @@ describe('with the narrator', () => {
     const { due, quiet } = storeApi.getState().narrator;
     storeApi.getState().setNarrator({ due: [{ of: 'Dwarf Galaxies', level: 3 }, { of: 'Something renamed', level: 1 }, ...due], quiet });
     expect(until('Andromeda')).toBeLessThan(3 * 60);
+  });
+
+  describe('after an arrival that was cut off three times', () => {
+    const ARRIVED = { of: ARRIVAL, level: 6, tries: 3 }, stillOwed = () => storeApi.getState().narrator.due.some(({ of }) => of === ARRIVAL);
+    beforeEach(() => {
+      narrator.stop();
+      storeApi.getState().setNarrator({ due: [ARRIVED], quiet: [] });
+      open();
+    });
+
+    it('Andromeda waits for its line, too, however often a short visit cuts that off', () => {
+      buyFirstFive();
+      for (let visits = 0; visits < 30; visits++, closeAndOpen()) {
+        wait(6 * SECOND);
+        expect(stillOwed()).toBe(true);
+        expect(list()).toEqual(FIRST_SIX);
+      }
+      // Whoever stays has it at the latest after the others, and then the card.
+      expect(until('Andromeda')).toBeLessThan(3 * 60);
+      expect(stillOwed()).toBe(false);
+      expect(heard).toContain(ARRIVAL);
+    });
+
+    it('Andromeda bought all the same silences it, and nothing false is said', () => {
+      buyFirstFive();
+      wait(4 * SECOND);
+      expect(onScreen?.of).toBe(ARRIVAL);
+      buy('Andromeda');
+      expect(onScreen?.leaves).toBeLessThan(1000);
+      heard = [];
+      wait(5 * MINUTE);
+      expect(heard).toEqual(['Andromeda']);
+      expect(storeApi.getState().narrator.due).toEqual([]);
+    });
   });
 
   it('bought before a line that was cut off three times has its turn, that line is not said any more', () => {

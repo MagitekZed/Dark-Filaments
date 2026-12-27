@@ -28,9 +28,12 @@ const rank = ({ of }: DueLine): number => (of === ARRIVAL ? 0 : BY_NAME.get(of)?
  *  later, in a wave of its own (narrator.ts), under the rest. */
 export const breathsOf = (text: string): string[] => text.split('\n');
 
+/** The same line, however often it was begun or tried. */
+export const sameLine = (a: DueLine, b: DueLine): boolean => a.of === b.of && a.level === b.level;
+
 /** Adds a line to those due, after all of its own rank. Only the latest arrival counts. */
 export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
-  if (due.some((d) => d.of === line.of && d.level === line.level)) return [...due];
+  if (due.some((d) => sameLine(d, line))) return [...due];
   const kept = due.filter((d) => line.of !== ARRIVAL || d.of !== ARRIVAL);
   const at = kept.findIndex((d) => rank(d) > rank(line));
   return at < 0 ? [...kept, line] : [...kept.slice(0, at), line, ...kept.slice(at)];
@@ -38,10 +41,11 @@ export function addLine(due: readonly DueLine[], line: DueLine): DueLine[] {
 
 /** A line that a short visit cuts off begins anew in the next one. Whoever never stays long enough would
  *  get the same one for ever. So after so many times the others have their turn first, and no card
- *  waits for it any more (cards.ts). It is still due until it has been heard. */
+ *  waits for it any more (cards.ts). It is still due until it has been heard. Only for the line
+ *  of an arrival a card does wait, however often. */
 const TIMES = 3;
 const turns = ({ begun = 0 }: DueLine): number => Math.floor(begun / TIMES);
-export const givesWay = (line: DueLine): boolean => turns(line) > 0;
+export const givesWay = (line: DueLine): boolean => line.of !== ARRIVAL && turns(line) > 0;
 export const inTurn = (due: readonly DueLine[]): DueLine[] => [...due].sort((a, b) => turns(a) - turns(b));
 /** The way to where a line belongs was tried as often, and cut off each time: it is not shown again. */
 export const givenUp = ({ tries = 0 }: DueLine): boolean => tries >= TIMES;

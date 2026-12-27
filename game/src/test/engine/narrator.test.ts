@@ -48,7 +48,7 @@ describe('purchases', () => {
     start();
     buy('Dust Lane Density');
     const line = first('Dust Lane Density'), text = wordsOf(line);
-    expect(onScreen).toEqual({ text, of: line.of });
+    expect(onScreen).toEqual({ text, ...line });
     wait(heardMs(text) - 100);
     expect(due()).toEqual([{ ...line, begun: 1 }]);
     wait(200);
@@ -238,7 +238,7 @@ describe('a quiet minute', () => {
     wait(700);
     buy('Active Nucleus');
     wait(700);
-    expect(onScreen).toEqual({ text: wordsOf(first('Dust Lane Density')), of: 'Dust Lane Density' });
+    expect(onScreen).toEqual({ text: wordsOf(first('Dust Lane Density')), ...first('Dust Lane Density') });
   });
 
   it('is counted from the last purchase and the last line', () => {

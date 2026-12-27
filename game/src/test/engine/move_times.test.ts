@@ -2,8 +2,8 @@
 // they leave the view.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { storeApi } from '../../store';
-import { askFor, begin, end, goOn, LASTS, onTheWay, overAt, paceOf, useMove, wanted, type MoveName } from '../../scene/moves/moveState';
-import { LINE_DRAWS_TOGETHER, stillAt, timesOf } from '../../scene/moves/moveTimes';
+import { ANDROMEDA_CARD, askFor, begin, end, goOn, LASTS, onTheWay, overAt, paceOf, useMove, wanted, type MoveName } from '../../scene/moves/moveState';
+import { countsAt, LINE_DRAWS_TOGETHER, stillAt, timesOf } from '../../scene/moves/moveTimes';
 import { restingPlace } from '../../scene/moves/owed';
 import { ARRIVE, CROSS } from '../../scene/moves/ways';
 import { breathsOf, heardMs, staysMs, waveMs, wordsOf, ARRIVAL } from '../../ui/narratorQueue';
@@ -45,13 +45,19 @@ describe('the times', () => {
     for (const move of MOVES) for (const still of [false, true]) expect(timesOf(move, still).again).toBeLessThan(timesOf(move, still).line[0]);
   });
 
-  it('count the crossing as tried once the view has set out, well before its line, and never the arrival', () => {
-    expect(timesOf('crossing', false).counts).toBeLessThan(CROSS.line);
-    // With less movement when the first picture has gone.
-    const { counts, line } = timesOf('crossing', true);
-    expect(counts).toBeLessThan(line[0]);
-    expect(stillAt('crossing', counts!).light).toBeLessThan(0.05);
-    for (const still of [false, true]) expect(timesOf('arrival', still).counts).toBeUndefined();
+  it('count a move as tried once the view has set out, wherever it began, and before its line can have been read', () => {
+    for (const move of MOVES) {
+      expect(countsAt(move, false, 0)).toBe(3);
+      for (const still of [false, true]) {
+        const { again, line } = timesOf(move, still), breaths = breathsOf(wordsOf(move === 'arrival' ? { of: ARRIVAL, level: 6 } : { of: ANDROMEDA_CARD, level: 1 }));
+        for (const from of [0, again]) expect(countsAt(move, still, from)).toBeLessThan(line[0] + heardMs(breaths[0]) / 1000);
+      }
+      // With less movement when the first picture has gone.
+      expect(stillAt(move, countsAt(move, true, 0)).light).toBeLessThan(0.05);
+    }
+    // Out of the dark: when one sees where one is.
+    expect(countsAt('arrival', false, ARRIVE.again)).toBe(ARRIVE.again + 3);
+    expect(stillAt('arrival', countsAt('arrival', true, timesOf('arrival', true).again)).light).toBeGreaterThan(0.95);
   });
 
   it('draw the progress line together only while the view goes on to Andromeda', () => {

@@ -5,10 +5,13 @@
 // purchase or the tier-up on until it has stood long enough to be read, and that is saved. So if
 // the game was closed before, the next visit begins the move again.
 //
-// The crossing not for ever. The line also says how often it was tried (`tries`). The narrator counts
-// that as soon as one can see the view set out, and it is saved at once (store/persistence.ts), because
-// nobody can tell how a visit will end. After three times the view simply rests beyond Andromeda, and
-// the line comes there. The arrival begins again however often.
+// But not for ever. The line also says how often that was tried (`tries`). The narrator counts it as
+// soon as one can see the view set out, and it is saved at once (store/persistence.ts), because nobody
+// can tell how a visit will end. After three times the view simply rests where the move would have led,
+// beside Andromeda or beyond it, and the line comes there. In T5 it is the same (flight/first.ts).
+//
+// The third try is given up from the moment it counts, while it still plays. So whoever asks whether a
+// move is to come must not do so during one.
 
 import { storeApi } from '../../store';
 import type { DueLine } from '../../engine';
@@ -23,7 +26,7 @@ export const moveOf = ({ of, level }: DueLine): MoveName | null =>
 /** Nobody can have read its line yet. */
 export const owed = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move);
 /** It is still to be seen: its line is owed, and it has not been tried three times for that. */
-const toCome = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move && !givenUp(line));
+export const toCome = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move && !givenUp(line));
 
 /** Where the universe is: beside Andromeda until it is bought and the view has crossed. */
 export const placeOwned = (): Place => (storeApi.getState().snapshot?.levels[ANDROMEDA_CARD] ? 'P2' : 'P1');

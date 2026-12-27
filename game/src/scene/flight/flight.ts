@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import type { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { SEEN_AFTER } from '../moves/moveTimes';
 import { drawing } from '../stage/drawing';
 import type { LayerHandle } from '../stage/layerHandle';
 import type { Draw } from '../stage/LayerPass';
@@ -181,7 +182,7 @@ export class CenterFlight {
     this.sight!.compose(camera.aspect);
     if (!still) this.placeStars(this.trip);
     atTheCenter.flying = true;
-    useFlight.setState({ stage: 'in' });
+    useFlight.setState({ stage: 'in', tried: false });
   }
 
   /** If the circling stars are not lit yet, as when Sagittarius A* has just been bought, they
@@ -263,7 +264,8 @@ export class CenterFlight {
       trip.t += dt;
       trip.now = trip.still ? { way: Math.min(1, trip.t / trip.seconds.in), swing: 0 } : goingIn(trip.t, trip.seconds);
       atTheHole.stays = trip.seconds.in + trip.seconds.there - trip.t;
-      const { stage } = useFlight.getState();
+      const { stage, tried } = useFlight.getState();
+      if (trip.first && !tried && trip.t >= SEEN_AFTER[trip.still ? 'still' : 'moving']) useFlight.setState({ tried: true });
       if (stage === 'in' && trip.now.way > NEAR && trip.t >= trip.seconds.in - (trip.still ? LINE_BEFORE_IF_STILL : LINE_BEFORE)) {
         atTheHole.places = (width, height) => this.placesThere(trip, width, height);
         useFlight.setState({ stage: 'there' });
