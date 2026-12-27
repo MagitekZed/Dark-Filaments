@@ -5,10 +5,10 @@
 // purchase or the tier-up on until it has stood long enough to be read, and that is saved. So if
 // the game was closed before, the next visit begins the move again.
 //
-// The crossing not for ever. The line also says how often it has begun (`tries`). The narrator counts
-// that with its first frame, and it is saved at once (store/persistence.ts), because nobody can tell how a
-// visit will end. After three times the view simply rests beyond Andromeda, and the line comes there.
-// The arrival begins again however often.
+// The crossing not for ever. The line also says how often it was tried (`tries`). The narrator counts
+// that as soon as one can see the view set out, and it is saved at once (store/persistence.ts), because
+// nobody can tell how a visit will end. After three times the view simply rests beyond Andromeda, and
+// the line comes there. The arrival begins again however often.
 
 import { storeApi } from '../../store';
 import type { DueLine } from '../../engine';
@@ -22,7 +22,7 @@ export const moveOf = ({ of, level }: DueLine): MoveName | null =>
 
 /** Nobody can have read its line yet. */
 export const owed = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move);
-/** It is still to be seen: its line is owed, and it has not begun three times for that. */
+/** It is still to be seen: its line is owed, and it has not been tried three times for that. */
 const toCome = (move: MoveName): boolean => storeApi.getState().narrator.due.some((line) => moveOf(line) === move && !givenUp(line));
 
 /** Where the universe is: beside Andromeda until it is bought and the view has crossed. */

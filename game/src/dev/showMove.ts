@@ -7,11 +7,13 @@ import { moveOf } from '../scene/moves/owed';
 import { addLine, ARRIVAL } from '../ui/narratorQueue';
 
 export function showMove(move: MoveName): void {
-  const { narrator } = storeApi.getState(), was = narrator.due.find((line) => moveOf(line) === move);
-  const line = was ?? (move === 'arrival' ? { of: ARRIVAL, level: TIER_OF_MOVES } : { of: ANDROMEDA_CARD, level: 1 });
-  // With its line each time, as when it is real, and with one try less: so it is shown also after three,
-  // and counts nothing. That puts the view right and asks for what is owed, so askFor comes after it.
-  const due = addLine(narrator.due.filter((d) => d !== was), { ...line, tries: (line.tries ?? 0) - 1 });
-  storeApi.getState().setNarrator({ ...narrator, due });
+  const { narrator } = storeApi.getState();
+  // With its line each time, as when it is real.
+  const due = addLine(narrator.due, move === 'arrival' ? { of: ARRIVAL, level: TIER_OF_MOVES } : { of: ANDROMEDA_CARD, level: 1 });
+  // A crossing that is owed has one try less: so it is shown also after three, and counts nothing. It
+  // follows the arrival too, which ends beside Andromeda.
+  const oneLess = due.map((line) => (moveOf(line) === 'crossing' ? { ...line, tries: (line.tries ?? 0) - 1 } : line));
+  // That puts the view right and asks for what is owed, so askFor comes after it.
+  storeApi.getState().setNarrator({ ...narrator, due: oneLess });
   askFor(move);
 }

@@ -21,7 +21,7 @@ import type { DueLine, NarratorMemory } from '../engine';
 import { shellAwaited } from '../scene/components/solar/solarNow';
 import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted } from '../scene/flight/flightState';
-import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName } from '../scene/moves/moveState';
+import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName, type MoveState } from '../scene/moves/moveState';
 import { timesOf } from '../scene/moves/moveTimes';
 import { askForOwed, inTierOfMoves, moveOf, owed, putRight, restingPlace } from '../scene/moves/owed';
 import { isUnderWay } from '../scene/moves/underWay';
@@ -169,13 +169,13 @@ export class Narrator {
   private owe(line: DueLine): void {
     this.lastEvent = Date.now();
     if (!wordsOf(line)) return;
-    this.keep(({ due }) => ({ due: addLine(due, line) }));
-    const move = moveOf(line);
+    const move = moveOf(line), { move: now, left } = useMove.getState(), crosses = move === 'crossing' && !now;
+    // The dev panel may have shown the crossing before. It still sets out from beside Andromeda, and
+    // has all its tries.
+    this.keep(({ due }) => ({ due: addLine(crosses ? due.filter((d) => moveOf(d) !== move) : due, line) }));
     if (move) this.moveDueSince = Date.now();
-    if (move === 'crossing') {
-      // The dev panel may have shown it before. It still sets out from beside Andromeda.
-      const { move: now, left } = useMove.getState();
-      if (!now && left === 'P2') putRight();
+    if (crosses) {
+      if (left === 'P2') putRight();
       askFor(move);
     }
     if (!this.present) return;
@@ -306,12 +306,12 @@ export class Narrator {
   };
 
   /** One of the two moves of T6 begins, and what is on the screen makes way. Or it is over. */
-  private readonly goAlong = ({ move }: { move: MoveName | null }, before: { move: MoveName | null }): void => {
+  private readonly goAlong = ({ move, tried }: MoveState, before: MoveState): void => {
     const { said } = this;
+    if (tried && !before.tried) this.keep(({ due }) => ({ due: due.map((d) => (moveOf(d) === move ? { ...d, tries: (d.tries ?? 0) + 1 } : d)) }));
     if (move === before.move) return;
     if (move) {
       this.moveDueSince = 0;
-      if (move === 'crossing') this.keep(({ due }) => ({ due: due.map((d) => (moveOf(d) === move ? { ...d, tries: (d.tries ?? 0) + 1 } : d)) }));
       if (said) {
         if (said.leaves !== MAKES_WAY_MS) this.leave(MAKES_WAY_MS, 0);
       } else if (this.present) this.next();

@@ -20,15 +20,17 @@ export type Place = 'P1' | 'P2';
 export const TIER_OF_MOVES = 6;
 export const ANDROMEDA_CARD = 'Andromeda';
 
-interface MoveState {
+export interface MoveState {
   /** null: the view rests, and the screen is there. While it is set everything on the screen
    *  dims, the open menu steps aside, and taps give mass but nothing answers them. */
   move: MoveName | null;
   /** Where the last move of this visit has left the view. null: there was none, and it is where
    *  the universe is (restingPlace in owed.ts). */
   left: Place | null;
+  /** The last one has come so far that it counts as a try (`counts` in moveTimes.ts). */
+  tried: boolean;
 }
-export const useMove = create<MoveState>(() => ({ move: null, left: null }));
+export const useMove = create<MoveState>(() => ({ move: null, left: null, tried: false }));
 
 /** `t`: seconds of the move, as ways.ts counts them. It goes on after the eye has come to rest,
  *  until the screen is back. `still`: it is one of still pictures (stillAt in moveTimes.ts), and
@@ -54,7 +56,7 @@ export function begin(move: MoveName): void {
   const from = wanted.move === move ? wanted.from : 0, still = prefersReducedMotion();
   wanted.move = null;
   Object.assign(onTheWay, { t: from && still ? timesOf(move, true).again : from, still });
-  useMove.setState({ move });
+  useMove.setState({ move, tried: false });
 }
 
 /** The second at which the screen comes back: with the arrival's end, and after the crossing as
@@ -66,9 +68,10 @@ export function overAt(move: MoveName): number {
 
 /** `seconds` have passed. A slow frame should count as a short one, so that nothing is skipped. */
 export function goOn(seconds: number): void {
-  const { move } = useMove.getState();
+  const { move, tried } = useMove.getState();
   if (!move) return;
   onTheWay.t += seconds * paceOf(move);
+  if (!tried && onTheWay.t >= (timesOf(move, onTheWay.still).counts ?? Infinity)) useMove.setState({ tried: true });
   // Less movement has just been chosen, on the way: the rest is left out.
   if (onTheWay.t >= overAt(move) || (!onTheWay.still && prefersReducedMotion())) end();
 }

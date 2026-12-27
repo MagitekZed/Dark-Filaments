@@ -9,8 +9,8 @@
 //
 //   When     The worker sends a save after every purchase and tier-up. This file asks
 //            for one every 10 s, when the page is hidden, and when it closes. So no
-//            way of leaving loses more than a few taps. And as a move of T6 begins,
-//            for that is counted (scene/moves/owed.ts).
+//            way of leaving loses more than a few taps. And as soon as the crossing in
+//            T6 counts as a try (scene/moves/owed.ts).
 //   Time     Not kept here. While the page lives, the worker counts every second once
 //            by the wall clock, also after the browser froze it. While it does not,
 //            the save's own date says how long the universe was alone (decideBoot).
@@ -172,7 +172,7 @@ function setSnapshotHz(hz: number): void {
 function bindLifecycle(): void {
   setInterval(requestSave, AUTOSAVE_INTERVAL_MS);
   window.addEventListener('beforeunload', requestSave);
-  useMove.subscribe(({ move }, before) => { if (move && !before.move) requestSave(); });
+  useMove.subscribe(({ tried }, before) => { if (tried && !before.tried) requestSave(); });
 
   // Opened in the background: another tab may be the one being played.
   if (document.visibilityState === 'hidden') playing = false;

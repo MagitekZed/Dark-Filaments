@@ -43,7 +43,7 @@ const TIMES = 3;
 const turns = ({ begun = 0 }: DueLine): number => Math.floor(begun / TIMES);
 export const givesWay = (line: DueLine): boolean => turns(line) > 0;
 export const inTurn = (due: readonly DueLine[]): DueLine[] => [...due].sort((a, b) => turns(a) - turns(b));
-/** The way to where a line belongs has begun as often, and was cut off each time: it is not shown again. */
+/** The way to where a line belongs was tried as often, and cut off each time: it is not shown again. */
 export const givenUp = ({ tries = 0 }: DueLine): boolean => tries >= TIMES;
 
 // ── how long, in ms ─────────────────────────────────────────────────────────
