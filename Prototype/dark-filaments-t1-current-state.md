@@ -169,10 +169,10 @@ T4 introduces AC/sec (autoclicker) income channels for the first time, so the AC
 |---|---|---|---|---|---|---|
 | p1 engaged × comp-hoarder | Comp | 30.6 h | 24-48 h | -15.0% | 2.3e+11 | 2.3× |
 | p2 engaged × comp-rusher | Comp | 35.3 h | 24-48 h | -1.9% | 2.7e+11 | 2.7× |
-| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 4.3e+10 | 2.2× |
-| p4 engaged × thr-rusher | Thr | 29.5 h | 24-36 h | -1.7% | 4.0e+10 | 2.0× |
+| p3 engaged × thr-hoarder | Thr | 29.9 h | 24-36 h | -0.3% | 4.3e+10 | 4.6× |
+| p4 engaged × thr-rusher | Thr | 29.5 h | 24-36 h | -1.7% | 4.0e+10 | 4.2× |
 
-Bot reference (older numbers): T4 Comp 1.00e+11 / T4 Thr 2.00e+10 (Thr within ±0.5 dex of Reading B target 10¹⁰ named scale; Comp 5× named acceptable per CD-2/NEW-1 — pre-peak Comp overshoot 2-3× expected, T4 lands 5× because mass commit from HVC + GC + AN is ~30× Thr's commit).
+Bot reference: T4 Comp 1.00e+11 / T4 Thr 9.44e+9, until 2026-12-26 2.00e+10 (Thr within ±0.5 dex of Reading B target 10¹⁰ named scale; Comp 5× named acceptable per CD-2/NEW-1 — pre-peak Comp overshoot 2-3× expected, T4 lands 5× because mass commit from HVC + GC + AN is ~30× Thr's commit).
 
 Comp-vs-Thr T4 calendar gap (informational only under CD-2/NEW-1 loose pre-peak): p1 vs p3 cumulative for T2 to T4 -4%; p2 vs p4 +8%.
 

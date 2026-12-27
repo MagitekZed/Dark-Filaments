@@ -458,7 +458,7 @@ With three visits a day of 15 minutes, whoever buys everything but stops HII Reg
 - **Threshold-path peak** (at Active Nucleus gate-cross moment) ≈ **4.0–4.3×10¹⁰ M☉** — ~4× the 10¹⁰ named scale. The T4 named scale is ~10¹⁰; the Threshold peak lands at ~10¹⁰·⁶.
 - **Completion-path peak** (at the late-tier completionist clean-up moment) ≈ **2.3–2.7×10¹¹ M☉** — ~30× over the named scale during the completionist clean-up phase. The HVC + GC + AN mass commit is ~30× Thr's commit, which drives the overshoot. Mirrors T2 iter #24 / T3 iter #10 Comp-peak overshoot pattern under Reading B(a). Acceptable under CD-2/NEW-1 loose pre-peak.
 
-**Mass-band ratios across pairings (before 2026-12-26): 2.5–3.2× above bot reference.** This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-3×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
+**Mass-band ratios across pairings: 2.3–4.6× above bot reference** (before 2026-12-26: 2.5–3.2×). The bot that buys only what is needed now peaks at 9.4×10⁹ M☉, right at the named scale, instead of 2×10¹⁰. This is **the lowest above-band overshoot of any tier so far** (T2 ~150×, T3 ~5×, T4 ~2-5×). T4's cost/income lever absorbs idle accumulation more effectively than any tier yet — consistent with Reading B's "peak mass at gate ≈ named scale" target.
 
 **Comp-vs-Threshold gap (informational only under CD-2/NEW-1):** -4% cumulative for T2 to T4 on the hoarder pairings (p1 vs p3), +8% on the rusher pairings (p2 vs p4). Negligible at T4 under the loose-pre-peak reframe.
 
