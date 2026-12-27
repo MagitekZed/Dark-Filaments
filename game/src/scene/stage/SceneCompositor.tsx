@@ -13,7 +13,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { LayerPass, type Draw } from './LayerPass';
-import { building, drawing, keepSharpness, keptSharpness, useSharpness } from './drawing';
+import { building, comingUp, drawing, keepSharpness, keptSharpness, useSharpness } from './drawing';
 import { lastStep, shareAt, Sharpness } from './sharpness';
 import { alignNested, BODY_NAME, NESTED_NAME, setPresence } from './nested';
 import { SKY_NAME } from './SkyBackdrop';
@@ -190,6 +190,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       opening.id = currentId;
       if (cameRef.current !== currentId) Object.assign(opening, { warmUp: new WarmUp(gl, layers.target, current, chain.passes), seconds: 0 });
     }
+    comingUp.now = opening.warmUp !== null || opening.seconds < COMES_UP_SECONDS;
     if (opening.warmUp) {
       const next = opening.warmUp.next();
       gl.domElement.style.opacity = '0';

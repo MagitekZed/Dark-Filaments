@@ -28,8 +28,8 @@
 // imports engineClient (sendClick). Tier/levels/transition all come from the
 // store. No other scene module imports engineClient (an ESLint rule enforces this).
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { building } from './stage/drawing';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { building, comingUp } from './stage/drawing';
 import type { LayerHandles } from './stage/layerHandle';
 import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
@@ -63,6 +63,11 @@ export function CosmicCanvas() {
 
   const [stage, setStage] = useState<LayerState | null>(null);
   const handles = useRef<LayerHandles>(new Map()).current;
+
+  useLayoutEffect(() => {
+    comingUp.now = true;
+    return () => { comingUp.now = false; };
+  }, []);
 
   // The first scene of a visit. Nothing is on stage until the engine has said where the universe is,
   // and what takes long to build is there: a little at a time, so that the page goes on meanwhile.

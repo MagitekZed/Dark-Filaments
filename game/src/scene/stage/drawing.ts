@@ -25,6 +25,10 @@ export const useSharpness = create<SharpnessState>(() => ({ step: 0, last: 0, to
 /** True while the next tier is built between the frames of this one. */
 export const building = { now: false };
 
+/** True from the start of a visit until its picture has come up out of the black, and again when a scene
+ *  is put on stage without a tier-up. The narrator waits for it. */
+export const comingUp = { now: false };
+
 const KEPT = 'dark-filaments:sharpness';
 
 /** What was found out stays for as long as the tab does. It says something about the device, not

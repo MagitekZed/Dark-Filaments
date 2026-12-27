@@ -8,6 +8,7 @@ import { ANDROMEDA_CARD, askFor, begin, COMES_WITHIN_MS, end, goOn, LASTS, onThe
 import { timesOf } from '../../scene/moves/moveTimes';
 import { owed, restingPlace } from '../../scene/moves/owed';
 import { isUnderWay } from '../../scene/moves/underWay';
+import { comingUp } from '../../scene/stage/drawing';
 import { ARRIVE, CROSS } from '../../scene/moves/ways';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from '../../ui/narratorQueue';
@@ -65,6 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   narrator.stop();
   end();
+  comingUp.now = false;
   Object.assign(LASTS, { arrival: ARRIVE.seconds, crossing: CROSS.seconds });
   storeApi.setState({ lessMovement: 'device' });
   vi.useRealTimers();
@@ -252,6 +254,21 @@ describe('the arrival', () => {
     expect(onScreen).toBeNull();
     play(2);
     expect(onScreen?.text).toBe(ARRIVAL_LINE);
+  });
+
+  it('is not given up on the next visit while the picture is still black, however long that takes', () => {
+    tierUp();
+    storeApi.getState().setNarrator({ due: [ARRIVED, { of: OTHER, level: 1 }], quiet: [] });
+    comingUp.now = true;
+    openAgain();
+    play(COMES_WITHIN_MS / 1000 + 30);
+    expect(heard).toEqual([]);
+    expect(wanted).toEqual({ move: 'arrival', from: ARRIVE.again });
+    comingUp.now = false;
+    play(1);
+    begin('arrival');
+    playTo(11.1);
+    expect(onScreen).toMatchObject({ text: ARRIVAL_LINE, move: 'arrival' });
   });
 
   it('has the same line in its own times with less movement', () => {

@@ -10,6 +10,8 @@
 //   On the two moves of T6 (scene/moves) only the move's own line is spoken, at its second of
 //   the move. The narrator asks for these moves, because each is still to come for as long as its
 //   line is owed.
+//   While a visit opens and the picture is not there yet, nothing is said, and nothing that is
+//   awaited is given up.
 //   After a quiet minute, with the hands still, one of the lines for that (quietLines.ts), at
 //   most once per visit.
 
@@ -22,6 +24,7 @@ import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName } fro
 import { timesOf } from '../scene/moves/moveTimes';
 import { askForOwed, inTierOfMoves, moveOf, owed, putRight } from '../scene/moves/owed';
 import { isUnderWay } from '../scene/moves/underWay';
+import { comingUp } from '../scene/stage/drawing';
 import { stillTrue } from './cards';
 import { addLine, ARRIVAL, breathsOf, heardMs, staysMs, waveMs, wordsOf } from './narratorQueue';
 import { QUIET_LINES, quietAfter, RETURN_LINES } from './quietLines';
@@ -145,7 +148,10 @@ export class Narrator {
     // Another universe has taken this one's place.
     if (narrator !== before.narrator && narrator !== this.kept) {
       this.opened();
-      if (this.present) this.next();
+      this.clear();
+      this.end();
+      // By then it is known whether its picture has to come up first.
+      if (this.present) this.later(ARRIVES_MS, this.next);
     }
   };
 
@@ -183,6 +189,13 @@ export class Narrator {
   private readonly next = (): void => {
     this.clear();
     this.end();
+    if (comingUp.now) {
+      // What is awaited cannot come before there is a picture. On a slow phone that can take a while.
+      if (this.moveDueSince) this.moveDueSince = Date.now();
+      if (this.flightDueSince) this.flightDueSince = Date.now();
+      this.later(LOOK_AGAIN_MS, this.next);
+      return;
+    }
     // A save can hold lines this version has no words for, and one can have stopped being true.
     const { levels } = storeApi.getState().snapshot ?? {}, holds = (d: DueLine) => wordsOf(d) && stillTrue(d.of, levels ?? {});
     if (!storeApi.getState().narrator.due.every(holds)) this.keep(({ due }) => ({ due: due.filter(holds) }));
@@ -332,7 +345,7 @@ export class Narrator {
 
   private readonly breakSilence = (): void => {
     const now = Date.now(), { narrator, snapshot } = storeApi.getState();
-    if (this.busy || !this.present || this.spokeUnasked || narrator.due.length > 0 || isUnderWay() || this.moveComes()) return;
+    if (this.busy || !this.present || comingUp.now || this.spokeUnasked || narrator.due.length > 0 || isUnderWay() || this.moveComes()) return;
     const still = now - this.lastTouch;
     if (now - this.lastEvent < QUIET_FOR || still < HANDS_STILL_FOR || still > SEEN_WITHIN) return;
     const tier = snapshot?.currentTier ?? 0, lines = this.quietLines[tier] ?? [];

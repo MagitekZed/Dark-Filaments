@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot, NarratorMemory } from '../../engine';
 import { storeApi } from '../../store';
+import { comingUp } from '../../scene/stage/drawing';
 import { Narrator, type Said } from '../../ui/narrator';
 import { ARRIVAL, heardMs, wordsOf } from '../../ui/narratorQueue';
 import { QUIET_LINES } from '../../ui/quietLines';
@@ -38,6 +39,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   narrator?.stop();
+  comingUp.now = false;
   vi.useRealTimers();
 });
 
@@ -117,6 +119,28 @@ describe('a page nobody sees', () => {
     expect(onScreen).toBeNull();
     wait(MINUTE);
     expect(heard).toHaveLength(1);
+  });
+
+  it('says nothing beside a picture that is not there yet, at the start or in another universe', () => {
+    storeApi.getState().setNarrator({ due: [first('Active Nucleus')], quiet: [] });
+    comingUp.now = true;
+    start();
+    wait(MINUTE);
+    buy('HII Region');
+    wait(MINUTE);
+    expect(heard).toEqual([]);
+    comingUp.now = false;
+    wait(300);
+    expect(onScreen?.of).toBe('Active Nucleus');
+    // Its scene is put on stage a moment after the save was read.
+    storeApi.getState().setNarrator({ due: [first('Subhalo')], quiet: [] });
+    expect(onScreen).toBeNull();
+    comingUp.now = true;
+    wait(10_000);
+    expect(onScreen).toBeNull();
+    comingUp.now = false;
+    wait(300);
+    expect(onScreen?.of).toBe('Subhalo');
   });
 
   it('leaves out of a damaged memory what it cannot use', () => {

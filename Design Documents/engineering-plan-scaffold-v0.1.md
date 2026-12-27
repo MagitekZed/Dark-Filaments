@@ -174,7 +174,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 
 **What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 160.
 
-**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. Title and numbers are there meanwhile. The same holds for another universe and for the dev panel's *View tier*.
+**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. Title and numbers are there meanwhile. The same holds for another universe and for the dev panel's *View tier*. Until the picture is up the narrator says nothing and gives up nothing it waits for (`comingUp` in `stage/drawing.ts`), or on a slow phone its line would stand over black and a move of T6 still to come would be lost.
 
 **Measured on a small chip** (the one built into an AMD Ryzen 9800X3D, two compute units, perhaps like a middling phone; milliseconds of its time for a frame of 412 x 915 points with two pixels to each, everything bought):
 
