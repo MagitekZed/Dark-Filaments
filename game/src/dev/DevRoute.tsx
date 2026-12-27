@@ -47,6 +47,8 @@ import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
 import { restoreFlightSeconds } from './flightSeconds';
 import { MoveTool } from './MoveTool';
+import { NumbersTool } from './NumbersTool';
+import { restoreNumbersWish } from './keptNumbersWish';
 import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
@@ -93,6 +95,7 @@ export function DevRoute() {
     restoreFlightSeconds();
     restoreMoveSeconds();
     restoreTapWishes();
+    restoreNumbersWish();
   }, []);
   useAutoClicker();
   const clock = usePlayClock();
@@ -244,6 +247,7 @@ export function DevRoute() {
 
       {/* ── Scene & inspection ────────────────────────────────────────── */}
       <p style={groupTitle}>Scene &amp; inspection</p>
+      <NumbersTool />
       <CameraTools />
       <TapLook />
       <TapTool />
