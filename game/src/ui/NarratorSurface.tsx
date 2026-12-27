@@ -18,7 +18,7 @@ import { selectConsolidation, selectTier } from '../store/selectors';
 import type { MoveName } from '../scene/moves/moveState';
 import { roomFor } from '../scene/stage/room';
 import { whereabouts } from '../scene/whereabouts';
-import { atSpot, LOW, mayStay, placeLine, spotFor, type Box, type Place, type Spot } from './linePlace';
+import { atSpot, LOW, placeLine, spotFor, staysAt, type Box, type Place, type Spot } from './linePlace';
 import { holdsBack, Narrator, type Said } from './narrator';
 import { ARRIVAL, breathsOf, waveMs } from './narratorQueue';
 import './narrator.css';
@@ -222,9 +222,14 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
         return;
       }
       const room = around(of), before = justTurned() ? null : placed.current;
-      // The picture moves only with these. If it did not, a line in nobody's way stays too.
+      // The picture moves only with these. If it did not, a line in nobody's way stays, too, or goes
+      // down a little.
       const picture = [window.innerWidth, window.innerHeight, cover.bottom].join();
-      if (before?.picture === picture && mayStay({ ...before.shape, x: before.x, y: before.y }, room)) return;
+      const y = before?.picture === picture ? staysAt({ ...before.shape, x: before.x, y: before.y }, room) : null;
+      if (before && y !== null) {
+        if (y !== before.y) put(before.shape, (placed.current = { ...before, y }));
+        return;
+      }
       const beside = room.narrow && window.innerHeight > window.innerWidth ? [WIDTH_BESIDE] : [];
       const widths = (arrival ? ARRIVAL_WIDTHS : window.innerHeight <= LOW ? WIDTHS_IF_LOW : [...WIDTHS, ...beside]).map((w) => Math.min(w, room.free.width));
       // Once it is there it keeps the side its rows are set to, and the rows as long as they fit.

@@ -65,10 +65,22 @@ function inTheWay(line: Box, t: Taken): number {
   return wide > 0 && high > 0 ? (t.maybe ? 1 : 3) * (5e3 + (1e4 * wide * high) / (line.width * line.height)) : 0;
 }
 
-/** Whether a line may go on standing where it is: all of it in the free part, touching nothing. */
-export const mayStay = (line: Box, { free, taken }: Pick<Around, 'free' | 'taken'>): boolean =>
+/** All of it in the free part, touching nothing. */
+const mayStay = (line: Box, { free, taken }: Pick<Around, 'free' | 'taken'>): boolean =>
   line.x >= free.x && line.y >= free.y && line.x + line.width <= free.x + free.width && line.y + line.height <= free.y + free.height
   && taken.every((t) => inTheWay(line, t) === 0);
+
+/** So far up or down it goes for something that has come into its way: the numbers at the top are larger
+ *  when the column of a small phone has closed. */
+const A_LITTLE = 40;
+/** How high a line that stands can go on standing without going across the picture: where it is, or the
+ *  nearest height at which it touches nothing. null if that is not near. */
+export function staysAt(line: Box, around: Pick<Around, 'free' | 'taken'>): number | null {
+  for (let d = 0; d <= A_LITTLE; d++) {
+    for (const y of [line.y + d, line.y - d]) if (mayStay({ ...line, y }, around)) return y;
+  }
+  return null;
+}
 
 export interface Place<Shape> {
   shape: Shape;
@@ -123,6 +135,9 @@ export interface Spot {
 }
 /** At least so far from the window's edges, and from the column. */
 const EDGE = 12, OFF_COLUMN = 28;
+/** Beside the open column of a small phone held sideways there is least room under ours. No narrower than
+ *  this, or the line has a row more, and nearer to the column. */
+const LEAST = 260, BESIDE_COLUMN = 12;
 /** A window as low as a phone held sideways. */
 export const LOW = 500;
 /** Seen from beyond Andromeda, on a wide window: so far down, as a share. */
@@ -139,8 +154,9 @@ export function spotFor(move: MoveName, width: number, height: number, column: n
     return { x: width / 2, y: over(down), lean: 0.5, below: 0, widest, sentences: false };
   }
   if (upright) return { x: 0.495 * width * room.scale + room.x, y: over(0.568), lean: 0, below: 0, widest: 0.47 * width, sentences: false };
-  const free = width - column, widest = low ? Math.min(420, Math.max(250, 0.5 * free)) : Math.min(620, 0.46 * width, 0.56 * free);
-  return { x: Math.min(0.6 * width, free - OFF_COLUMN - widest / 2), y: over(low ? 0.64 : 0.66), lean: 0.5, below: low ? 0 : over(OURS_ENDS), widest, sentences: !low };
+  const free = width - column, widest = low ? Math.min(420, Math.max(LEAST, 0.5 * free)) : Math.min(620, 0.46 * width, 0.56 * free);
+  const least = widest === LEAST, right = free - (least ? BESIDE_COLUMN : OFF_COLUMN);
+  return { x: Math.min(0.6 * width, right - widest / 2), y: over(least ? 0.655 : low ? 0.64 : 0.66), lean: 0.5, below: low ? 0 : over(OURS_ENDS), widest, sentences: !low };
 }
 
 /** The upper left corner of a line of this size there. */

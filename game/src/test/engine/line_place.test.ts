@@ -1,7 +1,7 @@
 // Where a narrator line stands (ui/linePlace.ts).
 import { describe, expect, it } from 'vitest';
 import { ANDROMEDA, arrive, cross, type V3, type View } from '../../scene/moves/ways';
-import { atSpot, mayStay, placeLine, spotFor, type Around, type Box } from '../../ui/linePlace';
+import { atSpot, placeLine, spotFor, staysAt, type Around, type Box } from '../../ui/linePlace';
 
 const FREE: Box = { x: 24, y: 24, width: 364, height: 715 };
 const READOUTS: Box = { x: 0, y: 0, width: 412, height: 100 };
@@ -100,14 +100,23 @@ describe('placeLine', () => {
     expect(line.y + line.height).toBeLessThanOrEqual(label.y);
   });
 
-  it('may stay as long as all of it is in the free part and it touches nothing', () => {
+  it('stays as long as all of it is in the free part and it touches nothing', () => {
     const line = { x: 600, y: 300, ...WIDE }, wheel = { x: 1204, y: 0, width: 76, height: 76 }, number = { x: 1050, y: 570, width: 230, height: 150 };
     const free = { x: 24, y: 24, width: 1232, height: 672 }, besideColumn = { ...free, width: 852 };
     const aside = (t: Box) => ({ ...t, x: t.x - 380 });
-    expect(mayStay(line, { free, taken: [wheel, number] })).toBe(true);
-    expect(mayStay(line, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
-    expect(mayStay({ ...line, x: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(true);
-    expect(mayStay({ ...line, x: 500, y: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(false);
+    expect(staysAt(line, { free, taken: [wheel, number] })).toBe(300);
+    expect(staysAt(line, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(null);
+    expect(staysAt({ ...line, x: 500 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(300);
+    expect(staysAt({ ...line, x: 500, y: 560 }, { free: besideColumn, taken: [aside(wheel), aside(number)] })).toBe(null);
+  });
+
+  it('goes a little down for numbers that have become larger, and not across the picture', () => {
+    // A phone of 800 x 360 held sideways: the column has closed.
+    const free = { x: 24, y: 24, width: 752, height: 312 }, numbers = { x: -8, y: 10, width: 380, height: 74 }, line = { x: 24, y: 72, ...WIDE };
+    expect(staysAt(line, { free, taken: [numbers] })).toBe(84);
+    expect(staysAt(line, { free, taken: [{ ...numbers, height: 120 }] })).toBe(null);
+    // Consolidate comes under it: up a little.
+    expect(staysAt({ ...line, y: 170 }, { free, taken: [{ x: 0, y: 250, width: 300, height: 90 }] })).toBe(160);
   });
 
   it('leans toward its thing', () => {
@@ -147,6 +156,18 @@ describe('the lines of the two moves', () => {
       expect(at.x + line.width).toBeLessThanOrEqual(width - column);
       expect(at.x).toBeGreaterThan(0);
       expect(at.y + line.height).toBeLessThan(height);
+    }
+  });
+
+  it('lie not over ours on a phone held sideways, with its column open or not', () => {
+    for (const [width, height] of [[915, 412], [844, 390], [800, 360], [740, 360], [667, 375]]) for (const column of [0, 300]) {
+      const spot = spotFor('crossing', width, height, column, HERE);
+      // In letters of 16 pt the line needs 1,100 pixels in one row, and hardly breaks more evenly than into nine tenths of a row.
+      const line = { width: spot.widest, height: 1.35 * 21.3 * Math.ceil(1100 / (0.9 * spot.widest)) }, at = atSpot(spot, line, width);
+      const ours = seen(cross(24, width / height), [0, 0, 0], width, height);
+      expect(at.y, `${width} x ${height}, column ${column}`).toBeGreaterThan(ours.y + 0.055 * height);
+      expect(at.y + line.height).toBeLessThan(height - 44);
+      expect(at.x + line.width).toBeLessThanOrEqual(width - column);
     }
   });
 
