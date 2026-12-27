@@ -63,8 +63,8 @@ export function fmtRate(n: number, per: string): string {
 export function fmtLiving(n: number, floor: number, tap: number): string {
   const decimals = Math.max(...[floor, tap].map((x) => rate(x).split('.')[1]?.length ?? 0));
   const small = Number(n.toFixed(decimals));
-  if (n <= floor || small >= 1) return fmtRate(n, 's');
-  return small > 0 ? `${digits(small, decimals)} ${SUN}/s` : fmtRate(0, 's');
+  if (n <= floor) return fmtRate(n, 's');
+  return small > 0 && small < 1 ? `${digits(small, decimals)} ${SUN}/s` : fmtRate(small, 's');
 }
 
 /** Automatic taps per second. Only the old row shows them (OldRates.tsx). */

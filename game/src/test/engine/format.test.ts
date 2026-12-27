@@ -58,6 +58,7 @@ describe('number formatting', () => {
     ]);
     // From 1 on it is written as every rate, and at rest as well.
     expect(written(0.95, 0.12)).toEqual(['1.07 M☉/s', '1.04 M☉/s', '1.01 M☉/s', '0.98 M☉/s', '0.96 M☉/s', '0.95 M☉/s', '0.95 M☉/s']);
+    expect([0.994, 0.996, 1.004].map((n) => fmtLiving(n, 0.95, 0.02))).toEqual(['0.99 M☉/s', '1.00 M☉/s', '1.00 M☉/s']);
     for (const n of [0, 0.0035, 3.2, 46_400, 2.4e8]) expect(fmtLiving(n, n, 0.0012)).toBe(fmtRate(n, 's'));
     expect(fmtLiving(2.4e8, 2.35e8, 5e6)).toBe('240.00 million M☉/s');
   });

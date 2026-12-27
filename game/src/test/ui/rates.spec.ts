@@ -2,7 +2,10 @@
 // all that comes by itself, rises at a tap and sinks back. What it is worked out from: engine/hand_pace.test.ts.
 
 import { test, expect, type Page } from '@playwright/test';
+import { DEFAULT_PARAMS } from '../../engine/data';
 import { serializeState } from '../../engine/save';
+import { fmtRate } from '../../ui/format';
+import { activeUpgradesFor, computeLiveRates } from '../../workers/engineCore';
 import { inT6, MUCH6 } from '../engine/t6Arrivals';
 
 // The narrowest phone.
@@ -18,8 +21,10 @@ async function open(page: Page, tier: number) {
 }
 
 test('mass per second rises at a tap and sinks back to what comes by itself', async ({ page }) => {
-  const row = await open(page, 5), rest = '228.72 million M☉/s';
-  await expect(row).toHaveText(`${rest}·327,315 M☉/tap`);
+  const { mps, mpc, aps, hand } = computeLiveRates(inT6(MUCH6, 5), activeUpgradesFor(5), DEFAULT_PARAMS);
+  const floor = mps + aps * mpc, rest = fmtRate(floor, 's'), both = `${rest}·${fmtRate(mpc + hand, 'tap')}`;
+  const row = await open(page, 5);
+  await expect(row).toHaveText(both);
   // Everything it says, also where this test is slower than the number.
   const said = await page.evaluateHandle(() => {
     const said: string[] = [], number = document.querySelector('.dfui-per-second')!;
@@ -29,9 +34,9 @@ test('mass per second rises at a tap and sinks back to what comes by itself', as
   await page.mouse.click(160, 300);
   await expect.poll(async () => (await said.jsonValue()).at(-1), { timeout: 15_000 }).toBe(rest);
   const all = await said.jsonValue();
-  expect(all[0]).toBe('229.05 million M☉/s');
+  expect(all[0]).toBe(fmtRate(floor + mpc + hand, 's'));
   expect(all).toEqual([...all].sort().reverse());
-  await expect(row).toHaveText(`${rest}·327,315 M☉/tap`);
+  await expect(row).toHaveText(both);
 });
 
 test('it stays clear of the settings wheel', async ({ page }) => {

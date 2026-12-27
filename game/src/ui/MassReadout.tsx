@@ -5,8 +5,8 @@
 //   Mass per second: everything that comes by itself, the automatic taps too, which nobody has to know
 //   of. While somebody taps it rises by what their taps bring a second (handPace.ts), and is a little
 //   brighter. It is never less than what comes by itself.
-//   Mass per tap: what a tap brings at one a second. From T6 on quicker ones bring less (Local Group
-//   Coupling). This number stands still all the same, and mass per second shows it.
+//   Mass per tap: what a tap brings at one a second. What only the hand gives goes to one tap a second, so
+//   quicker ones bring less. This number stands still all the same, and mass per second shows it.
 //
 // Object-returning selector (selectRates) is consumed via useShallow per the
 // Zustand v5 getSnapshot-loop guard in selectors.ts.
