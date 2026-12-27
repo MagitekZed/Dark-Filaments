@@ -159,7 +159,7 @@ export function spotFor(move: MoveName, width: number, height: number, column: n
   return { x: Math.min(0.6 * width, right - widest / 2), y: over(least ? 0.655 : low ? 0.64 : 0.66), lean: 0.5, below: low ? 0 : over(OURS_ENDS), widest, sentences: !low };
 }
 
-/** The upper left corner of a line of this size there. */
-export function atSpot({ x, y, lean, below }: Spot, { width, height }: Pick<Box, 'width' | 'height'>, windowWidth: number): { x: number; y: number } {
-  return { x: Math.max(EDGE, Math.min(x - width * lean, windowWidth - width - EDGE)), y: Math.max(below, y - height / 2) };
+/** The upper left corner of a line of this size there. `bottom`: what stands at the lower edge begins here. */
+export function atSpot({ x, y, lean, below }: Spot, { width, height }: Pick<Box, 'width' | 'height'>, windowWidth: number, bottom = Infinity): { x: number; y: number } {
+  return { x: Math.max(EDGE, Math.min(x - width * lean, windowWidth - width - EDGE)), y: Math.max(below, Math.min(y, bottom - height / 2) - height / 2) };
 }

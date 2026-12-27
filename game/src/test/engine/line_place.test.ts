@@ -177,4 +177,11 @@ describe('the lines of the two moves', () => {
     expect(small.x).toBeCloseTo(full.x * room.scale + room.x);
     expect(small.y).toBeCloseTo(full.y * room.scale + room.y);
   });
+
+  it('end above what stands over the open list', () => {
+    const spot = spotFor('crossing', 320, 568, 0, { scale: 0.6, x: 72, y: 37 }), line = { width: 148, height: 202 };
+    expect(atSpot(spot, line, 320).y + line.height).toBeGreaterThan(316);
+    expect(atSpot(spot, line, 320, 316).y + line.height).toBe(316);
+    expect(atSpot(spot, { ...line, height: 120 }, 320, 316)).toEqual(atSpot(spot, { ...line, height: 120 }, 320));
+  });
 });

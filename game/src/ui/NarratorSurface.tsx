@@ -218,7 +218,9 @@ function Line({ text, of, breaths = 1, move, leaves }: Said) {
       upright.current = stands;
       if (move) {
         const spot = spotOf(move), shape = setAtSpot(ruler.current!, text, spot);
-        put(shape, { ...atSpot(spot, shape, window.innerWidth), lean: spot.lean });
+        // On the smallest phones it would reach down to the number and the label above the open list.
+        const bottom = cover.bottom ? window.innerHeight - cover.bottom - NUMBER.overMenu : undefined;
+        put(shape, { ...atSpot(spot, shape, window.innerWidth, bottom), lean: spot.lean });
         return;
       }
       const room = around(of), before = justTurned() ? null : placed.current;
