@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.15 · Last updated 2026-12-26**
+**Version 0.16 · Last updated 2026-12-27**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.15 (current)** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
+- **0.16 (current)** — 2026-12-27: the crossing past Andromeda is not played again after it was cut off three times (§3, Tier 6, and §6). The one case in which a purchase line is not said (§7), and the exceptions to the rule about places (§1).
+- **0.15** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
 - **0.14** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
 - **0.13** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
 - **0.12** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
@@ -34,7 +35,7 @@ The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two d
 
 The game draws everything itself, with its own shaders, without photos or painted images.
 
-**Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist.
+**Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist. The exceptions the owner has allowed: the small galaxies of T5 (§3) and of T6, and four clouds of hydrogen in T6 ([the plan](t6-design-plan.md), §13).
 
 **Light that no eye can see** may be shown, thin and pale: the Local Bubble, the shell around the Earth, and in T5 the Fermi Bubbles, the Hot Coronal Halo and the gas beyond the last stars. Dark matter gives off no light at all and is never drawn (§3).
 
@@ -236,7 +237,7 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 **With more levels.** Every level brings a piece of its own, more of them early. What is new has more light for some seconds than it will keep. With each new level of Galactic Rotation, Stellar Halo and Galactic Fountain, all of their older pieces brighten for some seconds too, so that also a late level is seen on a phone. Once settled a single late level changes almost nothing; one notices the sum. Of many levels bought in a hurry each has less extra light, and nothing flickers.
 
 **Where the picture is not exact.**
-- The small galaxies are drawn nearer than they are, or they would stand outside the window for part or all of the time. In kiloparsecs from our center: the Sagittarius Dwarf 12 instead of 19, Ursa Minor 12 instead of 72, Carina 12 instead of 105, Canes Venatici I 13 instead of 211, Leo I 114 instead of 262. Direction, shape and order are true. This is the one exception to the rule that nothing is put where it is not. The owner allowed it on 2026-12-24.
+- The small galaxies are drawn nearer than they are, or they would stand outside the window for part or all of the time. In kiloparsecs from our center: the Sagittarius Dwarf 12 instead of 19, Ursa Minor 12 instead of 72, Carina 12 instead of 105, Canes Venatici I 13 instead of 211, Leo I 114 instead of 262. Direction, shape and order are true. This is an exception to the rule that nothing is put where it is not. The owner allowed it on 2026-12-24.
 - The far galaxies behind the dark halo are drawn out far more than they really are. From where T5 looks, by a rough reckoning of our own, one could not see it at all. So no text says how much.
 - The Fermi Bubbles are drawn about 32,000 light-years high; their card says about twenty-five thousand. Both values are in use.
 
@@ -283,7 +284,7 @@ No light runs through a galaxy or across the dark, and no great galaxy lights up
 **The two moves** (`game/src/scene/moves`), the longest of the game. What happens at which second is in §4 of the plan. The dev panel starts both at any time and can change how long they take.
 
 - *The arrival from T5, 46 seconds.* It sets out from where T5 is seen from at that moment, and no picture gives way to another: our galaxy goes on turning as it did and shrinks, with everything the player has built. If the game was closed before the line could be read, the next visit comes out of the dark at second 10, where ours hangs alone in the black.
-- *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda. After it was cut off three times it is not played again: from the first picture on the view rests on the other side, and the line comes there, in the same place, until it could be read once.
+- *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda. After it was cut off three times it is not played again: from the first picture on the view rests on the other side, and the line comes there, in the same place, until it could be read once. Whoever leaves before its third second, when one can first see it move, has not used up a try.
 - Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. While Settings is open it stands still. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
 - *With less movement set* they are three still pictures and two (§12). Chosen on the way, it leaves out the rest.
 
@@ -384,7 +385,7 @@ After half a minute without a touch, the mouse or a key, everything on the scree
 ### While the view is under way by itself
 On the flight in T5 and on the two moves of T6 (the arrival, 46 seconds, and the crossing past Andromeda, 24) nothing competes with the picture. Everything on the screen dims to 14 percent within a second, *Consolidate* is gone, the open menu steps aside, and no word shows at the finger. Taps go on giving mass. Only the line that belongs to the move is spoken. A line that is on the screen as it begins makes way, and comes again afterwards if it could not be read.
 
-Afterwards the menu is back as it was, and sells nothing to someone who is still tapping. The screen comes back at the end of the arrival, and after the crossing as soon as its line can have been read once. Neither of the two can be cut short. If the game is closed before the line could be read, the next visit begins the crossing again, at most three times in all, and the arrival at second 10, where ours hangs alone in the black. (An ordinary tier-up leaves the screen as it is.)
+Afterwards the menu is back as it was, and sells nothing to someone who is still tapping. The screen comes back at the end of the arrival, and after the crossing as soon as its line can have been read once. Neither of the two can be cut short. If the game is closed before the line could be read, the next visit begins the crossing again, until it was cut off three times, and the arrival at second 10, where ours hangs alone in the black. (An ordinary tier-up leaves the screen as it is.)
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
@@ -480,7 +481,7 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 Every line written for a purchase gets its time on the screen once: at the first purchase of its upgrade, and for Galactic Bulge at each of its seven levels. More levels of the same upgrade do not speak again. There are no second versions of lines.
 
 - **A line and its thing belong together.** The line comes when the thing it speaks of comes, also while the menu is open. (Magnetosphere's waits up to 30 seconds for the Earth to come into the picture.)
-- **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. One that was cut short before it could be read comes again, that of the crossing also when the crossing itself is not played any more. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another.
+- **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. One that was cut short before it could be read comes again, that of the crossing also when the crossing itself is not played any more. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another. One exception, which the owner allowed because it is very rare: the lines of T6's first five cards are true only until Andromeda is bought. One of them that short visits have cut off three times is not waited for any more, and if Andromeda is bought before its turn comes, it is not said.
 - **Order:** named things speak before upgrades with many levels. Galactic Bulge counts among the latter, or its seven lines would keep everything else waiting for two minutes. An arrival line does not wait; the line on the screen makes way for it.
 
 ### Named-connection breaks — text occupies the loss

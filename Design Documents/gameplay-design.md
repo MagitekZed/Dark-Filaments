@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.15 · Last updated 2026-12-26**
+**Version 0.16 · Last updated 2026-12-27**
 
 ## Mass-unit lock (M☉)
 
@@ -36,7 +36,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 
 ## Changelog
 
-- **0.15 (current)** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
+- **0.16 (current)** — 2026-12-27: §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. No numbers changed.
+- **0.15** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
 - **0.14** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. Two of its lines are corrected after the facts were checked: Magellanic Clouds and Triangulum. No numbers changed.
 - **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
 - **0.12** — 2026-12-26: T5 ends a little quieter, so that T6 lasts: Galactic Rotation and Stellar Halo have 35 levels instead of 45, Satellite Galaxies begin at 3 instead of 6 trillion.
@@ -594,7 +595,7 @@ There is another like us. Our galaxy hangs small and whole across from Andromeda
 
 - **The same for everybody** (`sameForAll`). The bonuses of T1 to T5 do not raise what these cards give. Andromeda and NGC 604 are bonuses themselves and raise everything, old and new.
 - **The list grows in four steps** (`after`, `begun`), each card at its own place. Cards 1 to 6 are there on arrival. **Andromeda** comes when 4 and 5 are complete and 1, 2 and 3 have one level each. **Triangulum** and **Tidal Streams** come after Andromeda, **NGC 604** and **Council of Giants** after Triangulum. A card that has not come cannot be bought, is not lit and is nothing new within reach. Nothing in the game says what a card waits for.
-- **Two cards also wait for the narrator.** What is said of cards 1 to 5 is true only until Andromeda is bought, so its card comes when those lines have been read and are gone. Triangulum and Tidal Streams come when the view has crossed and Andromeda's line can have been read. Should a line ever not get its turn, the card comes all the same after ten minutes in view. If the dev panel buys Andromeda before that, the lines that are no longer true are dropped.
+- **Two cards also wait for the narrator.** What is said of cards 1 to 5 is true only until Andromeda is bought, so its card comes when those lines have been read and are gone. Triangulum and Tidal Streams come when the view has crossed, or rests beyond because the crossing was cut off three times, and Andromeda's line can have been read. No card waits for a line that short visits have cut off three times, and after ten minutes in view it comes in any case. If Andromeda is bought while one of the lines before it is still due, that line is not said any more. The owner allowed this on 2026-12-27, because it is very rare.
 - **Only for the hand** (`handSec`). Each level of Local Group Coupling adds 3 percent of a second of everything that comes by itself to a tap, for at most one tap a second. What pulls by itself never gets it. The number per tap at the top left includes it and stands still: it holds for one tap a second, and quicker ones bring less.
 - **Council of Giants** gives nothing here. In T7 each level makes one card stronger, × 1.1. Which one is decided with T7.
 
