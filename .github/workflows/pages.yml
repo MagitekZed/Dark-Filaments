@@ -1,0 +1,48 @@
+# Puts the trial build of the game online, for the owner: the game with the dev panel in it, so that
+# every tier can be reached, the unfinished one too. Not the finished game; that one never has the panel.
+# Every push to main that touches the game replaces it. The checks are in ci.yml.
+
+name: trial-online
+
+on:
+  push:
+    branches: [main]
+    paths: ['game/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+
+      - run: npm ci
+        working-directory: game
+
+      - run: npm run build:trial
+        working-directory: game
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: game/dist-trial
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
