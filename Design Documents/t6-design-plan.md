@@ -147,7 +147,7 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 **Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest.
 
-**If the game is closed.** During the crossing, before its line could be read: it begins again on return, as T5's flight does. During the arrival, before its line could be read: the next visit fades in at second 10, where ours hangs alone in the black, and goes on from there. Otherwise the largest line of the game would stand over a bright picture it was not made for.
+**If the game is closed.** During the crossing, before its line could be read: it begins again on return, as T5's flight does, but not for ever. Once it has begun three times and was cut off each time, the view simply rests on the other side from the first picture on. The line comes there like any other and stays owed until it could be read, and the cards beyond Andromeda come as after a crossing that was seen (the owner's decision, 2026-12-27). A page that was only hidden goes on with the same crossing. During the arrival, before its line could be read: the next visit fades in at second 10, where ours hangs alone in the black, and goes on from there. Otherwise the largest line of the game would stand over a bright picture it was not made for.
 
 ---
 
@@ -405,7 +405,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
 - How far each cloud of hydrogen stands beside its true line is chosen, four of the nine stand nearer to Triangulum than they do (§12), and Andromeda's gas is drawn to about half of its measured reach.
-- A move that was closed before its line could be read begins again on return, as T5's flight does.
+- A move that was closed before its line could be read begins again on return, as T5's flight does. The crossing does so at most twice: after three that were cut off it is not played any more.
 
 **Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
 

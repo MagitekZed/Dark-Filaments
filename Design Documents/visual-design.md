@@ -283,7 +283,7 @@ No light runs through a galaxy or across the dark, and no great galaxy lights up
 **The two moves** (`game/src/scene/moves`), the longest of the game. What happens at which second is in §4 of the plan. The dev panel starts both at any time and can change how long they take.
 
 - *The arrival from T5, 46 seconds.* It sets out from where T5 is seen from at that moment, and no picture gives way to another: our galaxy goes on turning as it did and shrinks, with everything the player has built. If the game was closed before the line could be read, the next visit comes out of the dark at second 10, where ours hangs alone in the black.
-- *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda.
+- *The crossing past Andromeda, 24 seconds,* the moment it is bought. The view stays beyond it. If the game was closed before its line could be read, it begins again on the next visit, after a second and a half beside Andromeda. After it was cut off three times it is not played again: from the first picture on the view rests on the other side, and the line comes there, in the same place, until it could be read once.
 - Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. While Settings is open it stands still. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
 - *With less movement set* they are three still pictures and two (§12). Chosen on the way, it leaves out the rest.
 
@@ -384,7 +384,7 @@ After half a minute without a touch, the mouse or a key, everything on the scree
 ### While the view is under way by itself
 On the flight in T5 and on the two moves of T6 (the arrival, 46 seconds, and the crossing past Andromeda, 24) nothing competes with the picture. Everything on the screen dims to 14 percent within a second, *Consolidate* is gone, the open menu steps aside, and no word shows at the finger. Taps go on giving mass. Only the line that belongs to the move is spoken. A line that is on the screen as it begins makes way, and comes again afterwards if it could not be read.
 
-Afterwards the menu is back as it was, and sells nothing to someone who is still tapping. The screen comes back at the end of the arrival, and after the crossing as soon as its line can have been read once. Neither of the two can be cut short. If the game is closed before the line could be read, the next visit begins the crossing again, and the arrival at second 10, where ours hangs alone in the black. (An ordinary tier-up leaves the screen as it is.)
+Afterwards the menu is back as it was, and sells nothing to someone who is still tapping. The screen comes back at the end of the arrival, and after the crossing as soon as its line can have been read once. Neither of the two can be cut short. If the game is closed before the line could be read, the next visit begins the crossing again, at most three times in all, and the arrival at second 10, where ours hangs alone in the black. (An ordinary tier-up leaves the screen as it is.)
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
@@ -480,7 +480,7 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 Every line written for a purchase gets its time on the screen once: at the first purchase of its upgrade, and for Galactic Bulge at each of its seven levels. More levels of the same upgrade do not speak again. There are no second versions of lines.
 
 - **A line and its thing belong together.** The line comes when the thing it speaks of comes, also while the menu is open. (Magnetosphere's waits up to 30 seconds for the Earth to come into the picture.)
-- **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. One that was cut short before it could be read comes again. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another.
+- **None is lost by accident.** Lines that are still waiting survive a tier-up and the closing of the game. One that was cut short before it could be read comes again, that of the crossing also when the crossing itself is not played any more. Buying several levels of Galactic Bulge in a row lets all of them speak, one after another.
 - **Order:** named things speak before upgrades with many levels. Galactic Bulge counts among the latter, or its seven lines would keep everything else waiting for two minutes. An arrival line does not wait; the line on the screen makes way for it.
 
 ### Named-connection breaks — text occupies the loss
