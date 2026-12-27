@@ -109,7 +109,8 @@ game/
       components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5) and localGroup/ (T6), see below,
                           and what tiers share
       flight/             the view into Sagittarius A* and back (T5)
-      feedback/           taps: what is under the finger, motes, light
+      feedback/           taps: what is under the finger, motes, light. For T5 and T6: handful.ts, throws.ts,
+                          handfulMesh.ts, see below
       hooks/              owned levels, named one-shots, gliding to a new value
     ui/
       GameChrome.tsx      everything that stands over the scene
@@ -138,7 +139,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - `part.ts` — what all parts have in common: the interface `Part`, one set of shared uniforms, the GLSL every shader begins with, and `ORDER`, which alone decides what is drawn over what. Light is only ever added, without a depth test. A part that is not owned is still drawn, off the screen, so that its shader is ready before the purchase.
 - `t5Look.ts` — levels to pictures, pure and tested. How many levels there are it reads from the engine, so new limits need no change here. Every part is built once at full size, and each of its pieces knows with which level it comes (`comesWith`). Two values follow the levels, one fast and one slow; what lies between them is new and has more light.
 - `parts.ts` — builds and drives them: `rotation.ts`, `stellarHalo.ts`, `outerGas.ts` (Galactic Coupling), `fountain.ts`, `satellites.ts`, `fermiBubbles.ts`, `coronalHalo.ts`, `darkMatterHalo.ts`. Each hangs in the still sky, on the disc's tilted axis, or on the turning disc (`goesWith`).
-- `tap.ts` — a tap: `tapTouches.ts` finds what is under the finger and how it answers, `tapWaves.ts` sends the wave of light (both pure and tested), `tapShaders.ts` is their GLSL. A part around the disc says itself where it can be touched and has a light for each place (`Touchable` in `part.ts`).
+- `tap.ts` — a tap: `tapTouches.ts` finds what is under the finger and how it answers, `tapSends.ts` says which motes it throws and where they land (both pure and tested), `tapShaders.ts` is the GLSL of the touched place. A part around the disc says itself where it can be touched and has a light for each place (`Touchable` in `part.ts`).
 - `uOutside` goes to 0 while the view flies to the center (`flight/`), and every part multiplies its light by it.
 - What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place.
 - Not yet measured on a phone. On the small graphics chip named below the dearest layers are the Outer gas, the light and the dust of the disc, and its 58,000 stars, about a millisecond each.
@@ -157,10 +158,20 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
   - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
   - While Settings is open a move stands still, as it does while the page is hidden. Its line, cut off meanwhile, comes again on the way.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
-- **The tap.** `tapFind.ts` finds what is touched, `tapping.ts` lights it and lets the others answer, `tapLight.ts` is their GLSL.
+- **The tap.** `tapFind.ts` finds what is touched, `tapSends.ts` says which motes it throws and which the other galaxies send (pure and tested), `tapping.ts` lights the place and decides who answers when, `tapLight.ts` is the GLSL. The motes and the novae of a tap are drawn last of all, or the discs would hide them.
 - **Building it** is cut into about 130 small steps (`groupPrewarm`), which run in idle moments of T5. What T5 has built already is shared. The first picture draws everything once without light, or the first purchase of each thing would begin with a jerk.
 - **The thin gas** fills the whole window twice. How it lies is worked out once into two small pictures (`thinGas.ts`), and again only while a new layer comes or after the graphics card was taken away from the page.
 - **What it costs.** It takes about one and a half times as long to draw as T4 or T5, the crossing no longer than the view after it. The dearest are the light, the dust and the middle of Andromeda and of Triangulum, about a millisecond each. Not yet measured on a phone.
+
+**The motes of a tap in T5 and T6** (`feedback/`). T1 to T4 have motes of their own (`PullParticles.tsx`, `arm/armMotes.ts`), which all fall into one body or one arm.
+
+- `handful.ts` — a tap writes down for each mote where it sets out, where it is thrown, where it lands and in how many seconds. From then on only its age moves, and one formula says where it is: `wayAt`, the same in the shader. So a tap costs 26 numbers a mote, and a frame one. With a landing place that is nearer to the eye than the start, `near` keeps its speed on the screen even.
+- `throws.ts` — the ways motes go: up out of a disc and back, in from around the finger, out along a line, over from far away. Lengths are in hands (`handOf`: a fifth of a phone's width, at most 110 points). Where along an arm something lands is found on the screen, so that it lies beside the thumb wherever the arm runs.
+- `tapSends.ts` of each tier — a table: what was touched, and what it throws.
+- `handfulMesh.ts` — draws them, one small quad each, in one draw call. The mesh is never hidden, or its shader would be compiled at the first tap.
+- **Fast taps:** motes come out of a `Bucket` that fills up again with 24 a second, and flying motes, flashes and stars each share one amount of light. A mote always keeps its slot until its star is out.
+- **On the arrival** the pool of our galaxy in T6 copies that of T5 for as long as T5 is on stage (`Handful.follow`), so the motes fly on.
+- **For as long as the owner looks for a balance** the tables read `tapWishes.ts`, which the dev panel changes (`dev/TapTool.tsx`), and the light from before the motes is still there behind its slider and its switch. Once the numbers are chosen, all of that goes: `tapWaves.ts`, `waveAt` and what uses it in the parts of T5; in `tapping.ts` everything under "the light there was before the motes", with `leaveAsBefore` and the `old` branches, and its GLSL in the discs, the hydrogen, the streams and the thin gas; the newborn stars in `createGalaxy.ts`; the tests that begin with "before the motes"; and the room for twice as many motes (`AT_MOST`).
 
 **How sharp the picture is drawn** (`stage/sharpness.ts`, `stage/drawing.ts`). Every phone shows the same things; one that is too slow shows them less sharp.
 
@@ -667,6 +678,7 @@ The tools map directly onto Worker actions:
 | SnapshotInspector | — (reads store) | Raw `EngineSnapshot` view for debugging. |
 | SceneSwitcher | (local) | Force-mount any tier scene + free-orbit toggle — the scene-authoring camera. |
 | SharpnessTool | (local) | Shows how sharp the picture is drawn and what a frame takes; forces a step. |
+| TapTool | (local) | Sliders for the taps of T5 and T6, and the taps from before the motes. Kept in the browser (`dev-tap-wishes`). |
 
 This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fast-forward / debug speed are dev-only and never reach the player-facing build.
 
@@ -688,7 +700,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
 8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view above the open list of a phone. The column of a wide window moves nothing.
 9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off, `KEPT` what they must not cover.
-10. **Taps** that answer to what they touch: a `touches.ts` of its own, on top of `feedback/touch.ts` and `feedback/mote.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
+10. **Taps** that answer to what they touch: what is found under the finger, on top of `feedback/touch.ts`, and a `tapSends.ts` of its own, a table of what each thing throws, on top of `feedback/throws.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
 
 ### Rules for whatever is drawn
 
@@ -703,7 +715,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### Tests that know the tiers
 
-`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`.
+`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`, `t6_tap.test.ts`. The motes of both: `handful.test.ts`.
 
 ### How a tier-up works
 

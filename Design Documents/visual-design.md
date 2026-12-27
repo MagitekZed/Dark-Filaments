@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.13 · Last updated 2026-12-26**
+**Version 0.15 · Last updated 2026-12-26**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.14 (current)** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
+- **0.15 (current)** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4).
+- **0.14** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
 - **0.13** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
 - **0.12** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
 - **0.11** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
@@ -246,31 +247,38 @@ What strengthens a tap shows in it: Proper Motion adds motes and, with each leve
 - *Later* a tap on the center goes there again, if it is one alone: people tap there for mass, too. A tap cuts it short: the view turns round at once and softly, and the galaxy is back within five seconds, sooner if it had not come far. The first time cannot be cut short. Nothing in the game says that one can go there again. Loading a save plays nothing, with one exception: if the game was closed during the first flight, before its line could be read, that flight begins again on return, and Sagittarius A* comes as if just bought (the owner's wish, 2026-12-24).
 - *With less movement set* nothing flies: the one picture gives way to the other, and back. Chosen on the way, it ends the flight at once.
 
-**Tap reactivity:** What is touched lights up within a tenth of a second, and a wave of light runs out from there through the disc. Apart from the new stars in the dust, neither adds light of its own: what is there shines more, in its own color, blue in the arms, pink in the regions, amber near the middle. What is dark stays dark. No motes fly, nothing turns faster, and nothing is pulled out of shape. (A real disc rings too: many of its stars still rise and sink together after an old disturbance.)
+**Tap reactivity** (*Bind*): What is touched lights up within a tenth of a second, in its own color, and what is dark stays dark. At the same moment a handful of motes comes out from under the finger. They rise out of the disc, hang for a moment and fall back into it, faster and faster, and land one by one between one and two and a half seconds after the tap, each in a small flash that leaves a new star for a second or two. The handful is as large as the hand, not as the galaxy: they hang about 60 points from the finger on a phone, and land beside it, not under it. Nothing in the disc turns faster, and nothing is pulled out of shape. (The owner, 2026-12-26: the wave of light that ran through the whole disc before was too big, and nothing in it could be felt. How many motes there are, how large, how far and how fast is what they try out now, with sliders in the dev panel.)
 
 What is touched answers:
-- *An arm* — its blue light, for a stretch along it.
-- *A pink region* — it deepens in color, and the fountain above it brightens as the wave passes.
-- *The dust lane* — it darkens, and six new stars light along it, red at first, then blue-white.
-- *The disc between the arms* — a soft swell of light. Where one of the two broken arms runs, it answers as an arm.
-- *The bar* — light runs along it to the middle, and there the small ring of new stars lights up. Before the bar is bought, the round bulge answers as the center.
-- *The center* — the circling stars brighten, or the point of the Active Nucleus while it still shines. Once Sagittarius A* is owned, a single tap there also starts the flight.
-- *The Globular Cluster, Sagittarius B2, the dwarf we were* — each swells with light, and the disc around it with it.
-- *A small galaxy, a Fermi Bubble* — it brightens.
-- *The black sky* — the part of the disc nearest to the finger lights up and sends a weaker wave. If the dark halo is owned, the bent galaxy nearest to the finger brightens.
+- *An arm* — its blue light, for a stretch along it. The motes slide into the arm to both sides, more of them outward, and lie there like beads.
+- *A pink region* — it deepens, and the motes go up steeply and come down farther out, a small fountain.
+- *The dust lane* — it darkens. Dark red motes fall in from around the finger, and where they land along the lane new stars light, red at first, then blue-white.
+- *The disc between the arms* — a soft swell. The motes drift the way the disc turns and sink back without leaving a star. Where one of the two broken arms runs, it answers as an arm.
+- *The bar* — it lights softly where it is touched, and the motes slide down its dust lane to the center. The small ring of new stars there lights up as they arrive. Before the bar is bought, the round bulge answers as the center.
+- *The center* — the circling stars brighten, or the point of the Active Nucleus while it still shines. Amber motes fall toward it from around; once Sagittarius A* is owned they go out before they are there. Then a single tap also starts the flight.
+- *Sagittarius B2* — it flickers, and its motes end as new stars.
+- *The Globular Cluster, the dwarf we were, a small galaxy* — it swells, and some of its stars swing out and back in. The Sagittarius Dwarf loses them at both ends, as it really does.
+- *A Fermi Bubble* — it brightens, and thin gas rises in it, opens like the bubble itself and is gone.
+- *The black sky* — pale motes hang in the dark for a moment and fall to the nearest part of the disc, which they reach after two to three seconds. Nothing in the disc lights before that. If the dark halo is owned, the bent galaxy nearest to the finger brightens.
 
-What strengthens a tap shows in it: with each level of Galactic Coupling the wave runs farther and keeps its light longer. Without it the wave is gone after about half the way from the center to the rim. With all levels it runs beyond the rim and out through the gas there. From about the sixth level on a second, fainter wave follows, stronger up to the thirteenth. When a wave reaches the rim, the Hot Coronal Halo brightens slowly and dims again. A tap's mass is the same whatever it touches.
+Gas ends in a flash and a star. Old stars collide with nothing: they go out among the others.
 
-A new wave leaves at most every 0.4 seconds; quicker taps strengthen the last one a little, and all of them share one amount of light. T5 answers more quietly than T4, most of all at the bar and the center. With less movement set no wave runs: the place and what is around it light up.
+What strengthens a tap shows in it. Each level of Galactic Coupling adds motes, 10 at first and 15 with all levels, lengthens their tails and carries them farther along the arm; half of that is there after three levels. Sagittarius B2 turns them from ember to the pink of newborn stars, as in T4. With the Hot Coronal Halo three more come out of nothing above the finger, over arms, regions, dust and disc, and rain down with the others: more comes back than went up. A tap's mass is the same whatever it touches.
+
+The faster the taps, the fewer motes each one gets: with everything bought 18 at one tap a second, 12 at two, 5 at five, and never fewer than 3 from real fingers. Nothing is thrown farther by it, and none is cut off. Flying motes, flashes and stars each share one amount of light. T5 stays calm: a single tap changes at most about a twentieth of the picture, even faintly. With less movement set no mote flies: the place lights up, and the stars come up softly where the motes would have landed.
 
 ### Tier 6 — Local Group *(the high point; gets the most work)*
 *Built, and still closed to normal play. Why it is as it is, how bright and how colorful it was measured to be, and what every level brings: [the plan for T6](t6-design-plan.md), §2 to §5.*
 
 **Scene:** two places for the eye, days in each. *Beside Andromeda:* it fills about half the window, a cream-white heart in dusty gold, dark lanes, and one ring of blue-white star clouds with pink in it. Ours is small and whole across from it, just as the player left it in T5, and Triangulum stands pale in the corner. *Between the others,* once Andromeda is bought: Andromeda on one side, Triangulum on the other, ours between them, and four galaxies that are not ours far behind. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
 
-**What one buys** opens out of what stood there pale, or comes where nothing was: torn clouds of hydrogen, thin gas in a very dark blue, single stars that flare up in Andromeda, the two Clouds, eight small galaxies, the strands of the Magellanic Stream; after the crossing Triangulum in blue and pink, its great cloud NGC 604, nine golden streams of single stars, and the four far galaxies. Triangulum opens from the middle outward. When it is nearly open its light goes out to the others.
+**What one buys** opens out of what stood there pale, or comes where nothing was: torn clouds of hydrogen, thin gas in a very dark blue, single stars that flare up in Andromeda, the two Clouds, eight small galaxies, the strands of the Magellanic Stream; after the crossing Triangulum in blue and pink, its great cloud NGC 604, nine golden streams of single stars, and the four far galaxies. Triangulum opens from the middle outward. When it is nearly open every other galaxy sends it a mote.
 
-**Tap reactivity** (*Gather*): nothing moves, and hardly any light is added. The touched place lights up in its own way, the light runs through its galaxy, crosses the dark, and one galaxy after another answers in its own color, the nearest first. Each level of Local Group Coupling lets one more answer. After the crossing the touched place lights a second time, about five seconds later: the answers have come back. All taps share one amount of light. With less movement set the place and all that answer come up together.
+**Tap reactivity** (*Gather*): the touched place lights up, and a handful of motes rises from it and falls back, as in T5. Then the others answer. One galaxy after another, the nearest first, lets a mote go in its own color, and it falls to where one tapped: gold from Andromeda and the old small ones, blue-white from ours, blue from Triangulum, pink-white from the Large Cloud. What was not bought yet answers, too, in pale light. Each level of Local Group Coupling lets one more answer, with the ninth all of them do. They land one by one, between one and five seconds after the tap on a phone and up to six on a wide window, in a ring around the finger, or in the middle of a small galaxy, and their stars keep the color of their home, so one can count who has answered. After the crossing the three great ones send three each, in file, and the touched place shines again softly as they arrive.
+
+In Andromeda's gold the gas falls onto one star beside the finger until it flares as a nova. In the dark the thin gas draws together into one drop beside the finger, and the drop falls to the nearest great galaxy. The four far galaxies brighten, but nothing comes from them: they are not ours. What is bought is greeted in the same way: every other galaxy sends it one mote. What each touched thing does is in [the plan](t6-design-plan.md), §5.
+
+No light runs through a galaxy or across the dark, and no great galaxy lights up as a whole; where its mote sets out its rim shines a little. The others answer at most once a second, just as the bonus for the hand counts once a second. With less movement set the place, the galaxies that answer and the new stars come up by themselves.
 
 **The two moves** (`game/src/scene/moves`), the longest of the game. What happens at which second is in §4 of the plan. The dev panel starts both at any time and can change how long they take.
 
@@ -307,19 +315,22 @@ This is where the title clicks open. The player *is* a dark filament, and the sc
 **With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot.
 
 - Fast tapping moves nothing further than one tap does, and never turns the picture white or fogs the dark. Many taps at once share their light, and no answer is cut off.
-- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4, and none in T5 and T6. The limit is 25. In T6 no spot does so more than twice a second, in both views, wide and on a phone, wherever and however fast one taps, with less movement too. When ten places in T5 are tapped at once, thirty times a second, up to 0.6 percent of the picture turns white for moments; the aim was 0.5.
+- From T1 to T6 a tap throws a handful of motes, and one can follow a single one from the finger to where it lands. What is felt has to be seen beside the finger, which hides about 9 mm.
+- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4, and less than 1 in T5 and T6, small spots where many motes land. The limit is 25. With less movement none does. When ten places in T5 or T6 are tapped at once, thirty times a second, no more of the picture turns white than 0.03 percent.
 - With less movement set, taps are answered with light alone: what was touched lights up, and no mote travels.
 
-**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. T1 to T5 are built (§3). For the later tiers the review proposed to measure a tap by how far its light reaches. That is settled together with T6 to T11:
+**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. What is measured is not how far a light reaches but **what arrives**. (Until December 2026 it was the reach of the light. The owner found waves through whole galaxies too big, and nothing in them one could feel.) T1 to T6 are built (§3); the rest is settled when T7 to T11 are planned:
 
-| Tier | How far the light of a tap reaches |
+| Tier | What arrives |
 |---|---|
-| 1–3 | What was touched answers |
-| 4–5 | It runs through the whole picture |
-| 6 | *Proposal:* from galaxy to galaxy, and all of them answer |
-| 7–9 | *Proposal:* it travels more slowly and stops sooner |
-| 10 | *Proposal:* it sets out and fades before it arrives |
-| 11 | *Proposal:* it stays under the finger |
+| 1–3 | A handful, all of it, in one body |
+| 4 | A handful, all of it, along one arm |
+| 5 | A handful, all over the disc, and a little more than went up |
+| 6 | A handful, and one from every galaxy that answers |
+| 7 | *Proposal:* the same, but they take longer. After each great loss one fewer comes |
+| 8–9 | *Proposal:* fewer set out, slower, and only the nearest arrive |
+| 10 | *Proposal:* they set out and go dark on the way |
+| 11 | *Proposal:* nothing sets out. A light under the finger, and it fades |
 
 ---
 
