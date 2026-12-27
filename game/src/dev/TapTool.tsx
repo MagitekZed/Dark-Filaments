@@ -2,7 +2,7 @@
 // balance with, and the taps from before the motes. It drives the real thing, the very numbers a tap
 // looks up. Once they are chosen this goes. Dev-only.
 
-import { useReducer } from 'react';
+import { useReducer, useRef } from 'react';
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { RECOMMENDED, tapWishes, type Wishes } from '../scene/feedback/tapWishes';
@@ -29,6 +29,9 @@ export function TapTool() {
   const onStage = useStore((s) => s.forcedTier ?? selectTier(s));
   // The numbers stand where the taps read them, not in the store.
   const [, again] = useReducer((n: number) => n + 1, 0);
+  // A finger that comes down on a slider to scroll the panel moves it before the browser knows better. Then
+  // the browser takes the finger away (pointercancel), and the number goes back to what it was.
+  const before = useRef<Partial<Wishes>>({});
   const works = TIERS.find((t) => t === onStage), tier = works ?? TIERS[0], now = tapWishes[tier];
   const sliders = SLIDERS.filter(({ only }) => !only || only === tier), percent = (of: Slider['of']) => Math.round(now[of] * 100);
   const change = (wishes: Partial<Wishes>) => {
@@ -55,6 +58,8 @@ export function TapTool() {
             <input
               type="range" min={from} max={to} step={5} value={percent(of)} disabled={now.old}
               style={{ width: '100%', margin: 0, height: FINGER ? 32 : 18, accentColor: '#4a6aa0', colorScheme: 'dark' }}
+              onPointerDown={() => { before.current = { [of]: now[of] }; }}
+              onPointerCancel={() => change(before.current)}
               onChange={(e) => change({ [of]: Number(e.target.value) / 100 })}
             />
           </label>
