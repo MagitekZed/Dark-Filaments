@@ -1,6 +1,6 @@
 // src/test/ui/boot.smoke.spec.ts — the end-to-end UI smoke (scaffold §7 G7).
 //
-// Seven tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
+// Eight tests against the REAL PRODUCTION BUNDLE (Playwright's webServer runs
 // `vite preview` over dist/).
 //
 // A fresh universe shows the title; Begin reveals the game.
@@ -16,6 +16,8 @@
 //   5. the Consolidate gate fires a T1 → T2 tier transition, with its own line
 //
 // In a run of quick taps, those that land on Consolidate go through it to the scene.
+//
+// No number is shown before the engine has said what it is, however late that is.
 //
 // Everything on the screen dims when nobody touches it, and the first tap brings it back,
 // but does not consolidate.
@@ -139,6 +141,28 @@ function cardNamed(page: Page, name: string) {
     .locator('.dfui-card')
     .filter({ has: page.locator('.dfui-card-name').getByText(name, { exact: true }) });
 }
+
+test('the first numbers one sees are the right ones, also if the engine comes late', async ({ page }) => {
+  await seedSave(page);
+  await page.route('**/engine.worker*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    const look = () => {
+      const fill = document.querySelector('.dfui-consolidation-fill');
+      const now = [...document.querySelectorAll('.dfui-mass-text, .dfui-causal-text')].map((e) => e.textContent);
+      if (now.length > 0) seen.push([...now, fill ? 'line' : 'no line'].join(' | '));
+    };
+    new MutationObserver(look).observe(document, { childList: true, characterData: true, subtree: true });
+  });
+  await page.goto('/');
+  await expect(page.locator('.dfui-causal-text')).toBeVisible({ timeout: 15_000 });
+  const [first] = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(first).toBe('0.500 M☉ | 8,419,302,776,043 | line');
+});
 
 test('a fresh universe opens on the title, where taps earn nothing, and Begin reveals the game', async ({ page }) => {
   await page.goto('/');

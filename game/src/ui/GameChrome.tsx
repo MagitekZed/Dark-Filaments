@@ -16,6 +16,9 @@
 //   and only what the column would cover steps aside (--df-beside). The fading narrator
 //   (NarratorSurface) is outside the root.
 //
+// Until the engine has said where the universe is, nothing stands at the edges: a mass of 0, an empty
+// line or another long number would be false. The narrator listens from the start.
+//
 // When nobody has touched the game for half a minute all of it dims (useAtRest), and
 // Consolidate less than the rest. The narrator does not. It also dims, at once, while the
 // view is under way by itself (scene/moves/underWay.ts).
@@ -56,6 +59,7 @@ const MENU_MOVES_MS = 500;
 
 /** `begins`: the title has just made way for it. */
 export function GameChrome({ begins }: { begins: boolean }) {
+  const known = useStore((s) => s.snapshot !== null);
   const menuOpen = useStore((s) => s.menuOpen);
   const cover = useStore((s) => s.menuCover);
   const cards = useCards();
@@ -114,38 +118,40 @@ export function GameChrome({ begins }: { begins: boolean }) {
 
   return (
     <>
-      <div
-        className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''} ${underWay ? 'dfui-under-way' : ''}`}
-        style={{ bottom: cover.bottom, '--df-beside': `${cover.right}px` } as CSSProperties}
-        onKeyDown={stopHeldKeys}
-        data-ui-root
-      >
-        <ClickVerb />
-        <ConsolidationBar />
-        <MassReadout />
-        <CausalConnections />
-        <SettingsGear />
-
-        <button
-          ref={upgradesRef}
-          type="button"
-          className={`dfui-upgrade-hit ${menuOpen ? 'dfui-closes' : ''} ${somethingNew ? 'dfui-something-new' : ''} ${breathing ? 'dfui-breathing' : ''}`}
-          data-ui
-          aria-expanded={menuOpen && !underWay}
-          aria-controls="upgrade-menu"
-          onClick={onUpgrades}
+      {known && (
+        <div
+          className={`dfui-root ${cover.right ? 'dfui-beside-menu' : cover.bottom ? 'dfui-over-menu' : ''} ${atRest ? 'dfui-at-rest' : ''} ${begins ? 'dfui-begins' : ''} ${underWay ? 'dfui-under-way' : ''}`}
+          style={{ bottom: cover.bottom, '--df-beside': `${cover.right}px` } as CSSProperties}
+          onKeyDown={stopHeldKeys}
+          data-ui-root
         >
-          <span className="dfui-upgrade-hairline" />
-          Upgrades
-        </button>
+          <ClickVerb />
+          <ConsolidationBar />
+          <MassReadout />
+          <CausalConnections />
+          <SettingsGear />
 
-        {ready && <Consolidate atRest={atRest} onConsolidate={onConsolidate} />}
+          <button
+            ref={upgradesRef}
+            type="button"
+            className={`dfui-upgrade-hit ${menuOpen ? 'dfui-closes' : ''} ${somethingNew ? 'dfui-something-new' : ''} ${breathing ? 'dfui-breathing' : ''}`}
+            data-ui
+            aria-expanded={menuOpen && !underWay}
+            aria-controls="upgrade-menu"
+            onClick={onUpgrades}
+          >
+            <span className="dfui-upgrade-hairline" />
+            Upgrades
+          </button>
 
-        {/* Where to tap, for a player who never has. No word: the first tap says it. */}
-        {notBegun && <div className="dfui-first-cue" />}
+          {ready && <Consolidate atRest={atRest} onConsolidate={onConsolidate} />}
 
-        <UpgradeMenu cards={cards} />
-      </div>
+          {/* Where to tap, for a player who never has. No word: the first tap says it. */}
+          {notBegun && <div className="dfui-first-cue" />}
+
+          <UpgradeMenu cards={cards} />
+        </div>
+      )}
 
       <NarratorSurface />
     </>
