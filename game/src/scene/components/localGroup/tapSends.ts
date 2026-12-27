@@ -71,9 +71,9 @@ const OF_SMALL = { thrown: [0.45, 1.15], lift: [-0.5, 0.5] } as const;
 /** Being pulled apart, with two tails; and how far out along them, in units. */
 const TORN: Record<string, number> = { 'NGC 147': 4.2, 'Antlia II': 5.2 };
 const TORN_OFF: { far: Span; seconds: Span } = { far: [0.4, 1.4], seconds: [1.2, 2.2] };
-/** The drop in the dark: how far from the finger, when it begins to be seen and in how long, and how much
- *  larger it is than a mote. */
-const DROP = { off: 0.5, wait: 0.55, comes: 0.5, larger: 1.5 };
+/** The drop in the dark: how far from the finger, when it begins to be seen and in how long, how much
+ *  larger it is than a mote, and how soon it begins to fall. */
+const DROP = { off: 0.5, wait: 0.55, comes: 0.5, larger: 1.5, pow: 1.7 };
 /** A nova: how far beside a finger, and after how long it flares. */
 const NOVA = { off: 0.45, wait: 0.65 };
 
@@ -177,7 +177,7 @@ function intoADrop(t: Hand, n: number, under: UnderFinger<never>, all: readonly 
   const { of, at } = least(rims, (p) => t.see(p.at).away), there = t.see(at), here = t.see(t.from), [right, up] = t.eye;
   const off = Math.min(DROP.off * t.hand, 0.5 * there.away) / (Math.max(1, there.away) * here.unit), drop = t.from.clone().addScaledVector(right, (there.sx - here.sx) * off).addScaledVector(up, (here.sy - there.sy) * off);
   const motes = fromAround(t, n - 1, { ring: [0.6, 1.3], seconds: [0.6, 1.05], plane: t.eye }, () => beside(drop, 4 / here.unit), { tint: FAINT, flash: 1 / 3, star: 0 });
-  const falls = mote(t, { ...FALLS_FAR, from: drop, land: at, near: here.unit / there.unit, tint: PALE, wait: DROP.wait * t.wishes.long, comes: DROP.comes * t.wishes.long, seconds: DROP.comes + Math.min(3.2, 0.8 + there.away / 140) });
+  const falls = mote(t, { ...FALLS_FAR, pow: DROP.pow, from: drop, land: at, near: here.unit / there.unit, tint: PALE, wait: DROP.wait * t.wishes.long, comes: DROP.comes * t.wishes.long, seconds: DROP.comes + Math.min(3.2, 0.8 + there.away / 140) });
   return { motes: [...motes, { ...falls, size: DROP.larger * falls.size }], goal: { at, plane: axesOf(of, under.ray.origin), around: [0.1, 0.4], of } };
 }
 
