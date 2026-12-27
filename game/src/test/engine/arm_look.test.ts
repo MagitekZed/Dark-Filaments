@@ -1,10 +1,17 @@
 // T4: what is owned decides how the arm looks.
+import * as THREE from 'three';
 import { describe, it, expect } from 'vitest';
 import { UPGRADES } from '../../engine/data';
 import { armLook, BULGE_STATES, levelCurve } from '../../scene/components/arm/armLook';
 import { ARM, ARM_HOME, armPoint } from '../../scene/components/arm/armMath';
+import { puffTexture } from '../../scene/components/arm/armTextures';
 
 const T4 = UPGRADES.filter((u) => u.tier === 4);
+
+it('has the same clouds whether the nebula of T1 was there before or not', () => {
+  // As React Three Fiber marks it for the nebula. If it had to, T4 would look different after that.
+  expect(puffTexture().colorSpace).toBe(THREE.SRGBColorSpace);
+});
 
 describe('armLook', () => {
   it('every T4 upgrade changes the scene on its first purchase, and at every bulge level', () => {

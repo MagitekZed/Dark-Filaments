@@ -64,7 +64,9 @@ export function noiseTexture(): THREE.DataTexture {
 
 let puffs: THREE.DataTexture | null = null;
 
-/** Four lumpy soft-edged puffs in a 2x2 sheet. */
+/** Four lumpy soft-edged puffs in a 2x2 sheet. The nebula of T1 and T2 takes it for its map, and whatever is
+ *  a map React Three Fiber marks as sRGB. So it is marked from the start: otherwise T4 would look
+ *  different when the nebula had been there before it and when not. */
 export function puffTexture(): THREE.DataTexture {
   if (puffs) return puffs;
   const size = 256, half = size / 2;
@@ -88,5 +90,6 @@ export function puffTexture(): THREE.DataTexture {
     }
   }
   puffs = finish(data, size, THREE.ClampToEdgeWrapping);
+  puffs.colorSpace = THREE.SRGBColorSpace;
   return puffs;
 }
