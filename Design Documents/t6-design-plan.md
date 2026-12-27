@@ -94,7 +94,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 **Which cards are there when.** The list grows in four steps, the same for every player, each card always at its own place:
 
 1. Cards 1 to 6 are there on arrival.
-2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the lines of cards 1 to 5 have been read. All five are true only before the crossing: afterwards "we" is something else.
+2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the lines of cards 1 to 5 have been read. All five are true only before the crossing: afterwards "we" is something else. A line that a short visit has cut off three times is not waited for any more, so whoever only ever looks in for some seconds gets on, too.
 3. **Triangulum** and **Tidal Streams** come after the crossing.
 4. **NGC 604** and **Council of Giants** come after Triangulum.
 
@@ -384,7 +384,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
-- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list.
+- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
 - How far each cloud of hydrogen stands beside its true line is chosen, four of the nine stand nearer to Triangulum than they do (§12), and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does.
 
@@ -394,6 +394,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** Andromeda's card comes also to one who never stays long enough to read the lines before it (§3). Circinus comes up under the open list on most windows (§13).
 - **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).
 - **2026-12-26:** Andromeda's middle no longer outshines the sun of T1; the table in §2 measured again.
 - **2026-12-26:** first check of T6 in the game. Stream B in place of the Western Shelf (§3), the last view on a phone a little lower (§2), a list that slides to new cards (§3), the measured light of taps (§5).

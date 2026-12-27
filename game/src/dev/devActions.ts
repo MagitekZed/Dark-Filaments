@@ -2,9 +2,8 @@
 //
 // A thin seam over engineClient's dev wrappers so the dev panel never reaches
 // for the raw `send` API and the profile-param mapping for FastForward lives in
-// one place. This whole module is import.meta.env.DEV-only by virtue of being
-// imported solely from dev/ components; it tree-shakes out of the production
-// bundle alongside the rest of dev/.
+// one place. It is imported solely from dev/ components, so it stays out of the
+// normal build with the rest of dev/ (App.tsx).
 //
 // The dev tools map onto Worker actions per the §10 dev-tooling table:
 //   TierSkip       → SKIP_TO_TIER, FINISH_TIER

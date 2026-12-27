@@ -66,7 +66,7 @@ function build(tier: number, then: () => void): () => void {
 export function CosmicCanvas() {
   const engineTier = useStore(selectTier);
   // The dev tier view (G6) can force any tier's scene for authoring. Only ever
-  // set from the import.meta.env.DEV-gated dev route, so shipped play always
+  // set from the dev panel, which the normal build does not have, so shipped play always
   // follows the engine. A forced view is a cut and plays no transition.
   const forcedTier = useStore(selectForcedTier);
   const recentTierUp = useStore(useShallow(selectRecentTierUp));

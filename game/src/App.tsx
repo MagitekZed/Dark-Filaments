@@ -1,6 +1,6 @@
 // App.tsx — mount the cosmic scene (CosmicCanvas) as the world, layer the
-// player-facing chrome (G5) over it, with the dev tooling panel (G6) on top in
-// dev mode only.
+// player-facing chrome (G5) over it, with the dev tooling panel (G6) on top on the
+// dev server and in the trial build only.
 //
 // Boot path (G3): persistence.boot() restores from a v5 localStorage save with
 // the patient-universe offline accrual, or starts a fresh universe. boot() is

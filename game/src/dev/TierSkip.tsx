@@ -10,7 +10,7 @@
 // Normal play ends with the last finished tier. The switch lets that tier's own Consolidate
 // appear, to watch the tier-up into the one being built. The jumps go there without it.
 //
-// Dev-only: tree-shaken from prod via DevRoute's import.meta.env.DEV gate.
+// Not in the normal build, as all of dev/ (App.tsx).
 
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';

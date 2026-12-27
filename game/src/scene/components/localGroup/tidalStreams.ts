@@ -6,15 +6,16 @@
 // arXiv 0808.0755).
 //
 // Not each is a small galaxy drawn out into a band: the Eastern Shelf is a shell of the galaxy that left the
-// Giant Stream, and the stars of the North-East Structure were probably thrown out of Andromeda's own disc.
+// Giant Stream, the Triangulum Stream is made of Triangulum's own outer stars, and those of the North-East
+// Structure were probably thrown out of Andromeda's own disc.
 //
 // Of the known ones these can be seen in the last view, on a phone and on a wide window. The Western
 // Shelf would lie over Andromeda's gold, gold on gold.
 //
 // How far behind or in front of Andromeda they are is measured for the Giant Stream (McConnachie 2003,
-// Conn 2016) and for C and D (Conn 2016). For Streams A and B and the shelf it is a sketch. Nothing here is
-// drawn as a glow of its own: fine gold stars, and only so much light under them that they hold
-// together.
+// Conn 2016) and for C and D (Conn 2016). For Streams A and B, the shelf and the North-East Structure it
+// is a sketch. Nothing here is drawn as a glow of its own: fine gold stars, and only so much light under
+// them that they hold together.
 
 import * as THREE from 'three';
 import * as G from '../galaxy/galaxyShaders';

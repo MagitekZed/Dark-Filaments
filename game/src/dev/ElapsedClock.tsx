@@ -9,7 +9,7 @@
 //   in tier   — game time since the current tier began, against that tier's
 //               Completion calendar target band (the headline calibration goal).
 //
-// Dev-only (mounted under the import.meta.env.DEV-gated DevRoute).
+// Not in the normal build, as all of dev/ (App.tsx).
 
 import { useStore } from '../store';
 import { selectSimSeconds, selectTierStartSec, selectTier } from '../store/selectors';

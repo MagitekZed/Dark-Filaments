@@ -5,8 +5,7 @@
 // passes the time through the engine's own accrual (engineCore.applyTimeSkip), never
 // an ad-hoc multiplier. That is the dev-tooling carve-out of the long-burn-pacing
 // rule: tier-skip / fast-forward / debug speed are dev-only and never reach the
-// player-facing build (this whole module tree-shakes out of prod via the
-// import.meta.env.DEV gate in DevRoute).
+// player-facing build (App.tsx).
 //
 // Two modes:
 //   Pure-idle (must-have)  — accrue mass at current rates, no purchases

@@ -2,8 +2,8 @@
 //
 // Only meaningful on the dev route (G6). The slice exists in the store shape
 // regardless so persistence/engineClient never branch on dev-ness; the dev
-// panel (dev/DevRoute.tsx) is the only consumer, and it is import.meta.env.DEV-
-// gated so the whole dev surface tree-shakes out of the production build.
+// panel (dev/DevRoute.tsx) is the only consumer, and it is there only on the dev
+// server and in the trial build (App.tsx), not in the normal one.
 //
 // State here is plain UI/authoring state — it never reaches the engine save.
 //   panelOpen      — dev panel visibility (toggled by the backtick key).
@@ -74,9 +74,8 @@ export interface DevSlice {
 
 export const createDevSlice: StateCreator<DevSlice, [], [], DevSlice> = (set, get) => ({
   // Collapsed by default so the scene loads unobstructed — DevRoute shows a small
-  // "dev" chip in the corner; click it or press the backtick key to expand. (Only
-  // meaningful in dev mode; DevRoute is import.meta.env.DEV-gated, so in prod this
-  // is inert store shape.)
+  // "dev" chip in the corner; click it or press the backtick key to expand. (In the
+  // normal build there is no panel, and nothing changes this.)
   panelOpen: false,
   showInspector: false,
   freeOrbit: false,

@@ -11,7 +11,7 @@
 // state changes, carry recomposes). This only changes which SCENE is mounted for
 // viewing. "Follow engine" (forcedTier = null) restores engine-driven mounting.
 //
-// Dev-only: tree-shaken from prod via DevRoute's import.meta.env.DEV gate.
+// Not in the normal build, as all of dev/ (App.tsx).
 
 import { useStore } from '../store';
 import { selectTier } from '../store/selectors';

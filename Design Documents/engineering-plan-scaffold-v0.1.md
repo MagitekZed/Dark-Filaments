@@ -168,13 +168,20 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - There are steps of 0.89 of the width each, down to half the width where the screen has two pixels to a point (six steps), and to 0.7 where it has one (three). More than two pixels to a point are never drawn.
 - The compositor hands every frame time to `Sharpness`, which is pure and has its tests with made-up phones. When frames take more than 20.5 ms for three seconds, it goes down one step, and then another every 0.7 seconds as long as that lasts. The slowest twelfth of the frames never counts, nor any frame while a tier is built or after the page was hidden.
 - If the last step is no faster than a sharper one, the drawing was not what took the time: an iPhone that saves its battery shows 30 frames a second whatever they cost. Then it goes back to the sharpest step that is as fast, and leaves it at that until the frames get slower or faster. Going down and back takes about seven seconds.
+- What takes the time can come and go: an open list, or 30 frames now and 60 then. So each time that going down has brought nothing, the frames have to be slow for twice as long before it is tried again (3 seconds, 6, 12 and so on), and what sharpness was lost for nothing comes back step after step without a wait. Another tier begins again with 3 seconds.
 - After 30 good seconds one step up is tried. Each time that goes wrong the next try waits twice as long. Another tier begins again with a short wait. While the view is on a way of its own the picture gets no sharper.
 - The step is kept for the tab (`sessionStorage`), not in the save. The dev panel shows it and can force one.
-- **Light stays the same at every step,** within about one percent in T1, T2 and T4 to T6, two in T3. A point that would get smaller than its least size keeps that size and dims by as much. T3's glow comes from stars of a pixel or two, which lose their highest light in a less sharp picture, so there bloom begins earlier (`earlier` in `sceneParams.ts`).
+- **Light stays the same at every step,** the whole picture's within one percent in T4 to T6, two in T2 and T3, three in T1. Single things change more. From the first step on the last pass spreads each pixel over its neighbors, so the finest bright points lose less in white: the Tidal Streams get 10 to 30 percent lighter, and T5's finest disc stars darker. Side by side one sees coarser dots, and nothing vanishes. A point that would get smaller than its least size keeps that size and dims by as much. T3's glow comes from stars of a pixel or two, which lose their highest light in a less sharp picture, so there bloom begins earlier (`earlier` in `sceneParams.ts`).
 
 **What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 160.
 
-**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. Title and numbers are there meanwhile. The same holds for another universe and for the dev panel's *View tier*. Until the picture is up the narrator says nothing and gives up nothing it waits for (`comingUp` in `stage/drawing.ts`), or on a slow phone its line would stand over black and a move of T6 still to come would be lost.
+**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. The title is there meanwhile, and the numbers as soon as the engine has said what they are: until then nothing stands at the edges, or the long number would jump from 0 to its value. The same holds for another universe and for the dev panel's *View tier*. Until the picture is up the narrator says nothing and gives up nothing it waits for (`comingUp` in `stage/drawing.ts`), or on a slow phone its line would stand over black and a move of T6 still to come would be lost.
+
+**A tier-up while the visit is still opening** loses nothing (`onStage` in `layerState.ts`). *Consolidate* may be waiting, and is pressed before the first picture is there. The old tier's scene comes up first, then that of the new one is built, a little at a time, and the move begins.
+
+**The longest wait for shaders** is ten seconds, for the first scene of a visit and for a tier-up (`LONGEST_MS` in `warmUp.ts`; before 2026-12-26 three). The old scene goes on living meanwhile. Only a driver that never says it is ready makes use of all of it, and after that the page stands still until the shaders are there.
+
+**A texture that two scenes share** gets its color space where it is made. React Three Fiber marks as sRGB whatever is given to a `map`, so without that T4's clouds looked different when T1's nebula had been on stage before them and when not.
 
 **Measured on a small chip** (the one built into an AMD Ryzen 9800X3D, two compute units, perhaps like a middling phone; milliseconds of its time for a frame of 412 x 915 points with two pixels to each, everything bought):
 
@@ -367,6 +374,7 @@ interface UiSlice {
 }
 // narratorSlice — what the narrator still owes, and which quiet lines it has said.
 // Saved with the universe. Who speaks when: ui/narrator.ts
+// Each due line also says how often it was begun and cut off (narratorQueue.ts).
 interface NarratorSlice { narrator: { due: DueLine[]; quiet: string[] }; }
 // devSlice — only meaningful on the dev route
 interface DevSlice {
@@ -559,7 +567,7 @@ Phases written top-down so a fresh session executes in order. Owner column: `app
 
 ### Phase G6 — Dev route + tooling
 **Estimate:** 1 session. **Prereqs:** G2 (worker actions), G3 (offline for time-skip). **Parallelizable** with G5.
-- `dev/DevRoute.tsx` mounted only when `import.meta.env.DEV` (tree-shaken from prod). Env-gated route (e.g. `/dev` or a key-toggle like the spike's backtick).
+- `dev/DevRoute.tsx` mounted only when `import.meta.env.DEV` (tree-shaken from prod; since December 2026 also in the trial build). Env-gated route (e.g. `/dev` or a key-toggle like the spike's backtick).
 - TierSkip (`SKIP_TO_TIER`), FastForward (`TIME_SKIP` via `reconstructFromOfflineWindow` with `allowPurchases` per a buyer profile), ParamOverrides (`SET_PARAMS`), SnapshotInspector, SceneSwitcher (force-mount any tier + free-orbit toggle for authoring).
 - **Verify:** prod build (`vite build`) contains no dev code (grep the bundle); dev route skips tiers, fast-forwards, overrides params; free-orbit toggle works for scene authoring.
 
@@ -606,7 +614,7 @@ G2/G3 → G6 (parallel with G5)
 | Engine harnesses | Vitest (4 ported) | The T1–T4 numerical lock. Same fixtures, same assertions (56/38/28/396, with the documented `save_migration` clean-break delta). |
 | Worker/offline duality | Vitest (`validate_offline.test.ts` + re-INIT handoff assert) | Mass double-counting at the offline→live handoff (§4.3 risk). |
 | Save round-trip | Vitest (`save_migration.test.ts`, `persistence_boot.test.ts`, `save_code.test.ts`) | v5 round-trip; `<5`/`>5` refusal; what happens at the start; damaged save codes. |
-| Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Nine walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
+| Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Ten walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
 | Import purity | ESLint (`no-restricted-imports`) | `engine/**` accidentally importing React/Three/Zustand — the seam that keeps the engine portable. |
 | Bundle size, no dev tools | CI budget check | Three.js + R3F bloat creeping past a ceiling, and the dev panel in the normal build. |
 | Sharpness, opening | Vitest (`sharpness.test.ts`, `warm_up.test.ts`) | A picture that swings between sharp and soft, or is seen half ready. |

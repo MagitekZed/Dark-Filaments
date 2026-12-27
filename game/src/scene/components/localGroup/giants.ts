@@ -1,5 +1,6 @@
-// localGroup/giants.ts — Council of Giants: four of its twelve large galaxies, one for each level, the
-// ones that stand behind ours as seen from beyond Andromeda. They are not ours. Each has its own face.
+// localGroup/giants.ts — Council of Giants: four of its large galaxies (twelve in the paper of 2014, ten
+// since 2024), one for each level, the only ones that are in the picture from beyond Andromeda, behind
+// ours. They are not ours. Each has its own face.
 //
 // Places from their catalog right ascension and declination (J2000), distances 3.5 to 4.6 million
 // parsecs. Each is a flat picture in the plane of the sky as we see it from here; the eye looks from

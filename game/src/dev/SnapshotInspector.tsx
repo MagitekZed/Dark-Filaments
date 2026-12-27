@@ -6,7 +6,7 @@
 // rates, levels, affordable set, recentPurchase/recentTierUp riders,
 // offlineReturn, the static causalConnections value.
 //
-// Dev-only: tree-shaken from prod via DevRoute's import.meta.env.DEV gate.
+// Not in the normal build, as all of dev/ (App.tsx).
 
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
