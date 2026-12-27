@@ -166,7 +166,7 @@ A tier-up is not in the upgrade menu. The button *Consolidate* appears when the 
 
 ### Autoclickers
 
-Several upgrades pull by themselves. They are seen working: something flows, falls or runs, calmly. Single pulls are not shown; in a finished T4 there are more than fifty every second. On the screen their rate stands as *taps/s*.
+Several upgrades pull by themselves. They are seen working: something flows, falls or runs, calmly. Single pulls are not shown; in a finished T4 there are more than fifty every second. Nothing on the screen names them. What they bring is counted in mass per second, for it comes by itself like everything else there (visual-design.md §6). They stay in the engine as pulls because so the cards for tapping are worth buying also for somebody who does not tap: every automatic pull brings what those cards add to a tap. What only the hand gives they never get.
 
 ### Click multipliers
 

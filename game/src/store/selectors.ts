@@ -34,6 +34,9 @@ export const selectRates = (s: GameStore): { mps: number; mpc: number; aps: numb
   hand: s.snapshot?.hand ?? 0,
 });
 
+/** What comes by itself in a second, the automatic taps too. They never get what only the hand gives. */
+export const byItself = ({ mps, mpc, aps }: ReturnType<typeof selectRates>): number => mps + aps * mpc;
+
 export const selectTier = (s: GameStore): number => s.snapshot?.currentTier ?? 1;
 
 export const selectLevels = (s: GameStore): Record<string, number> => s.snapshot?.levels ?? {};

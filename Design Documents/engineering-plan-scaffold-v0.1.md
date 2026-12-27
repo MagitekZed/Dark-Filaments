@@ -116,6 +116,8 @@ game/
       GameChrome.tsx      everything that stands over the scene
       UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
       CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  format.ts
+      handPace.ts         how fast the hand has tapped lately, by which mass per second rises (its clock: useHandPace.ts)
+      numbersWish.ts      which row of numbers the owner tries, with OldRates.tsx; goes once they have chosen
       visit.ts            when a new visit begins
       heldKeys.ts         a key held down counts once
       narrator.ts         when the narrator speaks
@@ -401,13 +403,14 @@ interface AudioSlice { muted: boolean; masterVolume: number; }
 ```ts
 export const selectMass         = ({ snapshot, tapsSent }) => snapshot ? snapshot.mass + Math.max(0, tapsSent - snapshot.tapsCounted) * snapshot.mpc : 0;
 export const selectRates        = (s) => ({ mps: s.snapshot?.mps ?? 0, mpc: s.snapshot?.mpc ?? 0, aps: s.snapshot?.aps ?? 0 });
+export const byItself           = ({ mps, mpc, aps }) => mps + aps * mpc;   // mass per second on the screen, while nobody taps
 export const selectTier         = (s) => s.snapshot?.currentTier ?? 1;
 export const selectLevels       = (s) => s.snapshot?.levels ?? {};
 export const selectConsolidation= (s) => ({ value: s.snapshot?.consolidation ?? 0, threshold: s.snapshot?.consolidationThreshold ?? 0, ready: s.snapshot?.consolidationReady ?? false });
 export const selectAffordable   = (s) => s.snapshot?.affordable ?? [];
 ```
 
-Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` counts a tap as sent; each snapshot says how many of them its `mass` already includes (`tapsCounted`), and `selectMass` adds the rest at the current mass per tap. So a tap shows at once, no snapshot takes it back, and spending shows with the snapshot that follows it. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
+Components subscribe with `useStore(selectMass)` etc. — narrow slices, no whole-snapshot subscriptions. The optimistic-click reconciliation: `reflectClick` counts a tap as sent; each snapshot says how many of them its `mass` already includes (`tapsCounted`), and `selectMass` adds the rest at the current mass per tap. So a tap shows at once, no snapshot takes it back, and spending shows with the snapshot that follows it. The snapshot also says how many of the taps got what only the hand gives (`handCounted`); `ui/handPace.ts` needs that to show what quick taps really bring. The scene reads `selectTier`/`selectLevels`/`recentPurchase` only — **never the Worker directly.**
 
 ### 4.6 Save v5 payload (`SavePayloadV5`)
 

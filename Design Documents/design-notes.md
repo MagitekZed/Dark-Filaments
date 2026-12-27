@@ -270,7 +270,7 @@ The complete upgrade tree is detailed in the [gameplay design doc](gameplay-desi
 
 The game is called *Dark Filaments*, and much of what moves the universe gives off no light: dark matter, and later the growing of space. Such things are never drawn as things. They show by what they do. **Dark matter** bends light and holds fast stars together, and whoever looks can find that from the first level of Subhalo on.
 
-**The numbers never hide anything.** The rates on the screen are always right and include what dark matter adds. A bent arc of light around an empty place says it better than a wrong number, which some players would take for a mistake.
+**The numbers never hide anything.** The rates on the screen are always right and include what dark matter adds. A bent arc of light around an empty place says it better than a wrong number, which some players would take for a mistake. Mass per second is all that comes by itself, whatever way it comes, and while somebody taps it rises by what their taps really bring. So one sees what one's own hand does, and nobody has to add anything up ([visual-design.md](visual-design.md) §6).
 
 ### The list of what was lost (the Inventory)
 

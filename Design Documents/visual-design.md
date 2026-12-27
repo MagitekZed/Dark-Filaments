@@ -365,7 +365,7 @@ The 3D scene fills the whole screen at all times. There is no frame around it. T
 ### What is always there
 A few quiet things lie over the scene:
 
-- **The mass** — top left, with its unit. Below it stand the rates: M☉/s, M☉/tap and, once something taps by itself, taps/s.
+- **The mass** — top left, with its unit. Below it stand two rates: M☉/s and M☉/tap (see below).
 - **The progress line** — one thin line along the top edge, without a number (§11).
 - **The long number** — in the opposite corner, small, without a name. Nothing points at it. Its name, *Causal Connections*, appears beside it at the first great loss.
 - ***Upgrades*** — a small word at the bottom edge. A touch on it opens and closes the menu.
@@ -376,7 +376,22 @@ A few quiet things lie over the scene:
 Text that stays on the screen is factual: no "we", no "you", no exclamation points. Nothing is there that does not work yet, and nothing one cannot understand: no unexplained short forms.
 
 ### How numbers are written
-Three decimals under 1, two under 10, one under 1,000, then whole numbers with commas, and from a million on a word: *3.16 billion M☉*. No letters for thousands or millions, and no powers of ten. The mass and the rates keep their decimals, so that one sees them move. Costs drop what says nothing: *950*, *233 million*. Rates under 1 show three digits. The first level of Roche Lobe Overflow therefore reads *0.000667 taps/s*: right, but hard to picture.
+Three decimals under 1, two under 10, one under 1,000, then whole numbers with commas, and from a million on a word: *3.16 billion M☉*. No letters for thousands or millions, and no powers of ten. The mass and the rates keep their decimals, so that one sees them move. Costs drop what says nothing: *950*, *233 million*. Rates under 1 show three digits. While such a small rate rises and sinks with the taps, it keeps the decimals that it has at rest and that one tap is written with, so that it does not change its length at every step.
+
+### The two rates
+*246.97 million M☉/s · 577,209 M☉/tap*, in every tier. The first number is everything that comes by itself, and while somebody taps it rises by what their taps bring a second. The second is what one tap brings. That some upgrades tap by themselves is only a way of doing the sum. Nothing on the screen says so, and what those taps bring is in the first number.
+
+The first number lives, like the meter for damage a second in other games:
+
+- **It is what really comes in.** Every tap stands for the time since the one before it, and the pace of the hand is the average of that over the last three seconds, times what a tap is worth now. So a steady hand sees a number that stands still: at one tap a second it is what comes by itself and one tap more, from the first tap on. At five a second it rises for three seconds and then stands still. Quicker taps count with what they really bring, which is less where a card makes only one tap a second stronger.
+- **A finger is no clock.** The pace is rounded to a tenth of a tap, so small unevenness does not show. The rounding is off by seven hundredths of a tap a second at most.
+- **It goes up at once and down softly.** When the next tap is overdue (after about 1.3 seconds at one tap a second) the number sinks for three seconds, fast at first and then slower, until it is back at what comes by itself. It never shows less than that. A tap never takes it down.
+- **A single tap** shows its whole worth for 1.3 seconds and then sinks. That is longer than it is worth, on purpose: otherwise the first tap could hardly be seen.
+- **A purchase or a tier-up** changes the number at once, in one step. Whoever comes back to the page finds it at rest.
+- **A little brighter** while it stands above what comes by itself (94 percent white instead of 78), and nothing else: no color, no arrow, no plus sign, no word. It changes at most ten times a second, and not at all while nobody taps.
+- **Nothing beside it moves.** On a wide window the first number keeps the room of the widest it may be, so the second does not go to and fro. It is pushed aside once at most in a visit, and then keeps its new place: at the first tap of a new universe, where *0 M☉/s* becomes *0.0012 M☉/s*, or when quick taps give the first number more digits than one tap a second would. On a phone the two stand one under the other.
+
+How many seconds count is still for the owner to try. The dev panel has a slider for it (*Numbers*, 1 to 10 seconds), and shows the number without the taps, or the old row of three.
 
 ### At rest
 After half a minute without a touch, the mouse or a key, everything on the screen dims over four seconds to 14 percent, the long number too. If that number alone stayed bright, the game would point at it. When a tier is ready, *Consolidate* keeps its dark backing and only its letters and its border dim, to about 60 percent, so that it can be noticed. Any touch brings everything back at once and also does what it was meant to do. The one exception is *Consolidate*: it cannot be undone, and its note could not be read in the dark, so the touch that wakes the screen only wakes it. Nothing dims while the menu is open, or before the first tap of a new universe. The narrator's lines never dim.
