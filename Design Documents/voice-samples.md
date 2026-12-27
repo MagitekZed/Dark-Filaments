@@ -10,7 +10,7 @@ The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md)
 
 ## Changelog
 
-- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third").
+- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third"). So did the cards of Andromeda and Tidal Streams and the last quiet line, which no longer speaks of a trillion stars.
 - **0.11** — 2026-12-25: T6's old arrival line points to the new proposals.
 - **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
 - **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
@@ -208,7 +208,7 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 
 > All of these galaxies together are moving at about six hundred kilometers a second, measured against the oldest light. We do not feel it. Everything near us goes along. \*
 
-> There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.
+> There are hundreds of billions of stars in all of this. Counted at one a second, they would take more than ten thousand years. We began with one.
 
 *The first two speak from our galaxy and are left out once Andromeda is bought: then "we" is all of them.*
 
@@ -376,10 +376,10 @@ These lines are the persistent upgrade-card description (the card's clinical one
 - **Magellanic Clouds** — Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group.
 - **Dwarf Galaxies** — Galaxies of about a thousand to several billion stars, by number the most common type.
 - **Magellanic Stream** — Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky.
-- **Andromeda** — The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.
+- **Andromeda** — The largest galaxy of the Local Group, a spiral about a hundred and fifty thousand light-years across, two and a half million light-years from the Milky Way.
 - **Triangulum** — The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.
 - **NGC 604** — An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars.
-- **Tidal Streams** — Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.
+- **Tidal Streams** — Stars pulled out of galaxies by the tides of another, strung out in streams and shells.
 - **Council of Giants** — Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.
 
 *(In the game; the owner may still swap single ones.)*
@@ -512,6 +512,7 @@ T6's arrival line, purchase lines, card texts and quiet lines are in the game. T
 - **Dwarf Galaxies** — Low-mass galaxies, accounting for all but three of the Local Group's more than one hundred known members.
 - **Magellanic Stream** — Mostly ionized gas drawn out of the Magellanic Clouds, with a total mass of about two billion suns.
 - **Andromeda** — A spiral galaxy about a hundred and fifty thousand light-years across, with most of its young stars in a ring around its center.
+- **Andromeda,** as it was until 2026-12-26 — The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way. *(The number NASA gives; no count stands behind it.)*
 - **Triangulum** — A spiral galaxy of about forty billion stars near Andromeda, with no supermassive black hole detected at its center.
 - **NGC 604** — A star-forming region in the Triangulum Galaxy, the second most luminous of the Local Group, about three and a half million years old.
 - **Tidal Streams** — Bands of old stars in the halo of Andromeda, the remains of at least five smaller galaxies.

@@ -396,6 +396,11 @@
    "recommend": 0,
    "options": [
     {
+     "text": "The largest galaxy of the Local Group, a spiral about a hundred and fifty thousand light-years across, two and a half million light-years from the Milky Way.",
+     "fact": "Largest in stars and in size: 152,000 light-years wide. It names no number of stars, because no count stands behind the trillion.",
+     "source": "https://en.wikipedia.org/wiki/Andromeda_Galaxy"
+    },
+    {
      "text": "The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.",
      "fact": "Largest in stars and in size.",
      "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/"
@@ -443,6 +448,11 @@
    "upgrade": "Tidal Streams",
    "recommend": 0,
    "options": [
+    {
+     "text": "Stars pulled out of galaxies by the tides of another, strung out in streams and shells.",
+     "fact": "True of all nine things the card brings: the Triangulum Stream is made of Triangulum's own outer stars, the North-East Structure most probably of stars from Andromeda's own disc.",
+     "source": "https://arxiv.org/abs/1810.08234"
+    },
     {
      "text": "Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.",
      "fact": "What a tidal stream is.",
@@ -510,9 +520,9 @@
    "use": true
   },
   {
-   "text": "There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.",
-   "fact": "ANY TIME, now that it says \"in all of this\" and not \"in us\". A trillion seconds are 31,700 years. Andromeda alone has about a trillion stars.",
-   "source": "https://science.nasa.gov/missions/hubble/nasas-hubble-traces-hidden-history-of-andromeda-galaxy/; Own calculation (ground/science.md; plan/words/calc.mjs)",
+   "text": "There are hundreds of billions of stars in all of this. Counted at one a second, they would take more than ten thousand years. We began with one.",
+   "fact": "ANY TIME. By the weight of the stars, Andromeda has about 270 to 410 billion and the whole group hardly 600 billion. Ten thousand years are 316 billion seconds. Until 2026-12-26 the line said a trillion, a number without a count behind it.",
+   "source": "Own calculation (science-glossary.md, precision risk 7)",
    "use": true
   },
   {

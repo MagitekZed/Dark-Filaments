@@ -82,10 +82,10 @@ export const CLINICAL_DESC: Record<string, string> = {
   'Magellanic Clouds': 'Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group.',
   'Dwarf Galaxies': 'Galaxies of about a thousand to several billion stars, by number the most common type.',
   'Magellanic Stream': 'Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky.',
-  'Andromeda': 'The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way.',
+  'Andromeda': 'The largest galaxy of the Local Group, a spiral about a hundred and fifty thousand light-years across, two and a half million light-years from the Milky Way.',
   'Triangulum': 'The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across.',
   'NGC 604': 'An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars.',
-  'Tidal Streams': 'Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits.',
+  'Tidal Streams': 'Stars pulled out of galaxies by the tides of another, strung out in streams and shells.',
   'Council of Giants': 'Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years.',
 };
 

@@ -52,7 +52,7 @@ export const QUIET_LINES: Readonly<Record<number, readonly string[]>> = {
     'Light needs two and a half million years to cross this dark. In that time a galaxy turns by about a hundredth of the way round. What reaches us is old, and still nearly true.',
     'The oldest stars of the two great spirals are about the same age. We cannot tell which was the first to shine.',
     'All of these galaxies together are moving at about six hundred kilometers a second, measured against the oldest light. We do not feel it. Everything near us goes along.',
-    'There are more than a trillion stars in all of this. Counted at one a second, they would take more than thirty thousand years. We began with one.',
+    'There are hundreds of billions of stars in all of this. Counted at one a second, they would take more than ten thousand years. We began with one.',
   ],
 };
 
