@@ -22,7 +22,7 @@
 // This is a developer instrument — exempt from the two-voice / prose-first
 // chrome rules under the dev-tooling carve-out. It is deliberately utilitarian.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from '../store';
 import { useUnderWay } from '../scene/moves/underWay';
@@ -51,6 +51,8 @@ import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
+import { TapTool } from './TapTool';
+import { restoreTapWishes } from './keptTapWishes';
 import { Button } from './Button';
 import { FINGER, section, sectionTitle, label, row } from './devStyles';
 
@@ -90,6 +92,7 @@ export function DevRoute() {
   useEffect(() => {
     restoreFlightSeconds();
     restoreMoveSeconds();
+    restoreTapWishes();
   }, []);
   useAutoClicker();
   const clock = usePlayClock();
@@ -108,6 +111,12 @@ export function DevRoute() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [togglePanel]);
+
+  // It opens where it was left. On a phone it covers the scene, and is closed for every tap one tries.
+  const scrolled = useRef(0);
+  useLayoutEffect(() => {
+    if (panelOpen) panelRef.current!.scrollTop = scrolled.current;
+  }, [panelOpen]);
 
   // Live readout. Object/array selectors via useShallow.
   const mass = useStore(selectMass);
@@ -150,6 +159,7 @@ export function DevRoute() {
   return (
     <div
       ref={panelRef}
+      onScroll={(e) => { scrolled.current = e.currentTarget.scrollTop; }}
       // While the column is open it stands at the left, off Consolidate and "Upgrades".
       style={{
         position: 'fixed', top: 'calc(10px + env(safe-area-inset-top, 0px))', [besideMenu ? 'left' : 'right']: 10, zIndex: 100, visibility: underWay ? 'hidden' : 'visible',
@@ -236,6 +246,7 @@ export function DevRoute() {
       <p style={groupTitle}>Scene &amp; inspection</p>
       <CameraTools />
       <TapLook />
+      <TapTool />
       <FlightTool />
       <MoveTool />
       <SceneSwitcher />

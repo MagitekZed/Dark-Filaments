@@ -76,11 +76,11 @@ void main() {
 }`;
 
 // It covers some of what is behind it, or its color would drown in the light of the arm.
-export const FS_MOTES = /* glsl */ `
-uniform float uShare;
+/** @param heart how much light its white heart has, and where that comes from */
+export const motesFragment = (heart: string, from: string) => /* glsl */ `
+${from}
 varying vec3 vC;
 varying vec4 vAt;
-varying float vStar;
 void main() {
   vec2 head = vec2(vAt.x - vAt.z, vAt.y) / vAt.w;
   float d = dot(head, head);
@@ -88,8 +88,9 @@ void main() {
   float u = clamp(vAt.x / max(vAt.z, 1.0), 0.0, 1.0), across = vAt.y / (vAt.w * mix(0.12, 0.34, u));
   float streak = vAt.x > 0.0 && vAt.x < vAt.z ? u * u * exp(-across * across) : 0.0;
   float light = max(halo * 0.65, streak);
-  gl_FragColor = vec4(vC * light + (0.35 * uShare + 0.65 * vC) * core * 1.6, min(0.92, light * 1.5) * min(1.0, dot(vC, vec3(1.0))));
+  gl_FragColor = vec4(vC * light + (0.35 * ${heart} + 0.65 * vC) * core * 1.6, min(0.92, light * 1.5) * min(1.0, dot(vC, vec3(1.0))));
 }`;
+export const FS_MOTES = motesFragment('uShare', 'uniform float uShare;');
 
 // ── a tapped region ─────────────────────────────────────────────────────────
 //

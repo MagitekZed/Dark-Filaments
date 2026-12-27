@@ -112,7 +112,8 @@ function starsOf(d: Dwarf, long: THREE.Vector3): THREE.BufferGeometry {
   }
   return t.geometry();
 }
-const LONG = DWARFS.map((d) => longAxis(smallOne(d.name).from, d.pa));
+/** Which way each is drawn out. */
+export const LONG = DWARFS.map((d) => longAxis(smallOne(d.name).from, d.pa));
 export const DWARF_STARS = DWARFS.map((d, i) => inOneStep(() => starsOf(d, LONG[i])));
 
 /** The pale point each is before. */

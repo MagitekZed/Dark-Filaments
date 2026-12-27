@@ -2,8 +2,8 @@
 //
 // What stands clear of the disc or lies in it as one object is found on screen; the arms, their
 // dust, the pink regions and the bar by the place in the disc the finger points at. Each lights
-// up in its own way, where it is, and dies down again. The wave that leaves from there:
-// tapWaves.ts. What the parts around the disc light up with is their own (Touchable in part.ts).
+// up in its own way, where it is, and dies down again. The motes that leave from there:
+// tapSends.ts. What the parts around the disc light up with is their own (Touchable in part.ts).
 //
 // Unit-tested in src/test/engine/t5_tap.test.ts.
 
@@ -14,7 +14,7 @@ import { noiseTexture } from '../arm/armTextures';
 import { seeded } from '../seeded';
 import type { GalaxyLook } from './createGalaxy';
 import { pinkRegions, type PinkRegion } from './galaxyBuffers';
-import { ARM_ENDS, BAR_ANGLE, BAR_TIP, BLOBS, FAR, farAngle, farStray, mainArmPoint, MINOR, MINOR_SIGMA } from './galaxyMath';
+import { ARM_ENDS, BAR_ANGLE, BAR_TIP, BLOBS, FAR, farAngle, farStray, mainArmPoint, MINOR, MINOR_SIGMA, minorArmPoint, type Spot } from './galaxyMath';
 
 const TAU = Math.PI * 2;
 
@@ -36,14 +36,18 @@ export function acrossArm(arm: number, x: number, z: number): { n: number; r: nu
 }
 /** Whether a place lies in one of the two main arms. */
 const inMainArm = (n: number, r: number, arm: number) => r > 2.2 && r < ARM_ENDS[arm] && n > -0.8 && n < 1.7;
-const onMainArm = (x: number, z: number): boolean => [0, 1].some((arm) => {
-  const { n, r } = acrossArm(arm, x, z);
-  return inMainArm(n, r, arm);
-});
-/** Whether one of the two broken arms passes here. */
-function onBrokenArm(x: number, z: number): boolean {
+/** The arm that passes a place, one of the two or a broken one, as a curve through it: where one is after so
+ *  many units along it, outward if more than 0. Null between the arms. */
+export function armAt(x: number, z: number): ((s: number, across: number) => Spot) | null {
+  const outward = Math.sin(ARM.pitch), held = (r: number, from: number, to: number) => Math.min(to, Math.max(from, r));
+  // It ends a little before the arm does, but not before the touched place, or it would have no direction there.
+  for (const arm of [0, 1]) {
+    const { n, r } = acrossArm(arm, x, z);
+    if (inMainArm(n, r, arm)) return (s, across) => mainArmPoint(arm, held(r + s * outward, Math.min(r, 2.25), Math.max(r, ARM_ENDS[arm] - 0.2)), across, 0);
+  }
   const L = Math.log(Math.max(Math.hypot(x, z), 0.02)), a = Math.atan2(z, x), r = Math.exp(L);
-  return MINOR.some(({ from, to }, i) => r > from && r < to && Math.abs(wrap(a - 0.5 * (nearAngle(L) + farAngle(L)) - i * Math.PI) * 0.34) / MINOR_SIGMA < 1.4);
+  const which = MINOR.findIndex(({ from, to }, i) => r > from && r < to && Math.abs(wrap(a - 0.5 * (nearAngle(L) + farAngle(L)) - i * Math.PI) * 0.34) / MINOR_SIGMA < 1.4);
+  return which < 0 ? null : (s, across) => minorArmPoint(which, held(r + s * outward, MINOR[which].from, MINOR[which].to), across, 0);
 }
 /** Where across a main arm the dark middle of its dust runs: it strays with the noise it is cut
  *  from (armLane in galaxyShaders.ts). */
@@ -128,7 +132,7 @@ export function whatIsTouched(eye: PerspectiveCamera, width: number, height: num
     if (at.r > 2.2 && at.r < 5.2 && Math.abs(at.n - dustAcross(arm, at.r)) < 0.2 + (0.2 * miss) / (ARM.sigma * at.r)) return { what: 'dust', arm };
     if (inMainArm(at.n, at.r, arm)) return { what: 'arm' };
   }
-  return { what: onBrokenArm(hit.x, hit.z) ? 'arm' : 'disc' };
+  return { what: armAt(hit.x, hit.z) ? 'arm' : 'disc' };
 }
 
 // ── how it answers ──────────────────────────────────────────────────────────
@@ -145,10 +149,12 @@ const SAME = [0.9, 0.7, 0.25, 0.6];
 export const PLACES = 6;
 /** Of the light one place has, what all of them may have together. */
 const TOGETHER = 1.05;
-/** The light on its way along the bar: units a second, and how much of the bar it covers. */
+/** What one mote that has come down the bar adds to the light of the ring, of all it can have. */
+const ARRIVES = 0.15;
+/** Before the motes. The light on its way along the bar: units a second, and how much of the bar it covers. */
 const RUNS = 2.6, RUN_DEEP = 0.42, RUN_GAP = 0.45;
 
-/** The stars that light in tapped dust: where along the lane, from the finger, and how bright. */
+/** Before the motes. The stars that light in tapped dust: where along the lane, from the finger, and how bright. */
 export const STARS_ALONG = [[-0.5, 0.5], [-0.27, 1], [-0.19, 0.35], [0.03, 0.7], [0.12, 0.4], [0.41, 0.85]] as const;
 
 /** What there is only one of. */
@@ -168,8 +174,13 @@ export class DiscAnswers {
   /** Stars that light in touched dust: where they are, and in w the seconds since. */
   readonly newborn = Array.from({ length: PLACES * STARS_ALONG.length }, () => new Vector4(0, 0, 0, Infinity));
 
+  /** Of the light they had before there were motes, what the touched place and the center have. */
+  readonly strength = { place: 1, center: 1 };
+
   /** Of its full light, what each place has. */
   private share = 1;
+  /** Light that is still to come to the ring. */
+  private arriving = 0;
   private readonly placeLit = Array.from({ length: PLACES }, lit);
   private readonly runs: Array<{ from: number; side: number; age: number } | null> = [null, null, null];
   private sinceRun = Infinity;
@@ -192,29 +203,43 @@ export class DiscAnswers {
         return this.around(at);
       case 'around': return this.around(at);
       case 'region': return void this.hold(KIND.region, touch.region.x, touch.region.z);
-      case 'bar': return this.run(at);
-      case 'dust': {
-        const { r } = acrossArm(touch.arm, at.x, at.z), lane = mainArmPoint(touch.arm, r, dustAcross(touch.arm, r), 0);
-        const fresh = this.hold(KIND.dust, lane.x, lane.z);
-        if (fresh !== null) STARS_ALONG.forEach(([along], i) => {
-          const there = r + along * Math.sin(ARM.pitch) + 0.03 * (this.rand() - 0.5), p = mainArmPoint(touch.arm, there, dustAcross(touch.arm, there) + 0.3 * (this.rand() - 0.5), 0.02);
-          this.newborn[fresh * STARS_ALONG.length + i].set(p.x, p.y, p.z, -0.6 * this.rand());
-        });
-        return;
-      }
+      case 'dust': return void this.lane(touch.arm, at);
       case 'arm': return void this.hold(KIND.arm, at.x, at.z);
-      case 'disc': case 'beside': return void this.hold(KIND.disc, at.x, at.z);
+      // The bar is made of the disc's own stars. The ring in it lights as the motes arrive.
+      case 'disc': case 'bar': case 'beside': return void this.hold(KIND.disc, at.x, at.z);
     }
   }
 
+  /** As it was before there were motes: light runs along the bar, and stars light in the dust. */
+  answerAsBefore(touch: Touch, at: Vector3): void {
+    if (touch.what === 'bar') return this.run(at);
+    if (touch.what !== 'dust') return this.answer(touch, at);
+    const { r } = acrossArm(touch.arm, at.x, at.z), fresh = this.lane(touch.arm, at);
+    if (fresh !== null) STARS_ALONG.forEach(([along], i) => {
+      const there = r + along * Math.sin(ARM.pitch) + 0.03 * (this.rand() - 0.5), p = mainArmPoint(touch.arm, there, dustAcross(touch.arm, there) + 0.3 * (this.rand() - 0.5), 0.02);
+      this.newborn[fresh * STARS_ALONG.length + i].set(p.x, p.y, p.z, -0.6 * this.rand());
+    });
+  }
+
+  /** A mote has come down the bar to the ring. */
+  arrive(): void {
+    this.arriving = Math.min(1, this.arriving + ARRIVES);
+  }
+
+  /** The dust draws together in the dark middle of its lane. */
+  private lane(arm: number, at: Vector3): number | null {
+    const { r } = acrossArm(arm, at.x, at.z), { x, z } = mainArmPoint(arm, r, dustAcross(arm, r), 0);
+    return this.hold(KIND.dust, x, z);
+  }
+
   private around({ x, z }: Vector3): void {
-    this.hold(onMainArm(x, z) || onBrokenArm(x, z) ? KIND.arm : KIND.disc, x, z);
+    this.hold(armAt(x, z) ? KIND.arm : KIND.disc, x, z);
   }
 
   /** Lights a place. Returns its slot if it was dark before. */
   private hold(kind: number, x: number, z: number): number | null {
     const { slot, fresh } = slotFor(this.placeLit, (i) => (this.places[i].w === kind ? Math.hypot(this.places[i].x - x, this.places[i].y - z) : 50 + i), SAME[kind], busy);
-    // All are taken by others: they go on, and the wave alone answers.
+    // All are taken by others: they go on, and only the motes answer.
     if (!fresh && this.places[slot].w !== kind) return null;
     if (fresh) this.places[slot].set(x, z, 0, kind);
     hold(this.placeLit[slot]);
@@ -233,10 +258,14 @@ export class DiscAnswers {
    *  @param still nothing runs: the bar lights up where it is */
   step(dt: number, bar: number, passing: (x: number, z: number) => number, still: boolean): void {
     for (const key of SINGLE) stepLit(this[key], dt, FADES[key], RISES);
+    this.center.value = Math.min(this.center.value, this.strength.center);
+    const comes = this.arriving * Math.min(1, RISES * dt);
+    this.arriving -= comes;
+    this.ring.value = Math.min(1, this.ring.value + comes);
     this.placeLit.forEach((l, i) => stepLit(l, dt, FADES.place[this.places[i].w], RISES));
     const light = this.placeLit.reduce((sum, l) => sum + l.value, this.center.value);
     this.share += (Math.min(1, TOGETHER / Math.max(light, 1e-6)) - this.share) * Math.min(1, 8 * dt);
-    this.placeLit.forEach((l, i) => { this.places[i].z = l.value < 0.004 ? 0 : l.value * this.share; });
+    this.placeLit.forEach((l, i) => { this.places[i].z = l.value < 0.004 ? 0 : l.value * this.share * this.strength.place; });
     for (const star of this.newborn) star.w += dt;
     this.sinceRun += dt;
     this.runs.forEach((run, i) => {

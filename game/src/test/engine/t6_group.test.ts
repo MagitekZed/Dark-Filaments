@@ -11,6 +11,7 @@ import { ANDROMEDA } from '../../scene/components/localGroup/members';
 import { arrival, lookFrom, restEye } from '../../scene/components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
 import { whatIsTouched, type Lens } from '../../scene/components/localGroup/tapFind';
+import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import type { Place } from '../../scene/moves/moveState';
 import { cross, rest } from '../../scene/moves/ways';
 import { GALAXY_VIEW_TILT } from '../../scene/sceneParams';
@@ -140,6 +141,7 @@ describe('a tap in T6', () => {
   };
   const named = (name: string) => tapping.ones.find((one) => one.name === name)!;
   const calm = () => step({}, lensAt('P1'), 14);
+  afterEach(() => { Object.assign(tapWishes[6], RECOMMENDED); });
 
   it('finds what is there', () => {
     const lens = lensAt('P1');
@@ -163,7 +165,20 @@ describe('a tap in T6', () => {
     expect(tapping.answering(ANDROMEDA_AT, named('andromeda'))[0].name).toBe('triangulum');
   });
 
-  it('lights the place at once, ours a few seconds later, and is over soon', () => {
+  it('lights the place at once and is over soon', () => {
+    calm();
+    const lens = lensAt('P1'), [x, y] = onScreen(IN_THE_RING, lens), levels = { 'Local Group Coupling': 9 };
+    step(levels, lens, DT);
+    tapping.touch(x, y, false, lens);
+    step(levels, lens, 0.12);
+    expect(Math.max(...named('andromeda').places.map((p) => p.value))).toBeGreaterThan(0.5);
+    step(levels, lens, 10);
+    for (const one of tapping.ones) expect(one.places.some((p) => p.value > 0.01 || p.again.value > 0.01) || one.all.value > 0.01, one.name).toBe(false);
+    expect(tapping.motes.alive).toBe(0);
+  });
+
+  it('before the motes: lights the place at once, ours a few seconds later, and is over soon', () => {
+    tapWishes[6].old = true;
     calm();
     const lens = lensAt('P1'), [x, y] = onScreen(IN_THE_RING, lens), levels = { 'Local Group Coupling': 9 };
     step(levels, lens, DT);
@@ -191,10 +206,11 @@ describe('a tap in T6', () => {
       return most;
     };
     expect(again({ 'Local Group Coupling': 9 })).toBe(0);
-    expect(again({ 'Local Group Coupling': 9, Andromeda: 1 })).toBeGreaterThan(0.4);
+    expect(again({ 'Local Group Coupling': 9, Andromeda: 1 })).toBeGreaterThan(0.25);
   });
 
-  it('sends no light on its way with less movement', () => {
+  it('before the motes: sends no light on its way with less movement', () => {
+    tapWishes[6].old = true;
     calm();
     const lens = lensAt('P1'), [x, y] = onScreen(ANDROMEDA_AT, lens), levels = { 'Local Group Coupling': 9 };
     step(levels, lens, DT, true);

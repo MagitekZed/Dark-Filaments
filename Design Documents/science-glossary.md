@@ -3,11 +3,12 @@
 > Reference document for all locked science terms used in the game.
 > Current scope: T1 to T6. T7 to T11 follow as they are built.
 
-**Version 0.6 · 2026-12-26**
+**Version 0.7 · 2026-12-26**
 
 ## Changelog
 
-- **0.6 (current)** — 2026-12-26: T6: the tier, its eleven upgrades, the eight small galaxies, nine streams and four giants it shows, the facts behind its seven quiet lines, and precision risks 7 to 13. The entries that pointed ahead to T6 are settled. Two of its lines were corrected: Magellanic Clouds ("As a pair, the two Clouds came nearest", because the Small one by itself still comes nearer) and Triangulum ("About a third", not "More than a third").
+- **0.7 (current)** — 2026-12-26: the facts behind the taps of T5 and T6, at the end.
+- **0.6** — 2026-12-26: T6: the tier, its eleven upgrades, the eight small galaxies, nine streams and four giants it shows, the facts behind its seven quiet lines, and precision risks 7 to 13. The entries that pointed ahead to T6 are settled. Two of its lines were corrected: Magellanic Clouds ("As a pair, the two Clouds came nearest", because the Small one by itself still comes nearer) and Triangulum ("About a third", not "More than a third").
 - **0.5** — 2026-12-24: T5: the tier, its ten upgrades and the small galaxies it shows, with the facts behind its lines, card texts and picture. The entries that pointed ahead to T5 are settled. Corrected: the mass and distance of Sagittarius A*, and the age and cause of the Fermi Bubbles, which are open.
 - **0.4** — 2026-12-24: Subhalo's effect is part of the rates on the screen; dark matter shows only in the light it bends.
 - **0.3** — 2026-05-14 T4 retune landing pass. **Sgr B2 corrected T5 → T4** at three sites: forward-pointer block (Sgr B2 entry removed from forward-pointers and promoted to a full T4 entry in the new T4 section body); cross-references block (chain re-ordered to chronological-by-tier: Sgr Stream T3 → Sgr B2 **T4** → Sgr A* T5); precision-risk #6 (T5 reference → T4 reference; retune landing date noted). **Active Nucleus entry added to T4 body** per science-director Phase 1 recommendation, with the "Active Nucleus" (design name) vs "Active Galactic Nucleus" (literal astronomical term) gloss. **T4 entities glossed** (Phase 1 scope): Galactic Arm (tier definition), Dust Lane Density, HII Region, Proper Motion, Spiral Density Wave, High-Velocity Cloud, Galactic Bulge (with tiered-consolidation per-level physical-arc context), Globular Cluster. Forward-pointer block now contains only T5+ entities (Sgr A*, Hot Coronal Halo). No T1-T3 prose corrections.
@@ -435,3 +436,16 @@ Checked 2026-12-24, those of T6 on 2026-12-26. The lines themselves are in [voic
 - **T6, The oldest stars.** Both spirals, and Triangulum, have RR Lyrae stars, which are always more than about ten billion years old. The ages cannot be told finely enough to say which galaxy began first. *Sarajedini 2011 (arXiv 1105.5116)*
 - **T6, the oldest light: where all of us are going.** The group moves at 620 kilometers a second, give or take 15, measured against the background radiation. The galaxies around it go along: against each other they move only some thirty kilometers a second faster or slower than the growing of space would have it. *Planck 2018 results I, Table 3 (arXiv 1807.06205); Wagner et al. 2026 (arXiv 2612.37785)*
 - **T6, Counting the stars.** A trillion seconds are 31,700 years. "More than a trillion" rests on NASA's number for Andromeda, a trillion. By the weight of its stars it would be 270 to 410 billion, and then the counting would take thirteen to nineteen thousand years for the whole group: precision risk 7. *NASA 2025, Hubble's picture of Andromeda; own calculation*
+
+---
+
+## The facts behind the taps of T5 and T6
+
+The abstracts were read on 2026-12-26, not the papers. What a tap shows is in [visual-design.md](visual-design.md) §3. False on purpose, as in every tier: size and pace.
+
+- **Up and back, and a little more (T5).** Gas that is thrown out of the disk comes back and brings some along that has cooled out of the hot gas around it: Galactic Fountain, above. Counted by its fast clouds, at least 0.53 suns of cool gas a year fall toward the disk and at least 0.16 leave it. *Fox et al. 2019 ([arXiv 1909.05561](https://arxiv.org/abs/1909.05561))*
+- **Down the bar to the ring (T5).** About 0.8 suns a year, give or take 0.6, reach the ring of gas around the center along the two dust lanes of the bar. Only about a third of what comes down stays at the first try. A simulation, set against the gas one sees there. *Hatchfield et al. 2021 ([arXiv 2106.08461](https://arxiv.org/abs/2106.08461))*
+- **Gas above the center (T5).** Cold clouds fly away from the center on both sides of the disk, up to about 5,000 light-years from it, at about 330 kilometers a second. The abstract does not name the Fermi Bubbles, so the picture only lets thin gas rise in them and fade. *Di Teodoro et al. 2018 ([arXiv 1802.02152](https://arxiv.org/abs/1802.02152))*
+- **Triangulum gathers gas (T6).** In front of all seven stars that were looked at, all over its disk, gas falls in at about 110 kilometers a second, about 2.9 suns a year. It is probably its own fountain coming back, or gas pulled loose if Triangulum has ever passed close to Andromeda, or both. Whether it has is open: measurements of its way speak for a first approach. *Zheng et al. 2017 ([arXiv 1611.09886](https://arxiv.org/abs/1611.09886)); van der Marel et al. 2019 ([arXiv 1805.04079](https://arxiv.org/abs/1805.04079)) and the Gaia measurements of 2025 ([arXiv 2508.01127](https://arxiv.org/abs/2508.01127)) (its way)*
+- **The hydrogen between Andromeda and Triangulum (T6)** may one day feed new stars in both, which is why a tap on it sends a drop to the nearer one. *Wolfe et al. 2013 ([arXiv 1305.1631](https://arxiv.org/abs/1305.1631))*
+- **Galaxies send one another gas (T6).** In simulations the gas that winds carry from one galaxy to another can be the main supply of a galaxy like ours today. We know of no measurement of any on its way between ours and Andromeda, so the motes show the pull and not a current one could see. *Anglés-Alcázar et al. 2017 ([arXiv 1610.08523](https://arxiv.org/abs/1610.08523))*

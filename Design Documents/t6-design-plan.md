@@ -66,7 +66,7 @@ Tapped, both get brighter, and the sun stays ahead. In larger patches Andromeda 
 - **Andromeda** is there in full light from the start; it is the goal of the tier. A cream-white heart, dusty gold around it, dark lanes, and one ring of blue-white star clouds with pink in it, where it really makes most of its new stars.
 - **Triangulum** is there from the start as a pale, silver-blue galaxy without its pink, as a short photograph shows it. When it is bought it opens from the middle outward: blue, loose, full of pink clouds.
 - **Everything else** that stands in the picture before it is bought is a pale smudge or a point, as a short photograph would show it.
-- **The thin gas** is a torn, very dark blue. With all twelve layers it covers most of the sky between the galaxies, about 25, 30, 45 of 255; beyond it the sky is black. It gets a little brighter only while the light of a tap passes.
+- **The thin gas** is a torn, very dark blue. With all twelve layers it covers most of the sky between the galaxies, about 25, 30, 45 of 255; beyond it the sky is black.
 - **The four far galaxies** are small and dimmer than anything of ours, so that they read as far away. Each has its own face: a thin edge, a dark band across the middle, an open spiral, a small tilted disc.
 
 **Sizes and places.** Everything is drawn larger than it is, or there would be small spots in a great black space: the large galaxies and the four far ones about 8 times, the small ones 12 times and more, the two Clouds 13 to 14 times, NGC 604 about 50 times. What belongs to a large galaxy stands farther out than it does, always in its true direction: the two Clouds nearly 4 times, most small galaxies 1.3 to 2.7 times, Messier 32 18 times; NGC 147 stands where it does. Otherwise the Clouds would lie inside our drawn disc and Messier 32 in Andromeda's heart. Between the large galaxies the true directions and distances hold.
@@ -79,7 +79,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 
 | # | Card | What it does | Levels | Line | What one sees |
 |---|---|---|---|---|---|
-| 1 | **Local Group Coupling** | makes the tap of the hand stronger | 9 | | Each level: one more pale cloud of hydrogen between Andromeda and Triangulum, and one more galaxy that answers a tap; with the ninth all of them do |
+| 1 | **Local Group Coupling** | makes the tap of the hand stronger | 9 | | Each level: one more pale cloud of hydrogen between Andromeda and Triangulum, and one more galaxy that sends a mote to a tap; with the ninth all of them do |
 | 2 | **Circumgalactic Medium** | mass per second | 12 | | Thin gas around both large galaxies, a layer farther out each time, in turn |
 | 3 | **Classical Novae** | pulls by itself | 6 | | Single stars in Andromeda flare up and slowly fade, more of them with each level |
 | 4 | **Magellanic Clouds** | mass per second | 1 | 7.65625 | Two smudges beside us open, the larger with its pink Tarantula |
@@ -153,22 +153,41 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 ## 5. The tap: *Gather*
 
-A tap adds almost no light of its own. What is there shines more, in its own color. Nothing moves.
+A handful of motes leaves the finger, hangs for a moment and falls back; that is T5's handful, 15 motes whatever the levels, fewer for quick taps. Then the other galaxies send theirs to where one tapped. Nothing else moves. (Until 2026-12-26 light ran through the touched galaxy and across the dark instead. The owner found that too big, and nothing in it could be felt.)
+
+**One tap on Andromeda's ring,** with all nine levels:
 
 | Seconds | What one sees |
 |---|---|
-| 0 to 0.1 | The touched place lights up |
-| 0 to 1.2 | The light runs through the touched galaxy, through its star clusters, its pink clouds and its blue ring |
-| 0.6 to 2.6 | It crosses the dark, and the thin gas glows where it passes |
-| 0.9 to 2.8 | One galaxy after another answers, the nearest first, each in its own color |
-| about 5 | Only after the crossing: the touched place lights a second time, about half as strong. The answers have come back |
-| about 8 | Calm |
+| 0 to 0.1 | The touched place lights up, and the motes leave from under the finger |
+| 0.15 to 0.6 | They hang about 60 points from the finger, drifting on a little |
+| 0.2 on | One galaxy after another lets a mote go, the nearest first, 0.07 seconds apart, and shines a little where it sets out. After the crossing the three great ones send three each, in file |
+| 1.2 to 2.2 | The handful lands along the ring to both sides of the finger, each mote in a small flash that leaves a new star |
+| 1.3 to 5 | The others arrive, on every size of window, in a ring around the finger. Their stars keep the color of their home. Only after the crossing the touched place shines again as each lands: the answers have come back |
+| about 6.5 | Calm |
 
-- **Each level of Local Group Coupling lets one more galaxy answer:** first the large ones, then the Clouds, then the eight small ones. Those not bought yet answer as the pale spots they are.
-- **What is touched answers in its own way.** In Andromeda's gold a star flares as a nova. Its ring lights for a stretch. Its dust gets darker, and the stars beside it light. A pink cloud in Triangulum glows deep pink. In the Large Cloud the Tarantula lights. In the dark, torn gas glows for a moment, always the same piece at the same place. The four far galaxies brighten, but nobody answers them.
-- **Beside T4:** at the finger it is about as strong on a phone and weaker on a wide window. A single tap lights about as much of the picture, fast tapping clearly less. It reaches the farthest of all tiers and lasts the longest.
-- **Fast tapping adds nothing up.** All taps share one amount of light; a new wave leaves at most every 0.4 seconds. Hardly more than a fifth of the picture is ever lit: fast tapping on the middle of Andromeda or Triangulum reaches 20 percent on a wide window, a single tap on ours 22 for a moment, everything on a phone less. Tested with up to forty taps a second: no spot flashes more than twice a second.
-- **Less movement:** no light on its way. The touched place and all that answer come up together, softly.
+**What is touched answers in its own way.**
+
+| Touched | What it does, and where its motes go |
+|---|---|
+| Andromeda's ring and arms, Triangulum's arms | the place lights up, drawn out along the arm. Pink motes, which land along it |
+| A pink cloud, NGC 604 | glows deep pink. The motes go up steeply, like a small fountain |
+| Andromeda's dust | gets darker. Dark red motes fall in from around and land along the lane, where the dust is thickest |
+| Andromeda's gold | gas, red-orange, falls onto one star, which flares as a nova after 0.65 seconds. With a finger it stands beside it, toward the middle. However fast the taps, no nova goes out for a new one: if there are many, each is over sooner |
+| The middle of Andromeda or Triangulum | shines. Gas falls into it and goes out, red-orange over Andromeda's gold, amber in Triangulum |
+| Ours | its touched place. Pale motes go out beyond its rim and fall back in |
+| The two Clouds | the whole Cloud, in the Large one the Tarantula. Pink motes fall back into it |
+| A small galaxy | brightens, and some of its old stars swing out and back in. NGC 147 and Antlia II, which are being pulled apart, lose them along their length |
+| A stream of stars, a strand of the Magellanic Stream | shines there, and some of it runs along it both ways |
+| The dark, a cloud of hydrogen | torn gas glows for a moment, always the same piece at the same place. It draws together into one drop beside the finger, and the drop falls to the rim of the nearest great galaxy, where it becomes a star. It is as large as the gas in it: those of quick taps are smaller, and each forms and lands at a place of its own, or they would be a string of pearls. There the others send theirs, too |
+| The four far galaxies | they brighten, and gas falls as from the dark. Nobody sends them anything: they are not ours |
+
+- **Each level of Local Group Coupling lets one more galaxy answer:** first the large ones, then the Clouds, then the eight small ones. Their motes are gold from Andromeda and the old small ones, blue-white from ours, blue from Triangulum, pink-white from the Large Cloud and pale blue from the Small one. Those not bought yet answer, too, in pale light, as the pale spots they are. When one of T5's five small galaxies is touched that was not bought there, its motes are pale as well; the faint ones that no card opens send old stars. The motes set out at the edge of the gas around their galaxy, not among its stars. We know of no measurement of gas flowing between ours and Andromeda; the motes show the pull, as those of T1 to T4 do.
+- **What is bought is greeted the same way:** every other galaxy sends it one mote, Triangulum once it is nearly open.
+- **Beside T4:** a tap changes 4 to 8 percent of the picture on a phone, even faintly, against 28 in T4, and on a wide window about as much as there. What makes it more is what arrives: 15 motes from the finger and up to 19 from the others, and it lasts the longest.
+- **Fast tapping adds nothing up.** The motes come out of a store that fills up again with 18 a second: 15 a tap at one tap a second, 9 at two, 4 at five, 3 at twelve. The others answer at most once a second, the newest place in its turn. Flying motes, flashes and stars each share one amount of light. Measured in the game with up to forty taps a second: less than one percent of the picture flashes more than three times a second, small spots where many motes land, and at most 0.2 percent more of it turns white.
+- **Andromeda's middle stays behind the sun of T1** (§2), whatever one taps there: a patch as large as the sun's own disc reaches 0.93 at most, the sun 0.94 to 0.97 in its brightest moments.
+- **Less movement:** no mote flies. The touched place and all that answer come up together, softly. The handful comes up around the finger, stands there for half a second and goes out, and then the stars come up where the motes would have landed.
 
 This is where the tap of the whole game is strongest. In T7 it can stay as it is, and one day one answer does not come.
 
@@ -196,9 +215,9 @@ Masses in solar masses. "Hours" are hours since arriving in T6, for three visits
 
 | | Only what is needed | Everything |
 |---|---|---|
-| Time in T6 | 115 to 121 hours, not quite 5 days | 90 hours, not quite 4 days |
-| The crossing | after 89 to 97 hours | after 26 to 28 hours, on the second day |
-| Left at the top | 24 hours | 63 to 64 hours |
+| Time in T6 | 114 to 121 hours, not quite 5 days | 92 to 94 hours, not quite 4 days |
+| The crossing | after 91 to 96 hours | after 28 hours, on the second day |
+| Left at the top | 24 hours | 65 to 66 hours |
 | Leaves T6 | on day 10 since the beginning | on day 9 to 10 |
 
 - "About even" for T6 means this: both ways leave it on about the same day of the game. In T6 itself buying everything takes a day less, because so much is brought along.
@@ -259,7 +278,7 @@ T6 is the fullest track of the game and still calm: no drums, no melody, no swel
 - **Two versions of one piece,** the same length and key, both running all the time. Before the crossing the chord is open and lacks its middle note; afterwards the note is there and stays. The planned two-minute blend between tracks is too slow for the crossing.
 - **The arrival:** in the seconds of black only the low tone is left. When Andromeda comes in, a second tone joins it, a little deeper. The line stands over these two tones and nothing else.
 - **The crossing:** while the disc narrows to a line, the sound narrows to one thin high tone. When home comes into view, the missing note is there, softly.
-- **A tap:** the touched galaxy gives one soft round tone; the others answer in the order of the light, each in its own sound. All of them belong to the chord.
+- **A tap:** the touched galaxy gives one soft round tone; the others answer in the order in which their motes arrive, each in its own sound. All of them belong to the chord.
 - **Later:** each galaxy keeps its tone, so T7 can let one stay silent without a word about it.
 
 Key and instruments are open. The owner judges it by ear.
@@ -394,6 +413,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** the tap rewritten as built (§5): a handful of motes from the finger, and one from each galaxy that answers, instead of light that runs through the galaxies and across the dark. The owner had found that too big, and nothing in it could be felt. After a check: 15 motes instead of 12, answers within five seconds on every window, drops that do not line up, and a tap that shows beside the finger with less movement, too.
 - **2026-12-26:** Andromeda's card comes also to one who never stays long enough to read the lines before it (§3). Circinus comes up under the open list on most windows (§13).
 - **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).
 - **2026-12-26:** Andromeda's middle no longer outshines the sun of T1; the table in §2 measured again.

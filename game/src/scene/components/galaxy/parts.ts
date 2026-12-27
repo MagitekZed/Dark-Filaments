@@ -31,7 +31,7 @@ export function createParts() {
   const tap = createTap(shared, all);
   return {
     /** What to hang where. */
-    those: (goesWith: Part['goesWith']) => all.filter((p) => p.goesWith === goesWith).map((p) => p.object),
+    those: (goesWith: Part['goesWith']) => [...all.filter((p) => p.goesWith === goesWith).map((p) => p.object), ...(goesWith === 'disc' ? [tap.mesh] : [])],
     /** What the disc itself answers taps with (createGalaxy.ts). */
     light: tap.light,
     touch: (e: PullEvent, eye: PerspectiveCamera, width: number, height: number) => tap.touch(e, eye, width, height),
@@ -57,7 +57,9 @@ export function createParts() {
       });
       tap.follow(others.tap);
     },
-    dispose: () => all.forEach((p) => p.dispose()),
+    dispose() {
+      for (const p of [...all, tap]) p.dispose();
+    },
   };
 }
 export interface GalaxyParts {
