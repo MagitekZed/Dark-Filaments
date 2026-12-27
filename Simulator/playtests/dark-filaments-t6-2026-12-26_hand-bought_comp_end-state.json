@@ -1,0 +1,27 @@
+{
+  "what": "End of the owner's run through T1 to T6, buying everything by hand at raised speed. Read off the dev panel; there is no log of single purchases, so the hours of T1 to T5 are not known one by one.",
+  "date": "2026-12-26",
+  "real": "49m 46s",
+  "game_time": "15d 6h",
+  "accel": 442.3,
+  "time_in_t6": "4d 6h",
+  "mass": 7.707e11,
+  "mps": 3.733e8,
+  "mpc": 577208.7294,
+  "aps": 465.4365,
+  "levels": {
+    "Solar Wind": 15, "Asteroid Belt": 15, "Stellar Coupling": 10, "Magnetosphere": 5, "Orbital Resonance": 1, "Heliopause": 1, "First Photons": 1,
+    "Stellar Kinematics": 20, "Local Bubble": 20, "Microlensing": 20, "Roche Lobe Overflow": 15, "Brown Dwarf": 5, "Binary Partner": 1, "Peculiar Velocity": 1, "Open Cluster": 1, "Moving Group": 1, "Wolf-Rayet Star": 3,
+    "Population II": 20, "Subhalo": 10, "RR Lyrae": 15, "Velocity Dispersion": 5, "Orphan Stream": 1, "Sculptor Dwarf": 1, "Draco Dwarf": 1, "Sagittarius Stream": 1,
+    "Dust Lane Density": 30, "HII Region": 50, "Proper Motion": 33, "Spiral Density Wave": 25, "High-Velocity Cloud": 5, "Galactic Bulge": 7, "Sagittarius B2": 1, "Globular Cluster": 1, "Active Nucleus": 1,
+    "Galactic Rotation": 35, "Stellar Halo": 35, "Galactic Coupling": 25, "Galactic Fountain": 20, "Satellite Galaxies": 5, "Bar Structure": 1, "Fermi Bubbles": 1, "Sagittarius A*": 1, "Hot Coronal Halo": 1, "Dark Matter Halo": 1,
+    "Local Group Coupling": 9, "Circumgalactic Medium": 12, "Classical Novae": 6, "Magellanic Clouds": 1, "Dwarf Galaxies": 8, "Magellanic Stream": 3, "Andromeda": 1, "Triangulum": 1, "NGC 604": 1, "Tidal Streams": 9, "Council of Giants": 4
+  },
+  "recalculated": {
+    "how": "The engine with these levels, always the cheapest card first and the moment it can be paid, one tap a second.",
+    "rates": "The three rates come out exactly as read.",
+    "shortest_days_with_these_levels": 9.19,
+    "shortest_days_with_hii_region_75": 6.39,
+    "shortest_hours_by_tier": { "hii_50": [0.2, 1.2, 21.1, 43.3, 81.6, 73.1], "hii_75": [0.2, 1.2, 21.1, 8.1, 58.5, 64.4] }
+  }
+}
