@@ -211,6 +211,9 @@ export class Tapping {
   private readonly half = val(1);
   /** 0 to 1: how much of the movement is left out. */
   private stillness: number | null = null;
+  /** 0 to 1: how far the eye is from the first place to the last. Eased, or a lit place would jump as Andromeda
+   *  is bought. */
+  private close = 0;
   private levels: Levels = {};
   private clock = 0;
   private sinceLeft = Infinity;
@@ -290,6 +293,7 @@ export class Tapping {
     motes.step(dt);
     this.stillness = this.stillness === null ? +still : THREE.MathUtils.clamp(this.stillness + (still ? dt : -dt) / STOPS, 0, 1);
     this.drawn.show(this.stillness, wishes);
+    this.close += (+((this.levels.Andromeda ?? 0) > 0) - this.close) * Math.min(1, 2 * dt);
     if (this.waiting && this.sinceLeft >= this.gap) this.answered(this.waiting, lens);
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.clock) this.later.splice(i, 1)[0].go(lens);
     this.sinceLook += dt;
@@ -513,8 +517,8 @@ export class Tapping {
 
   /** Of the light touched places had before there were motes. */
   private get strength(): { place: number; middle: number } {
-    const { old, bright } = tapWishes[6], { far, near } = PLACE_LIGHT;
-    return old ? { place: 1, middle: 1 } : { place: ((this.levels.Andromeda ?? 0) > 0 ? near : far) * bright, middle: Math.min(1, MIDDLE_LIGHT * bright) };
+    const { old, bright } = tapWishes[6];
+    return old ? { place: 1, middle: 1 } : { place: THREE.MathUtils.lerp(PLACE_LIGHT.far, PLACE_LIGHT.near, this.close) * bright, middle: Math.min(1, MIDDLE_LIGHT * bright) };
   }
 
   private showSmall(which: number, one: One): void {
