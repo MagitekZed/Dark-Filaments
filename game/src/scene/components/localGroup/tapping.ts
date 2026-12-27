@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { Bucket, Handful, handOf, type Sent } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
 import { between } from '../../feedback/mote';
-import { tapWishes } from '../../feedback/tapWishes';
+import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
 import type { Axes } from '../../feedback/throws';
 import { HELD, lit, slotFor, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
 import type { TapLight } from '../galaxy/tap';
@@ -197,7 +197,7 @@ export class Tapping {
   private readonly later: Array<{ at: number; go: (lens: Lens) => void }> = [];
   /** What the others will answer when it is time. */
   private waiting: ((lens: Lens) => void) | null = null;
-  readonly motes = new Handful(SLOTS, FULLY_LIT);
+  readonly motes = new Handful(SLOTS * AT_MOST, FULLY_LIT);
   private readonly bucket = new Bucket();
   /** The motes, as they are drawn. */
   readonly drawn;
@@ -247,7 +247,7 @@ export class Tapping {
     } else {
       const { camera, width, height } = lens, hand = handOf(finger, width, height);
       const { motes, goal, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
-      for (const mote of motes) if (this.motes.alive < OWN_SLOTS) this.sends(mote);
+      for (const mote of motes) if (this.motes.alive < OWN_SLOTS * timesAsMany(wishes)) this.sends(mote);
       // They are not ours: nobody answers them.
       if (stranger) return touched;
       const place = this.lights(touched);
@@ -277,13 +277,13 @@ export class Tapping {
   }
 
   step(dt: number, lens: Lens): void {
-    const { still, motes, bucket } = this, { many, bright } = tapWishes[6];
+    const { still, motes, bucket } = this, wishes = tapWishes[6];
     this.clock += dt;
     this.sinceLeft += dt;
-    bucket.step(dt, REFILL * many, this.handful);
+    bucket.step(dt, REFILL * wishes.many, this.handful);
     motes.step(dt);
     this.stillness = this.stillness === null ? +still : THREE.MathUtils.clamp(this.stillness + (still ? dt : -dt) / STOPS, 0, 1);
-    this.drawn.show(this.stillness, bright);
+    this.drawn.show(this.stillness, wishes);
     if (this.waiting && this.sinceLeft >= this.gap) this.answered(this.waiting, lens);
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.clock) this.later.splice(i, 1)[0].go(lens);
     this.sinceLook += dt;

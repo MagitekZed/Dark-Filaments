@@ -14,7 +14,7 @@ import type { PullEvent } from '../../feedback/pullEvents';
 import { Bucket, Handful, handOf } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
 import { between } from '../../feedback/mote';
-import { tapWishes } from '../../feedback/tapWishes';
+import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
 import { HELD, least, lit, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
 import { GALAXY_SPIN_RATE, GALAXY_VIEW_TILT } from '../../sceneParams';
 import { ARM_HOME, globularAt, inGalaxy, SGR_B2 } from '../arm/armMath';
@@ -91,7 +91,7 @@ const THERE: Record<string, (look: PartFrame['look'], light: number) => boolean>
 
 export function createTap(shared: Shared, parts: readonly Part[]): Tap {
   const waves = new DiscWaves(shared.uWave.value), answers = new DiscAnswers(), uAnswers = { value: 0 };
-  const motes = new Handful(SLOTS, FULLY_LIT), bucket = new Bucket(), drawn = createHandfulMesh(motes, shared, 'uOutside', 'uniform float uOutside;');
+  const motes = new Handful(SLOTS * AT_MOST, FULLY_LIT), bucket = new Bucket(), drawn = createHandfulMesh(motes, shared, 'uOutside', 'uniform float uOutside;');
   drawn.mesh.renderOrder = ORDER.tap;
   /** 0 to 1: how much of the movement is left out. */
   let stillness: number | null = null;
@@ -162,7 +162,7 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
   }
 
   function show(): void {
-    drawn.show(stillness ?? 0, tapWishes[5].bright);
+    drawn.show(stillness ?? 0, tapWishes[5]);
   }
 
   const uniforms = { uWave: shared.uWave, uWaveFront: shared.uWaveFront, uWaveMost: shared.uWaveMost, uPlace: { value: answers.places }, uAnswers };
@@ -213,7 +213,7 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
         // The disc turns under what stands in the sky.
         if (stands) mote.land.applyAxisAngle(up, -GALAXY_SPIN_RATE * mote.seconds);
         // With less movement only the stars come up, one after the other.
-        motes.send(still ? { ...mote, seconds: between(0.3, 1), wait: 0 } : mote);
+        if (motes.alive < SLOTS * timesAsMany(wishes)) motes.send(still ? { ...mote, seconds: between(0.3, 1), wait: 0 } : mote);
       }
     },
     update(frame) {

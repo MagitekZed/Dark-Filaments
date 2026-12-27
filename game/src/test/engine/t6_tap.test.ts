@@ -164,6 +164,15 @@ describe('the handful in T6', () => {
     expect(now).toMatchObject({ own: 12, theirs: 12, front: 0 });
     expect(tapped({ many: 2 })).toMatchObject({ own: 24, theirs: 24 });
     expect(tapped({ many: 0.3 })).toMatchObject({ own: 4, theirs: 12 });
+    // At their ends there is room for all of it, tap after tap.
+    Object.assign(tapWishes[6], RECOMMENDED, { many: 2, long: 2, others: 2 });
+    t6.clear();
+    for (let i = 0; i < 10; i++) {
+      const before = motes.sent;
+      tapping.touch(x, y, true, t6.lens);
+      expect(motes.sent - before).toBe(24 + 24);
+      t6.step(1);
+    }
     expect(tapped({ others: 2 }).later).toBeGreaterThan(1.7 * now.later);
     expect(tapped({ wave: 0.2 }).front).toBeCloseTo(0.6);
     expect(tapped({ old: true })).toMatchObject({ own: 0, theirs: 0, front: 1 });

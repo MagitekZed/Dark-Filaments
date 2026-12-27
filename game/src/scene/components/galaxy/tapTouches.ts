@@ -238,7 +238,7 @@ export class DiscAnswers {
   /** Lights a place. Returns its slot if it was dark before. */
   private hold(kind: number, x: number, z: number): number | null {
     const { slot, fresh } = slotFor(this.placeLit, (i) => (this.places[i].w === kind ? Math.hypot(this.places[i].x - x, this.places[i].y - z) : 50 + i), SAME[kind], busy);
-    // All are taken by others: they go on, and the wave alone answers.
+    // All are taken by others: they go on, and only the motes answer.
     if (!fresh && this.places[slot].w !== kind) return null;
     if (fresh) this.places[slot].set(x, z, 0, kind);
     hold(this.placeLit[slot]);

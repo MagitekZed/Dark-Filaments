@@ -19,3 +19,8 @@ export interface Wishes {
 
 export const RECOMMENDED: Readonly<Wishes> = { many: 1, large: 1, far: 1, long: 1, bright: 1, wave: 0, others: 1, old: false };
 export const tapWishes: Record<5 | 6, Wishes> = { 5: { ...RECOMMENDED }, 6: { ...RECOMMENDED } };
+
+/** If more motes are wished for, or slower ones, there has to be room for so many times as many at once: with
+ *  the sliders at their ends and two taps a second, for AT_MOST times. */
+export const AT_MOST = 2;
+export const timesAsMany = ({ many, long, others }: Wishes): number => Math.min(AT_MOST, Math.max(1, many * Math.max(long, others)));
