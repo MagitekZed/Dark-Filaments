@@ -10,7 +10,8 @@ The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two d
 
 ## Changelog
 
-- **0.13 (current)** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
+- **0.14 (current)** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
+- **0.13** — 2026-12-26: T6's picture and tap as built (§3, Tier 6), and how full it is, as the owner decided that day (§2). A list that slides to new cards (§6), and what a line must not cover (§7).
 - **0.12** — 2026-12-26: the two moves of T6 as built (§3, Tier 6).
 - **0.11** — 2026-12-26: a line in two breaths, and what the screen does during the two moves of T6 (§5, §6, §7, §11, §12).
 - **0.10** — 2026-12-25: T6 points to its new plan.
@@ -53,7 +54,7 @@ The game draws everything itself, with its own shaders, without photos or painte
 - **T6, the high point,** is more colorful than T4 and in the end a little brighter: two great galaxies with dark between them, not a picture that fills every corner. No single color is saved for it.
 - **From T7 on** the picture empties and its color goes, until T11 is almost all black. In which order the colors leave is an [open point](open-points-t6-to-t11.md).
 
-**Light.** The sun of T1 is the brightest single thing in the game, and its glow never hides what stands next to it. T6 may have more light in all, but not one brighter thing.
+**Light.** The sun of T1 is the brightest single thing in the game, and its glow never hides what stands next to it. T6 may have more light in all, but not one brighter thing: the middle of Andromeda is held back until a patch of it, up to the size of the sun's own disc, is about as bright as the same patch of the finished sun is on average, and darker than that in its bright moments, tapped or not. Beyond that size it has more light, because it is larger. (Single stars over the arm of T4 are a little brighter still, each only a few pixels wide.)
 
 This is the visual side of the course of the game. Sight thins on the same curve as sound.
 
@@ -306,7 +307,7 @@ This is where the title clicks open. The player *is* a dark filament, and the sc
 **With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot.
 
 - Fast tapping moves nothing further than one tap does, and never turns the picture white or fogs the dark. Many taps at once share their light, and no answer is cut off.
-- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4 and none in T5. The limit is 25. When ten places in T5 are tapped at once, thirty times a second, up to 0.6 percent of the picture turns white for moments; the aim was 0.5.
+- No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4, and none in T5 and T6. The limit is 25. In T6 no spot does so more than twice a second, in both views, wide and on a phone, wherever and however fast one taps, with less movement too. When ten places in T5 are tapped at once, thirty times a second, up to 0.6 percent of the picture turns white for moments; the aim was 0.5.
 - With less movement set, taps are answered with light alone: what was touched lights up, and no mote travels.
 
 **The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. T1 to T5 are built (§3). For the later tiers the review proposed to measure a tap by how far its light reaches. That is settled together with T6 to T11:
@@ -376,7 +377,7 @@ Afterwards the menu is back as it was, and sells nothing to someone who is still
 
 ### The upgrade menu
 - **Shape:** a low list on a phone, 30 percent of the height. In a window wider than high, a phone held sideways included, a column at the right, 300 to 380 px wide. It has no box and no edge: the dark behind the cards thins out into the sky.
-- **On a phone the picture makes room.** It moves into the free part above the list within 0.7 seconds, and gets smaller only if what must stay in view would not fit. T4 keeps its upper left corner. What stands at the bottom edge of the screen moves up with it.
+- **On a phone the picture makes room.** It moves into the free part above the list within 0.7 seconds, and gets smaller only if what must stay in view would not fit. T4 keeps its upper left corner. In T6 our galaxy stays clear of the word *Upgrades*, on short phones too. What stands at the bottom edge of the screen moves up with it.
 - **On a wide window nothing moves.** The picture goes on under the column, sharp, and is seen through it: the dark is next to nothing where the column begins and grows toward the right, to about 60 percent. It is pure black, so that nothing of it shows over a black sky. Every word has a soft dark of its own, so that it can be read over T4's arm with everything bought. A thing that stands behind the column when it is bought, or comes there as the view turns, stays where it is and shows through.
 - **What the column would cover steps beside it:** the settings wheel and the long number. The progress line runs on across the whole window, and *Upgrades* and *Consolidate* stay in the middle. In a window so narrow that they would run into the column, under about 850 px, they go aside together, as far as they must. Under 1200 px the number stands above *Upgrades*, and on a phone held sideways under the wheel. On a small phone held sideways the mass and the rates are smaller, too.
 - **Buying:** one tap, one level. No question first, no holding, no "buy many". What is bought appears at once in the scene, with its line, while the menu stays open.
@@ -384,8 +385,8 @@ Afterwards the menu is back as it was, and sells nothing to someone who is still
 - ***Upgrades* opens and closes it.** On a keyboard Escape closes it too. It never closes by itself; only a tier-up closes it, so that the camera move can be seen in the whole window. If it is opened again during the move, the picture of a phone makes room for it then too.
 - **At its top** stands the name of the place, *Dwarf Spheroidal* for example, as one small, plain line that scrolls away with the cards. It stands nowhere else.
 - **A card** shows four things: name, level and cost in one row, one factual sentence below. Where they do not fit, level and cost go under the name together. No advice, no calculations, no sorting. The order is the author's. Cards within reach have one quiet warm tone, the same for all.
-- **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
-- **In T6 the list grows** in four steps ([gameplay-design.md](gameplay-design.md) §3). A new card fades in at its place, a moment after the last tap in the menu. If its name and price would be out of sight, the list slides just far enough to show them. (The owner said yes to the sliding on 2026-12-26.)
+- **Finished cards** shrink to one row, the name and *Owned* or *Maxed*, also where a long name leaves little room, and keep their place. They do so a moment after the last tap in the menu. While cards move, a tap counts only for a card that was under it before.
+- **In T6 the list grows** in four steps ([gameplay-design.md](gameplay-design.md) §3). A new card fades in at its place, a moment after the last tap in the menu. If its name and price would be out of sight, the list slides just far enough to show them. (The owner said yes to the sliding on 2026-12-26.) With less movement nothing slides: what has moved comes up from dim where it is now, in half a second.
 - Only the upgrades of the current tier are in it. What was not bought before a tier-up is gone for good.
 
 ### Something new within reach
@@ -446,9 +447,9 @@ Not a stroke. Not a box. **A soft dark glow** beneath the text, inverted bloom. 
 
 **It goes more slowly than it came.** The text does not snap away; it *dissolves*, the same way the structures it describes dissolve. That takes four seconds, and the next line waits a little more than one.
 
-**Lines stand still.** Only the small word at a tap drifts. A line moves only if the window changes or the menu opens or closes while it is there: on a phone with the picture, on a wide window only to get out of the way of the column and of what steps beside it.
+**Lines stand still.** Only the small word at a tap drifts. A line moves only if the window changes or the menu opens or closes while it is there: on a phone with the picture, on a wide window only to get out of the way of the column and of what steps beside it. If a phone is turned while a line is read, the picture is another one at once, and the line stands at its new place at once, too, without sliding there.
 
-**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one. In the last view of T6 no line covers our galaxy, which is so small there that it would be gone. Beside the numbers at the top a line keeps 40 px away, or its rows would read on from them. The lines of the two moves in T6 have places made for them, because their pictures are always the same.
+**Where a line stands** is worked out as it begins: beside its thing, and off the places the thing will come to in the next twelve seconds of the turning view. It keeps clear of the numbers, the menu and *Consolidate*, and of the bright middle of the picture if it can. If its thing is behind the column of upgrades, it stands as near as it can beside the column, never under it. A line about nothing in particular stands in the upper third. On a phone with the menu open there is little room; there a line can stand farther from its thing, or over the edge of a large one. In T6 a line keeps off our galaxy, which is so small that it would be gone, off the bright middles of the two others, and off the small galaxies that were bought. Where there is no room for all of that it lies over the disc of a large one: so it is on a phone held sideways with the column open. (Only on the smallest phones, 360 px wide and less, a long line can still reach over part of ours.) Beside the numbers at the top a line keeps 40 px away, or its rows would read on from them. The lines of the two moves in T6 have places made for them, because their pictures are always the same.
 
 ### Kinds of lines
 

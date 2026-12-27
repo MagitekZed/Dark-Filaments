@@ -38,7 +38,8 @@ export const TIER_SCENES: Record<number, TierScene> = {
 
 // Slow one-time setup for a tier's scene, in small steps. CosmicCanvas runs a
 // tier's steps in idle moments while the player is still in the tier before, so
-// the tier-up itself has nothing left to build.
+// the tier-up itself has nothing left to build. A visit runs those of its first
+// scene before it opens. What is there already costs nothing.
 function* oneByOne(steps: ReadonlyArray<() => unknown>): Generator<void> {
   for (const step of steps) {
     step();
@@ -48,7 +49,11 @@ function* oneByOne(steps: ReadonlyArray<() => unknown>): Generator<void> {
 const PREWARM: Record<number, () => Generator<void>> = {
   4: () => oneByOne(armPrewarm),
   5: () => oneByOne(galaxyPrewarm),
-  6: groupPrewarm,
+  // Our galaxy is in it, as T5 left it.
+  6: function* () {
+    yield* oneByOne(galaxyPrewarm);
+    yield* groupPrewarm();
+  },
 };
 
 /** Each next() does one step. */

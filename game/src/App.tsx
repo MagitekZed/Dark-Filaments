@@ -23,12 +23,12 @@
 // the scene fires a CLICK + a pull particle (wired in CosmicCanvas); the chrome
 // root is pointer-events:none so taps fall through except on interactive chrome.
 //
-// DEV ROUTE (G6, LOAD-BEARING): DevRoute is mounted ONLY behind the static
-// `import.meta.env.DEV` guard. That static condition is what lets Vite/Rollup
-// dead-code-eliminate the entire dev/ subtree (DevRoute + the five tools +
-// devActions) from the production bundle — dev tooling never reaches the
-// player-facing build. The grep-the-bundle check in G6 confirms zero dev
-// strings survive in dist/.
+// DEV ROUTE (G6, LOAD-BEARING): DevRoute is mounted ONLY behind a static condition,
+// true for the dev server and for the trial build (`npm run build:trial`). Vite writes
+// both values in, and that is what lets it drop the entire dev/ subtree from the normal
+// build — dev tooling never reaches the player-facing one. Written out here and in
+// TierLayer.tsx, because a constant from another file might not be seen through.
+// scripts/bundle-budget.mjs searches dist/ for what must not be there.
 
 import { useLayoutEffect, useState } from 'react';
 import { CosmicCanvas } from './scene/CosmicCanvas';
@@ -74,7 +74,7 @@ export default function App() {
       ) : (
         <GameChrome begins={begins} />
       )}
-      {import.meta.env.DEV && <DevRoute />}
+      {(import.meta.env.DEV || import.meta.env.MODE === 'trial') && <DevRoute />}
     </>
   );
 }

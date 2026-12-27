@@ -30,7 +30,11 @@ const SUN_GLSL = /* glsl */`
   }
 `
 
+// How often the noise is laid over itself is told by a uniform, though it never changes: with a number
+// there Direct3D writes all of it out, a hundred times over in this shader, and takes seconds for it.
+const OCTAVES = { value: 9 }
 const NOISE_GLSL = /* glsl */`
+  uniform int uOctaves;
   float hash(vec3 p) {
     p = fract(p * 0.3183099 + 0.1);
     p *= 17.0;
@@ -48,7 +52,7 @@ const NOISE_GLSL = /* glsl */`
   }
   float fbm(vec3 x) {
     float v = 0.0; float a = 0.5;
-    for (int i = 0; i < 9; i++) { v += a * noise(x); x *= 2.0; a *= 0.5; }
+    for (int i = 0; i < uOctaves; i++) { v += a * noise(x); x *= 2.0; a *= 0.5; }
     return v;
   }
 `
@@ -414,6 +418,7 @@ export function Planet({
     uAurora:            { value: new THREE.Color(aurora).multiplyScalar(AURORA_LIGHT) },
     uLight:             FRAME.uLight,
     uUnit:              { value: scale },
+    uOctaves:           OCTAVES,
     uTime:              { value: 0 },
     uPlanetType:        { value: planetType === 'gas' ? 1 : 0 },
     uColorA:            { value: new THREE.Color(colorA) },

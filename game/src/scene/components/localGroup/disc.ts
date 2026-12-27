@@ -2,6 +2,7 @@
 // look of it: discShaders.ts.
 
 import * as THREE from 'three';
+import { flatRound } from '../flatRound';
 import * as G from '../galaxy/galaxyShaders';
 import { cotOf, EDGE, shiftOf, type DiscPoints, type DiscSpec, type Pink } from './discPoints';
 import { BLOBS, FS_CORE, FS_DUST, FS_LIGHT, FS_LINE, FS_THREAD, FS_VEIL, VS_CORE, VS_DOT, VS_UPRIGHT } from './discShaders';
@@ -12,8 +13,8 @@ import { discTap, type DiscTap } from './tapLight';
 /** A galaxy as it is drawn, in its own frame: EDGE units from its middle to where its light ends. */
 export interface Drawn {
   group: THREE.Group;
-  /** Its light as a whole. */
-  gain(k: number): void;
+  /** Its light as a whole. `wide`: 0 on a tall window, 1 on a wide one. */
+  gain(k: number, wide: number): void;
   /** 0: pale, as a short photograph shows it. 1: all of it. */
   open(k: number): void;
   /** On which side of the disc the eye is, and how far from its plane: 0 on its edge, 1 straight above. */
@@ -38,7 +39,7 @@ const EARLY_STARS = 0.35;
 
 export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pinks }: DiscPoints, shared: Shared): Drawn {
   const group = new THREE.Group(), tap = discTap(), { uNoise, uStill } = shared;
-  const uOpen = val(1), uVeil = val(0), uClosed = val(0), uHalfH = val(1), uGain = val(1);
+  const uOpen = val(1), uVeil = val(0), uClosed = val(0), uHalfH = val(1), uGain = val(1), uMost = val(1e3);
   const turns: Array<[THREE.Object3D, readonly [number, number]]> = [];
   const add = (object: THREE.Mesh | THREE.Points, turn: readonly [number, number]) => {
     put(group, object, turn[0]);
@@ -48,7 +49,8 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
   group.name = s.name;
 
   // ── the disc: its light, its dust, and what it hides ──
-  const plane = new THREE.PlaneGeometry(EDGE * 2.3, EDGE * 2.3).rotateX(-Math.PI / 2), { arms, floc, stars } = s;
+  // As far out as each reaches in its shader.
+  const lit = flatRound(1.12 * EDGE), dusty = flatRound(EDGE), { arms, floc, stars } = s;
   const shape = {
     uNoise, uStill, uOpen, uShift: val(new THREE.Vector2(...shiftOf(s))), uLoose: val(s.loose), uCalm: val(s.calm ?? 0.08),
     uRing: val([0, 1, 2].map((i) => {
@@ -61,14 +63,14 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
     ...tap,
   };
   const uInner = val(rgb(s.inner)), uYoung = val(rgb(s.young));
-  add(new THREE.Mesh(plane, paint(G.VS_PLANE, FS_LIGHT, {
+  add(new THREE.Mesh(lit, paint(G.VS_PLANE, FS_LIGHT, {
     ...shape, uGain, uInner, uYoung, uOuter: val(rgb(s.outer)), uSplit: val(new THREE.Vector2(...s.split)), uLop: val(new THREE.Vector2(...s.lop)),
     uDisc: val(new THREE.Vector4(s.fall, s.ragged, s.disc, 0)), uStreaks: val(s.streaks ?? 1), uYield: val(s.yields ?? 0), uYieldTo: val(s.yieldsTo ?? 20), uKeep: val(s.keeps ?? 0),
   })), TURN.light);
-  add(new THREE.Mesh(plane, paint(G.VS_PLANE, FS_DUST, { ...shape, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)) }, { dust: true })), TURN.dust);
+  add(new THREE.Mesh(dusty, paint(G.VS_PLANE, FS_DUST, { ...shape, uDust: val(new THREE.Vector3(s.dust.arm, s.dust.ring, s.dust.web)) }, { dust: true })), TURN.dust);
   const upright: THREE.Object3D[] = [];
   if (s.veil) {
-    add(new THREE.Mesh(plane, paint(G.VS_PLANE, FS_VEIL, { uVeil }, { dust: true })), TURN.veil);
+    add(new THREE.Mesh(dusty, paint(G.VS_PLANE, FS_VEIL, { uVeil }, { dust: true })), TURN.veil);
     const standing = new THREE.PlaneGeometry(1, 1);
     upright.push(
       add(new THREE.Mesh(standing, paint(VS_UPRIGHT, FS_LINE, { uNoise, uClosed, uGain, uInner, uYoung })), TURN.line),
@@ -83,7 +85,7 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
   const box = new THREE.BoxGeometry(2 * far, 2 * high, 2 * far);
   // Drawn from inside it, too.
   for (const side of [0, 1]) {
-    add(new THREE.Mesh(box, paint(VS_CORE, FS_CORE, { ...blobs, uGain, uOpen, uMost: val(s.most ?? 1e3), uTapHow: tap.uTapHow }, { defines: { SIDE: side }, side: THREE.BackSide })), side ? TURN.coreBefore : TURN.coreBehind);
+    add(new THREE.Mesh(box, paint(VS_CORE, FS_CORE, { ...blobs, uBlobs: val(s.blobs.length), uGain, uOpen, uMost, uTapHow: tap.uTapHow }, { defines: { SIDE: side }, side: THREE.BackSide })), side ? TURN.coreBefore : TURN.coreBehind);
   }
 
   // ── the grain ──
@@ -112,8 +114,9 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
   light();
   return {
     group, tap, pinks, spec: s,
-    gain(k) {
+    gain(k, wide) {
       all = k;
+      if (s.most) uMost.value = THREE.MathUtils.lerp(...s.most, wide);
       light();
     },
     open(k) {

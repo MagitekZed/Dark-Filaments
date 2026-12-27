@@ -1,7 +1,7 @@
 // localGroup/hydrogen.ts — Local Group Coupling: the clouds of hydrogen between Andromeda and
 // Triangulum, one for each level. Nine small torn ones in a loose row, found in radio light at 21 cm
-// (Wolfe et al. 2013). Not a bridge. They have T4's pale blue-grey of a cloud without stars. Each opens
-// from nothing.
+// (Wolfe et al. 2016, arXiv 1507.05237). Not a bridge. They have T4's pale blue-grey of a cloud without
+// stars. Each opens from nothing.
 
 import * as THREE from 'three';
 import { paint, put, quads, rgb, val } from './paint';
@@ -20,9 +20,10 @@ interface Wisp {
 }
 const LIGHT = 0.155;
 /** How far along the way from Andromeda to Triangulum, how far beside it and above it (units), size, how
- *  round, how it is turned, and how much brighter. Along the true line, most of them in its nearer half;
- *  where each one stands beside it is chosen, so that none hides behind a disc. The first ones stand in
- *  free sky in the first view, or nobody would see what the first levels bring. */
+ *  round, how it is turned, and how much brighter. The real nine lie near the middle of the way, 0.40 to
+ *  0.56 of it as we see it. Here five do, and four stand nearer to Triangulum. That, and where each one stands
+ *  beside the line, is chosen, so that none hides behind a disc. The first ones stand in free sky in the
+ *  first view, or nobody would see what the first levels bring. */
 const PLACED: ReadonlyArray<readonly [along: number, beside: number, above: number, size: number, ratio: number, turn: number, more?: number]> = [
   [0.8, -2, -0.25, 1.4, 0.5, 1.4, 2.3], [0.74, 1.74, -0.16, 1.6, 0.5, 0.5], [0.74, 4.1, -0.74, 1.6, 0.55, 0.2, 2.2],
   [0.74, -3.82, 0.3, 1.5, 0.5, 2.6], [0.5, -0.24, -3.41, 1.7, 0.5, 1.1, 2.1], [0.5, -2.43, -2.96, 1.45, 0.55, 1.9],

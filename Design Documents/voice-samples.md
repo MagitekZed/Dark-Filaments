@@ -10,7 +10,7 @@ The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md)
 
 ## Changelog
 
-- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own.
+- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third").
 - **0.11** — 2026-12-25: T6's old arrival line points to the new proposals.
 - **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
 - **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
@@ -525,7 +525,7 @@ T6's arrival line, purchase lines, card texts and quiet lines are in the game. T
 **What has to stay true:**
 - The lines of Local Group Coupling, Circumgalactic Medium, Classical Novae, Magellanic Clouds and Dwarf Galaxies are said while "we" is our galaxy. Andromeda's card waits until they have been read, so any of their options may take that for granted.
 - Triangulum, NGC 604, Tidal Streams and Council of Giants always speak after Andromeda: there "we" is all of them. The Magellanic Stream can come before or after, so its line must be true both times.
-- "Probably" on the Magellanic Clouds and the "if" on the Circumgalactic Medium have to stay: neither is settled.
+- "Probably" on the Magellanic Clouds and the "if" on the Circumgalactic Medium have to stay: neither is settled. "As a pair" has to stay, too: the Small Cloud by itself is still coming nearer.
 - Dwarf Galaxies 1 says "like this one" of NGC 147, its first level. Magellanic Stream 1 speaks of the Bridge, its first level; if the Stream itself should come first, take 2.
 
 **What does not go together:**

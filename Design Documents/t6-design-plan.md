@@ -1,6 +1,6 @@
 # Tier 6: Local Group, the high point
 
-> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, but the tier stays closed to normal play. A test on a real phone, the science glossary and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
+> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, but the tier stays closed to normal play. A test on a real phone and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
 
 The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an exception, §13 says so.
 
@@ -43,13 +43,23 @@ Measured the same way for all, a wide window / a phone. The higher, the brighter
 |---|---|---|---|---|
 | T5 finished | 27 / 24 | 0.2 / 0.2 % | 56 / 62 % | 24 / 24 |
 | T4 finished, the middle of its swing | 74 / 80 (72 to 78 / 77 to 83) | 2.8 / 1.5 % | 1 / 1 % | 23 / 25 |
-| Beside Andromeda, nothing bought | 51 / 58 | 0.3 / 0.3 % | 46 / 40 % | 19 / 20 |
-| Beside Andromeda, before it is bought | 66 / 73 | 0.3 / 0.3 % | 3 / 3 % | 30 / 30 |
-| Just crossed, Triangulum still pale | 62 / 67 | 1.6 / 1.5 % | 12 / 4 % | 33 / 31 |
-| **The end, only what is needed** | **75 / 82** | 2.0 / 1.7 % | 11 / 3 % | **34 / 32** |
-| The end, everything | 78 / 86 | 2.3 / 1.9 % | 11 / 3 % | 33 / 31 |
+| Beside Andromeda, nothing bought | 52 / 59 | 0.3 / 0.3 % | 45 / 38 % | 19 / 20 |
+| Beside Andromeda, before it is bought | 67 / 74 | 0.3 / 0.3 % | 3 / 3 % | 30 / 29 |
+| Just crossed, Triangulum still pale | 61 / 65 | 1.1 / 1.4 % | 12 / 6 % | 34 / 32 |
+| **The end, only what is needed** | **76 / 82** | 1.7 / 1.6 % | 11 / 4 % | **34 / 34** |
+| The end, everything | 78 / 85 | 1.9 / 1.8 % | 11 / 4 % | 33 / 32 |
 
 **What this says plainly.** In color T6 passes T4 well before the crossing. In light it passes T4 only at the end, and only by a point or two. Beside Andromeda it stays darker than T4 on both shapes: by about a third on arrival, by a little just before the crossing. Just after the crossing there is a little less light than before it, until Triangulum is bought. And it is never as full: T4 reaches every corner, T6 is two great discs with dark between them. The rule asks for fuller, brighter and more colorful, so this needs the owner's yes (§13).
+
+**Andromeda's middle and the sun of T1.** The sun has to stay the brightest single thing in the game. Compared patch by patch on 2026-12-26 the middle of Andromeda was brighter on a wide window, by up to a tenth. It is held back now, and its disc has a little more light instead, so that the sums above hold. Brightness of the brightest patch in the last view, 1 is pure white; the sun of the finished T1 on average, and in its brightest moment:
+
+| Patch, px | Andromeda, 1920 px / phone | The sun, 1920 px / phone | At its brightest |
+|---|---|---|---|
+| 6 | 0.92 / 0.92 | 0.92 / 0.93 | 0.96 / 0.97 |
+| 24 | 0.90 / 0.87 | 0.87 / 0.88 | 0.92 / 0.92 |
+| 48, about the sun's own disc | 0.84 / 0.81 | 0.83 / 0.83 | 0.89 / 0.90 |
+
+Tapped, both get brighter, and the sun stays ahead. In larger patches Andromeda has more light, because its middle is larger than the sun.
 
 ### How the things look
 
@@ -96,7 +106,7 @@ Nothing in the game says what a card waits for. Whoever never buys one of the fi
 
 **The eight small galaxies:** NGC 147 first, because it stands in free sky in the first view and shows best what the line says; then from us toward Andromeda: Antlia II, Fornax, Cassiopeia II, NGC 185, Andromeda IX, Andromeda XXII, Messier 32.
 
-**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes. Four well-known ones fall outside it, and the Western Shelf lies over Andromeda's gold, where nobody could see it. *Stream B* stands in its place since the first check of the game. It is real and large, but its edge is hard to tell: only its two ends, its width and its color are published.
+**The nine streams,** the Giant Stellar Stream last, because it is the brightest and the dearest thing of the tier: Stream D, the richer part of Stream C, Eastern Shelf, Stream B, Triangulum Stream, North-East Structure, the poorer part of Stream C, Stream A, Giant Stellar Stream. Fine gold stars on black, almost without a glow of their own; a faint glow of gold turns to brown smoke. The nine are those that can be seen in the last view on both shapes. Four well-known ones fall outside it, and the Western Shelf lies over Andromeda's gold, where nobody could see it. *Stream B* stands in its place since the first check of the game. It is real and large, but its edge is hard to tell: only its two ends, its middle, its width and its color are published. Two of the nine are not small galaxies drawn out: the Triangulum Stream is made of Triangulum's own stars, the North-East Structure most probably of Andromeda's (§12).
 
 **Names that go.** *Galactic Cluster* is an old word for an open star cluster. *Velocity Dispersion* is already used in T3. The number *fifty-four galaxies* is out of date: about 130 are known.
 
@@ -213,11 +223,11 @@ All texts with their options and sources are in the page made for the owner and 
 | **Local Group Coupling** | *Light from nearly every other galaxy reaches us redder than it set out. Andromeda's reaches us a little bluer. Behind its light, Andromeda is coming, too.* | Gravitational interaction binding the Milky Way, Andromeda, and more than a hundred smaller galaxies into one group. |
 | **Circumgalactic Medium** | *Andromeda's gas reaches out more than half the distance between us, beyond the farthest of its known stars. If ours reaches as far, we have been touching it all this time.* | Diffuse gas surrounding a galaxy far beyond its disk, detected around Andromeda out to nearly two million light-years. |
 | **Classical Novae** | *About once a week, a star in Andromeda flares up and fades again. It happens in us nearly as often, but our own dust hides much of it. We see Andromeda's better than our own.* | Eruptions on white dwarfs, caused by the fusion of hydrogen drawn from a close companion star. |
-| **Magellanic Clouds** | *The two Clouds came nearest to us less than a hundred million years ago, probably for the first time. We thought they had always been with us.* | Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group. |
+| **Magellanic Clouds** | *As a pair, the two Clouds came nearest to us less than a hundred million years ago, probably for the first time. We thought they had always been with us.* | Two irregular galaxies near the Milky Way, the larger containing the Tarantula Nebula, the most luminous star-forming region of the Local Group. |
 | **Dwarf Galaxies** | *Most galaxies are small, like this one. Every large one was, once. So were we.* | Galaxies of about a thousand to several billion stars, by number the most common type. |
 | **Magellanic Stream** | *The two Clouds passed through each other, and this gas was left between them. Some of our young stars began in it, and have never been in either Cloud.* | Gas drawn out of the Magellanic Clouds, spanning together with its Leading Arm about two hundred degrees of the sky. |
 | **Andromeda** | *There is the galaxy we were. This light left it two and a half million years ago and has crossed all this dark, from us to us. We are the largest thing we have ever been.* | The largest galaxy of the Local Group, a spiral of about a trillion stars, two and a half million light-years from the Milky Way. |
-| **Triangulum** | *More than a third of Triangulum's disk is still gas, and new stars are beginning all through it. It is as old as the rest of us, and its brightest stars are all new.* | The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across. |
+| **Triangulum** | *About a third of Triangulum's disk is still gas, and new stars are beginning all through it. It is as old as the rest of us, and its brightest stars are all new.* | The third-largest galaxy of the Local Group, a spiral without a central bulge, about sixty thousand light-years across. |
 | **NGC 604** | *Around the star we began as, this gas would have stayed dark. Here, more than two hundred young stars light it, all thirteen hundred light-years of it.* | An HII region in the Triangulum Galaxy, about thirteen hundred light-years across, ionized by more than two hundred massive stars. |
 | **Tidal Streams** | *Streams like this were small galaxies. Even Andromeda's brightest is about a thousand times fainter than the darkest night sky, and each was found star by star. Nothing here is too faint to belong to us.* | Stars stripped from smaller galaxies by the tides of a larger one, strung out along their former orbits. |
 | **Council of Giants** | *The next large galaxies are about twelve million light-years away. They stand in a ring around us, and none of them is ours. From there, we are two bright spirals, close together.* | Large galaxies arranged in a ring around the Local Group, at a radius of about twelve million light-years. |
@@ -296,7 +306,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - Our galaxy as each player left it in T5, with its bent light and its hot halo, small. The trial always shows it complete and lets those two fade.
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.
 - **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5 on the computer it was made on. If a phone is too slow, only the sharpness goes down; nothing is left out.
-- Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. This was not measured.
+- Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. (Measured and held back on 2026-12-26, §2.)
 - The end of the tier: a full line, silence and no button until T7 exists, as in T5 today.
 - The dev panel starts both moves at any time.
 
@@ -319,10 +329,19 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 ## 12. Facts, and how sure they are
 
-- **Checked in December 2026,** each with its source in the text file: the size of the group, Andromeda's approach at about 110 kilometers a second, the gas around Andromeda out to nearly two million light-years, the first visit of the Magellanic Clouds, the ring of large galaxies twelve million light-years out.
-- **Argued:** the mass of the group. Most new work says about 2.5 to 3.3 trillion suns; the method that uses only the fall of Andromeda says about 5. No text names a number.
-- **Papers of December 2026** have not been reviewed yet. The texts use only their size of the group, the speed of Andromeda, and that the two come near for the first time.
-- **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (nobody knows it), and the place of single gas clouds.
+Every line, card text and quiet line and what the picture claims were checked against the newest papers on 2026-12-26. The facts with their sources are in the [science glossary](science-glossary.md): T6, the eight small galaxies, the nine streams, the four giants, and precision risks 7 to 13.
+
+- **Sure:** the size of the group and its more than a hundred members, Andromeda's approach at about 110 kilometers a second, the gas around Andromeda out to nearly two million light-years, novae about once a week, the light and the size of NGC 604, how faint the streams are, and which small galaxy belongs to whom (Andromeda XXII to Triangulum: probably).
+- **Two lines were corrected.** Magellanic Clouds: "As a pair, the two Clouds came nearest to us", because the Small Cloud goes round the Large one and by itself still comes nearer. Triangulum: "About a third" of its disk is gas, not "More than a third"; the best values give 34 to 39 percent, its measurers say a third.
+- **Argued, and worded so that it stays true:** the first visit of the Clouds ("probably"), whether our gas reaches as far as Andromeda's ("if"), and the mass of the group. Most new work says about 2.5 to 3.2 trillion suns; the method that uses only the fall of Andromeda says about 5. No text names a number.
+- **Argued, and worded more firmly than that:** that the two Clouds passed through each other (the leading view; that they came very close is certain), and that Andromeda is the largest of the group (in stars and in size it is, in weight perhaps not).
+- **The ring of giants** was found again in 2024 by another method, but without two of its twelve: Maffei 1 and 2 stand farther off than was thought. None of the four in the picture is touched by that. Whether it is more than chance nobody knows.
+- **Open for the owner: the trillion stars.** The card of Andromeda and the last quiet line use NASA's number. By the weight of Andromeda's stars there are about 270 to 410 billion of them, and hardly 600 billion in the whole group (own calculation).
+- **Open for the owner: the North-East Structure,** the sixth stream. Most now take it for a piece of Andromeda's own disc that was thrown out, while the card says "stripped from smaller galaxies".
+- **Papers of December 2026** have mostly not been reviewed yet. No text rests on one alone.
+- **The streams lie where they are.** Laid over the published map again, all eight that are on it run inside its outlines. Stream B runs between its two published ends; how far away it is nobody has measured. Two studies take it for a part of what the Giant Stellar Stream's galaxy left behind.
+- **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky.
+- **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (hardly known), and how far each cloud of hydrogen stands beside its line.
 
 ---
 
@@ -366,7 +385,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list.
-- How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
+- How far each cloud of hydrogen stands beside its true line is chosen, four of the nine stand nearer to Triangulum than they do (§12), and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does.
 
 **Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
@@ -375,6 +394,8 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).
+- **2026-12-26:** Andromeda's middle no longer outshines the sun of T1; the table in §2 measured again.
 - **2026-12-26:** first check of T6 in the game. Stream B in place of the Western Shelf (§3), the last view on a phone a little lower (§2), a list that slides to new cards (§3), the measured light of taps (§5).
 - **2026-12-26:** the owner said yes to all eight questions in §13. T5's three new numbers are in the game.
 - **2026-12-25:** first version, from three concepts, two comparisons and a trial that can be touched; corrected after three independent readings.

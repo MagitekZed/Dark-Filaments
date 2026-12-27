@@ -12,7 +12,7 @@ import { STAR_SWELL } from '../../sceneParams';
 import { smootherstep } from '../../transitions/nestedMove';
 import { solarNow } from './solarNow';
 import { lightMaterial } from './solarShaders';
-import { CORONA_FRAG, CORONA_VERT, FACE_FRAG, FACE_VERT, FLARES, OWN_FLARES } from './sunShaders';
+import { CORONA_FRAG, CORONA_VERT, FACE_FRAG, FACE_VERT, FLARES, OCTAVES, OWN_FLARES } from './sunShaders';
 import { ANSWERS } from './touches';
 
 const { lerp } = MathUtils;
@@ -64,13 +64,13 @@ export function Sun({ scale, swell, detail }: SunProps) {
     const own = { boil, flares, turned, lit: { value: 0 }, brightness: { value: 0 }, corona: new Color(), rays: { value: 0 } };
     return {
       own,
-      faceMaterial: { vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, uniforms: { uBoil: boil, uLit: own.lit, uBrightness: own.brightness, uFlares: flares } },
-      coronaMaterial: lightMaterial(CORONA_VERT, CORONA_FRAG, { uBoil: boil, uColor: { value: own.corona }, uRays: own.rays, uFlares: turned }),
+      faceMaterial: { vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, uniforms: { uOctaves: OCTAVES, uBoil: boil, uLit: own.lit, uBrightness: own.brightness, uFlares: flares } },
+      coronaMaterial: lightMaterial(CORONA_VERT, CORONA_FRAG, { uOctaves: OCTAVES, uBoil: boil, uColor: { value: own.corona }, uRays: own.rays, uFlares: turned }),
     };
   }, []);
 
-  useFrame(({ clock, gl }) => {
-    const photons = solarNow(clock, gl)?.photons ?? 0;
+  useFrame(({ clock }) => {
+    const photons = solarNow(clock)?.photons ?? 0;
     const flares = !prefersReducedMotion();
     const lit = smootherstep(photons / (flares ? LIGHTING_UP : 1));
     const flare = flares ? Math.exp(-(((photons - LIGHTING_UP * 0.8) / 0.09) ** 2)) : 0;

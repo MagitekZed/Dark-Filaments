@@ -86,8 +86,8 @@ export function OrbitLight({ path, color, width, swell, from, lift, edgeOn, head
     return { own, material: lightMaterial(VERT, LINE_FRAG, own) };
   }, [path, color, width, swell, from]);
 
-  useFrame(({ clock, gl }) => {
-    const now = solarNow(clock, gl);
+  useFrame(({ clock }) => {
+    const now = solarNow(clock);
     drawIfLit(strip.current, now !== null && brightness(now) > 0);
     if (!now) return;
     // Kept small for the GPU: a full turn changes nothing.

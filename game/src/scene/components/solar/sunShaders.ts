@@ -6,7 +6,11 @@ import { SUN_TOUCHES } from './touches';
  *  the corona is drawn. */
 export const OWN_FLARES = 3, FLARES = OWN_FLARES + SUN_TOUCHES, CORONA_REACH = 6;
 
+/** How often noise is laid over itself. It never changes, but with a number in the shader Direct3D writes
+ *  all of it out and takes half a second for the sun alone. Whoever calls fbm() passes it on. */
+export const OCTAVES = { value: 4 };
 export const NOISE_GLSL = /* glsl */ `
+uniform int uOctaves;
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1) * 17.0;
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
@@ -21,7 +25,7 @@ float noise(vec3 x) {
 }
 float fbm(vec3 x) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * noise(x); x *= 2.0; a *= 0.5; }
+  for (int i = 0; i < uOctaves; i++) { v += a * noise(x); x *= 2.0; a *= 0.5; }
   return v;
 }
 `;
@@ -43,7 +47,7 @@ float boil(vec3 x, float t) {
 }
 float boils(vec3 x, float t) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { v += a * boil(x, t); x *= 2.0; a *= 0.5; t *= 1.5; }
+  for (int i = 0; i < uOctaves; i++) { v += a * boil(x, t); x *= 2.0; a *= 0.5; t *= 1.5; }
   return v;
 }
 `;

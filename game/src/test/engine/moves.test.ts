@@ -17,8 +17,10 @@ import { ARRIVAL } from '../../ui/narratorQueue';
 
 const FRAME = 1 / 60, WIDE = 16 / 9, TALL = 412 / 915;
 const ARRIVED = { of: ARRIVAL, level: 6 }, CROSSED = { of: ANDROMEDA_CARD, level: 1 };
-/** A computer that has compiled everything at once. */
-const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, compileAsync: () => Promise.resolve() } as unknown as THREE.WebGLRenderer;
+/** A computer that has compiled everything the second time it is asked. */
+let asked = 0;
+const isReady = () => (asked += 1) % 2 === 0;
+const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, compile: () => new Set([{}]), properties: { get: () => ({ currentProgram: { isReady } }) } } as unknown as THREE.WebGLRenderer;
 const into = {} as THREE.WebGLRenderTarget;
 
 const layer = (tier: number): LayerHandle => ({ tier, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(50, WIDE, 0.1, 6000), taps: { owned: false, view: null } });
@@ -49,13 +51,12 @@ const inT6 = (dt = FRAME) => {
   return moves.inT6(t6, dt);
 };
 /** Until T6 is there. Returns what T5 was seen from last. */
-const tierUp = async () => {
+const tierUp = () => {
   let last = viewOf(t5.camera);
   for (let i = 0; i < 10; i++) {
     const seen = fromT5();
     if (seen.t6) return last;
     last = viewOf(t5.camera);
-    await Promise.resolve();
   }
   throw new Error('never began');
 };
@@ -104,9 +105,8 @@ afterEach(() => {
 });
 
 describe('the arrival from T5', () => {
-  it('lets T5 stand until T6 is ready, and draws T6 unseen before', async () => {
+  it('lets T5 stand until T6 is ready, and draws T6 unseen before', () => {
     expect(fromT5()).toEqual({ t6: false, unseen: false, light: 1, over: 0, rests: false });
-    await Promise.resolve();
     for (let i = 0; i < 2; i++) expect(fromT5()).toEqual({ t6: false, unseen: true, light: 1, over: 0, rests: false });
     expect(useMove.getState().move).toBeNull();
     expect(arrival.at).toBe(0);
@@ -114,8 +114,8 @@ describe('the arrival from T5', () => {
     expect(useMove.getState().move).toBe('arrival');
   });
 
-  it('sets out from where T5 is seen from, and comes to rest beside Andromeda without a jump', async () => {
-    const last = await tierUp();
+  it('sets out from where T5 is seen from, and comes to rest beside Andromeda without a jump', () => {
+    const last = tierUp();
     expect(onTheWay.t).toBe(0);
     expect(apart(last, viewOf(t6.camera))).toBeLessThan(0.05);
     let over = false;
@@ -129,8 +129,8 @@ describe('the arrival from T5', () => {
     expect(inT6()).toBe(1);
   });
 
-  it('stands still while Settings is open, and goes on from there', async () => {
-    await tierUp();
+  it('stands still while Settings is open, and goes on from there', () => {
+    tierUp();
     for (let i = 0; i < 300; i++) fromT5();
     const { t } = onTheWay;
     storeApi.setState({ activeModal: 'settings' });
@@ -145,15 +145,15 @@ describe('the arrival from T5', () => {
     storeApi.setState({ activeModal: null });
   });
 
-  it('takes longer if the frames are slow, and leaves nothing out', async () => {
-    await tierUp();
+  it('takes longer if the frames are slow, and leaves nothing out', () => {
+    tierUp();
     const before = onTheWay.t;
     fromT5(4);
     expect(onTheWay.t - before).toBeCloseTo(0.05, 5);
   });
 
-  it('goes on toward the same place if the window changes its shape', async () => {
-    await tierUp();
+  it('goes on toward the same place if the window changes its shape', () => {
+    tierUp();
     for (let i = 0; i < 20 * 60; i++) fromT5();
     t5.camera.aspect = t6.camera.aspect = TALL;
     fromT5();
@@ -162,14 +162,14 @@ describe('the arrival from T5', () => {
     expect(apart(viewOf(t6.camera), rest('P1', TALL))).toBeLessThan(0.01);
   });
 
-  it('is over at once if T6 leaves the stage or another universe comes', async () => {
-    await tierUp();
+  it('is over at once if T6 leaves the stage or another universe comes', () => {
+    tierUp();
     for (let i = 0; i < 300; i++) fromT5();
     moves.leave();
     expectClean();
 
     t6 = layer(6);
-    await tierUp();
+    tierUp();
     for (let i = 0; i < 300; i++) fromT5();
     universe({ [ANDROMEDA_CARD]: 1 });
     expect(fromT5()).toEqual({ t6: true, light: 1, over: 1, rests: true });
@@ -177,9 +177,9 @@ describe('the arrival from T5', () => {
     expectClean();
   });
 
-  it('is three still pictures with less movement, and each comes out of the dark', async () => {
+  it('is three still pictures with less movement, and each comes out of the dark', () => {
     storeApi.setState({ lessMovement: 'on' });
-    await tierUp();
+    tierUp();
     let before = viewOf(t6.camera), light = 1, over = false, changes = 0;
     while (!over) {
       const seen = fromT5(), now = viewOf(t6.camera);
@@ -194,8 +194,8 @@ describe('the arrival from T5', () => {
     expectClean();
   });
 
-  it('leaves out the rest if less movement is chosen on the way', async () => {
-    await tierUp();
+  it('leaves out the rest if less movement is chosen on the way', () => {
+    tierUp();
     for (let i = 0; i < 300; i++) fromT5();
     storeApi.setState({ lessMovement: 'on' });
     expect(fromT5()).toEqual({ t6: true, light: 1, over: 1, rests: true });

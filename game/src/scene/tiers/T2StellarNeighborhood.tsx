@@ -94,7 +94,7 @@ function tapPower(microlensing: number, partner: boolean, wolfRayet: number, mov
 
 /** What T2 makes of a tap. */
 function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPower>) {
-  const clock = useThree((s) => s.clock), gl = useThree((s) => s.gl), scene = useThree((s) => s.scene);
+  const clock = useThree((s) => s.clock), scene = useThree((s) => s.scene);
   const now = useRef({ owned, strength });
   now.current = { owned, strength };
   return useMemo(() => {
@@ -110,7 +110,7 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
         cluster: scene.getObjectByName(OPEN_CLUSTER_NAME)?.matrixWorld ?? null,
         bubble: scene.getObjectByName(LOCAL_BUBBLE_NAME)?.scale.x ?? 0,
       };
-      const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, owned, places, swell, solarNow(clock, gl), t);
+      const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, owned, places, swell, solarNow(clock), t);
       crowd.motes += PER_TAP + now.current.strength.more;
       answer(touch, owned, places);
       const setOut = setsOut(touch, owned, places, swell, sunTurned(t), eye.position, t), speed = Math.sqrt(swell / STAR_SWELL), light = share();
@@ -132,7 +132,7 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
       return { ...strength, size: strength.size * grown, trail: strength.trail * grown, tint: { far: dim(strength.tint.far, light), near: dim(strength.tint.near, light) } };
     };
     return { answer: respond, power, onLand: feedSun, particlesPerTap: PER_TAP, absorbRadius: LANDS_AT, flash: LANDING, drag: 0.5, nearest: 14, maxParticles: 700, softCapAlive: 400 };
-  }, [plain, clock, gl, scene]);
+  }, [plain, clock, scene]);
 }
 
 export function T2StellarNeighborhood() {

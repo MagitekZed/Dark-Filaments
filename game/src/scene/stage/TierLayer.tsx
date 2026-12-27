@@ -73,7 +73,7 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
       ) : (
         <CameraDrift active={!freeOrbit} framing={tier === 2 ? neighbourhoodFraming : undefined} />
       )}
-      {import.meta.env.DEV && newest && <DevOrbitControls />}
+      {(import.meta.env.DEV || import.meta.env.MODE === 'trial') && newest && <DevOrbitControls />}
     </TapOwnershipProvider>,
     handle.scene,
     { camera: handle.camera },

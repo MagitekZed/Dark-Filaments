@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import type { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { drawing } from '../stage/drawing';
 import type { LayerHandle } from '../stage/layerHandle';
 import type { Draw } from '../stage/LayerPass';
 import { prefersReducedMotion } from '../stage/reducedMotion';
@@ -311,7 +312,7 @@ export class CenterFlight {
       eye: camera.position.clone().applyQuaternion(back).divideScalar(UNIT),
       turn: back.multiply(camera.quaternion),
       lens: camera,
-      width: gl.domElement.width, height: gl.domElement.height,
+      width: drawing.width, height: drawing.height,
       circling: this.circling(trip, 0), circlingLight: own?.material.uniforms.uGain.value ?? 0,
       near, glare: lerp(23, 13, nearing(r, 100, restingAt(live.aspect).distance)), stars, beyond: nearing(r, 420, 67),
       sky: nearing(distance, 1, 0.3) * lerp(SKY[0], SKY[1], nearing(r, 330, 33)),

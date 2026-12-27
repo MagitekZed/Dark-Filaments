@@ -445,7 +445,7 @@ Each tier is finished completely (numbers, scene, transition, text) and played b
 
 ## 16.5 Cosmological Time-Arc Per Tier
 
-The narrator's voice is anchored in real cosmological time. T1 to T5 are now. For T6 to T11 this table is a sketch with known faults: the merger with Andromeda is no longer certain, at the time given for T8 nothing outside our own group can be reached any more, and almost all stars are out by T9 or T10. It has to be planned again together with the colors ([open points](open-points-t6-to-t11.md)).
+The narrator's voice is anchored in real cosmological time. T1 to T6 are now. For T7 to T11 this table is a sketch with known faults: the merger with Andromeda is no longer certain, at the time given for T8 nothing outside our own group can be reached any more, and almost all stars are out by T9 or T10. It has to be planned again together with the colors ([open points](open-points-t6-to-t11.md)).
 
 | Tier | Scale | Cosmic epoch | Approximate time |
 |---|---|---|---|
@@ -454,7 +454,7 @@ The narrator's voice is anchored in real cosmological time. T1 to T5 are now. Fo
 | T3 | Dwarf Spheroidal | Stelliferous, present (dark-matter-dominated relics) | Now (dSphs are the surviving fossils of mergers ~10⁹-10¹⁰ yr ago) |
 | T4 | Galactic Arm | Stelliferous, present | Now to near-future |
 | T5 | Galaxy | Stelliferous, present-to-medium-future | Now to ~10⁹-10¹⁰ yr |
-| T6 | Local Group | Stelliferous (the high point) | Some billions of years |
+| T6 | Local Group | Stelliferous, present (the high point) | Now |
 | T7 | Galactic Cluster | Stelliferous twilight | ~10¹¹ yr |
 | T8 | Supercluster | Late Stelliferous; most non-LG galaxies past event horizon | ~10¹²-10¹³ yr |
 | T9 | Filament | Stelliferous end / Degenerate begins | ~10¹⁴ yr |

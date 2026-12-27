@@ -103,8 +103,8 @@ export function Heliopause({ swell }: { swell: THREE.IUniform<number> }) {
     return { directions, seeds }
   }, [])
 
-  useFrame(({ clock, gl }) => {
-    const lit = (solarNow(clock, gl)?.heliopause ?? 0) > 0
+  useFrame(({ clock }) => {
+    const lit = (solarNow(clock)?.heliopause ?? 0) > 0
     drawIfLit(specksRef.current, lit)
     drawIfLit(veilRef.current, lit)
   })

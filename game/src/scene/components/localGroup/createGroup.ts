@@ -52,7 +52,7 @@ const BEFORE = { gas: 0, air: 4, hydrogen: 29, tapNovae: 60 };
 
 /** So much more light than their numbers in members.ts, on a tall window and on a wide one, so that the
  *  last picture passes T4's on every window. On a wide one less of Andromeda is in the picture. */
-const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.15], triangulum: [1.08, 1.16] };
+const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.2], triangulum: [1.08, 1.2] };
 /** What a short photograph leaves of the two that no card opens; and how much larger they are drawn. */
 const PALE = { light: 0.55, larger: 1.5 };
 
@@ -193,9 +193,9 @@ export class LocalGroup {
 
   /** Just before it is drawn: how much there is of everything, and what depends on where the eye is.
    *  @returns how much there still is of what only T5 shows */
-  before(camera: THREE.PerspectiveCamera, bufferHeight: number, pixelRatio: number): OnArrival {
+  before(gl: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, bufferHeight: number, pixelRatio: number): OnArrival {
     const now = arrival.at === null ? ARRIVED : onArrival(arrival.at);
-    this.show(now, camera.aspect);
+    this.show(gl, now, camera.aspect);
     this.size(bufferHeight / 2, pixelRatio);
     this.order(camera.position);
     // At first all of it is drawn once without light, so that no purchase and no move begins with a jerk.
@@ -214,16 +214,16 @@ export class LocalGroup {
     this.hidden = [];
   }
 
-  private show({ onlyT5, slid, onlyT6 }: OnArrival, aspect: number): void {
+  private show(gl: THREE.WebGLRenderer, { onlyT5, slid, onlyT6 }: OnArrival, aspect: number): void {
     const { discs, ours } = this, look = groupLook(this.shown.levels), wide = Math.min(1, Math.max(0, Math.log(aspect / 0.45) / Math.log(1.78 / 0.45)));
-    for (const [name, disc] of discs) disc.gain(MORE[name] ? THREE.MathUtils.lerp(...MORE[name], wide) : onlyT6);
+    for (const [name, disc] of discs) disc.gain(MORE[name] ? THREE.MathUtils.lerp(...MORE[name], wide) : onlyT6, wide);
     discs.get('triangulum')!.open(look.triangulum);
     for (const name of ['large-cloud', 'small-cloud']) discs.get(name)!.open(look.clouds);
     for (const { spec } of PALE_ONES) {
       discs.get(spec.name)!.open(0);
-      discs.get(spec.name)!.gain(PALE.light * onlyT6);
+      discs.get(spec.name)!.gain(PALE.light * onlyT6, wide);
     }
-    this.gas.show(look.gas, onlyT6);
+    this.gas.show(look.gas, onlyT6, gl);
     this.hydrogen.show(look.hydrogen, onlyT6);
     this.magellanicStream.show(look.magellanic, onlyT6);
     this.tidalStreams.show(look.tidal, onlyT6);
@@ -268,5 +268,6 @@ export class LocalGroup {
   dispose(): void {
     disposeOf(this.root);
     disposeOf(this.sky);
+    this.gas.dispose();
   }
 }
