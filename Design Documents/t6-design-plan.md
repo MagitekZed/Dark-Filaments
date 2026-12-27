@@ -94,7 +94,7 @@ Eleven cards, in the author's order. The line adds up to 97.65625 like in every 
 **Which cards are there when.** The list grows in four steps, the same for every player, each card always at its own place:
 
 1. Cards 1 to 6 are there on arrival.
-2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the lines of cards 1 to 5 have been read. All five are true only before the crossing: afterwards "we" is something else. A line that a short visit has cut off three times is not waited for any more, so whoever only ever looks in for some seconds gets on, too. If Andromeda is then bought before that line has its turn, it is not said any more (§13).
+2. **Andromeda** comes when the Magellanic Clouds and all eight Dwarf Galaxies are bought and each of the first three cards has at least one level. It also waits until the line of the arrival and those of cards 1 to 5 have been read. All six are true only before the crossing: afterwards "we" is something else. The line of a card that a short visit has cut off three times is not waited for any more, so that short visits get on, too. If Andromeda is then bought before that line has its turn, it is not said any more (§13). The line of the arrival is always waited for. Where the view rests it can have been read after about ten seconds, and whoever stays long enough to buy the cards before Andromeda has had that. After ten minutes in view the card comes in any case.
 3. **Triangulum** and **Tidal Streams** come after the crossing.
 4. **NGC 604** and **Council of Giants** come after Triangulum.
 
@@ -147,7 +147,11 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 **Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest.
 
-**If the game is closed.** During the crossing, before its line could be read: it begins again on return, as T5's flight does, but not for ever. After it was cut off three times, the view simply rests on the other side from the first picture on. The line comes there like any other and stays owed until it could be read, and the cards beyond Andromeda come as after a crossing that was seen (the owner's decision, 2026-12-27). A crossing counts as cut off only from its third second on, when one can first see that something moves; with less movement from its first. So a short glance uses nothing up. A page that was only hidden goes on with the same crossing. During the arrival, before its line could be read: the next visit fades in at second 10, where ours hangs alone in the black, and goes on from there. Otherwise the largest line of the game would stand over a bright picture it was not made for.
+**If the game is closed** during a move, before its line could be read, the move begins again on return, as T5's flight does. The crossing starts from the beginning. The arrival fades in at second 10, where ours hangs alone in the black, and goes on from there, because the largest line of the game was made for that dark and not for the bright picture after it.
+
+**But not for ever.** After a move was cut off three times it is not played any more, and T5's flight does not begin by itself any more either (the owner's decision, 2026-12-27). The view simply rests where the move leads, from the first picture on: beside Andromeda after the arrival, on the other side after the crossing. The line comes there, that of the arrival in its two breaths, and stays owed until it could be read. Everything else is as after a move that was seen: the progress line is short, and the cards beyond Andromeda come.
+
+**What counts as cut off.** A move counts only once one can first see that something moves: three seconds after it began, the arrival also when it began at second 10. With less movement it counts as soon as the picture has changed. So a short glance uses nothing up. A page that was only hidden goes on with the same try, and so does a move that stood still while Settings was open.
 
 ---
 
@@ -313,7 +317,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 **Screen and narrator**
 
-- `UpgradeMenu.tsx` shows only open cards, each at its fixed place. When a card comes, those below move down; the protection against a hurried tap has to cover that. After the crossing new cards wait until its line could be read. Andromeda's card is shown only when none of the lines of cards 1 to 5 is still due in the narrator's queue, or one of them would be spoken after the crossing, when it is false. This needs a test. (The trial drops waiting lines instead.)
+- `UpgradeMenu.tsx` shows only open cards, each at its fixed place. When a card comes, those below move down; the protection against a hurried tap has to cover that. After the crossing new cards wait until its line could be read. Andromeda's card is shown only when neither the line of the arrival nor one of cards 1 to 5 is still due in the narrator's queue (§3), or one of them would be spoken after the crossing, when it is false. This needs a test. (The trial drops waiting lines instead.)
 - `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts` goes to 6, or the word *Gather* stands at every tap.
 - A line in two breaths, and `ONE_SHOT_NAMES` for Magellanic Clouds, Dwarf Galaxies, Andromeda, Triangulum, NGC 604 and Council of Giants (a test asks for these six).
 - The two first quiet lines are left out after the crossing.
@@ -411,7 +415,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
 - How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
-- A move that was closed before its line could be read begins again on return, as T5's flight does. The crossing not for ever: after three that were cut off it is not played any more (§4).
+- A move that was closed before its line could be read begins again on return, as T5's flight does. None of the three does so for ever: after it was cut off three times it is not played any more, and the view rests (§4).
 
 **Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
 
@@ -419,7 +423,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
-- **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). The crossing is not played again after it was cut off three times (§4). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).
+- **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). Neither move is played again after it was cut off three times (§4), and Andromeda's card always waits for the line of the arrival (§3). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).
 - **2026-12-26:** the tap rewritten as built (§5): a handful of motes from the finger, and one from each galaxy that answers, instead of light that runs through the galaxies and across the dark. The owner had found that too big, and nothing in it could be felt. After a check: 15 motes instead of 12, answers within five seconds on every window, drops that do not line up, and a tap that shows beside the finger with less movement, too.
 - **2026-12-26:** Andromeda's card comes also to one who never stays long enough to read the lines before it (§3). Circinus comes up under the open list on most windows (§13).
 - **2026-12-26:** all facts checked against the newest papers (§12) and written into the science glossary; two lines corrected, Magellanic Clouds and Triangulum (§7).

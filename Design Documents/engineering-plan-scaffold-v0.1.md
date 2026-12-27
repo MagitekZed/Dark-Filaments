@@ -157,7 +157,9 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - **The two moves.** `moves/moves.ts` draws them. The compositor asks it in every frame, for the tier-up from T5 (`fromT5`) and whenever T6 is alone on stage (`inT6`).
   - T6's scene contains T5's picture, so only that one scene is drawn, from the first frame on. T5 stays on stage until the view rests, because the galaxy turns as it does there and the move sets out from T5's camera, which goes on swaying. That way neither place nor speed jumps.
   - A move that is asked for later (`askFor`: the dev panel, or a game that was closed on the way) has no T5. The arrival then comes out of the dark. The crossing waits until the scene has been there for a second and a half.
-  - **How often the crossing is tried** is kept with the line it owes (`tries` in `DueLine`). The narrator counts as soon as one can see the view move (`counts` in `moveTimes.ts`: its third second, with less movement its first), and `persistence.ts` saves at once, because a phone throws a page away without a word. From three on `owed.ts` neither asks for it nor lets the view rest beside Andromeda, whether the line has been read or not. The dev panel's button (`dev/showMove.ts`) counts nothing. The arrival and the first flight of T5 are not counted. With the game open in two tabs, each change from one to the other begins the crossing again and can use up a try; to tell that apart is not worth it.
+  - **How often each is tried** is kept with the line it owes (`tries` in `DueLine`), for both moves and in the same way for the first flight of T5 (`flight/first.ts`). The narrator counts as soon as one can see the view move, and `persistence.ts` saves at once, because a phone throws a page away without a word. That is three seconds after it began, for the arrival also when it began at second 10, and with less movement as soon as the picture before has gone (`SEEN_AFTER` and `countsAt` in `moveTimes.ts`). From three on (`givenUp` in `narratorQueue.ts`) none of them is asked for any more, whether the line has been read or not, and T6 rests where the universe is. That turns over in the middle of the third try, while it still plays, so nothing on the screen may hang on it during a move or a flight.
+  - Whoever buys Sagittarius A* or Andromeda or goes up into T6 for real has all tries, whatever the dev panel has shown before. Its buttons (`dev/showMove.ts`) use up nothing, because a line they bring begins with one try less. A tap on the center is not counted. With the game open in two tabs, each change from one to the other begins a move again and can use up a try; to tell that apart is not worth it.
+  - **The line of the arrival at rest.** It is true only until Andromeda is bought, so that card always waits for it (`ui/cards.ts`), also after three tries. If Andromeda is owned all the same, through the dev panel or after the ten minutes of `useCards.ts`, and the arrival is not played any more, the line is not spoken.
   - Where the eye is depends only on the second of the move and the shape of the window, so a phone can be turned on the way.
   - While Settings is open a move stands still, as it does while the page is hidden. Its line, cut off meanwhile, comes again on the way.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
@@ -388,8 +390,9 @@ interface UiSlice {
 }
 // narratorSlice — what the narrator still owes, and which quiet lines it has said.
 // Saved with the universe. Who speaks when: ui/narrator.ts
-// Each due line also says how often it was begun and cut off (narratorQueue.ts), and that of
-// Andromeda how often the crossing past it was tried (scene/moves/owed.ts).
+// Each due line also says how often it was begun and cut off (narratorQueue.ts), and those of
+// Sagittarius A*, of the arrival in T6 and of Andromeda how often the view was on its way there
+// (scene/flight/first.ts, scene/moves/owed.ts).
 interface NarratorSlice { narrator: { due: DueLine[]; quiet: string[] }; }
 // devSlice — only meaningful on the dev route
 interface DevSlice {
