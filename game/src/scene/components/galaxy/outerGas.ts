@@ -10,7 +10,8 @@
 // It is by the arms that the parts of the disc pull on each other. Every level lights one piece
 // more, on one of the four after the other, from where its stars end outward.
 //
-// What Galactic Coupling does to a tap is in tap.ts: its wave runs on out into this gas.
+// What Galactic Coupling does to a tap is in tapSends.ts. (The wave there was before the motes, which the dev
+// panel can still bring back, runs on out into this gas.)
 
 import * as THREE from 'three';
 import { ARM } from '../arm/armMath';

@@ -2,8 +2,8 @@
 //
 // What stands clear of the disc or lies in it as one object is found on screen; the arms, their
 // dust, the pink regions and the bar by the place in the disc the finger points at. Each lights
-// up in its own way, where it is, and dies down again. The wave that leaves from there:
-// tapWaves.ts. What the parts around the disc light up with is their own (Touchable in part.ts).
+// up in its own way, where it is, and dies down again. The motes that leave from there:
+// tapSends.ts. What the parts around the disc light up with is their own (Touchable in part.ts).
 //
 // Unit-tested in src/test/engine/t5_tap.test.ts.
 

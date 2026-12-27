@@ -201,7 +201,7 @@ The act of playing this section well is what *causes* Act 2. The choice to take 
 Nothing announces the shift. What changes:
 
 - The narrator's voice quiets. Same "we." Different mood.
-- The light of a tap reaches a little less far each time
+- A little less arrives after a tap each time
 - The first **named connection breaks.** *"The Eridanus Reach has fallen below causal threshold..."* The hidden number drops by one, and the player suddenly knows what the number is.
 - From here, losses come faster, the sound thins, and the picture empties
 - The narrator's **unprompted lines**, at most one per visit, turn from wonder to grief. Some of them belong to the thread about the oldest light

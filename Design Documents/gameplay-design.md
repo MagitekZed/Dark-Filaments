@@ -711,7 +711,7 @@ How a tap looks and how its strength rises to T6 and then fades is described in 
 
 In T6 one card makes only the taps of the hand stronger, at most one a second (§3).
 
-What a tap is *worth* and what it *does* part ways in late Act 2. It is worth more, through all the upgrades that raise it, but its light reaches less and less far. The numbers say up; the picture says down. That contradiction is the descent in pure form.
+What a tap is *worth* and what it *does* part ways in late Act 2. It is worth more, through all the upgrades that raise it, but less and less of what it sets off arrives. The numbers say up; the picture says down. That contradiction is the descent in pure form.
 
 ---
 

@@ -18,7 +18,7 @@ export interface Large {
   frame: THREE.Object3D;
   /** Units of the scene to one of its frame. */
   scale: number;
-  /** One of the three great spirals: light runs through it. */
+  /** One of the three great spirals: it lights where it is touched, not as a whole. */
   great: boolean;
   /** Not for ours, which T5 draws. */
   drawn?: Drawn;
