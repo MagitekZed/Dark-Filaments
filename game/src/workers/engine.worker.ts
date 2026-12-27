@@ -63,6 +63,8 @@ interface Runtime {
   seq: number;
   // Taps received since the worker started. Survives INIT: the client's own count does.
   tapsCounted: number;
+  // So many of them got what only the hand gives.
+  handCounted: number;
   // Seconds since the last tap. What only the hand gives goes to one tap a second. A finger
   // sends each tap by itself; the dev's auto-clicker sends several seconds' at once when time
   // runs fast, and then as many of them get it.
@@ -90,6 +92,7 @@ const rt: Runtime = {
   paused: false,
   seq: 0,
   tapsCounted: 0,
+  handCounted: 0,
   sinceTap: 1,
   recentPurchase: null,
   recentTierUp: null,
@@ -111,7 +114,7 @@ function postSnapshot(): void {
   rt.seq += 1;
   const snap = deriveSnapshot(
     rt.state, rt.activeUpgrades, rt.params, rt.seq, rt.paused,
-    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted, rt.sinceTap > 0,
+    rt.recentPurchase, rt.recentTierUp, rt.offlineReturn, rt.tapsCounted, rt.sinceTap > 0, rt.handCounted,
   );
   post({ type: 'SNAPSHOT', snapshot: snap });
   // Clear one-shot riders once they have ridden out on a snapshot.
@@ -242,7 +245,9 @@ function handleAction(action: Action): void {
     }
     case 'CLICK': {
       const count = action.count != null && action.count > 0 ? action.count : 1;
-      applyClick(rt.state, rt.activeUpgrades, rt.params, count, Math.min(count, rt.sinceTap));
+      const handTaps = Math.min(count, rt.sinceTap);
+      applyClick(rt.state, rt.activeUpgrades, rt.params, count, handTaps);
+      rt.handCounted += handTaps;
       rt.sinceTap = 0;
       rt.tapsCounted += count;
       // No immediate snapshot — clicks are reflected optimistically on the main

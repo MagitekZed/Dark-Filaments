@@ -487,6 +487,7 @@ export function deriveSnapshot(
   offlineReturn: { elapsedSec: number; massGained: number } | null,
   tapsCounted: number,
   handFree = true,
+  handCounted = 0,
 ): EngineSnapshot {
   const rates = computeLiveRates(s, activeUpgrades, params);
   const affordable: string[] = [];
@@ -510,6 +511,7 @@ export function deriveSnapshot(
     aps: rates.aps,
     hand: rates.hand,
     handFree,
+    handCounted,
     open: open.map((u) => u.name),
     currentTier: s.currentTier,
     consolidation: s.consolidation,
