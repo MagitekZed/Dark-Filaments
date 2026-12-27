@@ -254,7 +254,7 @@ export function computeRates(
   // Only for the hand: a share of a second of everything that comes by itself. What pulls by
   // itself never gets it, and it counts for one tap a second.
   let share = 0;
-  for (const u of providers) share += (u.handSec || 0) * (state.levels[u.name] || 0);
+  for (const u of providers) share += (u.handSec || 0) * Math.min(state.levels[u.name] || 0, u.handLevels ?? Infinity);
   return { mps, mpc, aps, hand: share * (mps + aps * mpc) };
 }
 

@@ -41,6 +41,8 @@ export interface Upgrade {
   /** Only for the hand: what one tap adds for each level, as a share of a second of everything
    *  that comes by itself. It counts for one tap a second. */
   handSec?: number;
+  /** Levels beyond this many no longer add to that share, so that it has an end. */
+  handLevels?: number;
   /** What the narrator says of its first purchase, or of each level. */
   desc?: string;
   descByLevel?: string[];

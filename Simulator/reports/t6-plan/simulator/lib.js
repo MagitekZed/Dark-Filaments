@@ -27,8 +27,8 @@ function world(UP) {
   }
   return { UP, byTier, providersFor };
 }
-// f: seconds of everything that comes in by itself which one tap of the hand adds (tapSec, handSec in the game)
-function rates(s, w) { const r = core.computeRates(s, w.byTier[s.currentTier], s.carry, { baseMpc: P.baseMpc }, w.UP); r.f = 0; for (const u of w.UP) if (u.tapSec) r.f += u.tapSec * (s.levels[u.name] || 0); return r; }
+// f: seconds of everything that comes in by itself which one tap of the hand adds (tapSec in ways/, handSec in the game; since 2026-12-27 T3 to T5 add to it)
+function rates(s, w) { const r = core.computeRates(s, w.byTier[s.currentTier], s.carry, { baseMpc: P.baseMpc }, w.UP); r.f = 0; for (const u of w.UP) r.f += (u.tapSec || u.handSec || 0) * Math.min(s.levels[u.name] || 0, u.handLevels || Infinity); return r; }
 function tierUp(s, w) {
   s.currentTier++; s.gate = P.consolidationThreshold * Math.pow(P.consolidationGrowth, s.currentTier - 1); s.consolidation = 0;
   const c = runner.composeCarryChain({ mass: s.mass, levels: s.levels }, s.currentTier, w.UP, { baseMpc: P.baseMpc }, core);

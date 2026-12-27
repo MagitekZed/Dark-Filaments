@@ -419,6 +419,10 @@ export const UPGRADES: Upgrade[] = [
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
+    // For the hand: with ten levels a tap brings 0.4 of a second of everything that comes by
+    // itself, on top of its own mass. The tap cards of T4 to T6 add to it (Proper Motion,
+    // Galactic Coupling, Local Group Coupling): 0.9, 1.4 and 1.67 at the ends of those tiers.
+    handSec: 0.04, handLevels: 10,
     completionist: false,
     desc: "This star burned steadily for ten billion years. Now it brightens and dims within a day, every day. It does this only near the end." },
   { name: "Velocity Dispersion",   tier: 3, initCost: 400000, costGrowth: 2.05,  maxLevels: 5,  consolidation: 0.0,
@@ -688,6 +692,7 @@ export const UPGRADES: Upgrade[] = [
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
+    handSec: 0.025, handLevels: 20,
     completionist: false,
     desc: "The center of the galaxy slides across our sky, a little every year. The center is almost still. We are the ones moving." },
   { name: "Spiral Density Wave", tier: 4, initCost: 600000, costGrowth: 1.42, maxLevels: 99, consolidation: 0.0,
@@ -795,6 +800,7 @@ export const UPGRADES: Upgrade[] = [
     baseAps: 0,   addAps: 0.000, selfAps: 1.0,
     allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
     synergies: [],
+    handSec: 0.025, handLevels: 20,
     completionist: false,
     desc: "Every second, the star we began as falls toward our center by about the width of an atom. Nothing else keeps it here. It has been enough for four and a half billion years." },
   { name: "Galactic Fountain",  tier: 5, initCost: 600000000, costGrowth: 1.42,  maxLevels: 20, consolidation: 0.0,

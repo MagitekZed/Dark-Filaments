@@ -99,10 +99,14 @@ describe('the tap of the hand', () => {
     return s;
   };
 
-  it('adds 27 percent of a second, once a second however fast one taps', () => {
+  it('adds 27 percent of a second to what the tap cards before it give, once a second however fast one taps', () => {
     const s = full();
+    const share = () => { const { mps, mpc, aps, hand } = rates(s); return hand / (mps + aps * mpc); };
+    const nine = share();
+    s.levels['Local Group Coupling'] = 0;
+    expect(nine - share()).toBeCloseTo(0.27, 9);
+    s.levels['Local Group Coupling'] = 9;
     const r = rates(s);
-    expect(r.hand / (r.mps + r.aps * r.mpc)).toBeCloseTo(0.27, 9);
     applyClick(s, T6, P, 1);
     const one = s.mass;
     expect(one / (r.mpc + r.hand)).toBeCloseTo(1, 9);

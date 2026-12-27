@@ -110,11 +110,12 @@ describe('dev jumps', () => {
     s.levels['Satellite Galaxies'] = 4;
     s.consolidation = s.consolidationThreshold;
     const { mps, mpc, aps } = computeLiveRates(s, activeUpgradesFor(5), DEFAULT_PARAMS);
-    s.mass = cost(UPGRADES.find((u) => u.name === 'Satellite Galaxies')!, 4)! - 6.5 * 3600 * (mps + aps * mpc);
+    s.mass = cost(UPGRADES.find((u) => u.name === 'Satellite Galaxies')!, 4)! - 7 * 3600 * (mps + aps * mpc);
     const done = finishTier(s)!;
     expect(done.levels['Satellite Galaxies']).toBe(5);
-    // Not played again from the beginning.
-    expect(done.tickCount / 3600).toBeCloseTo(6.5, 1);
+    // Not played again from the beginning, and a little sooner than by itself: this player taps now and then.
+    expect(done.tickCount / 3600).toBeGreaterThan(6);
+    expect(done.tickCount / 3600).toBeLessThan(7);
   }, 30_000);
 
   it('refuses a tier that has nothing to play', () => {
