@@ -1,6 +1,6 @@
 // Which tier scenes are mounted as the engine moves.
 import { describe, it, expect } from 'vitest';
-import { initialLayers, settle, syncLayers, type LayerInput, type LayerState } from '../../scene/layerState';
+import { initialLayers, onStage, settle, syncLayers, type LayerInput, type LayerState } from '../../scene/layerState';
 
 const at = (tier: number, extra: Partial<LayerInput> = {}): LayerInput => ({ tier, forced: false, tierUp: null, ...extra });
 const up = (fromTier: number, toTier: number) => at(toTier, { tierUp: { fromTier, toTier } });
@@ -47,6 +47,24 @@ describe('layer state', () => {
     const viewing = play(initialLayers(2), at(5, { forced: true }), at(5, { forced: true, tierUp: { fromTier: 2, toTier: 3 } }));
     expect(viewing).toMatchObject({ current: { tier: 5 }, incoming: null });
     expect(play(viewing, at(3))).toMatchObject({ current: { tier: 3 }, incoming: null });
+  });
+
+  it('keeps a tier-up that comes while the first scene of a visit is still being built', () => {
+    // Consolidate was waiting, and was pressed at once: from T4 to T5, and from T5 to T6, whose arrival comes only once.
+    for (const tier of [4, 5]) {
+      const pressed = play(initialLayers(tier), up(tier, tier + 1), at(tier + 1));
+      expect(onStage(pressed, [])).toEqual({ layers: [], missing: tier });
+      expect(onStage(pressed, [tier])).toEqual({ layers: [pressed.current], missing: tier + 1 });
+      expect(onStage(pressed, [tier, tier + 1])).toEqual({ layers: [pressed.current, pressed.incoming], missing: undefined });
+      expect(pressed).toMatchObject({ current: { tier }, incoming: { tier: tier + 1 } });
+    }
+  });
+
+  it('puts another universe or the dev view on stage at once, but nothing before the first scene is built', () => {
+    expect(onStage(null, [])).toEqual({ layers: [], missing: undefined });
+    expect(onStage(play(initialLayers(4), at(2)), [])).toEqual({ layers: [], missing: 2 });
+    const cut = play(initialLayers(4), at(2));
+    expect(onStage(cut, [4])).toEqual({ layers: [cut.current], missing: undefined });
   });
 
   it('never reuses a layer id', () => {

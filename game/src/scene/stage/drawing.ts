@@ -26,7 +26,7 @@ export const useSharpness = create<SharpnessState>(() => ({ step: 0, last: 0, to
 export const building = { now: false };
 
 /** True from the start of a visit until its picture has come up out of the black, and again when a scene
- *  is put on stage without a tier-up. The narrator waits for it. */
+ *  is put on stage without a tier-up, or that of a tier-up is still being built. The narrator waits for it. */
 export const comingUp = { now: false };
 
 const KEPT = 'dark-filaments:sharpness';

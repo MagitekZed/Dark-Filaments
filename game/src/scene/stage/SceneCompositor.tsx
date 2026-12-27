@@ -172,7 +172,13 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   useFrame((_state, delta) => {
     const current = currentId !== null && handles.get(currentId);
     if (!current) return;
-    const incoming = incomingId != null ? handles.get(incomingId) : undefined;
+    const opening = openingRef.current, opens = opening.id !== currentId && cameRef.current !== currentId;
+    const next = incomingId != null ? handles.get(incomingId) : undefined;
+    opening.id = currentId;
+    if (opens) opening.seconds = 0;
+    comingUp.now = opening.warmUp !== null || opening.seconds < COMES_UP_SECONDS || (incomingId != null && !next);
+    // Whoever goes on before the picture of the visit is up sees it first, and then the move.
+    const incoming = comingUp.now ? undefined : next;
 
     const aspect = size.width / Math.max(1, size.height);
     room.step(delta, current.tier, size.width, size.height, incoming?.tier, overRef.current);
@@ -185,17 +191,12 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
     const { layers, bloom, composer } = chain;
     layers.edges = !(incoming ? [current, incoming] : [current]).every((h) => sceneParamsForTier(h.tier).onlyLight);
-    const opening = openingRef.current;
-    if (opening.id !== currentId) {
-      opening.id = currentId;
-      if (cameRef.current !== currentId) Object.assign(opening, { warmUp: new WarmUp(gl, layers.target, current, chain.passes), seconds: 0 });
-    }
-    comingUp.now = opening.warmUp !== null || opening.seconds < COMES_UP_SECONDS;
+    if (opens) opening.warmUp = new WarmUp(gl, layers.target, current, chain.passes);
     if (opening.warmUp) {
-      const next = opening.warmUp.next();
+      const readiness = opening.warmUp.next();
       gl.domElement.style.opacity = '0';
-      if (next !== 'ready') {
-        if (next === 'wait') return;
+      if (readiness !== 'ready') {
+        if (readiness === 'wait') return;
         restSky(current.scene, current.camera);
         layers.draws.splice(0, Infinity, { scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
         composer.render(delta);

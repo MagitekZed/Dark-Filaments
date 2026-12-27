@@ -35,7 +35,7 @@ import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
 import { Stage } from './stage/Stage';
 import { prewarmForTier } from './tiers/registry';
-import { initialLayers, settle, syncLayers, type LayerState } from './layerState';
+import { initialLayers, onStage, settle, syncLayers, type LayerState } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
 import { firePull } from './feedback/pullEvents';
 import { centerFlight } from './flight';
@@ -46,8 +46,22 @@ import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selec
 import { sendClick } from '../workers/engineClient';
 
 const PREWARM_DELAY_MS = 3000;
-/** So long at a time the first scene is built before the page has its turn again. */
+/** So long at a time a scene is built before the page has its turn again. */
 const BUILD_MS = 12;
+
+/** Builds what takes long of a tier's scene, a little at a time. Returns what stops it. */
+function build(tier: number, then: () => void): () => void {
+  const work = prewarmForTier(tier);
+  let later: number | undefined;
+  const go = () => {
+    for (const until = performance.now() + BUILD_MS; performance.now() < until; ) {
+      if (work.next().done) return then();
+    }
+    later = window.setTimeout(go);
+  };
+  go();
+  return () => window.clearTimeout(later);
+}
 
 export function CosmicCanvas() {
   const engineTier = useStore(selectTier);
@@ -69,36 +83,24 @@ export function CosmicCanvas() {
     return () => { comingUp.now = false; };
   }, []);
 
-  // The first scene of a visit. Nothing is on stage until the engine has said where the universe is,
-  // and what takes long to build is there: a little at a time, so that the page goes on meanwhile.
-  const empty = stage === null;
-  useEffect(() => {
-    if (!known || !empty) return;
-    const work = prewarmForTier(tier);
-    let later: number | undefined;
-    const build = () => {
-      for (const until = performance.now() + BUILD_MS; performance.now() < until; ) {
-        if (!work.next().done) continue;
-        setStage(initialLayers(tier));
-        return;
-      }
-      later = window.setTimeout(build);
-    };
-    build();
-    return () => window.clearTimeout(later);
-  }, [known, empty, tier]);
-
+  // Nothing is planned until the engine has said where the universe is.
   // The tier-up and the new tier arrive in the same snapshot, so one reducer
   // sees both; two effects would each act on half of it.
   useEffect(() => {
-    setStage((s) => s && syncLayers(s, { tier, forced, tierUp: recentTierUp }));
-  }, [tier, forced, recentTierUp]);
+    if (known) setStage((s) => syncLayers(s ?? initialLayers(tier), { tier, forced, tierUp: recentTierUp }));
+  }, [known, tier, forced, recentTierUp]);
+
+  const [built, setBuilt] = useState<readonly number[]>([]);
+  const { layers, missing } = onStage(stage, built);
+  useEffect(() => {
+    if (missing) return build(missing, () => setBuilt((tiers) => [...tiers, missing]));
+  }, [missing]);
 
   // Build the next tier's scene ahead of time, between frames, once this one has
   // settled in.
-  const resting = !stage || stage.incoming ? null : stage.current.tier;
+  const resting = stage && !stage.incoming ? layers[0]?.tier : undefined;
   useEffect(() => {
-    if (resting === null) return;
+    if (!resting) return;
     const work = prewarmForTier(resting + 1);
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 60));
     let stopped = false;
@@ -132,7 +134,6 @@ export function CosmicCanvas() {
   }, []);
 
   const params = sceneParamsForTier(stage?.current.tier ?? tier);
-  const layers = stage ? [stage.current, ...(stage.incoming ? [stage.incoming] : [])] : [];
 
   return (
     <div
@@ -147,7 +148,7 @@ export function CosmicCanvas() {
         ))}
         <SceneCompositor
           handles={handles}
-          currentId={stage?.current.id ?? null}
+          currentId={layers[0]?.id ?? null}
           incomingId={stage?.incoming?.id ?? null}
           onArrived={handleArrived}
         />
