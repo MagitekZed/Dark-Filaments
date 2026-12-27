@@ -152,6 +152,31 @@ describe('a phone on which less sharpness brings nothing', () => {
   it('is sharp too if something else than the drawing takes the time', () => {
     expect(new Phone(() => 28).run(15_000).step).toBe(0);
   });
+  it.each<[string, (seconds: number) => boolean]>([
+    ['an open list', (s) => s % 35 > 20], ['a list that is open for a short time', (s) => s % 35 > 27], ['30 frames and 60 in turn', (s) => s % 60 > 30], ['the same, more quickly', (s) => s % 20 > 10],
+  ])('does not try it out for ever if what takes the time comes and goes: %s', (_, there) => {
+    const phone: Phone = new Phone((area) => (there(phone.time / 1000) ? 33.4 : 8 * area));
+    phone.run(15 * MINUTE);
+    expect(phone.changes.length).toBeGreaterThan(0);
+    expect(phone.changes.length).toBeLessThan(6 * 2 * LAST);
+    // By then it is left alone, and sharp.
+    phone.changes.length = 0;
+    phone.run(60 * MINUTE);
+    expect(phone.changes.length).toBeLessThanOrEqual(2 * LAST);
+    expect(phone.step).toBe(0);
+  });
+  it('does not take a swinging processor for a slow picture for ever', () => {
+    const phone: Phone = new Phone(() => 31 + 9 * Math.sin((phone.time / 40_000) * 2 * Math.PI));
+    phone.run(60 * MINUTE);
+    expect(phone.changes.length).toBeLessThan(8 * 2 * LAST);
+    expect(phone.step).toBe(0);
+  });
+  it('gets a smaller picture all the same once that is what helps', () => {
+    const phone: Phone = new Phone(() => (phone.time % 60_000 > 30_000 ? 33.4 : 8));
+    phone.run(5 * MINUTE);
+    phone.cost = drawing(30);
+    expect(phone.run(2 * MINUTE).step).toBeGreaterThan(0);
+  });
   it('waits for the end of a move before it says so', () => {
     const phone = saving().run(20_000, { moving: true });
     expect(phone.step).toBe(LAST);

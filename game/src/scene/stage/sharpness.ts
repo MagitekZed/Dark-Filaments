@@ -6,7 +6,9 @@
 // times tell. They cannot tell why a phone is slow, so it is tried out: if the smallest picture
 // comes no faster than a sharper one, the drawing was not what took the time (a phone saving its
 // battery shows 30 frames a second, whatever they cost), and the sharpest one that comes as fast
-// is taken.
+// is taken. What takes the time may come and go (an open list, 30 frames now and 60 then), and each
+// time it would be tried out anew. So each time that it brings nothing, the frames have to be slow for
+// twice as long before the next time.
 //
 // Whether a sharper picture would do again cannot be seen either, because the screen sets the pace
 // of a phone that is fast enough. So after a while one step is tried. Each time that goes wrong,
@@ -32,7 +34,8 @@ const LOOK = 600, FEWEST = 12;
 const HICCUPS = 1 / 12;
 /** After a change the buffers are new. */
 const FRAMES_TO_SETTLE = 5;
-/** So many looks in a row have to be too slow before the first step down. The next ones follow at once. */
+/** So many looks in a row have to be too slow before the first step down. The next ones follow at once.
+ *  Doubled each time that going down has brought nothing. */
 const LOOKS_BEFORE_THE_FIRST = 5;
 /** So many good ones, and a step up is no try any more. */
 const LOOKS_TO_STAY = 3;
@@ -74,6 +77,7 @@ export class Sharpness {
   private lookedFor = 0;
   private settling = FRAMES_TO_SETTLE;
   private slowLooks = 0;
+  private patience = LOOKS_BEFORE_THE_FIRST;
   /** On the way down: what a frame took at each step. */
   private atStep: number[] = [];
   /** Where it goes back up to. */
@@ -95,6 +99,7 @@ export class Sharpness {
     this.atStep = [];
     this.trying = false;
     this.wait = FIRST_WAIT;
+    this.patience = LOOKS_BEFORE_THE_FIRST;
   }
 
   /** Asked once in every frame, with the milliseconds since the last one. Returns the step. */
@@ -125,8 +130,14 @@ export class Sharpness {
     return this.step;
   }
 
+  /** Going down has brought nothing before: there is something else that takes time, now and then. */
+  private get notTheDrawing(): boolean {
+    return this.patience > LOOKS_BEFORE_THE_FIRST;
+  }
+
   private slow(last: number, moving: boolean): void {
-    this.goodFor = this.goodLooks = 0;
+    this.goodLooks = 0;
+    if (this.trying || !this.notTheDrawing) this.goodFor = 0;
     if (this.trying) {
       this.trying = false;
       this.wait *= 2;
@@ -134,25 +145,38 @@ export class Sharpness {
       return;
     }
     const first = !this.atStep.length;
-    if (first && ++this.slowLooks < LOOKS_BEFORE_THE_FIRST) return;
+    if (first && ++this.slowLooks < this.patience) return;
     this.slowLooks = 0;
-    if (first) this.wait *= 2;
+    if (first && this.step < last) this.wait *= 2;
     this.atStep[this.step] = this.took;
     if (this.step < last) this.go(this.step + 1);
     else if (!moving) {
       // As small as it gets, and still too slow.
       const enough = this.atStep.findIndex((took) => took <= this.took * AS_FAST);
       this.pace = this.atStep[enough];
+      if (enough < last && enough === this.atStep.findIndex((took) => took > 0)) this.inVain();
       this.atStep = [];
       if (enough < this.step) this.upTo = enough;
     }
+  }
+
+  private inVain(): void {
+    this.patience *= 2;
+    this.wait = FIRST_WAIT;
+    this.goodFor = 0;
   }
 
   private good(ms: number, moving: boolean): void {
     this.slowLooks = 0;
     this.atStep = [];
     if (this.took * SLOWER < this.pace) this.pace = this.took > TOO_SLOW ? this.took : 0;
-    if (++this.goodLooks >= LOOKS_TO_STAY) this.trying = false;
+    if (++this.goodLooks >= LOOKS_TO_STAY && this.trying) {
+      this.trying = false;
+      // It may be less sharp than it could be for nothing, if what took the time went away on the way
+      // down. Then it need not wait after each step, and once it is at the top it knows.
+      if (this.notTheDrawing) this.goodFor = this.wait;
+      if (this.notTheDrawing && this.step === 0) this.inVain();
+    }
     this.goodFor += ms;
     if (this.step === 0 || moving || this.goodFor < this.wait) return;
     this.trying = true;
