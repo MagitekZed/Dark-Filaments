@@ -506,7 +506,8 @@
     //   Comp 1-2 days (24-48h) / Thr 1-1.5 days (24-36h). Drift detection
     //   ±15% from midpoint per engineering plan §4 C6.
     //
-    // === Calibrated numerical values (Iter 9; results with T3's caps, 100 runs) ===
+    // === Calibrated numerical values (Iter 9; results with T3's caps, 100 runs; HII Region and
+    // what feeds it have other numbers since 2026-12-26, see beside them) ===
     // Per-pairing T4 drift (calendar) + mass-band (vs bot reference):
     //   p1 engaged × comp-hoarder (Comp): T4 dur 28.8h → drift -20.0% [HIGH-under, but in 24-48h band]
     //     Mass 3.01e+11 / Ref 1.00e+11 → 3.0× above-band (Comp overshoot expected per CD-2/NEW-1)
@@ -651,12 +652,20 @@
     // Within-tier synergies (3 + 1 cross-tier):
     //   A) Sagittarius B2  → Proper Motion             × 1.5     (one-shot → click stackable)
     //   B) Dust Lane Density → HII Region              × 1.06/lvl (regular passive → regular passive)
-    //   C) High-Velocity Cloud → Dust Lane Density     × 1.10/lvl (completionist APS → regular passive, cross-stat)
+    //   C) High-Velocity Cloud → HII Region            × 1.15/lvl (completionist APS → regular passive, cross-stat)
     //   D) Local Bubble (T2) → HII Region              × additive +0.04/lvl (cross-tier; new synergy kind)
     // Stackables (5)
     // Dust Lane Density and HII Region end at 30 and 75 levels since 2026-12-24. Each level of
     // the first makes every level of the second worth 6% more; without a limit a player who
-    // buys whatever is lit left T4 with 10^10 a second. The calibrated buyers hardly notice.
+    // buys whatever is lit left T4 with 10^10 a second.
+    //
+    // HII Region since 2026-12-26: it begins dearer (30M instead of 240K, growth 1.07 instead of
+    // 1.135), and its levels add up almost evenly (n × 1.016^(n-1)) instead of each making all
+    // of them 12% stronger. A card does not say how many levels there are, and before this the
+    // last 25 made T4's income ten times as large: whoever stopped at 50 left T6 three days later.
+    // Now that costs about what stopping early costs with its neighbors. High-Velocity Cloud
+    // feeds HII Region since then (it was Dust Lane Density, × 1.10), so that whoever buys
+    // everything still takes enough along into T5.
     { name: "Dust Lane Density", tier: 4, initCost: 150000, costGrowth: 1.135, maxLevels: 30, consolidation: 0.0,
       baseMps: 80.0, addMps: 0.000, selfMps: 1.12,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
@@ -665,8 +674,8 @@
       synergies: [{ target: "HII Region", multiplier: 1.06 }],
       completionist: false,
       desc: "The dark bands thicken along our arm. Of every trillion photons of visible light that leave the center toward us, one arrives." },
-    { name: "HII Region",        tier: 4, initCost: 240000, costGrowth: 1.135, maxLevels: 75, consolidation: 0.0,
-      baseMps: 120.0, addMps: 0.000, selfMps: 1.12,
+    { name: "HII Region",        tier: 4, initCost: 30000000, costGrowth: 1.07, maxLevels: 75, consolidation: 0.0,
+      baseMps: 0,   addMps: 800.000, selfMps: 1.016,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
@@ -694,7 +703,7 @@
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 4.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,
-      synergies: [{ target: "Dust Lane Density", multiplier: 1.10 }],
+      synergies: [{ target: "HII Region", multiplier: 1.15 }],
       completionist: true,
       desc: "The Smith Cloud, a million suns of hydrogen, reaches our disk in about thirty million years. It may be our own gas, coming back." },
 

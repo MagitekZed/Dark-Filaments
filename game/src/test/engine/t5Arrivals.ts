@@ -1,5 +1,6 @@
 // Two players at the moment they enter T5, taken from the middle of a hundred simulated
-// ones each. Not a test file itself.
+// ones each. Since then T4 has other numbers for HII Region (2026-12-26); with them both still
+// lie among the simulated players. Not a test file itself.
 
 import { applyTierUp, freshEngineState } from '../../workers/engineCore';
 import type { EngineState } from '../../engine';
