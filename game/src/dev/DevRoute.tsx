@@ -51,6 +51,8 @@ import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
+import { TapTool } from './TapTool';
+import { restoreTapWishes } from './keptTapWishes';
 import { Button } from './Button';
 import { FINGER, section, sectionTitle, label, row } from './devStyles';
 
@@ -90,6 +92,7 @@ export function DevRoute() {
   useEffect(() => {
     restoreFlightSeconds();
     restoreMoveSeconds();
+    restoreTapWishes();
   }, []);
   useAutoClicker();
   const clock = usePlayClock();
@@ -236,6 +239,7 @@ export function DevRoute() {
       <p style={groupTitle}>Scene &amp; inspection</p>
       <CameraTools />
       <TapLook />
+      <TapTool />
       <FlightTool />
       <MoveTool />
       <SceneSwitcher />
