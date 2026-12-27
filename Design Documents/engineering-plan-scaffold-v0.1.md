@@ -559,7 +559,7 @@ Phases written top-down so a fresh session executes in order. Owner column: `app
 
 ### Phase G3 — Save + persistence + offline boot
 **Estimate:** 1 session. **Prereqs:** G1 (save.ts), G2 (engineClient). **Blocks:** the patient-universe return + welcome-back.
-- `persistence.ts`: boot-restore (read localStorage → INIT worker with `offlineSec = now - savedAt`, pure-idle accrual) + 10 s autosave (REQUEST_SAVE → write) + saves on hide, on `beforeunload`, and after every purchase and tier-up.
+- `persistence.ts`: boot-restore (read localStorage → INIT worker with `offlineSec = now - savedAt`, pure-idle accrual) + 10 s autosave (REQUEST_SAVE → write) + saves on hide, on `beforeunload`, after every purchase and tier-up, and as a move of T6 begins.
 - Hidden, frozen and second tabs (§4.3).
 - `offlineReturn` surfaced on the snapshot → the narrator (`ui/narrator.ts`; quiet, unannounced — load-bearing welcome-back rule).
 - **Verify:** buy upgrades, refresh → state restored; close tab for a measured gap, reopen → mass accrued matches a hand-computed pure-idle window; `save_migration.test.ts` green; refusing a `version: 4` save starts fresh.
