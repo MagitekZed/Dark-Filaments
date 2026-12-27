@@ -63,9 +63,10 @@ export class DiscWaves {
     this.waves = out.map(() => null);
   }
 
-  /** @param strength 1, or less for a tap beside the disc */
-  tap(x: number, z: number, strength = 1): void {
-    const { reach, keeps } = carried(this.level);
+  /** @param strength 1, or less for a tap beside the disc
+   *  @param far of the way it would go, 0 to 1 */
+  tap(x: number, z: number, strength = 1, far = 1): void {
+    const { keeps, ...full } = carried(this.level), reach = full.reach * far;
     if (this.still) {
       const near = this.waves.findIndex((w, i) => w && Math.hypot(this.out[i].x - x, this.out[i].y - z) < SAME);
       if (near >= 0) this.waves[near]!.age = Math.min(this.waves[near]!.age, RISES);
