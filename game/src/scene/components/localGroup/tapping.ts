@@ -47,7 +47,7 @@ const REFILL = 24;
 const PLACE_LIGHT = 0.8, MIDDLE_LIGHT = 2 / 3;
 /** Where a mote sets out its galaxy shines a little: a great one there at its rim, a small one as a whole.
  *  And the touched place, with each that lands. */
-const SETS_OUT = { great: 0.5, small: 0.3, rim: 0.62 }, LANDS = 0.8;
+const SETS_OUT = { great: 0.5, small: 0.3, rim: 0.62 }, LANDS = 0.6;
 /** The gas under the finger: how far it is lit, of the shorter side of the window. */
 const AIR = { now: 0.2, before: 0.32 };
 /** After the crossing the great ones send so many in file, if nobody was answered within the last seconds. */
@@ -563,7 +563,7 @@ export class Tapping {
     }
     shares.spots = share(shares.spots, spots.reduce((sum, s) => sum + s.value, 0), TOGETHER.spots, dt);
     spots.forEach((s, i) => {
-      const k = shines(s, shares.spots);
+      const k = this.strength.place * shines(s, shares.spots);
       this.shared.uSpot.value[i].set(s.at.x, s.at.y, s.at.z, k);
       this.air.show(i, s.gas ? k : 0, s.age, still, lens, tapWishes[6].old ? AIR.before : AIR.now);
     });

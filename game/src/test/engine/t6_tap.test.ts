@@ -26,8 +26,8 @@ const group = new LocalGroup(), { tapping } = group, { motes } = tapping, world 
 function stage(place: Place, levels: Levels, { width, height, finger } = PHONE, still = false) {
   const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 6000), lens: Lens = { camera, width, height };
   lookFrom(camera, rest(place, width / height));
-  const step = (seconds: number, owned = levels, dt = DT) => {
-    for (let i = Math.round(seconds / dt); i > 0; i--) group.step({ levels: owned, dt, sceneClock: 300, still, lens, bufferHeight: height, pixelRatio: 1, moving: false });
+  const step = (seconds: number, owned = levels, dt = DT, less = still) => {
+    for (let i = Math.round(seconds / dt); i > 0; i--) group.step({ levels: owned, dt, sceneClock: 300, still: less, lens, bufferHeight: height, pixelRatio: 1, moving: false });
   };
   const pixel = (p: THREE.Vector3): [number, number] => {
     const { x, y } = p.clone().project(camera);
@@ -80,8 +80,7 @@ describe('the handful in T6', () => {
       for (const what of ['small', 'cloud', 'ours', 'pink', 'middle', 'star', 'dust', 'ring', 'arm', 'stranger', 'hydrogen', 'stream', 'gas'] as const) for (const [x, y] of t6.where(is(what), 3)) {
         const { own, away } = t6.tap(x, y);
         found.add(what);
-        // In the dark one more: the drop.
-        expect(own, what).toHaveLength(['gas', 'hydrogen', 'stranger'].includes(what) ? 13 : 12);
+        expect(own, what).toHaveLength(12);
         for (const m of own) {
           expect(away(m.from), what).toBeLessThan(1.8 * hand);
           expect(m.seconds, what).toBeLessThan(4.4);
@@ -249,9 +248,20 @@ describe('what the other galaxies send', () => {
     expect((tapping.drawn.mesh.material as THREE.ShaderMaterial).uniforms.uStill.value).toBe(1);
   });
 
+  it('fades within half a second if less movement is chosen while it flies', () => {
+    const t6 = stage('P2', EVERYTHING), [at] = t6.where(is('ring'), 1), { uStill } = (tapping.drawn.mesh.material as THREE.ShaderMaterial).uniforms;
+    t6.tap(...at);
+    t6.step(0.5);
+    expect(uStill.value).toBe(0);
+    t6.step(0.25, EVERYTHING, DT, true);
+    expect(uStill.value).toBeCloseTo(0.5);
+    t6.step(0.3, EVERYTHING, DT, true);
+    expect(uStill.value).toBe(1);
+  });
+
   it('is nothing for a galaxy that is not ours, though that brightens', () => {
     const t6 = stage('P2', EVERYTHING), [at] = t6.where(is('stranger'), 1), { own, theirs } = t6.tap(...at);
-    expect([own.length, theirs.length]).toEqual([13, 0]);
+    expect([own.length, theirs.length]).toEqual([12, 0]);
     t6.step(2);
     expect(t6.every().some((m) => m.keepsColor)).toBe(false);
   });
