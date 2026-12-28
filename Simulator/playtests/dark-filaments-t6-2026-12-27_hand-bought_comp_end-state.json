@@ -1,5 +1,5 @@
 {
-  "what": "End of the owner's second run through T1 to T6, buying everything by hand at raised speed. Read off the dev panel; there is no log of single purchases, so the hours of T1 to T5 are not known one by one. Whether, how often and in which tiers they tapped is not known either.",
+  "what": "End of the owner's second run through T1 to T6, buying everything by hand at raised speed. Read off the dev panel; there is no log of single purchases, so the hours of T1 to T5 are not known one by one. They had the panel's auto-click on at one tap a second, counted in game time, for more than 2 hours out of every 24; how much more, and in which tiers, is not known.",
   "date": "2026-12-27",
   "real": "5h 30m",
   "game_time": "8d 8h",
@@ -22,6 +22,8 @@
     "rates": "The three rates come out exactly as read.",
     "shortest_days_with_these_levels": { "never_tapping": 7.68, "one_tap_a_second": 3.34, "cheapest_first_never_tapping": 8.45, "cheapest_first_one_tap_a_second": 3.76 },
     "shortest_hours_by_tier": { "never_tapping": [3.4, 2.9, 22.7, 15.8, 59.5, 80.1], "one_tap_a_second": [2.2, 1.5, 12.8, 8.4, 24.9, 30.4], "cheapest_first_never_tapping": [3.7, 3.3, 26.0, 19.5, 66.3, 83.9], "cheapest_first_one_tap_a_second": [2.3, 1.7, 16.3, 10.3, 27.9, 31.8] },
+    "hours_by_tier_with_auto_click_part_of_the_day": { "how": "Always there, cheapest card first, one tap a second for that share of every 24 hours.", "0_of_24": [3.8, 3.3, 26.0, 19.5, 66.3, 83.9], "2_of_24": [3.6, 3.0, 24.7, 18.2, 59.5, 73.8], "3_of_24": [3.5, 2.9, 24.1, 17.6, 56.6, 69.6] },
+    "what_fits": "T6 took 72 to 73 hours, which is what a little over 2 hours of tapping out of every 24 gives.",
     "hii_region_at_75_instead_of_55": "Quickest order: 14.7 hours less in T4 to T6 for somebody who never taps, 6.3 for one tap a second."
   }
 }
