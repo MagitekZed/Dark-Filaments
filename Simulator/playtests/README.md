@@ -25,5 +25,6 @@ Older T1 playtest logs (May 2026, pre-multi-tier) use the prior `playtest_log_<C
 | `playtest_log_150cpm.txt` | T1 | 150 | n/a | 2026-05-07 | Original T1 calibration set; plain-text format |
 | `dark-filaments-t3-2026-05-11_60cpm_comp-comp_throttle-corrected.json` | T3 | 60 | Comp -> Comp | 2026-05-11 | First real T3 data point. Browser-tab throttle window (8.70 min) removed from raw timeline. See sidecar `.meta.json`. Headline: 28.82 min Threshold / 50.12 min Completion. |
 | `dark-filaments-t6-2026-12-26_hand-bought_comp_end-state.json` | T1 to T6 | not noted | n/a | 2026-12-26 | First run by hand through all six tiers, at raised speed. Only the end state, read off the dev panel. HII Region was left at 50 of 75 levels, which alone makes the run almost three days longer. |
+| `dark-filaments-t6-2026-12-27_hand-bought_comp_end-state.json` | T1 to T6 | not noted | n/a | 2026-12-27 | Second run by hand through all six tiers, slower (36 times real speed) and with HII Region's new numbers and the hand's share. Only the end state. 8.3 days, T6 3.0. HII Region was left at 55 of 75 levels, which now costs about 15 hours, or 6 for somebody who taps all the time. |
 
 When a new playtest is added, append a row.

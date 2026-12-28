@@ -1,0 +1,27 @@
+{
+  "what": "End of the owner's second run through T1 to T6, buying everything by hand at raised speed. Read off the dev panel; there is no log of single purchases, so the hours of T1 to T5 are not known one by one. Whether, how often and in which tiers they tapped is not known either.",
+  "date": "2026-12-27",
+  "real": "5h 30m",
+  "game_time": "8d 8h",
+  "accel": 36.3,
+  "time_in_t6": "3d 0h",
+  "mass": 2.352e12,
+  "mps": 4.045e8,
+  "mpc": 578198.0935,
+  "aps": 477.4419,
+  "levels": {
+    "Solar Wind": 41, "Asteroid Belt": 36, "Stellar Coupling": 22, "Magnetosphere": 5, "Orbital Resonance": 1, "Heliopause": 1, "First Photons": 1,
+    "Stellar Kinematics": 31, "Local Bubble": 30, "Microlensing": 25, "Roche Lobe Overflow": 20, "Brown Dwarf": 5, "Binary Partner": 1, "Peculiar Velocity": 1, "Open Cluster": 1, "Moving Group": 1, "Wolf-Rayet Star": 3,
+    "Population II": 20, "Subhalo": 10, "RR Lyrae": 15, "Velocity Dispersion": 5, "Orphan Stream": 1, "Sculptor Dwarf": 1, "Draco Dwarf": 1, "Sagittarius Stream": 1,
+    "Dust Lane Density": 30, "HII Region": 55, "Proper Motion": 35, "Spiral Density Wave": 31, "High-Velocity Cloud": 5, "Galactic Bulge": 7, "Sagittarius B2": 1, "Globular Cluster": 1, "Active Nucleus": 1,
+    "Galactic Rotation": 35, "Stellar Halo": 35, "Galactic Coupling": 25, "Galactic Fountain": 20, "Satellite Galaxies": 5, "Bar Structure": 1, "Fermi Bubbles": 1, "Sagittarius A*": 1, "Hot Coronal Halo": 1, "Dark Matter Halo": 1,
+    "Local Group Coupling": 9, "Circumgalactic Medium": 12, "Classical Novae": 6, "Magellanic Clouds": 1, "Dwarf Galaxies": 8, "Magellanic Stream": 3, "Andromeda": 1, "Triangulum": 1, "NGC 604": 1, "Tidal Streams": 9, "Council of Giants": 4
+  },
+  "recalculated": {
+    "how": "The engine with these levels, for somebody who is always there and pays for each card the moment they can. Two orders: always the cheapest card first, as for the run before, and the quickest order a search found. Nobody can begin T1 without a tap; without taps it is tapped there only until the first card.",
+    "rates": "The three rates come out exactly as read.",
+    "shortest_days_with_these_levels": { "never_tapping": 7.68, "one_tap_a_second": 3.34, "cheapest_first_never_tapping": 8.45, "cheapest_first_one_tap_a_second": 3.76 },
+    "shortest_hours_by_tier": { "never_tapping": [3.4, 2.9, 22.7, 15.8, 59.5, 80.1], "one_tap_a_second": [2.2, 1.5, 12.8, 8.4, 24.9, 30.4], "cheapest_first_never_tapping": [3.7, 3.3, 26.0, 19.5, 66.3, 83.9], "cheapest_first_one_tap_a_second": [2.3, 1.7, 16.3, 10.3, 27.9, 31.8] },
+    "hii_region_at_75_instead_of_55": "Quickest order: 14.7 hours less in T4 to T6 for somebody who never taps, 6.3 for one tap a second."
+  }
+}
