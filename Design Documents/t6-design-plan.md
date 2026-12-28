@@ -445,7 +445,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
 - Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
-- **Open, for the owner:** since Triangulum turns, NGC 604 is behind the open list of a wide window for much of the time (§2), also while it is bought, though a purchase should be seen in full view. It is free as soon as the list closes. The other way is a last view that shows Triangulum farther to the left, which would change a picture the owner has said yes to.
+- Since Triangulum turns, NGC 604 is behind the open list of a wide window for much of the time (§2), also while it is bought. It is free as soon as the list closes. The owner leaves it so (2026-12-27): the other way, a last view that shows Triangulum farther to the left, would have changed a picture they had said yes to.
 - How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does. None of the three does so for ever: after it was cut off three times it is not played any more, and the view rests (§4).
 
