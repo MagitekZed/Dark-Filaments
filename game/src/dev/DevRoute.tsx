@@ -11,7 +11,7 @@
 // the buttons and fields are large enough for a finger (devStyles.ts).
 //
 // The panel is organised as a game-flow test harness, in three groups:
-//   State            — readout + elapsed (real vs simulated) + owned upgrades.
+//   State            — readout + elapsed (real vs simulated) + the playthrough to copy + owned upgrades.
 //   Game flow        — drive the REAL game, accelerated but rule-respecting:
 //                      restart, tap/buy/tier-up/pause, auto-click, auto-buy, live
 //                      speed, fast-forward, jump to tier, tap value. No mass/level
@@ -49,6 +49,8 @@ import { restoreFlightSeconds } from './flightSeconds';
 import { MotionTool } from './MotionTool';
 import { restoreMotion } from './keptMotion';
 import { MoveTool } from './MoveTool';
+import { RecordTool } from './RecordTool';
+import { endRecord, startRecording } from './recorder';
 import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
@@ -87,7 +89,7 @@ export function DevRoute() {
   const besideMenu = useStore((s) => s.menuCover.right);
   const underWay = useUnderWay();
   const [confirmReset, setConfirmReset] = useState(false);
-  // Changes with every Restart, for the tool that keeps a draft of its own.
+  // Changes with every Restart, for the tools that keep something of their own.
   const [restarts, setRestarts] = useState(0);
 
   // These run whether or not the panel is open.
@@ -97,6 +99,7 @@ export function DevRoute() {
     restoreTapWishes();
     restoreMotion();
   }, []);
+  useEffect(startRecording, []);
   useAutoClicker();
   const clock = usePlayClock();
 
@@ -133,6 +136,7 @@ export function DevRoute() {
   const offlineReturn = useStore(useShallow((s) => s.snapshot?.offlineReturn ?? null));
 
   function doRestart() {
+    endRecord();
     devResetUniverse();
     // Back to the home screen so the full flow (title → Begin → game) can be
     // re-run fresh, exactly as a brand-new player would see it.
@@ -206,6 +210,7 @@ export function DevRoute() {
         )}
       </div>
       <ElapsedClock clock={clock} />
+      <RecordTool key={restarts} />
       <OwnedUpgrades />
 
       {/* ── Game flow ─────────────────────────────────────────────────── */}

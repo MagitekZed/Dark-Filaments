@@ -16,6 +16,10 @@ Each cleaned/corrected log carries a sidecar `.meta.json` of the same stem with 
 
 Older T1 playtest logs (May 2026, pre-multi-tier) use the prior `playtest_log_<CPM>cpm.txt` plain-text format; preserved for lineage.
 
+### Copied runs (since 2026-12-28)
+
+The dev panel copies a run as a text (*Playthrough*, *Copy this run*), and the owner pastes it into the chat. It is kept here as it came, as `dark-filaments-t<TIER>-<DATE>_copied-run[_<NOTES>].txt`. Under THE CARDS stands when each level was bought, in hours since its tier began (`0.047*3`: three at once), which is enough to play the run again with the engine; `game/src/test/engine/play_record.test.ts` has a reader for it. What the owner noticed goes into the notes below.
+
 ## Index
 
 | File | Tier | CPM | Handoff | Date | Notes |

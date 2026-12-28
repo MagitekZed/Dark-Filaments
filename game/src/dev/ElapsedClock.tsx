@@ -15,19 +15,8 @@ import { useStore } from '../store';
 import { selectSimSeconds, selectTierStartSec, selectTier } from '../store/selectors';
 import { ENGAGED_TARGETS } from '../engine/profiles';
 import type { PlayClock } from './playClock';
+import { lasting } from './durations';
 import { section, sectionTitle, note } from './devStyles';
-
-function fmtDur(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return '—';
-  const s = Math.floor(sec % 60);
-  const m = Math.floor((sec / 60) % 60);
-  const h = Math.floor((sec / 3600) % 24);
-  const d = Math.floor(sec / 86400);
-  if (d > 0) return `${d}d ${h}h`;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m ${s}s`;
-  return `${s}s`;
-}
 
 export function ElapsedClock({ clock }: { clock: PlayClock }) {
   const simSeconds = useStore(selectSimSeconds);
@@ -51,16 +40,16 @@ export function ElapsedClock({ clock }: { clock: PlayClock }) {
       <p style={sectionTitle}>Elapsed</p>
       <table style={{ borderCollapse: 'collapse' }}>
         <tbody>
-          <tr><td style={cellL}>real</td><td style={cellR}>{fmtDur(realSec)}</td></tr>
-          <tr><td style={cellL}>game time</td><td style={cellR}>{fmtDur(simSeconds)}</td></tr>
+          <tr><td style={cellL}>real</td><td style={cellR}>{lasting(realSec)}</td></tr>
+          <tr><td style={cellL}>game time</td><td style={cellR}>{lasting(simSeconds)}</td></tr>
           <tr><td style={cellL}>accel</td><td style={cellR}>{accel >= 1 ? `${accel.toFixed(1)}×` : accel > 0 ? `${accel.toFixed(2)}×` : '—'}</td></tr>
           <tr>
             <td style={cellL}>in tier</td>
             <td style={cellR}>
-              {fmtDur(inTierSec)}
+              {lasting(inTierSec)}
               {target && (
                 <span style={{ color: pacing === 'within target' ? '#7a9' : '#a87', marginLeft: 6 }}>
-                  / {fmtDur(target.low)}–{fmtDur(target.high)}
+                  / {lasting(target.low)}–{lasting(target.high)}
                 </span>
               )}
             </td>

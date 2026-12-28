@@ -37,8 +37,11 @@ jobs:
       - run: npm ci
         working-directory: game
 
+      # The dev panel writes it into the record of a playthrough.
       - run: npm run build:trial
         working-directory: game
+        env:
+          VITE_BUILD: ${{ github.sha }}
 
       - uses: actions/upload-pages-artifact@v5
         with:

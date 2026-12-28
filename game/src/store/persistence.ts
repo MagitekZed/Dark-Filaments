@@ -201,7 +201,7 @@ function bindLifecycle(): void {
 // A dev tool is running the clock (auto-click, auto-buy, live speed, pause). The
 // universe is then left as it is while the tab is hidden, saves included, and nothing
 // is reset on return. Always false in the shipped game, where nothing sets these.
-function devHoldsClock(): boolean {
+export function devHoldsClock(): boolean {
   const s = storeApi.getState();
   return s.liveSpeed !== 1 || !!s.paramPatch.autoclickerOn || !!s.paramPatch.autoBuyOn || !!s.snapshot?.paused;
 }

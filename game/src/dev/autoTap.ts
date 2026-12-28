@@ -15,6 +15,8 @@ const BURST_MS = 130;
 const MAX_CATCH_UP_SEC = 90;
 
 let lastBurst = 0;
+/** Taps of Auto-click since the page opened, for the record of the playthrough (recorder.ts). */
+export const made = { auto: 0 };
 
 /** Tap somewhere around the middle of the screen. Like a finger's, taps on the
  *  title screen do nothing. */
@@ -49,6 +51,7 @@ export function useAutoClicker(): void {
       const taps = Math.floor(due);
       if (taps < 1) return;
       due -= taps;
+      made.auto += taps;
       tapScene(taps);
     }, CHECK_MS);
     return () => window.clearInterval(id);

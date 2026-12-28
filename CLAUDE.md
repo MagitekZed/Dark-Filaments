@@ -143,7 +143,7 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Numbers — `Prototype/` and `Simulator/`
 
-- `sim-tuner` tunes a tier with the prototype's simulator (`node Prototype/src/test/harness.js --help`). Reports go to `Simulator/reports/`, real playtest logs are in `Simulator/playtests/`, `Simulator/legacy/` is the retired spreadsheet.
+- `sim-tuner` tunes a tier with the prototype's simulator (`node Prototype/src/test/harness.js --help`). Reports go to `Simulator/reports/`, real playtest logs are in `Simulator/playtests/` (the owner copies a run in the dev panel, *Playthrough*, and pastes it into the chat), `Simulator/legacy/` is the retired spreadsheet.
 - Test every tier with free spenders too, not only with the simulated buyers (`game/src/test/engine/free_spender.test.ts`).
 - After any change to the prototype's code, update its current-state document. If document and code disagree, show the owner both values and ask which one to keep.
 
