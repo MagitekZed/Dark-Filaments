@@ -67,8 +67,3 @@ export function fmtLiving(n: number, floor: number, tap: number): string {
   if (n && n <= floor) return fmtRate(n, 's');
   return small < 1 ? `${digits(small, decimals)} ${SUN}/s` : fmtRate(small, 's');
 }
-
-/** Automatic taps per second. Only the old row shows them (OldRates.tsx). */
-export function fmtAps(n: number): string {
-  return Number.isFinite(n) ? `${rate(n)} taps/s` : '—';
-}

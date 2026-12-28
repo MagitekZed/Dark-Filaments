@@ -1,6 +1,6 @@
 // How numbers read, from one sun to the whole causal horizon.
 import { describe, it, expect } from 'vitest';
-import { fmtAps, fmtCost, fmtLiving, fmtMass, fmtRate } from '../../ui/format';
+import { fmtCost, fmtLiving, fmtMass, fmtRate } from '../../ui/format';
 import { DEFAULT_PARAMS, UPGRADES } from '../../engine/data';
 
 describe('number formatting', () => {
@@ -35,7 +35,7 @@ describe('number formatting', () => {
   it('never shows computer notation, for any cost in the game or any rate', () => {
     const shown = [
       ...UPGRADES.map((u) => fmtCost(u.initCost)),
-      ...[0, 1e-9, 1.3e-4, 0.0012, 0.5, 80, 31800, 5e7, 3e18].flatMap((r) => [fmtRate(r, 's'), fmtAps(r)]),
+      ...[0, 1e-9, 1.3e-4, 0.0012, 0.5, 80, 31800, 5e7, 3e18].map((r) => fmtRate(r, 's')),
     ];
     expect(shown.filter((t) => /e[+-]?\d/.test(t))).toEqual([]);
   });
@@ -44,8 +44,6 @@ describe('number formatting', () => {
     expect([1.3e-4, 0.0012, 0.01, 0.0148, 0].map((r) => fmtRate(r, 's'))).toEqual([
       '0.00013 M☉/s', '0.0012 M☉/s', '0.01 M☉/s', '0.0148 M☉/s', '0 M☉/s',
     ]);
-    // Roche Lobe Overflow's first level.
-    expect([0.000667, 0.004669, 6, 0].map(fmtAps)).toEqual(['0.000667 taps/s', '0.00467 taps/s', '6.00 taps/s', '0 taps/s']);
     expect(fmtRate(3.43e6, 'tap')).toBe('3.43 million M☉/tap');
   });
 

@@ -407,7 +407,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 **Two small exceptions, allowed by the owner on 2026-12-27:**
 
 - *Four clouds of hydrogen,* those of the first four levels of Local Group Coupling, may stand nearer to Triangulum than they do (§12). *Rule:* nothing is put where it is not.
-- *A line that is not said.* A line of the first five cards that short visits have cut off three times is not waited for any more. If Andromeda is bought before its turn comes, it is not said, because by then it would be false. *Rule:* no line is lost by accident. Allowed because it is very rare.
+- *A line that is not said.* A line of the first five cards that short visits have cut off three times is not waited for any more. If Andromeda is bought before its turn comes, it is not said, because by then it would be false. *Rule:* no line is lost by accident. Allowed because it is very rare. The same holds for the line of the arrival, if Andromeda's card came through the ten minutes in view (2026-12-27).
 
 **Smaller things beside the rules:**
 

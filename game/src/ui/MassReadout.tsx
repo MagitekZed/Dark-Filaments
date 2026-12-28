@@ -16,17 +16,17 @@ import { useShallow } from 'zustand/react/shallow';
 import { byItself, selectMass, selectRates } from '../store/selectors';
 import { Amount } from './Amount';
 import { fmtLiving, fmtMass, fmtRate } from './format';
-import { AT_REST, type HandPace } from './handPace';
-import { useNumbersWish } from './numbersWish';
-import { OldRates } from './OldRates';
+import type { HandPace } from './handPace';
 import { useHandPace } from './useHandPace';
 
+/** So many seconds a tap counts as one of the last (the owner's choice, 2026-12-27). */
+const COUNTS = 3;
+
 export function MassReadout() {
-  const old = useNumbersWish(({ row }) => row === 'old');
   return (
     <div className="dfui-readouts">
       <Mass />
-      {old ? <OldRates /> : <Rates />}
+      <Rates />
     </div>
   );
 }
@@ -45,13 +45,12 @@ function Mass() {
 
 function Rates() {
   const rates = useStore(useShallow(selectRates));
-  const { row, seconds } = useNumbersWish();
-  const { pace, most } = useHandPace(seconds);
+  const { pace, most } = useHandPace(COUNTS);
 
   const { mpc, hand } = rates, floor = byItself(rates), tap = mpc + hand;
   const plus = ({ taps, first }: HandPace) => floor + taps * mpc + first * hand;
   const write = (n: number) => fmtLiving(n, floor, tap);
-  const shown = plus(row === 'living' ? pace : AT_REST);
+  const shown = plus(pace);
   // It keeps the room of all it may be, or the number behind it would go to and fro.
   const room = [floor, floor + tap, plus(most)].map(write).join('\n');
 
