@@ -61,13 +61,15 @@ export function sharedUniforms() {
     uWaveMost: { value: 1 },
     /** The disc's turn, for parts that do not turn with it. */
     uTurn: { value: 0 },
+    /** How far all is round that goes at the one pace (flow.ts), 0 to 1. */
+    uFlow: { value: 0 },
   };
 }
 export type Shared = ReturnType<typeof sharedUniforms>;
 
 /** For a vertex shader. */
 export const SHARED = /* glsl */ `
-uniform float uHalfH, uDensity, uOutside, uTurn;
+uniform float uHalfH, uDensity, uOutside, uTurn, uFlow;
 #define NOWHERE vec4(2.0, 2.0, 2.0, 1.0)
 // waveAt(place in the disc's own frame): the light of the waves there
 ${WAVE_GLSL}

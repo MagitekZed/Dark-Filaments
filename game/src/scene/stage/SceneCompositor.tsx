@@ -13,7 +13,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { LayerPass, type Draw } from './LayerPass';
-import { building, comingUp, drawing, keepSharpness, keptSharpness, useSharpness } from './drawing';
+import { building, comingUp, drawing, HALF, keepSharpness, keptSharpness, useSharpness } from './drawing';
 import { lastStep, shareAt, Sharpness } from './sharpness';
 import { alignNested, BODY_NAME, NESTED_NAME, setPresence } from './nested';
 import { SKY_NAME } from './SkyBackdrop';
@@ -131,6 +131,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
     const [width, height] = [size.width, size.height].map((points) => (step ? Math.round(points * ratio) : points * ratio));
     for (const buffer of [composer.renderTarget1, composer.renderTarget2, layers]) buffer.setSize(width, height);
     Object.assign(drawing, { width, height, ratio, share });
+    HALF.value = [Math.floor(width) / 2, Math.floor(height) / 2];
     LENS.value[1] = share;
     useSharpness.setState({ step, last: lastStep(viewport.dpr) });
   }, [chain, size.width, size.height, viewport.dpr]);

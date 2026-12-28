@@ -34,6 +34,8 @@ export function createTapNovae(into: THREE.Object3D, order: number) {
   const c = new THREE.Color();
   put(into, new THREE.Points(g, paint(G.VS_POINT, NOVA_FRAGMENT, { uHalfH, uGain: val(1), uMinPx: val(2) })), order);
   return {
+    /** Where they are. Andromeda carries them along (tapping.ts). */
+    places: all.map(({ at }) => at),
     /** @param large about 1  @param wait seconds until it flares */
     flare(place: THREE.Vector3, large: number, wait: number) {
       if (all.some((n) => n.age < SAME.seconds && n.at.distanceTo(place) < SAME.units)) return;

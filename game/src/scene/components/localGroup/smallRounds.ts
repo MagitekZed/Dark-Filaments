@@ -1,14 +1,17 @@
 // localGroup/smallRounds.ts — the small galaxies one does not buy in T6: the five of T5's Satellite
 // Galaxies in full light if they were bought there, and all others as faint patches, as a short
 // photograph would show them. On the way from T5 those five go from where T5 draws them to where they
-// are in T6. (The eight one buys: dwarfs.ts.)
+// are in T6. (The eight one buys: dwarfs.ts.) Their stars swarm as those of the eight do (flowing.ts).
 
 import * as THREE from 'three';
 import * as G from '../galaxy/galaxyShaders';
 import { KPC, satelliteAt, SATELLITES } from '../galaxy/satellites';
+import { KPC_PER_KMS } from '../flow';
 import { PointTable } from '../pointTable';
 import { seeded } from '../seeded';
+import { STEADY } from '../steady';
 import { DWARFS } from './dwarfs';
+import { SWARM, swarming } from './flowing';
 import { inOneStep, paint, put, quads, rgb, val } from './paint';
 import { drawnAt } from './places';
 import type { Shared } from './shared';
@@ -34,6 +37,8 @@ export interface Round {
   dense: number;
   color: string;
   stars: number;
+  /** Seconds for one round of a star at half of its light, and never less than a minute and a half. */
+  round: number;
 }
 /** What the short photograph leaves of their light, and one of so many of their single stars. */
 const FAINT = 0.32, FEWER = 5;
@@ -47,6 +52,8 @@ export const ROUNDS: readonly Round[] = (() => {
       light: 0.02 + 0.07 * Math.max(0, dense - 5) ** 1.5, dense: 1.6,
       color: kind === 'young' ? '#c4d2ff' : kind === 'mixed' ? '#fff0e0' : large ? '#ffd8a4' : '#ffe0bc',
       stars: Math.round(large ? 900 : Math.min(420, 40 + 90 * Math.max(0, Math.log10(suns) - 4.5))),
+      // At 8 km/s, about what is measured in most of them, and at 30 in the largest.
+      round: Math.max(90, (2 * Math.PI * half) / (Math.SQRT2 * (large ? 30 : 8) * KPC_PER_KMS)),
     };
   };
   const pale = (r: Round, kind: Small['kind']): Round => ({ ...r, light: r.light * (kind === 'young' ? 0.3 : 1), stars: Math.round(r.stars / (kind === 'young' ? 2 : FEWER)) });
@@ -93,38 +100,43 @@ void main() {
 const VERTEX_STAR = G.VS_POINT.replace('uniform float uHalfH, uGain, uMinPx;', 'uniform float uHalfH, uMinPx;').replace('void main() { put(position, uGain); }', /* glsl */ `${TAP_SMALL}
 ${OF_T5}
 ${SEEN_PAST}
+${SWARM}
+${STEADY}
 attribute float aNth;
-uniform vec3 uMiddle[${MOVED}];
+attribute vec3 aMiddle;
 void main() {
   vec4 there = moved(aNth);
-  vec3 p = position;
-  if (there.w < 1.0) {
-    vec3 middle = uMiddle[int(aNth + 0.5)];
-    p = middle + (p - middle) * there.w;
-  }
-  put(p + there.xyz, bright(aNth) * (1.0 + 2.2 * tapSmall()) * max(0.001, seenPast(p + there.xyz)));
+  vec3 p = aMiddle + there.xyz + swarm(position) * there.w;
+  put(p, bright(aNth) * (1.0 + 2.2 * tapSmall()) * max(0.001, seenPast(p)));
+  steady();
 }`);
 
 function starsOf(all: readonly Round[]): THREE.BufferGeometry {
-  const rand = seeded(77), t = new PointTable(), who: number[] = [], nth: number[] = [], p = new THREE.Vector3();
+  const rand = seeded(77), t = new PointTable(), who: number[] = [], nth: number[] = [], middle: number[] = [], swarm: number[] = [], p = new THREE.Vector3();
+  const own = seeded(78); // the places are drawn from `rand` alone, or every star would stand elsewhere
   for (const [index, r] of all.entries()) {
     const side = new THREE.Vector3(0.3, 0.5, 0.8).cross(r.long).normalize(), deep = r.long.clone().cross(side);
+    const at = (x: number, y: number, z: number) => p.set(0, 0, 0).addScaledVector(r.long, x * r.size).addScaledVector(side, y * r.size * r.ratio).addScaledVector(deep, z * r.size * r.ratio);
     for (let i = 0; i < r.stars; i++) {
       // Thinning outward as the glow does.
-      const far = Math.min(3.4, 1 / Math.sqrt(r.dense * (Math.max(rand(), 0.004) ** (-2 / 3) - 0.999))) * r.size, up = 2 * rand() - 1, turn = 6.2832 * rand(), flat = far * Math.sqrt(1 - up * up) * r.ratio;
-      p.copy(r.at).addScaledVector(r.long, far * up).addScaledVector(side, flat * Math.cos(turn)).addScaledVector(deep, flat * Math.sin(turn));
-      t.add(p, rand() < 0.75 ? r.color : '#fff0dc', 0.12 + 0.5 * rand() ** 3 + 2.2 * rand() ** 24, 0.03);
+      const far = Math.min(3.4, 1 / Math.sqrt(r.dense * (Math.max(rand(), 0.004) ** (-2 / 3) - 0.999))), up = 2 * rand() - 1, turn = 6.2832 * rand(), flat = Math.sqrt(1 - up * up), way = [up, flat * Math.cos(turn), flat * Math.sin(turn)] as const;
+      t.add(at(far * way[0], far * way[1], far * way[2]), rand() < 0.75 ? r.color : '#fff0dc', 0.12 + 0.5 * rand() ** 3 + 2.2 * rand() ** 24, 0.03);
       who.push(r.who);
       nth.push(index);
+      middle.push(...r.at.toArray());
+      const [x, y, z, rounds] = swarming(own, way, far, r.round);
+      swarm.push(...at(x, y, z).toArray(), rounds);
     }
   }
-  return t.geometry().setAttribute('aWho', new THREE.Float32BufferAttribute(who, 1)).setAttribute('aNth', new THREE.Float32BufferAttribute(nth, 1));
+  const g = t.geometry();
+  for (const [name, values, size] of [['aWho', who, 1], ['aNth', nth, 1], ['aMiddle', middle, 3], ['aSwarm', swarm, 4]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(values, size));
+  return g;
 }
 export const ROUND_STARS = inOneStep(() => starsOf(ROUNDS));
 
 export function createSmallRounds(into: THREE.Object3D, order: number, shared: Shared) {
   const group = new THREE.Group(), uHalfH = val(1), uGain = val(1), uMoved = val(IN_T5.map(() => new THREE.Vector4(0, 0, 0, 1))), uBright = val(IN_T5.map(() => 1));
-  const uniforms = { ...shared, uHalfH, uGain, uMoved, uBright, uMiddle: val(ROUNDS.slice(0, MOVED).map((r) => r.at)), uMinPx: val(2) };
+  const uniforms = { ...shared, uHalfH, uGain, uMoved, uBright, uMinPx: val(2) };
   group.name = 'small-rounds';
   group.renderOrder = order;
   into.add(group);

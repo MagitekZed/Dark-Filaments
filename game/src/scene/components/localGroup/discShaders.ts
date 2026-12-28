@@ -4,8 +4,10 @@
 
 import { EXTINCTION, SPIRAL_NOISE } from '../arm/armShaders';
 import * as G from '../galaxy/galaxyShaders';
+import { STEADY } from '../steady';
 import { EDGE } from './discPoints';
 import { TAP_DISC } from './tapLight';
+import { GONE_ROUND } from './turning';
 import { VEIL } from './veil';
 
 /** Soft balls of light its middle is made of, at most. */
@@ -219,14 +221,19 @@ void main() {
   gl_FragColor = vec4(c * uGain, 1.0);
 }`;
 
-/** Points that shine more where a front of light passes, and where they are touched. */
+/** Points that go round with the arms or, if they are old stars, their own way. They shine more where a front
+ *  of light passes, and where they are touched. */
 export const VS_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', /* glsl */ `${TAP_DISC}
+${GONE_ROUND}
+${STEADY}
 uniform float uCot;
 void main() {
-  put(position, uGain);
+  vec3 at = goneRound(position);
+  put(at, uGain);
+  steady();
   if (uTapOn <= 0.0) return;
-  vec4 place = tapPlaces(position.xz, uCot);
+  vec4 place = tapPlaces(at.xz, uCot);
   float pink = step(vC.g, 0.45 * vC.r);
-  vC *= max(0.0, 1.0 + uTapHow.z * (tapFront(position.xz, tapBent(position.xz, uCot) + 0.9 * sin(position.x * 2.3 + 1.7 * sin(position.z * 1.9)))) + 0.8 * uTapAll + 1.1 * place.x + 2.4 * place.y * (1.0 - 0.6 * pink) + 4.0 * place.z * pink);
+  vC *= max(0.0, 1.0 + uTapHow.z * (tapFront(at.xz, tapBent(at.xz, uCot) + 0.9 * sin(at.x * 2.3 + 1.7 * sin(at.z * 1.9)))) + 0.8 * uTapAll + 1.1 * place.x + 2.4 * place.y * (1.0 - 0.6 * pink) + 4.0 * place.z * pink);
   gl_PointSize *= 1.0 + 0.4 * min(1.0, place.y + 1.5 * place.z * pink);
 }`);

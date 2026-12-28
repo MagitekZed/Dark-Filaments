@@ -2,8 +2,12 @@
 // Triangulum, one for each level. Nine small torn ones in a loose row, found in radio light at 21 cm
 // (Wolfe et al. 2016, arXiv 1507.05237). Not a bridge. They have T4's pale blue-grey of a cloud without
 // stars. Each opens from nothing.
+//
+// Inside its own outline the gas of each churns in slow eddies, at the 8 to 17 km/s measured in them: it would
+// cross the cloud in about two minutes.
 
 import * as THREE from 'three';
+import { IN_TURN } from './flowing';
 import { paint, put, quads, rgb, val } from './paint';
 import { ANDROMEDA_AT, skyAxes, TRIANGULUM_AT } from './places';
 import { ANDROMEDA_SKY } from './members';
@@ -63,13 +67,18 @@ uniform vec3 uColor;
 uniform float uGain;
 varying vec2 vAt;
 varying float vLight, vSeed;
+${IN_TURN}
 void main() {
-  vec2 o = vec2(vSeed * 0.37 + 0.19, vSeed * 0.23 + 0.55);
-  vec4 n = texture2D(uNoise, vAt * 0.17 + o), m = texture2D(uNoise, vAt * vec2(0.27, 0.19) + o.yx + (n.rb - 0.5) * 0.22);
+  vec2 o = vec2(vSeed * 0.37 + 0.19, vSeed * 0.23 + 0.55), eddy = vec2(sin(vAt.y * 3.0 + vSeed * 2.4), sin(vAt.x * 2.6 + vSeed * 1.7));
+  vec4 n = texture2D(uNoise, vAt * 0.17 + o);
   // Denser toward one end, drawn out toward the other: gas that moves through thinner gas.
   float d = length(vAt * vec2(vAt.x > 0.0 ? 1.15 : 1.0, 1.0) + (n.rb - 0.5) * vec2(0.55, 0.75));
   float body = 1.0 - smoothstep(0.12, 0.92, d);
-  float torn = smoothstep(0.26, 0.74, m.r * 0.6 + n.b * 0.4) * (0.55 + 0.8 * m.g) + 0.2 * m.a * m.a;
+  float torn = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec4 set = inTurn(70.0 + floor(mod(vSeed * 3.7, 9.0)), float(i)), m = texture2D(uNoise, (vAt - 0.8 * set.x * eddy) * vec2(0.27, 0.19) + o.yx + (n.rb - 0.5) * 0.22 + set.zw);
+    torn += set.y * (smoothstep(0.26, 0.74, m.r * 0.6 + n.b * 0.4) * (0.55 + 0.8 * m.g) + 0.2 * m.a * m.a);
+  }
   gl_FragColor = vec4(uColor * uGain * vLight * body * torn * (0.75 + 0.5 * smoothstep(0.6, -0.6, vAt.x)), 1.0);
 }`;
 

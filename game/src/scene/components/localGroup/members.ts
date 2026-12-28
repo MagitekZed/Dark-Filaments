@@ -81,9 +81,11 @@ export const NGC604 = { x: ngc604[0], z: ngc604[1], size: 1.05 };
 //
 // They stay pale. No card opens them.
 
+// Tipped so that its gas goes as it is measured: the south-western end comes toward us. Which side is nearer is not
+// known.
 const IC10_SKY: Sky = { ra: 5.072, dec: 59.304 };
 const IC10: Member<DiscSpec> = {
-  from: { l: 118.97, b: -3.34, d: 769 }, reach: 2.1, lie: lieOf(IC10_SKY, 125, 40, 35, true),
+  from: { l: 118.97, b: -3.34, d: 769 }, reach: 2.1, lie: lieOf(IC10_SKY, 60, 47, 330, true),
   spec: {
     name: 'ic-10', seed: 10, loose: 1, fall: 0.36, ragged: 1.0,
     inner: '#d8c0b0', outer: '#94a8dc', young: '#7fa2f6', split: [0.05, 0.5], disc: 0.32,
@@ -93,9 +95,10 @@ const IC10: Member<DiscSpec> = {
     stars: { old: 1500, young: 2000, clouds: 48, pink: 46, bright: 1.1, warm: 0.4 },
   },
 };
+// The same here, and its north-western end comes. With this side nearer its bar points almost north, as it does.
 const NGC6822_SKY: Sky = { ra: 296.241, dec: -14.803 };
 const NGC6822: Member<DiscSpec> = {
-  from: { l: 25.35, b: -18.39, d: 570 }, reach: 2.3, lie: lieOf(NGC6822_SKY, 10, 50, 100, true),
+  from: { l: 25.35, b: -18.39, d: 570 }, reach: 2.3, lie: lieOf(NGC6822_SKY, 118, 62, 208, true),
   spec: {
     name: 'ngc-6822', seed: 68, loose: 1, fall: 0.36, ragged: 0.9,
     inner: '#dcc4a8', outer: '#98a8d8', young: '#7fa2f2', split: [0.1, 0.6], disc: 0.3,

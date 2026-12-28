@@ -72,6 +72,9 @@ export const discTap = () => ({
   uTapHow: val(new THREE.Vector4(0.2, 1, 2, 0)),
   /** The whole galaxy together, and whether anything answers at all. */
   uTapAll: val(0), uTapOn: val(0),
+  /** Cosine and sine of how far the galaxy has turned as the eye sees it: so far the picture of a nebula in it
+   *  turns, which always faces the eye. */
+  uSeenTurn: val(new THREE.Vector2(1, 0)),
 });
 export type DiscTap = ReturnType<typeof discTap>;
 

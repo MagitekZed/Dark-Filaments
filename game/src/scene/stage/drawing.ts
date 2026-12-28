@@ -10,6 +10,9 @@ import type { Kept } from './sharpness';
 
 /** In pixels, and how many of them stand for one point of the window. `share`: of the full width. */
 export const drawing = { width: 1, height: 1, ratio: 1, share: 1 };
+/** Half its width and height for the shaders that have to know where in a pixel something lies. Whole pixels: what is
+ *  over the graphics card cuts off. */
+export const HALF = { value: [0.5, 0.5] };
 
 /** For the dev panel, which can also set a step. */
 interface SharpnessState {

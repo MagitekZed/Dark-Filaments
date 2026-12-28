@@ -1,6 +1,6 @@
 # Tier 6: Local Group, the high point
 
-> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, but the tier stays closed to normal play. A test on a real phone and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
+> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, and what moves in the picture since 2026-12-27, but the tier stays closed to normal play. A test on a real phone and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
 
 The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an exception, §13 says so.
 
@@ -10,7 +10,7 @@ The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an e
 
 ## 1. In short
 
-T6 is set today. No time passes, only the view moves.
+T6 is set today. The galaxies turn where they stand, and gas and stars flow, as in T4 and T5. None of them travels: Andromeda comes no nearer, and every visit begins as all of it stands in our sky today. (Until 2026-12-27 all but our own galaxy and the novae hung still. The owner missed the motion and asked for it.)
 
 1. **There is another like us.** Our galaxy shrinks until it hangs alone in the black. Then, across the dark, Andromeda comes into view.
 2. **Days beside it.** The view rests next to Andromeda. It is already fuller and brighter than a finished T5, though not yet as bright as T4. Ours is small and whole across from it.
@@ -33,7 +33,7 @@ Until the crossing "we" is our galaxy. From then on it is all of them.
 | **Beside Andromeda** | the first four fifths of the tier for those who buy only what is needed | Andromeda fills about half the window, ours is small across from it, Triangulum pale in the corner |
 | **Between the others** | from the crossing on | Andromeda on one side, Triangulum on the other, ours between them, four far galaxies behind it |
 
-The two resting places are almost the same for every window; the place across the dark, which is only passed through, differs more. A phone and a wide window differ mostly in how the view is rolled and how wide it is, so what stands above one another on a phone stands side by side on a wide window. On a wide window the last view is chosen so that Triangulum's middle and NGC 604 stand left of the open list; on windows narrower than about 1,500 points the pink cloud lies under the list's edge, and in the first view so do most of the clouds of hydrogen: on a window of 1,280 points the first five and the seventh. The picture shows through there, but weakly. On a phone the last view is chosen so that NGC 604 stands just under the numbers at the top. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
+The two resting places are almost the same for every window; the place across the dark, which is only passed through, differs more. A phone and a wide window differ mostly in how the view is rolled and how wide it is, so what stands above one another on a phone stands side by side on a wide window. On a wide window the last view is chosen so that Triangulum's middle stands left of the open list, and as a visit begins NGC 604 too; on windows narrower than about 1,500 points the pink cloud then lies under the list's edge. In the first view most of the clouds of hydrogen do so there: on a window of 1,280 points the first five and the seventh. The picture shows through, but weakly. On a phone the last view is chosen so that NGC 604 stands just under the numbers at the top as a visit begins. From there it goes round with Triangulum (below). At rest the view swings a little about Andromeda, so slowly that one hardly notices.
 
 ### How full it is
 
@@ -61,6 +61,8 @@ Measured the same way for all, a wide window / a phone. The higher, the brighter
 
 Tapped, both get brighter, and the sun stays ahead. In larger patches Andromeda has more light, because its middle is larger than the sun.
 
+Both tables were measured before anything turned or flowed here.
+
 ### How the things look
 
 - **Andromeda** is there in full light from the start; it is the goal of the tier. A cream-white heart, dusty gold around it, dark lanes, and one ring of blue-white star clouds with pink in it, where it really makes most of its new stars.
@@ -70,6 +72,27 @@ Tapped, both get brighter, and the sun stays ahead. In larger patches Andromeda 
 - **The four far galaxies** are small and dimmer than anything of ours, so that they read as far away. Each has its own face: a thin edge, a dark band across the middle, an open spiral, a small tilted disc.
 
 **Sizes and places.** Everything is drawn larger than it is, or there would be small spots in a great black space: the large galaxies and the four far ones about 8 times, the small ones 12 times and more, the two Clouds 13 to 14 times, NGC 604 about 50 times. What belongs to a large galaxy stands farther out than it does, always in its true direction: the two Clouds nearly 4 times, most small galaxies 1.3 to 2.7 times, Messier 32 18 times; NGC 147 stands where it does. Otherwise the Clouds would lie inside our drawn disc and Messier 32 in Andromeda's heart. Between the large galaxies the true directions and distances hold.
+
+### What moves
+
+Slow, always there, to be seen within a few seconds by whoever looks (the owner's wish, 2026-12-27). One pace holds for all of it: a second stands for 1.45 million years, because our disc goes round once in 157 seconds. What a thing really does in that time says how fast it goes here. What would race goes slower, and nothing goes faster than in truth. What nobody knows is chosen (§12).
+
+| What | How |
+|---|---|
+| **The galaxies with a disc** | Each turns about its own axis, the way it really does. Once round: Andromeda in 282 seconds, Triangulum 189, the Large Cloud 229, and of the two pale ones that no card opens IC 10 in 128 and NGC 6822 in 202. The Small Cloud does not turn in truth either |
+| **Their stars** | Arms, dust, young stars, star clouds and pink regions keep together. In the two great discs the old stars go their own way: ahead of the arms inside, behind them outside, as in ours. The novae go with them |
+| **Tidal Streams** | The stars run along seven of the nine, from end to end in four to ten minutes; the Giant Stellar Stream falls in to Andromeda, past its middle and out on our side. Triangulum's leaves at both ends, in fourteen minutes. The stars of the Eastern Shelf swing out from Andromeda and back. Knots, thin places and the faint glow under them stay |
+| **Magellanic Stream** | The gas runs along its three strands. In the Bridge it goes from the Small Cloud to the Large one, and the young stars with it, in two minutes |
+| **Hydrogen, thin gas** | Each cloud of hydrogen churns inside its own outline. The thin gas drifts, so slowly that the eye hardly catches it |
+| **NGC 604, the Tarantula** | Their threads open outward and curl, about a minute from heart to rim. In truth it would be three to six seconds here, and that would boil |
+| **Small galaxies** | Their stars swarm, each its own way round the middle, most of them once in two to four minutes. NGC 147 loses some at both ends. Messier 32, NGC 185 and Cassiopeia II are slowed |
+| **The far giants** | Messier 83 turns once in 94 seconds, Circinus the other way in about 140. NGC 4945 is seen from its edge and Centaurus A is a round body: nothing in them would show it, so they stand still. So does the far sky |
+
+On a window of 1920 px Andromeda's rim goes about 17 px a second, its ring about 8. Stars in a stream mostly go 0.4 to 2, those in a small galaxy 0.2 to 1. In the Eastern Shelf, the North-East Structure and Antlia II one can hardly see it.
+
+**Why none of them travels.** At this pace Andromeda would be 13 percent nearer after ten minutes, and the picture would say what becomes of the two. T6 gives no hint of that (§1). So every galaxy keeps its place, as the small ones of T5 do.
+
+**NGC 604 goes round** with Triangulum once in 189 seconds. With the list closed it is always free on a wide window; on a phone its heart is under the numbers for about an eighth of the time, 20 seconds at most. With the list open it is never covered on a phone. On a wide window its heart is then behind the column for three quarters of the round at 1,280 points, up to 142 seconds on end, and for 43 percent at 1,920. There one sees only a dim pink spot, so whoever buys it with the list open often sees little of it growing (§13).
 
 ---
 
@@ -145,7 +168,7 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 **The screen meanwhile.** As on T5's flight everything else dims. The open menu steps aside and comes back as it was. The progress line shrinks to the left between seconds 32 and 46 of the arrival, while the view goes on to Andromeda. Neither move can be cut short. While Settings is open a move stands still, as it does while the page is hidden.
 
-**Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest.
+**Less movement.** The arrival is three still pictures (T5, across the dark, beside Andromeda), each a two-second blend; the middle one stays until its line can have been read. The crossing is one blend, then the line. No swinging at rest. The galaxies go on turning, as ours does from T4 on; what flows stands still, and the old stars go with the arms.
 
 **If the game is closed** during a move, before its line could be read, the move begins again on return, as T5's flight does. The crossing starts from the beginning. The arrival fades in at second 10, where ours hangs alone in the black, and goes on from there, because the largest line of the game was made for that dark and not for the bright picture after it.
 
@@ -157,7 +180,7 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 ## 5. The tap: *Gather*
 
-A handful of motes leaves the finger, hangs for a moment and falls back; that is T5's handful, 15 motes whatever the levels, fewer for quick taps. Then the other galaxies send theirs to where one tapped. Nothing else moves. (Until 2026-12-26 light ran through the touched galaxy and across the dark instead. The owner found that too big, and nothing in it could be felt.)
+A handful of motes leaves the finger, hangs for a moment and falls back; that is T5's handful, 15 motes whatever the levels, fewer for quick taps. Then the other galaxies send theirs to where one tapped. The tap moves nothing else. (Until 2026-12-26 light ran through the touched galaxy and across the dark instead. The owner found that too big, and nothing in it could be felt.)
 
 **One tap on Andromeda's ring,** with all nine levels:
 
@@ -191,6 +214,7 @@ A handful of motes leaves the finger, hangs for a moment and falls back; that is
 - **Beside T4:** a tap changes 4 to 8 percent of the picture on a phone, even faintly, against 28 in T4, and on a wide window about as much as there. What makes it more is what arrives: 15 motes from the finger and up to 19 from the others, and it lasts the longest.
 - **Fast tapping adds nothing up.** The motes come out of a store that fills up again with 18 a second: 15 a tap at one tap a second, 9 at two, 4 at five, 3 at twelve. The others answer at most once a second, the newest place in its turn. Flying motes, flashes and stars each share one amount of light. Measured in the game with up to forty taps a second: less than one percent of the picture flashes more than three times a second, small spots where many motes land, and at most 0.2 percent more of it turns white.
 - **Andromeda's middle stays behind the sun of T1** (§2), whatever one taps there: a patch as large as the sun's own disc reaches 0.93 at most, the sun 0.94 to 0.97 in its brightest moments.
+- **The ground turns meanwhile.** A disc carries along whatever will land in it, from the moment that sets out, and the nova a tap lights. So a mote lands on the arm it was thrown at, though it flies for up to five seconds.
 - **Less movement:** no mote flies. The touched place and all that answer come up together, softly. The handful comes up around the finger, stands there for half a second and goes out, and then the stars come up where the motes would have landed.
 
 This is where the tap of the whole game is strongest. In T7 it can stay as it is, and one day one answer does not come.
@@ -331,6 +355,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.
 - **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5. Since 2026-12-26 that is less than T4 or T5 took before, on a small graphics chip ([engineering plan](engineering-plan-scaffold-v0.1.md) §3); a real phone is still to be tried. If one is too slow, only the sharpness goes down, step by step; nothing is left out.
 - Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. (Measured and held back on 2026-12-26, §2.)
+- **What moves** (§2, done on 2026-12-27) hangs on one number for all that flows, how much of an hour is round, and on the turn of each disc. Everything goes round a whole number of times in that hour, so nothing jumps when it starts over. The stars are moved point by point; only the gas looks into its noise a second time for each pixel. How it is made and what it costs: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. The dev panel has a slider for the pace (*Motion*), which goes once the owner has chosen.
 - The end of the tier: a full line, silence and no button until T7 exists, as in T5 today.
 - The dev panel starts both moves at any time.
 
@@ -365,6 +390,12 @@ Every line, card text and quiet line and what the picture claims were checked ag
 - **Papers of December 2026** have mostly not been reviewed yet. No text rests on one alone.
 - **The streams lie where they are.** Laid over the published map again, all eight that are on it run inside its outlines. Stream B runs between its two published ends; how far away it is nobody has measured. Two studies take it for a part of what the Giant Stellar Stream's galaxy left behind.
 - **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky. The owner has allowed it (§13).
+- **How things move** was looked up on 2026-12-27, mostly in abstracts and tables; every fact with its source is at the end of the [science glossary](science-glossary.md).
+  - *Sure:* the way Andromeda, Triangulum and the Large Cloud turn, that the Small Cloud does not, that the Giant Stellar Stream falls in to Andromeda, that the stars of the Eastern Shelf go out and come back.
+  - *Argued:* how fast Andromeda's arms go round. Once in 282 seconds is the slow end; 200 would be as true.
+  - *Concluded, not measured:* that Streams B, C and D come in.
+  - *Chosen:* which way Stream A, the North-East Structure and Triangulum's stream go, how fast the Leading Arm and Circinus do, which side of IC 10 and NGC 6822 is nearer to us, where the thin gas drifts.
+  - *Put right:* IC 10 and NGC 6822 were tipped so that they would have turned the wrong way, and the arms of Circinus wound the wrong way.
 - **Drawn from a map or by hand, not measured:** how far some of the streams stand before or behind Andromeda, where exactly its arms and dust lie, the outline of both Clouds, the distance of the Magellanic Stream (hardly known), and how far each cloud of hydrogen stands beside its line.
 
 ---
@@ -413,7 +444,8 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 - The arrival's line comes in two waves of light instead of one (§7).
 - The mass stands above that of the group for a while (§6).
-- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points NGC 604 and most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
+- Each of the four far galaxies changes only about a thousandth of the picture, though every purchase should be seen. On windows narrower than about 1,500 points most clouds of hydrogen come up under the open list, on those narrower than about 1,700 also Circinus, the third of the four. No other galaxy of the ring is in the picture from there.
+- **Open, for the owner:** since Triangulum turns, NGC 604 is behind the open list of a wide window for much of the time (§2), also while it is bought, though a purchase should be seen in full view. It is free as soon as the list closes. The other way is a last view that shows Triangulum farther to the left, which would change a picture the owner has said yes to.
 - How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does. None of the three does so for ever: after it was cut off three times it is not played any more, and the view rests (§4).
 
@@ -423,6 +455,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-27:** the galaxies turn and gas and stars flow, because the owner missed it; what moves, how fast, and why none travels (§1, §2), taps in a turning disc (§5), how it hangs together (§10), how sure it is (§12), and NGC 604 behind the open list (§13).
 - **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). Neither move is played again after it was cut off three times (§4), and Andromeda's card always waits for the line of the arrival (§3). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).
 - **2026-12-26:** the tap rewritten as built (§5): a handful of motes from the finger, and one from each galaxy that answers, instead of light that runs through the galaxies and across the dark. The owner had found that too big, and nothing in it could be felt. After a check: 15 motes instead of 12, answers within five seconds on every window, drops that do not line up, and a tap that shows beside the finger with less movement, too.
 - **2026-12-26:** Andromeda's card comes also to one who never stays long enough to read the lines before it (§3). Circinus comes up under the open list on most windows (§13).

@@ -6,6 +6,9 @@
 // However fast the taps, each galaxy has one amount of light for all of them, and the others answer at most
 // every GAP seconds, as the bonus for the hand counts once a second: the newest place waits for its turn.
 //
+// The motes are drawn in the scene's own frame, and the discs turn meanwhile. So each disc carries along what
+// lands in it, from the moment that sets out (carry).
+//
 // Before there were motes light ran through the galaxies and across the dark between them. While the owner
 // tries the new taps out the dev panel can still bring a part of it back, or all of it
 // (feedback/tapWishes.ts).
@@ -60,6 +63,8 @@ const THREAD = { many: 3, after: 3 };
 const STANDS = [0.6, 1.2] as const;
 /** Seconds in which the motes fade if less movement is chosen while they fly. */
 const STOPS = 0.5;
+/** What is no farther off the plane of a disc than so many units lies in it. */
+const IN_PLANE = 0.03;
 /** A mote behind one of the two great discs shines through it, weaker, as the small galaxies do. */
 const PAST = 'since < 0.0 ? 0.62 + 0.38 * seenPast(at) : 1.0';
 
@@ -178,6 +183,12 @@ interface Touchable {
   again: Swell;
 }
 
+/** A disc that carries along what lies in it: the way into its frame a moment ago, and how it has moved since. */
+interface Ground extends Large {
+  into: THREE.Matrix4;
+  moved: THREE.Matrix4;
+}
+
 /** What each may keep so that all together have no more than `most`. */
 const share = (was: number, sum: number, most: number, dt: number) => was + (Math.min(1, most / Math.max(sum, 1e-6)) - was) * Math.min(1, 14 * dt);
 /** Seconds until light across the dark has come so far. */
@@ -203,6 +214,9 @@ export class Tapping {
   private readonly later: Array<{ at: number; go: (lens: Lens) => void }> = [];
   /** What the others will answer when it is time. */
   private waiting: ((lens: Lens) => void) | null = null;
+  /** Where that will land. */
+  private waitingAt = new THREE.Vector3();
+  private readonly grounds: readonly Ground[];
   readonly motes = new Handful(SLOTS * AT_MOST, FULLY_LIT);
   private readonly bucket = new Bucket();
   /** The motes, as they are drawn. */
@@ -231,6 +245,8 @@ export class Tapping {
     this.drawn = createHandfulMesh(this.motes, { uHalfH: this.half, uDensity: this.density, ...shared }, PAST, SEEN_PAST);
     put(before, this.drawn.mesh, 1);
     this.strangers = world.strangers.map(lit);
+    this.grounds = world.large.map((large) => ({ ...large, into: new THREE.Matrix4(), moved: new THREE.Matrix4() }));
+    this.carry();
     const one = (name: string, at: THREE.Vector3, host = '', large?: Large): One => ({
       name, at, host, large, great: !!large?.great, all: new Swell(), core: lit(), since: Infinity, share: 1, covers: 0,
       fronts: Array.from({ length: FRONTS }, () => null), places: Array.from({ length: PLACES }, () => ({ ...lit(), x: 0, z: 0, what: 0, again: comesBack() })),
@@ -255,12 +271,14 @@ export class Tapping {
       answered = () => this.leaveAsBefore(touched, place);
     } else {
       const { camera, width, height } = lens, hand = handOf(finger, width, height);
-      const { motes, goal, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, window: { width, height }, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
+      const { motes, goal: found, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, window: { width, height }, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
       for (const mote of motes) if (this.motes.alive < OWN_SLOTS * timesAsMany(wishes)) this.sends(mote);
       // They are not ours: nobody answers them.
       if (stranger) return touched;
       const place = this.lights(touched);
       if (nova) this.flares(touched, nova.at, this.still ? 0 : nova.wait);
+      const goal = { ...found, at: found.at.clone() };
+      this.waitingAt = goal.at;
       answered = (then) => {
         this.leave(touched, goal, hand, then);
         if (wishes.wave > 0) this.leaveAsBefore(touched, place, wishes.wave);
@@ -289,6 +307,7 @@ export class Tapping {
     const { still, motes, bucket } = this, wishes = tapWishes[6];
     this.clock += dt;
     this.sinceLeft += dt;
+    this.carry();
     bucket.step(dt, REFILL * wishes.many, this.handful);
     motes.step(dt);
     this.stillness = this.stillness === null ? +still : THREE.MathUtils.clamp(this.stillness + (still ? dt : -dt) / STOPS, 0, 1);
@@ -349,6 +368,32 @@ export class Tapping {
     const nth = (all: ReadonlyArray<{ name: string }>) => all.findIndex(({ name }) => name === one?.name), here = nth(DWARFS), before = nth(FROM_T5);
     const card = here >= 0 ? 'Dwarf Galaxies' : before >= 0 ? 'Satellite Galaxies' : one && CARD_OF[one.name];
     return card ? (this.levels[card] ?? 0) <= Math.max(0, here, before) : !!one?.large && !one.great;
+  }
+
+  /** The discs have turned a little, and with them all that lies in them. */
+  private carry(): void {
+    const { age, time, land } = this.motes, p = new THREE.Vector3(), here = new THREE.Vector3();
+    for (const { frame, into, moved } of this.grounds) {
+      frame.updateWorldMatrix(true, false);
+      moved.multiplyMatrices(frame.matrixWorld, into);
+    }
+    const along = (at: THREE.Vector3) => {
+      const under = this.grounds.find(({ into, scale }) => {
+        const { x, y, z } = here.copy(at).applyMatrix4(into);
+        return Math.abs(y) * scale < IN_PLANE && Math.hypot(x, z) < EDGE;
+      });
+      if (under) at.applyMatrix4(under.moved);
+      return !!under;
+    };
+    this.novae.places.forEach(along);
+    along(this.waitingAt);
+    for (let i = 0; i < age.length; i++) {
+      // Not those that are over.
+      if (age[i] > time[4 * i] + time[4 * i + 1] || !along(p.fromArray(land, 3 * i))) continue;
+      p.toArray(land, 3 * i);
+      this.drawn.mesh.geometry.getAttribute('aLand').needsUpdate = true;
+    }
+    for (const { frame, into } of this.grounds) into.copy(frame.matrixWorld).invert();
   }
 
   /** Each of them lets motes go to that place, one after the other. */
@@ -482,8 +527,8 @@ export class Tapping {
   /** The others answer. */
   private leave(touched: Touched, goal: Goal, hand: number, lens: Lens): void {
     // What falls out of the dark into a galaxy is answered by all others.
-    const into = goal.of && this.named(goal.of.name), all = this.answering(goal.at, this.oneOf(touched) ?? into ?? null), ours = (this.levels.Andromeda ?? 0) > 0;
-    const lands = into ? () => this.shinesAt(into, into.large!.frame.worldToLocal(goal.at.clone()), LANDS) : () => this.shinesAgain(touched);
+    const into = goal.of && this.named(goal.of.name), there = into?.large!.frame.worldToLocal(goal.at.clone()), all = this.answering(goal.at, this.oneOf(touched) ?? into ?? null), ours = (this.levels.Andromeda ?? 0) > 0;
+    const lands = into && there ? () => this.shinesAt(into, there, LANDS) : () => this.shinesAgain(touched);
     this.gathers(all, goal, ours && this.sinceLeft >= THREAD.after ? THREAD.many : 1, hand, lens, ours ? lands : undefined);
   }
   /** Before there were motes light left the place. @param reach how much of it is wanted */

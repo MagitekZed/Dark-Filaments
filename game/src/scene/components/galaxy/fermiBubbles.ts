@@ -8,6 +8,12 @@
 // of sight. It is densest where it left the center, narrow there, and opens upward in streams.
 // Its rim is a little denser on some stretches; at the top it ends nowhere in particular. The one
 // below is behind the disc: what comes through is soft, and the disc's dust lies over it.
+//
+// The gas in it goes on rising, fastest where it is narrow. In truth cool clouds in it have about 330 km/s
+// (Di Teodoro 2018), and the hot gas had 1000 or more at the start: at the pace of flow.ts it would be at the top
+// in 7 to 20 seconds. That would be a jet. So it is slowed: from the center to the top it takes about a hundred.
+// Only the finer clouds go up. Its shape, the large clouds and the streams at its foot stay as they are, or at
+// times it would be nearly gone.
 
 import * as THREE from 'three';
 import { light, linear, ORDER, SHARED, Workshop, type Part, type Shared } from './part';
@@ -42,7 +48,7 @@ const FRAGMENT = /* glsl */ `
 #define HIGH ${LOBE.high.toFixed(2)}
 uniform sampler2D uNoise;
 uniform vec3 uColor;
-uniform float uGain, uBelow, uLit[2];
+uniform float uGain, uBelow, uLit[2], uFlow;
 varying vec3 vP, vEye;
 float open(float t) { return ${FOOT.toFixed(2)} + ${(LOBE.wide - FOOT).toFixed(2)} * pow(sin(clamp(t / ${FULL.toFixed(2)}, 0.0, 1.0) * 1.5708), ${FLARE.toFixed(2)}); }
 float hill(float x) { return exp(-x * x); }
@@ -76,9 +82,9 @@ void main() {
     if (side > 0.0) wall += 1.0 * hill((t - 0.42) / 0.22) * smoothstep(0.2, 0.9, -seenLeft) * hill((r - 0.86) / 0.24) + 1.2 * hill((t - 0.64) / 0.17) * smoothstep(0.2, 0.9, seenLeft) * hill((r - 0.88) / 0.2);
     sum += (body * (0.08 + 1.3 * smoothstep(0.3, 0.8, n.r)) * (smoothstep(0.0, 0.3, t) * (side > 0.0 ? 1.2 : 0.4) + 2.0 * low) + wall);
   }
-  // Finer clouds, and low down streams that fan out.
+  // Finer clouds, which rise: so many squares of the noise in ROUND seconds. And low down streams that fan out.
   float across = dot(beside, vec2(-along.y, along.x)) / open(h0 / HIGH);
-  float fine = texture2D(uNoise, vec2(across * 0.34 + 0.2 * side, 0.45) + h0 * (0.05 + 0.02 * h0) * vec2(0.25, 1.0)).b;
+  float fine = texture2D(uNoise, vec2(across * 0.34 + 0.2 * side, 0.45) + h0 * (0.05 + 0.02 * h0) * vec2(0.25, 1.0) - fract(uFlow * vec2(8.0, 36.0))).b;
   float fan = texture2D(uNoise, vec2(across * 0.3 + 0.37 * side + 0.012 * h0, h0 * 0.04 + 0.77)).r;
   sum *= 0.6 + 0.9 * fine + 1.8 * (smoothstep(0.3, 0.7, fan) - 0.35) * exp(-3.0 * max(0.0, h0 / HIGH));
   // The one behind the disc is thinner, but not on its way: most of it lies under brighter things,

@@ -13,7 +13,7 @@ import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/p
 import { whatIsTouched, type Lens } from '../../scene/components/localGroup/tapFind';
 import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import type { Place } from '../../scene/moves/moveState';
-import { cross, rest } from '../../scene/moves/ways';
+import { ARRIVE, arrive, cross, CROSS, rest, type View } from '../../scene/moves/ways';
 import { GALAXY_VIEW_TILT } from '../../scene/sceneParams';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { storeApi } from '../../store';
@@ -57,6 +57,9 @@ describe('the picture of T6', () => {
     drawnFrom(camera);
     fields = 0;
     for (let i = 0; i < 5; i++) drawnFrom(camera);
+    // Not even as it drifts on: there is none yet.
+    step({}, lens, 10);
+    drawnFrom(camera);
     expect(fields).toBe(0);
     for (let i = 0; i < 5; i++) {
       step({ 'Circumgalactic Medium': 1 }, lens, DT);
@@ -109,6 +112,35 @@ describe('the picture of T6', () => {
       most = Math.max(most, standing());
     }
     expect(most).toBe(flat + 2);
+  });
+
+  it('leaves out a disc only while nothing of it is in the window', () => {
+    const { discs } = group, outside: Record<string, number> = {}, p = new THREE.Vector3();
+    for (const [width, height] of [[1280, 720], [412, 915], [768, 1024], [915, 412]]) {
+      const { camera } = lensAt('P1', width, height), aspect = width / height, look = (view: View, when: string) => {
+        lookFrom(camera, view);
+        drawnFrom(camera);
+        for (const [name, disc] of discs) {
+          if (disc.group.visible) continue;
+          outside[when] = (outside[when] ?? 0) + 1;
+          let inside = 0;
+          disc.group.traverse((o) => {
+            const at = (o as THREE.Points).isPoints && (o as THREE.Points).geometry.getAttribute('position');
+            for (let i = 0; at && i < at.count; i += 25) {
+              const { x, y, z } = o.localToWorld(p.fromBufferAttribute(at, i)).project(camera);
+              if (Math.max(Math.abs(x), Math.abs(y)) < 1 && z < 1) inside++;
+            }
+          });
+          expect(inside, `${name} at ${when}, ${width} x ${height}`).toBe(0);
+        }
+      };
+      for (const place of ['P1', 'P2'] as const) for (const seconds of [0, 28, 42, 85, 127]) look(rest(place, aspect, seconds), place);
+      for (let t = 0; t <= ARRIVE.seconds; t += 2) look(arrive(t, aspect), `arrival ${t}`);
+      for (let t = 0; t <= CROSS.seconds; t += 2) look(cross(t, aspect), `crossing ${t}`);
+    }
+    // Mostly the two pale ones.
+    expect(outside.P1).toBeGreaterThan(20);
+    expect(outside.P2).toBeGreaterThan(20);
   });
 
   it("begins the arrival with nothing in it but what T5 shows", () => {
@@ -273,8 +305,8 @@ describe("the narrator's lines in T6", () => {
       // A phone has no room beside Andromeda.
       if (width < height && ['Circumgalactic Medium', 'Classical Novae'].includes(card)) expect(thing).toEqual([]);
       else expect(thing.some(({ x, y }) => x > 0 && x < width && y > 0 && y < height), card).toBe(true);
-      // The view hardly moves while a line stands.
-      later.forEach(({ x, y }, i) => expect(Math.hypot(x - thing[i % thing.length].x, y - thing[i % thing.length].y), card).toBeLessThan(40));
+      // The view hardly moves while a line stands. NGC 604 goes round with its galaxy.
+      later.forEach(({ x, y }, i) => expect(Math.hypot(x - thing[i % thing.length].x, y - thing[i % thing.length].y), card).toBeLessThan(card === 'NGC 604' ? 110 : 40));
     }
   });
 

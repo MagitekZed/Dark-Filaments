@@ -107,7 +107,8 @@ game/
       moves/              the two moves of T6: moves.ts (draws them), ways.ts (the way of the eye, pure),
                           moveTimes.ts, moveState.ts, owed.ts (which is still to come), underWay.ts
       components/         solar/  neighbourhood/  dwarf/  arm/  galaxy/ (T5) and localGroup/ (T6), see below,
-                          and what tiers share
+                          and what tiers share; flow.ts (the pace of what moves in T5 and T6) and steady.ts
+                          (small stars that do not twinkle), see below
       flight/             the view into Sagittarius A* and back (T5)
       feedback/           taps: what is under the finger, motes, light. For T5 and T6: handful.ts, throws.ts,
                           handfulMesh.ts, see below
@@ -117,7 +118,6 @@ game/
       UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
       CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  format.ts
       handPace.ts         how fast the hand has tapped lately, by which mass per second rises (its clock: useHandPace.ts)
-      numbersWish.ts      which row of numbers the owner tries, with OldRates.tsx; goes once they have chosen
       visit.ts            when a new visit begins
       heldKeys.ts         a key held down counts once
       narrator.ts         when the narrator speaks
@@ -143,7 +143,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - `parts.ts` — builds and drives them: `rotation.ts`, `stellarHalo.ts`, `outerGas.ts` (Galactic Coupling), `fountain.ts`, `satellites.ts`, `fermiBubbles.ts`, `coronalHalo.ts`, `darkMatterHalo.ts`. Each hangs in the still sky, on the disc's tilted axis, or on the turning disc (`goesWith`).
 - `tap.ts` — a tap: `tapTouches.ts` finds what is under the finger and how it answers, `tapSends.ts` says which motes it throws and where they land (both pure and tested), `tapShaders.ts` is the GLSL of the touched place. A part around the disc says itself where it can be touched and has a light for each place (`Touchable` in `part.ts`).
 - `uOutside` goes to 0 while the view flies to the center (`flight/`), and every part multiplies its light by it.
-- What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place.
+- What moves in a part goes round a whole number of times in an hour, or only sways, so that nothing drifts away from its place. The halo, the small galaxies and the bubbles follow one shared count, `uFlow`; `haloWays.ts` holds the ways of the halo's stars (pure and tested). See "What turns and flows" below.
 - Not yet measured on a phone. On the small graphics chip named below the dearest layers are the Outer gas, the light and the dust of the disc, and its 58,000 stars, about a millisecond each.
 
 **How T6 is built** (`scene/components/LocalGroup.tsx` and `localGroup/`). `createGroup.ts` puts the whole picture together and drives it.
@@ -165,8 +165,22 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
   - However a move ends, `useMove.move` is null afterwards and the scene has its camera back: another tier, another universe, less movement chosen. `putRight()` ends one, too.
 - **The tap.** `tapFind.ts` finds what is touched, `tapSends.ts` says which motes it throws and which the other galaxies send (pure and tested), `tapping.ts` lights the place and decides who answers when, `tapLight.ts` is the GLSL. The motes and the novae of a tap are drawn last of all, or the discs would hide them.
 - **Building it** is cut into about 130 small steps (`groupPrewarm`), which run in idle moments of T5. What T5 has built already is shared. The first picture draws everything once without light, or the first purchase of each thing would begin with a jerk.
-- **The thin gas** fills the whole window twice. How it lies is worked out once into two small pictures (`thinGas.ts`), and again only while a new layer comes or after the graphics card was taken away from the page.
+- **The thin gas** fills the whole window twice. How it lies is worked out into two small pictures (`thinGas.ts`), and again only every eight seconds, in turn, while a new layer comes, or after the graphics card was taken away from the page. Each picture holds two moments, now and eight seconds later, and the scene goes over from the one to the other.
 - **What it costs.** It takes about one and a half times as long to draw as T4 or T5, the crossing no longer than the view after it. The dearest are the light, the dust and the middle of Andromeda and of Triangulum, about a millisecond each. Not yet measured on a phone.
+
+**What turns and flows in T5 and T6** (`components/flow.ts`). One pace for all of it: a second stands for 1.45 million years, `KPC_PER_KMS` says what one km/s comes to in that.
+
+- **One count.** Nothing that flows is told the time in seconds, because the numbers of a shader get coarse if they grow. It is told how much of an hour (`ROUND`) is round, 0 to 1: `uFlow` in T5 (`part.ts`), `uRound` in T6 (`shared.ts`). Everything goes round a whole number of times until then, so the count starts over without a jump. With less movement it does not go on. Our galaxy in T6 copies that of T5 while T5 is on stage (`parts.follow`).
+- **A disc** (`localGroup/turning.ts`). `turned` holds how far each galaxy has turned, from 0 in every visit. In every frame `lieAt()` turns the group about its own axis: its lie, then the turn. So all that hangs in it goes along. The old stars and the novae go their own way against the arms, a whole number of rounds more or fewer in an hour (`goneRound()` in the vertex shader). The turn goes on with less movement, too.
+- **Whoever asks where something in a disc is** has to say when: `turnedIn(name, seconds)`. `whereabouts.ts` does so for the line about NGC 604. The motes of a tap are drawn in the scene's own frame, so `carry()` in `tapping.ts` moves their landing places with the disc.
+- **NGC 604 and the Tarantula** always face the eye. Their picture turns by `uSeenTurn`, or the galaxy would seem to slide away under them.
+- **A stream** (`wayOf()` in `localGroup/flowing.ts`) is known to the shader by 32 places with equally many stars between them. A star that goes evenly from one to the next is slow in a knot and fast in a thin place, so the stream keeps its shape. At its end a star goes out, and it comes up at the other. The glow under the stars stays.
+- **A small galaxy** (`swarming()` there): each star goes round the middle in a plane of its own and stays as far out as it is.
+- **Gas** (`IN_TURN` there): two sets of the same threads. Each moves a short way about its place, and while one goes out the other comes up. Simply pushing the noise along ruined the look: the Bridge then had between 0.78 and 1.62 of its light. The half in `inTurn` is for graphics cards on which `mod(88, 88)` is 88 and not 0.
+- **Small stars that move twinkle:** one of two pixels gives up to three times as much light on the middle of a pixel as between four. `steady()` (`components/steady.ts`), called last in a vertex shader, takes that out. It needs `HALF` from `stage/drawing.ts`, half the size of the picture in whole pixels. The points of T6 and of T5's small galaxies have it; the halo and our own disc do not.
+- **What is outside the window** is not drawn: `leaveOut()` in `createGroup.ts` hides a whole disc, or its dozen layers would take the page as long as if one saw them. At rest these are nearly always IC 10 and NGC 6822.
+- **What it costs,** measured on the fast computer it was made on, never on a phone: T5 no difference one could measure. In T6 none for the graphics card, and 5 to 12 percent more time of the page, 0.02 to 0.06 ms a frame. The main file grew from 436.7 to 442.4 kB zipped, of 450.
+- **For as long as the owner looks for the pace** `pace` in `flow.ts` holds two numbers, for T5 and for T6, which the dev panel changes (`dev/MotionTool.tsx`, kept in the browser by `dev/keptMotion.ts`). Our own galaxy follows that of T5 in T6, too. Once the owner has sent back the line, all of that goes: both files, their lines in `DevRoute.tsx`, and `pace` itself. If a number other than 100 was chosen it goes in as a fixed one where `pace` is read: `parts.ts`, `createGroup.ts` and `turnedIn()`. `t6_tap.test.ts` holds the discs still by setting `pace.t6` to 0 and needs another way then.
 
 **The motes of a tap in T5 and T6** (`feedback/`). T1 to T4 have motes of their own (`PullParticles.tsx`, `arm/armMotes.ts`), which all fall into one body or one arm.
 
@@ -695,6 +709,7 @@ The tools map directly onto Worker actions:
 | SceneSwitcher | (local) | Force-mount any tier scene + free-orbit toggle — the scene-authoring camera. |
 | SharpnessTool | (local) | Shows how sharp the picture is drawn and what a frame takes; forces a step. |
 | TapTool | (local) | Sliders for the taps of T5 and T6, and the taps from before the motes. Kept in the browser (`dev-tap-wishes`). |
+| MotionTool | (local) | Two sliders, 0 to 300 percent, for how fast things turn and flow in T5 and T6, and the line to send back. At 0 all of it stops where it is. Kept in the browser (`dev-motion-pace`). Goes once the pace is chosen (§3). |
 
 This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fast-forward / debug speed are dev-only and never reach the player-facing build.
 
@@ -721,17 +736,17 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 ### Rules for whatever is drawn
 
 - **Fixed seeds** (`components/seeded.ts`), never `Math.random`, for everything that has a place.
-- **Less movement:** ask `prefersReducedMotion()`. The view stands still, new things fade in where they are, a tap brings light and sends nothing across the picture.
+- **Less movement:** ask `prefersReducedMotion()`. The view stands still, new things fade in where they are, a tap brings light and sends nothing across the picture. A disc goes on turning; what flows stands still.
 - **Flashing:** many lights at once share their brightness, and what is drawn in large numbers twinkles no faster than about 2.5 times a second. Measure with 40 taps a second: less than a quarter of the picture may flash.
 - **Points and the menu:** the open list of a phone can make the picture smaller. three gives points their size by distance alone, so `room.ts` tells its point materials the scale. A point shader of one's own that does not use `projectionMatrix[1][1]` has to multiply its size by `uLens[0]`.
-- **Pixels:** whoever counts in them asks `drawing` (`stage/drawing.ts`), never the canvas, which stays large when the picture gets less sharp. A point has a least size and below it dims by the square of what it lacks. Then look at every step of the dev panel's *Sharpness*: the light has to stay the same.
+- **Pixels:** whoever counts in them asks `drawing` (`stage/drawing.ts`), never the canvas, which stays large when the picture gets less sharp. A point has a least size and below it dims by the square of what it lacks. Then look at every step of the dev panel's *Sharpness*: the light has to stay the same. If the point moves and is small, end its vertex shader with `steady()` (§3).
 - **Loops in shaders:** noise laid over itself in a loop takes its number from a uniform (`OCTAVES` in `sunShaders.ts`). With a fixed number Direct3D writes every turn out; one planet took five seconds to compile that way.
 - **Sprites grow without limit** when the camera passes among them during a tier-up. Cap them with `distantPoints`, or `NEAREST` in the arm's shaders.
 - **Slow drifts** run on the shared clock, not from the moment something is mounted, or they hop at the hand-over.
 
 ### Tests that know the tiers
 
-`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`, `t6_tap.test.ts`. The motes of both: `handful.test.ts`.
+`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`, `t5_motion.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`, `t6_tap.test.ts`, `t6_turning.test.ts` (each disc in its measured sense) and `t6_flowing.test.ts`. The motes of both: `handful.test.ts`.
 
 ### How a tier-up works
 

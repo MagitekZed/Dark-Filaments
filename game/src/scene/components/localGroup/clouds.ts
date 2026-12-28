@@ -9,6 +9,7 @@ import { flatRound } from '../flatRound';
 import * as G from '../galaxy/galaxyShaders';
 import { PointTable } from '../pointTable';
 import { gaussian, seeded } from '../seeded';
+import { STEADY } from '../steady';
 import type { Drawn } from './disc';
 import { EDGE } from './discPoints';
 import { createNebula } from './nebula';
@@ -87,8 +88,10 @@ void main() {
   gl_FragColor = vec4(c * uGain * (1.0 - smoothstep(0.8, 1.15, rim)), 1.0);
 }`;
 const VERTEX_DOT = G.VS_POINT.replace('void main() { put(position, uGain); }', /* glsl */ `${TAP_DISC}
+${STEADY}
 void main() {
   put(position, uGain);
+  steady();
   if (uTapOn <= 0.0) return;
   vec4 place = tapPlaces(position.xz, 0.0);
   vC *= 1.0 + 1.6 * uTapAll + 1.5 * place.x + 2.4 * place.y;
@@ -130,7 +133,7 @@ function pinksOf(s: CloudSpec): THREE.BufferGeometry {
 
 const NO_LIMB: Limb = { from: [0, 0], to: [1, 0], wide: [1, 1], light: 0, color: '#000' }, NO_PATCH: Patch = { at: [0, 0], size: 1, light: 0, color: '#000' };
 export function createCloud(s: CloudSpec, shared: Shared): Drawn {
-  const group = new THREE.Group(), tap = discTap(), { uNoise, uStill } = shared;
+  const group = new THREE.Group(), tap = discTap(), { uNoise, uStill, uHalf } = shared;
   const uGain = val(1), uOpen = val(1), uStars = val(1), uPinks = val(1), uHalfH = val(1);
   const limbs = Array.from({ length: LIMBS }, (_, i) => s.limbs[i] ?? NO_LIMB), patches = Array.from({ length: PATCHES }, (_, i) => s.patches[i] ?? NO_PATCH);
   group.name = s.name;
@@ -141,7 +144,7 @@ export function createCloud(s: CloudSpec, shared: Shared): Drawn {
     uPatch: val(patches.map((b) => new THREE.Vector4(...b.at, b.size, 0))), uPatchCol: val(patches.map((b) => rgb(b.color, b.light))),
   })), 1);
   const points = (g: THREE.BufferGeometry, order: number, gain: THREE.IUniform, fragment: string) =>
-    put(group, new THREE.Points(g, paint(VERTEX_DOT, fragment, { uHalfH, uGain: gain, uMinPx: val(2), ...tap })), order);
+    put(group, new THREE.Points(g, paint(VERTEX_DOT, fragment, { uHalf, uHalfH, uGain: gain, uMinPx: val(2), ...tap })), order);
   points(starsOf(s, seeded(s.seed)), 3, uStars, G.FS_STAR);
   points(pinksOf(s), 4, uPinks, G.FS_GLOW);
   const [x, z] = (s.great ?? s.pinks[0]).at, great = s.great && createNebula(group, { x, z }, s.great.size, s.seed % 7, 5, tap, shared);

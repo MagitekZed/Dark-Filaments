@@ -9,6 +9,7 @@
 // is small last of all, dimmed one by one by what hides it (veil.ts).
 
 import * as THREE from 'three';
+import { onward, pace } from '../flow';
 import { KPC } from '../galaxy/satellites';
 import { createCloud } from './clouds';
 import { createDisc, type Drawn } from './disc';
@@ -33,6 +34,7 @@ import type { Large, Lens, TapWorld } from './tapFind';
 import { Tapping } from './tapping';
 import { createThinGas } from './thinGas';
 import { createTidalStreams, TIDAL_LINES, TIDAL_POINTS } from './tidalStreams';
+import { lieAt, oldWay, turned, turnedIn, type Turns } from './turning';
 import { seenPast } from './veil';
 
 // ── slow to build ───────────────────────────────────────────────────────────
@@ -53,6 +55,8 @@ const BEFORE = { gas: 0, air: 4, hydrogen: 29 };
 /** So much more light than their numbers in members.ts, on a tall window and on a wide one, so that the
  *  last picture passes T4's on every window. On a wide one less of Andromeda is in the picture. */
 const MORE: Record<string, readonly [tall: number, wide: number]> = { andromeda: [1.07, 1.2], triangulum: [1.08, 1.2] };
+/** How far a disc and all that is in it reaches, in its own units: along its plane, and out of that. */
+const REACHES = { wide: 1.3 * EDGE, high: 0.35 * EDGE };
 /** What a short photograph leaves of the two that no card opens; and how much larger they are drawn. */
 const PALE = { light: 0.55, larger: 1.5 };
 
@@ -60,6 +64,8 @@ const PALE = { light: 0.55, larger: 1.5 };
 interface Thing extends Large {
   /** Of its disc. */
   axis: THREE.Vector3;
+  /** As it lies in the scene on the first day. Not for ours, which turns by itself. */
+  lie?: THREE.Quaternion;
   groups: THREE.Group[];
   face(above: boolean, lean: number): void;
 }
@@ -109,6 +115,8 @@ export class LocalGroup {
   /** Shown for that one picture only. */
   private hidden: THREE.Object3D[] = [];
   private readonly toEye = new THREE.Vector3();
+  private readonly window = new THREE.Frustum();
+  private readonly throughLens = new THREE.Matrix4();
 
   constructor() {
     const { root, shared, ours } = this;
@@ -119,16 +127,18 @@ export class LocalGroup {
       group.scale.setScalar(scale);
       root.add(group);
       this.discs.set(spec.name, drawn);
-      this.things.push({ name: spec.name, at: group.position, frame: group, scale, great: larger === 1, drawn, axis: new THREE.Vector3(0, 1, 0).applyQuaternion(lie), groups: groupsIn(group), face: drawn.face });
+      turned[spec.name as Turns] = 0;
+      this.things.push({ name: spec.name, at: group.position, frame: group, scale, great: larger === 1, drawn, lie, axis: new THREE.Vector3(0, 1, 0).applyQuaternion(lie), groups: groupsIn(group), face: drawn.face });
     };
-    const disc = (spec: DiscSpec) => createDisc(spec, POINTS.get(spec)!.get(), shared);
-    const andromeda = disc(ANDROMEDA.spec), triangulum = disc(TRIANGULUM.spec);
-    this.novae = createNovae(andromeda.group);
+    const wayIn = ({ spec: { name, lop }, reach }: { spec: DiscSpec; reach: number }) => oldWay(shared.uRound, { name, reach, lop });
+    const disc = (one: { spec: DiscSpec; reach: number }) => createDisc(one.spec, POINTS.get(one.spec)!.get(), shared, wayIn(one));
+    const andromeda = disc(ANDROMEDA), triangulum = disc(TRIANGULUM);
+    this.novae = createNovae(andromeda.group, wayIn(ANDROMEDA));
     this.ngc604 = createNebula(triangulum.group, NGC604, NGC604.size, 4, 6.5, triangulum.tap, shared);
     triangulum.pinks = [...triangulum.pinks, { ...NGC604, size: 1.1, card: 'NGC 604' }];
     hang(andromeda, ANDROMEDA, drawnAt(ANDROMEDA.from, 'alone'));
     hang(triangulum, TRIANGULUM, drawnAt(TRIANGULUM.from, 'alone'));
-    for (const one of PALE_ONES) hang(disc(one.spec), one, drawnAt(one.from, 'alone'), PALE.larger);
+    for (const one of PALE_ONES) hang(disc(one), one, drawnAt(one.from, 'alone'), PALE.larger);
     hang(createCloud(LARGE_CLOUD.spec, shared), LARGE_CLOUD, LARGE_CLOUD_AT, LARGE_CLOUD.larger);
     hang(createCloud(SMALL_CLOUD.spec, shared), SMALL_CLOUD, SMALL_CLOUD_AT, SMALL_CLOUD.larger);
     root.add(ours.group);
@@ -179,6 +189,8 @@ export class LocalGroup {
   step({ levels, dt, sceneClock, still, lens, bufferHeight, pixelRatio, moving }: GroupFrame): void {
     const { tapping, shared, novae } = this;
     shared.uStill.value = still ? 1 : 0;
+    if (!still) shared.uRound.value = onward(shared.uRound.value, dt * pace.t6);
+    this.turn(dt);
     this.satellites = levels['Satellite Galaxies'] ?? 0;
     tapping.still = still;
     tapping.own(levels);
@@ -195,6 +207,15 @@ export class LocalGroup {
     tapping.step(dt, lens);
   }
 
+  /** The discs go on turning with less movement, too, as ours does. */
+  private turn(dt: number): void {
+    for (const { name, lie, frame } of this.things) {
+      if (!lie) continue;
+      const turn = (turned[name as Turns] = turnedIn(name as Turns, dt));
+      lieAt(lie, turn, frame.quaternion);
+    }
+  }
+
   /** Just before it is drawn: how much there is of everything, and what depends on where the eye is.
    *  @returns how much there still is of what only T5 shows */
   before(gl: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, bufferHeight: number, pixelRatio: number): OnArrival {
@@ -202,6 +223,7 @@ export class LocalGroup {
     this.show(gl, now, camera.aspect);
     this.size(bufferHeight / 2, pixelRatio);
     this.order(camera.position);
+    this.leaveOut(camera);
     // At first all of it is drawn once without light, so that no purchase and no move begins with a jerk.
     if (!this.drawnOnce) {
       this.drawnOnce = true;
@@ -260,14 +282,30 @@ export class LocalGroup {
     // A small bright galaxy shines through the thin disc in front of it, weaker: each is bought, and has
     // to be seen.
     for (const dwarf of this.dwarfs.all) dwarf.past(0.62 + 0.38 * seenPast(dwarf.at, from, this.shared));
-    for (const { at, axis, face } of this.things) {
+    for (const { name, at, axis, face, drawn } of this.things) {
       const lean = this.toEye.copy(from).sub(at).normalize().dot(axis);
       face(lean > 0, Math.abs(lean));
+      if (!drawn) continue;
+      const turn = turned[name as Turns] * Math.sign(lean);
+      drawn.tap.uSeenTurn.value.set(Math.cos(turn), Math.sin(turn));
     }
     const away = (thing: Thing) => thing.at.distanceTo(from);
     [...this.things].sort((a, b) => away(b) - away(a)).forEach(({ groups }, i) => {
       for (const group of groups) group.renderOrder = TURN.large + i;
     });
+  }
+
+  /** A disc of which nothing is in the window is not drawn: each has a dozen layers, and they take the page as long as
+   *  if one saw them. At rest these are mostly the two pale ones. */
+  private leaveOut({ projectionMatrix, matrixWorldInverse }: THREE.Camera): void {
+    const { planes } = this.window.setFromProjectionMatrix(this.throughLens.multiplyMatrices(projectionMatrix, matrixWorldInverse));
+    for (const { at, axis, scale, frame, drawn } of this.things) {
+      if (!drawn) continue;
+      frame.visible = planes.every((plane) => {
+        const lean = plane.normal.dot(axis);
+        return plane.distanceToPoint(at) > -scale * (REACHES.wide * Math.sqrt(Math.max(0, 1 - lean * lean)) + REACHES.high * Math.abs(lean));
+      });
+    }
   }
 
   dispose(): void {

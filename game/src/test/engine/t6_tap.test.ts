@@ -2,6 +2,7 @@
 // What is touched, and the light that ran between the galaxies before there were motes: t6_group.test.ts.
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pace } from '../../scene/components/flow';
 import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/createGroup';
 import { seeded } from '../../scene/components/seeded';
 import { CARDS, type Levels } from '../../scene/components/localGroup/groupLook';
@@ -20,6 +21,9 @@ const EVERYTHING: Levels = { ...CARDS }, BEFORE: Levels = { ...CARDS, Andromeda:
 const VIEWS = [['P1', BEFORE], ['P2', EVERYTHING]] as const;
 const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => {}, properties: { has: () => true } } as unknown as THREE.WebGLRenderer;
 
+// Here the discs stand still, or a place would have moved on until it is tapped. How they carry the motes along:
+// t6_turning.test.ts.
+pace.t6 = 0;
 for (const _ of groupPrewarm());
 const group = new LocalGroup(), { tapping } = group, { motes } = tapping, world = group.world();
 

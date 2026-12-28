@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { GALAXY_SPIN_RATE } from '../../sceneParams';
+import { onward, ROUND } from '../flow';
 import { gaussian, seeded } from '../seeded';
 import { BAR_TIP, discLight } from './galaxyMath';
 import { light, linear, ORDER, ribbons, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
@@ -25,9 +26,6 @@ const SPEED = GALAXY_SPIN_RATE * COROTATION;
 const TRAIL = 11;
 /** The light of a level's own trail while it is new. */
 const NEW = 0.27;
-/** Seconds after which every star is back where it began, against the disc. Each goes round a
- *  whole number of times until then, so that its phase can start over without a jump. */
-const ROUND = 3600;
 
 const VERTEX = /* glsl */ `
 ${SHARED}
@@ -88,7 +86,7 @@ export function createRotation(shared: Shared): Part {
     object: shop.group, goesWith: 'disc', round: uRound, dispose: shop.dispose,
     update({ dt, look, still }) {
       setShown(uShown, look.rotation);
-      if (!still) uRound.value = (uRound.value + dt / ROUND) % 1;
+      if (!still) uRound.value = onward(uRound.value, dt);
     },
   };
 }

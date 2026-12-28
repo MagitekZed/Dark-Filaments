@@ -115,6 +115,7 @@ const ONLY_IN_DEV = {
   'Dark Filaments — dev tools': 'src/dev/DevRoute.tsx',
   'Fast-forward (time-skip)': 'src/dev/FastForward.tsx',
   'dev-flight-times': 'src/dev/flightSeconds.ts',
+  'dev-motion-pace': 'src/dev/keptMotion.ts',
   'Sharpness: ': 'src/dev/SharpnessTool.tsx',
   'enableDamping': 'src/scene/cameraRig.tsx',
 };

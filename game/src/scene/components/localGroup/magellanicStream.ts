@@ -6,11 +6,16 @@
 // its three known pieces; how far away both are is hardly known. Each is a row of long soft torn clouds
 // that lie along the line and turn their face to the eye. The Stream is two threads wound around each
 // other, one from each Cloud, and breaks up into single clouds toward its end.
+//
+// The threads of the gas run along them at their true pace: in the Bridge from the Small Cloud to the Large
+// one, with its young stars (114 km/s, Schölch 2026, arXiv 2604.25741), in the other two away from the Clouds
+// (about 50 km/s, Nidever 2008, arXiv 0706.1578, for the Stream; for the Arm that is chosen).
 
 import * as THREE from 'three';
 import * as G from '../galaxy/galaxyShaders';
 import { PointTable } from '../pointTable';
 import { gaussian, seeded } from '../seeded';
+import { IN_TURN, VS_ON_ITS_WAY, wayOf } from './flowing';
 import { LARGE_CLOUD, SMALL_CLOUD } from './members';
 import { paint, put, quads, rgb, val } from './paint';
 import { drawnAt, placeOf } from './places';
@@ -31,6 +36,9 @@ interface Strand {
   breaks: number;
   /** Clouds in a thread. */
   many: number;
+  /** How far a set of its threads runs, in half the width of a cloud, above 0 toward its end, and how many sets
+   *  come one after the other in ROUND. */
+  runs: readonly [far: number, sets: number];
   /** Young blue stars among the gas. */
   stars?: number;
   seed: number;
@@ -45,15 +53,15 @@ const along = (way: ReadonlyArray<readonly [l: number, b: number, far: number]>)
 export const STRANDS: readonly Strand[] = [
   {
     name: 'Bridge', path: [between(0.1), between(0.4).multiplyScalar(0.965), between(0.7).multiplyScalar(0.96), between(1)],
-    wide: [1.05, 0.9], light: 0.13, color: '#a4c0f0', breaks: 0, many: 9, stars: 90, seed: 5,
+    wide: [1.05, 0.9], light: 0.13, color: '#a4c0f0', breaks: 0, many: 9, runs: [-1.8, 88], stars: 90, seed: 5,
   },
   {
     name: 'Stream', path: [between(0.6), ...along([[301, -60, 14.6], [315, -73, 15.2], [29, -82, 16], [70, -73, 17], [81, -62, 18.2], [88, -48, 19.6], [92, -37, 21], [95, -25, 22.6]])],
-    wide: [0.85, 1.25], light: 0.09, color: '#9ab6e2', wound: { apart: [0.55, 1.35], times: 1.6 }, breaks: 1, many: 34, seed: 2,
+    wide: [0.85, 1.25], light: 0.09, color: '#9ab6e2', wound: { apart: [0.55, 1.35], times: 1.6 }, breaks: 1, many: 34, runs: [1.6, 38], seed: 2,
   },
   {
     name: 'Leading Arm', path: [between(0.2), ...along([[292, -26, 12.4], [303, -16, 13], [306, -2, 13.6], [298, 9, 14.2], [285, 18, 14.8], [268, 24, 15.6], [254, 26, 16.4]])],
-    wide: [0.8, 1.0], light: 0.115, color: '#a2bde6', breaks: 1.25, many: 26, seed: 8,
+    wide: [0.8, 1.0], light: 0.115, color: '#a2bde6', breaks: 1.25, many: 26, runs: [1.8, 38], seed: 8,
   },
 ];
 
@@ -83,15 +91,22 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uNoise;
 uniform vec3 uColor;
+uniform vec2 uRuns;
 uniform float uGain;
+${IN_TURN}
 varying vec2 vAt;
 varying float vLight, vSeed, vLong;
 void main() {
   vec2 o = vec2(vSeed * 0.37, vSeed * 0.23), p = vec2(vAt.x * vLong, vAt.y);
-  vec4 n = texture2D(uNoise, p * vec2(0.055, 0.13) + o), m = texture2D(uNoise, p * vec2(0.12, 0.33) + o.yx + (n.rb - 0.5) * 0.12);
+  vec4 n = texture2D(uNoise, p * vec2(0.055, 0.13) + o);
+  float gas = 0.2;
+  for (int i = 0; i < 2; i++) {
+    vec4 set = inTurn(uRuns.y + floor(vSeed * 0.5), float(i)), m = texture2D(uNoise, (p - vec2(uRuns.x * set.x, 0.0)) * vec2(0.12, 0.33) + o.yx + (n.rb - 0.5) * 0.12 + set.zw);
+    gas += set.y * (1.15 * smoothstep(0.32, 0.8, m.r * 0.55 + n.b * 0.45) + 0.5 * m.g * m.g);
+  }
   float y = vAt.y + (n.r - 0.5) * 0.9, d = y * y * 3.4 + vAt.x * vAt.x * 2.2;
   float body = exp(-d) * (1.0 - smoothstep(0.6, 1.0, abs(vAt.x))) * (1.0 - smoothstep(0.6, 1.0, abs(vAt.y)));
-  gl_FragColor = vec4(uColor * uGain * vLight * body * (0.2 + 1.15 * smoothstep(0.32, 0.8, m.r * 0.55 + n.b * 0.45) + 0.5 * m.g * m.g), 1.0);
+  gl_FragColor = vec4(uColor * uGain * vLight * body * gas, 1.0);
 }`;
 
 const TAU = 6.2832;
@@ -122,12 +137,18 @@ function clouds({ path, wide, light, wound, breaks, many, stars = 0, seed }: Str
       all.push({ at: [x, y, z], along: way.toArray(), shape: [(long / many) * (1.5 - 0.6 * broken) * (0.8 + 0.6 * rand()), w * (0.75 + 0.6 * rand()), bright, rand() * 17], t });
     }
   }
-  const dots = new PointTable();
+  if (!stars) return { all };
+  // They leave where the gas leaves, and take about two minutes.
+  const going = wayOf((t) => {
+    const w = place(t, 0) * 0.45;
+    return new THREE.Vector4(p.x, p.y, p.z, w);
+  }, 'back'), dots = new PointTable(), go: number[] = [], own = seeded(1400 + seed);
   for (let i = 0; i < stars; i++) {
-    const w = place(rand(), 0) * 0.45;
-    dots.add(near(w), rand() < 0.6 ? '#a9c8ff' : '#e6efff', 0.2 + 0.8 * rand() ** 4, 0.03);
+    const t = rand(), { x, y, z } = near(place(t, 0) * 0.45), middle = going.middle(t);
+    dots.add(p.set(x - middle.x, y - middle.y, z - middle.z).divideScalar(middle.w), rand() < 0.6 ? '#a9c8ff' : '#e6efff', 0.2 + 0.8 * rand() ** 4, 0.03);
+    go.push(...going.go(t, 120 * (0.9 + 0.2 * own())));
   }
-  return { all, dots };
+  return { all, dots: { geometry: dots.geometry().setAttribute('aGo', new THREE.Float32BufferAttribute(go, 2)), way: going.uniforms } };
 }
 
 export function createMagellanicStream(into: THREE.Object3D, order: number, shared: Shared) {
@@ -137,8 +158,8 @@ export function createMagellanicStream(into: THREE.Object3D, order: number, shar
     group.name = s.name;
     group.renderOrder = order;
     into.add(group);
-    put(group, new THREE.Mesh(quads(all, { aAt: (c) => c.at, aAlong: (c) => c.along, aShape: (c) => c.shape, aT: (c) => c.t }), paint(VERTEX, FRAGMENT, { ...shared, uColor: val(rgb(s.color)), uGain, uShown })));
-    if (s.stars) put(group, new THREE.Points(dots.geometry(), paint(G.VS_POINT, G.FS_STAR, { uHalfH, uGain: uStars, uMinPx: val(2) })));
+    put(group, new THREE.Mesh(quads(all, { aAt: (c) => c.at, aAlong: (c) => c.along, aShape: (c) => c.shape, aT: (c) => c.t }), paint(VERTEX, FRAGMENT, { ...shared, uColor: val(rgb(s.color)), uGain, uShown, uRuns: val(new THREE.Vector2(...s.runs)) })));
+    if (dots) put(group, new THREE.Points(dots.geometry, paint(VS_ON_ITS_WAY, G.FS_STAR, { ...dots.way, uRound: shared.uRound, uThins: val(0), uHalf: shared.uHalf, uHalfH, uGain: uStars, uMinPx: val(2) })));
     return { group, uShown, uStars };
   });
   return {

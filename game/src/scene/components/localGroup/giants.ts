@@ -6,6 +6,10 @@
 // parsecs. Each is a flat picture in the plane of the sky as we see it from here; the eye looks from
 // almost the same side. As much larger than life as the other large ones, so they come out truly small,
 // and dimmer than anything of ours: they are far behind.
+//
+// The two one sees from above turn at their true pace, Messier 83 clockwise (45 km/s for each kpc; Hirota 2014,
+// arXiv 1405.2991), Circinus the other way (about 30; Curran 2008, arXiv 0807.4766). Of the other two one sees
+// the edge and a round body, and nothing in them would show it.
 
 import * as THREE from 'three';
 import * as G from '../galaxy/galaxyShaders';
@@ -25,30 +29,41 @@ interface Giant {
   turn: number;
   /** Which picture. */
   kind: number;
+  /** How often it turns in ROUND, above 0 counterclockwise, and how much it is drawn out by leaning. */
+  rounds?: number;
+  leans?: number;
 }
 const LIST: readonly Giant[] = [
   { name: 'NGC 4945', sky: { ra: 196.3637, dec: -49.4679 }, from: { l: 305.27, b: 13.34, d: 3500 }, radius: 13, turn: 43, kind: 2 },
   { name: 'Centaurus A', sky: { ra: 201.3651, dec: -43.0191 }, from: { l: 309.52, b: 19.42, d: 3800 }, radius: 15.5, turn: 35, kind: 0 },
-  { name: 'Circinus', sky: { ra: 213.2915, dec: -65.3391 }, from: { l: 311.33, b: -3.81, d: 4200 }, radius: 11, turn: 36, kind: 3 },
-  { name: 'Messier 83', sky: { ra: 204.2538, dec: -29.8658 }, from: { l: 314.58, b: 31.97, d: 4600 }, radius: 15, turn: 45, kind: 1 },
+  { name: 'Circinus', sky: { ra: 213.2915, dec: -65.3391 }, from: { l: 311.33, b: -3.81, d: 4200 }, radius: 11, turn: 36, kind: 3, rounds: 26, leans: 2.3 },
+  { name: 'Messier 83', sky: { ra: 204.2538, dec: -29.8658 }, from: { l: 314.58, b: 31.97, d: 4600 }, radius: 15, turn: 45, kind: 1, rounds: -38, leans: 1.1 },
 ];
 export const GIANTS = LIST.map((g) => ({ ...g, at: drawnAt(g.from, 'alone'), reach: g.radius / KPC }));
 const LIGHT = 1.1;
 
 const VERTEX = /* glsl */ `
-varying vec2 vAt;
-void main() { vAt = position.xy * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+uniform float uRound, uRounds, uLeans;
+varying vec2 vAt, vDisc;
+void main() {
+  vAt = position.xy * 2.0;
+  // As it lies in its own disc, turned: there the arms are round.
+  float a = 6.283185 * fract(uRound * uRounds);
+  vDisc = mat2(cos(a), -sin(a), sin(a), cos(a)) * (vAt * vec2(1.0, uLeans));
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uNoise;
-uniform float uGain;
-varying vec2 vAt;
+uniform float uGain, uLeans;
+varying vec2 vAt, vDisc;
 float bell(float x) { return exp(-x * x); }
 void main() {
   // x runs along the long axis.
   vec2 p = vAt;
   float d = length(p);
   if (d > 1.0) discard;
-  vec4 n = texture2D(uNoise, p * 0.31), m = texture2D(uNoise, p * 0.83 + 0.3);
+  vec2 q = vDisc, own = q / vec2(1.0, uLeans);
+  vec4 n = texture2D(uNoise, own * 0.31), m = texture2D(uNoise, own * 0.83 + 0.3);
   vec3 c = vec3(0.0);
   #if KIND == 0
   // Centaurus A: a large round golden body, a torn dark band right across it, young stars along the band.
@@ -61,7 +76,6 @@ void main() {
   c += side * smoothstep(0.45, 0.8, m.b) * mix(vec3(0.5, 0.68, 1.0), vec3(1.0, 0.25, 0.4), step(0.5, n.b)) * 0.30;
   #elif KIND == 1
   // Messier 83: seen from above, a short bar and open blue arms with pink in them.
-  vec2 q = p * vec2(1.0, 1.1);
   float r = length(q), a = atan(q.y, q.x), L = log(max(r, 0.02));
   float ph = 2.0 * (a - L * 3.1 + 0.4), arm = exp(2.4 * (cos(ph + (n.r - 0.5) * 1.2) - 1.0)) + 0.35 * exp(2.0 * (cos(ph + 2.4 + (n.b - 0.5) * 2.0) - 1.0));
   float reach = smoothstep(0.13, 0.24, r) * exp(-r * 1.9) * (1.0 - smoothstep(0.65, 0.98, r + (n.b - 0.5) * 0.3));
@@ -82,12 +96,11 @@ void main() {
   c += vec3(1.0, 0.2, 0.36) * body * smoothstep(0.62, 0.8, n.b) * 0.7;
   #else
   // Circinus: small and slanted, a bright golden middle in a ring of new stars.
-  vec2 q = p * vec2(1.0, 2.3);
   float r = length(q), a = atan(q.y, q.x), L = log(max(r, 0.03));
-  float arm = exp(1.6 * (cos(2.0 * (a - L * 2.4)) - 1.0));
+  float arm = exp(1.6 * (cos(2.0 * (a + L * 2.4)) - 1.0));
   c = vec3(1.0, 0.70, 0.40) * (1.7 * exp(-r * r * 120.0) + 0.5 * exp(-r * 4.6)) + vec3(0.86, 0.66, 0.56) * 0.35 * arm * exp(-r * 2.4) * (1.0 - smoothstep(0.7, 1.0, r)) * (0.5 + m.r);
   c += vec3(1.0, 0.26, 0.40) * bell((r - 0.33) / 0.075) * (0.18 + 0.75 * smoothstep(0.4, 0.8, m.b));
-  c *= 1.0 - 0.45 * bell((r - 0.52) / 0.06) * smoothstep(-0.05, 0.1, q.y);
+  c *= 1.0 - 0.45 * bell((r - 0.52) / 0.06) * smoothstep(-0.05, 0.1, p.y * uLeans);
   #endif
   c /= 1.0 + dot(c, vec3(0.45, 0.45, 0.1)) * 0.55;
   // Less light and less contrast than anything of ours.
@@ -97,7 +110,7 @@ void main() {
 
 /** The pale point each is before. */
 const EARLY = { light: 0.3, pixels: 2.6 };
-export function createGiants(into: THREE.Object3D, order: number, { uNoise, uStill }: Shared) {
+export function createGiants(into: THREE.Object3D, order: number, { uNoise, uStill, uRound }: Shared) {
   const uHalfH = val(1), uPoint = val(1);
   const all = GIANTS.map((g) => {
     const { away, north, east } = skyAxes(g.sky), a = THREE.MathUtils.degToRad(g.turn), long = north.clone().multiplyScalar(Math.cos(a)).addScaledVector(east, Math.sin(a)), toUs = away.clone().negate();
@@ -107,7 +120,7 @@ export function createGiants(into: THREE.Object3D, order: number, { uNoise, uSti
     group.position.copy(g.at);
     group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(long, toUs.clone().cross(long), toUs));
     into.add(group);
-    const mesh = put(group, new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paint(VERTEX, FRAGMENT, { uNoise, uGain }, { defines: { KIND: g.kind } })));
+    const mesh = put(group, new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paint(VERTEX, FRAGMENT, { uNoise, uGain, uRound, uRounds: val(g.rounds ?? 0), uLeans: val(g.leans ?? 1) }, { defines: { KIND: g.kind } })));
     point.add({ x: 0, y: 0, z: 0 }, '#ffe6c8', 1, 0.4);
     put(group, new THREE.Points(point.geometry(), paint(G.VS_POINT, G.FS_STAR, { uHalfH, uGain: uEarly, uMinPx: uPoint })));
     let own = 0, much = 1, touched = 0;

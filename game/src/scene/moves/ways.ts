@@ -106,8 +106,9 @@ const PLACES: Record<'P0' | 'P1' | 'P2', Shapes> = {
     tall: { eye: [82.61, 31.24, -17.22], to: [43.85, 28.26, -7.79], up: [-0.089, 0.9947, -0.0512], fov: 53.99 },
     wide: { eye: [81.52, 32.15, -19.83], to: [43.24, 29.97, -8.42], up: [0.265, 0.2384, 0.9343], fov: 33.86 },
   },
-  // Over its disc, with ours between it and Triangulum. NGC 604 is just inside the upper edge: on a phone under the
-  // numbers, on a wide window left of the open menu.
+  // Over its disc, with ours between it and Triangulum. As a visit begins NGC 604 is just inside the upper edge: on a
+  // phone under the numbers, on a wide window where the open menu begins. From there it goes round with Triangulum,
+  // for a part of the way behind that menu.
   P2: {
     tall: { eye: [66.13, 49.65, -7.49], to: [31.92, 28.93, -6.75], up: [-0.5002, 0.8339, 0.2333], fov: 60.79 },
     wide: { eye: [65.58, 50.84, -7.75], to: [32.21, 28.78, -7.24], up: [0.0821, 0.0665, 0.9944], fov: 36 },

@@ -1,8 +1,8 @@
 // scene/whereabouts.ts — where on the screen the things the narrator speaks of are, so that
 // a line can stand beside its thing (ui/linePlace.ts). Asked once per line, not per frame.
 //
-// The camera of T1 to T3 goes on circling and the planets go on along their paths while a
-// line stands still, so a thing is given with the places it will have in that time.
+// The camera of T1 to T3 goes on circling, and the planets and NGC 604 go on along their paths
+// while a line stands still, so a thing is given with the places it will have in that time.
 
 import * as THREE from 'three';
 import { storeApi } from '../store';
@@ -22,6 +22,7 @@ import { ANDROMEDA, LARGE_CLOUD, NGC604, SMALL_CLOUD, TRIANGULUM } from './compo
 import { eye as eyeOfT6, lookFrom, restingView } from './components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from './components/localGroup/places';
 import { TIDAL_LINES } from './components/localGroup/tidalStreams';
+import { lieAt, turnedIn } from './components/localGroup/turning';
 import { BROWN_DWARFS, FIELD_STARS, PARTNER, ROCHE_LOBE_HOST, WOLF_RAYET_HOSTS } from './components/neighbours';
 import { OPEN_CLUSTER } from './components/openClusterStars';
 import { NEPTUNE, neptuneAngle, PLUTO_PATH, plutoAnomaly, pointOn, roundPath } from './components/solar/orbits';
@@ -82,8 +83,8 @@ const triangulum = (): Ball[] => [[TRIANGULUM_AT, 3], ...around(TRIANGULUM_AT, T
 /** The small galaxies that were bought. */
 const dwarfs = (): Ball[] => DWARFS_AT.slice(0, levels()['Dwarf Galaxies'] ?? 0).map((p, i) => [p, 0.9 * DWARFS[i].half]);
 /** Set with each question: the window is wider than high, and as low as a phone held sideways. (The camera
- *  learns of a turned phone only a moment later.) */
-let wide = true, low = false;
+ *  learns of a turned phone only a moment later.) And in how many seconds. */
+let wide = true, low = false, later = 0;
 /** `rim`: how far a line keeps off its outermost arms. */
 const andromeda = (rim: number): Things => () => (wide && !low ? [[ANDROMEDA_AT, 6], ...around(ANDROMEDA_AT, ANDROMEDA.lie, 9.5, 14, rim)] : []);
 /** The first three lines speak of Andromeda, or of its light. On a wide window there is room beside it. A
@@ -92,7 +93,8 @@ const andromeda = (rim: number): Things => () => (wide && !low ? [[ANDROMEDA_AT,
 const besideAndromeda = andromeda(3.2);
 const firstWisp: Things = () => [[WISPS[0].at, 1.3 * WISPS[0].size]];
 const bothClouds = (large: number, small: number): Things => () => [[LARGE_CLOUD_AT, large], [SMALL_CLOUD_AT, small]];
-const NGC604_AT = at(NGC604.x, 0, NGC604.z).multiplyScalar(TRIANGULUM.reach / KPC / EDGE).applyQuaternion(TRIANGULUM.lie).add(TRIANGULUM_AT);
+/** It goes round with Triangulum. */
+const ngc604: Things = () => [[at(NGC604.x, 0, NGC604.z).multiplyScalar(TRIANGULUM.reach / KPC / EDGE).applyQuaternion(lieAt(TRIANGULUM.lie, turnedIn('triangulum', later))).add(TRIANGULUM_AT), 1.4]];
 
 /** What the line of an upgrade speaks of, by the tier it is bought in. The rest have no one
  *  place in the picture. */
@@ -139,7 +141,7 @@ const THINGS: Record<number, Record<string, Things>> = {
     [ARRIVAL]: andromeda(2.2),
     'Magellanic Clouds': bothClouds(3.4, 2.4), 'Magellanic Stream': bothClouds(2.2, 2.2),
     'Dwarf Galaxies': () => [[DWARFS_AT[0], 1.2 * DWARFS[0].half]],
-    Triangulum: triangulum, 'NGC 604': () => [[NGC604_AT, 1.4]],
+    Triangulum: triangulum, 'NGC 604': ngc604,
     // On a phone its faint end runs through the one dark place that has room for the line.
     'Tidal Streams': () => TIDAL_LINES[0].line.slice(0, wide ? 5 : 3).map((p) => [p, 0.9]),
     'Council of Giants': () => [[GIANTS[0].at, GIANTS[0].reach]],
@@ -205,6 +207,8 @@ function lookAhead(seconds: number, aspect: number): void {
 }
 
 const LATER = [4, 8, 12];
+/** The line about NGC 604 stands for twenty seconds, and in that time the cloud goes on by as much as it is wide. */
+const LATER_604 = [...LATER, 16, 20];
 /** As a share of the window's height: about what the sun of T1 has around it as the move to
  *  T2 begins. */
 const LEFT_BEHIND = 0.06;
@@ -226,7 +230,7 @@ export function whereabouts(of: string, width: number, height: number, arriving 
   const { tier, clock } = looking, { bottom } = storeApi.getState().menuCover;
   const room = bottom ? roomFor(tier, width, height, bottom) : { scale: 1, x: 0, y: 0 };
   const seen = (things: Things | undefined, when: readonly number[]): Circle[] => !things ? [] : when.flatMap((seconds) => {
-    lookAhead(seconds, width / height);
+    lookAhead((later = seconds), width / height);
     return things(clock.elapsedTime + seconds).flatMap(([p, reach]) => {
       const depth = -p.clone().applyMatrix4(eye.matrixWorldInverse).z;
       if (depth <= 0) return [];
@@ -234,7 +238,7 @@ export function whereabouts(of: string, width: number, height: number, arriving 
       return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
     });
   });
-  const thing = THINGS[tier]?.[of], heart = seen(HEART[tier] && ((t) => HEART[tier](t, of)), [0, ...LATER]);
+  const things = THINGS[tier]?.[of], heart = seen(HEART[tier] && ((t) => HEART[tier](t, of)), [0, ...LATER]);
   if (arriving) heart.push({ x: (width / 2) * room.scale + room.x, y: (height / 2) * room.scale + room.y, r: LEFT_BEHIND * height * room.scale });
-  return { thing: seen(thing, [0]), later: seen(thing, LATER), heart, kept: seen(KEPT[tier] && (() => KEPT[tier](of)), [0]), narrow: tier === 6 && owned('Andromeda') && of !== 'NGC 604', ...(tier === 6 && of === ARRIVAL && wide && !low && { level: BESIDE_A_HIGH_ONE }) };
+  return { thing: seen(things, [0]), later: seen(things, of === 'NGC 604' ? LATER_604 : LATER), heart, kept: seen(KEPT[tier] && (() => KEPT[tier](of)), [0]), narrow: tier === 6 && owned('Andromeda') && of !== 'NGC 604', ...(tier === 6 && of === ARRIVAL && wide && !low && { level: BESIDE_A_HIGH_ONE }) };
 }

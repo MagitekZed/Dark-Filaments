@@ -14,6 +14,7 @@
 // gas go.
 
 import * as THREE from 'three';
+import { onward, ROUND } from '../flow';
 import { gaussian, seeded } from '../seeded';
 import { pinkRegions } from './galaxyBuffers';
 import { light, linear, ORDER, ribbons, setShown, SHARED, shownUniform, Workshop, type Part, type Shared } from './part';
@@ -25,8 +26,6 @@ const FIRST = 4, FOUNTAINS = FIRST + TOP.fountain - 1, STRANDS = 13, VEILS = 3, 
 const REACH = 0.28;
 /** Seconds for the gas to go all the way. It moves, and never races. */
 const SLOWEST = 80, FASTEST = 55;
-/** Seconds after which all of them are back where they began (as in rotation.ts). */
-const ROUND = 3600;
 
 const VERTEX = /* glsl */ `
 ${SHARED}
@@ -144,7 +143,7 @@ export function createFountain(shared: Shared): Part {
     update({ dt, look, still }) {
       setShown(uShown, look.fountain);
       uStill.value = still ? 1 : 0;
-      uRound.value = (uRound.value + dt / ROUND) % 1;
+      uRound.value = onward(uRound.value, dt);
     },
   };
 }

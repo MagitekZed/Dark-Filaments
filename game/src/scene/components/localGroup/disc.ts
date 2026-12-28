@@ -9,6 +9,7 @@ import { BLOBS, FS_CORE, FS_DUST, FS_LIGHT, FS_LINE, FS_THREAD, FS_VEIL, VS_CORE
 import { paint, put, rgb, val } from './paint';
 import type { Shared } from './shared';
 import { discTap, type DiscTap } from './tapLight';
+import { oldWay, type OldWay } from './turning';
 
 /** A galaxy as it is drawn, in its own frame: EDGE units from its middle to where its light ends. */
 export interface Drawn {
@@ -37,8 +38,9 @@ const TURN = {
 /** So much of its old and young stars a galaxy shows before it is opened: a pale galaxy, not a smudge. */
 const EARLY_STARS = 0.35;
 
-export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pinks }: DiscPoints, shared: Shared): Drawn {
-  const group = new THREE.Group(), tap = discTap(), { uNoise, uStill } = shared;
+/** @param way that of its old stars */
+export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pinks }: DiscPoints, shared: Shared, way: OldWay): Drawn {
+  const group = new THREE.Group(), tap = discTap(), { uNoise, uStill, uHalf } = shared, withArms = oldWay(shared.uRound);
   const uOpen = val(1), uVeil = val(0), uClosed = val(0), uHalfH = val(1), uGain = val(1), uMost = val(1e3);
   const turns: Array<[THREE.Object3D, readonly [number, number]]> = [];
   const add = (object: THREE.Mesh | THREE.Points, turn: readonly [number, number]) => {
@@ -90,14 +92,14 @@ export function createDisc(s: DiscSpec, { old, bulge, young, clouds, glows, pink
 
   // ── the grain ──
   const grains: Array<{ gain: THREE.IUniform<number>; light: number; early: number }> = [];
-  const points = (g: THREE.BufferGeometry, turn: readonly [number, number], light: number, early: number, fragment = G.FS_STAR) => {
+  const points = (g: THREE.BufferGeometry, turn: readonly [number, number], light: number, early: number, fragment = G.FS_STAR, goes = withArms) => {
     const gain = val(light);
     grains.push({ gain, light, early });
-    add(new THREE.Points(g, paint(VS_DOT, fragment, { uHalfH, uGain: gain, uMinPx: val(2), uCot: val(cotOf(s)), ...tap })), turn);
+    add(new THREE.Points(g, paint(VS_DOT, fragment, { uHalf, uHalfH, uGain: gain, uMinPx: val(2), uCot: val(cotOf(s)), ...tap, ...goes })), turn);
   };
   const { bright } = stars;
-  points(old[0], TURN.oldBelow, 0.42 * bright, EARLY_STARS);
-  points(old[1], TURN.oldAbove, 0.42 * bright, EARLY_STARS);
+  points(old[0], TURN.oldBelow, 0.42 * bright, EARLY_STARS, G.FS_STAR, way);
+  points(old[1], TURN.oldAbove, 0.42 * bright, EARLY_STARS, G.FS_STAR, way);
   points(bulge[0], TURN.bulgeBelow, 0.34 * bright, EARLY_STARS);
   points(bulge[1], TURN.bulgeAbove, 0.34 * bright, EARLY_STARS);
   points(young, TURN.young, 0.33 * bright, EARLY_STARS);

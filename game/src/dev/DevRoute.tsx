@@ -46,6 +46,8 @@ import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
 import { restoreFlightSeconds } from './flightSeconds';
+import { MotionTool } from './MotionTool';
+import { restoreMotion } from './keptMotion';
 import { MoveTool } from './MoveTool';
 import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
@@ -93,6 +95,7 @@ export function DevRoute() {
     restoreFlightSeconds();
     restoreMoveSeconds();
     restoreTapWishes();
+    restoreMotion();
   }, []);
   useAutoClicker();
   const clock = usePlayClock();
@@ -247,6 +250,7 @@ export function DevRoute() {
       <CameraTools />
       <TapLook />
       <TapTool />
+      <MotionTool />
       <FlightTool />
       <MoveTool />
       <SceneSwitcher />

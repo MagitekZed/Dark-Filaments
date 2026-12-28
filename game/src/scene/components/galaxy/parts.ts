@@ -3,6 +3,7 @@
 
 import type { PerspectiveCamera } from 'three';
 import type { PullEvent } from '../../feedback/pullEvents';
+import { onward, pace } from '../flow';
 import { createCoronalHalo } from './coronalHalo';
 import { createDarkMatterHalo } from './darkMatterHalo';
 import { createFermiBubbles } from './fermiBubbles';
@@ -41,10 +42,11 @@ export function createParts() {
       shared.uOutside.value = frame.outside;
       uSatellites.value = frame.outside * satellites;
       shared.uTurn.value = frame.turn;
+      if (!frame.still) shared.uFlow.value = onward(shared.uFlow.value, frame.dt * pace.t5);
       tap.update(frame);
       for (const part of all) part.update(frame);
     },
-    all, tap,
+    all, tap, flow: shared.uFlow,
     /** How much there is of the small galaxies as T5 draws them. In T6 they have other places. */
     showSatellites(k: number): void {
       satellites = k;
@@ -55,6 +57,7 @@ export function createParts() {
       all.forEach(({ round }, i) => {
         if (round) round.value = others.all[i].round!.value;
       });
+      shared.uFlow.value = others.flow.value;
       tap.follow(others.tap);
     },
     dispose() {
@@ -65,4 +68,6 @@ export function createParts() {
 export interface GalaxyParts {
   all: readonly Part[];
   tap: Tap;
+  /** How far all is round that goes at the one pace. */
+  flow: { value: number };
 }
