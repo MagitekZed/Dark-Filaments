@@ -218,8 +218,12 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 | | T1 | T2 | T3 | T4 | T5 | T6, first view | T6, last view | Crossing |
 |---|---|---|---|---|---|---|---|---|
 | Before 2026-12-26 | 13 | 14 | 6 | 32 | 21 | 36 | 43 | 35 to 38 |
-| Now | 11 | 11 | 5 | 11 | 12 | 18 | 18 | 15 to 18 |
-| Now, last step of sharpness | 5 | 5 | 3 | 5 | 6 | 9 | 8 | |
+| 2026-12-26 | 11 | 11 | 5 | 11 | 12 | 18 | 18 | 15 to 18 |
+| 2026-12-26, last step of sharpness | 5 | 5 | 3 | 5 | 6 | 9 | 8 | |
+| 2026-12-28, with what moves in T5 and T6 | | | | | 13 | 21 | 24 | |
+| 2026-12-28, last step of sharpness | | | | | | | 10 | |
+
+The last row but one was measured while the computer was in use, which alone takes about a tenth. What moves costs less than a millisecond: the version before it had 13, 21 and 24, too. The last view of T6 is dearer than on 2026-12-26 because on a phone it was lowered since, so that Triangulum fills more of the window; its dust and its light are now the dearest layers (2.3 and 1.4 ms). On a chip like this the picture gets less sharp there by itself.
 
 ---
 
