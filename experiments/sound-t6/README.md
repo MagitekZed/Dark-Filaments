@@ -12,3 +12,7 @@ chosen yet. They are made by the browser itself (Web Audio), without libraries o
 
 Known: measured only, heard by nobody before the owner; not tried on a real phone or in Safari or Firefox. On a phone's own
 loudspeaker Glass is clearly softer than Breath. On the page Glass is raised by 0.8 dB so that all three are equally loud.
+
+## The theme as notes (`theme/`)
+
+The chosen theme is "The Oldest Light (theme 2)", 3:29, made in Suno on 2026-12-28. `write-theme.mjs` holds its melody, at half speed and without chords, and writes it as a MIDI file; `play-theme.mjs` plays it with one plain bowed tone. Suno can play from a MIDI file, but on 2026-12-29 it refused these three times (v6.1 twice, v6.1-wild once), without a reason and without a charge. Its check against known songs is one possible cause.
