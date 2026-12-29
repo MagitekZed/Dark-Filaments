@@ -264,6 +264,93 @@
   color: #FFFFFF;
 }
 
+/* A thin line with a small round handle on it. The browser's own handle is as large as a fingertip and not to be
+ * seen: an iPhone moves a slider only by its handle. All of it is one picture behind it. Up and down the panel is
+ * scrolled, also from here. */
+.dfui-panel-volume {
+  --handle: 44px;
+  --dot: 7px; /* from its middle to its edge */
+  display: flex;
+  align-items: center;
+  height: var(--handle);
+  font-weight: 400;
+  font-size: 10.5pt;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.dfui-panel-says + .dfui-panel-volume {
+  margin-top: 4px;
+}
+
+.dfui-panel-volume span {
+  flex: 0 0 58px;
+}
+
+.dfui-panel-volume input {
+  --at: calc(var(--handle) / 2 + (100% - var(--handle)) * var(--volume));
+  --beside: calc(var(--handle) / 2 - var(--dot));
+  --ring: transparent;
+  --round: #E6E9EF;
+  --before: rgba(255, 255, 255, 0.72);
+  --after: rgba(255, 255, 255, 0.26);
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--handle);
+  margin: 0 calc(var(--beside) * -1); /* so the line ends where the text does */
+  padding: 0;
+  appearance: none;
+  background:
+    radial-gradient(circle at var(--at) 50%, var(--round) calc(var(--dot) - 0.5px), transparent calc(var(--dot) + 0.5px) calc(var(--dot) + 3.5px), var(--ring) calc(var(--dot) + 4px) calc(var(--dot) + 5px), transparent calc(var(--dot) + 5.5px)),
+    linear-gradient(to right, transparent var(--beside), var(--before) var(--beside) var(--at), var(--after) var(--at) calc(100% - var(--beside)), transparent calc(100% - var(--beside)))
+    0 50% / 100% 1px no-repeat;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dfui-panel-volume input::-webkit-slider-runnable-track {
+  height: var(--handle);
+  background: none;
+}
+
+.dfui-panel-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: var(--handle);
+  border: 0;
+  background: none;
+}
+
+.dfui-panel-volume input::-moz-range-track {
+  background: none;
+}
+
+.dfui-panel-volume input::-moz-range-thumb {
+  width: var(--handle);
+  height: var(--handle);
+  border: 0;
+  background: none;
+}
+
+.dfui-panel-volume input:focus-visible {
+  --ring: rgba(110, 192, 217, 0.9);
+}
+
+/* A contrast theme of the system takes pictures behind things away. This one stays, in the colors of the theme. */
+@media (forced-colors: active) {
+  .dfui-panel-volume input {
+    --round: ButtonText;
+    --before: ButtonText;
+    --after: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .dfui-panel-volume input:focus-visible {
+    --ring: Highlight;
+  }
+}
+
 .dfui-panel-close:focus-visible,
 .dfui-panel-button:focus-visible,
 .dfui-panel textarea:focus-visible,

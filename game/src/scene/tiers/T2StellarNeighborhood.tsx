@@ -30,7 +30,7 @@ import { OURS } from '../components/neighbourhood/gasStream';
 import { answer, ANSWERS } from '../components/neighbourhood/answers';
 import { inPairs, setsOut } from '../components/neighbourhood/falling';
 import type { Owned } from '../components/neighbourhood/things';
-import { whatIsTouched } from '../components/neighbourhood/touches';
+import { nameOf, whatIsTouched } from '../components/neighbourhood/touches';
 import { TouchLights } from '../components/neighbourhood/TouchLights';
 import { WindShells } from '../components/neighbourhood/WindShells';
 import { BrownDwarfs } from '../components/BrownDwarfs';
@@ -119,7 +119,7 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
         if (m.tint) m.tint = dim(m.tint, light);
         m.vel.multiplyScalar(speed);
       };
-      return owned.partner ? inPairs(tapped) : tapped;
+      return { of: nameOf(touch), setsOut: owned.partner ? inPairs(tapped) : tapped };
     };
     const power = (): TapPower => {
       const { strength } = now.current, t = clock.elapsedTime;

@@ -1,0 +1,171 @@
+// src/test/ui/sound.spec.ts — the sound, against the built game: nothing before the first tap, then the piece of the
+// tier, the tones of a move, the two sliders in Settings, and silence while the page is hidden. What the music does
+// over minutes: engine/music.test.ts.
+//
+// The game says nothing about its sound. So the test looks at what is fetched, and stands in front of AudioContext: it
+// keeps every context the game makes, and measures what reaches the loudspeaker.
+
+import { test, expect, type Page } from '@playwright/test';
+import type { DueLine } from '../../engine';
+import { serializeState } from '../../engine/save';
+import { inT6, MUCH6 } from '../engine/t6Arrivals';
+
+// Nobody has to hear it. The width of a small phone, and few pixels to draw.
+test.use({ viewport: { width: 360, height: 560 }, launchOptions: { args: ['--mute-audio'] } });
+
+interface Heard {
+  contexts: Array<{ ctx: AudioContext; ear: AnalyserNode; tones: number }>;
+}
+const heard = 'heard' as unknown as keyof typeof globalThis;
+
+/** The game in this tier, and the names of the music files it fetches. `due`: lines nobody has read yet. */
+async function open(page: Page, tier: number, due: DueLine[] = []): Promise<string[]> {
+  const fetched: string[] = [], save = { ...serializeState(inT6(MUCH6, tier)), savedAt: Date.now(), narrator: { due } };
+  page.on('request', (r) => {
+    if (r.url().includes('.mp3')) fetched.push(/weightless-[a-z]+/.exec(r.url())![0]);
+  });
+  await page.addInitScript(([key, value]) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+    const contexts: Heard['contexts'] = [], Real = window.AudioContext, connect = AudioNode.prototype.connect;
+    Object.assign(window, { heard: { contexts } });
+    window.AudioContext = class extends Real {
+      constructor() {
+        super();
+        const one = { ctx: this as AudioContext, ear: this.createAnalyser(), tones: 0 };
+        contexts.push(one);
+        const oscillator = this.createOscillator.bind(this);
+        this.createOscillator = () => (one.tones++, oscillator());
+      }
+    };
+    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode, ...rest: number[]) {
+      const own = contexts.find(({ ctx }) => ctx.destination === to);
+      if (own) connect.call(this, own.ear);
+      return connect.call(this, to, ...rest);
+    } as typeof connect;
+  }, ['dark-filaments:save:v1', JSON.stringify(save)] as const);
+  await page.goto('/');
+  await expect(page.locator('.dfui-mass-text')).toBeVisible({ timeout: 15_000 });
+  return fetched;
+}
+
+const contexts = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts.map(({ ctx }) => ctx.state), heard);
+const tones = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts[0].tones, heard);
+const clock = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts[0].ctx.currentTime, heard);
+/** How loud it is now, from 0 to 1. */
+const loud = (page: Page) =>
+  page.evaluate((key) => {
+    const one = (window[key] as unknown as Heard).contexts[0];
+    if (!one) return 0;
+    const { ear } = one, wave = new Float32Array(ear.fftSize);
+    ear.getFloatTimeDomainData(wave);
+    return Math.max(...wave.map(Math.abs));
+  }, heard);
+
+const slider = (page: Page, name: string) => page.getByRole('slider', { name, exact: true });
+const settings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true });
+
+/** The page is in another tab, or back in front. */
+const show = (page: Page, state: 'hidden' | 'visible') =>
+  page.evaluate((state) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+
+test('nothing before the first tap; then the music of T1 to T5, and a tone for the tap', async ({ page }) => {
+  const played = page.waitForRequest(/play-.*\.js/); // the sound itself, while the page is idle
+  const fetched = await open(page, 1);
+  await played;
+  await page.waitForTimeout(500);
+  await expect.poll(() => contexts(page)).toEqual(['suspended']); // there already, so that the first tap finds it ready
+  expect(fetched).toEqual([]);
+
+  await page.mouse.click(180, 300);
+  await expect.poll(() => contexts(page)).toEqual(['running']);
+  await page.mouse.click(180, 300); // on a slow machine the first comes too early to be heard
+  await expect.poll(() => tones(page), { timeout: 10_000 }).toBeGreaterThan(0);
+  const before = await clock(page);
+  await expect.poll(() => clock(page)).toBeGreaterThan(before);
+
+  // Without the taps, what is left is the music.
+  await settings(page).click();
+  await slider(page, 'Taps').press('Home');
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
+  expect(fetched).toEqual(['weightless-space']);
+});
+
+test('T6 has a piece of its own; hidden, all of it stands still', async ({ page }) => {
+  const fetched = await open(page, 6);
+  await page.mouse.click(180, 300); // perhaps before the sound itself is there: then it begins when it comes
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
+  expect(fetched).toEqual(['weightless-minor']);
+
+  await show(page, 'hidden');
+  await expect.poll(() => contexts(page)).toEqual(['suspended']);
+  const stood = await clock(page);
+  await page.waitForTimeout(500);
+  expect(await clock(page)).toBe(stood);
+  await show(page, 'visible');
+  await expect.poll(() => contexts(page)).toEqual(['running']);
+  await expect.poll(() => loud(page), { timeout: 10_000 }).toBeGreaterThan(0.005);
+  expect(fetched).toHaveLength(1);
+});
+
+test('the arrival in T6 has tones of its own, also if the first tap comes in the middle of it', async ({ page }) => {
+  await open(page, 6, [{ of: 'arrival', level: 6 }]);
+  const underWay = page.locator('.dfui-under-way');
+  await expect(underWay).toBeAttached({ timeout: 20_000 });
+  await page.mouse.click(180, 300); // nothing answers it during a move
+  await expect.poll(() => tones(page), { timeout: 40_000 }).toBeGreaterThan(0);
+  await expect.poll(() => loud(page), { timeout: 10_000 }).toBeGreaterThan(0.002);
+  await expect(underWay).toBeAttached(); // so it was not the music
+});
+
+test('both sliders by keyboard; kept on the device; at zero nothing is fetched or made', async ({ page }) => {
+  const fetched = await open(page, 1);
+  await settings(page).click();
+  const music = slider(page, 'Music'), taps = slider(page, 'Taps');
+  await expect(music).toHaveAttribute('aria-valuetext', '60 percent');
+  await music.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(music).toHaveAttribute('aria-valuetext', '62 percent');
+  await page.keyboard.press('Home');
+  await expect(music).toHaveAttribute('aria-valuetext', 'Off');
+  await page.keyboard.press('Tab');
+  await expect(taps).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(taps).toHaveAttribute('aria-valuetext', 'Off');
+  await expect.poll(() => contexts(page)).toEqual(['suspended']);
+
+  fetched.length = 0;
+  await page.reload();
+  await expect(page.locator('.dfui-mass-text')).toBeVisible({ timeout: 15_000 });
+  for (let i = 0; i < 3; i++) await page.mouse.click(180, 300, { delay: 100 });
+  await settings(page).click();
+  await expect(music).toHaveValue('0');
+  await expect(taps).toHaveValue('0');
+  expect(await contexts(page)).toEqual([]);
+
+  // One of them is moved: it is heard at once.
+  await taps.press('End');
+  await expect.poll(() => tones(page), { timeout: 10_000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1000);
+  expect(fetched).toEqual([]);
+  await music.press('End');
+  await expect.poll(() => fetched).toEqual(['weightless-space']);
+});
+
+test('dragged past its end, a slider does not close Settings', async ({ page }) => {
+  await open(page, 1);
+  await settings(page).click();
+  const music = slider(page, 'Music'), { x, y, width, height } = (await music.boundingBox())!;
+  expect(height).toBeGreaterThanOrEqual(44);
+  await page.waitForTimeout(500); // as one who has read it
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width - 24, y + height / 2, { steps: 4 });
+  await page.mouse.move(357, 540, { steps: 4 });
+  await page.mouse.up();
+  await expect(music).toHaveValue('1');
+  await page.waitForTimeout(400);
+  await expect(page.getByRole('dialog')).toBeVisible();
+});

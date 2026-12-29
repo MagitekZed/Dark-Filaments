@@ -114,6 +114,15 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
 }
 const turnedBack = new THREE.Quaternion();
 
+/** The name the sound knows it by. */
+export function nameOf(touch: Touch): string {
+  switch (touch.what) {
+    case 'pulsator': return `pulsator${touch.star}`;
+    case 'companion': case 'stream': return touch.name;
+    case 'lens': case 'cloud': case 'space': return touch.what;
+  }
+}
+
 const onRing = (angle: number, facing: THREE.Quaternion, out: THREE.Vector3) => out.set(Math.cos(angle), Math.sin(angle), 0).multiplyScalar(LENS_RADIUS).applyQuaternion(facing);
 
 // ── how it answers ──────────────────────────────────────────────────────────

@@ -140,6 +140,17 @@ export function whatIsTouched(world: TapWorld, { camera, width, height }: Lens, 
   return { what: 'gas', who: -1, at: place, x: 0, z: 0 };
 }
 
+/** The name the sound knows it by: a galaxy's own, wherever in it one taps. What lies between them is only what
+ *  it is. */
+export function nameOf({ what, who }: Touched, { large, small, strangers }: TapWorld): string {
+  switch (what) {
+    case 'small': return small[who].name;
+    case 'stranger': return strangers[who].name;
+    case 'cloud': case 'ours': case 'pink': case 'middle': case 'star': case 'dust': case 'ring': case 'arm': return large[who].name;
+    case 'hydrogen': case 'stream': case 'gas': return what;
+  }
+}
+
 function placeIn({ name, drawn }: Large, { x, z }: THREE.Vector3, r: number): InDisc | 'ours' {
   if (!drawn) return 'ours';
   if (name !== 'andromeda') return r < 0.1 ? 'middle' : 'arm';

@@ -302,6 +302,8 @@ All versions with their facts and sources: `Simulator/reports/t6-plan/texts.fina
 
 ## 8. Sound
 
+*Built on 2026-12-29 and a little different: T6 has one piece of music, which pauses during the two moves. The missing note is in the glass tones of the crossing. What one hears: [design notes](design-notes.md) §12. Below is the plan of 2026-12-26.*
+
 T6 is the fullest track of the game and still calm: no drums, no melody, no swell that breaks open. Full means many layers, not more volume. Nothing in it may sound like a goodbye.
 
 - **Two versions of one piece,** the same length and key, both running all the time. Before the crossing the chord is open and lacks its middle note; afterwards the note is there and stays. The planned two-minute blend between tracks is too slow for the crossing.

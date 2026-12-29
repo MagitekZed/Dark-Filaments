@@ -72,6 +72,15 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   return n > ARM_FROM && n < ARM_TO ? { what: 'arm', s } : { what: 'disc' };
 }
 
+/** The name the sound knows it by. */
+export function nameOf(touch: Touch): string {
+  switch (touch.what) {
+    case 'nucleus': case 'center': case 'sgrB2': case 'globular': case 'dwarf': case 'disc': case 'dust': case 'arm': return touch.what;
+    case 'cloud': return `cloud${touch.cloud}`;
+    case 'region': return `region${touch.region}`;
+  }
+}
+
 /** Across the arm, in half-widths, where the dark middle of the dust lane runs at s. It
  *  strays with the noise it is cut from (FS_DUST in armShaders.ts). */
 export function laneAt(s: number): number {

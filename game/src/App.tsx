@@ -30,7 +30,7 @@
 // TierLayer.tsx, because a constant from another file might not be seen through.
 // scripts/bundle-budget.mjs searches dist/ for what must not be there.
 
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { CosmicCanvas } from './scene/CosmicCanvas';
 import { boot } from './store/persistence';
 import { firstView } from './store/bootDecision';
@@ -39,6 +39,7 @@ import { DevRoute } from './dev/DevRoute';
 import { TitleScreen } from './ui/TitleScreen';
 import { GameChrome } from './ui/GameChrome';
 import { tellStylesheets } from './ui/lessMovement';
+import { startSound } from './sound/start';
 
 export default function App() {
   // view lives in the store (uiSlice) so the dev elapsed clock can distinguish
@@ -60,6 +61,8 @@ export default function App() {
 
   const lessMovement = useStore((s) => s.lessMovement);
   useLayoutEffect(() => tellStylesheets(lessMovement), [lessMovement]);
+
+  useEffect(startSound, []);
 
   return (
     <>

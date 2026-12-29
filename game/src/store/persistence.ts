@@ -56,12 +56,14 @@ import {
 // so it is Node-testable in isolation; persistence.ts (this file) owns the impure
 // lifecycle around it.
 import { decideBoot, firstView, untouched, NEWER_SAVE, type BootDecision } from './bootDecision';
+import { VOLUMES, type Volumes } from './audioSlice';
 import type { LessMovement } from './uiSlice';
 
 const AUTOSAVE_INTERVAL_MS = 10_000;
-/** The universe put aside, and what was chosen for less movement. */
+/** The universe put aside, and what was chosen for less movement and for the sound. */
 const ASIDE_KEY = 'dark-filaments:save:aside';
 const LESS_MOVEMENT_KEY = 'dark-filaments:less-movement';
+const SOUND_KEY = 'dark-filaments:sound';
 
 // ---------------------------------------------------------------------------
 // Impure lifecycle — main thread; the only localStorage I/O in game/.
@@ -88,7 +90,7 @@ export function boot(): BootDecision {
   }
   booted = true;
 
-  storeApi.setState({ lessMovement: readLessMovement() });
+  storeApi.setState({ lessMovement: readLessMovement(), ...readVolumes() });
   startEngine();
   onSave(handleSave);
 
@@ -273,6 +275,31 @@ export function chooseLessMovement(lessMovement: LessMovement): void {
   storeApi.setState({ lessMovement });
   try {
     localStorage.setItem(LESS_MOVEMENT_KEY, lessMovement);
+  } catch {
+    // Not kept, but it holds for this visit.
+  }
+}
+
+// The volumes belong to the device as well.
+function readVolumes(): Volumes {
+  const volumes = { ...VOLUMES };
+  try {
+    const chosen = JSON.parse(localStorage.getItem(SOUND_KEY) ?? '{}') as Partial<Record<keyof Volumes, unknown>> | null;
+    for (const key of ['musicVolume', 'tapVolume'] as const) {
+      const volume = chosen?.[key];
+      if (typeof volume === 'number' && volume >= 0 && volume <= 1) volumes[key] = volume;
+    }
+  } catch {
+    // As at first.
+  }
+  return volumes;
+}
+
+export function chooseVolume(which: keyof Volumes, volume: number): void {
+  storeApi.setState({ [which]: volume });
+  const { musicVolume, tapVolume } = storeApi.getState();
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify({ musicVolume, tapVolume }));
   } catch {
     // Not kept, but it holds for this visit.
   }

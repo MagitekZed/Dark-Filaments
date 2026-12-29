@@ -79,6 +79,16 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   return belt;
 }
 
+/** The name the sound knows it by. In T2 it is the same. */
+export function nameOf(touch: Touch | null): string {
+  if (!touch) return 'nothing';
+  switch (touch.what) {
+    case 'sun': case 'comet': return touch.what;
+    case 'body': return `body${touch.body}`;
+    case 'belt': return `belt${touch.belt}`;
+  }
+}
+
 const cometAt = (t: number, out: THREE.Vector3) => pointOn(COMET.path, COMET.startAngle + (t / COMET.seconds) * TURN, out);
 
 // ── how it answers ──────────────────────────────────────────────────────────

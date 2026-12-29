@@ -1,7 +1,7 @@
 // ui/SettingsPanel.tsx — Settings, and Return on the title screen: a panel over the
 // darkened game. Only what works is in it.
 //
-//   Less movement · Save code · The universe put aside, if there is one · Start over
+//   Sound · Less movement · Save code · The universe put aside, if there is one · Start over
 //
 // Return is the same panel with only the way back in it. Where nothing has been played yet
 // there is nothing to copy or to start over, and nothing to ask before a universe comes back.
@@ -12,13 +12,16 @@
 //
 // This text stays on the screen: factual, no "we", no "you".
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import { TIERS } from '../engine';
 import type { SavePayloadV5 } from '../engine';
+import { touched } from '../scene/feedback/heard';
+import { goSilent, letMusicBeHeard } from '../sound/start';
 import { storeApi, useStore } from '../store';
+import type { Volumes } from '../store/audioSlice';
 import { untouched } from '../store/bootDecision';
-import { chooseLessMovement, newUniverse, presentSave, replaceUniverse, saveRefused, universeAside } from '../store/persistence';
+import { chooseLessMovement, chooseVolume, newUniverse, presentSave, replaceUniverse, saveRefused, universeAside } from '../store/persistence';
 import { readSaveCode, writeSaveCode, type CodeProblem } from '../store/saveCode';
 import type { LessMovement, UiSlice } from '../store/uiSlice';
 import { fmtMass } from './format';
@@ -94,6 +97,7 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
       return;
     }
     setLeaving(true);
+    goSilent(LEAVES_MS / 1000);
     window.setTimeout(() => window.location.reload(), LEAVES_MS);
   };
   const bringBack = (next: SavePayloadV5) => {
@@ -130,7 +134,12 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
       ) : (
         <>
           {present && !nothingHere && saveRefused() && <p className="dfui-panel-says dfui-panel-problem">{NOT_SAVED}</p>}
-          {kind === 'settings' && <LessMovementPart />}
+          {kind === 'settings' && (
+            <>
+              <SoundPart />
+              <LessMovementPart />
+            </>
+          )}
           <SaveCodePart present={nothingHere ? null : present} pasting={kind === 'return'} onCode={bringBack} />
           {aside && (
             <Part name="The universe put aside" says={`${nameOf(aside)}, put aside on ${dateOf(aside)}.`}>
@@ -277,6 +286,52 @@ function Ask({ question, lastTap, onYes, onNo }: { question: Question; lastTap: 
         </button>
       </div>
     </div>
+  );
+}
+
+function SoundPart() {
+  const saysId = useId();
+  return (
+    <fieldset className="dfui-panel-part" aria-describedby={saysId}>
+      <legend>Sound</legend>
+      <p id={saysId} className="dfui-panel-says">
+        The music comes and goes, with silence in between.
+      </p>
+      <Volume of="musicVolume" name="Music" />
+      <Volume of="tapVolume" name="Taps" />
+    </fieldset>
+  );
+}
+
+function Volume({ of, name }: { of: keyof Volumes; name: string }) {
+  const volume = useStore((s) => s[of]);
+  // Something is heard when the slider is let go: one tap, or the music if it rests. React's own onChange already comes
+  // with every step on the way, and also for a finger that only wants to scroll.
+  const slider = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const el = slider.current!, letGo = of === 'tapVolume' ? () => touched('sample', 0.5) : letMusicBeHeard;
+    el.addEventListener('change', letGo);
+    return () => el.removeEventListener('change', letGo);
+  }, [of]);
+  // That finger has already moved it. The browser says so when it takes the finger over.
+  const before = useRef(volume);
+  return (
+    <label className="dfui-panel-volume">
+      <span>{name}</span>
+      <input
+        ref={slider}
+        type="range"
+        min={0}
+        max={1}
+        step={0.02}
+        value={volume}
+        aria-valuetext={volume ? `${Math.round(volume * 100)} percent` : 'Off'}
+        style={{ '--volume': volume } as CSSProperties}
+        onPointerDown={() => (before.current = volume)}
+        onPointerCancel={() => chooseVolume(of, before.current)}
+        onChange={(e) => chooseVolume(of, e.target.valueAsNumber)}
+      />
+    </label>
   );
 }
 

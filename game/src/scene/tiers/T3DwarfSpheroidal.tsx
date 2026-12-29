@@ -29,7 +29,7 @@ import { DracoLens, SubhaloSignature } from '../components/SubhaloSignature'
 import { StellarStream } from '../components/StellarStream'
 import { CompanionDwarf } from '../components/CompanionDwarf'
 import { lightCurve } from '../components/dwarf/pulsators'
-import { ANSWERS, FALL, feedWell, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
+import { ANSWERS, FALL, feedWell, nameOf, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
 import { COMPANIONS, DSPH_RADIUS } from '../components/dwarfStars'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { prefersReducedMotion } from '../stage/reducedMotion'
@@ -80,8 +80,10 @@ function useTaps(pulsators: number, stream: boolean) {
   useFrame((_, delta) => stepAnswers(Math.min(delta, 0.1), prefersReducedMotion() ? 0 : 1))
   return useMemo(() => {
     if (plain) return {}
-    const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) =>
-      touched(whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, t), eye.position, owned.current.stream)
+    const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) => {
+      const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, t)
+      return { of: nameOf(touch), setsOut: touched(touch, eye.position, owned.current.stream) }
+    }
     const power = (): TapPower => {
       const { pulsators, stream } = owned.current, strong = pulsators / (pulsators + HALF_AT)
       const beats = pulsators > 0 ? 0.45 + 0.4 * strong : 0

@@ -1,26 +1,16 @@
-// store/audioSlice.ts — mute + master volume (§4.5).
-//
-// Slice only — no audio engine in v0.1 (scaffold §11 out-of-scope). The Web
-// Audio chain attaches later and reads these flags.
+// store/audioSlice.ts — how loud the music and the taps are, as chosen in Settings. Heard in
+// sound/play.ts, kept on this device by store/persistence.ts (chooseVolume).
 
 import type { StateCreator } from 'zustand';
 
-export interface AudioSlice {
-  muted: boolean;
-  masterVolume: number;
-
-  setMuted(v: boolean): void;
-  setMasterVolume(v: number): void;
+/** From 0, off, to 1. */
+export interface Volumes {
+  musicVolume: number;
+  tapVolume: number;
 }
+/** Until the player has chosen. */
+export const VOLUMES: Volumes = { musicVolume: 0.6, tapVolume: 0.6 };
 
-export const createAudioSlice: StateCreator<AudioSlice, [], [], AudioSlice> = (set) => ({
-  muted: false,
-  masterVolume: 0.8,
+export type AudioSlice = Volumes;
 
-  setMuted(v) {
-    set({ muted: v });
-  },
-  setMasterVolume(v) {
-    set({ masterVolume: Math.max(0, Math.min(1, v)) });
-  },
-});
+export const createAudioSlice: StateCreator<AudioSlice, [], [], AudioSlice> = () => ({ ...VOLUMES });

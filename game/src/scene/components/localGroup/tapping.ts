@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { Bucket, Handful, handOf, standing, type Sent } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
+import * as heard from '../../feedback/heard';
 import { between } from '../../feedback/mote';
 import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
 import type { Axes } from '../../feedback/throws';
@@ -29,7 +30,7 @@ import { CARDS, type Card, type Levels } from './groupLook';
 import { put, val } from './paint';
 import type { Shared } from './shared';
 import { FROM_T5 } from './smallRounds';
-import { toScene, whatIsTouched, type Large, type Lens, type TapWorld, type Touched } from './tapFind';
+import { nameOf, toScene, whatIsTouched, type Large, type Lens, type TapWorld, type Touched } from './tapFind';
 import { FRONTS, GONE, PLACE, PLACES, SPOTS } from './tapLight';
 import { createTapAir, createTapNovae } from './tapOwnLight';
 import { axesOf, gather, handful, HANDFUL, type Goal } from './tapSends';
@@ -262,6 +263,7 @@ export class Tapping {
 
   touch(x: number, y: number, finger: boolean, lens: Lens): Touched {
     const touched = whatIsTouched(this.world, lens, x, y, finger, this.levels), wishes = tapWishes[6], stranger = touched.what === 'stranger';
+    heard.touched(nameOf(touched, this.world), x / lens.width);
     if (stranger) this.strangers[touched.who].held = HELD;
     let answered: (lens: Lens) => void;
     if (wishes.old) {
@@ -356,10 +358,11 @@ export class Tapping {
     return tapWishes[6].old ? GAP_BEFORE : GAP;
   }
   /** With less movement the hand's own stand around the finger, and then the stars come up, one after the other.
-   *  Where the others send theirs from there is a light already (setsOut). */
-  private sends(mote: Sent): void {
-    const seconds = between(...STANDS);
-    this.motes.send(!this.still ? mote : mote.keepsColor ? { ...mote, seconds, wait: 0 } : standing(mote, seconds));
+   *  Where the others send theirs from there is a light already (setsOut).
+   *  Answers with the seconds until it is there, Infinity if there is no room for it. */
+  private sends(mote: Sent): number {
+    const seconds = between(...STANDS), sent = !this.still ? mote : mote.keepsColor ? { ...mote, seconds, wait: 0 } : standing(mote, seconds);
+    return this.motes.send(sent) ? (sent.wait ?? 0) + sent.seconds : Infinity;
   }
 
   /** It was not bought yet, here or in T5, or it is one of the large ones that cannot be. (The faint small ones
@@ -396,14 +399,16 @@ export class Tapping {
     for (const { frame, into } of this.grounds) into.copy(frame.matrixWorld).invert();
   }
 
-  /** Each of them lets motes go to that place, one after the other. */
+  /** Each of them lets motes go to that place, one after the other. It is heard as its first one lands. */
   private gathers(from: readonly One[], goal: Goal, inFile: number, hand: number, { camera, width, height }: Lens, lands?: () => void): void {
     const wishes = tapWishes[6], under = new UnderFinger<never>(camera, width, height, 0, 0, false), every = (n: number) => Math.max(1, Math.round(n * wishes.many));
     const all = gather(from.map((one) => ({ name: one.name, at: one.at, many: every(one.great ? inFile : 1), pale: this.pale(one) })), goal, { see: (p) => under.see(p), eye: eyeOf(camera), hand, window: { width, height }, wishes });
-    all.forEach(({ wait, motes }, i) => {
-      for (const mote of motes) this.sends({ ...mote, onLand: lands });
+    const answers = all.map(({ name, wait, motes }, i) => {
+      const after = Math.min(...motes.map((mote) => this.sends({ ...mote, onLand: lands })));
       this.later.push({ at: this.clock + (this.still ? 0 : wait), go: () => this.setsOut(from[i], goal.at) });
+      return { of: name, x: under.see(from[i].at).sx / width, after };
     });
+    heard.answered(answers.filter(({ after }) => after < Infinity));
   }
   /** Where a mote leaves its galaxy there is a little light. */
   private setsOut(one: One, to: THREE.Vector3): void {

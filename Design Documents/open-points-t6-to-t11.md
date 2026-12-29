@@ -68,7 +68,7 @@ The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [
 
 **The thread about the oldest light.** Fifteen to twenty lines through all eleven tiers, to be written in one go. The first warm ones belong in T1 to T5, so some lines will be added to finished tiers. Two things to correct: in most of the sample lines this light "hums", and light does not hum. There is a true fact to build on, because real sound waves ran through the young universe and their pattern can still be measured in this light. And the lines should not look special, since every line now appears in the same wave.
 
-**Sound.** The review did not look at the plans for sound ([design-notes.md](design-notes.md) §12). They should be read once before the sound for T5 is made. One of them reaches through all eleven tiers: the low tone of the title music is to cool and fade with the oldest light, down to silence.
+**Sound.** That of T1 to T6 is built. For T7 to T11 there are only older ideas ([design-notes.md](design-notes.md) §12). One of them reaches through all eleven tiers: the low tone of the title music is to cool and fade with the oldest light, down to silence.
 
 **The title.** In T9 the word *Filament* stands at the top of the upgrade menu, and the title of the game explains itself. The T9 draft says "We are a thread" and does not use the word.
 

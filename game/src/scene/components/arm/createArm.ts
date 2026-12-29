@@ -15,9 +15,10 @@ import * as THREE from 'three';
 import { armLook, BULGE_STATES, type ArmLook } from './armLook';
 import { ARM_HOME, armPoint, globularAt, SGR_B2, wavering } from './armMath';
 import { ArmMotes } from './armMotes';
-import { ArmAnswers, whatIsTouched, type Touch, type Touched } from './armTouches';
+import { ArmAnswers, nameOf, whatIsTouched, type Touch, type Touched } from './armTouches';
 import { ArmWaves, CREST_SLOTS, RIPPLE_SLOTS } from './armWaves';
 import { noiseTexture, puffTexture } from './armTextures';
+import * as heard from '../../feedback/heard';
 import type { Rgb } from '../../feedback/mote';
 import type { PullEvent } from '../../feedback/pullEvents';
 import { TapGlows } from '../../feedback/tapGlows';
@@ -509,6 +510,7 @@ export function createArm(): Arm {
       const touch = whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, hit, {
         look: now, regions: hiiReveal.value - 0.03, clouds: cloudAt.value, tails: TAILS, globular: globularPlace.value, dwarf: presence >= 1,
       });
+      heard.touched(nameOf(touch), tap.screenX / width);
       const from = standsAt(touch, hit), still = prefersReducedMotion();
       answers.answer(touch, hit);
       let into = s;

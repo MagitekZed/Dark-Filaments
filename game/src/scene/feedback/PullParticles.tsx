@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import * as heard from './heard'
 import { consumePulls, type PullEvent } from './pullEvents'
 import { useTapOwnership } from './tapOwner'
 import { TapGlows } from './tapGlows'
@@ -68,9 +69,10 @@ interface PullParticlesProps {
   tint?: Tint
   /** Size and light of the flash a particle ends in, as a share of the full one. */
   flash?: number
-  /** Asked at every tap. If something was touched, says how each mote sets out from it;
-   *  null for a tap on nothing in particular, whose motes start under the finger. */
-  answer?: (tap: PullEvent, eye: THREE.PerspectiveCamera, width: number, height: number, time: number) => ((mote: Mote) => void) | null
+  /** Asked at every tap: what it touched, by the name the sound knows it by, and how each mote
+   *  sets out from it. That is null for a tap on nothing in particular, whose motes start under
+   *  the finger. */
+  answer?: (tap: PullEvent, eye: THREE.PerspectiveCamera, width: number, height: number, time: number) => { of: string; setsOut: ((mote: Mote) => void) | null }
   power?: () => TapPower
   /** A mote has reached the target. */
   onLand?: () => void
@@ -352,7 +354,8 @@ export function PullParticles({
     for (const ev of events) {
       const count = particlesPerTap + strength.more
       const eye = (taps.view ?? camera) as THREE.PerspectiveCamera
-      const setOut = answer?.(ev, eye, size.width, size.height, clock.elapsedTime)
+      const touched = answer?.(ev, eye, size.width, size.height, clock.elapsedTime), setOut = touched?.setsOut
+      if (touched) heard.touched(touched.of, ev.screenX / size.width)
       burst.length = 0
       if (setOut) {
         for (let i = 0; i < count; i++) {

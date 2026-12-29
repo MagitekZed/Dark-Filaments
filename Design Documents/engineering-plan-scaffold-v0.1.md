@@ -111,8 +111,14 @@ game/
                           (small stars that do not twinkle), see below
       flight/             the view into Sagittarius A* and back (T5)
       feedback/           taps: what is under the finger, motes, light. For T5 and T6: handful.ts, throws.ts,
-                          handfulMesh.ts, see below
+                          handfulMesh.ts, see below. heard.ts: what a tap has touched, for the sound
       hooks/              owned levels, named one-shots, gliding to a new value
+    sound/                the music, and the tones of taps and moves, see below
+      start.ts            in the main file: brings the rest when the page is idle, and passes on every tap
+      play.ts             when it may sound and how loud; the only one that knows the browser's AudioContext
+      music.ts            one piece at a time: comes, ends, rests, comes again. music/ holds the two files
+      glass.ts            the voices, made by the browser
+      tones.ts  cues.ts   which thing has which tone; what sounds when in the two moves of T6 (pure)
     ui/
       GameChrome.tsx      everything that stands over the scene
       UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
@@ -224,6 +230,17 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 | 2026-12-28, last step of sharpness | | | | | | | 10 | |
 
 The last row but one was measured while the computer was in use, which alone takes about a tenth. What moves costs less than a millisecond: the version before it had 13, 21 and 24, too. The last view of T6 is dearer than on 2026-12-26 because on a phone it was lowered since, so that Triangulum fills more of the window; its dust and its light are now the dearest layers (2.3 and 1.4 ms). On a chip like this the picture gets less sharp there by itself.
+
+**How the sound is built** (`sound/`, since 2026-12-29). What one hears: [design-notes](design-notes.md) §12.
+
+- **A file of its own.** Everything but `start.ts` is loaded once the page is idle, about 7 kB zipped. If it does not come, that visit is silent. No fault in it reaches the game.
+- **When it may sound.** No browser lets a page sound before the first tap. Until then the AudioContext is there and stands still, and no music is fetched. While the page is hidden it is suspended, and music and silence go on afterwards where they were: everything is planned on the audio clock, never with the page's timers.
+- **iPhone.** The silent switch counts, and somebody's own music goes on (`audioSession`). After a call the context can say that it runs and stand still. Then it is suspended and resumed, half a second after the player is back and at every tap. None of this has been on an iPhone.
+- **Music** is decoded whole, about 58 MB, because an `<audio>` element would stop the player's own music on Android. So there is one piece at a time, and never are two decoded at once. A piece is 4 to 4.5 MB to fetch. If that fails it is tried once more after a rest, and then whenever the player comes back or lets go of the slider.
+- **Taps.** Each tier tells `feedback/heard.ts` by name what a tap has touched; T6 also says when the other galaxies answer. A new thing needs its line in `tones.ts`. All tones come from five notes of the key the music is in.
+- **The two moves of T6** have a timetable in `cues.ts`, in seconds of the move (`onTheWay.t`). Whoever changes a move changes it too.
+- **Two volumes** (`store/audioSlice.ts`), kept on the device under `dark-filaments:sound`, not in the save. At zero no music is kept or fetched and no tone is made.
+- **To measure it** without hearing it: `experiments/sound-t6/measure-glass.mjs`.
 
 ---
 
@@ -417,8 +434,8 @@ interface DevSlice {
   showInspector: boolean; freeOrbit: boolean; forcedTier: number | null;
   timeSkipSeconds: number; /* … */
 }
-// audioSlice — slice only; no audio engine in v0.1
-interface AudioSlice { muted: boolean; masterVolume: number; }
+// audioSlice — how loud, 0 to 1. Kept on the device, not in the save
+interface AudioSlice { musicVolume: number; tapVolume: number; }
 ```
 
 **Hydration:** `engineClient` calls `store.getState().applySnapshot(snapshot)` on each `SNAPSHOT` message. Selectors (`selectors.ts`) read `snapshot.*`:
@@ -654,6 +671,7 @@ G2/G3 → G6 (parallel with G5)
 | Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Ten walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
 | Import purity | ESLint (`no-restricted-imports`) | `engine/**` accidentally importing React/Three/Zustand — the seam that keeps the engine portable. |
 | Bundle size, no dev tools | CI budget check | Three.js + R3F bloat creeping past a ceiling, and the dev panel in the normal build. |
+| Sound | Vitest (`play.test.ts`, `music.test.ts`, `tones.test.ts`, `cues.test.ts`, `heard.test.ts`), Playwright (`sound.spec.ts`) | Which piece comes when, a context that stands still, a net that fails, tones for everything one can tap, silence before the first tap and while hidden. Whether it is beautiful: **human only**. |
 | Sharpness, opening | Vitest (`sharpness.test.ts`, `warm_up.test.ts`) | A picture that swings between sharp and soft, or is seen half ready. |
 | Visual feel | **Human only** | Camera, click feedback, narrator timing, chrome legibility. The agent explicitly cannot verify feel — this is called out per phase. |
 
@@ -767,7 +785,7 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 - The numbers of T7 to T11 (`sim-tuner`, with the tool in `Prototype/`)
 - The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
-- Sound: `store/audioSlice.ts` holds mute and volume, and nothing plays yet
+- Sound for T7 to T11, and trying that of T1 to T6 on a real phone, in Safari and in Firefox
 - The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it
 - The losses of Act 2, the way back, the list of what was lost, more than one universe
 - Hosting

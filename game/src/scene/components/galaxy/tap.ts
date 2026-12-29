@@ -10,6 +10,7 @@
 // this keeps its own time and is over soon: time goes slower near the center.
 
 import * as THREE from 'three';
+import * as heard from '../../feedback/heard';
 import type { PullEvent } from '../../feedback/pullEvents';
 import { Bucket, Handful, handOf, standing } from '../../feedback/handful';
 import { createHandfulMesh } from '../../feedback/handfulMesh';
@@ -90,6 +91,17 @@ const THERE: Record<string, (look: PartFrame['look'], light: number) => boolean>
   'fermi-bubbles': (look) => look.bubbles.now > 0.5,
   'dark-matter-halo': (look) => look.bent.now > 0.5,
 };
+
+/** The name the sound knows it by. A small galaxy has its own, and what is all one has that of its part. */
+export function nameOf(touch: Touch, parts: readonly Part[]): string {
+  switch (touch.what) {
+    case 'center': case 'globular': case 'sgrB2': case 'dwarf': case 'bar': case 'disc': case 'arm': case 'beside': case 'region': case 'dust': return touch.what;
+    case 'around': {
+      const { name } = parts[touch.of].object;
+      return name === 'satellite-galaxies' ? SATELLITES[touch.light].name : name;
+    }
+  }
+}
 
 export function createTap(shared: Shared, parts: readonly Part[]): Tap {
   const waves = new DiscWaves(shared.uWave.value), answers = new DiscAnswers(), uAnswers = { value: 0 };
@@ -191,6 +203,7 @@ export function createTap(shared: Shared, parts: readonly Part[]): Tap {
       const around = allAround(now, under, hit ? under.see(toScene(hit)).depth : Infinity);
       let touched = whatIsTouched(eye, width, height, x, y, finger, hit, { look: disc, clock: sceneClock, around, toScene });
       if (touched.what === 'beside') touched = nearestBent(around, under);
+      heard.touched(nameOf(touched, parts), x / width);
       const from = hit && Math.hypot(hit.x, hit.z) < EDGE ? hit : nearestPlace(under);
       if (touched.what === 'around') lights[touched.of][touched.light].held = HELD;
       const wishes = tapWishes[5];

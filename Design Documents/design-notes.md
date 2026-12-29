@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for weeks.
 
-**Version 0.18 · Last updated 2026-12-27**
+**Version 0.19 · Last updated 2026-12-29**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.18 (current)** — 2026-12-27: mass per second is all that comes by itself and rises while somebody taps, so that one sees what one's own hand does (§9).
+- **0.19 (current)** — 2026-12-29: the sound of T1 to T6 is built: two pieces of music with silence in between, glass for the taps and for the two moves of T6 (§12, §13, §15).
+- **0.18** — 2026-12-27: mass per second is all that comes by itself and rises while somebody taps, so that one sees what one's own hand does (§9).
 - **0.17** — 2026-12-24: T5 is built; its quiet shadow is in Bar Structure (§15, §18).
 - **0.16** — 2026-12-24: the black hole of T5 was tried and stays; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
 - **0.15** — 2026-12-24: the owner's decisions from the rules review are in (mass is the only currency, the long number never moves before the first loss, dark matter shows only in the light, calm tier-ups, the voice rules). Outdated milestones and ideas removed.
@@ -349,11 +350,22 @@ The CMB through-line in particular should be drafted as a continuous body, then 
 
 Details: visual-design.md §2.
 
-### Audio chain
+### Sound, as built for T1 to T6
 
-A pre-generated sequence of **~30–100 ambient tracks** from Suno, curated into an ordered chain matching the emotional curve: warm → fuller → grandest → first thinning → cold → silent. *(The rules review did not look at the plans for sound. Read them once before the sound for T5 is made.)*
+Low, quiet music that comes and goes, and soft glass under the finger. Nothing sounds all the time. It is in minor: not sad, but contemplative.
 
-Web Audio API crossfades between adjacent tracks over **~2 minutes**. Tone.js + Howler add reactive SFX on top.
+- **Music.** *Weightless Space* in T1 to T5, *Weightless Minor* in T6, both made with Suno, five minutes long. A piece plays once, then there are one to two minutes of silence, then it plays again. It is on from the start, but nothing sounds before the first tap, because browsers forbid it.
+- **Taps.** Everything one can touch has its tone, always the same one, like a glass touched with felt. The large and near is deep, the small is high. All tones are in the key of the music (C minor), so that none sounds wrong. In T6 the other galaxies answer in turn. Fast tapping gets no louder.
+- **The two moves of T6.** The music fades, and a few rubbed glasses carry the moment. The arrival has one deep C in the black, and an F joins it as Andromeda comes in. The crossing narrows to one thin high tone while the disc is a line, and opens with the E flat that was missing until then. The music comes back after the arrival, and after the crossing once its line has gone.
+- **How loud** is chosen in Settings (visual-design §6).
+
+How it is made: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. The owner has yet to hear it in the game.
+
+### Older ideas for the sound
+
+*What follows was written before the owner chose the sound of T1 to T6. For T7 to T11 nothing is decided. The owner wants no constant drone.*
+
+A chain of about 30 to 100 ambient tracks from Suno along the course of the game: warm, fuller, grandest, first thinning, cold, silent, with slow blends of about two minutes between them.
 
 ### Menu / start music
 
@@ -377,8 +389,7 @@ Suno style prompt (instrumental; exclude drums/percussion/beat/vocals/melody): "
 - **Zustand** for state management
 - Plain CSS for styling (Tailwind was in the plan and is not used)
 - **Three.js (WebGL2) via React Three Fiber** for the 3D cosmic scene (WebGPU/TSL reserved for specific graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path maintained in the meantime)
-- **Web Audio API** for the slow-crossfading ambient bed (planned with sound)
-- **Tone.js + Howler.js** for reactive SFX (planned with sound)
+- **Web Audio API** for all sound, without a library
 - **Vite** as build tool and dev server
 - **Static deployment** to Netlify or Cloudflare Pages
 - **`localStorage`** for save state
@@ -421,7 +432,7 @@ The Claude Code workflow is the deciding factor. Web stack means every piece of 
 Each tier is finished completely (numbers, scene, transition, text) and played by the owner before the next one begins.
 
 1. T1 to T4 — done
-2. T5, with the first sound — built except for the sound; the owner has not played it yet
+2. T5 — built and played. The first sound, for T1 to T6, is built too
 3. T6 to T11 planned together on paper, starting from the [open points](open-points-t6-to-t11.md)
 4. T6, the high point
 5. T7 with the first great losses

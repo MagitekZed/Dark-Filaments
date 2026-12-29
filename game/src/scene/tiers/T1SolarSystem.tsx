@@ -17,7 +17,7 @@ import { MilkyWayBand } from '../components/MilkyWayBand';
 import { FAR_NEBULA, Nebula } from '../components/Nebula';
 import { sunTurned } from '../components/solar/Sun';
 import { solarNow } from '../components/solar/solarNow';
-import { feedSun, touched, whatIsTouched } from '../components/solar/touches';
+import { feedSun, nameOf, touched, whatIsTouched } from '../components/solar/touches';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
 import { blend, BLUE_WHITE, GOLD, type Rgb, type Tint } from '../feedback/mote';
@@ -41,7 +41,7 @@ function useTaps() {
     const answer: React.ComponentProps<typeof PullParticles>['answer'] = (tap, eye, width, height, t) => {
       const now = solarNow(clock), swell = scene.userData.starSwell ?? 1;
       const touch = now && whatIsTouched(eye, width, height, tap.screenX, tap.screenY, tap.touch, swell, now, t);
-      return touch ? touched(touch, sunTurned(t), swell, t) : null;
+      return { of: nameOf(touch), setsOut: touch && touched(touch, sunTurned(t), swell, t) };
     };
     const power = () => {
       const now = solarNow(clock), coupling = now?.coupling ?? 0, photons = now?.photons ?? 0;

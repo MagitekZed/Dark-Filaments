@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { behind, UnderFinger, wayOut, type Seen } from '../../feedback/touch';
 import { STAR_SWELL } from '../../sceneParams';
-import { whatIsTouched as whatOfTheSolarSystem, type Touch as SolarTouch } from '../solar/touches';
+import { nameOf as nameInTheSolarSystem, whatIsTouched as whatOfTheSolarSystem, type Touch as SolarTouch } from '../solar/touches';
 import type { SolarProgress } from '../solar/progress';
 import { OURS, PAIR } from './gasStream';
 import { gasAt, isThere, lightAt, LIGHTS, MEMBER_COUNT, memberAt, PARTNER_LIGHT, radiusOf, SUN, SUN_LIGHT, type Owned, type Places } from './things';
@@ -84,6 +84,16 @@ export function whatIsTouched(eye: THREE.PerspectiveCamera, width: number, heigh
   }
   const hit = ray.intersectPlane(PLANE, v), far = ray.origin.distanceTo(SUN);
   return { what: 'nothing', from: ray.clone(), start: THREE.MathUtils.clamp(hit ? hit.distanceTo(ray.origin) : far, START_FROM * far, START_TO * far) };
+}
+
+/** The name the sound knows it by. */
+export function nameOf(touch: Touch): string {
+  switch (touch.what) {
+    case 'solar': return nameInTheSolarSystem(touch.touch);
+    case 'light': return `light${touch.light}`;
+    case 'gas': return `gas${touch.stream}`;
+    case 'cluster': case 'bubble': case 'nothing': return touch.what;
+  }
 }
 
 const solarEye = new THREE.PerspectiveCamera(), turned = new THREE.Quaternion(), size = new THREE.Vector3();

@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.17 · Last updated 2026-12-27**
+**Version 0.18 · Last updated 2026-12-29**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ## Changelog
 
-- **0.17 (current)** — 2026-12-27: what moves in T5 and T6. The other galaxies turn, and stars and gas flow; in T5 the halo, the small galaxies and the Fermi Bubbles move, too (§3). Where the line about NGC 604 stands (§7), and what goes on with less movement (§12).
+- **0.18 (current)** — 2026-12-29: Settings have a part for the sound, with two sliders (§6).
+- **0.17** — 2026-12-27: what moves in T5 and T6. The other galaxies turn, and stars and gas flow; in T5 the halo, the small galaxies and the Fermi Bubbles move, too (§3). Where the line about NGC 604 stands (§7), and what goes on with less movement (§12).
 - **0.16** — 2026-12-27: two rates under the mass instead of three. The first is all that comes by itself, and it rises while somebody taps (§6, "The two rates"). The first flight to the black hole, the arrival in T6 and the crossing past Andromeda do not begin again by themselves after they were cut off three times (§3, Tier 5 and Tier 6, §6 and §7). The one case in which a purchase line is not said (§7), and the exceptions to the rule about places (§1).
 - **0.15** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
 - **0.14** — 2026-12-26: T6 on every window and with less movement. Andromeda's middle and the sun of T1 (§2), what a tap may light (§4), finished cards in one row and a list that moves softly (§6), where lines stand in T6, on small phones and when a phone is turned (§7).
@@ -441,7 +442,7 @@ Because the step cannot be undone, a hurried tap does not trigger it. The button
 
 In T1, where the button is met for the first time, one plain line stands under it as long as something there can still be bought: "What is not bought here stays behind." No later tier mentions it.
 
-A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11), and the sound blends into the next track.
+A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11). The music goes on; only from T5 to T6 it fades, and another piece follows ([design notes](design-notes.md) §12).
 
 ### Beginning and coming back
 - **A new universe** begins at the title screen. It appears only then, as long as nothing has happened yet. *Begin* starts, *Return* takes a save code, and the wheel opens the settings.
@@ -452,6 +453,7 @@ A gate at every return ("Continue / Start over") was considered and rejected: it
 ### Settings
 The wheel opens them, a panel over the darkened scene. They hold only what works:
 
+- **Sound:** a slider for the music and one for the taps, under one plain sentence: "The music comes and goes, with silence in between." Both begin at 60 percent, and all the way to the left is off. A change is heard at once. When the slider is let go one tap is heard, or the music begins if it was resting, so that nobody has to judge silence. Both are kept on the device, not in the save.
 - **Less movement:** off, on, or as the device says. It is kept on the device, not in the save.
 - **Save code:** copy one, or use one. It is a text of about 1,000 to 1,500 characters that holds the whole universe, the lines still waiting included. It protects a universe, because some browsers delete the saved game of a page that was not opened for a week, and it carries one to another device. The time since it was made counts as time away, up to 30 days. A code that is cut, changed, or from another version is refused with a plain sentence that says so.
 - **The universe put aside,** if there is one: bring it back.
@@ -459,7 +461,7 @@ The wheel opens them, a panel over the darkened scene. They hold only what works
 
 A code and starting over put another universe in the place of this one. The game asks first. The button that says yes takes no tap for a second and a half after the question or after any other tap. The old universe is put aside, for one step back. Only one is kept: if another was put aside before, the question says that it is then gone for good.
 
-Sound and credits join when there are any. A list of finished universes belongs to the ending ([open points](open-points-t6-to-t11.md)).
+Credits join when there are any. A list of finished universes belongs to the ending ([open points](open-points-t6-to-t11.md)).
 
 ### What is not on the screen
 No achievements, no pop-up messages, no "new upgrade available", no badges, no daily rewards, no explanations on hover, no long introduction. The game trusts the player to find things. It does not nag.
