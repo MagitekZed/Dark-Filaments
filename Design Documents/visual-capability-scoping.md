@@ -2,11 +2,12 @@
 
 > What the game can draw with code alone: no custom art, only public libraries. Companion to [visual-design.md](visual-design.md), which says what it should look like. Written in May 2026 before the scenes were built; corrected on 2026-12-24 to what T1 to T5 have shown since.
 
-**Version 0.4 · Last updated 2026-12-29**
+**Version 0.5 · Last updated 2026-12-30**
 
 ## Changelog
 
-- **0.4 (current)** — 2026-12-29: T6 is built; the hardest picture still to come is the web of T8. The end is an ember that never reaches black (§3, §6).
+- **0.5 (current)** — 2026-12-30: the trial of one thread shows that the web of T8 can be drawn (§6).
+- **0.4** — 2026-12-29: T6 is built; the hardest picture still to come is the web of T8. The end is an ember that never reaches black (§3, §6).
 - **0.3** — 2026-12-24: corrected after the rules review: what T1 to T5 already do, tier-ups as one camera move, one way for lines to appear, every phone shows the same things.
 - **0.2** — **2026-05-21 renderer lock to WebGL2 (rules-guardian-vetted tech-stack revision).** §5 library-shortlist renderer caveat and §9 open-flag both updated from "recommended course at scaffold-start" to **RESOLVED**: WebGL2 is locked (standard Three.js GLSL via React Three Fiber, as `experiments/galaxy-spike/` already uses); WebGPU/TSL is reserved only for graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path is maintained. Decision informed by the galaxy-spike experiment plus a Samsung S22 Ultra production-bundle device test. All logarithmic-depth-buffer content (`logarithmicDepthBuffer` in §7) kept verbatim — WebGL2-native engineering guidance. No capability claim or build-sketch changed.
 - **0.1** — Initial code-only capability scoping. Converged opinion of `engineering-director` (technical feasibility + library landscape) and `creative-director` (aesthetic direction the constraint should drive us toward). Captured during a parallel scoping session while T4 numerical calibration ran on its own track.
@@ -71,7 +72,7 @@ Every tier is finished to the same standard before the next one begins, and T6 g
 
 ### T8, the web
 
-Tens of thousands of points that have to read as threads on a phone, vast voids between them that begin softly filled and turn black by what one buys, and dozens of threads that go dark in about a minute. First comes a trial of one thread between two voids, on a real phone.
+Tens of thousands of points that have to read as threads on a phone, vast voids between them that begin softly filled and turn black by what one buys, and dozens of threads that go dark in about a minute. The trial of one thread between two voids has shown that it can be drawn: 184,000 points that fell together by their own gravity, each on its own way, so that the light on a thread is truly what is missing beside it. How it is made, what it weighs and what T8 still needs: `game/src/trial/HOW.md`. Not solved yet are dozens of threads that snap within a minute, and only a real phone can say whether it is quick enough.
 
 ### The end
 

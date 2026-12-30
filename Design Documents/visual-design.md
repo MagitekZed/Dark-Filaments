@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.20 · Last updated 2026-12-30**
+**Version 0.21 · Last updated 2026-12-30**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. How T7 to T10 and the end are to look is in the [plan for T7 to T10](t7-to-t11-plan.md); what is said here about them follows it.
 
 ## Changelog
 
-- **0.20 (current)** — 2026-12-30: what a tap does on the way down: it thins the mist, catches a group, holds a thread, sends out a light (§4). *Hold* begins within T8 (§5).
+- **0.21 (current)** — 2026-12-30: how something is lost, after the trial of one thread: the farthest first, drawing away, light by light (§3). The mist and the groups as tried, and nothing holds the end back (§4, §13).
+- **0.20** — 2026-12-30: what a tap does on the way down: it thins the mist, catches a group, holds a thread, sends out a light (§4). *Hold* begins within T8 (§5).
 - **0.19** — 2026-12-29: the second half as the owner decided it: ten tiers, the pale mist of T7 and T8 (§2), how a loss looks (§3), taps on the way down (§4), the end in two visits (§9), and the way inward (§11). The old notes on the pictures of T7 to T11 give way to the plan.
 - **0.18** — 2026-12-29: Settings have a part for the sound, with two sliders (§6).
 - **0.17** — 2026-12-27: what moves in T5 and T6. The other galaxies turn, and stars and gas flow; in T5 the halo, the small galaxies and the Fermi Bubbles move, too (§3). Where the line about NGC 604 stands (§7), and what goes on with less movement (§12).
@@ -78,14 +79,23 @@ Every purchase changes the picture, and one can see what changed. The scene is t
 - **More levels give more of the same.** Where a level is one real object, each level shows one: Brown Dwarf, Wolf-Rayet Star, High-Velocity Cloud.
 - **What is built in steps grows with each step.** The seven levels of Galactic Bulge are seven states of the center, matching its seven lines.
 - **Nothing appears suddenly.** What is bought grows or fades in at once, in full view, while the menu stays open. What a save brings along is simply there.
-- **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why.
+- **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why. (On the way down growing space carries far places away, also those one has bought: *How something is lost*, below.)
 - **What was not bought is not marked.** No gap in the scene points to something that is missing.
 - **Always the same.** A named thing looks the same for every player and on every visit. Only small movements in it are left to chance. In T7 and T8 the mist differs by what a finger has taken, until the last purchase takes the rest.
 - **What works by itself works calmly.** Upgrades that pull by themselves are seen working: something flows, falls or runs. Single automatic pulls are not shown.
 
 The scene is a universe, not a log.
 
-**How something is lost** ([plan for T7 to T10](t7-to-t11-plan.md) §4). The first loss is a bow of light in T7: it stops glimmering, then turns gold, red and dark from end to end. From T8 on threads snap. Before that the thread pales and a gap opens near each of its ends. Then the far cluster goes out from one moment to the next, and the dark comes along the thread toward us, light by light, to the next cluster. It never tears or springs back, and nothing flashes.
+**How something is lost** ([plan for T7 to T10](t7-to-t11-plan.md) §4). The first loss is a bow of light in T7: it stops glimmering, then turns gold, red and dark from end to end. From T8 on threads snap. What is lost is carried out of reach by growing space. It does not die, and it must look like leaving, not like burning out. In the picture stars burn out only in our own galaxy, in T10 and at the end (§9).
+
+- *The warning.* The thread pales and a gap opens near each of its ends. Meanwhile everything farther away than the far cluster goes dark quietly, from the outside in. Nothing farther than a lost place still shines when it goes. In the trial what only seems to stand behind it goes, too, although it is nearer. That is not the true order and has to be looked at again when T8 gets its real directions.
+- *The far cluster* draws away from us and looks smaller, faster and faster, never slowing down, for whatever slows down seems to arrive. It begins hardly noticeably during the warning. Then it goes light by light, in six seconds for Shapley. All at once it would be a lamp that is switched off.
+- *A breath of black,* two seconds.
+- *The dark* comes along the thread toward us, light by light.
+- *Every light* gets redder before it goes. The thread never tears or springs back, and nothing flashes.
+- *With less movement set* the cluster stays where it is and only goes dark.
+
+How the trial does it: `game/src/trial/HOW.md`. In T8 our own thread goes dark in stages, by distance ([plan](t7-to-t11-plan.md) §8).
 
 ### Dark matter is never drawn (SD-2, load-bearing)
 
@@ -349,22 +359,23 @@ Into T7 and T8 the view goes outward, into T9 and T10 inward. How each is built 
 
 ### On the way down
 
-*The owner said yes to the idea on 2026-12-29, to be felt in the trial first. How it is worked out here is a proposal. The numbers behind it: [gameplay-design.md](gameplay-design.md) §5.*
+*The owner said yes to the idea on 2026-12-29. The mist and the groups of T8 are described as they were in the trial they played on 2026-12-30 (`game/src/trial/HOW.md`). What is said of T7, holding a thread, and the light sent outward are a proposal that has not been tried. The numbers behind it all: [gameplay-design.md](gameplay-design.md) §5.*
 
 The hand loses what it can do, one thing after another. Each ends once, in full view, for a reason one sees in the picture. So it never feels as if the game had run out of things to do, and nothing on the screen speaks of it.
 
 **Thinning the mist** (T7, and T8 until we realize)
 - *At once:* a soft light under the finger.
-- *Within three seconds:* up to eight motes leave the place on all sides, run to the nearest threads and land there with a glimmer. Some of the mist follows. They never come to the finger, never vanish on the way, and do not all run to one thread, for matter leaves a void outward on every side.
-- *After:* the place is a little thinner and stays so. It is about 16 mm across with soft edges. The fingertip hides 9 of them, so one sees the rim change.
+- *Within three seconds:* up to eight motes leave the place on all sides, run to the nearest threads and land there with a glimmer. Some of the mist follows. They never come to the finger and do not all run to one thread, for matter leaves a void outward on every side. Where no thread can be seen yet, they go out softly at the end of their way.
+- *After:* the place is thinner and stays so. The first tap is seen at once, each later one there takes less. On a phone a tap reaches about a fifth of the screen's width to each side, less and less toward the edge, and farther here and less far there. So it looks like torn mist and not like a round hole.
+- *It never shines.* A tap brings no thread and no knot into the picture before it is bought. What belongs to a knot only pales.
 - *Where nearly nothing is left:* one mote instead of eight. Light, tone and mass stay the same.
 - **A purchase takes far more,** in one sweep of about five seconds across a whole void, and only purchases make black. Hands that tap much leave it little mist, so each level also shows something of its own.
 - **The same for everybody in the end.** A tap only lets some matter fall sooner that would have fallen anyway. With the last purchase the rest goes, part into the threads, part thinned by growing space.
 
 **A group that falls in** (T7, and T8 until we realize)
-- Five to seven warm lights, together about as wide as the thread and a little brighter, run the last quarter of it into its knot in about 40 seconds. In T7 it is mostly a single galaxy with its small ones, or a loose handful, because few whole groups really arrive in that time.
+- Five to seven warm lights set out beside their thread, in the void or in the rest of the mist, and fall into its knot in about 40 seconds. They go a good way (in the trial between a third and a little over half as far as Shapley is from us), and are a little larger and about twice as bright as the large galaxies that run along the threads. On the thread itself only those found them who knew where to look. In T7 it is mostly a single galaxy with its small ones, or a loose handful, because few whole groups really arrive in that time.
 - Nothing else travels as one body, and that is how one notices it. No sound, no glow, no word. A tap within 8 mm is enough, so most people will find it by accident.
-- *Touched,* it brightens at once and is in the knot two seconds later. The knot glimmers, with a tone only groups have. *Missed,* it arrives by itself. In truth it takes many hundred million years; the haste is ours, as with the snap.
+- *Touched,* it brightens at once and is in the knot two seconds later. One hears it twice, at the touch and when it arrives, with a tone only groups have, and the knot glimmers. *Missed,* it arrives by itself. In truth it takes many hundred million years; the haste is ours, as with the snap.
 - One at a time, only while somebody is there, the same ones for everybody.
 - *The last one,* in T8, is farther out. As the streams come to rest it slows and stands. Touched, it brightens for a moment and stays where it is.
 - In T9 only our own small galaxies still come home, some with each level of *Local Group*, two minutes on the way. Touched, they are there at once.
@@ -377,9 +388,9 @@ The hand loses what it can do, one thing after another. Each ends once, in full 
 - A tap leaves a soft light under the finger and sends one small light from our galaxy toward the touched place, one a second at most. Toward a neighbor still in reach one can follow it for about four seconds, redder and fainter, each time a little longer. It is gone before it arrives, and nothing glimmers back. Toward a lost place, or into empty black, it is gone before half the way.
 - Of what one sees, nine can be reached at first, four giants and five small galaxies in a row, after each loss one fewer. After the last thread nothing sets out. A tap on our own galaxy still lets a star shine.
 
-With less movement set, no mote travels and no light sets out, and the mist grows thinner without moving. *Proposal:* a group does not run then. It comes up close to its knot, stands there as long as it would run, and goes out as the knot glimmers; touched, it does so at once.
+With less movement set, no mote travels and no light sets out, and the mist grows thinner without moving. A group does not run then. It comes up half way to its knot, stands there as long as it would run, and goes out as the knot glimmers; touched, it does so at once.
 
-**Not decided** is whether a touch may also hold the end back for a moment: [plan](t7-to-t11-plan.md) §9.
+**No touch holds the end back** ([plan](t7-to-t11-plan.md) §9).
 
 ---
 
@@ -690,8 +701,9 @@ The line does not know that it also describes the end. It never comments and nev
 
 1. **How long the end takes.** The times in the plan are a first guess. The real ones come from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
 2. **The progress line on the way inward** (§11).
-3. **Whether a touch may hold the end back** for a moment. Recommendation, dangers and how it is tried: [plan for T7 to T10](t7-to-t11-plan.md) §9.
+3. **Whether the last light keeps its light** while a finger rests on it. To be asked when the end is built ([plan for T7 to T10](t7-to-t11-plan.md) §9).
 4. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
+5. **The transitions between the parts of T8.** The owner found the concept of the trial solid, and these still in need of work ([plan](t7-to-t11-plan.md) §8).
 
 What else is still open is at the end of [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 

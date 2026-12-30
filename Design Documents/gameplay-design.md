@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.18 · Last updated 2026-12-30**
+**Version 0.19 · Last updated 2026-12-30**
 
 ## Mass-unit lock (M☉)
 
@@ -35,7 +35,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on com
 
 ## Changelog
 
-- **0.18 (current)** — 2026-12-30: the seventeen cards of T7 to T10 get 106 levels and draft prices (§3), and the hand gets more to do on the way down: mist, groups, a thread to hold (§5). No numbers of T1 to T6 changed.
+- **0.19 (current)** — 2026-12-30: the mist and the groups as the owner played them in the trial: a first tap takes 20 percent and each later one less; nothing holds the end back (§5). How much mist a day of tapping leaves has to be worked out again (§8). Which near galaxies T10 does not show yet (§3).
+- **0.18** — 2026-12-30: the seventeen cards of T7 to T10 get 106 levels and draft prices (§3), and the hand gets more to do on the way down: mist, groups, a thread to hold (§5). No numbers of T1 to T6 changed.
 - **0.17** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
 - **0.16** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2). §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. Andromeda waits for the line of the arrival, too.
 - **0.15** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
@@ -125,7 +126,7 @@ An engaged player has the game open for about 12 hours in all.
 
 **Both ways to play are right.** That whoever bought everything is through the way down about a day earlier is meant; it is not a mistake to tune away. The end is the same for all.
 
-**Patient tapping makes the game a little shorter:** T3 to T6 together take 2 to 5 percent less time for about 25 minutes of it a day, and 10 to 15 percent less for two hours. Whoever never taps loses nothing. The numbers stand in §5.
+**Patient tapping makes the game a little shorter:** T3 to T6 together take 2 to 5 percent less time for about 25 minutes of it a day, and 10 to 15 percent less for two hours. For T7 and T8 the drafts say about 3 and 11, with every group caught. Whoever never taps loses nothing. The numbers stand in §5.
 
 ### 1.6 The investment-amplification mechanic
 
@@ -657,7 +658,7 @@ Planned in the [plan for T7 to T10](t7-to-t11-plan.md), §3: seventeen cards, wh
 | Black Hole Merger | 1 | 0.68 | 7 million | Two become one |
 | Red Dwarfs | 5 | 0.42 to 0.53 | 1.4 million | Orange stars go, small red ones are left |
 
-The names in the last column still need the check that comes before a tier is finished. Still open: T10 shows only two of the eight large galaxies of *Local Sheet*, IC 342 and Messier 81, but at least three of the others, Maffei 1, Messier 94 and NGC 253, are lost to us only in its time, too.
+The names in the last column still need the check that comes before a tier is finished. Still open: T10 shows only two of the eight large galaxies of *Local Sheet*, IC 342 and Messier 81, but at least three of the others, Maffei 1, Messier 94 and NGC 253, are lost to us only in its time, too. The same is true of NGC 4945 and Circinus, seen since T6. And between Virgo and Messier 83 go Messier 101 and NGC 6946, bought in T7, and the groups around Messier 96, 66 and 106, bought in T9; no text says so yet.
 
 - **106 levels, all of them needed:** 32, 40, 24 and 10. That makes about 11 purchases a visit in T7, 8 in T8, 5 in T9 and 3 in T10, one or two more for whoever bought everything, and seldom more than 20. With 130 levels up to 36 would fall into one visit of T7.
 - **Most are bought at the start of a visit:** ten in the first three minutes in T7, seven in T8, five in T9, three in T10. Later come one or two. Prices cannot change that, because 6 to 11 hours of mass come in between two visits and 15 minutes in one. If it feels like a chore, a card could rest 40 seconds after each level, until its matter has arrived: then T7 has eight at the start and four later. The length stays the same, but whoever only looks in for three minutes needs a day more.
@@ -742,23 +743,28 @@ In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on whe
 
 ### After the high point
 
-There should be more to do on the way down than buying something every few hours (the owner, 2026-12-29). So taps thin the mist, there are groups to catch, and in T9 one can hold a thread ([plan for T7 to T10](t7-to-t11-plan.md) §2). It is to be felt in the trial first, and all numbers are first guesses. Whoever does none of it has exactly the days of §1. Nothing in the game says a word about it.
+There should be more to do on the way down than buying something every few hours (the owner, 2026-12-29). So taps thin the mist, there are groups to catch, and in T9 one can hold a thread ([plan for T7 to T10](t7-to-t11-plan.md) §2). The owner has played the mist and the groups in the trial (2026-12-30) and found the concept solid. What a tap takes is as in the trial. What taps and groups are worth, how often a group comes, all of T7, and holding a thread have not been tried; those numbers are first guesses. Whoever does none of it has exactly the days of §1. Nothing in the game says a word about it.
 
-**What a tap is worth.** The same in T7 and T8 as at the end of T6, about 1.4 seconds of what comes by itself, a quarter of that in T9, an eighth in T10. (Until 2026-12-29 it was to be half in T8.) Once T8's mist has gone, a resting finger counts as one tap a second, so that nobody gets sore. After the last thread the figure leaves the screen.
+**What a tap is worth.** The same in T7 and T8 as at the end of T6, about 1.4 seconds of what comes by itself, a quarter of that in T9, an eighth in T10. (Until 2026-12-29 it was to be half in T8.) Once T8's mist has gone, a resting finger counts as one tap a second, so that nobody gets sore (not tried yet). After the last thread the figure leaves the screen.
 
-**The mist** of T7 and T8. A tap takes 5 percent of what a finger can still take at that place, and a quarter always stays. The law is the owner's: a share of what is left, so that it helps less each time and never clears it all out.
+**The mist** of T7 and T8. The first tap at a place takes 20 percent of the mist there, and each later one less. At most 55 percent goes before the first purchase and 75 after it, so a quarter always stays. The thought is the owner's: a tap helps less each time and never clears it all out.
 
-| Taps at one place | 1 | 5 | 10 | 20 | 50 | 500 |
-|---|---|---|---|---|---|---|
-| Mist left, percent | 96 | 83 | 70 | 52 | 31 | 25 |
+Light left in the middle of a tapped place, in percent, measured in the trial:
 
-- **A place** is about 16 millimeters across, with soft edges. Quicker taps than one a second take no more.
+| Taps at one place | 1 | 5 | 10 | 20 | 50 |
+|---|---|---|---|---|---|
+| Before the first purchase | 72 | 50 | 41 | 36 | 32 |
+| After it | 76 | 48 | 37 | 29 | 22 |
+
+This is the light one sees, not the mist itself. It falls a little lower, because part of the mist that stays has also moved out of the place.
+
+- **A place:** on a phone a tap reaches about a fifth of the screen's width to each side (78 of 412 points), less and less toward an uneven edge. Quicker taps than one a second take no more.
 - **The quarter** is our addition to it. Without it a hundred taps would clear a place out after all, and only what is bought is to make black.
-- **Five percent** because one should see it after about five taps. At 2 percent it would take twelve, at 8 three. Only a phone can tell.
-- **Much tapping** leaves the purchases little mist to take: by the end of T7 54 percent is left after 25 minutes a day, 26 after two hours. So each level also shows something of its own.
+- **Twenty percent** because the first tap has to be seen at once. Even shares of 5 or 8 percent were tried: one saw them only after many taps at one place.
+- **Much tapping** leaves the purchases little mist to take, so each level also shows something of its own. How much is left at the end of T7 has to be worked out again with its numbers: the simulation reckoned with 5 percent and is no longer valid there. (What tapping saves in time, below, does not depend on it.)
 - **The mass** of a tap is the same where little mist is left.
 
-**The groups** of T7 and T8. One falls in every two and a half minutes in T7 and every three in T8, only while somebody is there, until T8's mist has gone. Touched, it brings what comes by itself in one minute. Two minutes would be too much. Missed, it brings nothing, and no price counts on it. The very last one, which comes to a stop in T8, brings nothing either way. In T9 each level of *Local Group* sends some of our small galaxies home; touched, they are there at once. (Whether that brings mass, too, is open.)
+**The groups** of T7 and T8. One falls in every two and a half minutes in T7 and every three in T8, only while somebody is there, until T8's mist has gone. Touched, it brings what comes by itself in one minute. Two minutes would be too much. Missed, it brings nothing, and no price counts on it. The very last one, which comes to a stop in T8, brings nothing either way. (In the trial one comes every 45 seconds, only so that one meets some.) In T9 each level of *Local Group* sends some of our small galaxies home; touched, they are there at once. (Whether that brings mass, too, is open.)
 
 **How much shorter it makes the way down,** in percent, with every group caught. The targets are those of T3 to T6: 2 to 5 and 10 to 15.
 
@@ -769,7 +775,7 @@ There should be more to do on the way down than buying something every few hours
 
 ### What a tap does
 
-Up to T6 both grow, what a tap is *worth* and what it *does*. On the way down the hand loses one thing after another, each for a reason one sees: it thins the mist until there is none, it holds a thread that goes all the same, it sends out a light that nobody answers (visual-design.md §4). Whether a touch may also hold the end back for a moment is **not decided** ([plan](t7-to-t11-plan.md) §9).
+Up to T6 both grow, what a tap is *worth* and what it *does*. On the way down the hand loses one thing after another, each for a reason one sees: it thins the mist until there is none, it holds a thread that goes all the same, it sends out a light that nobody answers (visual-design.md §4). No touch holds the end back ([plan](t7-to-t11-plan.md) §9).
 
 ---
 
@@ -799,6 +805,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 ## 8. What Is Still Missing
 
 - For T6: a test on a real phone
+- For T7: how much mist is left after a day of tapping, with a first tap that takes 20 percent (§5)
 - Final prices, lines and card texts for T7 to T10, tier after tier, and how much each level adds to the progress line; with those of T7 also the targets and tier names in the code (§1)
 
 ---

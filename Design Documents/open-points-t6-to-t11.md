@@ -28,12 +28,12 @@
 | Point | Answer | Where |
 |---|---|---|
 | What can be lost | Far places, the farthest first; at the end the near giants and five small galaxies. What is bound to us stays until its stars burn out | P §3, §5 |
-| How a loss looks | A warning, then the knot goes out at once, and the dark comes along the thread toward us | P §4 |
+| How a loss looks | A warning, during which everything farther away goes dark. Then the knot draws away and goes light by light, and the dark comes along the thread toward us. The knot leaves, it does not burn out | P §4 |
 | The first great loss | The bow of light, in T7, after 24 of 32 purchases. The name *Eridanus Reach* stays | P §4 |
 | How the number falls | By one, then with the age of the universe, to zero. It counts places held together by their own pull that can still be reached. Today's value is true to about a factor of two | P §4, §12 |
 | The mass after T6 | It falls twice, when the view goes inward. From T9 on each named loss takes a fifth of mass per second, and prices allow for it | P §9, §10 |
-| While nobody is there | Nameless losses go on. Those with a name, tier-ups and the end wait | P §11 |
-| No way to slow it | Nothing that slows the loss is sold. Whether a touch may hold it back for a moment is not decided | P §9, §11 |
+| While nobody is there | Nameless losses go on, but none that is nearer than the next place with a name. Those with a name, tier-ups and the end wait | P §11 |
+| No way to slow it | Nothing that slows the loss is sold, and no touch holds it back | P §9, §11 |
 
 ## Pace and paths
 
@@ -70,7 +70,9 @@
 ## Still open
 
 - The prices and lines of T7 to T10. The plan has drafts.
-- Whether one sees what one has done to the voids, and remembers a snap. The trial on a phone will show it (P §8).
+- Whether the last light keeps its light while a finger rests on it. To be asked when the end is built (P §9).
+- What the trial of one thread left to do for T8 (P §8): the transitions, how *one, a few, then many* goes together with *the farthest first*, and in which visit Shapley's warning begins.
+- Which near galaxies T10 shows, and when those are lost that it does not show ([gameplay-design.md](gameplay-design.md) §3, after the table of cards).
 - How the progress line moves when the view goes inward ([visual-design.md](visual-design.md) §11).
 
 ## Raw material
@@ -86,5 +88,6 @@
 
 ## Changelog
 
+- **2026-12-30:** the trial of one thread has been played: how a loss looks, nothing holds it back, and what is still open.
 - **2026-12-30:** what the hand does on the way down, and the number of purchases, follow the plan again.
 - **2026-12-29:** all points answered; shortened to where each answer stands.

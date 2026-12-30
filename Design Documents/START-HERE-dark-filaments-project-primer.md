@@ -1,6 +1,6 @@
 # Dark Filaments — Start Here
 
-*One page: what the game is, how it goes, and which document answers what. State: 2026-12-29, when the second half got its plan: ten tiers, about two weeks.*
+*One page: what the game is, how it goes, and which document answers what. State: 2026-12-30. The second half has its plan: ten tiers, about two weeks.*
 
 ## What it is
 
@@ -23,7 +23,7 @@ A whole game takes about two weeks, with three short visits a day: about ten day
 | T5 | Galaxy | built |
 | **T6** | **Local Group, the high point** | planned in full, with the owner's yes; being built |
 | T7 | Local Supercluster; the first great loss, a bow of light in the Eridanus Reach | rough plan, with the owner's yes |
-| T8 | Cosmic Web; threads around vast voids, and the first ones snap | rough plan |
+| T8 | Cosmic Web; threads around vast voids, and the first ones snap | rough plan; one thread was tried, and the concept stands |
 | T9 | Filament, our own thread; the title of the game explains itself | rough plan |
 | T10 | Causal Horizon; one red galaxy in the black, then home to the first sun and the last words | rough plan |
 
