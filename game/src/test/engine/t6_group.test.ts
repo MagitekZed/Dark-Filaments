@@ -11,7 +11,6 @@ import { ANDROMEDA } from '../../scene/components/localGroup/members';
 import { arrival, lookFrom, restEye } from '../../scene/components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
 import { whatIsTouched, type Lens } from '../../scene/components/localGroup/tapFind';
-import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import type { Place } from '../../scene/moves/moveState';
 import { ARRIVE, arrive, cross, CROSS, rest, type View } from '../../scene/moves/ways';
 import { GALAXY_VIEW_TILT } from '../../scene/sceneParams';
@@ -173,7 +172,6 @@ describe('a tap in T6', () => {
   };
   const named = (name: string) => tapping.ones.find((one) => one.name === name)!;
   const calm = () => step({}, lensAt('P1'), 14);
-  afterEach(() => { Object.assign(tapWishes[6], RECOMMENDED); });
 
   it('finds what is there', () => {
     const lens = lensAt('P1');
@@ -209,19 +207,35 @@ describe('a tap in T6', () => {
     expect(tapping.motes.alive).toBe(0);
   });
 
-  it('before the motes: lights the place at once, ours a few seconds later, and is over soon', () => {
-    tapWishes[6].old = true;
+  it('sends a faint wave a little way through its galaxy and into the dark, and that is over within a second', () => {
     calm();
-    const lens = lensAt('P1'), [x, y] = onScreen(IN_THE_RING, lens), levels = { 'Local Group Coupling': 9 };
-    step(levels, lens, DT);
-    tapping.touch(x, y, false, lens);
-    step(levels, lens, 0.12);
-    expect(Math.max(...named('andromeda').places.map((p) => p.value))).toBeGreaterThan(0.5);
-    expect(named('milky-way').fronts.some(Boolean)).toBe(false);
-    step(levels, lens, 2.6);
-    expect(named('milky-way').fronts.some(Boolean)).toBe(true);
-    step(levels, lens, 10);
-    for (const one of tapping.ones) expect(one.fronts.some(Boolean) || one.all.value > 0.01, one.name).toBe(false);
+    const lens = lensAt('P1'), levels = { 'Local Group Coupling': 9 }, { uGoneLight } = (group.root.getObjectByName('Stream')!.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>).material.uniforms;
+    for (const [at, name] of [[IN_THE_RING, 'andromeda'], [new THREE.Vector3(), 'milky-way']] as const) {
+      step(levels, lens, 9);
+      tapping.touch(...onScreen(at, lens), false, lens);
+      let runs = 0, dark = 0;
+      for (let i = 0; i < 60; i++) {
+        step(levels, lens, DT);
+        if (named(name).fronts.some((f) => f?.own)) runs += DT;
+        dark = Math.max(dark, uGoneLight.value as number);
+      }
+      expect(runs, name).toBeGreaterThan(0.15);
+      expect(runs, name).toBeLessThan(0.3);
+      expect(dark, name).toBeGreaterThan(0.1);
+      expect(dark, name).toBeLessThan(0.2);
+      expect(uGoneLight.value).toBe(0);
+    }
+  });
+
+  it('shows the wave in ours, too, and leaves nothing of it behind', () => {
+    calm();
+    const lens = lensAt('P1'), waves = ((group.root.getObjectByName('disc-light') as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uWave.value as THREE.Vector4[];
+    step({}, lens, DT);
+    tapping.touch(...onScreen(new THREE.Vector3(), lens), false, lens);
+    step({}, lens, 0.1);
+    expect(waves[0].w).toBeGreaterThan(0.1);
+    step({}, lens, 14);
+    expect(waves.every(({ w }) => w === 0)).toBe(true);
   });
 
   it('gets its answers back only once Andromeda is ours', () => {
@@ -241,15 +255,15 @@ describe('a tap in T6', () => {
     expect(again({ 'Local Group Coupling': 9, Andromeda: 1 })).toBeGreaterThan(0.25);
   });
 
-  it('before the motes: sends no light on its way with less movement', () => {
-    tapWishes[6].old = true;
+  it('sends no wave with less movement: all that answer shine a little, together', () => {
     calm();
     const lens = lensAt('P1'), [x, y] = onScreen(ANDROMEDA_AT, lens), levels = { 'Local Group Coupling': 9 };
     step(levels, lens, DT, true);
     tapping.touch(x, y, false, lens);
     step(levels, lens, 0.5, true);
     for (const one of tapping.ones) expect(one.fronts.some(Boolean), one.name).toBe(false);
-    expect(named('milky-way').all.value).toBeGreaterThan(0.3);
+    expect(named('milky-way').all.value).toBeGreaterThan(0.1);
+    expect(named('milky-way').all.value).toBeLessThan(0.3);
   });
 
   it('shares one amount of light, however fast one taps', () => {
@@ -306,7 +320,7 @@ describe("the narrator's lines in T6", () => {
       if (width < height && ['Circumgalactic Medium', 'Classical Novae'].includes(card)) expect(thing).toEqual([]);
       else expect(thing.some(({ x, y }) => x > 0 && x < width && y > 0 && y < height), card).toBe(true);
       // The view hardly moves while a line stands. NGC 604 goes round with its galaxy.
-      later.forEach(({ x, y }, i) => expect(Math.hypot(x - thing[i % thing.length].x, y - thing[i % thing.length].y), card).toBeLessThan(card === 'NGC 604' ? 110 : 40));
+      later.forEach(({ x, y }, i) => expect(Math.hypot(x - thing[i % thing.length].x, y - thing[i % thing.length].y), card).toBeLessThan(card === 'NGC 604' ? 160 : 40));
     }
   });
 

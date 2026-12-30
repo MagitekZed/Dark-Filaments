@@ -37,7 +37,7 @@ export interface Round {
   dense: number;
   color: string;
   stars: number;
-  /** Seconds for one round of a star at half of its light, and never less than a minute and a half. */
+  /** Seconds for one round of a star at half of its light, at the pace of T5, and never less than a minute and a half. */
   round: number;
 }
 /** What the short photograph leaves of their light, and one of so many of their single stars. */

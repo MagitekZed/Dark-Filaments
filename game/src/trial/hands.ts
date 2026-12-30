@@ -17,15 +17,14 @@ import { Bucket, Handful, handOf, standing, type Sent } from '../scene/feedback/
 import { createHandfulMesh } from '../scene/feedback/handfulMesh';
 import { between } from '../scene/feedback/mote';
 import { TapGlows } from '../scene/feedback/tapGlows';
-import { RECOMMENDED } from '../scene/feedback/tapWishes';
-import { acrossThePicture, beside, FAINT, FALLS_FAR, flung, fromAround, hands, many, mote, OLD_STAR, type Axes, type Hand } from '../scene/feedback/throws';
+import { acrossThePicture, beside, FAINT, FALLS_FAR, flung, fromAround, hands, many, mote, OLD_STAR, type Axes, type Hand, type Look } from '../scene/feedback/throws';
 import { least, type UnderFinger } from '../scene/feedback/touch';
 import { drawing } from '../scene/stage/drawing';
 import { EIGHTHS, flows, type Goal, type Show, type Touched } from './scene';
 
 const HANDFUL = 8, REFILL = 14;
 const SLOTS = 120, FULLY_LIT = { flying: 26, stars: 8 };
-const LOOK = { size: [0.045, 0.085], trail: 0.14, most: 6 } as const;
+const LOOK: Look = { size: [0.045, 0.085], trail: 0.14, most: 6, drifts: 0.55, swings: 0.45, above: 0.25, fastest: 3.8, across: [3.8, 0.42] };
 /** Where on their way along a thread they have reached it; and how far they come if they do not arrive. */
 const JOINS = 0.12, GOES_OUT = [0.2, 0.42] as const;
 /** What hangs on Shapley and goes with it is no farther from it than this, in units. */
@@ -86,7 +85,7 @@ export class Hands {
     // No more light than there is left of what was touched, or a golden ball would stand where Shapley was.
     if (goes) glows.strength[slot] *= shapley;
     const axes = [0, 1, 2].map((i) => new THREE.Vector3().setFromMatrixColumn(eye.matrixWorld, i)) as unknown as Axes;
-    const t: Hand = { from: under.ray.closestPointToPoint(at, new THREE.Vector3()), see: (p) => under.see(p), disc: axes, eye: axes, hand, window, wishes: RECOMMENDED, ...LOOK, size: [...LOOK.size] };
+    const t: Hand = { from: under.ray.closestPointToPoint(at, new THREE.Vector3()), see: (p) => under.see(p), disc: axes, eye: axes, hand, window, ...LOOK };
     const send = (motes: readonly Sent[]) => { for (const m of motes) this.motes.send(less && m.trail ? standing(m, between(...STANDS)) : m); };
     if (what === 'group' || (mist !== undefined && less)) return;
     if (what === 'void' ? !flows(streams) : dark && what === 'knot') return send([left(t)]);
@@ -103,7 +102,7 @@ export class Hands {
     this.motes.step(dt);
     this.half.value = drawing.height / 2;
     this.density.value = drawing.ratio;
-    this.drawn.show(+less, RECOMMENDED);
+    this.drawn.show(+less);
   }
 
   dispose(): void {

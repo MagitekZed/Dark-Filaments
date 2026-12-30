@@ -1,5 +1,6 @@
 // localGroup/flowing.ts — how things move in T6: single stars along a stream (a way), or each its own way round
-// the middle of a small galaxy (a swarm), and the threads in a cloud of gas. The pace: components/flow.ts.
+// the middle of a small galaxy (a swarm), and the threads in a cloud of gas. All seconds are at the pace of T5, and T6
+// goes faster: components/flow.ts.
 //
 // The shader works out where each star is from how far ROUND is round. At 0 all stand where they were put, and
 // after any time they lie just as close together, place by place: a stream keeps its knots, its thin places and

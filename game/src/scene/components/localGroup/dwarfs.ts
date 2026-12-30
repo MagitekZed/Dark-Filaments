@@ -36,8 +36,8 @@ interface Dwarf {
   dense: number;
   stars: number;
   star: number;
-  /** Seconds for one round of a star at `half`, from how fast its stars go (Local Volume Database). Three are
-   *  slowed: Messier 32 would take 4 seconds, the other two one minute. */
+  /** Seconds for one round of a star at `half`, at the pace of T5, from how fast its stars go (Local Volume Database).
+   *  Three are slowed: Messier 32 would take 4 seconds, the other two one minute. */
   round: number;
   /** Star clusters around it. */
   clusters?: number;
@@ -126,7 +126,7 @@ function starsOf(d: Dwarf, long: THREE.Vector3) {
   const body = t.geometry().setAttribute('aSwarm', new THREE.Float32BufferAttribute(swarm, 4));
   if (!d.tails) return { body };
   // Its tails leave along the long axis and bend, each to its own side. Its stars go out at both ends, in five
-  // minutes (about 15 km/s; that is chosen).
+  // minutes at the pace of T5 (about 15 km/s; that is chosen).
   const way = wayOf((k) => {
     const end = k < 0.5 ? -1 : 1, out = Math.abs(2 * k - 1) ** 1.3;
     p.set(0, 0, 0).addScaledVector(long, end * (1.2 + 4.6 * out) * d.half).addScaledVector(side, end * 1.52 * out * out * d.half);

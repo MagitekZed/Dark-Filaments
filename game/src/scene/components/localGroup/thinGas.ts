@@ -18,7 +18,6 @@ import * as THREE from 'three';
 import { paint, put, rgb, val } from './paint';
 import { ANDROMEDA_AT } from './places';
 import type { Shared } from './shared';
-import { GONE } from './tapLight';
 
 /** Half the width of the quad each is drawn on, in units. */
 const REACH = 26;
@@ -35,7 +34,7 @@ const OURS: Around = { at: new THREE.Vector3(), edges: [2, 8.5, 11, 13.8, 16.8, 
 const LIGHT = 0.107;
 /** Points across a field. */
 const FIELD = 512;
-/** So many moments in ROUND: one every eight seconds, in which the gas moves by less than its finest thread. */
+/** So many moments in ROUND: one every six seconds, in which the gas moves by less than its finest thread. */
 const MOMENTS = 450;
 /** The field is drawn by itself, not with the scene in which it hangs to be compiled with it. */
 const APART = 1;
@@ -85,8 +84,8 @@ void main() { gl_FragColor = vec4(gasAt(uMoments.x), gasAt(uMoments.y).x); }`;
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uField;
 uniform vec3 uColor;
-uniform float uGain, uLater, uGoneLight[${GONE}];
-uniform vec4 uGoneFrom[${GONE}];
+uniform float uGain, uLater, uGoneLight;
+uniform vec4 uGoneFrom;
 varying vec2 vAt;
 varying vec3 vMid;
 void main() {
@@ -94,11 +93,10 @@ void main() {
   vec4 field = texture2D(uField, 0.5 + 0.5 * vAt);
   // The light of a tap on its way: the gas it passes shines a little more. No edge to be seen.
   float shell = 0.0;
-  for (int i = 0; i < ${GONE}; i++) {
-    if (uGoneLight[i] <= 0.0) continue;
-    vec3 from = (viewMatrix * vec4(uGoneFrom[i].xyz, 1.0)).xyz;
-    float s = (length(vec3(vAt * ${REACH.toFixed(1)} + vMid.xy - from.xy, 0.4 * (vMid.z - from.z))) + field.y - uGoneFrom[i].w) / 5.0;
-    shell += uGoneLight[i] * exp(-s * s * (s > 0.0 ? 1.4 : 0.5));
+  if (uGoneLight > 0.0) {
+    vec3 from = (viewMatrix * vec4(uGoneFrom.xyz, 1.0)).xyz;
+    float s = (length(vec3(vAt * ${REACH.toFixed(1)} + vMid.xy - from.xy, 0.4 * (vMid.z - from.z))) + field.y - uGoneFrom.w) / 5.0;
+    shell = uGoneLight * exp(-s * s * (s > 0.0 ? 1.4 : 0.5));
   }
   gl_FragColor = vec4(uColor * uGain * mix(field.x, field.w, uLater) * (1.0 + shell * field.z), 1.0);
 }`;

@@ -31,7 +31,7 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform sampler2D uNoise;
 uniform vec3 uColor;
-uniform float uGain, uFront, uSway, uLit[1];
+uniform float uGain, uFront, uSway;
 varying vec2 vAt;
 varying vec3 vUp;
 void main() {
@@ -49,20 +49,20 @@ void main() {
   float light = thin * (0.5 + 0.62 * clouds) * mix(0.1, 1.0, smoothstep(4.4, 6.9, inDisc));
   // Its front is brighter while it spreads.
   float front = (r - uFront + 2.5) / 1.8;
-  light *= (1.0 - smoothstep(uFront - 4.0, uFront, r)) * (1.0 + 1.4 * exp(-front * front)) * uGain * (1.0 + 1.2 * uLit[0]);
+  light *= (1.0 - smoothstep(uFront - 4.0, uFront, r)) * (1.0 + 1.4 * exp(-front * front)) * uGain;
   // So little light would show steps. A little unevenness from point to point hides them.
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   gl_FragColor = vec4(max(vec3(0.0), uColor * light + grain * 0.0007 * smoothstep(0.0, 0.05, light)), 1.0);
 }`;
 
 export function createCoronalHalo(shared: Shared): Part {
-  const shop = new Workshop('hot-coronal-halo'), uGain = { value: 0 }, uFront = { value: 0 }, uSway = { value: 0 }, lit = { value: [0] };
+  const shop = new Workshop('hot-coronal-halo'), uGain = { value: 0 }, uFront = { value: 0 }, uSway = { value: 0 };
   const uUpright = { value: new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(...GALAXY_VIEW_TILT)) };
-  const m = light(VERTEX, FRAGMENT, { ...shared, uGain, uFront, uSway, uUpright, uLit: lit, uColor: { value: new THREE.Color(...linear('#aebad6', 0.043)) } });
+  const m = light(VERTEX, FRAGMENT, { ...shared, uGain, uFront, uSway, uUpright, uColor: { value: new THREE.Color(...linear('#aebad6', 0.043)) } });
   shop.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), ORDER.corona);
   const round = { value: 0 };
   return {
-    object: shop.group, goesWith: 'sky', round, dispose: shop.dispose, touch: { spots: () => [], lit },
+    object: shop.group, goesWith: 'sky', round, dispose: shop.dispose,
     update({ dt, look, still }) {
       const { now } = look.corona;
       // It spreads outward from the disc, and has more light then than it will keep: so thin a

@@ -43,8 +43,8 @@ type Point = readonly [east: number, north: number, behind: number, wide: number
 interface Tidal {
   name: string;
   line: readonly Point[];
-  /** Seconds in which its stars go all of it, and which way: back is from the last point to the first. Those of
-   *  a shell go out from Andromeda and back in so many. */
+  /** Seconds in which its stars go all of it, at the pace of T5, and which way: back is from the last point to the
+   *  first. Those of a shell go out from Andromeda and back in so many. */
   seconds: number;
   flow: Flow | 'shell';
   stars: number;

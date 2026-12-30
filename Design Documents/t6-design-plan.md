@@ -75,24 +75,24 @@ Both tables were measured before anything turned or flowed here.
 
 ### What moves
 
-Slow, always there, to be seen within a few seconds by whoever looks (the owner's wish, 2026-12-27). One pace holds for all of it: a second stands for 1.45 million years, because our disc goes round once in 157 seconds. What a thing really does in that time says how fast it goes here. What would race goes slower, and nothing goes faster than in truth. What nobody knows is chosen (§12).
+Slow, always there, to be seen within a few seconds by whoever looks (the owner's wish, 2026-12-27). One pace holds for all but our own galaxy: a second stands for 2.03 million years. What a thing really does in that time says how fast it goes here. What would race goes slower, and nothing goes faster than in truth. Ours goes on as it did in T5, where a second stands for 1.45 million years because its disc goes round once in 157 seconds. The others went at that pace, too, until the owner tried it out and chose to have them 1.4 times as fast (2026-12-30). So against them ours turns too slowly, at five sevenths of the pace. What nobody knows is chosen (§12).
 
 | What | How |
 |---|---|
-| **The galaxies with a disc** | Each turns about its own axis, the way it really does. Once round: Andromeda in 282 seconds, Triangulum 189, the Large Cloud 229, and of the two pale ones that no card opens IC 10 in 128 and NGC 6822 in 202. The Small Cloud does not turn in truth either |
+| **The galaxies with a disc** | Each turns about its own axis, the way it really does. Once round: Andromeda in 202 seconds, Triangulum 135, the Large Cloud 164, and of the two pale ones that no card opens IC 10 in 92 and NGC 6822 in 144. The Small Cloud does not turn in truth either |
 | **Their stars** | Arms, dust, young stars, star clouds and pink regions keep together. In the two great discs the old stars go their own way: ahead of the arms inside, behind them outside, as in ours. The novae go with them |
-| **Tidal Streams** | The stars run along seven of the nine, from end to end in four to ten minutes; the Giant Stellar Stream falls in to Andromeda, past its middle and out on our side. Triangulum's leaves at both ends, in fourteen minutes. The stars of the Eastern Shelf swing out from Andromeda and back. Knots, thin places and the faint glow under them stay |
-| **Magellanic Stream** | The gas runs along its three strands. In the Bridge it goes from the Small Cloud to the Large one, and the young stars with it, in two minutes |
+| **Tidal Streams** | The stars run along seven of the nine, from end to end in three to seven minutes; the Giant Stellar Stream falls in to Andromeda, past its middle and out on our side. Triangulum's leaves at both ends, in ten minutes. The stars of the Eastern Shelf swing out from Andromeda and back. Knots, thin places and the faint glow under them stay |
+| **Magellanic Stream** | The gas runs along its three strands. In the Bridge it goes from the Small Cloud to the Large one, and the young stars with it, in a minute and a half |
 | **Hydrogen, thin gas** | Each cloud of hydrogen churns inside its own outline. The thin gas drifts, so slowly that the eye hardly catches it |
-| **NGC 604, the Tarantula** | Their threads open outward and curl, about a minute from heart to rim. In truth it would be three to six seconds here, and that would boil |
-| **Small galaxies** | Their stars swarm, each its own way round the middle, most of them once in two to four minutes. NGC 147 loses some at both ends. Messier 32, NGC 185 and Cassiopeia II are slowed |
-| **The far giants** | Messier 83 turns once in 94 seconds, Circinus the other way in about 140. NGC 4945 is seen from its edge and Centaurus A is a round body: nothing in them would show it, so they stand still. So does the far sky |
+| **NGC 604, the Tarantula** | Their threads open outward and curl, about 40 seconds from heart to rim. In truth it would be two to four seconds here, and that would boil |
+| **Small galaxies** | Their stars swarm, each its own way round the middle, most of them once in one and a half to three minutes. NGC 147 loses some at both ends. Messier 32, NGC 185 and Cassiopeia II are slowed |
+| **The far giants** | Messier 83 turns once in 68 seconds, Circinus the other way in about 100. NGC 4945 is seen from its edge and Centaurus A is a round body: nothing in them would show it, so they stand still. So does the far sky |
 
-On a window of 1920 px Andromeda's rim goes about 17 px a second, its ring about 8. Stars in a stream mostly go 0.4 to 2, those in a small galaxy 0.2 to 1. In the Eastern Shelf, the North-East Structure and Antlia II one can hardly see it.
+On a window of 1920 px Andromeda's rim goes about 24 px a second, its ring about 11. Stars in a stream mostly go 0.6 to 3, those in a small galaxy 0.3 to 1.4. In the Eastern Shelf, the North-East Structure and Antlia II one can hardly see it.
 
-**Why none of them travels.** At this pace Andromeda would be 13 percent nearer after ten minutes, and the picture would say what becomes of the two. T6 gives no hint of that (§1). So every galaxy keeps its place, as the small ones of T5 do.
+**Why none of them travels.** At this pace Andromeda would be 18 percent nearer after ten minutes, and the picture would say what becomes of the two. T6 gives no hint of that (§1). So every galaxy keeps its place, as the small ones of T5 do.
 
-**NGC 604 goes round** with Triangulum once in 189 seconds. With the list closed it is always free on a wide window; on a phone its heart is under the numbers for about an eighth of the time, 20 seconds at most. With the list open it is never covered on a phone. On a wide window its heart is then behind the column for three quarters of the round at 1,280 points, up to 142 seconds on end, and for 43 percent at 1,920. There one sees only a dim pink spot, so whoever buys it with the list open often sees little of it growing (§13).
+**NGC 604 goes round** with Triangulum once in 135 seconds. With the list closed it is always free on a wide window; on a phone its heart is under the numbers for about an eighth of the time, 14 seconds at most. With the list open it is never covered on a phone. On a wide window its heart is then behind the column for three quarters of the round at 1,280 points, up to 101 seconds on end, and for 43 percent at 1,920. There one sees only a dim pink spot, so whoever buys it with the list open often sees little of it growing (§13).
 
 ---
 
@@ -180,18 +180,19 @@ Nothing jumps: the arrival turns at most 8.5 degrees a second, the crossing 2.5.
 
 ## 5. The tap: *Gather*
 
-A handful of motes leaves the finger, hangs for a moment and falls back; that is T5's handful, 15 motes whatever the levels, fewer for quick taps. Then the other galaxies send theirs to where one tapped. The tap moves nothing else. (Until 2026-12-26 light ran through the touched galaxy and across the dark instead. The owner found that too big, and nothing in it could be felt.)
+A handful of motes leaves the finger, hangs for a moment and falls back; that is much as in T5, with 11 motes whatever the levels, fewer for quick taps. How many they are, how large, how far they fly and how long is what the owner found with sliders (2026-12-30). Then the other galaxies send theirs to where one tapped. The tap moves nothing else. (Until 2026-12-26 light ran through the touched galaxy and across the dark instead. The owner found that too big, and nothing in it could be felt. They kept a little of it: a faint wave, below.)
 
 **One tap on Andromeda's ring,** with all nine levels:
 
 | Seconds | What one sees |
 |---|---|
 | 0 to 0.1 | The touched place lights up, and the motes leave from under the finger |
-| 0.15 to 0.6 | They hang about 60 points from the finger, drifting on a little |
-| 0.2 on | One galaxy after another lets a mote go, the nearest first, 0.07 seconds apart, and shines a little where it sets out. After the crossing the three great ones send three each, in file |
-| 1.2 to 2.2 | The handful lands along the ring to both sides of the finger, each mote in a small flash that leaves a new star |
-| 1.3 to 5 | The others arrive, on every size of window, in a ring around the finger. Their stars keep the color of their home. Only after the crossing the touched place shines again as each lands: the answers have come back |
-| about 6.5 | Calm |
+| 0 to 0.8 | A faint wave of light runs a little way along the ring and into the dark beside it |
+| 0.15 to 0.9 | The motes hang about 120 points from the finger on a phone, drifting on a little |
+| 0.2 on | One galaxy after another lets a mote go, the nearest first, 0.07 seconds apart, and shines a little where it sets out. After the crossing the three great ones send two each, in file |
+| 1.7 to 3.3 | The handful lands along the ring to both sides of the finger, each mote in a small flash that leaves a new star |
+| 1 to 4 | The others arrive, on every size of window, in a ring around the finger. Their stars keep the color of their home. Only after the crossing the touched place shines again: first after about a second, or if the faint wave reaches no other galaxy, at once, together with the first light; and then as each of them lands |
+| about 6 | Calm |
 
 **What is touched answers in its own way.**
 
@@ -200,7 +201,7 @@ A handful of motes leaves the finger, hangs for a moment and falls back; that is
 | Andromeda's ring and arms, Triangulum's arms | the place lights up, drawn out along the arm. Pink motes, which land along it |
 | A pink cloud, NGC 604 | glows deep pink. The motes go up steeply, like a small fountain |
 | Andromeda's dust | gets darker. Dark red motes fall in from around and land along the lane, where the dust is thickest |
-| Andromeda's gold | gas, red-orange, falls onto one star, which flares as a nova after 0.65 seconds. With a finger it stands beside it, toward the middle. However fast the taps, no nova goes out for a new one: if there are many, each is over sooner |
+| Andromeda's gold | gas, red-orange, falls onto one star, which flares as a nova after about a second. With a finger it stands beside it, toward the middle. However fast the taps, no nova goes out for a new one: if there are many, each is over sooner |
 | The middle of Andromeda or Triangulum | shines. Gas falls into it and goes out, red-orange over Andromeda's gold, amber in Triangulum |
 | Ours | its touched place. Pale motes go out beyond its rim and fall back in |
 | The two Clouds | the whole Cloud, in the Large one the Tarantula. Pink motes fall back into it |
@@ -210,11 +211,12 @@ A handful of motes leaves the finger, hangs for a moment and falls back; that is
 | The four far galaxies | they brighten, and gas falls as from the dark. Nobody sends them anything: they are not ours |
 
 - **Each level of Local Group Coupling lets one more galaxy answer:** first the large ones, then the Clouds, then the eight small ones. Their motes are gold from Andromeda and the old small ones, blue-white from ours, blue from Triangulum, pink-white from the Large Cloud and pale blue from the Small one. Those not bought yet answer, too, in pale light, as the pale spots they are. When one of T5's five small galaxies is touched that was not bought there, its motes are pale as well; the faint ones that no card opens send old stars. The motes set out at the edge of the gas around their galaxy, not among its stars. We know of no measurement of gas flowing between ours and Andromeda; the motes show the pull, as those of T1 to T4 do.
+- **The faint wave** leaves with the answers, so at most once a second. It is as bright as three tenths of the light there was before the motes, and runs a tenth as far. The thin gas shines a little as it passes. A small galaxy or a Cloud close by answers it with a little light, and through a great galaxy whose rim is close by a fainter wave runs once. With less movement it does not run: all that answer the tap shine a little.
 - **What is bought is greeted the same way:** every other galaxy sends it one mote, Triangulum once it is nearly open.
-- **Beside T4:** a tap changes 4 to 8 percent of the picture on a phone, even faintly, against 28 in T4, and on a wide window about as much as there. What makes it more is what arrives: 15 motes from the finger and up to 19 from the others, and it lasts the longest.
-- **Fast tapping adds nothing up.** The motes come out of a store that fills up again with 18 a second: 15 a tap at one tap a second, 9 at two, 4 at five, 3 at twelve. The others answer at most once a second, the newest place in its turn. Flying motes, flashes and stars each share one amount of light. Measured in the game with up to forty taps a second: less than one percent of the picture flashes more than three times a second, small spots where many motes land, and at most 0.2 percent more of it turns white.
+- **Beside T4:** a tap changes 4 to 8 percent of the picture on a phone, even faintly, against 28 in T4, and on a wide window about as much as there (measured on 2026-12-26, with more and larger motes). What makes it more is what arrives: 11 motes from the finger and up to 16 from the others, and it lasts the longest.
+- **Fast tapping adds nothing up.** The motes come out of a store that fills up again with 13.5 a second: 11 a tap at one tap a second, 6 or 7 at two, 3 at five and more. The others answer at most once a second, the newest place in its turn. Flying motes, flashes and stars each share one amount of light. Measured in the game with up to forty taps a second: less than one percent of the picture flashes more than three times a second, small spots where many motes land, and at most 0.2 percent more of it turns white.
 - **Andromeda's middle stays behind the sun of T1** (§2), whatever one taps there: a patch as large as the sun's own disc reaches 0.93 at most, the sun 0.94 to 0.97 in its brightest moments.
-- **The ground turns meanwhile.** A disc carries along whatever will land in it, from the moment that sets out, and the nova a tap lights. So a mote lands on the arm it was thrown at, though it flies for up to five seconds.
+- **The ground turns meanwhile.** A disc carries along whatever will land in it, from the moment that sets out, and the nova a tap lights. So a mote lands on the arm it was thrown at, though it flies for some seconds.
 - **Less movement:** no mote flies. The touched place and all that answer come up together, softly. The handful comes up around the finger, stands there for half a second and goes out, and then the stars come up where the motes would have landed.
 
 This is where the tap of the whole game is strongest. In T7 it can stay as it is, and one day one answer does not come.
@@ -360,7 +362,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.
 - **The cost is the largest technical risk.** T6 takes about one and a half times as long to draw as T4 or T5. Since 2026-12-26 that is less than T4 or T5 took before, on a small graphics chip ([engineering plan](engineering-plan-scaffold-v0.1.md) §3); a real phone is still to be tried. If one is too slow, only the sharpness goes down, step by step; nothing is left out.
 - Andromeda's heart must not outshine the sun of T1, which is the brightest single thing in the game. (Measured and held back on 2026-12-26, §2.)
-- **What moves** (§2, done on 2026-12-27) hangs on one number for all that flows, how much of an hour is round, and on the turn of each disc. Everything goes round a whole number of times in that hour, so nothing jumps when it starts over. The stars are moved point by point; only the gas looks into its noise a second time for each pixel. How it is made and what it costs: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. The dev panel has a slider for the pace (*Motion*), which goes once the owner has chosen.
+- **What moves** (§2, done on 2026-12-27) hangs on one number for all that flows, how much of an hour is round, and on the turn of each disc. Everything goes round a whole number of times in that hour, so nothing jumps when it starts over. (Since T6 goes 1.4 times as fast, its hour is over after 43 minutes.) The stars are moved point by point; only the gas looks into its noise a second time for each pixel. How it is made and what it costs: [engineering plan](engineering-plan-scaffold-v0.1.md) §3.
 - The end of the tier: a full line, silence and no button until T7 exists, as in T5 today.
 - The dev panel starts both moves at any time.
 
@@ -397,7 +399,7 @@ Every line, card text and quiet line and what the picture claims were checked ag
 - **The nine clouds of hydrogen are real,** one for each level, but four of them, those of the first four levels, are drawn at three quarters of the way to Triangulum. In truth all nine lie near the middle. So the first levels can be seen in free sky. The owner has allowed it (§13).
 - **How things move** was looked up on 2026-12-27, mostly in abstracts and tables; every fact with its source is at the end of the [science glossary](science-glossary.md).
   - *Sure:* the way Andromeda, Triangulum and the Large Cloud turn, that the Small Cloud does not, that the Giant Stellar Stream falls in to Andromeda, that the stars of the Eastern Shelf go out and come back.
-  - *Argued:* how fast Andromeda's arms go round. Once in 282 seconds is the slow end; 200 would be as true.
+  - *Argued:* how fast Andromeda's arms go round. Once in 202 seconds is the slow end; 140 would be as true.
   - *Concluded, not measured:* that Streams B, C and D come in.
   - *Chosen:* which way Stream A, the North-East Structure and Triangulum's stream go, how fast the Leading Arm and Circinus do, which side of IC 10 and NGC 6822 is nearer to us, where the thin gas drifts.
   - *Put right:* IC 10 and NGC 6822 were tipped so that they would have turned the wrong way, and the arms of Circinus wound the wrong way.
@@ -460,6 +462,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 ## Changelog
 
+- **2026-12-30:** the motion goes 1.4 times as fast, all but our own galaxy (§2), and the tap throws fewer and smaller motes that fly farther and longer, with a faint wave of light (§5). The owner found both with sliders in the dev panel, which are gone now.
 - **2026-12-29:** what §9 and §13 left for T7 is decided: its name, the card that Council of Giants strengthens, how long the way down is, and how much faster it is for whoever bought everything.
 - **2026-12-27:** the galaxies turn and gas and stars flow, because the owner missed it; what moves, how fast, and why none travels (§1, §2), taps in a turning disc (§5), how it hangs together (§10), how sure it is (§12), and NGC 604 behind the open list (§13).
 - **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). Neither move is played again after it was cut off three times (§4), and Andromeda's card always waits for the line of the arrival (§3). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).

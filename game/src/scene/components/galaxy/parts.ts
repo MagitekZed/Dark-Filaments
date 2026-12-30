@@ -3,7 +3,7 @@
 
 import type { PerspectiveCamera } from 'three';
 import type { PullEvent } from '../../feedback/pullEvents';
-import { onward, pace } from '../flow';
+import { onward } from '../flow';
 import { createCoronalHalo } from './coronalHalo';
 import { createDarkMatterHalo } from './darkMatterHalo';
 import { createFermiBubbles } from './fermiBubbles';
@@ -42,7 +42,7 @@ export function createParts() {
       shared.uOutside.value = frame.outside;
       uSatellites.value = frame.outside * satellites;
       shared.uTurn.value = frame.turn;
-      if (!frame.still) shared.uFlow.value = onward(shared.uFlow.value, frame.dt * pace.t5);
+      if (!frame.still) shared.uFlow.value = onward(shared.uFlow.value, frame.dt);
       tap.update(frame);
       for (const part of all) part.update(frame);
     },

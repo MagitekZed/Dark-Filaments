@@ -3,8 +3,8 @@
 // eye, and hangs in a galaxy's own frame, in whose units its size is.
 //
 // Its threads open outward from the cluster and curl; the cloud itself, its hollows and its stars stay. In
-// truth they open at 40 to 100 km/s, which here would be from the heart to the rim in five seconds: it would
-// boil. So they are slowed to about a minute.
+// truth they open at 40 to 100 km/s, which here would be from the heart to the rim in less than four seconds: it
+// would boil. So they are slowed to about forty.
 
 import * as THREE from 'three';
 import { IN_TURN } from './flowing';

@@ -1,4 +1,5 @@
-// dev/Slider.tsx — the dev panel's slider: a name, what it stands at, and the slider under them. Dev-only.
+// dev/Slider.tsx — a slider for a panel: a name, what it stands at, and the slider under them. The panel of the
+// trial of one thread has some (trial/Panel.tsx). Dev-only.
 
 import { useRef } from 'react';
 import { FINGER, label } from './devStyles';

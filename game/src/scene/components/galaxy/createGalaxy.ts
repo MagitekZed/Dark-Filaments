@@ -30,11 +30,10 @@ import { ARM_HOME, globularAt, inGalaxy, SGR_B2, wavering } from '../arm/armMath
 import { BAR_ANGLE, barLane, BLOBS, DISC } from './galaxyMath';
 import * as G from './galaxyShaders';
 import type { TapLight } from './tap';
-import { STARS_ALONG } from './tapTouches';
 
 type Uniforms = Record<string, THREE.IUniform>;
 const val = <T>(value: T): { value: T } => ({ value });
-const { lerp, smoothstep } = THREE.MathUtils;
+const { lerp } = THREE.MathUtils;
 
 /** Overall exposure of the disc and arms. */
 const EXPOSURE = 0.78;
@@ -103,11 +102,7 @@ export interface Galaxy {
   dispose(): void;
 }
 
-/** How long they are to be seen. */
-const BORN_FOR = 2.6;
-/** Stars that light in tapped dust come out of it red and turn blue-white. */
-const RED = [1.9, 0.27, 0.09] as const, BLUE = [1.2, 1.6, 2.5] as const;
-/** Of the light a tap sends through the bulge and the bar, how much each color gets: amber. */
+/** Of the light a tap brings into the bulge, how much each color gets: amber. */
 const AMBER = [0.75, 0.42, 0.03] as const;
 
 export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
@@ -165,7 +160,7 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   }
 
   // ── stars and nebulae ──
-  // The brightest, crowded as they are, answer least, or a wave would turn them white.
+  // The brightest, crowded as they are, answer a wave least, or it would turn them white.
   const answering = (name: string, order: number, g: THREE.BufferGeometry, gain: THREE.IUniform, strongly: number, fragment = G.FS_STAR) =>
     points(name, order, g, gain, fragment, G.VS_ANSWERING, { ...tapped, uAnswer: val(strongly) });
   answering('disc-stars', 3, TABLES.discStars(), val(0.42), 1.8);
@@ -177,14 +172,6 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
   answering('star-clouds', 6.2, young.stars, val(0.28), 0.45);
   answering('bar-tip-clusters', 6.3, TABLES.barTips(), tips, 0.5, G.FS_GLOW);
   points('nuclear-ring-beads', 6.4, TABLES.ringBeads(), beads, G.FS_GLOW);
-
-  // ── stars that light in tapped dust ──
-  const newborn = new THREE.BufferGeometry(), born = answers.newborn.length, bornAlight = val(0);
-  const bornAt = new THREE.BufferAttribute(new Float32Array(born * 3), 3).setUsage(THREE.DynamicDrawUsage), bornColor = new THREE.BufferAttribute(new Float32Array(born * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  newborn.setAttribute('position', bornAt);
-  newborn.setAttribute('aCol', bornColor);
-  newborn.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(born).fill(0.075), 1));
-  points('newborn-stars', 6.25, newborn, bornAlight);
 
   // ── the center ──
   const orbits = makeOrbits();
@@ -247,14 +234,6 @@ export function createGalaxy({ answers, uniforms: tapped }: TapLight): Galaxy {
       const { x, y, z } = blobColor[i];
       blobs.uCol.value[i].set(x * (1 + AMBER[0] * light), y * (1 + AMBER[1] * light), z * (1 + AMBER[2] * light));
     });
-    bornAlight.value = answers.newborn.some(({ w }) => w < BORN_FOR) ? 1 : 0;
-    if (!bornAlight.value) return;
-    answers.newborn.forEach(({ x, y, z, w }, i) => {
-      const light = w < BORN_FOR ? STARS_ALONG[i % STARS_ALONG.length][1] * smoothstep(w, 0, 0.3) * (1 - smoothstep(w, 0.45 * BORN_FOR, BORN_FOR)) : 0, blue = smoothstep(w, 0.5, 1.3);
-      bornAt.setXYZ(i, x, y, z);
-      bornColor.setXYZ(i, light * lerp(RED[0], BLUE[0], blue), light * lerp(RED[1], BLUE[1], blue), light * lerp(RED[2], BLUE[2], blue));
-    });
-    bornAt.needsUpdate = bornColor.needsUpdate = true;
   }
 
   return {

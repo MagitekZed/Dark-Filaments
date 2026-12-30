@@ -54,11 +54,10 @@ export function sharedUniforms() {
     uOutside: { value: 1 },
     uNoise: { value: noiseTexture() as THREE.Texture },
     /** Per wave: where in the disc it began (x, z), how far it has got, how bright it is.
-     *  In the frame of the turning disc. Written by tap.ts, as is the shape of their fronts. */
+     *  In the frame of the turning disc. Written by T6 (localGroup/tapping.ts), as is how deep their fronts are, before
+     *  and behind. */
     uWave: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 0, 0)) },
-    uWaveFront: { value: new THREE.Vector3(1, 1, 0) },
-    /** All of them together are nowhere brighter than this. In T6, seen from far away, it is more. */
-    uWaveMost: { value: 1 },
+    uWaveFront: { value: new THREE.Vector2(1, 1) },
     /** The disc's turn, for parts that do not turn with it. */
     uTurn: { value: 0 },
     /** How far all is round that goes at the one pace (flow.ts), 0 to 1. */

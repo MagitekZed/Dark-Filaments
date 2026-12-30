@@ -1,5 +1,6 @@
-// galaxy/tapShaders.ts — GLSL for what a tap adds to the light of the disc: the waves that run
-// through it (tapWaves.ts) and the places that were touched (tapTouches.ts).
+// galaxy/tapShaders.ts — GLSL for what a tap adds to the light of the disc: the places that were touched
+// (tapTouches.ts), and in T6, where our galaxy is one of many, the waves of light that run through it from
+// there or answer another galaxy (localGroup/tapping.ts). In T5 there are none.
 //
 // A tap adds no light of its own. What is there shines more, in its own color: blue in the arms,
 // pink in the regions, amber in the middle. So nothing that is dark lights up, and at rest the
@@ -10,26 +11,25 @@ import { PLACES } from './tapTouches';
 
 /** At most this many waves run through the disc at once. */
 export const WAVES = 4;
-/** How far behind the first a second, fainter one follows, in units. */
-const SECOND = 2.7;
+/** All of them together are nowhere brighter than this: in T6 one sees it from far away. */
+export const WAVES_MOST = 2.3;
 
 const f = (x: number) => x.toFixed(6);
 
 /** For both kinds of shader, everywhere in T5. p is a place in the disc's own frame. */
 export const WAVE_GLSL = /* glsl */ `
 uniform vec4 uWave[${WAVES}];
-uniform vec3 uWaveFront;
-uniform float uWaveMost;
+uniform vec2 uWaveFront;
 /** The light of the waves there. ragged: so far, in units, this place is out of step. */
 float waveAt(vec3 p, float ragged) {
   float light = 0.0;
   for (int i = 0; i < ${WAVES}; i++) {
     if (uWave[i].w <= 0.0) continue;
-    float d = length(vec3(p.x - uWave[i].x, p.y, p.z - uWave[i].y)) - uWave[i].z + ragged, e = (d + ${f(SECOND)}) / 0.6;
+    float d = length(vec3(p.x - uWave[i].x, p.y, p.z - uWave[i].y)) - uWave[i].z + ragged;
     d /= d > 0.0 ? uWaveFront.x : uWaveFront.y;
-    light += uWave[i].w * (exp(-d * d) + uWaveFront.z * exp(-e * e));
+    light += uWave[i].w * exp(-d * d);
   }
-  return min(light, uWaveMost);
+  return min(light, ${f(WAVES_MOST)});
 }
 float waveAt(vec3 p) { return waveAt(p, 0.0); }
 `;
