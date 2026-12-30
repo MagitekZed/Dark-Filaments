@@ -1,7 +1,7 @@
 // T6: how its galaxies turn (scene/components/localGroup/turning.ts), and that what lies in a disc goes round with it.
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { KPC_PER_KMS, pace, ROUND } from '../../scene/components/flow';
+import { FASTER_IN_T6, KPC_PER_KMS, ROUND } from '../../scene/components/flow';
 import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/createGroup';
 import { EDGE } from '../../scene/components/localGroup/discPoints';
 import { CARDS, type Levels } from '../../scene/components/localGroup/groupLook';
@@ -32,7 +32,6 @@ const pixel = (p: THREE.Vector3): [number, number] => {
 };
 const frameOf = (name: string) => group.root.getObjectByName(name)!;
 afterEach(() => {
-  pace.t6 = 1;
   restEye('P1');
   lookThrough(null);
 });
@@ -61,17 +60,20 @@ describe('the galaxies of T6 turn', () => {
   });
 
   it('each in its own time, the Small Cloud not at all', () => {
-    const seconds = (name: Turns) => (2 * Math.PI) / rateOf(name);
-    expect(['andromeda', 'triangulum', 'large-cloud', 'ic-10', 'ngc-6822'].map((name) => Math.round(seconds(name as Turns)))).toEqual([282, 189, 229, 128, 202]);
+    const seconds = (name: Turns) => (2 * Math.PI) / (FASTER_IN_T6 * rateOf(name));
+    expect(['andromeda', 'triangulum', 'large-cloud', 'ic-10', 'ngc-6822'].map((name) => Math.round(seconds(name as Turns)))).toEqual([202, 135, 164, 92, 144]);
     expect(rateOf('small-cloud')).toBe(0);
   });
 
   it('about their middles, which stay, with less movement, too; only what flows stands still then', () => {
     const frame = frameOf('triangulum'), at = frame.position.clone(), axis = () => new THREE.Vector3(0, 1, 0).applyQuaternion(frame.quaternion), before = axis();
+    const { uRound } = ((frameOf('andromeda').children.find((o) => (o as THREE.Points).isPoints) as THREE.Points).material as THREE.ShaderMaterial).uniforms, was = uRound.value;
     step(2);
-    const { uRound } = ((frameOf('andromeda').children.find((o) => (o as THREE.Points).isPoints) as THREE.Points).material as THREE.ShaderMaterial).uniforms, flowed = uRound.value, far = turned.triangulum;
+    const flowed = uRound.value, far = turned.triangulum;
+    // What flows goes as much faster as the discs do.
+    expect(flowed - was).toBeCloseTo((2 * FASTER_IN_T6) / ROUND, 9);
     step(3, true);
-    expect(turned.triangulum - far).toBeCloseTo(3 * rateOf('triangulum'), 6);
+    expect(turned.triangulum - far).toBeCloseTo(3 * FASTER_IN_T6 * rateOf('triangulum'), 6);
     expect(uRound.value).toBe(flowed);
     expect(frame.position).toEqual(at);
     expect(axis().distanceTo(before)).toBeLessThan(1e-9);
@@ -98,8 +100,8 @@ describe('the old stars', () => {
     // As fast as measured, wherever they are not held back.
     const r = 3, kpc = r * unit, true_ = speed / Math.hypot(kpc, bend), here = (rounds(way, r) * 2 * Math.PI) / ROUND + rateOf(spec.name as Turns);
     expect(here / (true_ * KPC_PER_KMS)).toBeCloseTo(1, 1);
-    // Nobody goes round in less than a minute and a half.
-    expect((2 * Math.PI) / ((all[0] * 2 * Math.PI) / ROUND + rateOf(spec.name as Turns))).toBeGreaterThan(90);
+    // Nobody goes round in less than a minute.
+    expect((2 * Math.PI) / (FASTER_IN_T6 * ((all[0] * 2 * Math.PI) / ROUND + rateOf(spec.name as Turns)))).toBeGreaterThan(64);
   });
   it('know where the pixels are, as does whatever else keeps its light steady', () => {
     let many = 0;

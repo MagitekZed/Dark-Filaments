@@ -138,7 +138,7 @@ function clouds({ path, wide, light, wound, breaks, many, stars = 0, seed }: Str
     }
   }
   if (!stars) return { all };
-  // They leave where the gas leaves, and take about two minutes.
+  // They leave where the gas leaves, and take about two minutes at the pace of T5.
   const going = wayOf((t) => {
     const w = place(t, 0) * 0.45;
     return new THREE.Vector4(p.x, p.y, p.z, w);

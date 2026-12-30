@@ -6,7 +6,7 @@ import { MathUtils, PerspectiveCamera, Vector3, type Mesh, type ShaderMaterial }
 import { describe, expect, it, vi } from 'vitest';
 import { seeded } from '../../scene/components/seeded';
 import { UnderFinger } from '../../scene/feedback/touch';
-import { FLASH } from '../../scene/feedback/handful';
+import { FLASH, handOf } from '../../scene/feedback/handful';
 import { Hands, reachOf, Resting } from '../../trial/hands';
 import { Lens, upFor } from '../../trial/lens';
 import { create, framing, shinesFor } from '../../trial/picture';
@@ -129,6 +129,18 @@ describe('a finger', () => {
     expect(there.distanceTo(SHAPLEY.at)).toBeGreaterThan(5);
     const along = await touch(ALL.path[Math.round(0.35 * last)], { far: 1, away: 0.5 });
     expect(along.way.at(-1)!.distanceTo(there)).toBeLessThan(0.5);
+  });
+  it('throws motes of its own size and its own way, whatever those of T5 and T6 are', async () => {
+    const hands = new Hands(), { aFrom, aLook, aThrown, aTime } = hands.drawn.mesh.geometry.attributes, finger = at(US.at);
+    hands.touch(await touch(US.at), finger, true, { ...SHOW, eye });
+    const all = Array.from({ length: aTime.count }, (_, i) => i).filter((i) => aTime.getX(i) > 0), hand = handOf(true, 412, 915) / finger.see(US.at).unit;
+    expect(all).toHaveLength(8);
+    for (const i of all) {
+      expect(aLook.getW(i) / hand).toBeGreaterThan(0.045 - 1e-4);
+      expect(aLook.getW(i) / hand).toBeLessThan(0.085 + 1e-4);
+      expect(new Vector3().fromBufferAttribute(aThrown, i).length() / hand).toBeCloseTo(0.45, 2);
+    }
+    expect(new Vector3().fromBufferAttribute(aFrom, all[0]).distanceTo(US.at) / hand).toBeLessThan(1.35);
   });
   it('sends nothing any more that would arrive at what is just going out of reach, or finds only the void there', async () => {
     let some = 0;

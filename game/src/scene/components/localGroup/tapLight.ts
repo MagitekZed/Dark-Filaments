@@ -3,13 +3,13 @@
 // color, and what is dark stays dark. (Only a nova is a new light, and the gas under the finger.)
 //
 // Two kinds of light. Inside a galaxy with a disc: up to FRONTS soft fronts and up to PLACES touched
-// places, in that galaxy's own frame. Between the galaxies, in the scene's frame: up to GONE fronts on
-// their way, for gas, streams and hydrogen.
+// places, in that galaxy's own frame. Between the galaxies, in the scene's frame: a front on its way, and up to
+// SPOTS touched places, for gas, streams and hydrogen.
 
 import * as THREE from 'three';
 import { val } from './paint';
 
-export const FRONTS = 5, PLACES = 6, GONE = 5, SPOTS = 3;
+export const FRONTS = 5, PLACES = 6, SPOTS = 3;
 const vectors = (many: number) => Array.from({ length: many }, () => new THREE.Vector4());
 
 /** What a touched place in a disc is, as tapPlaces() tells them apart. */
@@ -80,15 +80,14 @@ export type DiscTap = ReturnType<typeof discTap>;
 
 /** For whatever stands between the galaxies, in the scene's frame. */
 export const TAP_BETWEEN = /* glsl */ `
-uniform vec4 uGoneFrom[${GONE}], uSpot[${SPOTS}];
-uniform float uGoneLight[${GONE}];
-// x: the fronts on their way there. y: a place touched there.
+uniform vec4 uGoneFrom, uSpot[${SPOTS}];
+uniform float uGoneLight;
+// x: the front on its way there. y: a place touched there.
 vec2 tapBetween(vec3 at, float ragged) {
   vec2 light = vec2(0.0);
-  for (int i = 0; i < ${GONE}; i++) {
-    if (uGoneLight[i] <= 0.0) continue;
-    float d = distance(at, uGoneFrom[i].xyz) - uGoneFrom[i].w + ragged, q = d / (d > 0.0 ? 2.2 : 5.5);
-    light.x += uGoneLight[i] * exp(-q * q);
+  if (uGoneLight > 0.0) {
+    float d = distance(at, uGoneFrom.xyz) - uGoneFrom.w + ragged, q = d / (d > 0.0 ? 2.2 : 5.5);
+    light.x = uGoneLight * exp(-q * q);
   }
   for (int i = 0; i < ${SPOTS}; i++) {
     vec3 d = at - uSpot[i].xyz;
@@ -100,7 +99,7 @@ vec2 tapBetween(vec3 at, float ragged) {
 vec2 tapAlong(vec3 at) { return tapBetween(at, 1.5 * sin(at.x * 1.7 + at.z)); }`;
 export const betweenUniforms = () => ({
   /** Where it began, how far it has come; and how bright it is. */
-  uGoneFrom: val(vectors(GONE)), uGoneLight: val(new Array<number>(GONE).fill(0)),
+  uGoneFrom: val(new THREE.Vector4()), uGoneLight: val(0),
   /** Touched places, and how bright they are. */
   uSpot: val(vectors(SPOTS)),
 });

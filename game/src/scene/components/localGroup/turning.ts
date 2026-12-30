@@ -1,5 +1,5 @@
 // localGroup/turning.ts — how the galaxies of T6 turn: each about its own axis, in its true sense
-// (lieOf in places.ts) and at the one pace of flow.ts. As ours does, they turn by adding to the angle about
+// (lieOf in places.ts) and at the pace of T6 (flow.ts). As ours does, they turn by adding to the angle about
 // +y. Their middles stay where they are. The Small Cloud does not turn in truth either.
 //
 // What belongs to the arms keeps its place in them: dust, young stars, star clouds, pink regions, and
@@ -9,7 +9,7 @@
 // Unit-tested in src/test/engine/t6_turning.test.ts.
 
 import * as THREE from 'three';
-import { KPC_PER_KMS, pace, ROUND } from '../flow';
+import { FASTER_IN_T6, KPC_PER_KMS, ROUND } from '../flow';
 import { EDGE } from './discPoints';
 import { val } from './paint';
 
@@ -33,7 +33,7 @@ export const turned = Object.fromEntries(Object.keys(TURNS).map((name) => [name,
 /** In a second. */
 export const rateOf = (name: Turns): number => TURNS[name].arms * KPC_PER_KMS;
 /** How far it will have turned in so many seconds. */
-export const turnedIn = (name: Turns, seconds: number): number => (turned[name] + seconds * pace.t6 * rateOf(name)) % TAU;
+export const turnedIn = (name: Turns, seconds: number): number => (turned[name] + seconds * FASTER_IN_T6 * rateOf(name)) % TAU;
 /** @param lie as it lies in the scene, @param turn how far it has turned */
 export const lieAt = (lie: THREE.Quaternion, turn: number, out = new THREE.Quaternion()): THREE.Quaternion => out.copy(lie).multiply(by.setFromAxisAngle(UP, turn));
 

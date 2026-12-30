@@ -9,7 +9,6 @@ import { nameOf as nameInT4, type Touch as T4Touch } from '../../scene/component
 import { createArm } from '../../scene/components/arm/createArm';
 import { nameOf as nameInT3, PULSATORS, type Touch as T3Touch } from '../../scene/components/dwarf/touches';
 import { COMPANIONS, STREAMS } from '../../scene/components/dwarfStars';
-import { pace } from '../../scene/components/flow';
 import { pinkRegions } from '../../scene/components/galaxy/galaxyBuffers';
 import { createParts } from '../../scene/components/galaxy/parts';
 import { SATELLITES } from '../../scene/components/galaxy/satellites';
@@ -31,6 +30,9 @@ import type { Sent } from '../../scene/feedback/handful';
 import type { Place } from '../../scene/moves/moveState';
 import { rest, restOfT5 } from '../../scene/moves/ways';
 import { TIER_SCENE_PARAMS } from '../../scene/sceneParams';
+
+// As in t6_tap.test.ts: the discs of T6 stand still, or a place would have moved on until it is tapped.
+vi.mock('../../scene/components/flow', async (flow) => ({ ...(await flow<typeof import('../../scene/components/flow')>()), FASTER_IN_T6: 0 }));
 
 const DT = 1 / 60;
 const upTo = (n: number, name: string) => Array.from({ length: n }, (_, i) => `${name}${i}`);
@@ -148,8 +150,6 @@ it('a tap in T5 says once what it touched, and in the dark that a galaxy far beh
 describe('a tap in T6', () => {
   const PHONE = { width: 412, height: 915, finger: true }, WIDE = { width: 1280, height: 720, finger: false };
   const EVERYTHING: Levels = { ...CARDS }, BEFORE: Levels = { ...CARDS, Andromeda: 0, Triangulum: 0, 'NGC 604': 0, 'Tidal Streams': 0, 'Council of Giants': 0 };
-  // As in t6_tap.test.ts: the discs stand still, or a place would have moved on until it is tapped.
-  pace.t6 = 0;
   for (const _ of groupPrewarm());
   const group = new LocalGroup(), { tapping } = group, { motes } = tapping, world = group.world();
   const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => {}, properties: { has: () => true } } as unknown as THREE.WebGLRenderer;
@@ -212,11 +212,11 @@ describe('a tap in T6', () => {
     for (const still of [false, true]) for (const [place, levels, window] of VIEWS) {
       const t6 = stage(place, levels, window, still), sent = t6.tap(t6.find(({ what }) => what === 'ring')).filter((m) => m.keepsColor);
       expect(answers).toHaveLength(1);
-      const [them] = answers, names = them.map(({ of }) => of), inFile = place === 'P2' ? 3 : 1;
+      const [them] = answers, names = them.map(({ of }) => of), inFile = place === 'P2' ? 2 : 1;
       expect(names).toHaveLength(12);
       expect(new Set(names).size).toBe(12);
       expect(names).not.toContain('andromeda');
-      // Which of the motes are whose: they are sent in the same order, and three by the great ones.
+      // Which of the motes are whose: they are sent in the same order, and two by the great ones.
       const theirs = them.map(({ of }) => sent.splice(0, ['milky-way', 'triangulum'].includes(of) ? inFile : 1).map((m) => Array.from(motes.age.keys()).find((i) => motes.age[i] < 1e5 && m.from.distanceTo(new THREE.Vector3().fromArray(motes.from, 3 * i)) < 1e-4)!));
       expect(sent).toHaveLength(0);
       const there = them.map(() => Infinity);

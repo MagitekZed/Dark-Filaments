@@ -4,7 +4,7 @@
 // stars. Each opens from nothing.
 //
 // Inside its own outline the gas of each churns in slow eddies, at the 8 to 17 km/s measured in them: it would
-// cross the cloud in about two minutes.
+// cross the cloud in about two minutes at the pace of T5, and in T6 in a minute and a half (flow.ts).
 
 import * as THREE from 'three';
 import { IN_TURN } from './flowing';

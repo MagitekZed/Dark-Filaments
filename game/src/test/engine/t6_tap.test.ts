@@ -1,8 +1,7 @@
 // The motes of a tap in T6: the handful it throws from whatever it touches, and what the other galaxies send.
-// What is touched, and the light that ran between the galaxies before there were motes: t6_group.test.ts.
+// What is touched, and the faint wave that leaves it: t6_group.test.ts.
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pace } from '../../scene/components/flow';
 import { groupPrewarm, LocalGroup } from '../../scene/components/localGroup/createGroup';
 import { seeded } from '../../scene/components/seeded';
 import { CARDS, type Levels } from '../../scene/components/localGroup/groupLook';
@@ -11,7 +10,6 @@ import { lookFrom } from '../../scene/components/localGroup/onStage';
 import { dustAt } from '../../scene/components/localGroup/tapDust';
 import { whatIsTouched, type Lens, type Touched } from '../../scene/components/localGroup/tapFind';
 import { FLASH, handOf, wayAt, type Sent } from '../../scene/feedback/handful';
-import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import type { Place } from '../../scene/moves/moveState';
 import { rest } from '../../scene/moves/ways';
 
@@ -23,7 +21,7 @@ const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () 
 
 // Here the discs stand still, or a place would have moved on until it is tapped. How they carry the motes along:
 // t6_turning.test.ts.
-pace.t6 = 0;
+vi.mock('../../scene/components/flow', async (flow) => ({ ...(await flow<typeof import('../../scene/components/flow')>()), FASTER_IN_T6: 0 }));
 for (const _ of groupPrewarm());
 const group = new LocalGroup(), { tapping } = group, { motes } = tapping, world = group.world();
 
@@ -72,10 +70,7 @@ function stage(place: Place, levels: Levels, { width, height, finger } = PHONE, 
 const is = (...what: Array<Touched['what']>) => (t: Touched) => what.includes(t.what);
 
 beforeEach(() => { vi.spyOn(Math, 'random').mockImplementation(seeded(11)); });
-afterEach(() => {
-  vi.restoreAllMocks();
-  Object.assign(tapWishes[6], RECOMMENDED);
-});
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe('the handful in T6', () => {
   it('comes out from under the finger, whatever it touches, and nowhere without end', () => {
@@ -85,17 +80,39 @@ describe('the handful in T6', () => {
       for (const what of ['small', 'cloud', 'ours', 'pink', 'middle', 'star', 'dust', 'ring', 'arm', 'stranger', 'hydrogen', 'stream', 'gas'] as const) for (const [x, y] of t6.where(is(what), 3)) {
         const { own, away } = t6.tap(x, y);
         found.add(what);
-        expect(own, what).toHaveLength(15);
+        expect(own, what).toHaveLength(11);
         for (const m of own) {
-          expect(away(m.from), what).toBeLessThan(1.8 * hand);
-          expect(m.seconds, what).toBeLessThan(4.4);
+          expect(away(m.from), what).toBeLessThan(2.4 * hand);
+          expect(m.seconds, what).toBeLessThan(6.6);
           // Old stars collide with nothing.
           if (['small', 'middle', 'star'].includes(what)) expect([m.flash, m.star]).toEqual([0, 0]);
-          for (const t of [0.2, 0.6, 1]) expect(away(wayAt(m, t)), what).toBeLessThan(4 * hand);
+          for (const t of [0.3, 0.9, 1.5]) expect(away(wayAt(m, t)), what).toBeLessThan(6 * hand);
         }
       }
     }
     expect(found.size).toBe(13);
+  });
+
+  // They were 1.4 times as large before, and flew two thirds as far in two thirds of the time.
+  it('is as small, as far and as slow as the owner chose, and what the others send as quick', () => {
+    const t6 = stage('P1', BEFORE), hand = handOf(true, t6.width, t6.height), right = new THREE.Vector3().setFromMatrixColumn(t6.lens.camera.matrixWorld, 0), own: number[][] = [], others: number[] = [];
+    for (const at of t6.where(is('ring'), 24)) {
+      const { own: mine, theirs, away } = t6.tap(...at);
+      for (const m of mine) {
+        const [a, b] = [m.from, m.from.clone().add(right)].map(t6.pixel), hands = Math.hypot(a[0] - b[0], a[1] - b[1]) / hand;
+        own.push([m.size * hands, m.thrown.length() * hands, away(m.land) / hand, m.seconds]);
+      }
+      others.push(...theirs.map((m) => m.seconds));
+    }
+    const mean = (all: readonly number[]) => all.reduce((sum, n) => sum + n, 0) / all.length;
+    const [size, thrown, lands, seconds] = [0, 1, 2, 3].map((i) => mean(own.map((m) => m[i])));
+    expect(own.length).toBeGreaterThan(200);
+    expect(size).toBeCloseTo(0.051, 2);
+    expect(thrown).toBeCloseTo(1.62, 1);
+    expect(lands).toBeCloseTo(1.26, 1);
+    expect(seconds).toBeCloseTo(2.55, 1);
+    // They were a quarter slower.
+    expect(mean(others)).toBeCloseTo(1.85, 1);
   });
 
   it('lands beside the thumb where there is room for it', () => {
@@ -164,8 +181,8 @@ describe('the handful in T6', () => {
       const novae = tapping.drawn.mesh.parent!.children.find((o) => (o as THREE.Points).isPoints) as THREE.Points;
       const bright = () => Math.max(...(novae.geometry.getAttribute('aCol').array as Float32Array));
       expect(new Set(own.map((m) => m.land.toArray().join())).size).toBe(1);
-      expect(away(own[0].land)).toBeCloseTo(window.finger ? 0.45 * 82.4 : 0, -1);
-      t6.step(0.6);
+      expect(away(own[0].land)).toBeCloseTo(window.finger ? 0.675 * 82.4 : 0, -1);
+      t6.step(0.9);
       const before = bright();
       t6.step(0.2);
       expect(bright()).toBeGreaterThan(before + 0.5);
@@ -188,44 +205,28 @@ describe('the handful in T6', () => {
     expect(flared).toBeGreaterThan(30);
   });
 
-  it('drives what the sliders of the dev panel say, and gives back the old taps', () => {
-    const t6 = stage('P1', BEFORE), [[x, y]] = t6.where(is('ring'), 1), tapped = (wishes: Partial<typeof RECOMMENDED>) => {
-      Object.assign(tapWishes[6], RECOMMENDED, wishes);
-      const { own, theirs } = t6.tap(x, y);
-      t6.step(0.3);
-      const andromeda = tapping.ones.find(({ name }) => name === 'andromeda')!;
-      return { own: own.length, theirs: theirs.length, later: Math.max(0, ...theirs.map((m) => m.seconds)), front: Math.max(0, ...andromeda.fronts.map((f) => f?.peak ?? 0)) };
-    };
-    const now = tapped({});
-    expect(now).toMatchObject({ own: 15, theirs: 12, front: 0 });
-    expect(tapped({ many: 2 })).toMatchObject({ own: 30, theirs: 24 });
-    expect(tapped({ many: 0.3 })).toMatchObject({ own: 5, theirs: 12 });
-    // At their ends there is room for all of it, tap after tap.
-    Object.assign(tapWishes[6], RECOMMENDED, { many: 2, long: 2, others: 2 });
-    t6.clear();
+  it('has room for all of it, tap after tap', () => {
+    const t6 = stage('P1', BEFORE), [[x, y]] = t6.where(is('ring'), 1);
     for (let i = 0; i < 10; i++) {
       const before = motes.sent;
       tapping.touch(x, y, true, t6.lens);
-      expect(motes.sent - before).toBe(30 + 24);
+      expect(motes.sent - before).toBe(11 + 12);
       t6.step(1);
     }
-    expect(tapped({ others: 2 }).later).toBeGreaterThan(1.7 * now.later);
-    expect(tapped({ wave: 0.2 }).front).toBeCloseTo(0.6);
-    expect(tapped({ old: true })).toMatchObject({ own: 0, theirs: 0, front: 1 });
   });
 });
 
 describe('what the other galaxies send', () => {
-  it('is one mote more with each level of Local Group Coupling, and from the great ones three in file once Andromeda is ours', () => {
+  it('is one mote more with each level of Local Group Coupling, and from the great ones two in file once Andromeda is ours', () => {
     const [x, y] = stage('P1', BEFORE).where(is('ring'), 1)[0], many = Array.from({ length: 10 }, (_, level) => stage('P1', { 'Local Group Coupling': level }).tap(x, y).theirs.length);
     expect(many).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
     const t6 = stage('P2', EVERYTHING), at = t6.where(is('ring'), 1)[0];
-    expect(t6.tap(...at).theirs).toHaveLength(12 + 2 * 2);
+    expect(t6.tap(...at).theirs).toHaveLength(12 + 2);
     // Not again so soon after.
     t6.step(1.2);
     const before = motes.sent;
     tapping.touch(...at, true, t6.lens);
-    expect(motes.sent - before).toBe(15 + 12);
+    expect(motes.sent - before).toBe(11 + 12);
   });
 
   it('comes from its own galaxy, stays in the picture, never races, and lands beside the others', () => {
@@ -243,7 +244,7 @@ describe('what the other galaxies send', () => {
             parts += seen.length;
           }
           const fastest = Math.max(...seen.slice(1).map((p, k) => (Math.hypot(p[0] - seen[k][0], p[1] - seen[k][1]) * 80) / m.seconds));
-          expect(fastest).toBeLessThan(0.43 * Math.max(window.width, window.height));
+          expect(fastest).toBeLessThan(0.54 * Math.max(window.width, window.height));
           for (const o of theirs.slice(0, i)) expect(Math.hypot(...t6.pixel(o.land).map((p, k) => p - t6.pixel(m.land)[k]))).toBeGreaterThan(0.04 * hand);
         }
       }
@@ -266,25 +267,27 @@ describe('what the other galaxies send', () => {
       // 40 a second.
       for (let k = i % 3 ? 1 : 0; k > 0; k--) tapping.touch(...spots[taps++ % spots.length], true, t6.lens);
       t6.step(DT);
-      expect(motes.alive).toBeLessThanOrEqual(204);
+      expect(motes.alive).toBeLessThanOrEqual(226);
     }
     send.mockRestore();
     expect(theirs).toBeGreaterThan(9 * 12);
     expect(theirs).toBeLessThanOrEqual(11 * 13 + 4);
   });
 
-  it('lifts the touched place as it lands, but only once Andromeda is ours', () => {
+  it('lifts the touched place as it lands, as the wave has done before, but only once Andromeda is ours', () => {
     const again = (levels: Levels) => {
-      const t6 = stage('P2', levels), [at] = t6.where(is('ring'), 1), { theirs } = t6.tap(...at), first = Math.min(...theirs.map((m) => m.wait! + m.seconds)), { places } = tapping.ones.find(({ name }) => name === 'andromeda')!;
+      const t6 = stage('P2', levels), [at] = t6.where(is('ring'), 1), { theirs } = t6.tap(...at), lands = theirs.map((m) => m.wait! + m.seconds), first = Math.min(...lands), last = Math.max(...lands), { places } = tapping.ones.find(({ name }) => name === 'andromeda')!;
       const lifted = () => Math.max(...places.map((p) => p.again.value));
-      t6.step(first - 0.05);
+      t6.step(first);
       const before = lifted();
-      t6.step(FLASH + 0.6);
-      return { before, after: lifted() };
+      t6.step(last + FLASH - first);
+      return { before, after: lifted(), alone: 1.5 * Math.exp(-last) };
     };
-    expect(again({ 'Local Group Coupling': 9 })).toEqual({ before: 0, after: 0 });
+    expect(again({ 'Local Group Coupling': 9 })).toMatchObject({ before: 0, after: 0 });
     const ours = again({ 'Local Group Coupling': 9, Andromeda: 1 });
-    expect(ours.before).toBe(0);
+    expect(ours.before).toBeGreaterThan(0.3);
+    // By then what the wave has lifted would be gone.
+    expect(ours.alone).toBeLessThan(0.1);
     expect(ours.after).toBeGreaterThan(0.25);
   });
 
@@ -296,7 +299,8 @@ describe('what the other galaxies send', () => {
     const second = tapping.touch(...b, true, t6.lens);
     t6.step(1.2);
     expect(light(first.touched)).toBeGreaterThan(0.2);
-    expect(light(second)).toBe(0);
+    // That has only begun to answer its own wave.
+    expect(light(second)).toBeLessThan(0.1);
   });
 
   it('greets what is bought, with one mote from every other galaxy', () => {
@@ -310,7 +314,7 @@ describe('what the other galaxies send', () => {
 
   it('is only the light where they land with less movement, all of it soon', () => {
     const t6 = stage('P2', EVERYTHING, PHONE, true), [at] = t6.where(is('ring'), 1), { own, theirs, away } = t6.tap(...at);
-    expect([own.length, theirs.length]).toEqual([15, 16]);
+    expect([own.length, theirs.length]).toEqual([11, 14]);
     for (const m of [...own, ...theirs]) {
       expect(m.wait).toBeCloseTo(0);
       expect(m.seconds).toBeGreaterThanOrEqual(0.6);
@@ -318,7 +322,7 @@ describe('what the other galaxies send', () => {
     }
     // The hand's own stand where they are, beside the thumb.
     expect(own.every((m) => m.trail === 0 && wayAt(m, 0.8 * m.seconds).distanceTo(m.from) < 1e-3)).toBe(true);
-    expect(own.filter((m) => away(m.from) > 28).length).toBeGreaterThan(9);
+    expect(own.filter((m) => away(m.from) > 28).length).toBeGreaterThan(8);
     t6.step(DT);
     expect((tapping.drawn.mesh.material as THREE.ShaderMaterial).uniforms.uStill.value).toBe(1);
   });
@@ -336,7 +340,7 @@ describe('what the other galaxies send', () => {
 
   it('is nothing for a galaxy that is not ours, though that brightens', () => {
     const t6 = stage('P2', EVERYTHING), [at] = t6.where(is('stranger'), 1), { own, theirs } = t6.tap(...at);
-    expect([own.length, theirs.length]).toEqual([15, 0]);
+    expect([own.length, theirs.length]).toEqual([11, 0]);
     t6.step(2);
     expect(t6.every().some((m) => m.keepsColor)).toBe(false);
   });
@@ -349,7 +353,8 @@ describe('what the other galaxies send', () => {
       t6.step(0.1);
       for (const { great, all, fronts } of tapping.ones) if (great) {
         expect(all.value).toBe(0);
-        expect(fronts.every((f) => f === null)).toBe(true);
+        // But for the faint wave of the tap itself.
+        expect(fronts.every((f) => f === null || (f.own && f.peak <= 0.3))).toBe(true);
       }
       most = Math.max(most, ...tapping.ones.filter(({ great }) => !great).map(({ all }) => all.value));
     }

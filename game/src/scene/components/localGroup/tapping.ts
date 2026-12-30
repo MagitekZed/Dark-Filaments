@@ -1,6 +1,6 @@
 // localGroup/tapping.ts — the tap of T6, Gather: lights what is touched (tapFind.ts) and throws a handful of
 // motes from under the finger. Then the other galaxies answer, the nearest first: each lets a mote go, and
-// it falls to where one tapped. Once Andromeda is bought the great ones send three each, and the touched
+// it falls to where one tapped. Once Andromeda is bought the great ones send two each, and the touched
 // place shines again as they land. Which motes go where: tapSends.ts. How a touched place looks: tapLight.ts.
 //
 // However fast the taps, each galaxy has one amount of light for all of them, and the others answer at most
@@ -9,9 +9,8 @@
 // The motes are drawn in the scene's own frame, and the discs turn meanwhile. So each disc carries along what
 // lands in it, from the moment that sets out (carry).
 //
-// Before there were motes light ran through the galaxies and across the dark between them. While the owner
-// tries the new taps out the dev panel can still bring a part of it back, or all of it
-// (feedback/tapWishes.ts).
+// Besides, a faint wave of light leaves the touched place, a little way through its galaxy and into the dark.
+// (Before there were motes it ran ten times as far and was over three times as bright. The owner chose this: 2026-12-30.)
 //
 // Unit-tested in src/test/engine/t6_group.test.ts and t6_tap.test.ts.
 
@@ -20,10 +19,10 @@ import { Bucket, Handful, handOf, standing, type Sent } from '../../feedback/han
 import { createHandfulMesh } from '../../feedback/handfulMesh';
 import * as heard from '../../feedback/heard';
 import { between } from '../../feedback/mote';
-import { AT_MOST, tapWishes, timesAsMany } from '../../feedback/tapWishes';
 import type { Axes } from '../../feedback/throws';
 import { HELD, lit, slotFor, SPENT, stepLit, UnderFinger, type Lit } from '../../feedback/touch';
 import type { TapLight } from '../galaxy/tap';
+import { WAVES_MOST } from '../galaxy/tapShaders';
 import { EDGE } from './discPoints';
 import { DWARFS } from './dwarfs';
 import { CARDS, type Card, type Levels } from './groupLook';
@@ -31,7 +30,7 @@ import { put, val } from './paint';
 import type { Shared } from './shared';
 import { FROM_T5 } from './smallRounds';
 import { nameOf, toScene, whatIsTouched, type Large, type Lens, type TapWorld, type Touched } from './tapFind';
-import { FRONTS, GONE, PLACE, PLACES, SPOTS } from './tapLight';
+import { FRONTS, PLACE, PLACES, SPOTS } from './tapLight';
 import { createTapAir, createTapNovae } from './tapOwnLight';
 import { axesOf, gather, handful, HANDFUL, type Goal } from './tapSends';
 import { SEEN_PAST } from './veil';
@@ -42,24 +41,24 @@ const { smoothstep } = THREE.MathUtils;
 const RISES = 22, FADES = 0.85;
 /** Places closer together than this are one, whose light goes on: in a disc, and in the dark, in units. */
 const SAME_PLACE = 0.7, SAME_SPOT = 1.6;
-/** Seconds between two answers of the others, and before there were motes. */
-const GAP = 1, GAP_BEFORE = 0.4;
+/** Seconds between two answers of the others. */
+const GAP = 1;
 
 /** Room for so many motes at once, and how much of it a tap's own may fill: the rest is for those from the
  *  other galaxies. So many fly, and so many stars shine, at their full light. */
-const SLOTS = 204, OWN_SLOTS = 176, FULLY_LIT = { flying: 48, stars: 14 };
+const SLOTS = 226, OWN_SLOTS = 198, FULLY_LIT = { flying: 48, stars: 14 };
 /** So many motes a second can be thrown for as long as one likes: a little more than a full handful. */
-const REFILL = 18;
-/** Of the light a touched place had when there was nothing else to see, before the crossing and after it, when
- *  the eye stands close and the motes would be lost in it; and of a middle's. */
+const REFILL = 13.5;
+/** How bright a touched place is, before the crossing and after it, when the eye stands close and the motes would be
+ *  lost in it; and a middle. */
 const PLACE_LIGHT = { far: 0.8, near: 0.55 }, MIDDLE_LIGHT = 2 / 3;
 /** Where a mote sets out its galaxy shines a little: a great one there at its rim, a small one as a whole.
  *  And the touched place, with each that lands. */
 const SETS_OUT = { great: 0.5, small: 0.3, rim: 0.62 }, LANDS = 0.4;
 /** The gas under the finger: how far it is lit, of the shorter side of the window. */
-const AIR = { now: 0.2, before: 0.32 };
+const AIR = 0.2;
 /** After the crossing the great ones send so many in file, if nobody was answered within the last seconds. */
-const THREAD = { many: 3, after: 3 };
+const THREAD = { many: 2, after: 3 };
 /** With less movement: after how many seconds a star comes up. */
 const STANDS = [0.6, 1.2] as const;
 /** Seconds in which the motes fade if less movement is chosen while they fly. */
@@ -69,40 +68,35 @@ const IN_PLANE = 0.03;
 /** A mote behind one of the two great discs shines through it, weaker, as the small galaxies do. */
 const PAST = 'since < 0.0 ? 0.62 + 0.38 * seenPast(at) : 1.0';
 
-// ── the light there was before the motes ──
-/** Of its light, how much more than its share of the way it keeps, if a part of it is wanted. */
-const WAVE_LIGHT = 3;
-/** How far it goes across the dark. */
-const FARTHEST = 95;
-/** How far light has come after t seconds, as a t + b t²: through the touched galaxy, and across the dark.
- *  It starts calmly and gets faster, so that far away it crosses the picture no slower than near. */
+// ── the wave ──
+/** How bright it is, and in Triangulum and in ours, which are smaller. */
+const WAVE = 0.3, WAVE_IN_SMALLER = 0.225;
+/** How far it goes: through a great galaxy, through ours, and across the dark. What it reaches there answers. */
+const REACH = 2.1, REACH_OURS = 1.3, REACH_ACROSS = 9.5;
+/** How far it has come after t seconds, as a t + b t²: through the touched galaxy, and across the dark. */
 const OWN_WAY = [7, 2] as const, ACROSS = [7, 6] as const;
-/** How fast an answer runs through a great galaxy, and through ours. */
-const ANSWER = 10, ANSWER_OURS = 9;
+/** How fast an answer runs through all of a great galaxy, and through ours, and how far in ours. */
+const ANSWER = 10, ANSWER_OURS = 9, THROUGH_OURS = 17;
 /** A front in a great galaxy: soft before, longer behind. */
 const DEEP = [1.2, 2.0] as const;
 /** How strongly smooth light, young light and points answer a front. */
 const HOW = [0.06, 0.5, 1.9] as const;
-/** How far a tap's own front goes, and after how many units it has thinned out to half its light; and how
- *  far a front goes in ours. */
-const REACH = 21, THINS = 11, REACH_OURS = { own: 13, answer: 17 };
+/** After how many units a tap's own front would have thinned out to half its light. */
+const THINS = 11;
 /** How bright the answer of the great ones is, against a tap's own front. */
 const ANSWERS = 0.9;
-/** Fronts in one galaxy, fronts between them, touched places in them and between them: what all may have
- *  together. */
-const TOGETHER = { fronts: 1.0, gone: 1.0, places: 1.7, spots: 1.4 };
+/** Fronts in one galaxy, touched places in them and between them: what all may have together. */
+const TOGETHER = { fronts: 1.0, places: 1.7, spots: 1.4 };
 /** And all of it over the whole picture: the light of each times how much of the picture it runs through.
  *  So a galaxy that fills half the window never lights half the window. */
 const PICTURE = 0.15;
 /** Its middle, if that is touched, counts for so much of it. */
 const MIDDLE = 0.3;
-/** The second light at the touched place, when the answers are back: when (times the way to the farthest
- *  that answered), how bright, how softly. */
+/** The second light at the touched place, once Andromeda is ours: when (times the way to the farthest that the wave
+ *  reaches; at once if it reaches none), how bright, how softly. */
 const BACK = { after: 1.55, light: 1.5, up: 0.35, down: 1.0 };
 /** Seconds until a great one that was bought is nearly open. */
 const OPENS = 2.6;
-/** Ours answers with T5's own wave, so many times brighter. */
-const OURS_MORE = 2.3;
 /** The great ones answer first, then the Clouds, then the eight small ones. They answer before they are
  *  bought, too, as the pale spots they still are, so that every level is seen. */
 const IN_ORDER = ['andromeda', 'milky-way', 'triangulum', 'large-cloud', 'small-cloud', ...DWARFS.map((d) => d.name)];
@@ -139,8 +133,6 @@ interface Front {
   peak: number;
   /** Of a tap in this very galaxy, not of an answer. */
   own: boolean;
-  /** Of its full reach. */
-  far: number;
 }
 interface Place extends Lit {
   x: number;
@@ -165,13 +157,6 @@ interface One {
   /** Of its full light, what each front has; and how much of the window it covers. */
   share: number;
   covers: number;
-}
-interface Gone {
-  from: THREE.Vector3;
-  age: number;
-  peak: number;
-  /** Of its full reach. */
-  far: number;
 }
 interface Spot extends Lit {
   at: THREE.Vector3;
@@ -211,14 +196,15 @@ export class Tapping {
   private readonly places: Place[];
   private readonly spots: Spot[] = Array.from({ length: SPOTS }, () => ({ ...lit(), at: new THREE.Vector3(), age: 0, again: comesBack(), gas: true }));
   private readonly strangers: Lit[];
-  private readonly gone: Array<Gone | null> = Array.from({ length: GONE }, () => null);
+  /** The wave on its way across the dark. It is over before the next one leaves. */
+  private gone: { from: THREE.Vector3; age: number } | null = null;
   private readonly later: Array<{ at: number; go: (lens: Lens) => void }> = [];
   /** What the others will answer when it is time. */
   private waiting: ((lens: Lens) => void) | null = null;
   /** Where that will land. */
   private waitingAt = new THREE.Vector3();
   private readonly grounds: readonly Ground[];
-  readonly motes = new Handful(SLOTS * AT_MOST, FULLY_LIT);
+  readonly motes = new Handful(SLOTS, FULLY_LIT);
   private readonly bucket = new Bucket();
   /** The motes, as they are drawn. */
   readonly drawn;
@@ -233,7 +219,7 @@ export class Tapping {
   private clock = 0;
   private sinceLeft = Infinity;
   private sinceLook = Infinity;
-  private readonly shares = { gone: 1, places: 1, spots: 1, picture: 1 };
+  private readonly shares = { places: 1, spots: 1, picture: 1 };
 
   /** @param behind for the gas under the finger, drawn at that turn  @param before for what is in front of
    *  everything */
@@ -254,7 +240,6 @@ export class Tapping {
     });
     this.ones = [...world.large.map((l) => one(l.name, l.at, '', l)), ...world.small.map((s) => one(s.name, s.at, s.host))];
     this.places = this.ones.flatMap(({ places }) => places);
-    ours.uWaveMost.value = OURS_MORE;
   }
 
   own(levels: Levels): void {
@@ -262,31 +247,22 @@ export class Tapping {
   }
 
   touch(x: number, y: number, finger: boolean, lens: Lens): Touched {
-    const touched = whatIsTouched(this.world, lens, x, y, finger, this.levels), wishes = tapWishes[6], stranger = touched.what === 'stranger';
-    heard.touched(nameOf(touched, this.world), x / lens.width);
+    const { camera, width, height } = lens, touched = whatIsTouched(this.world, lens, x, y, finger, this.levels), stranger = touched.what === 'stranger', hand = handOf(finger, width, height);
+    heard.touched(nameOf(touched, this.world), x / width);
     if (stranger) this.strangers[touched.who].held = HELD;
-    let answered: (lens: Lens) => void;
-    if (wishes.old) {
-      if (stranger) return touched;
-      const place = this.lights(touched);
-      if (touched.what === 'star') this.flares(touched, touched.at);
-      answered = () => this.leaveAsBefore(touched, place);
-    } else {
-      const { camera, width, height } = lens, hand = handOf(finger, width, height);
-      const { motes, goal: found, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, window: { width, height }, wishes, many: this.bucket.take(this.handful), pale: this.pale(this.oneOf(touched)) });
-      for (const mote of motes) if (this.motes.alive < OWN_SLOTS * timesAsMany(wishes)) this.sends(mote);
-      // They are not ours: nobody answers them.
-      if (stranger) return touched;
-      const place = this.lights(touched);
-      if (nova) this.flares(touched, nova.at, this.still ? 0 : nova.wait);
-      const goal = { ...found, at: found.at.clone() };
-      this.waitingAt = goal.at;
-      answered = (then) => {
-        this.leave(touched, goal, hand, then);
-        if (wishes.wave > 0) this.leaveAsBefore(touched, place, wishes.wave);
-      };
-    }
-    if (this.sinceLeft >= this.gap) this.answered(answered, lens);
+    const { motes, goal: found, nova } = handful({ world: this.world, touched, under: new UnderFinger<never>(camera, width, height, x, y, finger), finger, eye: eyeOf(camera), hand, window: { width, height }, many: this.bucket.take(HANDFUL), pale: this.pale(this.oneOf(touched)) });
+    for (const mote of motes) if (this.motes.alive < OWN_SLOTS) this.sends(mote);
+    // They are not ours: nobody answers them.
+    if (stranger) return touched;
+    const place = this.lights(touched);
+    if (nova) this.flares(touched, nova.at, this.still ? 0 : nova.wait);
+    const goal = { ...found, at: found.at.clone() };
+    this.waitingAt = goal.at;
+    const answered = (then: Lens) => {
+      this.leave(touched, goal, hand, then);
+      this.wave(touched, place);
+    };
+    if (this.sinceLeft >= GAP) this.answered(answered, lens);
     else this.waiting = answered;
     return touched;
   }
@@ -299,23 +275,22 @@ export class Tapping {
     this.later.push({
       at: this.clock + (one.great ? OPENS : 0), go: (lens) => {
         const all = this.answering(one.at, one, true), { width, height } = lens;
-        if (tapWishes[6].old) this.send(one.at, 0.9, all);
-        else this.gathers(all, { at: one.at, plane: one.large ? axesOf(one.large, lens.camera.position) : eyeOf(lens.camera), around: [0, 0.35] }, 1, handOf(width < height, width, height), lens);
+        this.gathers(all, { at: one.at, plane: one.large ? axesOf(one.large, lens.camera.position) : eyeOf(lens.camera), around: [0, 0.35] }, 1, handOf(width < height, width, height), lens);
       },
     });
   }
 
   step(dt: number, lens: Lens): void {
-    const { still, motes, bucket } = this, wishes = tapWishes[6];
+    const { still, motes, bucket } = this;
     this.clock += dt;
     this.sinceLeft += dt;
     this.carry();
-    bucket.step(dt, REFILL * wishes.many, this.handful);
+    bucket.step(dt, REFILL, HANDFUL);
     motes.step(dt);
     this.stillness = this.stillness === null ? +still : THREE.MathUtils.clamp(this.stillness + (still ? dt : -dt) / STOPS, 0, 1);
-    this.drawn.show(this.stillness, wishes);
+    this.drawn.show(this.stillness);
     this.close += (+((this.levels.Andromeda ?? 0) > 0) - this.close) * Math.min(1, 2 * dt);
-    if (this.waiting && this.sinceLeft >= this.gap) this.answered(this.waiting, lens);
+    if (this.waiting && this.sinceLeft >= GAP) this.answered(this.waiting, lens);
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.clock) this.later.splice(i, 1)[0].go(lens);
     this.sinceLook += dt;
     if (this.sinceLook > 0.5) this.look(lens);
@@ -351,12 +326,6 @@ export class Tapping {
 
   // ── the motes ─────────────────────────────────────────────────────────────
 
-  private get handful(): number {
-    return Math.max(1, Math.round(HANDFUL * tapWishes[6].many));
-  }
-  private get gap(): number {
-    return tapWishes[6].old ? GAP_BEFORE : GAP;
-  }
   /** With less movement the hand's own stand around the finger, and then the stars come up, one after the other.
    *  Where the others send theirs from there is a light already (setsOut).
    *  Answers with the seconds until it is there, Infinity if there is no room for it. */
@@ -401,8 +370,8 @@ export class Tapping {
 
   /** Each of them lets motes go to that place, one after the other. It is heard as its first one lands. */
   private gathers(from: readonly One[], goal: Goal, inFile: number, hand: number, { camera, width, height }: Lens, lands?: () => void): void {
-    const wishes = tapWishes[6], under = new UnderFinger<never>(camera, width, height, 0, 0, false), every = (n: number) => Math.max(1, Math.round(n * wishes.many));
-    const all = gather(from.map((one) => ({ name: one.name, at: one.at, many: every(one.great ? inFile : 1), pale: this.pale(one) })), goal, { see: (p) => under.see(p), eye: eyeOf(camera), hand, window: { width, height }, wishes });
+    const under = new UnderFinger<never>(camera, width, height, 0, 0, false);
+    const all = gather(from.map((one) => ({ name: one.name, at: one.at, many: one.great ? inFile : 1, pale: this.pale(one) })), goal, { see: (p) => under.see(p), eye: eyeOf(camera), hand, window: { width, height } });
     const answers = all.map(({ name, wait, motes }, i) => {
       const after = Math.min(...motes.map((mote) => this.sends({ ...mote, onLand: lands })));
       this.later.push({ at: this.clock + (this.still ? 0 : wait), go: () => this.setsOut(from[i], goal.at) });
@@ -437,41 +406,43 @@ export class Tapping {
     return nearest(everyone || level >= CARDS['Local Group Coupling'] ? inTurn : inTurn.slice(0, 1 + level));
   }
 
-  /** Light runs through a great galaxy from there. */
-  private runThrough(one: One, x: number, z: number, own: boolean, peak: number, far = 1): void {
+  /** Light runs through a great galaxy from there. (More fronts than there is room for cannot be on their way.) */
+  private runThrough(one: One, x: number, z: number, own: boolean, peak: number): void {
     const free = one.fronts.indexOf(null);
-    if (free >= 0) one.fronts[free] = { x, z, age: 0, peak, own, far };
-    else one.all.hit(0.3 * peak);
+    if (free >= 0) one.fronts[free] = { x, z, age: 0, peak, own };
     one.since = 0;
   }
 
-  private answer(one: One, from: THREE.Vector3, much: number): void {
+  /** The wave has come to it. */
+  private answer(one: One, from: THREE.Vector3): void {
     const { large, great } = one;
-    if (!great || !large) return one.all.hit(much);
-    const bright = much * (large.drawn ? ANSWERS : 1);
+    if (!great || !large) return one.all.hit(WAVE);
+    const bright = WAVE * (large.drawn ? ANSWERS : 1);
     if (this.still) return one.all.hit(0.75 * bright);
     // Soon after another one it only shines on.
-    if (one.since < 0.9) return one.all.hit(0.32 * much);
+    if (one.since < 0.9) return one.all.hit(0.32 * WAVE);
     const rim = large.frame.worldToLocal(from.clone()).setY(0).setLength(EDGE * 0.92);
     this.runThrough(one, rim.x, rim.z, false, bright);
   }
 
-  /** Light leaves a place: across the dark, to those that answer, and perhaps back. */
-  private send(from: THREE.Vector3, much: number, to: readonly One[], place?: Touchable, reach = 1): void {
+  /** It leaves the touched place, through its galaxy and across the dark. With less movement it does not run: all
+   *  that answer the tap shine a little, together. */
+  private wave(touched: Touched, place: Touchable): void {
+    const one = this.oneOf(touched), { x, z } = touched, from = !one ? touched.at.clone() : one.great ? toScene(one.large!, x, z) : one.at, others = this.answering(from, one);
     if (this.still) {
-      for (const other of to) this.answer(other, from, much);
+      for (const other of others) this.answer(other, from);
       return;
     }
-    const free = this.gone.indexOf(null);
-    if (free >= 0) this.gone[free] = { from: from.clone(), age: 0, peak: much, far: reach };
+    if (one?.great) this.runThrough(one, x, z, true, one.name === 'andromeda' ? WAVE : WAVE_IN_SMALLER);
+    this.gone = { from, age: 0 };
     let farthest = 0;
-    for (const other of to) {
+    for (const other of others) {
       const far = other.at.distanceTo(from), rim = other.great ? 0.7 * other.large!.scale * EDGE : 0;
-      if (reach < 1 && far - rim > FARTHEST * reach) continue;
+      if (far - rim > REACH_ACROSS) continue;
       farthest = Math.max(farthest, far);
-      this.later.push({ at: this.clock + Math.max(0.35, secondsFor(far - rim)), go: () => this.answer(other, from, much) });
+      this.later.push({ at: this.clock + Math.max(0.35, secondsFor(far - rim)), go: () => this.answer(other, from) });
     }
-    if (place && to.length && (this.levels.Andromeda ?? 0) > 0) this.later.push({ at: this.clock + BACK.after * secondsFor(farthest), go: () => place.again.hit(BACK.light) });
+    if ((this.levels.Andromeda ?? 0) > 0) this.later.push({ at: this.clock + BACK.after * secondsFor(farthest), go: () => place.again.hit(BACK.light) });
   }
 
   // ── what is touched ───────────────────────────────────────────────────────
@@ -536,39 +507,25 @@ export class Tapping {
     const lands = into && there ? () => this.shinesAt(into, there, LANDS) : () => this.shinesAgain(touched);
     this.gathers(all, goal, ours && this.sinceLeft >= THREAD.after ? THREAD.many : 1, hand, lens, ours ? lands : undefined);
   }
-  /** Before there were motes light left the place. @param reach how much of it is wanted */
-  private leaveAsBefore(touched: Touched, place: Touchable, reach = 1): void {
-    const one = this.oneOf(touched), { x, z } = touched, light = reach < 1 ? Math.min(1, WAVE_LIGHT * reach) : 1;
-    if (one?.great && !this.still) this.runThrough(one, x, z, true, light * (one.name === 'andromeda' ? 1 : 0.75), reach);
-    const from = !one ? touched.at : one.great ? toScene(one.large!, x, z) : one.at;
-    this.send(from, light, this.answering(from, one), place, reach);
-  }
 
   // ── from one moment to the next ───────────────────────────────────────────
 
   /** The light on its way across the dark. Answers with how much of the picture it lights. */
   private stepBetween(dt: number): number {
-    const { uGoneFrom, uGoneLight } = this.shared, bright = this.gone.map((g, i) => {
-      if (!g) return 0;
-      g.age += dt;
-      const far = ACROSS[0] * g.age + ACROSS[1] * g.age ** 2;
-      if (far > FARTHEST * g.far) {
-        this.gone[i] = null;
-        return 0;
-      }
-      uGoneFrom.value[i].set(g.from.x, g.from.y, g.from.z, far);
-      return g.peak * smoothstep(far, 1.5, 9) * (1 - smoothstep(far, 45 * g.far, 92 * g.far));
-    });
-    const sum = bright.reduce((a, b) => a + b, 0), { shares } = this;
-    shares.gone = share(shares.gone, sum, TOGETHER.gone, dt);
-    bright.forEach((b, i) => { uGoneLight.value[i] = b * shares.gone * shares.picture; });
-    return 0.12 * sum * shares.gone;
+    const { uGoneFrom, uGoneLight } = this.shared, { gone } = this;
+    uGoneLight.value = 0;
+    if (!gone) return 0;
+    gone.age += dt;
+    const { from: { x, y, z }, age } = gone, far = ACROSS[0] * age + ACROSS[1] * age ** 2, light = WAVE * smoothstep(far, 1.5, 9) * (1 - smoothstep(far, 4.5, 9.2));
+    if (far > REACH_ACROSS) this.gone = null;
+    uGoneFrom.value.set(x, y, z, far);
+    uGoneLight.value = light * this.shares.picture;
+    return 0.12 * light;
   }
 
-  /** Of the light touched places had before there were motes. */
-  private get strength(): { place: number; middle: number } {
-    const { old, bright } = tapWishes[6];
-    return old ? { place: 1, middle: 1 } : { place: THREE.MathUtils.lerp(PLACE_LIGHT.far, PLACE_LIGHT.near, this.close) * bright, middle: Math.min(1, MIDDLE_LIGHT * bright) };
+  /** How bright a touched place is. */
+  private get placeLight(): number {
+    return THREE.MathUtils.lerp(PLACE_LIGHT.far, PLACE_LIGHT.near, this.close);
   }
 
   private showSmall(which: number, one: One): void {
@@ -580,12 +537,11 @@ export class Tapping {
   /** Moves the fronts in a large one on, and tells its shaders. Answers with how much of the picture it
    *  lights. */
   private stepLarge(one: One, { drawn, scale }: Large, dt: number): number {
-    const { place, middle } = this.strength;
     const fronts = one.fronts.map((n, i) => {
       if (!n) return null;
       n.age += dt;
       const far = n.own ? OWN_WAY[0] * n.age + OWN_WAY[1] * n.age ** 2 : (drawn ? ANSWER : ANSWER_OURS) * n.age;
-      const reach = n.far * (drawn ? (n.own ? REACH : 2 * scale * EDGE + 4) : n.own ? REACH_OURS.own : REACH_OURS.answer);
+      const reach = n.own ? (drawn ? REACH : REACH_OURS) : drawn ? 2 * scale * EDGE + 4 : THROUGH_OURS;
       if (far >= reach) {
         one.fronts[i] = null;
         return null;
@@ -601,30 +557,32 @@ export class Tapping {
       const { picture } = this.shares, { uTapOn, uTapAll, uTapHow, uTapDeep, uTapFront, uTapPlace } = drawn.tap;
       uTapOn.value = on ? 1 : 0;
       uTapAll.value = Math.max(one.all.value * (one.covers ? picture : 1), one.great ? 0 : 1.5 * one.core.value);
-      uTapHow.value.set(...HOW, one.core.value * middle);
+      uTapHow.value.set(...HOW, one.core.value * MIDDLE_LIGHT);
       uTapDeep.value.set(DEEP[0] / scale, DEEP[1] / scale);
       uTapFront.value.forEach((v, i) => {
         const f = fronts[i];
         if (f) v.set(f.x, f.z, f.far / scale, f.light * one.share * picture);
         else v.w = 0;
       });
-      uTapPlace.value.forEach((v, i) => v.set(one.places[i].x, one.places[i].z, place * shines(one.places[i], this.shares.places), one.places[i].what));
+      uTapPlace.value.forEach((v, i) => v.set(one.places[i].x, one.places[i].z, this.placeLight * shines(one.places[i], this.shares.places), one.places[i].what));
     } else if (on) this.showOurs(one, fronts);
+    else for (const wave of this.ours.uWave.value as THREE.Vector4[]) wave.w = 0;
     return one.covers * (0.5 * one.all.value + MIDDLE * one.core.value + one.share * through);
   }
 
-  /** Ours has T5's own waves and places (galaxy/tap.ts). While nothing answers, that has them. */
+  /** Ours has the places of T5's own taps (galaxy/tap.ts), which has them while nothing answers here. Waves run through
+   *  it only in T6. */
   private showOurs(one: One, fronts: ReadonlyArray<{ x: number; z: number; far: number; light: number } | null>): void {
     const { uWave, uWaveFront, uPlace, uAnswers } = this.ours, waves = uWave.value as THREE.Vector4[], { still } = this;
-    uWaveFront.value.set(still ? 7 : 1.2, still ? 7 : 4.5, 0);
+    uWaveFront.value.set(still ? 7 : 1.2, still ? 7 : 4.5);
     waves.forEach((v, i) => {
       const f = fronts[i];
       // All of it at once is one wide wave around its middle.
-      if (i === waves.length - 1 && one.all.value > 0) v.set(0, 0, still ? 3 : 4.6, OURS_MORE * 0.8 * one.all.value);
-      else if (f) v.set(f.x, f.z, f.far, OURS_MORE * f.light * one.share);
+      if (i === waves.length - 1 && one.all.value > 0) v.set(0, 0, still ? 3 : 4.6, WAVES_MOST * 0.8 * one.all.value);
+      else if (f) v.set(f.x, f.z, f.far, WAVES_MOST * f.light * one.share);
       else v.w = 0;
     });
-    (uPlace.value as THREE.Vector4[]).forEach((v, i) => v.set(one.places[i].x, one.places[i].z, this.strength.place * shines(one.places[i], this.shares.places), PLACE.young));
+    (uPlace.value as THREE.Vector4[]).forEach((v, i) => v.set(one.places[i].x, one.places[i].z, this.placeLight * shines(one.places[i], this.shares.places), PLACE.young));
     uAnswers.value = 1;
   }
 
@@ -637,9 +595,9 @@ export class Tapping {
     }
     shares.spots = share(shares.spots, spots.reduce((sum, s) => sum + s.value, 0), TOGETHER.spots, dt);
     spots.forEach((s, i) => {
-      const k = this.strength.place * shines(s, shares.spots);
+      const k = this.placeLight * shines(s, shares.spots);
       this.shared.uSpot.value[i].set(s.at.x, s.at.y, s.at.z, k);
-      this.air.show(i, s.gas ? k : 0, s.age, still, lens, tapWishes[6].old ? AIR.before : AIR.now);
+      this.air.show(i, s.gas ? k : 0, s.age, still, lens, AIR);
     });
   }
 

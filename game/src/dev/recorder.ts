@@ -3,8 +3,6 @@
 // closed. Dev-only.
 
 import { DEFAULT_PARAMS, type EngineSnapshot, type EngineState } from '../engine';
-import { pace } from '../scene/components/flow';
-import { RECOMMENDED, tapWishes } from '../scene/feedback/tapWishes';
 import { useFlight } from '../scene/flight/flightState';
 import { LASTS } from '../scene/moves/moveState';
 import { ARRIVE, CROSS } from '../scene/moves/ways';
@@ -85,12 +83,6 @@ function write(key: string, kept: Kept): void {
 function present(): Kept['present'] {
   const { snapshot, narrator, plainTaps } = storeApi.getState(), { mass, mps, mpc, aps, hand, consolidation, consolidationThreshold } = snapshot!;
   const settings: string[] = [];
-  for (const tier of [5, 6] as const) {
-    const other = Object.entries(tapWishes[tier]).filter(([of, wish]) => wish !== RECOMMENDED[of as keyof typeof RECOMMENDED]);
-    if (other.length) settings.push(`Taps T${tier} ${other.map(([of, wish]) => (wish === true ? of : `${of} ${Math.round(+wish * 100)} %`)).join(' ')}`);
-    const now = pace[`t${tier}`];
-    if (now !== 1) settings.push(`Motion T${tier} ${Math.round(now * 100)} %`);
-  }
   if (plainTaps) settings.push('Taps T1 to T4 old');
   const { seconds } = useFlight.getState(), usual = useFlight.getInitialState().seconds;
   if (seconds.in !== usual.in || seconds.there !== usual.there || seconds.out !== usual.out) settings.push(`Flight ${seconds.in} ${seconds.there} ${seconds.out}`);

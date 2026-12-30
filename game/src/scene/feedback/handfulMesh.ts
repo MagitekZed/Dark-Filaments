@@ -8,7 +8,6 @@
 import * as THREE from 'three';
 import { motesFragment } from '../components/arm/armTapShaders';
 import { FLASH, type Handful } from './handful';
-import type { Wishes } from './tapWishes';
 
 const f = (x: number) => x.toFixed(4);
 
@@ -29,7 +28,7 @@ const vertex = (glsl: string, light: string) => /* glsl */ `
 attribute vec3 aFrom, aThrown, aDrift, aLand;
 attribute vec4 aSlide, aLook, aTime, aKind; // as in handful.ts
 attribute float aAge;
-uniform float uHalfH, uDensity, uStill, uBright, uLargest;
+uniform float uHalfH, uDensity, uStill;
 uniform vec3 uShares; // flying, stars, flashes
 varying vec3 vC;
 varying vec4 vAt;
@@ -62,12 +61,12 @@ void main() {
   float tail = aKind.w * mix(${f(TAIL.thrown)}, 1.0, smoothstep(${f(TAIL.falls[0])}, ${f(TAIL.falls[1])}, aAge / aTime.x)) * (1.0 - uStill);
   vec4 a = projectionMatrix * modelViewMatrix * vec4(wayAt(max(0.0, aAge - tail)), 1.0), b = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
   if (min(a.w, b.w) < 0.5) return;
-  float wanted = aLook.w * (since < 0.0 ? 1.0 : 0.8 + 1.4 * flash) * projectionMatrix[1][1] * uHalfH / b.w, radius = clamp(wanted, 1.5, uLargest * uDensity);
+  float wanted = aLook.w * (since < 0.0 ? 1.0 : 0.8 + 1.4 * flash) * projectionMatrix[1][1] * uHalfH / b.w, radius = clamp(wanted, 1.5, ${f(LARGEST)} * uDensity);
   vec2 px = vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0) * uHalfH, head = b.xy / b.w * px, along = head - a.xy / a.w * px;
   float len = length(along);
   along = len > 0.01 ? along / len : vec2(1.0, 0.0);
   len = min(len, ${f(LONGEST_TAIL)} * radius);
-  vHeart = shine * uBright * min(1.0, wanted / radius);
+  vHeart = shine * min(1.0, wanted / radius);
   vC = color * vHeart;
   vAt = vec4(mix(-radius, len + radius, position.x), position.y * radius, len, radius);
   gl_Position = vec4((head + along * (vAt.x - len) + vec2(-along.y, along.x) * vAt.y) / px, 0.0, 1.0);
@@ -75,9 +74,8 @@ void main() {
 
 export interface HandfulMesh {
   mesh: THREE.Mesh;
-  /** @param still 0 to 1: how much of the movement is left out
-   *  @param wishes of the light and the size they have by themselves */
-  show(still: number, wishes: Pick<Wishes, 'bright' | 'large'>): void;
+  /** @param still 0 to 1: how much of the movement is left out */
+  show(still: number): void;
   dispose(): void;
 }
 
@@ -95,9 +93,9 @@ export function createHandfulMesh(pool: Handful, uniforms: Record<'uHalfH' | 'uD
   };
   const fixed = [each('aFrom', pool.from), each('aThrown', pool.thrown), each('aDrift', pool.drift), each('aLand', pool.land), each('aSlide', pool.slide), each('aLook', pool.look), each('aTime', pool.time), each('aKind', pool.kind)];
   const age = each('aAge', pool.age);
-  const uShares = { value: new THREE.Vector3(1, 1, 1) }, uStill = { value: 0 }, uBright = { value: 1 }, uLargest = { value: LARGEST };
+  const uShares = { value: new THREE.Vector3(1, 1, 1) }, uStill = { value: 0 };
   const material = new THREE.ShaderMaterial({
-    vertexShader: vertex(glsl, light), fragmentShader: motesFragment('vHeart', 'varying float vHeart;'), uniforms: { ...uniforms, uShares, uStill, uBright, uLargest },
+    vertexShader: vertex(glsl, light), fragmentShader: motesFragment('vHeart', 'varying float vHeart;'), uniforms: { ...uniforms, uShares, uStill },
     transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     // It adds its light and hides some of what is behind it, as T4's do.
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
@@ -109,11 +107,9 @@ export function createHandfulMesh(pool: Handful, uniforms: Record<'uHalfH' | 'uD
   let shown = 0;
   return {
     mesh,
-    show(still, { bright, large }) {
+    show(still) {
       uShares.value.set(pool.share.flying, pool.share.star, pool.share.flash);
       uStill.value = still;
-      uBright.value = bright;
-      uLargest.value = LARGEST * Math.max(1, large);
       if (shown !== pool.sent) for (const a of fixed) a.needsUpdate = true;
       if (shown !== pool.sent || pool.alive > 0) age.needsUpdate = true;
       shown = pool.sent;

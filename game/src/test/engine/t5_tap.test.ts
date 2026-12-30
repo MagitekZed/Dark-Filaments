@@ -1,5 +1,4 @@
-// T5: what a tap touches, how that answers, and the motes it throws. The wave it sent through the disc before
-// there were motes is still there for the dev panel.
+// T5: what a tap touches, how that answers, and the motes it throws.
 import * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { globularAt, inGalaxy, SGR_B2 } from '../../scene/components/arm/armMath';
@@ -11,10 +10,8 @@ import { satelliteAt, SATELLITES } from '../../scene/components/galaxy/satellite
 import { fullHandful, motesOf, type Throw } from '../../scene/components/galaxy/tapSends';
 import { T5Shown, TOP } from '../../scene/components/galaxy/t5Look';
 import { acrossArm, armAt, DiscAnswers, dustAcross, whatIsTouched, type Touch, type Touchable } from '../../scene/components/galaxy/tapTouches';
-import { carried, DiscWaves } from '../../scene/components/galaxy/tapWaves';
 import { seeded } from '../../scene/components/seeded';
 import { wayAt, type Sent } from '../../scene/feedback/handful';
-import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import { restOfT5 } from '../../scene/moves/ways';
 import { GALAXY_SPIN_RATE, GALAXY_VIEW_TILT, sceneParamsForTier } from '../../scene/sceneParams';
 
@@ -85,10 +82,10 @@ it('armAt goes along the arm that passes a place, and is null between them', () 
 });
 
 describe('DiscAnswers', () => {
-  const run = (answers: DiscAnswers, seconds: number, each?: () => void, still = false) => {
+  const run = (answers: DiscAnswers, seconds: number, each?: () => void) => {
     for (let t = 0; t < seconds; t += DT) {
       each?.();
-      answers.step(DT, 1, () => 0, still);
+      answers.step(DT);
     }
   };
 
@@ -96,7 +93,7 @@ describe('DiscAnswers', () => {
     const answers = new DiscAnswers();
     answers.answer({ what: 'arm' }, new THREE.Vector3(3, 0, 1));
     run(answers, 0.1);
-    expect(answers.places[0].z).toBeGreaterThan(0.7);
+    expect(answers.places[0].z).toBeGreaterThan(0.6);
     run(answers, 8);
     expect(answers.places.every((p) => p.z === 0)).toBe(true);
   });
@@ -107,7 +104,7 @@ describe('DiscAnswers', () => {
       const answers = new DiscAnswers();
       answers.answer(touch, new THREE.Vector3(place.x, 0, place.z));
       run(answers, 0.1);
-      expect(answers.places[0].z).toBeGreaterThan(0.7);
+      expect(answers.places[0].z).toBeGreaterThan(0.6);
       expect(answers.places[0].w).toBe(kind);
     }
   });
@@ -116,11 +113,11 @@ describe('DiscAnswers', () => {
     const answers = new DiscAnswers();
     let most = 0;
     run(answers, 3, () => {
-      answers.answerAsBefore({ what: 'arm' }, new THREE.Vector3(3, 0, 1));
-      answers.answerAsBefore({ what: 'bar' }, new THREE.Vector3(Math.cos(BAR_ANGLE), 0, Math.sin(BAR_ANGLE)));
+      answers.answer({ what: 'arm' }, new THREE.Vector3(3, 0, 1));
+      answers.answer({ what: 'center' }, new THREE.Vector3());
       most = Math.max(most, ...answers.places.map((p) => p.z), ...answers.blobs);
     });
-    expect(most).toBeLessThanOrEqual(1);
+    expect(most).toBeLessThanOrEqual(0.7);
     expect(answers.places.filter((p) => p.z > 0)).toHaveLength(1);
   });
 
@@ -136,7 +133,7 @@ describe('DiscAnswers', () => {
     const answers = new DiscAnswers();
     answers.answer({ what: 'bar' }, new THREE.Vector3(1.5 * Math.cos(BAR_ANGLE), 0, 1.5 * Math.sin(BAR_ANGLE)));
     run(answers, 0.12);
-    expect(answers.places[0].z).toBeGreaterThan(0.7);
+    expect(answers.places[0].z).toBeGreaterThan(0.6);
     expect(answers.ring.value).toBe(0);
   });
 
@@ -151,88 +148,6 @@ describe('DiscAnswers', () => {
     expect(answers.ring.value).toBeLessThanOrEqual(1);
     run(answers, 8);
     expect(answers.ring.value).toBeLessThan(0.01);
-  });
-
-  it('before the motes: sends light along the bar to the middle, where the ring lights; with less movement it stays', () => {
-    const tip = new THREE.Vector3(1.8 * Math.cos(BAR_ANGLE), 0, 1.8 * Math.sin(BAR_ANGLE)), brightest = (a: DiscAnswers) => a.blobs.indexOf(Math.max(...a.blobs));
-    for (const still of [false, true]) {
-      const answers = new DiscAnswers();
-      answers.answerAsBefore({ what: 'bar' }, tip);
-      run(answers, 0.12, undefined, still);
-      const outer = brightest(answers);
-      expect(answers.ring.value).toBe(0);
-      run(answers, 0.45, undefined, still);
-      if (still) expect(brightest(answers)).toBe(outer);
-      else expect(brightest(answers)).toBeLessThan(outer);
-      run(answers, 0.4, undefined, still);
-      expect(answers.ring.value).toBeGreaterThan(0.5);
-    }
-  });
-});
-
-describe('DiscWaves, the light from before the motes', () => {
-  const made = () => {
-    const out = Array.from({ length: 4 }, () => new THREE.Vector4());
-    return { out, waves: new DiscWaves(out) };
-  };
-
-  it('Galactic Coupling carries a wave farther and keeps it brighter, up to beyond the rim', () => {
-    const levels = [0, 1, 10, TOP.gas].map(carried);
-    for (let i = 1; i < levels.length; i++) {
-      expect(levels[i].reach).toBeGreaterThan(levels[i - 1].reach + 0.8);
-      expect(levels[i].keeps).toBeGreaterThan(levels[i - 1].keeps);
-    }
-    expect(levels[3].reach).toBeGreaterThan(9);
-    expect([levels[1].second, levels[2].second > 0]).toEqual([0, true]);
-  });
-
-  it('comes up softly, runs out and is gone; none is cut off, however fast the taps', () => {
-    for (const level of [0, 10, TOP.gas]) {
-      const { out, waves } = made();
-      const last = out.map(() => 0);
-      let drop = 0, rise = 0, together = 0;
-      for (let i = 0; i < 1200; i++) {
-        if (i % 2 === 0) waves.tap(Math.sin(i), Math.cos(i));
-        waves.step(DT, level, false);
-        out.forEach((o, k) => {
-          drop = Math.max(drop, last[k] - o.w);
-          rise = Math.max(rise, o.w - last[k]);
-          last[k] = o.w;
-        });
-        together = Math.max(together, out.reduce((sum, o) => sum + o.w, 0));
-      }
-      expect(rise).toBeLessThan(0.16);
-      expect(drop).toBeLessThan(0.1);
-      expect(together).toBeLessThan(1.5);
-      for (let i = 0; i < 180; i++) waves.step(DT, level, false);
-      expect(waves.lit).toBe(false);
-    }
-  });
-
-  it('lights no place more than three times a second', () => {
-    const { out, waves } = made();
-    let passes = 0;
-    for (let i = 0; i < 600; i++) {
-      waves.tap(0, 0);
-      const before = out.map((o) => o.z);
-      waves.step(DT, TOP.gas, false);
-      out.forEach((o, k) => { if (before[k] < 3 && o.z >= 3) passes++; });
-    }
-    expect(passes / 10).toBeLessThan(3);
-  });
-
-  it('with less movement no front runs: the place lights up, stays lit while tapped, and dims', () => {
-    const { out, waves } = made();
-    waves.step(DT, 5, true);
-    waves.tap(2, 1);
-    for (let i = 0; i < 120; i++) {
-      if (i % 20 === 0) waves.tap(2, 1);
-      waves.step(DT, 5, true);
-      expect(out.every((o) => o.z === 0)).toBe(true);
-    }
-    expect(waves.at(2, 1)).toBeGreaterThan(0.7);
-    for (let i = 0; i < 400; i++) waves.step(DT, 5, true);
-    expect(waves.lit).toBe(false);
   });
 });
 
@@ -274,29 +189,38 @@ describe('a tap in T5', () => {
     };
   };
   beforeEach(() => { vi.spyOn(Math, 'random').mockImplementation(seeded(11)); });
-  afterEach(() => {
-    vi.restoreAllMocks();
-    Object.assign(tapWishes[5], RECOMMENDED);
-  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  /** A finger on an arm, in a window without edges, and 30 pixels to a unit all over it. */
+  const [x, y, z] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)], from = new THREE.Vector3(3, 0, 1);
+  const thrown: Omit<Throw, 'what'> = {
+    from, goal: new THREE.Vector3(3, 1, 1), long: x, arm: 0, eye: [x, y, z], hand: 82, window: { width: 1e6, height: 1e6 }, many: 12, power: { full: 0.5, born: 1, hot: true, hole: true }, onRing: () => {},
+    see: (p) => ({ sx: 5e5 + 30 * p.x, sy: 5e5 - 30 * p.y, away: 30 * p.distanceTo(from), unit: 30 }),
+  };
 
   it('throws a handful from whatever it touches: from under the finger, and nowhere without end', () => {
-    const [x, y, z] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)], from = new THREE.Vector3(3, 0, 1);
-    const thrown: Omit<Throw, 'what'> = {
-      from, goal: new THREE.Vector3(3, 1, 1), long: x, arm: 0, eye: [x, y, z], hand: 82, window: { width: 1e6, height: 1e6 }, many: 12, power: { full: 0.5, born: 1, hot: true, hole: true }, wishes: RECOMMENDED, onRing: () => {},
-      see: (p) => ({ sx: 5e5 + 30 * p.x, sy: 5e5 - 30 * p.y, away: 30 * p.distanceTo(from), unit: 30 }),
-    };
     for (const what of ['arm', 'region', 'dust', 'disc', 'bar', 'center', 'sgrB2', 'small', 'torn', 'bubble', 'sky'] as const) {
       const all = motesOf({ ...thrown, what });
       // Out of the hot halo come some only over the disc.
       expect(all, what).toHaveLength(['arm', 'region', 'dust', 'disc'].includes(what) ? 12 : 10);
       for (const m of all) {
-        expect(m.from.distanceTo(from), what).toBeLessThan((1.5 * 82) / 30);
+        expect(m.from.distanceTo(from), what).toBeLessThan((1.95 * 82) / 30);
         for (const t of [0.1, 0.5, 1, 3]) expect(wayAt(m, t).distanceTo(from), what).toBeLessThan(9);
-        expect(m.seconds).toBeLessThan(3.3);
+        expect(m.seconds).toBeLessThan(5.6);
         // Old stars collide with nothing, and what falls to the black hole is not seen to arrive.
         if (['center', 'small', 'torn', 'bubble'].includes(what)) expect([m.flash, m.star]).toEqual([0, 0]);
       }
     }
+  });
+
+  // They were 1.7 times as large before, flew a quarter less far, and took three fifths of the time.
+  it('throws them as small, as far and as slowly as the owner chose', () => {
+    const all = motesOf({ ...thrown, what: 'arm', many: 400, power: { full: 0, born: 1, hot: false, hole: true } }), hand = 82 / 30;
+    const mean = (of: (m: Sent) => number) => all.reduce((sum, m) => sum + of(m), 0) / all.length;
+    expect(mean((m) => m.size / hand)).toBeCloseTo(0.039, 2);
+    expect(mean((m) => m.thrown.length() / hand)).toBeCloseTo(1.35, 1);
+    expect(mean((m) => m.land.distanceTo(from) / hand)).toBeCloseTo(0.75, 1);
+    expect(mean((m) => m.seconds)).toBeCloseTo(2.47, 1);
   });
 
   it('lands beside the thumb, at the near side of the disc and at its end, with and without Galactic Coupling', () => {
@@ -376,13 +300,13 @@ describe('a tap in T5', () => {
     t5.tap(110, 790);
     expect(t5.motes.sent).toBe(15);
     let first = Infinity;
-    for (let t = DT; t < 4; t += DT) {
+    for (let t = DT; t < 6; t += DT) {
       t5.step(DT);
       if (t5.motes.age.some((age, i) => age < 100 && age >= t5.motes.time[4 * i])) first = Math.min(first, t);
       expect(t5.parts.light.uniforms.uAnswers.value).toBe(0);
     }
-    expect(first).toBeGreaterThan(1.5);
-    expect(first).toBeLessThan(2.8);
+    expect(first).toBeGreaterThan(2.5);
+    expect(first).toBeLessThan(4.8);
     // They come down at the rim.
     for (const [x, y] of t5.landings()) expect(Math.hypot(x - 110, y - 790)).toBeGreaterThan(80);
     t5.parts.dispose();
@@ -404,9 +328,9 @@ describe('a tap in T5', () => {
   it('sends gas down the bar, and the ring lights as it arrives', () => {
     const t5 = stage({}), { ring } = t5.parts.light.answers;
     t5.tap(...t5.pixel(t5.inScene({ x: 1.3 * Math.cos(BAR_ANGLE), y: 0, z: 1.3 * Math.sin(BAR_ANGLE) })));
-    t5.step(1);
+    t5.step(1.7);
     expect(ring.value).toBe(0);
-    t5.step(0.9);
+    t5.step(1.5);
     expect(ring.value).toBeGreaterThan(0.4);
     t5.parts.dispose();
   });
@@ -436,27 +360,15 @@ describe('a tap in T5', () => {
     for (const { parts } of [here, there]) parts.dispose();
   });
 
-  it('sends no wave, but for as much of one as the dev panel asks for', () => {
-    const at = mainArmPoint(0, 4.4, 1.2, 0), brightest = (wishes: Partial<typeof RECOMMENDED>) => {
-      Object.assign(tapWishes[5], RECOMMENDED, wishes);
-      const t5 = stage(EVERYTHING, { window: WIDE });
-      t5.tap(...t5.pixel(t5.inScene(at)));
-      t5.step(0.25);
-      const { uWave } = t5.parts.light.uniforms, hot = t5.parts.all.find((p) => p.object.name === 'hot-coronal-halo')!.touch!.lit, now = { wave: uWave.value[0].w as number, sent: t5.motes.sent, hot: 0 };
-      t5.step(1.2);
-      now.hot = hot.value[0];
-      t5.step(9);
-      expect(t5.parts.light.uniforms.uAnswers.value).toBe(0);
-      t5.parts.dispose();
-      return now;
-    };
-    expect(brightest({})).toEqual({ wave: 0, sent: 18, hot: 0 });
-    const some = brightest({ wave: 0.3 }), old = brightest({ old: true });
-    expect(some.wave).toBeGreaterThan(0.02);
-    expect(some.hot).toBeLessThan(old.hot);
-    expect(old.wave).toBeGreaterThan(0.6);
-    // The taps from before the motes, untouched.
-    expect(old.sent).toBe(0);
-    expect(old.hot).toBeGreaterThan(0.2);
+  it('sends no wave through the disc: that is for T6 alone', () => {
+    const t5 = stage(EVERYTHING), { uWave, uAnswers } = t5.parts.light.uniforms;
+    t5.tap(...t5.pixel(t5.inScene(mainArmPoint(0, 4.4, 1.2, 0))));
+    for (let i = 0; i < 20; i++) {
+      t5.step(0.1);
+      expect((uWave.value as THREE.Vector4[]).every(({ w }) => w === 0)).toBe(true);
+    }
+    t5.step(9);
+    expect(uAnswers.value).toBe(0);
+    t5.parts.dispose();
   });
 });

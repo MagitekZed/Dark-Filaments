@@ -6,6 +6,8 @@
 // drop, and that falls to the nearest great galaxy. What another galaxy sends sets out at the edge of the
 // gas around it, not among its stars, and comes in the color of its home.
 //
+// How many they are, how large, how far they fly and how long: the owner has tried it out and chosen it (2026-12-30).
+//
 // Unit-tested in src/test/engine/t6_tap.test.ts.
 
 import { Vector3 } from 'three';
@@ -13,7 +15,7 @@ import { wayAt, type Sent } from '../../feedback/handful';
 import { between, type Rgb } from '../../feedback/mote';
 import {
   acrossThePicture, beside, circling, drawnOut, FAINT, FALLS_FAR, flung, fromAround, landing, many, mote, NEWBORN, OLD_STAR, outAndBack, REDDENED, ROUND, spread,
-  type Axes, type Back, type Curve, type Hand, type Span,
+  type Axes, type Back, type Curve, type Hand, type Look, type Span,
 } from '../../feedback/throws';
 import { least, type UnderFinger } from '../../feedback/touch';
 import { EDGE } from './discPoints';
@@ -22,7 +24,7 @@ import { dustAt } from './tapDust';
 import { RING, toScene, type Large, type TapWorld, type Touched } from './tapFind';
 
 /** One tap, as tapping.ts found it. */
-export interface Tap extends Pick<Hand, 'eye' | 'hand' | 'window' | 'wishes'> {
+export interface Tap extends Pick<Hand, 'eye' | 'hand' | 'window'> {
   world: TapWorld;
   touched: Touched;
   under: UnderFinger<never>;
@@ -49,7 +51,7 @@ interface Thrown {
 }
 
 /** How many motes a tap throws if nobody is in a hurry. */
-export const HANDFUL = 15;
+export const HANDFUL = 11;
 
 // ── the table ───────────────────────────────────────────────────────────────
 //
@@ -57,33 +59,33 @@ export const HANDFUL = 15;
 
 const IN_BLUE_ARMS: Rgb = [2.2, 0.19, 0.47];
 /** Gas over the gold of old stars, where amber would be lost, and so would small ones. */
-const OVER_GOLD: Rgb = [1.9, 0.42, 0.1], LARGE: Span = [0.085, 0.13];
+const OVER_GOLD: Rgb = [1.9, 0.42, 0.1], LARGE: Span = [0.0595, 0.091];
 /** Dark red ones over the light of the ring have to be larger, too. */
-const IN_DUST: Span = [0.07, 0.11];
+const IN_DUST: Span = [0.049, 0.077];
 /** Of a galaxy that is still pale. */
 const PALE_GAS: Rgb = [0.55, 0.7, 0.95];
-const IN_DISC: Back = { thrown: [0.75, 1.4], lift: [0.35, 0.8], far: [0.5, 1.19], outward: 2 / 3, seconds: [1.15, 2.2] };
+const IN_DISC: Back = { thrown: [1.125, 2.1], lift: [0.35, 0.8], far: [0.75, 1.785], outward: 2 / 3, seconds: [1.725, 3.3] };
 /** Steeply up: a small fountain. */
-const ON_PINK: Back = { ...IN_DISC, thrown: [0.8, 1.4], lift: [0.9, 0.99], outward: 6 / 7, seconds: [1.3, 2.2] };
+const ON_PINK: Back = { ...IN_DISC, thrown: [1.2, 2.1], lift: [0.9, 0.99], outward: 6 / 7, seconds: [1.95, 3.3] };
 /** Hardly larger than the thumb: they go out beyond its rim and fall back in. */
-const IN_OURS: Back = { ...IN_DISC, thrown: [1.0, 1.4], far: [0.15, 0.5], seconds: [1.0, 1.9] };
-const IN_CLOUD: Back = { ...IN_OURS, thrown: [0.8, 1.3], far: [0.1, 0.4] };
-const OF_SMALL = { thrown: [0.45, 1.15], lift: [-0.5, 0.5] } as const;
+const IN_OURS: Back = { ...IN_DISC, thrown: [1.5, 2.1], far: [0.225, 0.75], seconds: [1.5, 2.85] };
+const IN_CLOUD: Back = { ...IN_OURS, thrown: [1.2, 1.95], far: [0.15, 0.6] };
+const OF_SMALL = { thrown: [0.675, 1.725], lift: [-0.5, 0.5] } as const;
 /** Being pulled apart, with two tails; and how far out along them, in units. */
 const TORN: Record<string, number> = { 'NGC 147': 4.2, 'Antlia II': 5.2 };
-const TORN_OFF: { far: Span; seconds: Span } = { far: [0.4, 1.4], seconds: [1.2, 2.2] };
+const TORN_OFF: { far: Span; loose: number; seconds: Span } = { far: [0.6, 2.1], loose: 0.525, seconds: [1.8, 3.3] };
 /** The drop in the dark: how far from the finger, and how far beside that place, in hands; when it begins to
  *  be seen and in how long; how much larger it is than a mote if a full handful falls into it; how soon it
  *  begins to fall, and how many of the places round the rim (ROUND_IT) beside the nearest one it lands.
  *  Without chance in it the drops of quick taps would be a string of pearls. */
-const DROP = { off: 0.5, beside: 0.25, wait: 0.55, comes: 0.5, larger: 1.25, pow: 1.7, lands: 2.5 }, IN_DROP: Rgb = [0.7, 0.95, 1.4];
+const DROP = { off: 0.5, beside: 0.25, wait: 0.825, comes: 0.75, larger: 1.127, pow: 1.7, lands: 2.5 }, IN_DROP: Rgb = [0.7, 0.95, 1.4];
 /** A nova: how far beside a finger, and after how long it flares. */
-const NOVA = { off: 0.45, wait: 0.65 };
+const NOVA = { off: 0.675, wait: 0.975 };
 
-/** The radius of a head, and the seconds of its way that its tail covers. */
-const LOOK = { size: [0.05, 0.095] as Span, trail: 0.13, most: 6 };
+/** What all of the hand's own have in common. */
+const LOOK: Look = { size: [0.035, 0.0665], trail: 0.13, most: 6, drifts: 0.825, swings: 0.675, above: 0.375, fastest: 3.8, across: [2.533, 0.28] };
 /** In ours and in the Clouds, which are hardly larger than the thumb. */
-const FINE: Span = [0.035, 0.055];
+const FINE: Span = [0.0245, 0.0385];
 /** Out to here gas lands in ours, in units, and in a Cloud, of its radius. */
 const IN = { ours: 5.2, cloud: 0.55 };
 /** Half as wide as an arm or the ring, in units of a disc. */
@@ -92,10 +94,10 @@ const WIDE = 0.3;
 const RIM = 0.7, ROUND_IT = 48;
 
 /** Everything one tap throws, and where the others send theirs. */
-export function handful({ world, touched, under, finger, eye, hand, window, wishes, many: n, pale }: Tap): Thrown {
+export function handful({ world, touched, under, finger, eye, hand, window, many: n, pale }: Tap): Thrown {
   const { what, who, at, x, z } = touched, gas = (tint: Rgb) => ({ tint: pale ? PALE_GAS : tint }), one = ['small', 'stranger'].includes(what) ? undefined : world.large[who], place = what === 'ours' ? toScene(one!, x, z) : at;
   const from = under.ray.closestPointToPoint(place, new Vector3()), disc = one ? axesOf(one, under.ray.origin) : eye;
-  const t: Hand = { from, see: (p) => under.see(p), disc, eye, hand, window, wishes, ...LOOK };
+  const t: Hand = { from, see: (p) => under.see(p), disc, eye, hand, window, ...LOOK };
   const goal = (around: Span, plane = disc): Goal => ({ at: place, plane, around }), OPEN: Span = [0.36, 0.62];
   switch (what) {
     case 'ring': return { motes: outAndBack(t, n, IN_DISC, winding(one!, x, z), { tint: IN_BLUE_ARMS }), goal: goal(OPEN) };
@@ -104,17 +106,17 @@ export function handful({ world, touched, under, finger, eye, hand, window, wish
     case 'dust': {
       // It follows the ring, and outside of that the arms.
       const r = Math.hypot(x, z) / EDGE, lane = winding(one!, x, z, r > RING[0] && r < RING[1] ? 0 : one!.drawn?.spec?.arms.pitch), first = Math.random();
-      return { motes: fromAround({ ...t, size: IN_DUST }, n, { ring: [0.75, 1.3], seconds: [0.6, 1.2] }, (i) => intoTheDust(one!, lane, landing(t, lane, spread([0.4, 1.05], i, first), i % 2 ? 1 : -1)), { tint: REDDENED }), goal: goal(OPEN) };
+      return { motes: fromAround({ ...t, size: IN_DUST }, n, { ring: [1.125, 1.95], seconds: [0.9, 1.8] }, (i) => intoTheDust(one!, lane, landing(t, lane, spread([0.6, 1.575], i, first), i % 2 ? 1 : -1)), { tint: REDDENED }), goal: goal(OPEN) };
     }
     case 'star': {
       // With a finger it stands beside it, toward the middle, where one sees it.
       const inward: Curve = (s) => place.clone().lerp(one!.at, Math.min(1, s / place.distanceTo(one!.at))), nova = finger ? inward(landing(t, inward, NOVA.off, 1)) : place;
-      return { motes: fromAround({ ...t, from: nova, size: LARGE }, n, { ring: [0.55, 1.0], seconds: [0.5, 0.8] }, () => nova, { tint: OVER_GOLD, flash: 0, star: 0 }), goal: goal(OPEN), nova: { at: nova, wait: NOVA.wait * wishes.long } };
+      return { motes: fromAround({ ...t, from: nova, size: LARGE }, n, { ring: [0.825, 1.5], seconds: [0.75, 1.2] }, () => nova, { tint: OVER_GOLD, flash: 0, star: 0 }), goal: goal(OPEN), nova: { at: nova, wait: NOVA.wait } };
     }
     case 'middle': {
       // Triangulum's is small and hardly gold.
       const gold = one!.name === 'andromeda';
-      return { motes: fromAround({ ...t, size: gold ? LARGE : LOOK.size }, n, { ring: [0.8, 1.4], seconds: [0.8, 1.7] }, () => beside(one!.at, 0.4), { ...gas(gold ? OVER_GOLD : OLD_STAR), flash: 0, star: 0 }), goal: goal(OPEN) };
+      return { motes: fromAround({ ...t, size: gold ? LARGE : LOOK.size }, n, { ring: [1.2, 2.1], seconds: [1.2, 2.55] }, () => beside(one!.at, 0.4), { ...gas(gold ? OVER_GOLD : OLD_STAR), flash: 0, star: 0 }), goal: goal(OPEN) };
     }
     case 'ours': return { motes: overTheRim({ ...t, size: FINE }, n, IN_OURS, one!.at, IN.ours, FAINT), goal: goal([0.1, 0.45]) };
     case 'cloud': return { motes: overTheRim({ ...t, size: FINE }, n, IN_CLOUD, at, IN.cloud * one!.scale * EDGE, gas(NEWBORN).tint), goal: goal([0.1, 0.4]) };
@@ -124,7 +126,7 @@ export function handful({ world, touched, under, finger, eye, hand, window, wish
         ? drawnOut(t, n, (s) => at.clone().addScaledVector(long, s), { ...TORN_OFF, most }, gas(OLD_STAR))
         : many(n, (part) => {
           const thrown = flung(t, part, OF_SMALL.thrown, OF_SMALL.lift, eye);
-          return mote(t, { thrown, drift: circling(t, thrown, eye[2]), land: beside(at, 0.3), seconds: between(1.1, 2.0), ...gas(OLD_STAR), flash: 0, star: 0 });
+          return mote(t, { thrown, drift: circling(t, thrown, eye[2]), land: beside(at, 0.3), seconds: between(1.65, 3.0), ...gas(OLD_STAR), flash: 0, star: 0 });
         });
       return { motes, goal: goal([0, 0.28]) };
     }
@@ -198,8 +200,8 @@ function intoADrop(t: Hand, n: number, under: UnderFinger<never>, all: readonly 
   const { at } = round[(round.indexOf(nearest) + Math.round(between(-DROP.lands, DROP.lands)) + ROUND_IT) % ROUND_IT], there = t.see(at), here = t.see(t.from), [right, up] = t.eye;
   const off = Math.min(DROP.off * t.hand, 0.5 * there.away) / (Math.max(1, there.away) * here.unit), aside = () => (between(-1, 1) * DROP.beside * t.hand) / here.unit;
   const drop = t.from.clone().addScaledVector(right, (there.sx - here.sx) * off + aside()).addScaledVector(up, (here.sy - there.sy) * off + aside());
-  const motes = fromAround(t, n - 1, { ring: [0.6, 1.3], seconds: [0.6, 1.05], plane: t.eye }, () => beside(drop, 4 / here.unit), { tint: FAINT, flash: 1 / 3, star: 0 });
-  const falls = mote(t, { ...FALLS_FAR, pow: DROP.pow, from: drop, land: at, near: here.unit / there.unit, tint: IN_DROP, wait: DROP.wait * t.wishes.long, comes: DROP.comes * t.wishes.long, seconds: DROP.comes + Math.min(3.2, 0.8 + there.away / 140) }, acrossThePicture(t));
+  const motes = fromAround(t, n - 1, { ring: [0.9, 1.95], seconds: [0.9, 1.575], plane: t.eye }, () => beside(drop, 4 / here.unit), { tint: FAINT, flash: 1 / 3, star: 0 });
+  const falls = mote(t, { ...FALLS_FAR, pow: DROP.pow, from: drop, land: at, near: here.unit / there.unit, tint: IN_DROP, wait: DROP.wait, comes: DROP.comes, seconds: DROP.comes + Math.min(4.8, 1.2 + there.away / 93.3) }, acrossThePicture(t));
   return { motes: [...motes, { ...falls, size: DROP.larger * Math.cbrt(n / HANDFUL) * falls.size }], goal: { at, plane: axesOf(of, under.ray.origin), around: [0.1, 0.4], of } };
 }
 
@@ -216,12 +218,14 @@ const SMALL_HOME = { out: 0.4, tint: OLD_STAR };
 const SETS_OUT = { first: 0.2, next: 0.07, inFile: 0.2 };
 /** How long they take: by the way in the scene, by the way on the screen (of the window's longer side a
  *  second), and at most. */
-const TAKES = { least: 1.0, unit: 0.026, begins: 0.5, across: 0.2, most: 3.8 };
+const TAKES = { least: 0.8, unit: 0.0208, begins: 0.4, across: 0.25, most: 3.04 };
 /** Of its way, how far aside it is flung, and in hands at least, or one from close by would only stand there;
  *  and how much of that, if it would leave the window otherwise. */
 const BOW: Span = [0.12, 0.22], BOW_LEAST = 0.35, STAYS = [1, 0.4, 0, -0.4, -1];
 /** A mote from another galaxy. Its star keeps the color of its home, so that one can see who answered. */
-const FROM_AFAR = { pow: 1.8, k: 0.9, trail: 0.16, comes: 0.3, flash: 1, star: 1.5, keepsColor: true }, AFAR_SIZE: Span = [0.055, 0.08];
+const FROM_AFAR = { pow: 1.8, k: 0.9, trail: 0.16, comes: 0.3, flash: 1, star: 1.5, keepsColor: true }, AFAR_SIZE: Span = [0.0385, 0.056];
+/** They cross the picture faster than what the hand itself throws (Look in feedback/throws.ts). */
+const AFAR_ACROSS = [4.75, 0.525] as const;
 /** Each lands at the one of so many places picked by chance that is farthest from the others: apart, but in no
  *  order one could see. */
 const TRIES = 5;
@@ -235,12 +239,12 @@ export interface Sender {
   pale: boolean;
 }
 /** What each of them sends, in their order, to where the tap was. */
-export function gather(senders: readonly Sender[], { at, plane, around }: Goal, { see, eye, hand, window, wishes }: Pick<Hand, 'see' | 'eye' | 'hand' | 'window' | 'wishes'>): Array<{ name: string; wait: number; motes: Sent[] }> {
+export function gather(senders: readonly Sender[], { at, plane, around }: Goal, { see, eye, hand, window }: Pick<Hand, 'see' | 'eye' | 'hand' | 'window'>): Array<{ name: string; wait: number; motes: Sent[] }> {
   const { width, height } = window;
-  const there = see(at), t = { see: (p: Vector3) => ({ ...see(p), away: Math.hypot(see(p).sx - there.sx, see(p).sy - there.sy) }), hand, window, wishes, most: LOOK.most } as Hand;
+  const there = see(at), t = { see: (p: Vector3) => ({ ...see(p), away: Math.hypot(see(p).sx - there.sx, see(p).sy - there.sy) }), hand, window, most: LOOK.most };
   const taken: Array<ReturnType<typeof see>> = [], free = () => {
     const all = Array.from({ length: TRIES }, () => {
-      const line = straight(at, plane, Math.random()), land = line(landing(t, line, Math.sqrt(between(around[0] ** 2, around[1] ** 2)) / wishes.far, 1));
+      const line = straight(at, plane, Math.random()), land = line(landing(t, line, Math.sqrt(between(around[0] ** 2, around[1] ** 2)), 1));
       return { land, lands: see(land) };
     });
     const best = least(all, ({ lands }) => -Math.min(...taken.map((o) => Math.hypot(o.sx - lands.sx, o.sy - lands.sy))));
@@ -260,9 +264,8 @@ export function gather(senders: readonly Sender[], { at, plane, around }: Goal, 
     const motes = Array.from({ length: many }, (_, k): Sent => {
       const { land, lands } = free(), from = beside(edge, 0.3);
       const seconds = Math.min(TAKES.most, Math.max(TAKES.least + TAKES.unit * from.distanceTo(land), TAKES.begins + Math.hypot(leaves.sx - lands.sx, leaves.sy - lands.sy) / (TAKES.across * Math.max(width, height))));
-      const made: Sent = { ...FROM_AFAR, from, thrown: bow, land, seconds, wait: wait + k * SETS_OUT.inFile, near: leaves.unit / lands.unit, tint, size: (between(...AFAR_SIZE) * wishes.large * hand) / Math.max(lands.unit, Math.sqrt(leaves.unit * lands.unit)) };
-      made.seconds *= Math.max(1, onScreen(made, see, window).fastest / acrossThePicture({ hand, window }));
-      made.seconds *= wishes.others;
+      const made: Sent = { ...FROM_AFAR, from, thrown: bow, land, seconds, wait: wait + k * SETS_OUT.inFile, near: leaves.unit / lands.unit, tint, size: (between(...AFAR_SIZE) * hand) / Math.max(lands.unit, Math.sqrt(leaves.unit * lands.unit)) };
+      made.seconds *= Math.max(1, onScreen(made, see, window).fastest / acrossThePicture({ hand, window, across: AFAR_ACROSS }));
       return made;
     });
     return { name, wait, motes };

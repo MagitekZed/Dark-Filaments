@@ -139,7 +139,7 @@ describe('the bucket', () => {
     expect(gets(2)).toBeCloseTo(12, 0);
     expect(gets(5)).toBeCloseTo(4.8, 0);
     expect(gets(12)).toBe(3);
-    // The dev panel can make a handful smaller than that.
+    // A handful can be smaller than that, as in thin mist in the trial of one thread.
     expect(new Bucket().take(2)).toBe(2);
   });
 });

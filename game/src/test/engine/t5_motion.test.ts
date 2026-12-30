@@ -1,7 +1,7 @@
 // T5: what flows at the pace of scene/components/flow.ts goes on without a jump, and nothing gathers or thins out by it.
 import * as THREE from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
-import { pace, ROUND } from '../../scene/components/flow';
+import { describe, expect, it } from 'vitest';
+import { ROUND } from '../../scene/components/flow';
 import { haloWayAt } from '../../scene/components/galaxy/haloWays';
 import { createParts, type PartsFrame } from '../../scene/components/galaxy/parts';
 import { haloStarAt, haloStars, type HaloStar } from '../../scene/components/galaxy/stellarHalo';
@@ -79,7 +79,6 @@ describe('the stars of the halo', () => {
 });
 
 describe('the pace', () => {
-  afterEach(() => { pace.t5 = 1; });
   const frame = { dt: 0.1, still: false, look: {}, seconds: 0.1 } as unknown as PartsFrame;
   const parts = createParts(), look = Object.fromEntries(['rotation', 'halo', 'gas', 'fountain', 'satellites', 'bubbles', 'corona', 'bent'].map((k) => [k, { now: 1, settled: 1 }]));
   const step = (still: boolean) => {
@@ -88,13 +87,8 @@ describe('the pace', () => {
     return parts.flow.value - before;
   };
 
-  it('is that of the dev panel, and with less movement all of it stands', () => {
+  it('is one round in an hour, and with less movement all of it stands', () => {
     expect(step(false) * ROUND).toBeCloseTo(0.1, 6);
-    pace.t5 = 3;
-    expect(step(false) * ROUND).toBeCloseTo(0.3, 6);
-    pace.t5 = 0;
-    expect(step(false)).toBe(0);
-    pace.t5 = 1;
     expect(step(true)).toBe(0);
   });
 

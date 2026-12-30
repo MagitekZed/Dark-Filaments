@@ -9,7 +9,7 @@
 // is small last of all, dimmed one by one by what hides it (veil.ts).
 
 import * as THREE from 'three';
-import { onward, pace } from '../flow';
+import { FASTER_IN_T6, onward } from '../flow';
 import { KPC } from '../galaxy/satellites';
 import { createCloud } from './clouds';
 import { createDisc, type Drawn } from './disc';
@@ -189,7 +189,7 @@ export class LocalGroup {
   step({ levels, dt, sceneClock, still, lens, bufferHeight, pixelRatio, moving }: GroupFrame): void {
     const { tapping, shared, novae } = this;
     shared.uStill.value = still ? 1 : 0;
-    if (!still) shared.uRound.value = onward(shared.uRound.value, dt * pace.t6);
+    if (!still) shared.uRound.value = onward(shared.uRound.value, dt * FASTER_IN_T6);
     this.turn(dt);
     this.satellites = levels['Satellite Galaxies'] ?? 0;
     tapping.still = still;

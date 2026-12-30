@@ -2,7 +2,7 @@
 // (scene/components/localGroup/flowing.ts). The shaders do it; here their arithmetic is done once more.
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { KPC_PER_KMS, ROUND } from '../../scene/components/flow';
+import { FASTER_IN_T6, KPC_PER_KMS, ROUND } from '../../scene/components/flow';
 import { DWARF_STARS, DWARFS } from '../../scene/components/localGroup/dwarfs';
 import { roundsIn, swarming, wayOf } from '../../scene/components/localGroup/flowing';
 import { ROUND_STARS } from '../../scene/components/localGroup/smallRounds';
@@ -132,8 +132,8 @@ describe('a swarm', () => {
       return Array.from({ length: swarm.count }, (_, i) => swarm.getW(i));
     });
     expect(rounds.every((n) => Number.isInteger(n))).toBe(true);
-    // The quickest stars, in the crowded middles, still take over half a minute.
-    expect(ROUND / Math.max(...rounds)).toBeGreaterThan(35);
+    // The quickest stars, in the crowded middles, still take 25 seconds.
+    expect(ROUND / FASTER_IN_T6 / Math.max(...rounds)).toBeGreaterThan(25);
     expect(DWARFS.every((d) => roundsIn(d.round) <= 36)).toBe(true);
   });
 });

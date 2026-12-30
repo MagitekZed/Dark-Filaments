@@ -46,8 +46,6 @@ import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
 import { restoreFlightSeconds } from './flightSeconds';
-import { MotionTool } from './MotionTool';
-import { restoreMotion } from './keptMotion';
 import { MoveTool } from './MoveTool';
 import { RecordTool } from './RecordTool';
 import { endRecord, startRecording } from './recorder';
@@ -55,8 +53,6 @@ import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
-import { TapTool } from './TapTool';
-import { restoreTapWishes } from './keptTapWishes';
 import { Button } from './Button';
 import { FINGER, section, sectionTitle, label, row } from './devStyles';
 
@@ -97,8 +93,6 @@ export function DevRoute() {
   useEffect(() => {
     restoreFlightSeconds();
     restoreMoveSeconds();
-    restoreTapWishes();
-    restoreMotion();
   }, []);
   useEffect(startRecording, []);
   useAutoClicker();
@@ -255,8 +249,6 @@ export function DevRoute() {
       <p style={groupTitle}>Scene &amp; inspection</p>
       <CameraTools />
       <TapLook />
-      <TapTool />
-      <MotionTool />
       <FlightTool />
       <MoveTool />
       <SceneSwitcher />
