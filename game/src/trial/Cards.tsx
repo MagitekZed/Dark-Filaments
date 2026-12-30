@@ -19,7 +19,7 @@ import { CARDS, PLACE } from './words';
 
 const OPENS_MS = 3000, STEPS_ASIDE_MS = 2600, RESTED_MS = 1200;
 export function Cards() {
-  const { ready, bought, offers } = useTrial();
+  const { ready, bought, offers, stage } = useTrial();
   const open = useStore((s) => s.menuOpen), cover = useStore((s) => s.menuCover), done = bought >= ALL;
   const setOpen = (menuOpen: boolean) => storeApi.setState({ menuOpen });
 
@@ -30,9 +30,10 @@ export function Cards() {
   }, [ready, done]);
   useEffect(() => {
     if (!done) return;
-    const wait = window.setTimeout(() => setOpen(false), isStill ? 0 : STEPS_ASIDE_MS);
+    // The last light stands alone from the beginning.
+    const wait = window.setTimeout(() => setOpen(false), isStill || stage === 'ember' ? 0 : STEPS_ASIDE_MS);
     return () => window.clearTimeout(wait);
-  }, [done]);
+  }, [done, stage]);
 
   const menu = useRef<HTMLElement>(null), list = useRef<HTMLDivElement>(null);
   // What of the window it takes: the lens asks for it (lens.ts).

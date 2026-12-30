@@ -18,6 +18,8 @@ Nothing is painted on. Matter spread evenly in a box falls together by its own g
 | `galaxies.ts` | a part of the same points, sharp | 120,000 |
 | `lines.ts` | fine lines along `strands.ts`: 8 on ours, 2 on each other thread | 192 bands |
 | `runners.ts` | galaxies that run along the strands, 62 large ones on ours, and we (three soft lights) | 8,000 points |
+| `groups.ts` | the group that falls in | 5 to 7 points |
+| `ember.ts` | the last light. While it is there, nothing else is drawn | 1 point |
 
 ## `path.ts`: the one place that decides what a light does
 - `DRAWS` and `fallen(place, pull)`: how far matter that began there has come. Each purchase has a place, and draws weakly from far around (1.4) and very hard close by (18), so that a knot is there at its own purchase and not before. The sixth draws hard (12) and only from the void on the left. That is why this void still has mist after the fifth. The shader and the finger (`fallen()` in the code) are made from the same numbers.
@@ -38,8 +40,29 @@ Nothing is painted on. Matter spread evenly in a box falls together by its own g
 - `DIMS` in `web.ts` has all that dims a light by its place, for the shaders and for what a finger can touch.
 - `runners.ts` adds up time, because the galaxies have to stop and stand. Stills therefore show them always at the same place; movement is seen only in the running page.
 
+## The hand in the mist: `mist.ts`
+- Every light has a number of its own, `hand`, 0 at the beginning and 0.75 at most (0.55 before the first purchase, when the mist is thickest: more, and a place tapped often is a dark spot and not a void). The first tap at a place adds its full share, each after it less (`taken`), all of it in the middle and less toward the edge, through the whole depth. So taps never clear it out. The shaders read the numbers from a picture of one byte for each light (`uHand`).
+- **What it does** (`now()` in `path.ts`): it counts only for the part of the way that is still to come, so once all is bought the picture is the same for everybody by itself. It dims a light fully and lets it go half as far as a purchase would (`GOES_ALONG`). All of the way was tried: where threads are to come a tap drew in more than it took, and the place got brighter under the finger.
+- **It never shines.** How dense a light is, its color and whether it belongs to a crowd come only from what was bought (`t0`). Before that, 20 taps at one place lit up golden crumbs of a web that was not there yet. What belongs to a knot pales like the rest and stays where it is. At first it moved, too, and could therefore be taken only to 0.3: then Shapley's place was a pale heart in a dark ring.
+- **The shape.** A round reach made a round hole, like a burn, however soft its edge. Now the mist gives way farther here and less far there (`uneven`), always at the same places, and that reads as torn mist. The reach is 0.95 hands (78 points on a phone 412 wide), a bell without a flat middle: about as wide as 48 points with a flat one, but without an edge. That matter bound for a thread resists more was tried, and changes nothing one can see.
+- **How much.** The mist has pale and dark places of its own, and what a tap takes has to be stronger than those. With an even share (5 or 8 percent of what is left) one saw it only where one tapped again and again; 120 quick taps all over the picture left it as it was. So the first tap takes a lot, 20 percent, and is seen at once, and 15 calm taps here and there leave torn mist. In the middle of a tapped place on a phone 1, 5, 10, 20, 50 taps leave about 72, 50, 41, 36, 32 percent of the light before the first purchase, and after it 76, 48, 37, 29, 22.
+- **Time.** `near()` first asks whether a light could be there at all; without it a phone's processor had to work through all 184,000 for each tap. One pass takes 0.18 seconds of frames, and quick taps wait for the next one together. On a processor six times slower than this one: 3.5 ms a frame at one tap a second, 7 at six (2.5 and 2.8 without the mist), and once, at the first tap, 50 to 70 ms.
+- `thin()` also says how much there was still to take. From that comes the number of motes (`toAllSides` in `hands.ts`). They go to the nearest of **all** threads in their eighth, also to those too faint to be touched: with only the bright ones all motes flew to one side. Where nothing is seen yet they go at least 125 points, or they would go out where they were thrown to. Their throws, starts and sizes are as uneven as can be: eight alike stood around the finger like the hours of a clock.
+- For pictures: `?at=bought1&t=4&taps=0.3,0.42,20` shows twenty taps at that place at once.
+
+## The groups: `groups.ts`
+- When: `falling()` in `story.ts`. Which way: `WAYS`, from the number of the group and how much was bought.
+- **To be noticed** they had to become more than was planned. The last quarter of a thread is mostly 30 to 60 points on a phone with the list open, and in 40 seconds nobody sees that move. Now they go 8 to 13 units, with about twice the light of the large runners, and a little larger. And they set out beside their thread, in the void or in what is left of the mist, and near it all of the way: on the thread itself, among galaxies of their own color, only those found them who knew where to look. More light does not help there. Near Shapley nothing small can be told from the crowd.
+- **The last one** (`LAST`) sets out as the streams begin to rest and slows with them, always on the same way to the same place. What is still under way at the sixth purchase falls in within 2.5 seconds. So the picture at the end is the same for everybody, whoever has caught what. It rests in the void between Coma and Perseus, away from all else a finger could mean and from our thread, which goes dark.
+- A caught one is heard twice, at the touch and when it arrives: every other tap is heard at once, and a silent one seems to have missed.
+
+## Holding the dark back
+- `step()` in `story.ts` lets less time go by (`pace`), and the picture is told that shorter time. So all of it slows together, and at 0 nothing differs by a single bit. Lights under the finger, motes and music keep their own time.
+- The light under a resting finger has a third of the strength of a tap's and is smaller, or it hides the place one wants to watch. Warm on a thing, cold in a void.
+- `fingers.ts` knows who rests on the picture. The scene has `touch-action: none`, or a phone would take a finger away that wanders. Whoever lets go after resting has not tapped.
+
 ## Less movement
-Nothing flies during a purchase: each light goes out here and comes up there, at a time of its own. The runners stand, the knots do not swarm, the view is still.
+Nothing flies during a purchase: each light goes out here and comes up there, at a time of its own. The runners stand, the knots do not swarm, the view is still. A tap only dims the mist, without motes. A group comes up half way to its knot, stands there for its 40 seconds and goes out; touched, at once. The last one stands at its place from the beginning.
 
 ## Taps
 Only threads at least 0.4 as bright as they could be can be touched (`TOUCHABLE`), or there would hardly be a void between them. By calculation 76 percent of a phone and 87 of a wide window are void. And only what is seen just now (`shinesFor` in `index.ts`): before its purchase a knot is mist, and round Shapley's place all is void after the snap. A tapped thing shines as its strongest tap, quick ones do not add up.

@@ -22,6 +22,10 @@ export interface Lights {
   more: Uint8Array;
 }
 export const BOX = { from: web.from, span: web.span };
+/** When each light is at the second and the third of its four places; at the last one it is at 1. */
+export const TIMES = web.times;
+/** What a hand has taken of each light (mist.ts) the shaders read from a picture with so many of them in a row. */
+export const ROW = 512;
 const v = ([x, y, z]: number[]) => new Vector3(x, y, z);
 const clamp = (x: number) => Math.min(1, Math.max(0, x)), smooth = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 

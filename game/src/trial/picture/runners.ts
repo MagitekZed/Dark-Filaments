@@ -56,7 +56,8 @@ void main() {
   gl_Position = max(vC.r, vC.b) < 0.0004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
   steady();
 }`;
-const FS = /* glsl */ `
+/** A soft dot, round or drawn out to one side: vShape says which way and how much. */
+export const ROUND_DOT = /* glsl */ `
 varying vec3 vC;
 varying vec3 vShape;
 void main() {
@@ -103,7 +104,7 @@ export function createRunners(strands: readonly Strand[], uStrands: THREE.IUnifo
 
   const g = new THREE.BufferGeometry();
   for (const [name, list, size] of [['position', position, 3], ['aRun', run, 4], ['aLook', look, 4], ['aTint', tints, 4]] as const) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(list), size));
-  const points = new THREE.Points(g, paint(VS, FS, { ...shared, uStrands, uHalfH, uFlow, uHalf: HALF }));
+  const points = new THREE.Points(g, paint(VS, ROUND_DOT, { ...shared, uStrands, uHalfH, uFlow, uHalf: HALF }));
   points.frustumCulled = false;
   return {
     points,

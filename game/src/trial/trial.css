@@ -4,10 +4,11 @@
   position: fixed;
   inset: 0;
   background: #000;
-  touch-action: manipulation; /* two quick taps are two taps, not a zoom */
+  touch-action: none; /* two quick taps are two taps, not a zoom, and a finger may rest and wander */
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .thread-veil {
@@ -156,8 +157,11 @@
   opacity: 0;
 }
 
+/* It can lie over the word "Upgrades" or a card. */
 .thread-this {
-  text-shadow: var(--df-glow);
+  border-radius: 6px;
+  background: rgba(6, 9, 16, 0.93);
+  box-shadow: 0 0 0 6px rgba(6, 9, 16, 0.93);
 }
 
 .thread-numbers {
@@ -175,6 +179,7 @@
   right: 0;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
 }

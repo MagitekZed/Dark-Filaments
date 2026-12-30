@@ -1,22 +1,26 @@
-// The picture of the trial (src/trial/picture): what gravity has made of it still fits what is told about it, and the dark
-// comes from the one gap to the other and no farther.
+// The picture of the trial (src/trial/picture): what gravity has made of it still fits what is told about it, the dark comes from the
+// one gap to the other and no farther, a hand takes only what it may of the mist, and the groups run where they should.
 
 import { MathUtils, PerspectiveCamera, Vector3, type Mesh, type ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { seeded } from '../../scene/components/seeded';
 import { UnderFinger } from '../../scene/feedback/touch';
-import { Hands } from '../../trial/hands';
-import { Lens } from '../../trial/lens';
+import { FLASH } from '../../scene/feedback/handful';
+import { Hands, reachOf, Resting } from '../../trial/hands';
+import { Lens, upFor } from '../../trial/lens';
 import { create, framing, shinesFor } from '../../trial/picture';
+import { createGroups, lastWay, wayOf, ways } from '../../trial/picture/groups';
+import { Mist, MOST, MOST_AT_FIRST, mostOf, softly, taken } from '../../trial/picture/mist';
 import { fallen, FATE, front, hanging, isOut, leaving, PATH, shared, tellPath } from '../../trial/picture/path';
 import { PLACES, strands } from '../../trial/picture/strands';
 import { ALL, CLUMPS, GAPS, knot, KNOTS, lights, SHAPLEY, TOUCHABLE, US } from '../../trial/picture/web';
 import { SHAPLEY as WANTED, WE, type Show } from '../../trial/scene';
-import { glassOf, OF_SHAPLEY } from '../../trial/tones';
+import { LAST, type Group } from '../../trial/story';
+import { glassOf, OF_GROUPS, OF_SHAPLEY } from '../../trial/tones';
 import { CARDS } from '../../trial/words';
 
 const last = ALL.path.length - 1;
-const SHOW: Show = { dt: 0, time: 9, pull: 6, streams: 0, warning: 1, snap: 1, shapley: 1, dark: 0, mist: 1, thread: 1, less: false, taps: [], eye: new PerspectiveCamera(), width: 412, height: 915 };
+const SHOW: Show = { dt: 0, time: 9, pull: 6, streams: 0, warning: 1, snap: 1, shapley: 1, dark: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps: [], eye: new PerspectiveCamera(), width: 412, height: 915 };
 
 describe('the web', () => {
   it('has fallen to where the camera looks for it', () => {
@@ -137,6 +141,263 @@ describe('a finger', () => {
   });
 });
 
+describe('a hand in the mist', () => {
+  const eye = new PerspectiveCamera(framing.tall.fov, 412 / 915, 0.1, 2000);
+  eye.position.set(...framing.tall.position);
+  eye.updateMatrixWorld();
+  const REACH = reachOf(true, 412, 915), show: Show = { ...SHOW, pull: 1, streams: 1, time: 0, tap: 0.2, eye }, web = lights(seeded(5), () => Promise.resolve());
+  const under = (x: number, y: number) => new UnderFinger<never>(eye, 412, 915, x, y, true);
+  /** So many taps at a place, `every` so many seconds, and what they have taken of each light, 0 to 1. */
+  async function thinned(finger: UnderFinger<never>, many: number, how: Partial<Show> = {}, every = 1): Promise<{ has: number[]; left: number; mist: Mist }> {
+    const all = await web, mist = new Mist(all), now = { ...show, ...how };
+    await mist.learn(() => Promise.resolve());
+    let left = 1;
+    for (let i = 0; i < many; i++) {
+      left = mist.tap(finger, REACH, now);
+      mist.step(every, now, true);
+    }
+    return { has: Array.from(mist.texture.image.data as Uint8Array).slice(0, all.many).map((n) => n / 255), left, mist };
+  }
+  it('takes most with the first tap and then ever less, never more than three quarters, and less than that before the first purchase', () => {
+    const after = (taps: number, most = MOST) => { let had = 0; for (let i = 0; i < taps; i++) had = taken(had, 0.2, most); return Math.round(100 * (1 - had)); };
+    expect([1, 2, 3, 5, 10, 20, 50].map((taps) => after(taps))).toEqual([80, 69, 62, 54, 43, 36, 30]);
+    expect(after(100000)).toBe(25);
+    expect([1, 5, 50, 100000].map((taps) => after(taps, mostOf(0)))).toEqual([80, 62, 48, 45]);
+    expect([0, 0.5, 1, 6].map(mostOf)).toEqual([MOST_AT_FIRST, (MOST + MOST_AT_FIRST) / 2, MOST, MOST]);
+    // However strong a tap is, and however weak.
+    for (const share of [0.01, 0.4, 1]) for (const had of [0, 0.3, 0.54, 0.75]) {
+      expect(taken(had, share)).toBeGreaterThanOrEqual(had);
+      expect(taken(had, share)).toBeLessThanOrEqual(MOST);
+    }
+  });
+  it('takes less and less toward its edge, without a step', () => {
+    const across = Array.from({ length: 101 }, (_, i) => softly(i / 100));
+    expect([across[0], across[100], softly(2)]).toEqual([1, 0, 0]);
+    across.slice(1).forEach((now, i) => {
+      expect(now).toBeLessThanOrEqual(across[i]);
+      expect(across[i] - now).toBeLessThan(0.02);
+    });
+  });
+  it('takes the same for everybody, and gives way unevenly', async () => {
+    const [a, b] = [await thinned(under(140, 400), 3), await thinned(under(140, 400), 3)];
+    expect(a.has.some(Boolean)).toBe(true);
+    expect(a.has.filter((h, i) => h !== b.has[i])).toEqual([]);
+  });
+  it('takes it where the finger is and not elsewhere, softly toward the edge, and never more than it may', async () => {
+    const { has, left } = await thinned(under(140, 400), 200, { pull: 0 }), { places } = await web, at = new Vector3(), finger = under(140, 400);
+    const away = (i: number) => finger.see(at.fromArray(places, 16 * i).multiplyScalar(92 / 65535).addScalar(-46)).away;
+    expect(REACH).toBeCloseTo(78, 0);
+    expect(Math.max(...has.slice(0, 60000), 0)).toBeGreaterThan(MOST_AT_FIRST - 0.03);
+    expect(has.filter((h) => h > MOST_AT_FIRST + 0.002)).toEqual([]);
+    has.forEach((h, i) => { if (h > 0 && away(i) > 2.6 * REACH) throw new Error(`light ${i} is ${away(i)} points away`); });
+    // At the edge there is always a little.
+    expect(left).toBeLessThan(0.15);
+    expect((await thinned(under(140, 400), 1)).left).toBeGreaterThan(0.6);
+    // One tap is seen already, and stays.
+    const once = await thinned(under(140, 400), 1);
+    expect(Math.max(...once.has.slice(0, 60000), 0)).toBeCloseTo(0.2, 2);
+    once.mist.step(60, show);
+    expect(Math.max(...(once.mist.texture.image.data as Uint8Array).slice(0, 60000)) / 255).toBeCloseTo(0.2, 2);
+  });
+  it('takes no more by quick taps than by one a second', async () => {
+    const most = ({ has }: { has: number[] }) => has.reduce((a, b) => Math.max(a, b), 0), slow = most(await thinned(under(140, 400), 4)), quick = most(await thinned(under(140, 400), 31, {}, 0.1));
+    expect(quick).toBeLessThanOrEqual(slow + 0.01);
+    expect(quick).toBeGreaterThan(0.6 * slow);
+  });
+  it('lets no knot come before its purchase, however often its place is tapped', async () => {
+    for (const [i, name] of ['Shapley Supercluster', 'Coma Cluster', 'Perseus Cluster', 'Centaurus Cluster'].entries()) expect(shinesFor({ pull: i, shapley: 1, dark: 0 })(name, knot(name).at)).toBe(false);
+    // On the screen what belongs to a knot stays where it is under a hand, and a crowd draws together, shines and gets dense only by what
+    // was bought.
+    for (const by of ['* (1.0 - aMore.w) * hand', 'inKnot = smoothstep(0.45, 1.0, t0)', 'dense = denseAt(t0)', 'of = aWhat.y * smoothstep(0.35, 0.8, t0)']) expect(PATH).toContain(by);
+  });
+  it('makes no difference any more once all is bought', async () => {
+    const { has } = await thinned(under(140, 400), 5, { pull: 6 });
+    expect(has.some(Boolean)).toBe(false);
+    // With less movement what is taken only pales.
+    expect(PATH).toContain('fell = uStill > 0.5 ? bought : bought +');
+    // And of what was taken before nothing is left to see: it counts only for the part of the way that is still to come.
+    expect(PATH.match(/uHand/g)).toHaveLength(2);
+    expect(PATH).toMatch(/hand = texelFetch\(uHand, .*\)\.r \* \(1\.0 - bought\);/);
+    expect(fallen(new Vector3(-2.6, 5.5, 0), 6)).toBe(1);
+  });
+  it('is mended when all of it begins again', async () => {
+    const { mist } = await thinned(under(140, 400), 5);
+    mist.mend();
+    mist.step(1, show);
+    expect((mist.texture.image.data as Uint8Array).some(Boolean)).toBe(false);
+  });
+
+  const picture = create();
+  /** The motes of a tap into a void. */
+  async function motes(how: Partial<Show>, mist?: number, [x, y] = [140, 420]) {
+    const hands = new Hands(), now = { ...show, ...how }, finger = under(x, y), touched = (await picture).touch(finger, now), { aLand, aTime, aThrown, aAge } = hands.drawn.mesh.geometry.attributes;
+    hands.touch(touched, finger, true, now, mist);
+    const sent = Array.from({ length: aTime.count }, (_, i) => i).filter((i) => aTime.getX(i) > 0);
+    return { touched, sent: sent.map((i) => ({
+      land: finger.see(new Vector3().fromBufferAttribute(aLand, i)), turn: Math.atan2(aThrown.getY(i), aThrown.getX(i)), far: Math.hypot(aThrown.getX(i), aThrown.getY(i)), seconds: aTime.getX(i) + FLASH - aAge.getX(i), flash: aTime.getZ(i),
+    })) };
+  }
+  it('sends it out of the void to all sides, to what is nearest there, within three seconds', async () => {
+    for (const pull of [0, 2, 4]) {
+      const { touched, sent } = await motes({ pull }, 1);
+      expect(touched.what).toBe('void');
+      expect(sent.length).toBeGreaterThan(5);
+      expect(new Set(sent.map(({ turn }) => Math.floor((turn / (2 * Math.PI) + 1) * 8) % 8)).size).toBe(sent.length);
+      for (const { land, seconds } of sent) {
+        expect(land.away).toBeGreaterThan(40);
+        expect(land.away).toBeLessThan(290);
+        expect(seconds).toBeLessThan(3.1);
+      }
+      // Nothing glimmers where nothing shines yet.
+      if (!pull) expect(sent.every(({ flash }) => flash === 0)).toBe(true);
+    }
+    // Where nothing is seen yet they have a way to go, or they would go out where they were thrown to.
+    for (const x of [100, 200, 300]) for (const y of [250, 400, 550]) for (const { land } of (await motes({ pull: 0 }, 1, [x, y])).sent) expect(land.away).toBeGreaterThan(105);
+    expect((await motes({ pull: 4 }, 1)).sent.some(({ flash }) => flash > 0)).toBe(true);
+  });
+  it('throws each of them as far as it likes, so that they do not stand around the finger in a ring', async () => {
+    for (let i = 0; i < 8; i++) {
+      const far = (await motes({ pull: 0 }, 1)).sent.map((one) => one.far);
+      expect(Math.max(...far) / Math.min(...far)).toBeGreaterThan(1.3);
+    }
+  });
+  it('sends fewer the less there is, but always one, and none with less movement', async () => {
+    expect((await motes({}, 0.4)).sent.length).toBeLessThan((await motes({}, 1)).sent.length);
+    expect((await motes({}, 0)).sent).toHaveLength(1);
+    expect((await motes({ less: true }, 1)).sent).toEqual([]);
+  });
+  it('does as before if the panel lets a tap take nothing', async () => {
+    const { touched, sent } = await motes({ pull: 4, tap: 0 }, undefined, [140, 330]);
+    expect(touched.goals).toBeUndefined();
+    expect(touched.way).toHaveLength(1);
+    const goal = under(140, 330).see(touched.way[0]);
+    for (const { land } of sent) expect(Math.hypot(land.sx - goal.sx, land.sy - goal.sy)).toBeLessThan(15);
+  });
+});
+
+describe('the light under a finger that rests', () => {
+  const here = new Vector3(1, 2, 3), there = new Vector3(7, 8, 9), step = (light: Resting, at: Vector3 | null, who: number, seconds: number) => { for (let t = 0; t < seconds; t += 1 / 60) light.rest(at, who, 1 / 60); return light.light(); };
+  it('comes up, goes with the finger, and goes out', () => {
+    const light = new Resting();
+    expect(step(light, here, 1, 1)).toBeGreaterThan(0.95);
+    step(light, there, 1, 0.02);
+    expect(light.at[0]).toMatchObject({ x: 7, y: 8, z: 9 });
+    expect(step(light, null, 1, 1.5)).toBeLessThan(0.01);
+  });
+  it('does not jump to another finger: it goes out under the one before it comes up under the other', () => {
+    const light = new Resting();
+    step(light, here, 1, 1);
+    for (let t = 0; t < 3; t += 1 / 60) {
+      const { x } = light.at[0], was = light.light();
+      light.rest(there, 2, 1 / 60);
+      if (light.at[0].x !== x) expect(was).toBeLessThan(0.05);
+      expect(Math.abs(light.light() - was)).toBeLessThan(0.1);
+    }
+    expect(light.at[0].x).toBe(7);
+    expect(light.light()).toBeGreaterThan(0.95);
+  });
+  it('is warm on a thing and cold in a void, and knows when the dark has gone by', async () => {
+    const eye = new PerspectiveCamera(framing.tall.fov, 412 / 915, 0.1, 2000);
+    eye.position.set(...framing.tall.position);
+    eye.updateMatrixWorld();
+    const picture = await create(), on = (p: Vector3, how: Partial<Show>) => {
+      const { sx, sy } = new UnderFinger<never>(eye, 412, 915, 0, 0, true).see(p);
+      return picture.restsOn(new UnderFinger<never>(eye, 412, 915, sx, sy, true), { ...SHOW, eye, shapley: 0, ...how });
+    };
+    const thread = ALL.path[Math.round(0.45 * last)];
+    expect(on(thread, { dark: 0 })).toEqual({ thing: true, dark: false });
+    expect(on(thread, { dark: 1 })).toEqual({ thing: true, dark: true });
+    expect(on(new Vector3(-2.6, 5.5, 0), { dark: 0.5 })).toEqual({ thing: false, dark: false });
+    expect(on(SHAPLEY.at, { dark: 0.5 }).thing).toBe(false);
+  });
+});
+
+describe('a group', () => {
+  const group = (n: number, bought: number, way = 0.4): Group => ({ n, bought, way, age: 9, caught: false, hurries: null, lit: -1, glow: 0 }), some = [1, 2, 3, 4, 5, 6].flatMap((bought) => Array.from({ length: 12 }, (_, n) => ({ n, bought })));
+  const groups = createGroups();
+  it('goes the same way for everybody, into a knot that has been bought, and never into us', () => {
+    const names = CARDS.map(({ name }) => name);
+    for (const { n, bought } of some) {
+      const way = wayOf({ n, bought });
+      expect(wayOf({ n, bought })).toBe(way);
+      expect(names.indexOf(way.into.name)).toBeGreaterThanOrEqual(0);
+      expect(names.indexOf(way.into.name)).toBeLessThan(bought);
+      expect(way.into).not.toBe(US);
+      expect(way.curve.getPointAt(1).distanceTo(way.into.at)).toBeLessThan(0.8);
+      // Matter falls in there: the knot shines.
+      expect(fallen(way.into.at, bought)).toBeGreaterThan(0.8);
+    }
+    expect(new Set(some.map((one) => wayOf(one))).size).toBe(ways.length);
+  });
+  it('looks the same for everybody', () => {
+    const drawn = (n: number) => { const g = createGroups(); g.update({ ...SHOW, group: group(n, 3) }); return ['position', 'aLook', 'aTint'].map((name) => Array.from(g.points.geometry.getAttribute(name).array)); };
+    expect(drawn(4)).toEqual(drawn(4));
+    expect(drawn(4)).not.toEqual(drawn(5));
+  });
+  it('comes out of the void: it stands free of its thread for more than half of its time', () => {
+    for (const { curve, length } of [...ways, lastWay]) for (const u of [0, 0.15, 0.3]) {
+      const at = curve.getPointAt(u), beside = Math.min(...TOUCHABLE.threads.flatMap(({ path }) => path.map((p) => Math.hypot(p.x - at.x, p.y - at.y))));
+      expect(beside).toBeGreaterThan(1);
+      expect(length).toBeGreaterThan(6);
+    }
+  });
+  it('is five to seven lights close together, all of the way inside the window of a phone', () => {
+    const eye = new PerspectiveCamera(framing.tall.fov, 412 / 915, 0.1, 2000);
+    eye.position.set(...framing.tall.position);
+    eye.updateMatrixWorld();
+    const { geometry } = groups.points, at = geometry.getAttribute('position');
+    for (const { n, bought } of [...some, { n: LAST, bought: 6 }]) for (const way of [0, 0.3, 0.6, 0.95]) {
+      groups.update({ ...SHOW, group: group(n, bought, way) });
+      const { count } = geometry.drawRange, middle = groups.middle(group(n, bought, way), false);
+      expect(count).toBeGreaterThanOrEqual(5);
+      expect(count).toBeLessThanOrEqual(7);
+      for (let i = 0; i < count; i++) expect(new Vector3().fromBufferAttribute(at, i).distanceTo(middle)).toBeLessThan(0.8);
+      const { sx, sy } = new UnderFinger<never>(eye, 412, 915, 0, 0, true).see(middle);
+      expect(Math.min(sx, 412 - sx, sy - 52, 915 - sy)).toBeGreaterThan(20);
+    }
+  });
+  it('that is the last one rests where a finger can mean nothing else, on every window, and far from the thread that goes dark', () => {
+    for (const [width, height] of [[412, 915], [360, 740], [1280, 800], [1920, 1080], [960, 1040]]) {
+      const { eye, wide } = eyeFor(width, height), under = new UnderFinger<never>(eye, width, height, 0, 0, !wide), { sx, sy } = under.see(groups.middle(group(LAST, 6, 1), false));
+      const away = (p: Vector3) => { const at = under.see(p); return Math.hypot(at.sx - sx, at.sy - sy); };
+      expect(Math.min(sx, width - sx, sy, height - sy)).toBeGreaterThan(40);
+      for (const { at } of TOUCHABLE.knots) expect(away(at)).toBeGreaterThan(70);
+      for (const { path } of TOUCHABLE.threads) for (const p of path) expect(away(p)).toBeGreaterThan(60);
+      for (const p of ALL.path) expect(away(p)).toBeGreaterThan(90);
+    }
+    // With less movement it stands there from the beginning.
+    expect(groups.middle(group(LAST, 6, 0), true)).toEqual(groups.middle(group(LAST, 6, 1), false));
+  });
+  it('is found by a finger near it before anything else, and has a tone of its own', async () => {
+    const eye = new PerspectiveCamera(framing.tall.fov, 412 / 915, 0.1, 2000);
+    eye.position.set(...framing.tall.position);
+    eye.updateMatrixWorld();
+    const picture = await create(), g = group(0, 2, 0.9), show: Show = { ...SHOW, eye, pull: 2, streams: 1, tap: 0.05, group: g }, { sx, sy } = new UnderFinger<never>(eye, 412, 915, 0, 0, true).see(groups.middle(g, false));
+    const touch = (off: number) => picture.touch(new UnderFinger<never>(eye, 412, 915, sx, sy + off, true), show);
+    expect(touch(0).what).toBe('group');
+    expect(touch(46).what).toBe('group');
+    expect(touch(51).what).not.toBe('group');
+    expect(glassOf(touch(0), 1)).toBe(OF_GROUPS);
+    // The last one as well, long after all has come to rest, and once the dark has gone by.
+    const stands = { ...show, pull: 6, streams: 0, shapley: 0, dark: 1, group: group(LAST, 6, 1) }, there = new UnderFinger<never>(eye, 412, 915, 0, 0, true).see(groups.middle(stands.group, false));
+    expect(picture.touch(new UnderFinger<never>(eye, 412, 915, there.sx, there.sy, true), stands).what).toBe('group');
+    const others = [...TOUCHABLE.knots.map(({ name }) => ({ what: 'knot' as const, name })), ...TOUCHABLE.threads.map(({ name }) => ({ what: 'thread' as const, name })), { what: 'void' as const, name: 'void' }];
+    for (const one of others) for (const streams of [0, 1]) expect(glassOf(one, streams)).not.toBe(OF_GROUPS);
+    expect(picture.arrived(g)).toMatchObject({ what: 'knot', name: wayOf(g).into.name });
+  });
+});
+
+/** The eye as the page has it, in a window of any shape. */
+function eyeFor(width: number, height: number): { eye: Lens; wide: boolean } {
+  const { tall, wide, roll, down } = framing, w = MathUtils.smoothstep(width / height, 0.5, 1.5), eye = new Lens(MathUtils.lerp(tall.fov, wide.fov, w), width / height, 0.1, 2000);
+  eye.position.set(...tall.position).lerp(new Vector3(...wide.position), w);
+  upFor(roll, width / height, eye.up);
+  eye.lookAt(new Vector3(...tall.target).lerp(new Vector3(...wide.target), w));
+  eye.step(1, width, height, 0, down, true);
+  eye.updateProjectionMatrix();
+  eye.updateMatrixWorld();
+  return { eye, wide: w > 0.5 };
+}
 it('a very wide window sees no more to its sides than one of 16 to 9', () => {
   const across = (width: number, height: number) => {
     const eye = new Lens(36, width / height, 0.1, 2000);
@@ -210,8 +471,8 @@ describe('Shapley', () => {
   });
   it('takes with it all that is drawn there', async () => {
     const { root } = await create(), drawn: string[] = [PATH];
-    root.traverse((it) => { if (((it as Mesh).material as ShaderMaterial | undefined)?.vertexShader.includes('ours(')) drawn.push(((it as Mesh).material as ShaderMaterial).vertexShader); });
-    // Galaxies, lines and runners; the gas has its points elsewhere, but is made from the same PATH.
+    root.traverse((it) => { if (((it as Mesh).material as ShaderMaterial | undefined)?.vertexShader.replace(FATE, '').includes('ours(')) drawn.push(((it as Mesh).material as ShaderMaterial).vertexShader); });
+    // Galaxies, lines and runners; the gas has its points elsewhere, but is made from the same PATH. No group is ever on our thread then.
     expect(drawn).toHaveLength(4);
     for (const shader of drawn) expect(shader).toContain('light *= leftOf(leaves);');
   });

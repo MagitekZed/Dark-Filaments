@@ -3,7 +3,7 @@
 
 import { Vector3 } from 'three';
 import { least, type UnderFinger } from '../scene/feedback/touch';
-import type { Circle, Touched, Where } from './scene';
+import { EIGHTHS, type Circle, type Goal, type Touched, type Where } from './scene';
 
 export interface Knot {
   name: string;
@@ -31,11 +31,28 @@ export type Shines = (name: string, at: Vector3) => boolean;
 
 /** In points: this far beside a thread still counts as the thread. */
 const BESIDE = 10;
-/** And no farther than this does something go from a void to a thread. */
-const DRAWN = 260;
+/** And no farther than this does something go from a void to a thread; nor does it go to what lies under the finger. Where nothing is seen
+ *  yet it has to go farther, or it would go out where it was thrown to. */
+const DRAWN = 260, CLEAR = 60, CLEAR_UNSEEN = 125;
 
-/** @param middle about where a tap into nothing lies: as deep in the scene as this */
-export function find({ knots, threads }: Web, under: UnderFinger<never>, dark: Dark, shines: Shines, middle = new Vector3()): Touched {
+/** The nearest places all around, one in each eighth in which there are any. */
+function allAround({ knots, threads }: Web, under: UnderFinger<never>, shines: Shines, { width, height }: { width: number; height: number }): Goal[] {
+  const { sx: x, sy: y } = under.see(under.ray.at(30, new Vector3())), best: Array<(Goal & { away: number }) | undefined> = [];
+  const ask = (name: string, at: Vector3) => {
+    const { sx, sy, away } = under.see(at), eighth = Math.floor((Math.atan2(y - sy, sx - x) / (2 * Math.PI) + 1) * EIGHTHS) % EIGHTHS;
+    if (away < CLEAR || away > Math.min(DRAWN, best[eighth]?.away ?? DRAWN) || sx < 0 || sy < 0 || sx > width || sy > height) return;
+    const seen = shines(name, at);
+    if (seen || away > CLEAR_UNSEEN) best[eighth] = { at, eighth, away, shines: seen };
+  };
+  for (const { name, at } of knots) ask(name, at);
+  for (const { name, path } of threads) for (const at of path) ask(name, at);
+  return best.flatMap((goal) => goal ?? []);
+}
+
+/** @param mist while a tap into nothing takes some of the mist: the window, and all the threads and knots it can go to
+ *  @param middle about where a tap into nothing lies: as deep in the scene as this */
+export function find(web: Web, under: UnderFinger<never>, dark: Dark, shines: Shines, mist: { width: number; height: number; web: Web } | null = null, middle = new Vector3()): Touched {
+  const { knots, threads } = web;
   const seen = knots.filter(({ name, at }) => shines(name, at)).map((knot) => ({ knot, ...under.see(knot.at) }));
   const on = seen.filter(({ knot, away, unit }) => away - Math.max(12, knot.reach * unit) <= under.slack);
   const places = threads.flatMap((thread) => thread.path.map((at, i) => ({ thread, at, i, ...under.see(at) }))).filter(({ thread, at }) => shines(thread.name, at));
@@ -51,7 +68,7 @@ export function find({ knots, threads }: Web, under: UnderFinger<never>, dark: D
     return { what: 'thread', name, at: at.clone(), way: back ? path.slice(0, i + 1).reverse() : path.slice(i), dark: isDark };
   }
   const goal = nearest(places.filter(({ thread, i }) => !dark(thread.name, i)));
-  return { what: 'void', name: 'void', at: under.ray.closestPointToPoint(middle, new Vector3()), way: goal && goal.away < DRAWN ? [goal.at] : [] };
+  return { what: 'void', name: 'void', at: under.ray.closestPointToPoint(middle, new Vector3()), way: goal && goal.away < DRAWN ? [goal.at] : [], ...(mist && { goals: allAround(mist.web, under, shines, mist) }) };
 }
 
 /** As a circle on the screen. */

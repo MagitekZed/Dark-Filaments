@@ -11,7 +11,11 @@ const GLASS: Record<string, string> = {
 };
 export const OF_SHAPLEY = GLASS['Shapley Supercluster'];
 
+/** Only what has fallen in together has this one. */
+export const OF_GROUPS = 'cluster';
+
 export function glassOf({ what, name, dark }: Pick<Touched, 'what' | 'name' | 'dark'>, streams: number): string {
+  if (what === 'group') return OF_GROUPS;
   if (what === 'void') return flows(streams) ? 'hydrogen' : 'space';
   if (dark) return 'space';
   return GLASS[name] ?? (what === 'thread' ? GLASS.thread : name);

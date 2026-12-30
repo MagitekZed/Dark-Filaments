@@ -10,6 +10,7 @@
 import type { Object3D, PerspectiveCamera, Vector3 } from 'three';
 import type { UnderFinger } from '../scene/feedback/touch';
 import type { SwayFraming } from '../scene/sceneParams';
+import type { Group } from './story';
 
 /** Where these two are, in units of the scene. The camera is made for them. */
 export const WE = [-3.6, -8, 5] as const, SHAPLEY = [4, 11, -7] as const;
@@ -33,23 +34,35 @@ export const FRAMING: Framing = {
 
 /** What a tap has touched. */
 export interface Touched {
-  what: 'knot' | 'thread' | 'void';
+  what: 'knot' | 'thread' | 'void' | 'group';
   /** 'Shapley Supercluster', 'Coma Cluster', 'us', … The same thing always has the same one: its tone hangs on it (tones.ts). */
   name: string;
   /** Where, in the scene. */
   at: Vector3;
   /** Where its motes go from there. In a thread along it to the next knot, which is the last place, or if it is dark toward
-   *  Shapley, where they do not arrive; in a void only one place, the nearest on a thread, or none if that is far; for a knot nothing. */
+   *  Shapley, where they do not arrive; in a void only one place, the nearest on a thread, or none if that is far; for the others nothing. */
   way: readonly Vector3[];
+  /** In a void, and only while taps take some of its mist: where that goes, all around. */
+  goals?: readonly Goal[];
   /** It has gone out: Shapley once most of it has, and the thread as far as the dark has come. */
   dark?: boolean;
   /** What its motes would go to is going out, or has gone: they do not arrive there. */
   lost?: boolean;
 }
+/** The nearest place on a thread or in a knot in one eighth of all directions, also where nothing is seen of it yet. */
+export interface Goal {
+  at: Vector3;
+  /** Which eighth, counted from the right side upward. */
+  eighth: number;
+  shines: boolean;
+}
+export const EIGHTHS = 8;
 /** A tap of the last seconds, for a picture that lets the touched thing shine. */
 export interface Tap extends Touched {
   /** Seconds since. */
   age: number;
+  /** So much of the light a tap gives, if it is not all of it: a group that nobody caught has arrived there. */
+  much?: number;
 }
 
 /** All a picture is told, in every frame. The object is always the same one: read it, do not keep it. */
@@ -74,6 +87,12 @@ export interface Show {
   /** From the panel, 1 is 100 percent: how much mist there is at the beginning, how bright the thread is. */
   mist: number;
   thread: number;
+  /** From the panel: the share of the mist a first tap takes. */
+  tap: number;
+  /** The group that is falling in. */
+  group: Group | null;
+  /** The last light, 1 and less. 0: it is not its time, and all the rest is seen. */
+  ember: number;
   /** Less movement: nothing streams or swarms. All the rest is as it is. */
   less: boolean;
   /** The newest first, none older than TAPS.seconds. */
@@ -111,6 +130,14 @@ export interface Picture {
   readonly root: Object3D;
   update(show: Show): void;
   touch(under: UnderFinger<never>, show: Show): Touched;
+  /** A tap into a void takes some of its mist, `reach` points around it. How much there still was to take, 0 to 1. */
+  thin(under: UnderFinger<never>, reach: number, show: Show): number;
+  /** All the mist that taps have taken is there again. */
+  mend(): void;
+  /** What a group has fallen into, as if it had been tapped. */
+  arrived(group: Group): Touched;
+  /** Where a finger rests: on something, or in a void; and whether that was a thread and the dark has gone by there. */
+  restsOn(under: UnderFinger<never>, show: Show): { thing: boolean; dark: boolean };
   /** `under` only for its see(): a place in the scene as it is on the screen. */
   where(under: UnderFinger<never>, show: Show): Where;
   dispose(): void;
