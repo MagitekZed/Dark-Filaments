@@ -4,6 +4,8 @@
 
 **T6 has its own plan since 2026-12-25:** [t6-design-plan.md](t6-design-plan.md). It proposes an answer to every point about T6 below: where Andromeda stands, how full the picture is, the move into the tier, how far a tap reaches, the mass a player brings along, no date for the meeting with Andromeda, and which old names go. The points stay here until the owner has said yes. It also touches two that stay open: which tier turns it around, and how long the second half is.
 
+**T7 to T11 have a rough plan since 2026-12-29:** [t7-to-t11-plan.md](t7-to-t11-plan.md). It answers the points below (its §11) and asks the owner six questions. The points stay here until the owner has answered.
+
 The older texts for T6 to T11 in [gameplay-design.md](gameplay-design.md) §3, [visual-design.md](visual-design.md) §3 and §9 and [voice-samples.md](voice-samples.md) are notes to start from, not plans.
 
 ---
