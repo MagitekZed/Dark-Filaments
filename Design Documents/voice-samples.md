@@ -4,13 +4,14 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.12 · Last updated 2026-12-26**
+**Version 0.13 · Last updated 2026-12-29**
 
 The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.12 (current)** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third"). So did the cards of Andromeda and Tidal Streams and the last quiet line, which no longer speaks of a trillion stars.
+- **0.13 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, the draft of the first great loss without the "47 galaxies", twelve named losses, the last words on a visit of their own. The old drafts for T7 to T11 are kept as raw material; the new ones stand in the [plan for T7 to T10](t7-to-t11-plan.md).
+- **0.12** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third"). So did the cards of Andromeda and Tidal Streams and the last quiet line, which no longer speaks of a trillion stars.
 - **0.11** — 2026-12-25: T6's old arrival line points to the new proposals.
 - **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
 - **0.9** — 2026-12-24: the thirty quiet lines are in the game; what the two return lines have to do.
@@ -27,20 +28,20 @@ The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md)
 
 ---
 
-## What weeks of play mean for the voice
+## What two weeks of play mean for the voice
 
-- **Lines that point forward point across real time (days, not minutes).** When the T5 Galaxy tier-up says *"We can feel the next gravity already,"* the next gravity is days away in active play, weeks in idle play. The narrator's voice gets the **temporal distance it was always written for**.
+- **Lines that point forward point across real time (days, not minutes).** When the T5 Galaxy tier-up says *"We can feel the next gravity already,"* the next gravity is days away. The narrator's voice gets the **temporal distance it was always written for**.
 - **The high point (T6 Local Group) lands days into the play.** Its line is the most polished line in the game, partly because it has to carry awe across a relationship that has lasted real days.
-- **The first great loss, the Eridanus Reach, lands days after it.** The narrator confessing *"We had not been counting"* lands a long time after the player stopped paying attention to the hidden number — the not-counting itself is real-time-scale.
+- **The first great loss, the Eridanus Reach, lands days after it.** The narrator confessing *"We had not been counting"* lands about ten days after the player stopped paying attention to the hidden number — the not-counting itself is real-time-scale.
 - **The narrator speaks to a present player (CD-5).** Lines that are due wait until the player is back. On return comes one of the quieter lines, never the loudest.
 - **Heat death is asymptotic (SD-5).** The late voice implies approach, not arrival. *"Goodnight"* is the narrator's act, not the universe's; the universe continues, infinitely slowly, after the screen fades.
 
 ## Cosmological time-arc note (SD-3, SD-4, SD-5)
 
-For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real cosmological epochs (see design-notes §16.5). Three constraints:
+For T7 to T10 (Act 2), the narrator's voice is grounded in real cosmological epochs (see design-notes §16.5). Three constraints:
 
-- **Event horizon, not particle horizon (SD-3).** "Causal Horizon" (the final tier, T11) and "causal threshold" (Eridanus Reach pivot) refer specifically to the cosmological **event horizon** — what we can ever reach — not the particle horizon (what we've seen). Avoid prose that conflates the two.
-- **The oldest light only gets colder (SD-4).** **Its temperature only goes down, never bounces.** A line that suggests warming or rebound is wrong. When it can no longer be detected is an [open point](open-points-t6-to-t11.md).
+- **Event horizon, not particle horizon (SD-3).** "Causal Horizon" (the final tier, T10) and "causal threshold" (Eridanus Reach pivot) refer specifically to the cosmological **event horizon** — what we can ever reach — not the particle horizon (what we've seen). Avoid prose that conflates the two.
+- **The oldest light only gets colder (SD-4).** **Its temperature only goes down, never bounces.** A line that suggests warming or rebound is wrong. It reaches us through all ten tiers and stops only at the end, when we are alone ([plan for T7 to T10](t7-to-t11-plan.md) §5).
 - **Heat death is asymptotic (SD-5).** The late voice implies approach, not arrival. Avoid prose that frames heat death as an event ("when heat death arrives," "at the heat death"). Prefer *approach* language ("the hum fades," "the last warmth thins," "what remains continues, infinitely slowly").
 
 ---
@@ -70,8 +71,7 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 *(In the game; the owner may still swap it. First how rare we are, then that there is one more. The first two sentences belong to the seconds in which our galaxy is alone in the black, the last to the moment Andromeda stands whole. It is one half of a pair: "There is the other." here, "There is the galaxy we were." when Andromeda is bought. If one is swapped, look at the other again. Other options: [below](#t6--the-options-not-used).)*
 
-### Tier 7 — Galactic Cluster *(first quiet line — the descent has begun, the player just doesn't know)*
-> The cluster gathers. A thousand galaxies, give or take. We are growing into a shape we cannot see the edges of. There is more universe than there used to be in our reach. There is also less.
+*The arrival lines of T7 to T10 are not written yet. First drafts: [plan for T7 to T10](t7-to-t11-plan.md) §3.*
 
 ---
 
@@ -79,54 +79,53 @@ For T7+ writing (post-peak — Act 2), the narrator's voice is grounded in real 
 
 > The Eridanus Reach has fallen below causal threshold.
 >
-> The 47 galaxies on its far side will not reach us again.
+> The galaxy whose light was bent there will not reach us again.
 >
 > We had not been counting.
 
-*(The third sentence is the narrator confessing they hadn't been keeping track. It implies they should have been. The narrator realizes, at the same moment as the player, what has been happening. This is the only line in the game that is suddenly there, whole; every other one lights up from left to right. When exactly it comes in T7, and whether the made-up name may stay, is an [open point](open-points-t6-to-t11.md).)*
+*(The third sentence is the narrator confessing they hadn't been keeping track. It implies they should have been. The narrator realizes, at the same moment as the player, what has been happening. This is the only line in the game that is suddenly there, whole; every other one lights up from left to right. It comes after six of T7's eight purchases, while somebody is there, and the bow of light goes dark after it. The name stays, as the part of our reach toward Eridanus. The second sentence is a draft of 2026-12-29: until then it spoke of "the 47 galaxies on its far side", which have no source.)*
 
 ---
 
-## Act 2 — Arrival lines *(drafts)*
+## Raw material for Act 2
 
-### Tier 8 — Supercluster
-> Laniakea consolidates around us. One hundred thousand galaxies, bound. So much of the universe, here. So much of what we cannot see, gone.
+*Old drafts from May 2026, for tiers that are not built that way. None of them is chosen. The [plan for T7 to T10](t7-to-t11-plan.md) says what each tier shows and what is lost in it, and has newer drafts. Sentences should get shorter on the way down; most of these are too long for that.*
 
-*(Not true as it stands: Laniakea is not held together and will come apart.)*
+**Arriving somewhere**
 
-### Tier 9 — Filament *(the player IS a dark filament now)*
+> The cluster gathers. A thousand galaxies, give or take. We are growing into a shape we cannot see the edges of. There is more universe than there used to be in our reach. There is also less.
+
+*(For T7 when it was a cluster. We are in none; the last two sentences may still be of use.)*
+
 > We are a thread, hundreds of millions of light-years long. A vein of matter through a thinning dark. Every galaxy along us was once a separate thing. Every galaxy not along us is becoming one.
 
-### Tier 10 — Cosmic Web
+*(For T9. "A vein" is a figure of speech.)*
+
 > The web takes shape, or what is left of it. We can see ourselves now — we are one strand of many, and the spaces between us are larger than any of us. We were always going to be this.
 
-### Tier 11 — Causal Horizon *(the final tier)*
+*(For the web, now T8.)*
+
 > There is nothing further to gather. What remains within our reach is everything within our reach.
 
-*(Sentences should get shorter on the way down. The drafts for T8 to T10 do not do this yet.)*
+*(For the last tier.)*
 
----
+**Losing something**
 
-## Named-connection breaks (Act 2)
-
-### early Act 2
 > The Boötes Filament has thinned past holding. The cluster on its far side fades from our cosmic horizon. We had a name for it once. We do not know if anyone there had a name for us.
 
-### mid Act 2
 > M87 has fallen out of contact. Six and a half billion solar masses, drifting. Its central black hole — older than most of the matter still within our reach — is now a private silence.
 
-*(T7 is modeled on the cluster that has M87 at its center. Either we are not that cluster, or this line needs another galaxy.)*
+*(M87 is the middle of Virgo, which is lost in T9. The view goes to its black hole once, in T7.)*
 
-### late Act 2 — the narrator is grieving openly now
 > A galaxy whose name was never recorded leaves the observable universe at this moment. There is no one left who would have called it anything. We say the names we know. The ones we never learned, we cannot say goodbye to.
 
-*("Leaves the observable universe" goes against the rule: what counts is what can still be reached.)*
+*("Observable universe" is never said: what counts is what can still be reached. The threads without a name go dark without a line of their own.)*
 
 ---
 
 ## Unprompted lines — when nothing happens
 
-At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24; the seven for T6 are the recommended ones and may still be swapped. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T6 are drafts.
+At most one per visit, after a quiet minute, and never the same one twice in one universe. They have no trigger; they are the narrator's voice in the quiet. The owner chose the thirty for T1 to T5 on 2026-12-24; the seven for T6 are the recommended ones and may still be swapped. They are in the game (`game/src/ui/quietLines.ts`), which speaks each tier's in this order; a change belongs in both places. A save remembers them by tier and number, so new ones go to the end of a tier and the order of the others stays as it is. The facts behind them are in the [science glossary](science-glossary.md). Those after T6 are old drafts, raw material for T7 to T10.
 
 ### T1 — Solar System
 > A light comes to us from every side at once. It is older than any star. We were born in it. \*
@@ -235,7 +234,7 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 
 ## Endgame — the final connections
 
-### second-to-last
+### second-to-last *(an old draft)*
 > One bridge remains. A thread between us and what we have always been beside.
 
 ### the last connection breaks
@@ -243,7 +242,10 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 >
 > Everything that exists now exists alone.
 
-### after a pause — the shift to singular
+### later in the same visit *(a draft from the plan)*
+> The oldest light no longer reaches us. Nothing else is on its way.
+
+### on the next visit, beside the first sun — the shift to singular
 > I remain.
 >
 > I do not know for whom I am still recording this.
@@ -260,7 +262,7 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 
 - **Fact and feeling.** Every line holds a true, exact fact and a feeling, with "we" inside the fact or in the turn at the end. If it could hang in a museum, or has no fact in it, it is not finished. The science is checked first, then the prose, and the owner picks the final text.
 - **First-person plural until the very end.** *We, us, our.* No exceptions until the last words.
-- **What "we" is.** Always the matter the player has become: the sun in T1, the small galaxy in T3, the arm in T4. It is never people.
+- **What "we" is.** Always the matter the player has become: the sun in T1, the small galaxy in T3, the arm in T4. In T8 it is all matter that fell together, and from there it shrinks to a thread, a galaxy, "I". It is never people.
 - **The narrator stands in the present.** What is over is told as over, and the line ends in what is now or still to come. *"This star burned steadily for ten billion years. Now it brightens and dims within a day."* The step from "was" to "now" is where many lines get their feeling.
 - **Numbers are weapons in Act 2, decorations in Act 1.** *"A thousand solar masses"* in Act 1 is a flourish. *"6.5 billion solar masses, drifting"* in Act 2 is an obituary.
 - **Everything described is real.** It is named when the name does something for the line, and otherwise only described. Lines full of names read too much like facts, and few names now make each one count when it is lost.
@@ -277,10 +279,10 @@ At most one per visit, after a quiet minute, and never the same one twice in one
 
 ## Authoring strategy for the full text
 
-1. **Arrival lines** (~10) — the most polished. These are the spine.
+1. **Arrival lines** (nine, T2 to T10) — the most polished. These are the spine.
 2. **The line of the high point** (T6) — the single most important line. Polish indefinitely.
 3. **The first great loss, the Eridanus Reach** — the second most important line. Polish indefinitely.
-4. **The other losses** (~30–50) — Act 2's heartbeat. Each one names something specific that is being lost. These can be written in batches by mood: early (precise), middle (mournful), late (depleted).
+4. **The other named losses** (eleven) — Act 2's heartbeat. Each one names something specific that is being lost. The threads without a name go dark without a line.
 5. **Purchase lines** — T1 to T6 are in the game; T7 comes with its tier, and so on.
 6. **Unprompted lines** (~30–50), among them the thread about the oldest light, which is written in one go.
 7. **Endgame** (~5–10) — the singular voice, the goodnight. Most of these already drafted above.
@@ -293,7 +295,7 @@ Voice consistency is much easier when the most important lines exist first and t
 
 Text that stays on the screen is factual: what a thing is, without "we", without "you", without feeling and without advice. The narrator's voice does not appear in it.
 
-T1 to T6 are in the game (55 lines). The owner chose those of T1 to T4 and may still swap single ones of T5 and T6. T7 and later follow as each tier is built.
+T1 to T6 are in the game (55 lines). The owner chose those of T1 to T4 and may still swap single ones of T5 and T6. T7 to T10 follow as each tier is built.
 
 ### How a card text is written
 
@@ -544,15 +546,16 @@ In the order in which they are needed:
 
 **With T5**
 - The owner's look at T5's lines and card texts. They are in the game; the options not used stand [above](#t5--the-options-not-used).
-- The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for weeks. So either they bear that, or there have to be more of them, or they come more rarely.
+- The **return lines** for players who come back: quiet, never bad news first. The game has a place for two (`RETURN_LINES` in `quietLines.ts`): one after at least a minute away, one after half a day or more, the quieter of the two. They are the same in every tier and would come at every return, several times a day for two weeks. So either they bear that, or there have to be more of them, or they come more rarely.
 
 **With T6**
 - The owner's look at T6's lines and card texts. They are in the game; the options not used stand [above](#t6--the-options-not-used).
 
-**When T7 to T11 are planned**
-- The thread about the oldest light, 15 to 20 lines, as one piece ([design-notes.md](design-notes.md) §6)
-- The arrival lines of T7 to T11, sentences getting shorter from T7 on
-- The lines for what is lost
+**With T7 to T10** (the [plan for T7 to T10](t7-to-t11-plan.md) has first drafts for part of it)
+- The arrival lines of T7 to T10, sentences getting shorter from T7 on. T7's needs new words, since we are in no cluster
+- The lines of the twelve named losses, first of all the Eridanus Reach
+- The one line in T8 that says what the voids are, after the picture has shown it
+- What is left of the thread about the oldest light: at least one line in each of the four tiers, and the one with which it ends, as one piece ([design-notes.md](design-notes.md) §6)
 - The last words: four sentences, the most important in the game, to be settled for good
 
 **With each later tier**

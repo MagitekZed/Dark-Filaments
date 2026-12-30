@@ -12,9 +12,9 @@ You sit under `science-director`.
 
 ## What you verify
 
-- **Astronomical structures** — Andromeda (M31), Triangulum (M33), Boötes Filament, Eridanus Supervoid, NGC/IC/Messier objects, Laniakea, the Local Group, galactic clusters, superclusters, walls, voids.
+- **Astronomical structures** — Andromeda (M31), Triangulum (M33), Boötes Filament, Eridanus Supervoid, NGC/IC/Messier objects, Laniakea, the Local Group, clusters of galaxies, superclusters, walls, voids.
 - **Astrophysical phenomena** — causal disconnection from cosmic expansion, recession velocity, CMB cooling, gravitational lensing, X-ray halos in clusters, dark matter halos, BCG (Brightest Cluster Galaxy), filament structure, intergalactic medium.
-- **Numerical claims** — order-of-magnitude estimates ("47 galaxies on the far side of a supervoid" — plausible? "6.5 billion solar masses for M87's central black hole" — sourced).
+- **Numerical claims** — order-of-magnitude estimates ("voids are 77 percent of space" — sourced? "6.5 billion solar masses for M87's central black hole" — sourced).
 - **Catalog identifiers** — NGC, IC, Messier, UGC, Abell, Hickson, Caldwell.
 
 ## Trusted sources

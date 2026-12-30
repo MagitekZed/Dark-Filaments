@@ -39,17 +39,18 @@ When proposing numbers for any tier T ≥ 2, calibrate against the **prior tier'
 
 A T_n+1 tier should feel paced correctly under both. If it can only be tuned for one, surface the tradeoff to the user.
 
-## Per-tier inversion curve (tuning target) — CD-2/NEW-1 reframe locked 2026-05-13
+## The two ways to play (tuning target) — as the owner decided on 2026-12-29
 
-Carry-over compounds across tiers. The Completion path's investment pays back over time. The locked design intent: **Completion is materially faster than Threshold by the INVERSION tier** — the inversion is the mechanical instantiation of the central thesis ("the better you play, the faster the universe ends"). Both paths are first-class endings: Threshold yields the contemplative ending; Completion yields the catastrophic ending with compressed late-game.
+Carry-over compounds across tiers. The Completion path's investment pays back over time: **from T7 on every extra bought before makes the way down a little faster**, so Completion is through about a day earlier. That is the central thesis made measurable ("the better you play, the faster the universe ends"). There is one ending for all. (Until 2026-12-29 there was to be a turn at T10, the "inversion", in a game of 5 to 8 weeks with eleven tiers. That no longer holds.)
 
-**Calibration mandate (revised 2026-05-13 — CD-2 / NEW-1 reframe):**
-- **Pre-peak climb (T1 through PEAK tier):** loose Comp-vs-Threshold gap target. Sim-tuner picks pleasing numbers that feel like the completionist tax is a real opportunity cost. **No narrow band.** The retired prior targets (+80-100% T2, +65-75% T3) were calibration crutches anchored on a comparison-across-paths frame the single-player game can't deliver to most players. The path-split's real value is **felt opportunity cost on a single playthrough**, not measured asymmetry across compared playthroughs.
-- **PEAK tier (T6):** Comp/Thr ~parity. Strategic choice locks here (CD-6).
-- **INVERSION tier (T10):** **TIGHT calibration.** Completion materially faster than Threshold — this is the thesis moment, the most load-bearing single calibration in the game.
-- **Final tier (T11):** TIGHT calibration. Threshold yields contemplative ending (~7-8 weeks Engaged calendar); Completion yields catastrophic ending (~5-6 weeks Engaged calendar).
+**Calibration mandate:**
+- **The climb (T1 to T5):** loose Comp-vs-Threshold gap target. Sim-tuner picks pleasing numbers that feel like the completionist tax is a real opportunity cost. **No narrow band.** The retired prior targets (+80-100% T2, +65-75% T3) were calibration crutches anchored on a comparison-across-paths frame the single-player game can't deliver to most players. The path-split's real value is **felt opportunity cost on a single playthrough**, not measured asymmetry across compared playthroughs.
+- **The high point (T6):** both leave it on about the same day. Strategic choice locks here (CD-6): after it there are no extras.
+- **The way down (T7 to T10):** **TIGHT calibration.** About five and a half days for Threshold, not quite five for Completion, with three visits a day. Every card is needed to go on.
+- **From T9 on** each named loss takes a fifth of mass per second, and prices allow for it. When the view goes inward, into T9 and T10, mass, prices and income shrink alike. Nobody may get stuck.
+- **A tap** is worth the same in T7 as in T6, half in T8, a quarter in T9, an eighth in T10.
 
-**The inversion is narrative truth, not a tuning artifact to smooth out** — and it lands at the INVERSION tier specifically, not across the whole curve. The pre-inversion curve need NOT be calibrated to a tight Comp-vs-Threshold ratio.
+**That Completion is faster on the way down is meant, not a tuning artifact to smooth out.** The climb need NOT be calibrated to a tight Comp-vs-Threshold ratio.
 
 **One-shot consequence:** the "third completionist per tier" pattern (Wolf-Rayet Star at T2) does NOT need to propagate to T3+. The pattern was added to chase tight gap targets that are now retired. Future tiers add completionist content only when it serves the design (decision-weight, narrative, Inventory richness) — not to manufacture a specific gap percentage.
 
@@ -57,29 +58,27 @@ Carry-over compounds across tiers. The Completion path's investment pays back ov
 
 **Refined 2026-05-11.** The continuous-bot "minutes" interpretation is retired. Sim-tuner now calibrates against **calendar time at three engagement profiles**:
 
-| Profile | Pattern | Daily active | Calendar to complete (Comp) |
+| Profile | Pattern | Daily active | The whole game |
 |---|---|---|---|
-| Engaged | 3× check-ins/day at 15 min each | ~45 min | ~5-6 weeks |
-| Casual | 1× check-in/day at 15 min | ~15 min | ~7-8 weeks |
-| Drift | 2-3× per week at 10 min | ~5 min | ~10-12+ weeks (may not finish) |
-
-Total active engagement at the Engaged profile: ~25-30 hours across the Completion playthrough; ~15-20 hours for Threshold.
+| Engaged | 3× check-ins/day at 15 min each | ~45 min | about 15 to 16 days |
+| Casual | 1× check-in/day at 15 min | ~15 min | about 25 days |
+| Drift | 2-3× per week at 10 min | ~5 min | not simulated for T7 to T10 |
 
 ### Per-tier calendar targets
 
-The table is in gameplay-design.md §1. Calibrate against its calendar times for an engaged player, with sensitivity checks at the Casual and Drift profiles. The rows from T6 on are a first guess: how long the second half is gets settled when T6 to T11 are planned. After T6 there are no extras, so the inversion comes from what Completion built before T6.
+The table is in gameplay-design.md §1. Calibrate against its calendar times for an engaged player, with sensitivity checks at the Casual and Drift profiles. The rows from T7 on were simulated with stand-in prices. **The code still has the old ones** (`ENGAGED_TARGETS` in both `profiles` files, for eleven tiers and weeks, with both `profiles_smoke` tests): change them together with the numbers of T7, before you trust any drift flag there. After T6 there are no extras, so Completion's lead comes from what was bought before.
 
 ### The investment-amplification mechanic (calibration consequence)
 
-Per `gameplay-design.md` §1.6, active sessions are **investment moments that compound forward into idle yield**: a player who invests heavily before walking away gets 20-30× more idle yield than one who AFKs immediately. This is the strategic depth distinguishing paths. Completion = high pre-peak investment = faster idle accumulation in the post-peak descent (the inversion); Threshold = minimum investment = drawn-out descent (slow meditation ending). The inversion at the INVERSION tier falls out of the patient universe math naturally — sim-tuner does not tune the pre-peak per-tier curve to a narrow gap band; sim-tuner tunes the **INVERSION tier specifically** so the inversion lands as designed, and lets the pre-peak curve be pleasing-but-loose.
+Per `gameplay-design.md` §1.6, active sessions are **investment moments that compound forward into idle yield**: a player who invests heavily before walking away gets 20-30× more idle yield than one who AFKs immediately. This is the strategic depth distinguishing paths. Completion = high investment before the peak = a faster way down; Threshold = minimum investment = a slightly slower one. Left alone the lead would be far too large (in first stand-ins Completion needed about a third of the time in T7), so on the way down it is held to about a day in all. The climb may be pleasing-but-loose.
 
 ### Strategic completion lens — CD-2 reframe locked 2026-05-13
 
 The split's real value is **felt opportunity cost on a single playthrough**, not measured asymmetry across compared playthroughs. The completionist tax in the pre-peak climb is a real decision the player feels — *do I save for this extra structure, or push to the next tier?* — without being told the decision matters. When the post-peak descent arrives and the universe ends faster (or slower) than they expected, they don't know why. That asymmetry is the thesis landing in their gut on a single playthrough.
 
-Threshold yields the contemplative ending; Completion yields the catastrophic ending. Both are first-class. **Calibration: loose pre-peak, tight at PEAK / INVERSION / final tier.** The retired prior bands (+80-100% T2, +65-75% T3) were calibration crutches; the pre-peak curve is not load-bearing as a tight ratio.
+Both ways are right, and the end is the same for all. **Calibration: loose before the peak, tight at T6 and on the way down.** The retired prior bands (+80-100% T2, +65-75% T3) were calibration crutches; the pre-peak curve is not load-bearing as a tight ratio.
 
-T1 to T5 are tuned, in solar masses. T5 got its numbers on 2026-12-24: 72 and 75 hours for the two completion buyers, 61 and 58 for the two threshold buyers. What decides its length is what a player brings along from T4, more than any price inside it; expect the same of T6. T6 to T11 have no numbers yet.
+T1 to T6 are tuned, in solar masses. T5 got its numbers on 2026-12-24: 72 and 75 hours for the two completion buyers, 61 and 58 for the two threshold buyers. What decides its length is what a player brings along from T4, more than any price inside it. T6's own cards give everybody the same. T7 to T10 have no numbers yet; their cards are in [t7-to-t11-plan.md](../../Design%20Documents/t7-to-t11-plan.md) §3.
 
 ## What the simulator currently doesn't model
 

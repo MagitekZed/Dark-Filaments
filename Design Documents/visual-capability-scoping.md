@@ -2,11 +2,12 @@
 
 > What the game can draw with code alone: no custom art, only public libraries. Companion to [visual-design.md](visual-design.md), which says what it should look like. Written in May 2026 before the scenes were built; corrected on 2026-12-24 to what T1 to T5 have shown since.
 
-**Version 0.3 · Last updated 2026-12-24**
+**Version 0.4 · Last updated 2026-12-29**
 
 ## Changelog
 
-- **0.3 (current)** — 2026-12-24: corrected after the rules review: what T1 to T5 already do, tier-ups as one camera move, one way for lines to appear, every phone shows the same things.
+- **0.4 (current)** — 2026-12-29: T6 is built; the hardest picture still to come is the web of T8. The end is an ember that never reaches black (§3, §6).
+- **0.3** — 2026-12-24: corrected after the rules review: what T1 to T5 already do, tier-ups as one camera move, one way for lines to appear, every phone shows the same things.
 - **0.2** — **2026-05-21 renderer lock to WebGL2 (rules-guardian-vetted tech-stack revision).** §5 library-shortlist renderer caveat and §9 open-flag both updated from "recommended course at scaffold-start" to **RESOLVED**: WebGL2 is locked (standard Three.js GLSL via React Three Fiber, as `experiments/galaxy-spike/` already uses); WebGPU/TSL is reserved only for graphical needs that prove unbuildable in WebGL2; no dual-renderer or fallback path is maintained. Decision informed by the galaxy-spike experiment plus a Samsung S22 Ultra production-bundle device test. All logarithmic-depth-buffer content (`logarithmicDepthBuffer` in §7) kept verbatim — WebGL2-native engineering guidance. No capability claim or build-sketch changed.
 - **0.1** — Initial code-only capability scoping. Converged opinion of `engineering-director` (technical feasibility + library landscape) and `creative-director` (aesthetic direction the constraint should drive us toward). Captured during a parallel scoping session while T4 numerical calibration ran on its own track.
 
@@ -24,7 +25,7 @@ The code-only constraint is not a compromise. For Dark Filaments specifically, p
 
 The thesis: **the bright things are crafted, the dark spaces are honest.** Every star rendered is something the engine chose to put there. Every gap between stars is mathematically real — not a missing texture, not an unrendered region of an asset, just space the simulation correctly leaves empty. That epistemological move maps directly onto the SD-2 load-bearing rule: *dark matter is inferred, not rendered.* Procedural visualization is the native medium for showing-by-implication. A screen-space gravitational-lensing shader has no halo asset hiding behind it; the distortion is the entire statement. A photographic-nebula approach would contradict the rule by rendering the un-renderable. Hubble heritage images are themselves processed — false-color, contrast-stretched, composited — they are already a procedural aesthetic with extra steps. The code-only approach simply removes the steps.
 
-A second reason the constraint serves the design: long-burn pacing rewards a look the player can return to for weeks without exhausting. Procedural scenes breathe and turn; the frame is never quite the same twice, while the named things in it stay what they are. Asset-driven scenes are static by construction. The universe under code-only is continuously dynamic by default, which is what the patient-universe rule (CD-5) needs the rendering layer to deliver.
+A second reason the constraint serves the design: long-burn pacing rewards a look the player can return to for two weeks without exhausting. Procedural scenes breathe and turn; the frame is never quite the same twice, while the named things in it stay what they are. Asset-driven scenes are static by construction. The universe under code-only is continuously dynamic by default, which is what the patient-universe rule (CD-5) needs the rendering layer to deliver.
 
 ---
 
@@ -36,7 +37,7 @@ A second reason the constraint serves the design: long-burn pacing rewards a loo
 - **Volumetric nebulae.** 3D simplex noise sampled in a fragment shader — billboarded sprites for cheap, fullscreen raymarched volume for hero shots. Color-temperature mapping from temperature field gives the Hubble-evocative register without claiming photographic accuracy.
 - **A living star.** T1's sun has a churning surface, flares, rays and loops of plasma, all from shaders.
 - **Bloom** in one permanent chain of the game's own (`scene/stage/SceneCompositor.tsx`). `@react-three/postprocessing` does not work with this version of React.
-- **The slow fade at the end (visual-design.md §9).** One decay value on a timer. Stars go out in a fixed order; bloom and brightness sink over 5-10 minutes of real time. The last words lie over it and stay. Nothing new appears — there is only less of what was already there. Whether it ends in pure black is an [open point](open-points-t6-to-t11.md).
+- **The slow fade at the end (visual-design.md §9).** One decay value on a timer. Stars go out in a fixed order, until one ember is left, the first sun, which loses half its light again and again for ten minutes and never reaches black. The last words stand beside it and stay. Nothing new appears — there is only less of what was already there.
 
 ---
 
@@ -66,15 +67,15 @@ The renderer is **WebGL2**, and only that. It reaches nearly every phone, and no
 
 ## 6. The Big Pictures
 
-Every tier is finished to the same standard before the next one begins, and T6 gets the most work. T1 to T5 are built or begun; how they are made stands in the code (`game/src/scene/`). What is known about the two hardest ones to come:
+Every tier is finished to the same standard before the next one begins, and T6 gets the most work. T1 to T6 are built; how they are made stands in the code (`game/src/scene/`). T6 still has to be tried on a real phone. What is known about the two hardest ones to come ([plan for T7 to T10](t7-to-t11-plan.md) §8):
 
-### T6, the high point
+### T8, the web
 
-Many instances of T5's galaxy, each with its own size, tilt, colors and bulge, close enough together to fill the picture. It has to be fuller, brighter and more colorful than T4 and still run on a phone, so its budget has to be measured first, on a real phone. Light, not movement, answers a tap. The gas between galaxies is in truth too thin to be seen ([open points](open-points-t6-to-t11.md)).
+Tens of thousands of points that have to read as threads on a phone, vast voids between them that begin softly filled and turn black by what one buys, and dozens of threads that go dark in about a minute. First comes a trial of one thread between two voids, on a real phone.
 
 ### The end
 
-A single value from 0 to 1, driven by a timer of 5 to 10 minutes. Each star has a fixed place in the order in which they go out, so the same ones always go first. Bloom and brightness sink with it. The work is purely the *un-drawing* of what was already there.
+A single value from 0 to 1, driven by a timer; its times are in the plan, §5. Each star has a fixed place in the order in which they go out, the heavier ones first, and the galaxy's middle goes in seven steps. Bloom and brightness sink with it. The work is purely the *un-drawing* of what was already there.
 
 ---
 
@@ -100,7 +101,7 @@ The practical risk: work on the scenes shows more quickly and pulls attention aw
 
 ## 9. Pictures to keep nearby
 
-Millennium Simulation and IllustrisTNG pictures of the cosmic web (the right register for T8 to T11). Iñigo Quilez and Shadertoy galaxies and nebulas. EVE Online star map for sparse blue-white abstraction at large scales; Bruno Simon-tier interactive WebGL polish for the *interaction* quality — click feedback, camera moves, the signal that this is craft rather than a toy.
+Millennium Simulation and IllustrisTNG pictures of the cosmic web (the right register for T8 and T9). Iñigo Quilez and Shadertoy galaxies and nebulas. EVE Online star map for sparse blue-white abstraction at large scales; Bruno Simon-tier interactive WebGL polish for the *interaction* quality — click feedback, camera moves, the signal that this is craft rather than a toy.
 
 ---
 

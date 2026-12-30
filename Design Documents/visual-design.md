@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.18 · Last updated 2026-12-29**
+**Version 0.19 · Last updated 2026-12-29**
 
-The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
+The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. How T7 to T10 and the end are to look is in the [plan for T7 to T10](t7-to-t11-plan.md); what is said here about them follows it.
 
 ## Changelog
 
-- **0.18 (current)** — 2026-12-29: Settings have a part for the sound, with two sliders (§6).
+- **0.19 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, the pale mist of T7 and T8 (§2), how a loss looks (§3), taps on the way down (§4), the end in two visits (§9), and the way inward (§11). The old notes on the pictures of T7 to T11 give way to the plan.
+- **0.18** — 2026-12-29: Settings have a part for the sound, with two sliders (§6).
 - **0.17** — 2026-12-27: what moves in T5 and T6. The other galaxies turn, and stars and gas flow; in T5 the halo, the small galaxies and the Fermi Bubbles move, too (§3). Where the line about NGC 604 stands (§7), and what goes on with less movement (§12).
 - **0.16** — 2026-12-27: two rates under the mass instead of three. The first is all that comes by itself, and it rises while somebody taps (§6, "The two rates"). The first flight to the black hole, the arrival in T6 and the crossing past Andromeda do not begin again by themselves after they were cut off three times (§3, Tier 5 and Tier 6, §6 and §7). The one case in which a purchase line is not said (§7), and the exceptions to the rule about places (§1).
 - **0.15** — 2026-12-26: a tap in T5 and T6 throws a handful of motes, and no light runs through the galaxies any more (§3, Tier 5 and Tier 6). Taps are measured by what arrives (§4). After a check the motes keep moving while they hang, have short tails while they are thrown, and show beside the finger with less movement, too.
@@ -37,7 +38,7 @@ The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two d
 
 The game draws everything itself, with its own shaders, without photos or painted images.
 
-**Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist. The exceptions the owner has allowed: the small galaxies of T5 (§3) and of T6, and four clouds of hydrogen in T6 ([the plan](t6-design-plan.md), §13).
+**Size may be false, place and kind may not.** Things may be drawn far larger than they are, so that one can see them. Nothing is put where it is not, and nothing is shown that does not exist. The exceptions the owner has allowed: the small galaxies of T5 (§3) and of T6, four clouds of hydrogen in T6 ([the plan](t6-design-plan.md), §13), and from T7 on far places, which stand nearer than they are, in true direction and order. Galaxies nobody has mapped come from a fixed seed.
 
 **Light that no eye can see** may be shown, thin and pale: the Local Bubble, the shell around the Earth, and in T5 the Fermi Bubbles, the Hot Coronal Halo and the gas beyond the last stars. Dark matter gives off no light at all and is never drawn (§3).
 
@@ -49,14 +50,14 @@ The game draws everything itself, with its own shaders, without photos or painte
 
 ## 2. Color and Fullness
 
-**True colors.** Old stars are gold, amber and red. Young stars are blue-white. Gas where stars are born is pink. The sky is black in every tier, with stars in it.
+**True colors.** Old stars are gold, amber and red. Young stars are blue-white. Gas where stars are born is pink. The sky is black in every tier, with stars in it. Two exceptions: in T6 the thin gas one buys turns it a very dark blue between the galaxies, and T7 and T8 begin with a pale mist, which the player's own purchases empty until it is black.
 
 **Full, then empty.** The picture fills up to T6 and empties again from T7 on, so that the emptiness means something when it comes.
 
 - **T4** is full and colorful and stays as it is. Almost nothing in its picture is black.
 - **T5** is calm: pale gold, soft blue and a wide black sky, even when everything is bought.
 - **T6, the high point,** is more colorful than T4 and in the end a little brighter: two great galaxies with dark between them, not a picture that fills every corner. No single color is saved for it.
-- **From T7 on** the picture empties and its color goes, until T11 is almost all black. In which order the colors leave is an [open point](open-points-t6-to-t11.md).
+- **From T7 on** the picture empties and its color goes, until T10 is almost all black. Blue goes first, deep red last. Only T8, the web, begins fuller than T7 ended.
 
 **Light.** The sun of T1 is the brightest single thing in the game, and its glow never hides what stands next to it. T6 may have more light in all, but not one brighter thing: the middle of Andromeda is held back until a patch of it, up to the size of the sun's own disc, is about as bright as the same patch of the finished sun is on average, and darker than that in its bright moments, tapped or not. Beyond that size it has more light, because it is larger. (Single stars over the arm of T4 are a little brighter still, each only a few pixels wide.)
 
@@ -81,7 +82,9 @@ Every purchase changes the picture, and one can see what changed. The scene is t
 - **Always the same.** A named thing looks the same for every player and on every visit. Only small movements in it are left to chance.
 - **What works by itself works calmly.** Upgrades that pull by themselves are seen working: something flows, falls or runs. Single automatic pulls are not shown.
 
-The scene is a universe, not a log. What can be lost in Act 2, and how a loss looks, is an [open point](open-points-t6-to-t11.md).
+The scene is a universe, not a log.
+
+**How something is lost** ([plan for T7 to T10](t7-to-t11-plan.md) §4). The first loss is a bow of light in T7: it stops glimmering, then turns gold, red and dark from end to end. From T8 on threads snap. Before that the thread pales and a gap opens near each of its ends. Then the far cluster goes out from one moment to the next, and the dark comes along the thread toward us, light by light, to the next cluster. It never tears or springs back, and nothing flashes.
 
 ### Dark matter is never drawn (SD-2, load-bearing)
 
@@ -304,26 +307,20 @@ No light runs through a galaxy or across the dark, and no great galaxy lights up
 - Nothing answers a tap on the way, though it gives its mass, and neither move can be cut short. While Settings is open it stands still. A phone can be turned meanwhile: the way goes on in the new shape. A slow device takes longer, and nothing is left out.
 - *With less movement set* they are three still pictures and two (§12). Chosen on the way, it leaves out the rest.
 
-### Tiers 7 to 11 — notes for the planning step
+### Tiers 7 to 10
 
-T7 to T11 are planned together on paper after T6. What follows are the older ideas for their pictures, to start from. What is certain: the picture empties from T7 on; taps are answered with light in every tier (§4); every phone shows the same things. What has to be settled, from the order of the pictures to how color leaves, is in the [open points](open-points-t6-to-t11.md).
+Their pictures, the ways into them, and what goes dark in each: [plan for T7 to T10](t7-to-t11-plan.md) §3 and §4. In short:
 
-### Tier 7 — Galactic Cluster
-**Scene:** A thousand galaxies as bright points in a roughly spherical swarm. The larger ones near the camera can still be seen as spirals; far ones are only points with a soft glow. Wisps of gas hang between the groups.
+| Tier | What one sees |
+|---|---|
+| T7, Local Supercluster | Virgo, a swarm of gold; across from it two tiny spirals, Andromeda and us; pale mist, and far off a thin blue bow of light |
+| T8, Cosmic Web | Fine lace, we a point in the middle. The voids are softly filled at first and turn black by what one buys |
+| T9, Filament *(the title explains itself)* | Our own thread of orange lights. The view stands still, and space grows |
+| T10, Causal Horizon | One round, deep red galaxy; around it four dim giants and five faint points in a row |
 
-### Tier 8 — Supercluster
-**Scene:** Galaxies as points, lined up along threads that stretch across the picture, a structure the size of Laniakea. The spaces between the threads are large enough for the camera to see emptiness.
+Into T7 and T8 the view goes outward, into T9 and T10 inward. How each is built comes here when it is.
 
-### Tier 9 — Filament *(the title explains itself)*
-**Scene:** The camera looks down the length of a single cosmic filament, hundreds of millions of light-years long: a glowing thread of galaxies and gas against vast empty regions.
-
-This is where the title clicks open. The player *is* a dark filament, and the scene shows them.
-
-### Tier 10 — Cosmic Web
-**Scene:** Several filaments, meeting at nodes. Most of the screen is empty. The web is more *gaps* than threads now, and color is mostly gone.
-
-### Tier 11 — Causal Horizon
-**Scene:** Most of the screen is black. Small bright places, galaxies and groups, each alone with a faint glow around it, none touching.
+*Raw material from the older notes:* wisps of gas hang between the groups of galaxies (T7); most of T8 is gaps rather than threads.
 
 ---
 
@@ -336,7 +333,7 @@ This is where the title clicks open. The player *is* a dark filament, and the sc
 - No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4, and less than 1 in T5 and T6, small spots where many motes land. The limit is 25. With less movement none does. When ten places in T5 or T6 are tapped at once, thirty times a second, no more of the picture turns white than 0.03 percent, and never more than 0.05.
 - With less movement set, taps are answered with light alone: what was touched lights up, and no mote travels. In T5 and T6 the motes come up beside the finger, stand there and go out.
 
-**The curve.** Taps grow until T6 and then weaken, until in T11 almost nothing happens. The game never says so; the player just feels it. What is measured is not how far a light reaches but **what arrives**. (Until December 2026 it was the reach of the light. The owner found waves through whole galaxies too big, and nothing in them one could feel.) T1 to T6 are built (§3); the rest is settled when T7 to T11 are planned:
+**The curve.** Taps grow until T6 and then weaken, until in T10 almost nothing happens. The game never says so; the player just feels it. What is measured is not how far a light reaches but **what arrives**. (Until December 2026 it was the reach of the light. The owner found waves through whole galaxies too big, and nothing in them one could feel.) T1 to T6 are built (§3). The rest follows the [plan for T7 to T10](t7-to-t11-plan.md) (§3, §10), and where it says nothing, it is a proposal:
 
 | Tier | What arrives |
 |---|---|
@@ -344,10 +341,10 @@ This is where the title clicks open. The player *is* a dark filament, and the sc
 | 4 | A handful, all of it, along one arm |
 | 5 | A handful, all over the disc, and a little more than went up |
 | 6 | A handful, and one from every galaxy that answers |
-| 7 | *Proposal:* the same, but they take longer. After each great loss one fewer comes |
-| 8–9 | *Proposal:* fewer set out, slower, and only the nearest arrive |
-| 10 | *Proposal:* they set out and go dark on the way |
-| 11 | *Proposal:* nothing sets out. A light under the finger, and it fades |
+| 7 | *Proposal:* the same as in T6, but they take longer |
+| 8 | In a void the tap leaves its small light, and nothing comes. *Proposal:* elsewhere fewer set out, slower |
+| 9 | They set out and stop at the gap |
+| 10 | Nothing sets out. A light under the finger, and it fades |
 
 ---
 
@@ -361,7 +358,7 @@ A small word says what the tap does. It appears at the finger, drifts up a littl
 | 4–5 | *Bind* |
 | 6–7 | *Gather* |
 | 8–9 | *Hold* |
-| 10–11 | *Reach* |
+| 10 | *Reach* |
 
 **When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. Nor does a tap while the view is under way by itself (§6). A word seen thousands of times is no longer read; a rare one is noticed when it changes.
 
@@ -461,7 +458,7 @@ The wheel opens them, a panel over the darkened scene. They hold only what works
 
 A code and starting over put another universe in the place of this one. The game asks first. The button that says yes takes no tap for a second and a half after the question or after any other tap. The old universe is put aside, for one step back. Only one is kept: if another was put aside before, the question says that it is then gone for good.
 
-Credits join when there are any. A list of finished universes belongs to the ending ([open points](open-points-t6-to-t11.md)).
+Credits join when there are any. Finished universes are to be kept, without dates; that comes with the ending ([plan for T7 to T10](t7-to-t11-plan.md) §5).
 
 ### What is not on the screen
 No achievements, no pop-up messages, no "new upgrade available", no badges, no daily rewards, no explanations on hover, no long introduction. The game trusts the player to find things. It does not nag.
@@ -538,7 +535,7 @@ Act 1 has the full range of lines: some large and centered, some beside a thing,
 
 ### The thread about the oldest light
 
-Fifteen to twenty lines spread over all eleven tiers. They look and behave like any other unprompted line, so that nobody notices the thread at first. One recognizes them only by what they speak of. How they are written is an [open point](open-points-t6-to-t11.md).
+One or two quiet lines in every tier, all ten of them. They look and behave like any other unprompted line, so that nobody notices the thread at first. One recognizes them only by what they speak of. Those of T1 to T6 are in the game; the others come with their tiers.
 
 ---
 
@@ -556,7 +553,7 @@ Fifteen to twenty lines spread over all eleven tiers. They look and behave like 
 
 This is the single most important moment in the entire visual design, and it inverts every rule the game has established.
 
-*This is the plan from May 2026. The swap of what stays and what fades is its core and holds. Three things in it are [open](open-points-t6-to-t11.md): whether a button ends it, whether the picture turns fully black (the end is approached, never reached), and whether the last words stand alone.*
+*The course of the end is the owner's decision of 2026-12-29; its times are in the [plan for T7 to T10](t7-to-t11-plan.md) §5 and come from playing it, not from a rule. The swap of what stays and what fades has been its core since May 2026.*
 
 Throughout the game, **the universe has been (apparently) permanent and the text has been ephemeral.** Stars persist. Galaxies persist. Filaments persist. The text fades.
 
@@ -564,45 +561,40 @@ At the endgame, this relationship swaps.
 
 ### Sequence
 
-1. The last named connection breaks. The standard breaking-text appears, fades.
-2. Brief pause — perhaps 30 seconds of true silence. No narrator. No music. The fragmented universe holds its breath.
-3. The narrator speaks for the last time, in singular voice. The text lights up from left to right like every line, but far more slowly:
+1. **Alone.** A visit after the last purchase only five small galaxies in a row are left, the last thread. They go one by one, each with its glass tone, and the long number falls to zero. *The last bridge has fallen. Everything that exists now exists alone.*
+2. **One red galaxy in the black,** for as long as one likes. Nothing has to be pressed.
+3. **Home, on the next visit.** Mass, number and menu fade for good. The stars of the galaxy go out, the heavier first, its middle in seven steps, as it was built. The dead stars drift apart, and the view stays with one: the first sun, an ember.
+4. Beside it the narrator speaks for the last time, in singular voice. The text lights up from left to right like every line, but far more slowly:
 
    > *I remain.*
    > *I do not know for whom I am still recording this.*
    > *If you are reading these words, then somewhere, against everything, a connection has held.*
    > *Goodnight.*
 
-4. Once the text is fully visible, **the universe begins to fade.** Not the text — the universe. The remaining bright pockets dim slowly. Stars in the small isolated frames go dark. The bloom halos shrink and fade. Particles thin to nothing.
-
-5. The fade is **very long.** Five to ten minutes of real time. The player can watch every star they have left blink out. They can also walk away and come back later; the text and a mostly-dark screen will be waiting.
-
-6. When the universe has fully faded, the only thing remaining on screen is **the text**. White serif against pure black. No stars. No bloom. No particles. Just the words.
-
-7. The text **never fades.** It stays. The save remains. The player closes the tab when they are ready.
+5. **The words stay.** For ten minutes the ember loses half its light again and again. It never reaches black. White serif, and one last light. The save remains. The player closes the tab when they are ready.
 
 ### What this does
 
 - The relationship between matter and meaning swaps. The words outlast the stars.
 - The universe goes quietly — not malicious, not violent. It just turns its lights off.
-- The player has nothing to *do* during the fade. They watch. This is the vigil the game has been preparing them for since the first idle interjection.
-- The "Goodnight" of the narrator is the universe's actual goodnight. Soft. Final. Not a verdict — a benediction.
+- The player has nothing to *do* meanwhile. They watch. This is the vigil the game has been preparing them for since the first quiet line.
+- "Goodnight" is the narrator's act, not the universe's. The ember is still there.
 
 Apart from the list of what was lost, these are the only words of the narrator that stay. A mercy. The universe takes everything else; it leaves the words. They are also the only place in the game where the narrator says "you".
 
 ### The way back, and the list of what was lost
 
-**Decided:** during the game the view belongs to the game, and there is no way back. After the end the way back opens. The player can travel in again through all the places, down to the first sun. Every place really sits inside the next one, so the journey is the tier-ups played the other way.
+**Decided:** during the game the view belongs to the game, and there is no way back. After the end the way back opens. It begins at the ember, with any touch or when the game is opened again, and leads out through every place, all of them dark. Every place really sits inside the next one, so the journey is the tier-ups once more. Each lost thing, and each thing bought once in T1 to T6, is a faint point where it stood. Touched, it shines once and says its line again. The way back ends at the ember, with *A new universe* under it.
 
-**Decided earlier, and still valid:** after the end a list of everything that was lost appears (called the *Inventory* in older texts). It stays for ever and can be opened again weeks or months later. A lost place is a dim point in the dark. Touching it brings back its last line, and under it the line with which it once appeared. Once, a line stands over it all: *"We name what we remember. Names are the smallest acts of holding."* There is no button and no separate mode; the dark screen itself is the list. A quiet list for reading, in the order of the losses, without filter or search, can stand beside it.
+**Decided earlier, and still valid:** after the end a list of everything that was lost appears (called the *Inventory* in older texts). It holds the twelve named losses, in their order, without filter or search. It stays for ever and can be opened again weeks or months later.
 
-**Open:** where the points stand, how the way back and the list work together, whether the list holds only what was lost, and how the last value of the long number fits. See the [open points](open-points-t6-to-t11.md). The plan from May put the points into a made-up spiral with T1 in the middle; since all places sit inside each other, that is no longer needed.
+*Raw material for it, from May 2026:* a line that stands over it all, once: *"We name what we remember. Names are the smallest acts of holding."*
 
 ---
 
 ## 10. What Tiers Share
 
-Every tier gets a scene of its own and is finished to the same standard before the next one begins. Tiers share only what really is the same thing: the sky, the lights of a tap, and each tier's place inside the next. T10 can grow out of T9's thread, because it is the same thing thinning out.
+Every tier gets a scene of its own and is finished to the same standard before the next one begins. Tiers share only what really is the same thing: the sky, the lights of a tap, and each tier's place inside the next. T7 to T10 share one list of real places.
 
 T6 gets the most work.
 
@@ -634,7 +626,7 @@ The line is full. The player presses *Consolidate*. During the camera move the f
 
 ### After T6
 
-The same movement, but it hesitates: slower, cooler, with less color from tier to tier. That is only noticed because it always moved the same way before. How exactly is settled with T6 to T11. The line goes with the universe at the end, not with the words.
+The same movement, but it hesitates: slower, cooler, with less color from tier to tier. That is only noticed because it always moved the same way before. How exactly is settled as T7 to T10 are built, and also what the line does when the view goes inward, into T9 and into T10: there the old place does not become a small part of something larger. The line goes with the universe at the end, not with the words.
 
 ### Small cases
 
@@ -661,11 +653,11 @@ The line does not know that it also describes the end. It never comments and nev
 
 ## 13. Open Visual Questions
 
-1. **The move into T6** is the most important camera move. Sketch it step by step before building it.
-2. **How long the end takes.** Five to ten minutes is a guess. The real number comes from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
+1. **How long the end takes.** The times in the plan are a first guess. The real ones come from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
+2. **The progress line on the way inward** (§11).
 3. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
 
-Everything else that is open belongs to T6 to T11: [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
+What else is still open is at the end of [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---
 

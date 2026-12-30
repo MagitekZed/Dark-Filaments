@@ -14,16 +14,17 @@ You sit under `engineering-director`.
 
 - **Tech stack:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound is plain Web Audio, without a library. The upright phone comes first. localStorage for the save.
 - **Three workstreams:**
-  - Game (`game/`; T1 to T5 built, T6 to T11 to be planned. How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11)
+  - Game (`game/`; T1 to T6 built, T6 still closed to normal play; T7 to T10 and the end planned in [t7-to-t11-plan.md](../../Design%20Documents/t7-to-t11-plan.md). How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11)
   - Prototype (`Prototype/`, HTML; `Prototype/dark-filaments-t1-current-state.md` is canonical)
   - Numbers (`sim-tuner`, with the simulator in the prototype; the Python one in `Simulator/legacy/` is retired)
 
 ## Hardest pieces of code identified in design docs
 
-1. **The move into T6 and its picture** — the high point: fuller than T4, and still smooth on a phone. Every phone shows the same things, so the budget has to be measured first.
-2. **Few separate lights on a phone** in T11. The player cannot turn or drag the view.
-3. **Slow-crossfading audio chain** across ~30-100 ambient tracks, ~2-minute crossfades.
-4. **The flight to the black hole in T5** — a camera move inside a tier (visual-design.md §3).
+1. **The web of T8** — tens of thousands of points that read as threads on a phone, and dozens of threads that go dark in about a minute. Every phone shows the same things, so the budget has to be measured first.
+2. **One thread between two voids** — the first trial, on a phone: purchases that empty the voids, then the snap.
+3. **The way inward** into T9, T10 and at the end. So far a tier-up only goes outward.
+4. **Tiers that load by themselves** — the main file is nearly full.
+5. **A save that holds** the hidden clock, the losses and the end.
 
 ## When you plan
 

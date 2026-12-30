@@ -1,6 +1,6 @@
-# T7 to T11: the rough plan
+# T7 to T10 and the end: the rough plan
 
-> A first shape of the way down. Nothing is decided until the owner says so (§9). [CLAUDE.md](../CLAUDE.md) outranks it.
+> The shape of the way down. The owner said yes to all six recommendations on 2026-12-29 (§9). Prices and lines are still drafts. [CLAUDE.md](../CLAUDE.md) outranks it. The file keeps its name from the time of eleven tiers.
 
 A **knot** is a great cluster of galaxies, a **thread** the matter strung between knots, a **void** the empty space between threads. A thread **snaps** when what stood on it can never be reached again.
 
@@ -121,44 +121,26 @@ Ten days up, as built, then five and a half down (18 visits of 15 minutes), not 
 - **First a trial.** One thread between two voids, on a phone: six purchases that empty the voids, then the snap. Does one see what one has done, and does one remember the snap?
 - **Then** T6 is opened, and the game learns to load each tier by itself (the main file has 442 of its 450 kB), to move the view inward, and to save the clock, the losses and the end. Then tier after tier.
 - **Shared.** One list of real places for all four tiers. **Hardest:** T8, tens of thousands of points that read as threads on a phone.
+- **Still to be changed with the numbers of T7:** `engine/data.ts` names eleven tiers, and `engine/profiles.ts` and its twin in the prototype have targets for eleven, in weeks.
 
-## 9. What the owner has to decide
+## 9. What the owner decided
 
-**1. How long is the whole game, and in how many tiers?**
-- *About two weeks,* four tiers down. **Recommended.** Gained: the way up stays as played. Lost: one tier, and some quiet.
-- *Ten days,* four tiers. T3 to T6 must be shortened and tuned again.
-- *Three weeks,* five tiers. More quiet, most work.
-- *Rules:* "A game of weeks"; Act 2 is T7 to T11.
+On 2026-12-29 the owner answered all six questions as recommended. The rules that follow from it are in CLAUDE.md. What was not taken stays here as a record.
 
-**2. What is the last picture, and may the view turn round for it?**
-- *Our galaxy alone, then home to the first sun, an ember.* **Recommended.** The view goes out in T7 and T8, then inward. Gained: "we" becomes "I". Lost: ever outward; coming home may comfort.
-- *Only our galaxy,* going out behind the last words. Gained: exactly your sentence. Lost: the "I" has no body.
-- *Rule:* "The old place ends up small inside the new one".
+| Question | Decided | What is lost by it | Not taken |
+|---|---|---|---|
+| **1. How long, how many tiers** | About two weeks, four tiers down. The way up stays as played | One tier, and some quiet | Ten days: T3 to T6 shortened and tuned again. Three weeks, five tiers: most work |
+| **2. The last picture** | Our galaxy alone, then home to the first sun, an ember. The view goes out in T7 and T8, then inward, and "we" becomes "I" | Ever outward; coming home may comfort | Only our galaxy, going out behind the last words: the "I" has no body |
+| **3. How a thread snaps** | As in §4: a warning, the knot out at once, the dark running toward us | In truth it all fades, over billions of years | Only fading: no moment to remember. A real tear: no thread does that |
+| **4. What the voids are** | One line in T8, after the picture has shown it | Finding it alone | No line: some would miss it |
+| **5. The mass** | It falls twice, when the view goes inward. After T8 the counter shows a hundred thousand trillion suns; our thread weighs two thousand trillion, our galaxy three. Prices and income shrink alike, so nobody loses time | The huge last number | Never: then it is many thousand times too high |
+| **6. What is lost first** | The bow of light, in T7: real, and truly one. So one thing is lost before we see the voids, because no thread of the web can snap for about 50 billion years | The "47 galaxies", which have no source | A whole thread, in T8: T7 has no loss, and it is never just one place |
 
-**3. How sudden is a snap?**
-- *As in §4:* a warning, the knot out at once, the dark running toward us. **Recommended.** Gained: one feels it, and the order is true. Lost: in truth it all fades, over billions of years.
-- *Only fading.* Truer, but no moment to remember.
-- *A real tear,* ends springing back. A shock, but no thread does that.
-- *Rule:* "true to science and a little more beautiful".
+**Names.** *Eridanus Reach* stays, as the part of our reach toward Eridanus. T10 keeps *Causal Horizon*, as recommended beside the six questions: it answers *Causal Connections*. Not taken: *Event Horizon*, which is more usual but sounds like a third black hole.
 
-**4. May the narrator say what the voids are?**
-- *Yes, one line in T8, after the picture has shown it.* **Recommended;** you wrote "we realize". Lost: finding it alone.
-- *No.* Gained: more to discover. Lost: some will miss it.
-- *Rule:* "The turn stays secret": the game never explains its meaning.
+**The list in §10** stood beside the questions, and the owner raised nothing against it.
 
-**5. May the mass fall when the view goes inward?**
-- *Yes, twice.* After T8 the counter shows a hundred thousand trillion suns. Our thread weighs two thousand trillion, our galaxy three. Prices and income shrink alike, so nobody loses time. **Recommended.** Gained: it tells the truth. Lost: the huge last number.
-- *No.* Then it is many thousand times too high.
-- *Rules:* "each tier ends near the real mass of its place", kept only by *yes*; "nothing is reset or frozen at a tier-up".
-
-**6. What is lost first?**
-- *The bow of light, in T7.* **Recommended.** This changes your order: one thing is lost before we see the voids, because no thread of the web can snap for about 50 billion years. Gained: real, and truly one. Lost: the "47 galaxies", which have no source.
-- *A whole thread, in T8.* Gained: your order exactly. Lost: T7 has no loss, and it is never just one place.
-- *Rule:* the number first moves in T7, by one. "Eridanus Reach" stays, as the part of our reach toward Eridanus.
-
-**And a name.** T10 can keep *Causal Horizon*, which answers *Causal Connections*. **Recommended.** *Event Horizon* is more usual, but sounds like a third black hole.
-
-## 10. Decided along the way, say so if it is wrong
+## 10. Decided along the way
 
 These bend a rule:
 - "The sky is black in every tier": T7 and T8 begin with pale mist. "From T7 on the picture empties": T8 begins fuller than T7.
@@ -204,3 +186,8 @@ The others are answered in §1 to §5 and §10.
 | Andromeda and we become one | likely | [Wu 2026](https://arxiv.org/abs/2612.10982) |
 | The first sun ends alone, outside the galaxy | 90 to 99 percent | [Adams 1997](https://arxiv.org/abs/astro-ph/9701131) |
 | All of it needs dark energy to stay as strong as it is | argued | [DESI 2025](https://newscenter.lbl.gov/2025/03/19/new-desi-results-strengthen-hints-that-dark-energy-may-evolve/) |
+
+## Changelog
+
+- **2026-12-29:** the owner's answers (§9), and what the code still has to change (§8).
+- **2026-12-29:** first version, with six questions.

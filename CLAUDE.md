@@ -12,7 +12,7 @@ The owner is not a programmer and decides everything about the design: every rul
 |---|---|
 | [START-HERE](Design%20Documents/START-HERE-dark-filaments-project-primer.md) | The game on one page |
 | [design-notes.md](Design%20Documents/design-notes.md) | The idea behind it: the course, the number, the narrator, sound |
-| [gameplay-design.md](Design%20Documents/gameplay-design.md) | Upgrades, numbers, pace. T1 to T6 as in the game; what it says about later tiers are old notes |
+| [gameplay-design.md](Design%20Documents/gameplay-design.md) | Upgrades, numbers, pace. T1 to T6 as in the game; from T7 on the frame of the plan, and older notes as raw material |
 | [visual-design.md](Design%20Documents/visual-design.md) | What each tier looks like, how taps answer, the screen, how lines appear |
 | [voice-samples.md](Design%20Documents/voice-samples.md) | The narrator's lines, the card texts, what is still to be written |
 | [science-glossary.md](Design%20Documents/science-glossary.md) | Every real thing named in T1 to T6, with sources |

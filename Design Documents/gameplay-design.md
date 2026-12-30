@@ -1,18 +1,18 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T11** are old notes, not plans.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T10** are planned in [a document of their own](t7-to-t11-plan.md), without numbers yet.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.16 · Last updated 2026-12-27**
+**Version 0.17 · Last updated 2026-12-29**
 
 ## Mass-unit lock (M☉)
 
-**Mass throughout this document is denominated in solar masses (M☉).** The mass counter is a real-scale reading, from ~1 M☉ at T1 upward. What the counter does after T6, and where it ends, is an [open point](open-points-t6-to-t11.md). All numerical references in narrator prose use this unit, including "solar masses," "suns," and "stars" as appropriate to the prose.
+**Mass throughout this document is denominated in solar masses (M☉).** The mass counter is a real-scale reading, from ~1 M☉ at T1 upward. After T6 it climbs on to about a hundred thousand trillion in T8, and then falls twice, when the view goes inward: to about two thousand trillion for our thread (T9) and three trillion for our galaxy (T10). From T7 on it says how much has fallen together in the picture, ours or not. All numerical references in narrator prose use this unit, including "solar masses," "suns," and "stars" as appropriate to the prose.
 
 **"Target end-mass" reading (locked 2026-05-12 — Reading B, interpretation (a) locked 2026-05-13).** The per-tier M☉ values below represent the **peak mass on the counter at the moment the player crosses the Consolidation gate (the structural-completion moment)**, NOT the literal transition-tick exit mass, NOT the absolute counter maximum during the entire tier (which on Completion path may exceed the named scale during post-Consolidation completionist clean-up), and NOT the cumulative throughput. Concretely: at the moment the player has assembled the tier's structural pieces (Consolidation gate met + saving for the largest in-tier non-completionist purchase), the counter reads ~Target. Subsequent completionist spending drops the counter; transition-tick exit is small and represents "committing the structural mass into the next stage." Narrator beats reference the peak ("the Sun has appeared, the counter reads one solar mass"), not the leftover. Sim-tuner calibrates so the peak in-tier mass lands on the target; bot strategy's immediate-transition behavior means transition-tick mass is always ~1 tick of income (~5-10% of target), which is fine under this reading.
 
-Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are checked again when those tiers are planned.
+Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on come from the [plan for T7 to T10](t7-to-t11-plan.md) (§9) and are checked again when each tier gets its numbers.
 
 | Tier | Name | Target end-mass | Real-astronomy anchor | Notes |
 |---|---|---|---|---|
@@ -22,21 +22,21 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 | T4 | Galactic Arm | **~10¹⁰ M☉** | Major spiral-arm stellar content (Milky Way ~6×10¹⁰ M☉ across 4 arms + disk) | Anchors the (formerly T3) tier-up line "Ten billion suns, quietly held." The 10³ → 10¹⁰ jump previously here is now split: 10³ (T2) → 10⁶·⁵ (T3 dSph) → 10¹⁰ (T4). The "ten billion suns" beat still lands off a 10³·⁵× jump from dSph — drama from named scale + quiet verb, not from absolute cliff size. |
 | T5 | Galaxy | **~10¹² M☉** | Milky Way / Andromeda virial mass incl. dark halo | L* spiral. Locked. |
 | T6 | Local Group | **~3×10¹² – 10¹³ M☉** | Local Group total mass: most new work 2.5 to 3.2×10¹² M☉, from the fall of Andromeda alone about 5×10¹² ([glossary](science-glossary.md), T6) | **The high point.** After this tier there are no new kinds of upgrades and no extras. |
-| T7 | Galactic Cluster | **~10¹⁵ M☉** | Virgo Cluster ~1.2×10¹⁵; Coma ~5×10¹⁵ | Modeled on Virgo. Our own group is *not* falling into it; it is moving away ([open points](open-points-t6-to-t11.md)). |
-| T8 | Supercluster | **~10¹⁷ M☉** | Laniakea Supercluster ~10¹⁷ M☉ | Modeled on Laniakea, which is not held together and will come apart ([open points](open-points-t6-to-t11.md)). |
-| T9 | Filament | **~10¹⁸ M☉** | Individual cosmic filaments 10¹⁴-10¹⁵; Sloan Great Wall (filament complex) ~10¹⁷ | **INTERPRETATION:** target requires reading T9 as a filament *complex / wall* (Sloan-class scaled up), not a single filament. Individual-filament mass is 3-4 dex below the target. Sim-tuner should know this is doing load-bearing work; resist softening the target. |
-| T10 | Cosmic Web | **~10²¹ – 10²² M☉** | Cosmic web at supervolume scale; ~10²¹ M☉ per Gpc³ supervolume | **INVERSION TIER** (Completion compresses, Threshold stretches). Bumped 1 dex up from 10²⁰-10²¹ (2026-05-12). The cosmic web isn't smaller-than-observable; it spans the observable universe. |
-| T11 | Causal Horizon | **~5×10²² M☉** | Particle-horizon total matter ~7.5×10²² M☉; event-horizon matter ~4×10²¹ M☉ | **Open.** The value counts what has ever been seen. By the rule only what can still be reached counts, and that is about twelve times less. |
+| T7 | Local Supercluster | **~10¹⁵ M☉**, to be checked with its numbers | Local Supercluster about 10¹⁵; the Virgo Cluster alone ~1.2×10¹⁵ by the older note | We are in no cluster and do not fall into Virgo. |
+| T8 | Cosmic Web | **~10¹⁷ M☉** | All that has fallen together in the picture | The most the counter ever shows. |
+| T9 | Filament | **~2×10¹⁵ M☉** | Our own thread: the Centaurus Cluster, Virgo, us | The view goes inward, and the mass falls for the first time. |
+| T10 | Causal Horizon | **~3×10¹² M☉** | Our galaxy, one with Andromeda | The mass falls for the second time: *Three trillion suns. Nothing else was ever bound to us.* |
 
 **The 10⁵-10⁷ M☉ slot (T3 Dwarf Spheroidal) softens the prior 10⁷× T3 → T4 cliff.** The 2026-05-13 morning Stellar Association insertion left the 10³ → 10¹⁰ jump intact (just moved it from T2→T3 to T3→T4). The afternoon reshape addressed it directly: T2 Stellar Neighborhood (10³) → T3 Dwarf Spheroidal (10⁶·⁵) → T4 Galactic Arm (10¹⁰), splitting the cliff roughly in half on a log scale. The dSph candidates (Draco, Ursa Minor, Sculptor) are gravitationally bound, dark-matter-dominated, named, mass-anchored, and IAU-recognized — clearing the "real cosmology only" bar without resorting to retconned terminology. Science-director's earlier "real-astronomy sparsity" framing for the 10⁷× jump softens here: the gap isn't *as* sparse as the broader dwarf-galaxy family suggested — dSphs specifically are a defensible named class at the right mass.
 
 **T1 → T2 ladder (1 → 10³ M☉)** is the day-1 hook + bridge. First reward (T1, ~10 min, first sitting) and bridge reward (T2 Stellar Neighborhood, 2-8h, "we are not alone"). The 10³× jump in mass over a same-day calendar window is where the player learns the long-burn rhythm — the universe isn't waiting for them, but it isn't faster than them either.
 
-**Citations (2026-05-12 science-director pass):** Local Group MNRAS 2010; Laniakea Nature 2014; Sloan Great Wall A&A 2016; cosmic web baryon content PMC 2016; Wikipedia for Observable Universe / Event Horizon / Particle Horizon / Virgo Cluster / Coma Cluster / Open Cluster / Stellar Density / Milky Way. Full URLs in the 2026-05-12 review record.
+**Citations (2026-05-12 science-director pass; those for Laniakea, the Sloan Great Wall, the cosmic web and the horizons belonged to the old rows from T7 on):** Local Group MNRAS 2010; Laniakea Nature 2014; Sloan Great Wall A&A 2016; cosmic web baryon content PMC 2016; Wikipedia for Observable Universe / Event Horizon / Particle Horizon / Virgo Cluster / Coma Cluster / Open Cluster / Stellar Density / Milky Way. Full URLs in the 2026-05-12 review record.
 
 ## Changelog
 
-- **0.16 (current)** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2). §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. Andromeda waits for the line of the arrival, too.
+- **0.17 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
+- **0.16** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2). §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. Andromeda waits for the line of the arrival, too.
 - **0.15** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
 - **0.14** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. Two of its lines are corrected after the facts were checked: Magellanic Clouds and Triangulum. No numbers changed.
 - **0.13** — 2026-12-26: T6 as built replaces the old notes: eleven cards, their numbers and lines, a list that grows in four steps, a bonus only for the hand. Its target length is 4 to 5 days for only what is needed and 3.5 to 4 for everything.
@@ -80,10 +80,10 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on are
 ## 1. Design Constraints
 
 - One currency: **Mass**, in solar masses (M☉). **Consolidation** is only how far the progress line at the top is filled; it cannot be spent
-- A game of weeks, with a few short visits a day. Mass grows while the player is away, and only patient tapping shortens the game a little (§5)
-- Eleven tiers, from Solar System to Causal Horizon. The high point is T6
+- A game of about two weeks, with three short visits a day. Mass grows while the player is away, and only patient tapping shortens the game a little (§5)
+- Ten tiers, from Solar System to Causal Horizon. The high point is T6
 - Nothing one can buy slows the loss or changes the long number
-- Act 1 is T1 to T6, Act 2 is T7 to T11. After T6 there are no new kinds of upgrades and no extras
+- Act 1 is T1 to T6, Act 2 is T7 to T10. After T6 there are no new kinds of upgrades and no extras: every card is needed to go on
 - What was not bought before a tier-up is gone for good
 - No way of buying lets a tier run away without end. Every tier is tested with free spenders, not only with the simulated buyers
 - Real names and real facts only
@@ -94,17 +94,17 @@ Numbers are tuned against **calendar time for a kind of player**, not against mi
 
 #### Three engagement profiles
 
-| Profile | Pattern | Daily active | Calendar to complete (Comp) |
+| Profile | Pattern | Daily active | The whole game |
 |---|---|---|---|
-| Engaged | 3× check-ins/day at 15 min each | ~45 min | ~5-6 weeks |
-| Casual | 1× check-in/day at 15 min | ~15 min | ~7-8 weeks |
-| Drift | 2-3× per week at 10 min | ~5 min | ~10-12+ weeks (may not finish) |
+| Engaged | 3× check-ins/day at 15 min each | ~45 min | about 15 to 16 days |
+| Casual | 1× check-in/day at 15 min | ~15 min | about 25 days |
+| Drift | 2-3× per week at 10 min | ~5 min | not simulated for T7 to T10 |
 
-Total active engagement at the Engaged profile: ~25-30 hours across the Completion playthrough; ~15-20 hours for Threshold.
+An engaged player has the game open for about 12 hours in all.
 
 #### Calendar targets per tier (engaged player)
 
-*Comp* buys everything, *Thr* buys only what the next tier needs. The rows from T7 on are a first guess: how long the second half is was never decided on purpose and is an [open point](open-points-t6-to-t11.md).
+*Comp* buys everything, *Thr* buys only what the next tier needs. The length of the way down is the owner's decision (2026-12-29); its rows were simulated with stand-in prices, 18 visits for *Thr* and 15 for *Comp*.
 
 | Tier | Engaged Comp calendar | Engaged Thr calendar | Notes |
 |---|---|---|---|
@@ -114,14 +114,15 @@ Total active engagement at the Engaged profile: ~25-30 hours across the Completi
 | T4 | 1-2 days | 1-1.5 days | Galactic Arm — the climb begins |
 | T5 | 3-4 days | 2-3 days | Galaxy — galaxy emerges |
 | **T6** | **3.5-4 days** | **4-5 days** | Local Group — **the high point**; no extras after it |
-| T7 | 4-6 days | 4-6 days | Galactic Cluster — the descent begins; the first great loss |
-| T8 | 5-7 days | 5-7 days | Supercluster — descent body |
-| T9 | 4-6 days | 6-8 days | Filament |
-| **T10** | **3-4 days** | **7-10 days** | Cosmic Web — counted from the beginning, buying everything has become the faster way |
-| T11 | 2-3 days | 8-12 days | Causal Horizon — contemplative end, asymptote |
-| **Total** | **~5-6 weeks** | **~7-8 weeks** | (~27-38 days Comp / ~38-54 days Thr) |
+| T7 | 1.0 days | 1.1 days | Local Supercluster — the first great loss |
+| T8 | 1.3 days | 1.5 days | Cosmic Web — the voids, and the first threads snap |
+| T9 | 1.1 days | 1.6 days | Filament — our own thread, lost from both ends |
+| T10 | 1.3 days | 1.3 days | Causal Horizon — with the end |
+| **Total** | **about 15 days** | **about 16 days** | Both leave T6 on about day 10 |
 
-**Both ways to play are right.** That buying everything becomes the faster way is meant; it is not a mistake to tune away.
+**Still to be changed with the numbers of T7:** the code has the old targets. `ENGAGED_TARGETS` in `game/src/engine/profiles.ts` and `Prototype/src/sim/profiles.js` goes to T11 and sums up to weeks, with a turn at T10, and `TIERS` in `game/src/engine/data.ts` has eleven tiers with the old names. The tests `profiles_smoke` on both sides check these targets and change with them. A player sees none of it yet.
+
+**Both ways to play are right.** That whoever bought everything is through the way down about a day earlier is meant; it is not a mistake to tune away. The end is the same for all.
 
 **Patient tapping makes the game a little shorter:** T3 to T6 together take 2 to 5 percent less time for about 25 minutes of it a day, and 10 to 15 percent less for two hours. Whoever never taps loses nothing. The numbers stand in §5.
 
@@ -134,9 +135,9 @@ Recognize this as a design feature, not noise:
 Threshold and Completion paths emerge from this mechanic naturally:
 
 - **Buying everything** = much invested in Act 1 = faster growth in Act 2.
-- **Buying only what is needed** = little invested = a long, slow Act 2.
+- **Buying only what is needed** = less invested = a slightly slower Act 2.
 
-That the two ways cross at T10 falls out of this by itself. One player should feel it in one game; nobody compares two. So the gap between the two ways is tuned tightly only at T6 (about even), T10 and T11. Before T6 it only has to feel like a real cost.
+Both leave T6 on about the same day, and from T7 on every extra bought before makes the way down a little faster. One player should feel it in one game; nobody compares two. So the gap between the two ways is tuned tightly only at T6 (about even) and on the way down. Before T6 it only has to feel like a real cost. (Until 2026-12-29 the two ways were to cross at T10.)
 
 ---
 
@@ -159,7 +160,7 @@ This leads players to the named upgrades, which carry the best sights and lines.
 
 ### Unlock structure
 
-Each tier brings 7 to 11 new upgrades. All of them are in the list from the start; only in T6 it grows in four steps (§3). Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, in T1, in a line under *Consolidate*. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
+Up to T6 each tier brings 7 to 11 new upgrades, after it 3 to 7 (17 in all). All of them are in the list from the start; only in T6 it grows in four steps (§3), and in T8 once. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, in T1, in a line under *Consolidate*. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
 
 ### Tier-ups
 
@@ -177,11 +178,11 @@ The mass of a tap grows with the click upgrades and is the same wherever the tap
 
 An upgrade that fills the progress line in several steps: **Galactic Bulge** in T4, seven levels of 0.75 each. Each level is a new state of the center and has a line of its own.
 
-This is **not** the pattern for every tier. The idea behind it is a rhyme: the gesture that builds something in seven steps in Act 1 returns once in Act 2, in T7 or T8, where something comes apart step by step. If it returns, it is not an extra that only some players buy. See the [open points](open-points-t6-to-t11.md).
+This is **not** the pattern for every tier. The idea behind it is a rhyme: at the very end, when the stars of our galaxy go out, its middle goes dark in seven steps, as it was built ([plan for T7 to T10](t7-to-t11-plan.md) §5). Nobody has to buy anything for that.
 
 ### Soft caps and the descent
 
-In Act 2, several upgrades — particularly the late ones — have *diminishing returns* baked in. *Final Approach* gives +500% pull rate but the description hints that there's less to pull. The player's effective progression *slows* even as their nominal multipliers increase. This is the math of the descent expressed in upgrade design: number-go-up doesn't help when the universe is running out.
+In T7 and T8 one still buys matter that falls together. From T9 on nothing falls together any more, and each named loss takes a fifth of mass per second. The prices of T9 and T10 allow for it, so nobody gets stuck, and no price changes on the screen. When the view goes inward, into T9 and into T10, the mass falls to what is there, and prices and income shrink alike, so nobody loses time.
 
 ---
 
@@ -284,7 +285,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 - p4 (engaged × thr-rusher)   p50 = 4h 41m (✓ in band)
 - p15 (hyper-onboard × comp-hoarder) DNF 10/10 ✓ (patient universe preserved)
 
-**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13, pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is kept for T6 (about even), T10 (Comp clearly faster) and T11. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
+**Note on the gap as informational metric.** Per the CD-2/NEW-1 reframe locked 2026-05-13, pre-peak Comp-vs-Threshold gap is *felt opportunity cost on a single playthrough*, not *measured asymmetry across compared playthroughs*. Tight calibration is kept for T6 (about even) and for the way down. T2's +5.1% Comp-vs-Thr gap under iter #24 is honest reporting; it is not the calibration target.
 
 **Reading B interpretation — preserved under iter #24, more comfortably than at iter #23:**
 - **Structural-completion peak (Threshold path, OC purchase) ≈ 950 M☉** → Pleiades-class named scale.
@@ -429,7 +430,7 @@ The climbing tier. The player's structure becomes their home — the pinwheel be
 
 **Magnitude band:** T4 stackable flats sit at ~50–60× T2's first-stackable scale (DLD `baseMps: 80` × `selfMps: 1.12` vs T2 SK `baseMps: 2` × `selfMps: 1.115`; ramped output at typical play levels lands in the band). Stackable `initCost` opens in the 150K–600K Mass range, HII Region at 30M; HVC (completionist stackable) sits ~10⁴× the entry stackable to keep its 5-level grind weighty against late-T4 carry-amplified income.
 
-**Inversion-curve target (loose under CD-2/NEW-1).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (tight only at T6, T10 and T11; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
+**How much slower buying everything may be (loose before T6).** The pre-2026-05-13 +65–75% Completion-vs-Threshold band target was retired under the CD-2/NEW-1 reframe (tight only at T6 and on the way down; pre-peak gap is felt opportunity cost on a single playthrough). T4's Comp-vs-Threshold cumulative gap is **informational only** under the new philosophy. Sim-tuner Step D iter #9 did not chase a tight gap band at T4.
 
 #### Calibration outcomes (prices of iter #9, 2026-05-14; HII Region and what High-Velocity Cloud strengthens, 2026-12-26)
 
@@ -564,7 +565,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 
 **Kept for later tiers:**
 - **T7:** Eridanus, *"we had not been counting."*
-- **T7 or T8:** the second upgrade built in steps.
+- **The end:** the middle of our galaxy goes dark in seven steps.
 - The word *feed* is echoed at most once in T5. No line or card uses it now.
 
 ---
@@ -599,7 +600,7 @@ There is another like us. Our galaxy hangs small and whole across from Andromeda
 - **The list grows in four steps** (`after`, `begun`), each card at its own place. Cards 1 to 6 are there on arrival. **Andromeda** comes when 4 and 5 are complete and 1, 2 and 3 have one level each. **Triangulum** and **Tidal Streams** come after Andromeda, **NGC 604** and **Council of Giants** after Triangulum. A card that has not come cannot be bought, is not lit and is nothing new within reach. Nothing in the game says what a card waits for.
 - **Two cards also wait for the narrator.** What is said on arrival and of cards 1 to 5 is true only until Andromeda is bought, so its card comes when those lines have been read and are gone. Triangulum and Tidal Streams come when the view has crossed, or rests beyond because the crossing was cut off three times, and Andromeda's line can have been read. No card waits for the line of another card that short visits have cut off three times; the line of the arrival is always waited for. After ten minutes in view a card comes in any case. If Andromeda is bought while the line of one of the first five cards is still due, that line is not said any more. The owner allowed this on 2026-12-27, because it is very rare.
 - **Only for the hand** (`handSec`). Each level of Local Group Coupling adds 3 percent of a second of everything that comes by itself to a tap, for at most one tap a second. What pulls by itself never gets it. Since 2026-12-27 the tap cards of T3 to T5 do the same (§5), and with all of them a tap here is worth 1.67 seconds. The number per tap at the top left includes it and stands still: it holds for one tap a second, and quicker ones bring less.
-- **Council of Giants** gives nothing here. In T7 each level makes one card stronger, × 1.1. Which one is decided with T7.
+- **Council of Giants** gives nothing here. In T7 each level makes *Local Sheet* stronger, × 1.1.
 
 #### Calibration outcomes (2026-12-25)
 
@@ -629,98 +630,44 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 ---
 
-### Tiers 7 to 11 — old notes, not plans
+### Tiers 7 to 10
 
-*Everything from here to the end of §3 was written in May 2026, before most of the rules. It is kept as raw material for the step in which T7 to T11 are planned together. Where it goes against [CLAUDE.md](../CLAUDE.md), CLAUDE.md wins. Known to be wrong: upgrades that slow the breaking apart (Coherence Shield, Vigil), new kinds of upgrades and extras after T6, invented names (Recession Compensation, Coherence Shield, Inertial Quiet, Last Reach), the name Galactic Cluster (an old word for an open star cluster), taps that move galaxies, and some of the science. The full list is in the [open points](open-points-t6-to-t11.md).*
+Planned in the [plan for T7 to T10](t7-to-t11-plan.md), §3: seventeen cards, what each tier shows, what is lost in it, and draft lines. The owner said yes to it on 2026-12-29. The tables with prices and levels come here when each tier gets its numbers.
 
-### Tier 7 — Galactic Cluster *(the descent has begun; the first great loss comes here)*
+| Tier | Cards |
+|---|---|
+| T7, Local Supercluster | Local Sheet, Fornax Cluster, Virgo Cluster, Messier 87 |
+| T8, Cosmic Web | Warm-Hot Intergalactic Medium, Shapley Supercluster, Coma Cluster, Perseus Cluster, Centaurus Cluster, Local Void; later Brightest Cluster Galaxies |
+| T9, Filament | Fossil Groups, Intracluster Light, Local Group |
+| T10, Causal Horizon | Dynamical Friction, Black Hole Merger, Red Dwarfs |
 
-Mechanically still rewarding — large multipliers, big numbers, exciting purchases. But the descriptions begin to *quiet*. The narrator is starting to notice.
+#### Raw material from May 2026
 
-| Upgrade | Type | Effect | Description voice (transitioning) |
-|---|---|---|---|
-| **Cluster Center** | Stackable passive | +Mass/sec | *The densest part of our cluster grows denser. Galaxies fall toward each other faster than they once did.* |
-| **BCG (Brightest Cluster Galaxy)** | One-shot | Major passive multiplier; the central galaxy of the cluster joins your structure | *Our cluster has a king. The brightest galaxy at our center, fed by all the smaller ones. Now it feeds us.* |
-| **X-Ray Halo** | One-shot | Multiplier on click power | *Hot gas at millions of degrees fills the spaces between our galaxies. We can see ourselves now in invisible light.* |
-| **Galaxy Mergers** | Stackable autoclicker | Each level: galaxies in the cluster periodically collide, producing a burst of Mass | *Galaxies meet. Two become one. We had not realized how much of progress was things ending.* |
-| **Stripping** | Stackable passive | +Mass/sec — gas is "stripped" from infalling galaxies | *Falling galaxies leave their gas behind as they enter us. They arrive smaller than they were. We arrive larger.* |
-| **Cluster Coupling** | Stackable click | +Mass/click | *Each pull rearranges a thousand galaxies. We are not sure all of them want to be rearranged.* |
-| **Supercluster** | One-shot | Opens the way to T8 | *We have reached the largest organized thing we know. Beyond this scale, the universe is filaments and voids.* |
+*Sentences from the old notes on T7 to T11, before most of the rules. Their upgrades are gone: some slowed the loss, some had invented names. A writer may still use a thought from here. None of these lines is chosen, none was checked, and several break a rule (figures of speech, "we" that acts).*
 
-*Note on the voice shift in this tier: descriptions begin to include small notes of doubt — "We had not realized..." "We are not sure..." These are the first cracks. The player may notice. Most won't.*
-
----
-
-### Tier 8 — Supercluster *(Act 2 has clearly begun)*
-
-The cosmic web becomes visible in the scene. Upgrades are still mechanically grand but the language has fully turned. The narrator is mournful now, even when the player is buying powerful new abilities.
-
-| Upgrade | Type | Effect | Description voice |
-|---|---|---|---|
-| **Laniakea Coupling** | One-shot | Major passive multiplier | *We are bound to Laniakea. One hundred thousand galaxies. So much of the universe, here. So much of what we cannot see, gone.* |
-| **Filamentary Flow** | Stackable passive | +Mass/sec, visualized as glowing filaments | *Matter flows along the cosmic web toward us. The threads brighten with each pull.* |
-| **Wall Density** | Stackable passive | +Mass/sec | *The walls between voids thicken. We are gathering what was once spread thin.* |
-| **Recession Compensation** | Stackable click | +Mass/click | *We pull harder against expansion. For now, we still gain ground.* |
-| **Gravitational Lensing II** | One-shot | Click multiplier; visual flourish (light bends visibly around the player's center) | *Light from distant structures bends toward us. We see things that are no longer there.* |
-| **Filament Junction** | One-shot | New autoclicker mechanic — pulses travel along filaments at intervals, granting small Mass bursts | *Where filaments cross, matter pools. We sit at one of these intersections now.* |
-| **Cosmic Web** | One-shot | Opens the way to T9 | *We see the structure of the universe. We see what we are becoming part of. We see how thin it has become.* |
-
----
-
-### Tier 9 — Filament *(the title resonates — the player IS a Dark Filament)*
-
-The first tier where the *upgrades themselves* hint at decline. Some have negative-flavored mechanical descriptions that the player has to choose anyway. Mechanically the game is still progressing; thematically the cracks are fully showing.
-
-| Upgrade | Type | Effect | Description voice |
-|---|---|---|---|
-| **Filament Stretch** | Stackable passive | +Mass/sec | *We extend. The thread of us grows longer. There is more space within us than there used to be.* |
-| **Galaxy Migration** | Stackable autoclicker | Each level: galaxies along the filament periodically shift, granting Mass | *Galaxies along our length move toward each other. They are closer to us than they are to the rest of the universe.* |
-| **Tension** | One-shot | Click multiplier; mechanically pure gain | *We are stretched between distant nodes. The strain holds us together, for now.* |
-| **Wall Coupling** | Stackable click | +Mass/click | *Each pull moves the wall we are part of. The wall is thinner than it used to be.* |
-| **Final Approach** | One-shot | Major passive multiplier, but description signals diminishing returns | *Everything within reach has been pulled inward. We are running out of distant things.* |
-| **Causal Threshold** | One-shot | Opens the way to T10 | *Some galaxies have fallen out of our reach forever. We feel them go. We were not always paying attention.* |
-
----
-
-### Tier 10 — Cosmic Web *(late descent)*
-
-Upgrades are now *small* in their mechanical contribution despite increasingly extreme percentages. *Inertial Quiet* offers +200% click power but the description says it doesn't matter. The math is the descent.
-
-| Upgrade | Type | Effect | Description voice |
-|---|---|---|---|
-| **Inertial Quiet** | Stackable click | +Mass/click; high % numbers, low effective contribution | *There is less to pull. Each act of pulling carries more.* |
-| **Vacuum Compression** | Stackable passive | +Mass/sec, low effective | *We squeeze the spaces between us. There is less to squeeze.* |
-| **Last Reach** | Stackable autoclicker | Each level: occasional small Mass bursts from "remembered" structures | *We pull from places we no longer touch. Some of what we receive is the past.* |
-| **Coherence Shield** | One-shot | Slows the rate at which filaments break (NOT the hidden number itself — just the *visible* fragmentation in the scene) | *We hold what we can. The filaments cool more slowly when we attend to them.* |
-| **Quasar Echo** | One-shot | Click multiplier; visual flourish (a single bright distant pulse appears in the scene) | *A signal from before our current darkness. Light from a younger universe reminds us what bright was.* |
-| **Last Light** | One-shot | Opens the way to T11. The description is the only one in the game that ends with an em-dash, mid-sentence. | *We reach for what is left. We hope—* |
-
----
-
-### Tier 11 — Causal Horizon *(endgame, final tier)*
-
-Almost no new upgrades. The mechanical content has thinned because the game itself has thinned. A handful of small, mostly-cosmetic options exist for the player who wants to keep doing *something*, but the game is now primarily about watching.
-
-| Upgrade | Type | Effect | Description voice |
-|---|---|---|---|
-| **Vigil** | One-shot | Slows the visual fragmentation rate slightly. Cannot stop it. | *We watch. We do not look away. It is the only thing left we can do.* |
-| **Inventory** | One-shot | The list of what was lost. (See §4 below; whether it is bought or comes by itself is open.) | *We name what we remember. Names are the smallest acts of holding.* |
-| **Last Pull** | Stackable click | +Mass/click; effectively cosmetic at this scale | *We try, still. The trying is what we are.* |
-| **The End** | Not really an upgrade: a button that lets the player choose when the last connection breaks. Whether there is such a button is open. | *We can let go now, if we wish. The universe will go quietly either way.* |
-
-The endgame doesn't have an upgrade tree in the traditional sense. It has a small set of *acts of attention* — things the player can do to extend their watch, with full knowledge that nothing will halt the descent.
+- Galaxies that merge: *Galaxies meet. Two become one. We had not realized how much of progress was things ending.*
+- Gas lost on the way into a cluster: *Falling galaxies leave their gas behind as they enter us. They arrive smaller than they were. We arrive larger.*
+- The hot gas of a cluster: *Hot gas at millions of degrees fills the spaces between our galaxies. We can see ourselves now in invisible light.*
+- Walls and voids: *The walls between voids thicken. We are gathering what was once spread thin.*
+- A thread that grows longer: *We extend. The thread of us grows longer. There is more space within us than there used to be.*
+- Nothing left to fall in: *Everything within reach has been pulled inward. We are running out of distant things.*
+- Late taps: *There is less to pull. Each act of pulling carries more.* And: *We try, still. The trying is what we are.*
+- Old light: *Light from a younger universe reminds us what bright was.*
+- Watching: *We watch. We do not look away. It is the only thing left we can do.*
+- The list after the end: *We name what we remember. Names are the smallest acts of holding.*
+- Letting go: *We can let go now, if we wish. The universe will go quietly either way.*
 
 ---
 
 ## 4. The List of What Was Lost
 
-While the universe lives, the names of lost places appear in the narrator's lines and dissolve, and the player has no record of them. After the end, a list of everything that was lost appears and stays. It is the only record in the game.
+While the universe lives, the names of lost places appear in the narrator's lines and dissolve, and the player has no record of them. After the end, a list of the twelve named losses appears and stays: the bow of light, Shapley, Coma, Perseus, Centaurus, Fornax, Virgo, Messier 83, Centaurus A, IC 342, Messier 81 and the last thread. It is the only record in the game.
 
 - It gives players who reach the end a *thing*, something to look at after the universe has faded
 - It turns the rule that nothing can be read again into a payoff: *you couldn't see what you'd lost, until now*
 - In a second universe the names will be known
 
-How it looks, what exactly it holds and how it comes: visual-design.md §9 and the [open points](open-points-t6-to-t11.md).
+It comes by itself and is not bought. How it looks, and the way back beside it: visual-design.md §9 and the [plan for T7 to T10](t7-to-t11-plan.md) §5.
 
 ---
 
@@ -767,11 +714,13 @@ In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on whe
 
 `game/src/test/engine/hand_tap.test.ts` holds the shares, their end and the two targets. How it was measured, and how to do it again for a later tier: [Simulator/reports/tapping](../Simulator/reports/tapping/README.md).
 
-After the high point tapping is to become less of a thing; how is an [open point](open-points-t6-to-t11.md#taps).
+### After the high point
+
+Tapping becomes less of a thing (the owner, 2026-12-27). A tap is worth the same in T7 as in T6, half in T8, a quarter in T9 and an eighth in T10. After the last thread its figure leaves the screen ([plan for T7 to T10](t7-to-t11-plan.md) §10). Nothing in the game says so. The numbers come with each tier.
 
 ### What a tap does
 
-What a tap is *worth* and what it *does* part ways in late Act 2. It is worth more, through all the upgrades that raise it, but less and less of what it sets off arrives. The numbers say up; the picture says down. That contradiction is the descent in pure form.
+Up to T6 both grow, what a tap is *worth* and what it *does*. On the way down both fade: in a void of T8 nothing comes, in T9 the motes stop at the gap, in T10 there is only a light under the finger (visual-design.md §4).
 
 ---
 
@@ -788,7 +737,7 @@ They are seen working, calmly: something flows, falls or runs on its own clock. 
 - **Classical Novae** (T6): single stars in Andromeda flare up and slowly fade
 - **Magellanic Stream** (T6): pale strands of gas from the Clouds around our galaxy
 
-In the second half they should become rarer ([open points](open-points-t6-to-t11.md)).
+After T6 nothing new pulls by itself.
 
 ---
 
@@ -801,7 +750,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 ## 8. What Is Still Missing
 
 - For T6: a test on a real phone
-- Upgrades and numbers for T7 to T11, after they are planned
+- Prices, final lines and card texts for T7 to T10, tier after tier; with those of T7 also the targets and tier names in the code (§1)
 
 ---
 
@@ -810,4 +759,4 @@ The line fills only through certain named upgrades. So a player who buys only th
 - **Surprise upgrades** that only appear under certain conditions. They would feel out of place.
 - **A look ahead** at what comes next. The disguise depends on the player not knowing.
 
-*(What was still open here has moved to the [open points](open-points-t6-to-t11.md).)*
+*(What was still open here is answered: [where](open-points-t6-to-t11.md).)*

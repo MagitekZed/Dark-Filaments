@@ -1,13 +1,14 @@
 # Dark Filaments — Science Glossary
 
 > Reference document for all locked science terms used in the game.
-> Current scope: T1 to T6. T7 to T11 follow as they are built.
+> Current scope: T1 to T6. T7 to T10 follow as they are built; until then their facts stand in the [plan for T7 to T10](t7-to-t11-plan.md) §12.
 
-**Version 0.9 · 2026-12-27**
+**Version 0.10 · 2026-12-29**
 
 ## Changelog
 
-- **0.9 (current)** — 2026-12-27: the facts behind the motion of T5 and T6, at the end, and precision risk 14. IC 10, NGC 6822 and Circinus put right.
+- **0.10 (current)** — 2026-12-29: ten tiers. What the Eridanus Reach is, and T7's new name (forward-pointers).
+- **0.9** — 2026-12-27: the facts behind the motion of T5 and T6, at the end, and precision risk 14. IC 10, NGC 6822 and Circinus put right.
 - **0.8** — 2026-12-27: the owner has allowed that four clouds of hydrogen in T6 stand nearer to Triangulum than they do (precision risk 12).
 - **0.7** — 2026-12-26: the facts behind the taps of T5 and T6, at the end.
 - **0.6** — 2026-12-26: T6: the tier, its eleven upgrades, the eight small galaxies, nine streams and four giants it shows, the facts behind its seven quiet lines, and precision risks 7 to 13. The entries that pointed ahead to T6 are settled. Two of its lines were corrected: Magellanic Clouds ("As a pair, the two Clouds came nearest", because the Small one by itself still comes nearer) and Triangulum ("About a third", not "More than a third").
@@ -25,7 +26,7 @@ This is a curator's reference, not narrator prose. Definitions are kept to one o
 
 Sources are linked inline. The "Precision risks" section at the end flags any term whose in-game framing is more specific than the published literature strictly supports.
 
-This doc may eventually become a player-facing artifact (an extension of the Inventory reveal at T11, or a no-log carve-out). For now it's a curator's reference for the design team.
+This doc may eventually become a player-facing artifact (beside the list of what was lost, after the end). For now it's a curator's reference for the design team.
 
 ---
 
@@ -290,8 +291,8 @@ Structures that appear in narrator prose or upgrade flavor but are not themselve
 **IC 10, NGC 6822 and the other small ones** — *T6 picture (not named).* About fifty more small galaxies stand in their true directions as pale spots or points. No card opens them. Since 2026-12-27 IC 10 and NGC 6822 are tipped so that they turn as their gas does (the facts behind the motion, below).
 
 **Forward-pointers (out of T1–T6 scope, flagged for future passes):**
-- **Eridanus Reach** (Act 2 pivot; T7 territory) — the constellation Eridanus is real; "Eridanus Supervoid" is a real candidate void (~1 Gpc across, low CMB cold-spot association). The game uses the framing "Eridanus Reach" with intent. Will be glossed in the T7+ pass.
-- **Galactic Cluster** (T7's present name) — an old word for an open star cluster like the Pleiades. Its new name is decided with T7.
+- **Eridanus Reach** (the first great loss, T7) — not a name in the sky: the part of our reach toward the constellation Eridanus. What is lost there is real: one galaxy whose light is bent into a bow by a cluster in front (RCSGA 0327). It leaves our reach in 0.5 to 0.8 billion years. The "47 galaxies" of the old draft had no source and are gone. Glossed in full with T7.
+- **Local Supercluster** (T7) — the wider surroundings of the Local Group, with the Virgo Cluster at their middle. Until 2026-12-29 T7 was called *Galactic Cluster*, an old word for an open star cluster like the Pleiades; and we are in no cluster.
 
 ---
 
@@ -299,7 +300,7 @@ Structures that appear in narrator prose or upgrade flavor but are not themselve
 
 Terms that appear in upgrade names **and** in flavor or other tiers' prose:
 
-- **Heliopause (T1 upgrade)** → conceptually re-echoed in "causal threshold" / "Causal Horizon" (T7 pivot, T11 final tier). Both name the **edge of what we can ever reach** at radically different scales. (Different physics; same emotional shape.)
+- **Heliopause (T1 upgrade)** → conceptually re-echoed in "causal threshold" / "Causal Horizon" (T7 pivot, T10 final tier). Both name the **edge of what we can ever reach** at radically different scales. (Different physics; same emotional shape.)
 - **Brown Dwarf (T2 stackable)** → **Subhalo (T3 stackable)**: the cross-tier synergy is the felt encoding of "unlit gravitating mass at one scale becoming unlit gravitating mass at the next." Voice-coherent: same physics-of-the-unseen, two tiers apart.
 - **Velocity Dispersion** is only in T3 (the autoclicker). The old notes for T6 used the name a second time; T6 was built without it.
 - **Sagittarius Stream (T3 transition gate)** → **Sagittarius B2 (T4 one-shot)** → **Sagittarius A\* (T5 one-shot)**: three different "Sagittarius" referents at three tiers (chronological by tier). T3 = dwarf-spheroidal stream; T4 = a named molecular cloud ~120 pc from the Galactic center; T5 = the Milky Way's supermassive black hole. Astronomically distinct objects sharing the constellation name. Worth noting in player-facing material so the names don't read as a recurring upgrade family when they're not.

@@ -320,10 +320,13 @@ Key and instruments are open. The owner judges it by ear.
 
 - T6 fits any T7 that lies beyond twelve million light-years. T7 begins in the last view of T6 and draws back past home until the group is one small patch of lights.
 - Those who bought only what is needed arrive with 2 to 4 trillion in hand and 230 million a second, those who bought everything with 5 to 10 trillion and 550 to 580 million. A first price of about 2 trillion can be paid at once by most, and by everybody at the next visit.
-- One card of T7 that everybody buys gets x 1.46 from the four levels of Council of Giants. Which one is decided with T7.
-- *Galactic Cluster* is also the present name of T7, and wrong for the same reason as the old card (§3). Its new name is decided with T7.
-- **To decide with T7 to T11: how much faster buying everything may be.** Whoever buys everything leaves T6 on the same day, but with two and a half times the income. In first rough stand-ins for T7 they need about a third of the time. The rules say "the faster way by T10", which stays true, and "about 5 to 6 weeks buying everything, 7 to 8 buying only what is needed", which does not: if the second takes 7 to 8 weeks, the first would be over in under four. Either T7 to T11 give everybody the same, too, or T6's extras give less and T6 is tuned again.
-- **And how long the way down is.** The way up takes 10 days, so 5 to 8 weeks in all would mean a way down two and a half to four and a half times as long. The [open points](open-points-t6-to-t11.md) suggest the opposite.
+- *Local Sheet*, T7's tap card, which everybody buys, gets x 1.46 from the four levels of Council of Giants.
+
+**Decided since, on 2026-12-29** ([plan for T7 to T10](t7-to-t11-plan.md)):
+
+- T7 is called *Local Supercluster*. *Galactic Cluster* was wrong for the same reason as the old card (§3).
+- **How much faster buying everything is:** a little, from T7 on. Whoever buys everything leaves T6 on the same day, but with two and a half times the income. In the first rough stand-ins for T7 they needed only about a third of the time. The plan holds that back: not quite five days down instead of five and a half.
+- **How long the way down is:** about five days after ten days up, about two weeks in all.
 
 ---
 
@@ -410,7 +413,7 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 
 - **Yes to all eight.**
 - **About 3:** T1 to T5 keep their whole list from the start. T5 shows ten cards at once; if that feels like too much when the owner plays it, its list may grow, too.
-- **About 6:** from the turning point on, those who buy everything are meant to get faster. That begins with T7, right after the top; T6 itself is the same for everybody. How much faster is decided with T7.
+- **About 6:** from the turning point on, those who buy everything are meant to get faster. That begins with T7, right after the top; T6 itself is the same for everybody. How much faster: §9.
 - **Texts:** the recommended ones, for now.
 
 **1. The picture is richer in color than T4, and in the end a little brighter, but not fuller.**
@@ -451,12 +454,13 @@ Eight things. Each bends a rule in CLAUDE.md or adds to one. The recommendation 
 - How far each cloud of hydrogen stands beside its true line is chosen, and Andromeda's gas is drawn to about half of its measured reach.
 - A move that was closed before its line could be read begins again on return, as T5's flight does. None of the three does so for ever: after it was cut off three times it is not played any more, and the view rests (§4).
 
-**Not asked now, but to be decided with T7:** how much faster buying everything may be (§9).
+**Not asked then, and decided on 2026-12-29:** how much faster buying everything may be (§9).
 
 ---
 
 ## Changelog
 
+- **2026-12-29:** what §9 and §13 left for T7 is decided: its name, the card that Council of Giants strengthens, how long the way down is, and how much faster it is for whoever bought everything.
 - **2026-12-27:** the galaxies turn and gas and stars flow, because the owner missed it; what moves, how fast, and why none travels (§1, §2), taps in a turning disc (§5), how it hangs together (§10), how sure it is (§12), and NGC 604 behind the open list (§13).
 - **2026-12-27:** the tap cards of T3 to T5 give the hand a share, too, so a tap is worth 1.4 to 1.67 seconds here, and T6 is a little shorter for those who tap (§6). Two rates instead of three at the top left (§10). Neither move is played again after it was cut off three times (§4), and Andromeda's card always waits for the line of the arrival (§3). Two small exceptions, allowed by the owner: four clouds of hydrogen nearer to Triangulum, and a line that is not said (§3, §12, §13).
 - **2026-12-26:** the tap rewritten as built (§5): a handful of motes from the finger, and one from each galaxy that answers, instead of light that runs through the galaxies and across the dark. The owner had found that too big, and nothing in it could be felt. After a check: 15 motes instead of 12, answers within five seconds on every window, drops that do not line up, and a tap that shows beside the finger with less movement, too.
