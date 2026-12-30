@@ -1,14 +1,16 @@
 # Dark Filaments — Design Notes
 
-> A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for weeks.
+> A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for about two weeks.
 
-**Version 0.19 · Last updated 2026-12-29**
+**Version 0.21 · Last updated 2026-12-30**
 
-The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What is still open for T6 to T11 is in [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
+The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What T7 to T10 and the end will be is in the [plan for T7 to T10](t7-to-t11-plan.md).
 
 ## Changelog
 
-- **0.19 (current)** — 2026-12-29: the sound of T1 to T6 is built: two pieces of music with silence in between, glass for the taps and for the two moves of T6 (§12, §13, §15).
+- **0.21 (current)** — 2026-12-30: more for the hand to do on the way down (§7), *Hold* begins within T8 (§10), about 26 days with one visit a day.
+- **0.20** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, the voids and the threads that snap, one ending for all, what the long number counts, home to the first sun at the end (§1.5, §4 to §9, §12, §15, §16.5).
+- **0.19** — 2026-12-29: the sound of T1 to T6 is built: two pieces of music with silence in between, glass for the taps and for the two moves of T6 (§12, §13, §15).
 - **0.18** — 2026-12-27: mass per second is all that comes by itself and rises while somebody taps, so that one sees what one's own hand does (§9).
 - **0.17** — 2026-12-24: T5 is built; its quiet shadow is in Bar Structure (§15, §18).
 - **0.16** — 2026-12-24: the black hole of T5 was tried and stays; one universe is put aside when another takes its place; the quiet lines of T1 to T5 are written.
@@ -31,9 +33,9 @@ Dark Filaments is two games stacked on top of each other.
 
 The first is a competent, satisfying, completely normal idle clicker about cosmic ambition. You harness your solar system. You bind nebulae to your gravity. You merge galaxies. Numbers go up. Upgrades unlock. Tier names sound triumphant. It feels good. As you go deeper, it doesn't just stay good — it gets *grand*. The music swells. The visuals overwhelm. You feel something close to awe.
 
-The second is what's actually happening. By pulling matter together into ever-larger clumps, you're emptying the spaces between them — and those empty regions, the supervoids, are growing. The cosmic web is *real physics*: matter clumps along thinning filaments, and the gaps inflate. Eventually the filaments become too thin to hold. Galaxies, star groups, finally individual stars become **causally disconnected** — separated by so much expanding space that no light or signal can ever pass between them again. The universe doesn't end with a bang. It ends with everything being alone forever.
+The second is what's actually happening. By pulling matter together into ever-larger clumps, you're emptying the spaces between them — and those empty regions, the supervoids, are growing. The cosmic web is *real physics*: matter clumps along thinning filaments, and the gaps inflate. Eventually the filaments snap, one, then a few, then many. Clusters, galaxies, finally individual stars become **causally disconnected** — separated by so much expanding space that no light or signal can ever pass between them again. The universe doesn't end with a bang. It ends with everything being alone forever.
 
-The player learns this gradually, through a single number that stood still for weeks and then begins to fall — and they realize, looking back, that the most triumphant moment of the game was already the moment when too much had been pulled together.
+The player learns this gradually. First a single number that stood still for about ten days begins to fall. Then, in T8, they see what the gathering has made: vast voids, emptied by their own purchases, with matter left only along the threads between them. Looking back, they realize that the most triumphant moment of the game was already the moment when too much had been pulled together.
 
 The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the store page, like atmospheric sci-fi. By the Filament tier (T9) it means something specific: the cosmic web's threads — the structures of matter the player has spent the whole game becoming, and which are unraveling around them.
 
@@ -41,18 +43,18 @@ The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the s
 
 ## 1.5 The Long-Burn — Tamagotchi for Entropy
 
-Dark Filaments is a long-burn idle clicker that occupies cosmological deep-time. Not an evening's entertainment — an artifact the player keeps with them for weeks. The universe runs whether watched or not; the player checks in, makes a decision or two, watches a structure that did not exist this morning appear in the scene. Days later, watches one disappear. The arc of play is the arc of a relationship with something dying slowly enough that the dying becomes the relationship.
+Dark Filaments is a long-burn idle clicker that occupies cosmological deep-time. Not an evening's entertainment — an artifact the player keeps with them for about two weeks. (Until 2026-12-29 it was to take five to eight weeks. The owner found that far too long for a game that is played once.) The universe runs whether watched or not; the player checks in, makes a decision or two, watches a structure that did not exist this morning appear in the scene. Days later, watches one disappear. The arc of play is the arc of a relationship with something dying slowly enough that the dying becomes the relationship.
 
-Calibration targets are **calendar time at engagement profile**, not continuous active minutes. The Engaged profile (3× check-ins/day at 15 min — ~45 min daily active) completes a Completion playthrough in **~5-6 weeks**; a Threshold playthrough in **~7-8 weeks**. The Casual profile (1× check-in/day at 15 min) extends to ~7-8 weeks Comp / ~9-10 weeks Thr. The Drift profile (2-3× per week at 10 min) runs ~10-12+ weeks and may not finish. Total active engagement across an engaged Completion playthrough is **~25-30 hours**; ~15-20 hours for Threshold. Calendar targets per tier (engaged player who buys everything): T1 Solar System 8-15min · **T2 Stellar Neighborhood 2-8h (day-1 bridge)** · **T3 Dwarf Spheroidal 24-48h (first patient-universe return)** · T4 Galactic Arm 1-2 days · T5 Galaxy 3-4 days · **T6 Local Group PEAK 5-7 days** · T7 Galactic Cluster 4-6 days · T8 Supercluster 5-7 days · T9 Filament 4-6 days · **T10 Cosmic Web 3-4 days (buying everything has become the faster way)** · T11 Causal Horizon 2-3 days. How long the second half really is will be settled with T6 to T11. See `gameplay-design.md` §1.6 for the investment-amplification mechanic underneath: active sessions compound into idle yield, and Completion's inversion at T10 falls out of that math naturally.
+**How long.** With three visits a day of 15 minutes the way up takes about ten days and the way down about five: falling is faster than climbing. One visit a day makes it about 26 days. The length of each tier, and what a visit holds: [gameplay-design.md](gameplay-design.md) §1. There, too, is the mechanic underneath: what one buys before one leaves works while one is away.
 
 ### Two ways to play
 
-Both are right, and the game never says so. What one sees that is different, and what a player in between gets, is an [open point](open-points-t6-to-t11.md).
+Both are right, and the game never says so. The end is the same for all.
 
-- **Buying only what is needed (Threshold) → a slow, quiet ending.** ~7-8 weeks for an engaged player. *"We are still here, barely."* The slow meditation. The player watches the universe thin without trying to fill it.
-- **Buying everything (Completion) → a fast, hard ending.** ~5-6 weeks for an engaged player, with a compressed descent. It is slower at first and has become the faster way by T10. That turn is the central thought of the game made measurable: the better one plays, the sooner the universe ends. It has to be felt by one player in one game, as things that go faster than they should. Nobody plays twice side by side. So numbers are tuned tightly only at T6 (about even), T10 and T11; before T6 the extras must only feel like a real cost.
+- **Buying only what is needed (Threshold):** faster in most tiers on the way up, and about five and a half days down.
+- **Buying everything (Completion):** slower at first, and out of the high point (T6) on about the same day. From T7 on every extra makes the way down a little faster, so it takes not quite five days. That is the central thought of the game made measurable: the better one plays, the sooner the universe ends. Nobody plays twice side by side, so numbers are tuned tightly only at T6 (about even) and on the way down; before T6 the extras must only feel like a real cost.
 
-The same upgrade tree produces both endings. The player chooses with their purchases. The game does not signal which is "correct."
+A player in between is in between here, too. The game does not signal which way is "correct."
 
 ### The patient universe (offline model)
 
@@ -73,7 +75,7 @@ This is the keystone shift, and it makes everything else work.
 In real cosmology, voids don't *do* anything — they're regions of underdensity. What actually happens is **matter clumps under gravity**, and the clumping leaves voids behind. The player isn't the antagonist; they're just gravity, doing what gravity does. The game's tragedy isn't that someone chose to destroy the universe. It's that the universe destroys itself by trying to organize.
 
 **Mechanically:**
-- You play as the gravitational pull of an initial structure (your solar system → galaxy → group → cluster → supercluster).
+- You play as the gravitational pull of an initial structure (your sun → a galaxy → the Local Group → in T8 all matter that fell together, and from there back to a thread, a galaxy, one sun).
 - Clicking and upgrading pulls matter inward, builds connections, grows your structure.
 - This is real progression. The numbers are honest. You really are getting bigger and more powerful.
 - And every time you do, somewhere offscreen, the spaces between things get a little wider.
@@ -102,11 +104,11 @@ If only one design idea from this document survives every revision: it's this cu
 
 A single, unlabeled, 13-digit number sits somewhere unobtrusive on the screen from the very first minute.
 
-It is enormous. It never moves in the first half of the game. Players will assume it's flavor, a placeholder, a future endgame target, or some kind of cosmic statistic. They will ignore it. Nothing in the game points at it, and it dims with everything else when nobody touches the screen.
+It is enormous. It never moves on the way up. Players will assume it's flavor, a placeholder, a future endgame target, or some kind of cosmic statistic. They will ignore it. Nothing in the game points at it, and it dims with everything else when nobody touches the screen.
 
 It represents the number of **causal connections** remaining in the universe.
 
-**It moves for the first time at the first great loss, in T7.** A great loss (a *named-connection break* in older texts) is a written event of Act 2: a named place, far away, falls out of reach for ever because space grows. It is not the loss of an upgrade. At that moment, and never before, the number falls by one, and its name fades in beside it: *Causal Connections.* The naming is itself the reveal.
+**It moves for the first time at the first great loss, in T7.** A great loss (a *named-connection break* in older texts) is a written event of Act 2: a named place, far away, falls out of reach for ever because space grows. It is not the loss of an upgrade. The first one is a thin blue bow of light: one galaxy toward Eridanus, its light bent by a cluster in front. At that moment, and never before, the number falls by one, and its name fades in beside it: *Causal Connections.* The naming is itself the reveal.
 
 From then on it falls, and
 
@@ -114,7 +116,7 @@ From then on it falls, and
 
 There is no upgrade that slows it. There is no resource you can spend to halt it. Players who look for a way out find none, and that is part of the story.
 
-How it falls after the first loss, whether it reaches nothing, and what its true value should be are [open points](open-points-t6-to-t11.md). The value on the screen today is a stand-in.
+**What it counts:** the places held together by their own pull that can still be reached from here. So the first loss is truly one. From the next visit on it runs down with the age of the universe, and no purchase moves it. About 5 trillion are left after T7, 25 million after T8, 260,000 after T9, and at the end it stands at zero. Its value on the screen, 8.4 trillion, is true to about a factor of two ([plan for T7 to T10](t7-to-t11-plan.md) §4, §12).
 
 ---
 
@@ -122,7 +124,7 @@ How it falls after the first loss, whether it reaches nothing, and what its true
 
 Every line of flavor text is spoken by a single anonymous voice. **First-person plural — "we"** — until the very end of the game, when it shifts to "I."
 
-**Who they are:** never identified. Durable enough to have watched from before the first stars and to be present at the last. Not a god. They grieve. **"We" is always the matter the player has become:** the sun in T1, the small galaxy in T3, the arm in T4. It is never people.
+**Who they are:** never identified. Durable enough to have watched from before the first stars and to be present at the last. Not a god. They grieve. **"We" is always the matter the player has become:** the sun in T1, the small galaxy in T3, the arm in T4. In T8 it is all matter that fell together, and from there it shrinks: a thread, a galaxy, "I". It is never people.
 
 **Why it matters structurally:** the Act 1 → Act 2 tonal shift becomes *character development*, not a voice change. Same diarist. Different chapter of grief. This solves a real authoring problem: instead of writing two voices and trying to blend them, we write one character whose mood evolves.
 
@@ -148,7 +150,7 @@ The CMB is, in a literal physical sense, the universe's only universal voice. It
 
 ### The arc of the through-line
 
-The narrator returns to the CMB across all eleven tiers, with the *register* of the references following the emotional curve:
+The narrator returns to the CMB across all ten tiers, with the *register* of the references following the emotional curve:
 
 - **Early Act 1** — the CMB is mentioned as ambient warmth. *"The cosmic microwave background hums. It has hummed for thirteen billion years. It is the oldest light there is."* Curiosity, casual reverence.
 - **Mid Act 1** — the CMB is mentioned as a thing that connects everything. *"Every part of the universe shares this one signal. We are not alone in hearing it."* Optimism.
@@ -168,7 +170,7 @@ This is the right shape for the game's whole design ethos: rewards for close att
 
 ### What still needs work
 
-Treat this section as a sketch, not a spec. Two things in it are already known to be wrong: light does not "hum", and by the time table of §16.5 this light can no longer be detected at T8, not T11 ([open points](open-points-t6-to-t11.md)). The first warm lines belong in T1 to T5. Open questions:
+Treat this section as a sketch, not a spec. One thing in it is known to be wrong: light does not "hum". Eight lines, one or two for each tier, are in the game for T1 to T6; T7 to T10 get at least one each. This light reaches us through all ten tiers and stops only at the end, when we are alone ([plan for T7 to T10](t7-to-t11-plan.md) §5, §11). Open questions:
 
 - **Exact line count.** "15–20" is a rough guess. Could be tighter (10–12) or looser (25–30) depending on how often the thread should surface.
 - **Placement strategy.** Should the CMB lines fall at consistent intervals, or cluster around certain emotional beats? Probably a mix — some scheduled, some opportunistic.
@@ -184,7 +186,7 @@ Act 2 has no new choices, so it lives from three things: the great losses, the p
 
 The game has no chapter breaks. The player crosses from Act 1 to Act 2 without being told. Some players will notice the moment. Others will look back and not be sure when it happened.
 
-The acts are also two phases of player agency. **Act 1 (T1 through the PEAK tier) is the decision-phase** — the player is buying, choosing, optimizing, watching their universe assemble. Strategic choice peaks at the peak tier, then locks. **Act 2 (post-peak through the final tier) is the witness-phase** — no new strategic mechanics, no completionist upgrades, no path-distinguishing investments after the peak. The player witnesses what they built; they do not negotiate with it. The absence of choice in Act 2 IS the emotional content of Act 2. (Act 1 is T1 to T6, Act 2 is T7 to T11.)
+The acts are also two phases of player agency. **Act 1 (T1 through the PEAK tier) is the decision-phase** — the player is buying, choosing, optimizing, watching their universe assemble. Strategic choice peaks at the peak tier, then locks. **Act 2 (post-peak through the final tier) is the witness-phase** — no new strategic mechanics, no completionist upgrades, no path-distinguishing investments after the peak. The player witnesses what they built; they do not negotiate with it. The absence of choice in Act 2 IS the emotional content of Act 2. (Act 1 is T1 to T6, Act 2 is T7 to T10.)
 
 ### Act 1 — Ascent / decision-phase (T1 to T6)
 
@@ -196,39 +198,42 @@ A confident, polished, fun idle clicker that *gets grander as it goes*. The genr
 - UI is clean, readable, energizing
 - The hidden number sits there and does not move
 
-The act of playing this section well is what *causes* Act 2. The choice to take the Completion path in Act 1 commits the player to the compressed Act 2 (and the catastrophic ending).
+The act of playing this section well is what *causes* Act 2. Every extra bought here makes the way down a little faster.
 
-### Act 2 — Descent / witness-phase (T7 to T11)
+### Act 2 — Descent / witness-phase (T7 to T10)
 
-Nothing announces the shift. What changes:
+Nothing announces the shift. Its arc is the owner's (2026-12-29): all the gathering has made vast voids, and matter is left only along the threads between them. The threads snap, one, a few, then many, until we are alone and there is nothing left that we can ever see or reach. What changes:
 
 - The narrator's voice quiets. Same "we." Different mood.
-- A little less arrives after a tap each time
+- The hand loses what it can do, one thing after another: it thins the mist until there is none, holds a thread that goes all the same, sends out a light that nobody answers ([plan](t7-to-t11-plan.md) §2)
 - The first **named connection breaks.** *"The Eridanus Reach has fallen below causal threshold..."* The hidden number drops by one, and the player suddenly knows what the number is.
-- From here, losses come faster, the sound thins, and the picture empties
+- In T8 one's own purchases empty the voids. Only when the picture has shown it does one line say what the voids are
+- From there the threads snap, the farthest first. A warning comes before, then the far cluster goes out and the dark runs along the thread toward us
+- After T8 the view goes inward: to our own thread, then to our galaxy. The mass on the counter falls with it, twice
+- The sound thins, and the picture empties
 - The narrator's **unprompted lines**, at most one per visit, turn from wonder to grief. Some of them belong to the thread about the oldest light
 
 There is no boss, no climax, no triumph. Act 2 is a vigil.
 
 ### Endgame
 
-The screen is mostly black, with a few small bright pockets in their own corners. Audio has thinned to near-silence.
+Two visits, and nothing has to be pressed ([plan](t7-to-t11-plan.md) §5).
 
-The final connections fall. The narrator shifts to "I."
-
-Whether the player ends it with a button called *The End*, or the last connection breaks by itself once somebody is there, is an [open point](open-points-t6-to-t11.md).
-
-When the last connection falls, the game shows:
+**Alone.** A visit after the last purchase only the last thread is left, five small galaxies in a row. They go one by one, each with its glass tone, and the number falls to zero:
 
 > *The last bridge has fallen. Everything that exists now exists alone.*
->
+
+Then there is one red galaxy in the black.
+
+**Home.** On the next visit its stars go out, the dead stars drift apart, and the view stays with one of them: the first sun, an ember. Beside it, slowly, the narrator shifts to "I":
+
 > *I remain. I do not know for whom I am still recording this.*
 >
 > *If you are reading these words, then somewhere, against everything, a connection has held.*
 >
 > *Goodnight.*
 
-The universe then fades, very slowly, over many minutes. The text never fades. The save persists indefinitely. The end is approached and never reached: "Goodnight" is the narrator's act, not the universe's. After it, the way back through all the places opens (visual-design.md §9).
+The ember loses half its light again and again and never reaches black. The words stay. The save persists indefinitely. The end is approached and never reached: "Goodnight" is the narrator's act, not the universe's. After it, the way back through all the places opens (visual-design.md §9).
 
 ---
 
@@ -236,7 +241,7 @@ The universe then fades, very slowly, over many minutes. The text never fades. T
 
 No traditional prestige. Each save is one universe, finite and final.
 
-Players can start a new universe whenever they want. Starting again brings no bonus. A finished universe isn't a failed run — it's a completed one, and it should be kept. How finished universes are kept and shown is an [open point](open-points-t6-to-t11.md). Today the game holds one, and puts the one it replaces aside for one step back.
+Players can start a new universe whenever they want. Starting again brings no bonus. A finished universe isn't a failed run — it's a completed one, and it is to be kept, without dates. The next one begins where the last one ended: under the ember stands *A new universe*, and when it is pressed, the golden sun lights up there. That comes with T10. Today the game holds one universe, and puts the one it replaces aside for one step back.
 
 Optional cross-universe thread (a memory-fragment carried between saves): **deferred**. Adds emotional weight but breaks the self-contained-universe principle.
 
@@ -248,7 +253,7 @@ Optional cross-universe thread (a memory-fragment carried between saves): **defe
 
 **Active:** Tap anywhere on the scene to pull matter in.
 **Passive:** Your structure attracts matter on its own at a rate set by upgrades.
-**Away:** Mass keeps growing. What happens to the losses of Act 2 while nobody is there is an [open point](open-points-t6-to-t11.md).
+**Away:** Mass keeps growing. In Act 2 nameless things go on being lost. Whatever has a name waits until somebody is there, and so does the end.
 
 ### Mass is the only currency
 
@@ -260,7 +265,7 @@ Optional cross-universe thread (a memory-fragment carried between saves): **defe
 
 Two kinds of upgrades — **stackable** (many levels) and **one-shot** (bought once, named, memorable). A few named ones are built in steps, like Galactic Bulge.
 
-Each tier brings 7 to 10 new upgrades. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. What was not bought by then is gone for good; the game says so once, in T1, in a line under *Consolidate*. The past keeps working, quietly, while attention moves to what's new.
+Up to T6 each tier brings 7 to 11 new upgrades, after it 3 to 7, and every one of those is needed to go on. Earlier-tier upgrades are owned forever — their effects carry forward through the cross-tier stat math — but they leave the visible menu once the player advances past their tier. What was not bought by then is gone for good; the game says so once, in T1, in a line under *Consolidate*. The past keeps working, quietly, while attention moves to what's new.
 
 Tier-ups are not in the upgrade menu and cost nothing. The button *Consolidate* appears when the progress line is full. The player chooses when to press it; the game never moves on by itself.
 
@@ -276,11 +281,11 @@ The game is called *Dark Filaments*, and much of what moves the universe gives o
 
 ### The list of what was lost (the Inventory)
 
-After the end the player can look at everything that was lost: each place with its name and its lines. The list stays when the universe is gone, and can be opened again weeks or months later. It is the only record in the game.
+After the end the player can look at the twelve great losses: each place with its name and its line. The list stays when the universe is gone, and can be opened again weeks or months later. It is the only record in the game.
 
 It gives the player who reached the end a *thing*. It turns the rule that nothing can be read again into a payoff (*you couldn't see what you'd lost, until now*). And it is a place to return to.
 
-A small mercy. The only one in the game large enough to outlast the universe. How it looks and what exactly it holds: visual-design.md §9 and the [open points](open-points-t6-to-t11.md).
+A small mercy. The only one in the game large enough to outlast the universe. How it looks: visual-design.md §9.
 
 ---
 
@@ -292,11 +297,11 @@ There is no button for tapping. A word appears at the finger and fades: at the f
 |---|---|
 | 1–3 | **Pull** |
 | 4–5 | **Bind** |
-| 6–7 | **Gather** |
-| 8–9 | **Hold** |
-| 10–11 | **Reach** |
+| 6–7, and 8 while there is mist | **Gather** |
+| 8 after that, and 9 | **Hold** |
+| 10 | **Reach** |
 
-The word changes at a tier transition, unannounced. The drift from acquisitive to preservational happens while the player isn't watching.
+The word changes at a tier transition, unannounced. Only *Hold* begins within a tier, once there is nothing left to gather. The drift from acquisitive to preservational happens while the player isn't watching.
 
 The player's last verb is *Reach.* The first great loss is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
 
@@ -326,11 +331,11 @@ The narrator may speak without a purchase or a tier-up, but rarely: at most one 
 
 Write in this order:
 
-1. **Arrival lines** (~10) — the spine. Most polished. Write first.
+1. **Arrival lines** (nine, T2 to T10) — the spine. Most polished. Write first.
 2. **The line of the high point** (T6, Local Group) — polish indefinitely.
 3. **The pivot — Eridanus Reach** — second most important line in the game.
 4. **Through-line CMB lines** (~15–20) — write across the full arc together so the narrator's growing comprehension reads as a single thread.
-5. **Named-connection breaks** (~30–50) — Act 2's heartbeat. Mood batches.
+5. **The great losses** — Act 2's heartbeat. Twelve have a name; the [plan for T7 to T10](t7-to-t11-plan.md) has drafts for some.
 6. **Unprompted lines** — the thirty for T1 to T5 are in the game; the later tiers need theirs. One per visit at most.
 7. **Purchase lines** — T1 to T5 are in the game. The owner chose those of T1 to T4 and may still swap single ones of T5.
 8. **Endgame** (~5–10).
@@ -345,8 +350,8 @@ The CMB through-line in particular should be drafted as a continuous body, then 
 
 - **Act 1:** the picture fills. T4 is full and colorful, T5 holds its breath with a calm galaxy in a black sky.
 - **The high point (T6):** fuller, brighter and more colorful than anything before, and the longest camera move.
-- **Act 2:** the picture empties and its color goes.
-- **Endgame:** mostly black; small bright pockets in their own areas; nothing connects.
+- **Act 2:** the picture empties and its color goes, blue first, deep red last. Only T8, the web, begins fuller than T7 ended.
+- **Endgame:** one red galaxy in the black, then one ember.
 
 Details: visual-design.md §2.
 
@@ -363,7 +368,7 @@ How it is made: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. The o
 
 ### Older ideas for the sound
 
-*What follows was written before the owner chose the sound of T1 to T6. For T7 to T11 nothing is decided. The owner wants no constant drone.*
+*What follows was written before the owner chose the sound of T1 to T6, and is raw material. For T7 to T10 the [plan](t7-to-t11-plan.md) (§4 to §6) has* Weightless Minor *go on with fewer instruments and longer silences; in T10* Weightless Space *returns, thinner. When a named place is lost, its glass tone never sounds again. The owner wants no constant drone.*
 
 A chain of about 30 to 100 ambient tracks from Suno along the course of the game: warm, fuller, grandest, first thinning, cold, silent, with slow blends of about two minutes between them.
 
@@ -433,11 +438,12 @@ Each tier is finished completely (numbers, scene, transition, text) and played b
 
 1. T1 to T4 — done
 2. T5 — built and played. The first sound, for T1 to T6, is built too
-3. T6 to T11 planned together on paper, starting from the [open points](open-points-t6-to-t11.md)
-4. T6, the high point
-5. T7 with the first great losses
-6. T8 to T10
-7. T11 with the ending, the way back and the list of what was lost
+3. T6, the high point — built, still to be tried on a real phone
+4. T7 to T10 planned on paper — [done](t7-to-t11-plan.md), with the owner's yes
+5. One thread between two voids, as a trial on a phone: does one see what one has done, and does one remember the snap?
+6. T6 is opened for normal play
+7. T7 with the first great loss, then T8, then T9
+8. T10 with the ending, the way back and the list of what was lost
 
 ---
 
@@ -457,7 +463,7 @@ Each tier is finished completely (numbers, scene, transition, text) and played b
 
 ## 16.5 Cosmological Time-Arc Per Tier
 
-The narrator's voice is anchored in real cosmological time. T1 to T6 are now. For T7 to T11 this table is a sketch with known faults: the merger with Andromeda is no longer certain, at the time given for T8 nothing outside our own group can be reached any more, and almost all stars are out by T9 or T10. It has to be planned again together with the colors ([open points](open-points-t6-to-t11.md)).
+The narrator's voice is anchored in real cosmological time. T1 to T6 are now. From T7 on one hidden clock runs, the age of the universe: from the first loss on by itself, also while nobody is there, and it waits before each great moment ([plan](t7-to-t11-plan.md) §2).
 
 | Tier | Scale | Cosmic epoch | Approximate time |
 |---|---|---|---|
@@ -467,11 +473,11 @@ The narrator's voice is anchored in real cosmological time. T1 to T6 are now. Fo
 | T4 | Galactic Arm | Stelliferous, present | Now to near-future |
 | T5 | Galaxy | Stelliferous, present-to-medium-future | Now to ~10⁹-10¹⁰ yr |
 | T6 | Local Group | Stelliferous, present (the high point) | Now |
-| T7 | Galactic Cluster | Stelliferous twilight | ~10¹¹ yr |
-| T8 | Supercluster | Late Stelliferous; most non-LG galaxies past event horizon | ~10¹²-10¹³ yr |
-| T9 | Filament | Stelliferous end / Degenerate begins | ~10¹⁴ yr |
-| T10 | Cosmic Web | Degenerate Era | ~10¹⁵-10⁴⁰ yr |
-| T11 | Causal Horizon | Black Hole Era → Dark Era | ~10⁴⁰-10¹⁰⁰⁺ yr |
+| T7 | Local Supercluster | Stelliferous, the first loss | To 3 billion years from now |
+| T8 | Cosmic Web | Stelliferous; all falling together ends at about 30 billion years | To 73 billion |
+| T9 | Filament | Stelliferous, red; our own thread is lost from both ends | To 100 billion |
+| T10 | Causal Horizon | Stelliferous, deep red; after it nothing outside our galaxy can be reached | To 145 billion |
+| The end | Our galaxy alone, then the first sun | Nothing left to see from about 600 billion years on; then the last stars go out | About 10²⁰ years |
 
 The narrator's late voice implies approach to heat death, not arrival. Heat death is asymptotic — "Goodnight" works because it is the narrator's act, not the universe's; the universe continues, infinitely slowly, after the screen fades. The oldest light only ever gets colder.
 
@@ -481,7 +487,7 @@ The "Causal Horizon" of the final tier refers specifically to the cosmological *
 
 ## 17. Open Questions
 
-- **Everything about T6 to T11:** [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
+- **The prices and lines of T7 to T10** are drafts in the [plan for T7 to T10](t7-to-t11-plan.md). Few things beside them are still open: the end of [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 
 ---
 
@@ -493,11 +499,11 @@ Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken
 
 ### Players with one visit a day
 
-Simulated players who look in once a day see fewer purchases and fewer lines per week, and longer stretches of nothing. Once T6 has its numbers, look at whether that reads as *the contemplative way to play* or as *the impoverished one*, and spread the losses and unprompted lines accordingly.
+Simulated players who look in once a day need about 26 days instead of about two weeks, see fewer purchases and fewer lines per week, and longer stretches of nothing. When T7 gets its numbers, look at whether that reads as *the contemplative way to play* or as *the impoverished one*, and spread the losses and unprompted lines accordingly.
 
 ### Draco, and how old it is
 
-Dwarf galaxies like Draco are what is left of mergers billions of years ago. The lines of T3 stay in the present on purpose. The list after the end could give Draco that depth: *older than its visible parts; here when the merger ended; here, still.*
+Dwarf galaxies like Draco are what is left of mergers billions of years ago. The lines of T3 stay in the present on purpose. The way back after the end, where each thing bought once says its line again, could give Draco that depth: *older than its visible parts; here when the merger ended; here, still.*
 
 ---
 
@@ -505,5 +511,5 @@ Dwarf galaxies like Draco are what is left of mergers billions of years ago. The
 
 - [voice-samples.md](voice-samples.md) — the narrator's lines and the card texts
 - [visual-design.md](visual-design.md) — what one sees, how taps answer, the screen
-- [gameplay-design.md](gameplay-design.md) — the upgrades of all eleven tiers and their numbers
-- [open-points-t6-to-t11.md](open-points-t6-to-t11.md) — what is still to be settled
+- [gameplay-design.md](gameplay-design.md) — the upgrades and their numbers
+- [t7-to-t11-plan.md](t7-to-t11-plan.md) — T7 to T10 and the end

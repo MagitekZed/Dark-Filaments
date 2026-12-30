@@ -2,6 +2,8 @@
 
 > **Status (2026-12-24): carried out in May 2026.** Read §3 (what is where), §4 (the contracts), §11 (what a new tier has to supply) and §12 (traps): they say what is true now. The rest is the plan of May and explains why things are as they are. Where it describes something on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
 
+> **2026-12-29:** the game gets ten tiers, not eleven, and takes about two weeks. What that changes in the code and is not done yet: §4.7 and the end of §11. Elsewhere "T5–T11" is the plan of May.
+
 > **Status in May 2026:** locked plan for the next several sessions of engineering work. Stands up the real React + TypeScript + Three.js game build, ports the tuned engine in headless, absorbs the WebGL2 scene experiment, and structures everything so unbuilt tiers and surfaces attach incrementally on top. Authored 2026-05-21. Built on the 8 ratified architecture decisions (locked — not re-litigated here).
 
 > **Scope (load-bearing):** v0.1 is the **app scaffold + the pieces already in hand**, not a shippable game. Calibration infrastructure stays in the `Prototype/` JS tool. Authoring gaps (most flavor text, T5–T11 numbers, audio, the 13-digit number, aesthetic-direction lock) are explicitly OUT — they attach onto the running scaffold afterward. This plan covers the structural build only.
@@ -475,6 +477,8 @@ interface SavePayloadV5 {
 
 ### 4.7 New tier metadata table (`TIERS` in `data.ts`)
 
+**Still to be changed with the numbers of T7:** the table below is as in the code, with eleven tiers. By the [plan for T7 to T10](t7-to-t11-plan.md) it becomes: 7 *Local Supercluster*, 8 *Cosmic Web*, 9 *Filament*, 10 *Causal Horizon*, and 11 goes. With it go the targets for T7 to T11 in `engine/profiles.ts` (weeks, with a turn at T10), their twin in `Prototype/src/sim/profiles.js`, and what both `profiles_smoke` tests ask of them.
+
 The prototype derives tier names ad hoc. The scaffold needs an explicit `tier → { name, sceneId, transitionInId }` table so the scene registry and chrome can resolve a tier without hardcoding. This is **new structure layered over the existing data, not a data-model change** — it reads the same tier numbers the engine already uses.
 
 ```ts
@@ -783,10 +787,19 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 ### Still to come
 
-- The numbers of T7 to T11 (`sim-tuner`, with the tool in `Prototype/`)
+- For T7 to T10 ([plan](t7-to-t11-plan.md) §8), first of all: a trial of one thread between two voids on a phone; tiers that load by themselves, since the main file is nearly full (442 of 450 kB); a tier-up that goes inward, for `nestedMove.ts` and `nestings.ts` only know the way out; one list of real places for all four; and a save that holds the clock, the losses, the mist and the end. What the hand does there ([plan](t7-to-t11-plan.md) §2, [visual-design](visual-design.md) §4) needs this:
+  - **The mist taken by hand** has to be saved in T7 and in T8: a small map, 15 by 30 squares in 16 steps, about 300 characters. One tap is just enough for one step. It belongs to the places in the picture, not to the window, so that a turned phone shows the same. It is dropped at the end of T7, and in T8 when the last mist goes. As a new field in the save it is in the save code without extra work
+  - **The mist is never rubbed out.** In the trial every light already has its own way into the web; a tap moves some of them on along it, by a share of what the purchases have left them. So nothing has to be put right for the last purchase. But no knot may appear under a finger before it is bought: what belongs to one goes only a little way
+  - **The groups:** the engine gives their mass, once for each that has come, and only while somebody is there. To be saved: how many have come, so that they are the same ones for everybody. Small galaxies on their way home in T9 have simply arrived after a restart
+  - **The hidden clock,** the age of the universe, has to be saved. The number, distances, colors, movement and all losses read this one clock, so that everything keeps the same order for everybody. It waits before each great moment, and it must be able to run from one to the next in a minute and a half, because up to three may come in one visit
+  - **If a touch may slow it** (not decided, plan §9): it slows that clock for everything at once, never one thread alone. Each second holds back a tenth of what can still be held back, but the dark never runs slower than 15 percent of its pace; without this limit it would stand still at ten seconds, and above that run backward
+  - **A resting finger** counts as one tap a second once T8's mist has gone. The browser's own answer to a long press (its menu, selecting text) must stay away
+  - **Visits:** the bow comes at the earliest a visit after the flight, *Consolidate* a visit after the bow. A visit ends after an hour away or untouched, which never happens with a clicker that does not stop. In the simulation each time somebody looks in counts as a visit; how the game is to notice that is open
+  - **New to the engine:** 2 percent more for each extra, a fifth less after each named loss from T9 on, the change of size on the way inward, and the groups
+- The numbers of T7 to T10 (`sim-tuner`, with the tool in `Prototype/`), and with those of T7 the tier names and targets (§4.7)
 - The two lines for coming back (`RETURN_LINES` in `ui/quietLines.ts`)
-- Sound for T7 to T11, and trying that of T1 to T6 on a real phone, in Safari and in Firefox
-- The true value of the long number (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`), and everything that moves it
+- Sound for T7 to T10, and trying that of T1 to T6 on a real phone, in Safari and in Firefox
+- Everything that moves the long number: one less at the first great loss, then down with the hidden clock to zero. Its value (`CAUSAL_CONNECTIONS_PLACEHOLDER` in `workers/protocol.ts`, 8,419,302,776,043) can stay: it is true to about a factor of two
 - The losses of Act 2, the way back, the list of what was lost, more than one universe
 - Hosting
 

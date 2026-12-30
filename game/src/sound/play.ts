@@ -157,7 +157,7 @@ function attend(): void {
   callOff = null;
   if (now) {
     // Hidden for less than it takes to go: from where it is. After that it was silent.
-    if (runs) all.to(1, away ? RETURNS : AT_ONCE, performance.now() - leftAt < LEAVES * 1000 ? all.value : 0);
+    if (runs) all.to(1, away ? RETURNS : AT_ONCE, performance.now() - leftAt < LEAVES * 1000 ? undefined : 0);
     healed = false;
     checkSoon();
     resume();

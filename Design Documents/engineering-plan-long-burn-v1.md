@@ -2,6 +2,8 @@
 
 > **Status (2026-12-24): carried out as far as needed.** The tuning tools of the prototype work and are used for every tier (E1, E3, E4, S1 to S4). E2, E5, S5 and S6 were never built, so `saves.js` and `devtools.js` do not exist. The plan is from May 2026, before a tier was inserted: its T3 and T4 are today's T4 and T5, and the old test scripts for them now end in `_legacy`. The game has its own save code (`game/src/store/saveCode.ts`).
 
+> **2026-12-29:** the lengths in this plan (5–6 and 7–8 weeks) and the turn it calls the inversion no longer hold. The game takes about two weeks, and whoever bought everything is a little faster from T7 on: [gameplay-design.md](gameplay-design.md) §1.
+
 > **Scope (load-bearing):** v1 is a **dev-tool remodel**, not a shippable build. Everything here is calibration infrastructure. Player-facing polish lands in a later pass when we move toward shipping.
 
 ---

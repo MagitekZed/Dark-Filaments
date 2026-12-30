@@ -4,6 +4,8 @@
 
 > Whenever this doc and the code disagree, **flag it explicitly** before assuming which is canonical.
 
+> **2026-12-29 — the game gets ten tiers and takes about two weeks; the code here does not know it yet.** The owner decided it with the [plan for T7 to T10](../Design%20Documents/t7-to-t11-plan.md): T7 Local Supercluster, T8 Cosmic Web, T9 Filament, T10 Causal Horizon, and whoever bought everything is a little faster from T7 on, not from T10. Still as it was, and to be changed with the numbers of T7: `ENGAGED_TARGETS` for T7 to T11 in `src/sim/profiles.js` (sums of 5 to 6 and 7 to 8 weeks, "inversion" at T10) and what `src/test/profiles_smoke.js` asks of it, and `perTierEngagement` for T7 to T11 in `src/sim/data.js`. No code and no number changed. What this document says below about eleven tiers describes that code.
+
 > **11-tier ladder engine renumber LANDED 2026-05-13 (afternoon) + T3 Dwarf Spheroidal numerical calibration LANDED 2026-05-13 (evening, Step D).** Design corpus + engine now align on the 11-tier ladder: T1 Solar System → T2 Stellar Neighborhood → **T3 Dwarf Spheroidal** (NEW) → T4 Galactic Arm (was T3) → T5 Galaxy (was T4) → T6 Local Group (PEAK; was T5) → T7 Galactic Cluster (was T6; Eridanus Reach pivot) → T8 Supercluster → T9 Filament → T10 Cosmic Web (INVERSION) → T11 Causal Horizon (final). T1 / T2 numerical values byte-identical across the renumber (preserved through the engine reshape); T3 Dwarf Spheroidal numerical values locked Step D iter #10 and bounded 2026-12-23 (see §1 Tier 3 below); T4 numerical values locked 2026-05-14 (iter 9, see §1 Tier 4 below); T5 numerical values set 2026-12-24 (see §1 Tier 5 below); T6 numerical values set 2026-12-25 (see §1 Tier 6 below). SAVE_VERSION lineage: v1 → v2 (M☉ retune) → v3 (11-tier renumber) → v4 (engine-wide `cohesion` → `consolidation` rename, ~470 identifier renames across 24 files, 2026-05-13).
 
 ---
@@ -230,7 +232,7 @@ Andromeda costs what the whole group weighs at most, 5×10¹² M☉, and is the 
 - `after`: the card comes, and can be bought, when the named cards are complete. `begun`: and when each of the named ones has a level. `core.isOpen` reads both; the simulated buyers see only cards that have come.
 - `handSec`: for each level, the share of a second of everything that comes by itself which one tap of the hand adds. `computeRates` returns it as a fourth rate, `hand`. In simulated play it counts for at most one tap a second. The buyers do not value it. Since 2026-12-27 three cards of T3 to T5 have it as well, with `handLevels` (below).
 
-**Synergies:** none. Council of Giants gets one to a card of T7 when T7 is planned.
+**Synergies:** none. Council of Giants gets one to *Local Sheet*, T7's tap card, with the numbers of T7.
 
 **Results** (60 runs a kind, three visits a day, median hours, hoarder / rusher): completion 92 / 94, threshold 114 / 121. Andromeda after 28 / 28 and 91 / 96. Targets in `profiles.js`: 3.5 to 4 and 4 to 5 days.
 
@@ -1037,7 +1039,7 @@ Not yet wired into the playtest tick loop — present for the future React port 
   - **`stress`** (adversarial; high-DNF expected; N=20): p13-p14 — `realistic-drift` × `thr-hoarder`/`thr-rusher` (completion path is unrealistic for drift).
   - **`floor`** (new weight class — fastest-possible-time bounds; N=10): p15-p16 — `hyper-onboard` × `comp-hoarder`/`thr-rusher`.
   - **`legacy`** (technical baseline; N=10): p17 — `bot-60cpm` × `comp-hoarder`.
-- `ENGAGED_TARGETS` — unchanged from S2. Per-tier calendar-second ranges in both `completion` and `threshold` modes, T1-T10. From gameplay-design.md §1 verbatim. Shape: `ENGAGED_TARGETS[mode][tier] = { low, high, label }`. Drift detection compares run p50 to midpoint; ±15% flags HIGH. The T9 inversion (completion → 3-4 d, threshold → 7-10 d) is the design's central thesis encoded as math.
+- `ENGAGED_TARGETS` — unchanged from S2. Per-tier calendar-second ranges in both `completion` and `threshold` modes, T1-T10. From gameplay-design.md §1 (from T7 on the values of before 2026-12-29: see the note at the top). Shape: `ENGAGED_TARGETS[mode][tier] = { low, high, label }`. Drift detection compares run p50 to midpoint; ±15% flags HIGH. The T9 inversion (completion → 3-4 d, threshold → 7-10 d) is the design's central thesis encoded as math.
 - `activePhaseForDay(profile, calendarDays)` (NEW 2026-05-12) — returns the active phase given elapsed calendar days, or `null` if the profile is continuous or its phase list is exhausted (e.g. `hyper-onboard` after day 1/24 — player has stopped). Drives the harness's phase-aware multi-window loop.
 - `lookupPairing(idOrName)` — resolves a pairing by `id` ("p1") OR by canonical name (`<timing>-x-<buyer>`, e.g. "realistic-engaged-x-comp-hoarder"). The latter form is what the CLI `--pairing` flag takes.
 - `primaryPairings()` — filter to `weight === 'primary'` (drives `--primary-only`).

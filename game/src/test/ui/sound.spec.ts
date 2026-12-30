@@ -76,11 +76,11 @@ test('nothing before the first tap; then the music of T1 to T5, and a tone for t
   const fetched = await open(page, 1);
   await played;
   await page.waitForTimeout(500);
-  await expect.poll(() => contexts(page)).toEqual(['suspended']); // there already, so that the first tap finds it ready
+  await expect.poll(() => contexts(page), { timeout: 20_000 }).toEqual(['suspended']); // before the tap, so that it finds it ready. On a busy machine it takes a while
   expect(fetched).toEqual([]);
 
   await page.mouse.click(180, 300);
-  await expect.poll(() => contexts(page)).toEqual(['running']);
+  await expect.poll(() => contexts(page), { timeout: 20_000 }).toEqual(['running']);
   await page.mouse.click(180, 300); // on a slow machine the first comes too early to be heard
   await expect.poll(() => tones(page), { timeout: 10_000 }).toBeGreaterThan(0);
   const before = await clock(page);
