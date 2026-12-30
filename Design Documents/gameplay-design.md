@@ -1,10 +1,10 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T10** are planned in [a document of their own](t7-to-t11-plan.md), without numbers yet.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T10** are planned in [a document of their own](t7-to-t11-plan.md); their numbers here (§3) are a draft.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.17 · Last updated 2026-12-29**
+**Version 0.18 · Last updated 2026-12-30**
 
 ## Mass-unit lock (M☉)
 
@@ -35,7 +35,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on com
 
 ## Changelog
 
-- **0.17 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
+- **0.18 (current)** — 2026-12-30: the seventeen cards of T7 to T10 get 106 levels and draft prices (§3), and the hand gets more to do on the way down: mist, groups, a thread to hold (§5). No numbers of T1 to T6 changed.
+- **0.17** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
 - **0.16** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2). §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. Andromeda waits for the line of the arrival, too.
 - **0.15** — 2026-12-26: HII Region begins dearer and its levels add up almost evenly, so that stopping early costs no more than with its neighbors. High-Velocity Cloud strengthens it instead of Dust Lane Density. T5 takes those who buy everything about 5 hours longer: §3, Tier 4, "Calibration outcomes".
 - **0.14** — 2026-12-26: T6's picture, moves and tap are in the game; Stream B in place of the Western Shelf. Two of its lines are corrected after the facts were checked: Magellanic Clouds and Triangulum. No numbers changed.
@@ -83,7 +84,7 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on com
 - A game of about two weeks, with three short visits a day. Mass grows while the player is away, and only patient tapping shortens the game a little (§5)
 - Ten tiers, from Solar System to Causal Horizon. The high point is T6
 - Nothing one can buy slows the loss or changes the long number
-- Act 1 is T1 to T6, Act 2 is T7 to T10. After T6 there are no new kinds of upgrades and no extras: every card is needed to go on
+- Act 1 is T1 to T6, Act 2 is T7 to T10. After T6 there are no new kinds of upgrades and no extras: every card is needed to go on, with all its levels
 - What was not bought before a tier-up is gone for good
 - No way of buying lets a tier run away without end. Every tier is tested with free spenders, not only with the simulated buyers
 - Real names and real facts only
@@ -97,14 +98,14 @@ Numbers are tuned against **calendar time for a kind of player**, not against mi
 | Profile | Pattern | Daily active | The whole game |
 |---|---|---|---|
 | Engaged | 3× check-ins/day at 15 min each | ~45 min | about 15 to 16 days |
-| Casual | 1× check-in/day at 15 min | ~15 min | about 25 days |
+| Casual | 1× check-in/day at 15 min | ~15 min | about 26 days |
 | Drift | 2-3× per week at 10 min | ~5 min | not simulated for T7 to T10 |
 
 An engaged player has the game open for about 12 hours in all.
 
 #### Calendar targets per tier (engaged player)
 
-*Comp* buys everything, *Thr* buys only what the next tier needs. The length of the way down is the owner's decision (2026-12-29); its rows were simulated with stand-in prices, 18 visits for *Thr* and 15 for *Comp*.
+*Comp* buys everything, *Thr* buys only what the next tier needs. The length of the way down is the owner's decision (2026-12-29); its rows were simulated with the draft prices of §3, 18 visits for *Thr* and 15 for *Comp*.
 
 | Tier | Engaged Comp calendar | Engaged Thr calendar | Notes |
 |---|---|---|---|
@@ -117,7 +118,7 @@ An engaged player has the game open for about 12 hours in all.
 | T7 | 1.0 days | 1.1 days | Local Supercluster — the first great loss |
 | T8 | 1.3 days | 1.5 days | Cosmic Web — the voids, and the first threads snap |
 | T9 | 1.1 days | 1.6 days | Filament — our own thread, lost from both ends |
-| T10 | 1.3 days | 1.3 days | Causal Horizon — with the end |
+| T10 | 1.2 days | 1.3 days | Causal Horizon — with the end |
 | **Total** | **about 15 days** | **about 16 days** | Both leave T6 on about day 10 |
 
 **Still to be changed with the numbers of T7:** the code has the old targets. `ENGAGED_TARGETS` in `game/src/engine/profiles.ts` and `Prototype/src/sim/profiles.js` goes to T11 and sums up to weeks, with a turn at T10, and `TIERS` in `game/src/engine/data.ts` has eleven tiers with the old names. The tests `profiles_smoke` on both sides check these targets and change with them. A player sees none of it yet.
@@ -160,7 +161,7 @@ This leads players to the named upgrades, which carry the best sights and lines.
 
 ### Unlock structure
 
-Up to T6 each tier brings 7 to 11 new upgrades, after it 3 to 7 (17 in all). All of them are in the list from the start; only in T6 it grows in four steps (§3), and in T8 once. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, in T1, in a line under *Consolidate*. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
+Up to T6 each tier brings 7 to 11 new upgrades, after it 3 to 7 (17 in all, with 106 levels). All of them are in the list from the start; only in T6 it grows in four steps (§3), and in T8 once. Earlier upgrades remain owned forever — their contributions continue to accrue through the cross-tier carry math, becoming negligible relative to later-tier scale but never going to zero. Their rows are hidden from the UI once the player advances past their tier; they cannot be bought or leveled any more. **What was not bought by then is gone for good.** The game says so once, in T1, in a line under *Consolidate*. The interface naturally focuses the player on the current tier's slate without forcing them to abandon what came before.
 
 ### Tier-ups
 
@@ -632,14 +633,39 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 ### Tiers 7 to 10
 
-Planned in the [plan for T7 to T10](t7-to-t11-plan.md), §3: seventeen cards, what each tier shows, what is lost in it, and draft lines. The owner said yes to it on 2026-12-29. The tables with prices and levels come here when each tier gets its numbers.
+Planned in the [plan for T7 to T10](t7-to-t11-plan.md), §3: seventeen cards, what each tier shows, what is lost in it, and draft lines. The owner said yes to it on 2026-12-29, and later that day to many small purchases instead of the 31 of the first plan.
 
-| Tier | Cards |
-|---|---|
-| T7, Local Supercluster | Local Sheet, Fornax Cluster, Virgo Cluster, Messier 87 |
-| T8, Cosmic Web | Warm-Hot Intergalactic Medium, Shapley Supercluster, Coma Cluster, Perseus Cluster, Centaurus Cluster, Local Void; later Brightest Cluster Galaxies |
-| T9, Filament | Fossil Groups, Intracluster Light, Local Group |
-| T10, Causal Horizon | Dynamical Friction, Black Hole Merger, Red Dwarfs |
+**All numbers here are a draft.** They fit the days of §1, nothing more; the game's own engine has not played them. Prices in trillion M☉, from the first level to the last.
+
+| Card | Levels | Price | Each level, a second | What one level shows |
+|---|---|---|---|---|
+| **T7** Local Sheet (tap) | 8 | 0.82 to 1.7 | 210 million | One large galaxy near us: IC 342, Messier 81, NGC 253, Messier 94, Maffei 1, NGC 6946, Messier 101, Messier 106 |
+| Fornax Cluster | 8 | 2.1 to 3.6 | 440 million | First the group around Fornax A, then one galaxy each |
+| Virgo Cluster | 15 | 4.5 to 41 | 1.4 billion | One of Messier's fifteen galaxies beside M87 |
+| Messier 87 | 1 | 3.2 | 1.4 billion | The galaxy, and the flight |
+| **T8** Warm-Hot Intergalactic Medium | 10 | 85 to 160 | 8 billion | One thread gets its thin gas |
+| Shapley Supercluster | 5 | 680 to 2,100 | 96 billion | One of the five clusters that will become one: Abell 3554, 3556, 3558, 3560, 3562 |
+| Coma Cluster | 4 | 510 to 840 | 50 billion | One of the groups around it |
+| Perseus Cluster | 5 | 320 to 470 | 40 billion | First a group beside it, then a little more of the same |
+| Centaurus Cluster | 5 | 190 to 300 | 20 billion | The same |
+| Local Void | 3 | 520 to 640 | 80 billion | One real part of it turns black (seven are known) |
+| Brightest Cluster Galaxies, later | 8 | 7,500 to 11,000 | 150 billion | In one knot many lights become one: the first purchase that leaves fewer lights than before |
+| **T9** Fossil Groups | 8 | 230 to 260 | 800 million | One group near us becomes one light: NGC 5846, NGC 1407, Messier 96, 66, 106, 94 and 81, Centaurus A |
+| Intracluster Light | 6 | 210 to 280 | 1.1 billion | A little more pale light between Virgo's galaxies |
+| Local Group | 10 | 180 to 220 | 500 million | Some of our small galaxies set out for home |
+| **T10** Dynamical Friction | 4 | 0.35 to 0.42 | 1.4 million | One of the last small galaxies sinks in |
+| Black Hole Merger | 1 | 0.68 | 7 million | Two become one |
+| Red Dwarfs | 5 | 0.42 to 0.53 | 1.4 million | Orange stars go, small red ones are left |
+
+The names in the last column still need the check that comes before a tier is finished. Still open: T10 shows only two of the eight large galaxies of *Local Sheet*, IC 342 and Messier 81, but at least three of the others, Maffei 1, Messier 94 and NGC 253, are lost to us only in its time, too.
+
+- **106 levels, all of them needed:** 32, 40, 24 and 10. That makes about 11 purchases a visit in T7, 8 in T8, 5 in T9 and 3 in T10, one or two more for whoever bought everything, and seldom more than 20. With 130 levels up to 36 would fall into one visit of T7.
+- **Most are bought at the start of a visit:** ten in the first three minutes in T7, seven in T8, five in T9, three in T10. Later come one or two. Prices cannot change that, because 6 to 11 hours of mass come in between two visits and 15 minutes in one. If it feels like a chore, a card could rest 40 seconds after each level, until its matter has arrived: then T7 has eight at the start and four later. The length stays the same, but whoever only looks in for three minutes needs a day more.
+- **Two single cards,** so that they weigh. *Messier 87* is cheap on purpose: the first loss comes at the earliest a visit after its flight, and *Consolidate* a visit after that.
+- **What else counts:** what *Council of Giants* does for *Local Sheet* is already in its 210 million. Each of the 15 extras of T2 to T6 makes everything bought here give 2 percent more. From T9 on each named loss takes a fifth of mass per second. The counter, the income and the prices are divided by 50 on the way into T9 and by 300 into T10, which brings the counter to about the true mass of each place.
+- **Nobody gets stuck and nothing runs away:** eight ways of buying take 5.3 to 5.9 days for whoever bought only what is needed and 4.3 to 4.8 for whoever bought everything. A clicker day and night needs about three and a half.
+
+How it was simulated: [the report](../Simulator/reports/t7-to-t11-plan/pace-hands.md). It gives Shapley eight levels; only five of its clusters surely stay together, so here it has five at the same cost in all, and the days came out the same.
 
 #### Raw material from May 2026
 
@@ -716,11 +742,34 @@ In days: 9.7 instead of 10.1, and 8.3 instead of 9.6. It depends a little on whe
 
 ### After the high point
 
-Tapping becomes less of a thing (the owner, 2026-12-27). A tap is worth the same in T7 as in T6, half in T8, a quarter in T9 and an eighth in T10. After the last thread its figure leaves the screen ([plan for T7 to T10](t7-to-t11-plan.md) §10). Nothing in the game says so. The numbers come with each tier.
+There should be more to do on the way down than buying something every few hours (the owner, 2026-12-29). So taps thin the mist, there are groups to catch, and in T9 one can hold a thread ([plan for T7 to T10](t7-to-t11-plan.md) §2). It is to be felt in the trial first, and all numbers are first guesses. Whoever does none of it has exactly the days of §1. Nothing in the game says a word about it.
+
+**What a tap is worth.** The same in T7 and T8 as at the end of T6, about 1.4 seconds of what comes by itself, a quarter of that in T9, an eighth in T10. (Until 2026-12-29 it was to be half in T8.) Once T8's mist has gone, a resting finger counts as one tap a second, so that nobody gets sore. After the last thread the figure leaves the screen.
+
+**The mist** of T7 and T8. A tap takes 5 percent of what a finger can still take at that place, and a quarter always stays. The law is the owner's: a share of what is left, so that it helps less each time and never clears it all out.
+
+| Taps at one place | 1 | 5 | 10 | 20 | 50 | 500 |
+|---|---|---|---|---|---|---|
+| Mist left, percent | 96 | 83 | 70 | 52 | 31 | 25 |
+
+- **A place** is about 16 millimeters across, with soft edges. Quicker taps than one a second take no more.
+- **The quarter** is our addition to it. Without it a hundred taps would clear a place out after all, and only what is bought is to make black.
+- **Five percent** because one should see it after about five taps. At 2 percent it would take twelve, at 8 three. Only a phone can tell.
+- **Much tapping** leaves the purchases little mist to take: by the end of T7 54 percent is left after 25 minutes a day, 26 after two hours. So each level also shows something of its own.
+- **The mass** of a tap is the same where little mist is left.
+
+**The groups** of T7 and T8. One falls in every two and a half minutes in T7 and every three in T8, only while somebody is there, until T8's mist has gone. Touched, it brings what comes by itself in one minute. Two minutes would be too much. Missed, it brings nothing, and no price counts on it. The very last one, which comes to a stop in T8, brings nothing either way. In T9 each level of *Local Group* sends some of our small galaxies home; touched, they are there at once. (Whether that brings mass, too, is open.)
+
+**How much shorter it makes the way down,** in percent, with every group caught. The targets are those of T3 to T6: 2 to 5 and 10 to 15.
+
+| | Taps alone, T7 and T8 | With the groups, T7 and T8 | With the groups, T7 to the end |
+|---|---|---|---|
+| 25 minutes a day | 1.9 | **3.2** | 3.0 |
+| Two hours a day | 10.4 | **10.8** | 7.3 |
 
 ### What a tap does
 
-Up to T6 both grow, what a tap is *worth* and what it *does*. On the way down both fade: in a void of T8 nothing comes, in T9 the motes stop at the gap, in T10 there is only a light under the finger (visual-design.md §4).
+Up to T6 both grow, what a tap is *worth* and what it *does*. On the way down the hand loses one thing after another, each for a reason one sees: it thins the mist until there is none, it holds a thread that goes all the same, it sends out a light that nobody answers (visual-design.md §4). Whether a touch may also hold the end back for a moment is **not decided** ([plan](t7-to-t11-plan.md) §9).
 
 ---
 
@@ -737,7 +786,7 @@ They are seen working, calmly: something flows, falls or runs on its own clock. 
 - **Classical Novae** (T6): single stars in Andromeda flare up and slowly fade
 - **Magellanic Stream** (T6): pale strands of gas from the Clouds around our galaxy
 
-After T6 nothing new pulls by itself.
+After T6 nothing new pulls by itself. The groups that fall in in T7 and T8 are no upgrade (§5).
 
 ---
 
@@ -750,7 +799,7 @@ The line fills only through certain named upgrades. So a player who buys only th
 ## 8. What Is Still Missing
 
 - For T6: a test on a real phone
-- Prices, final lines and card texts for T7 to T10, tier after tier; with those of T7 also the targets and tier names in the code (§1)
+- Final prices, lines and card texts for T7 to T10, tier after tier, and how much each level adds to the progress line; with those of T7 also the targets and tier names in the code (§1)
 
 ---
 

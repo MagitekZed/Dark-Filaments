@@ -4,13 +4,14 @@
 
 The narrator never identifies themselves. They are durable enough to have watched from before the first stars and to be present at the last. They are not a god. They grieve. They speak in first-person plural — *we* — until the very end.
 
-**Version 0.13 · Last updated 2026-12-29**
+**Version 0.14 · Last updated 2026-12-30**
 
 The purchase lines of T1 to T6 stand in [gameplay-design.md](gameplay-design.md) §3 and in the game. How lines appear, where they stand and how long they stay: [visual-design.md](visual-design.md) §7 and §8.
 
 ## Changelog
 
-- **0.13 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, the draft of the first great loss without the "47 galaxies", twelve named losses, the last words on a visit of their own. The old drafts for T7 to T11 are kept as raw material; the new ones stand in the [plan for T7 to T10](t7-to-t11-plan.md).
+- **0.14 (current)** — 2026-12-30: when the first great loss comes, and why the hand gets no lines on the way down (Writing Backlog). No line changed.
+- **0.13** — 2026-12-29: the second half as the owner decided it: ten tiers, the draft of the first great loss without the "47 galaxies", twelve named losses, the last words on a visit of their own. The old drafts for T7 to T11 are kept as raw material; the new ones stand in the [plan for T7 to T10](t7-to-t11-plan.md).
 - **0.12** — 2026-12-26: T6's arrival line, purchase lines, card texts and seven quiet lines are in the game, though the tier is still being built; the options not used are kept in a section of their own. After the facts were checked two purchase lines changed by a few words: Magellanic Clouds ("As a pair, the two Clouds") and Triangulum ("About a third"). So did the cards of Andromeda and Tidal Streams and the last quiet line, which no longer speaks of a trillion stars.
 - **0.11** — 2026-12-25: T6's old arrival line points to the new proposals.
 - **0.10** — 2026-12-24: T5's arrival line, purchase lines and card texts are in the game; the options not used are kept in a section of their own.
@@ -83,7 +84,7 @@ For T7 to T10 (Act 2), the narrator's voice is grounded in real cosmological epo
 >
 > We had not been counting.
 
-*(The third sentence is the narrator confessing they hadn't been keeping track. It implies they should have been. The narrator realizes, at the same moment as the player, what has been happening. This is the only line in the game that is suddenly there, whole; every other one lights up from left to right. It comes after six of T7's eight purchases, while somebody is there, and the bow of light goes dark after it. The name stays, as the part of our reach toward Eridanus. The second sentence is a draft of 2026-12-29: until then it spoke of "the 47 galaxies on its far side", which have no source.)*
+*(The third sentence is the narrator confessing they hadn't been keeping track. It implies they should have been. The narrator realizes, at the same moment as the player, what has been happening. This is the only line in the game that is suddenly there, whole; every other one lights up from left to right. It comes after 24 of T7's 32 purchases, while somebody is there, and the bow of light goes dark after it. The name stays, as the part of our reach toward Eridanus. The second sentence is a draft of 2026-12-29: until then it spoke of "the 47 galaxies on its far side", which have no source.)*
 
 ---
 
@@ -555,6 +556,7 @@ In the order in which they are needed:
 - The arrival lines of T7 to T10, sentences getting shorter from T7 on. T7's needs new words, since we are in no cluster
 - The lines of the twelve named losses, first of all the Eridanus Reach
 - The one line in T8 that says what the voids are, after the picture has shown it
+- No line about what the hand does there (the mist, the groups, holding a thread, a light sent out): the game never explains it. And no line may say that a touch holds or slows anything, because it would not be true
 - What is left of the thread about the oldest light: at least one line in each of the four tiers, and the one with which it ends, as one piece ([design-notes.md](design-notes.md) §6)
 - The last words: four sentences, the most important in the game, to be settled for good
 

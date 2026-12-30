@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.19 · Last updated 2026-12-29**
+**Version 0.20 · Last updated 2026-12-30**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. How T7 to T10 and the end are to look is in the [plan for T7 to T10](t7-to-t11-plan.md); what is said here about them follows it.
 
 ## Changelog
 
-- **0.19 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, the pale mist of T7 and T8 (§2), how a loss looks (§3), taps on the way down (§4), the end in two visits (§9), and the way inward (§11). The old notes on the pictures of T7 to T11 give way to the plan.
+- **0.20 (current)** — 2026-12-30: what a tap does on the way down: it thins the mist, catches a group, holds a thread, sends out a light (§4). *Hold* begins within T8 (§5).
+- **0.19** — 2026-12-29: the second half as the owner decided it: ten tiers, the pale mist of T7 and T8 (§2), how a loss looks (§3), taps on the way down (§4), the end in two visits (§9), and the way inward (§11). The old notes on the pictures of T7 to T11 give way to the plan.
 - **0.18** — 2026-12-29: Settings have a part for the sound, with two sliders (§6).
 - **0.17** — 2026-12-27: what moves in T5 and T6. The other galaxies turn, and stars and gas flow; in T5 the halo, the small galaxies and the Fermi Bubbles move, too (§3). Where the line about NGC 604 stands (§7), and what goes on with less movement (§12).
 - **0.16** — 2026-12-27: two rates under the mass instead of three. The first is all that comes by itself, and it rises while somebody taps (§6, "The two rates"). The first flight to the black hole, the arrival in T6 and the crossing past Andromeda do not begin again by themselves after they were cut off three times (§3, Tier 5 and Tier 6, §6 and §7). The one case in which a purchase line is not said (§7), and the exceptions to the rule about places (§1).
@@ -50,7 +51,7 @@ The game draws everything itself, with its own shaders, without photos or painte
 
 ## 2. Color and Fullness
 
-**True colors.** Old stars are gold, amber and red. Young stars are blue-white. Gas where stars are born is pink. The sky is black in every tier, with stars in it. Two exceptions: in T6 the thin gas one buys turns it a very dark blue between the galaxies, and T7 and T8 begin with a pale mist, which the player's own purchases empty until it is black.
+**True colors.** Old stars are gold, amber and red. Young stars are blue-white. Gas where stars are born is pink. The sky is black in every tier, with stars in it. Two exceptions: in T6 the thin gas one buys turns it a very dark blue between the galaxies, and T7 and T8 begin with a pale mist, which the player's own purchases empty until it is black. A finger can thin it ahead of them, never by more than three quarters (§4).
 
 **Full, then empty.** The picture fills up to T6 and empties again from T7 on, so that the emptiness means something when it comes.
 
@@ -79,7 +80,7 @@ Every purchase changes the picture, and one can see what changed. The scene is t
 - **Nothing appears suddenly.** What is bought grows or fades in at once, in full view, while the menu stays open. What a save brings along is simply there.
 - **What was bought stays** at its real place and size. After a tier or two it is too small to be seen by itself. If a bright thing goes out, one can see why.
 - **What was not bought is not marked.** No gap in the scene points to something that is missing.
-- **Always the same.** A named thing looks the same for every player and on every visit. Only small movements in it are left to chance.
+- **Always the same.** A named thing looks the same for every player and on every visit. Only small movements in it are left to chance. In T7 and T8 the mist differs by what a finger has taken, until the last purchase takes the rest.
 - **What works by itself works calmly.** Upgrades that pull by themselves are seen working: something flows, falls or runs. Single automatic pulls are not shown.
 
 The scene is a universe, not a log.
@@ -326,14 +327,14 @@ Into T7 and T8 the view goes outward, into T9 and T10 inward. How each is built 
 
 ## 4. How Taps Answer
 
-**With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot.
+**With light, and hardly with movement, in every tier.** Things may stir a little and settle again. Each answer is something the real thing could do. What is touched answers, and the upgrades that strengthen a tap can be seen in it. The mass is the same wherever the tap lands, so nobody has to hunt for the best spot. The one exception is a group that is falling in, in T7 and T8 (below).
 
 - Fast tapping moves nothing further than one tap does, and never turns the picture white or fogs the dark. Many taps at once share their light, and no answer is cut off.
 - From T1 to T6 a tap throws a handful of motes, and one can follow a single one from the finger to where it lands. What is felt has to be seen beside the finger, which hides about 9 mm.
 - No large part of the picture flashes more than three times a second, however fast someone taps. Measured at up to 40 taps a second, about 13 percent of the picture does so in T1, 2 in T2, 5 in T3, 11 in T4, and less than 1 in T5 and T6, small spots where many motes land. The limit is 25. With less movement none does. When ten places in T5 or T6 are tapped at once, thirty times a second, no more of the picture turns white than 0.03 percent, and never more than 0.05.
 - With less movement set, taps are answered with light alone: what was touched lights up, and no mote travels. In T5 and T6 the motes come up beside the finger, stand there and go out.
 
-**The curve.** Taps grow until T6 and then weaken, until in T10 almost nothing happens. The game never says so; the player just feels it. What is measured is not how far a light reaches but **what arrives**. (Until December 2026 it was the reach of the light. The owner found waves through whole galaxies too big, and nothing in them one could feel.) T1 to T6 are built (§3). The rest follows the [plan for T7 to T10](t7-to-t11-plan.md) (§3, §10), and where it says nothing, it is a proposal:
+**The curve.** Taps grow until T6 and then weaken, until in T10 almost nothing happens. The game never says so; the player just feels it. What is measured is not how far a light reaches but **what arrives**. (Until December 2026 it was the reach of the light. The owner found waves through whole galaxies too big, and nothing in them one could feel.) T1 to T6 are built (§3). The rest follows the [plan for T7 to T10](t7-to-t11-plan.md) (§2, §3) and is described below:
 
 | Tier | What arrives |
 |---|---|
@@ -341,10 +342,44 @@ Into T7 and T8 the view goes outward, into T9 and T10 inward. How each is built 
 | 4 | A handful, all of it, along one arm |
 | 5 | A handful, all over the disc, and a little more than went up |
 | 6 | A handful, and one from every galaxy that answers |
-| 7 | *Proposal:* the same as in T6, but they take longer |
-| 8 | In a void the tap leaves its small light, and nothing comes. *Proposal:* elsewhere fewer set out, slower |
-| 9 | They set out and stop at the gap |
-| 10 | Nothing sets out. A light under the finger, and it fades |
+| 7 | A handful, to the nearest places on all sides, and some of the mist with it. The less mist is left, the fewer |
+| 8 | The same, until we realize. After that threads and knots still get theirs; in a void the tap leaves its small light, and nothing comes |
+| 9 | They run along our thread and stop at the gap |
+| 10 | One small light sets out. It is not seen to arrive, and nothing answers |
+
+### On the way down
+
+*The owner said yes to the idea on 2026-12-29, to be felt in the trial first. How it is worked out here is a proposal. The numbers behind it: [gameplay-design.md](gameplay-design.md) §5.*
+
+The hand loses what it can do, one thing after another. Each ends once, in full view, for a reason one sees in the picture. So it never feels as if the game had run out of things to do, and nothing on the screen speaks of it.
+
+**Thinning the mist** (T7, and T8 until we realize)
+- *At once:* a soft light under the finger.
+- *Within three seconds:* up to eight motes leave the place on all sides, run to the nearest threads and land there with a glimmer. Some of the mist follows. They never come to the finger, never vanish on the way, and do not all run to one thread, for matter leaves a void outward on every side.
+- *After:* the place is a little thinner and stays so. It is about 16 mm across with soft edges. The fingertip hides 9 of them, so one sees the rim change.
+- *Where nearly nothing is left:* one mote instead of eight. Light, tone and mass stay the same.
+- **A purchase takes far more,** in one sweep of about five seconds across a whole void, and only purchases make black. Hands that tap much leave it little mist, so each level also shows something of its own.
+- **The same for everybody in the end.** A tap only lets some matter fall sooner that would have fallen anyway. With the last purchase the rest goes, part into the threads, part thinned by growing space.
+
+**A group that falls in** (T7, and T8 until we realize)
+- Five to seven warm lights, together about as wide as the thread and a little brighter, run the last quarter of it into its knot in about 40 seconds. In T7 it is mostly a single galaxy with its small ones, or a loose handful, because few whole groups really arrive in that time.
+- Nothing else travels as one body, and that is how one notices it. No sound, no glow, no word. A tap within 8 mm is enough, so most people will find it by accident.
+- *Touched,* it brightens at once and is in the knot two seconds later. The knot glimmers, with a tone only groups have. *Missed,* it arrives by itself. In truth it takes many hundred million years; the haste is ours, as with the snap.
+- One at a time, only while somebody is there, the same ones for everybody.
+- *The last one,* in T8, is farther out. As the streams come to rest it slows and stands. Touched, it brightens for a moment and stays where it is.
+- In T9 only our own small galaxies still come home, some with each level of *Local Group*, two minutes on the way. Touched, they are there at once.
+
+**Holding** (T8 after that, and T9)
+- A finger rests on a thread. It brightens there at once, and in two seconds the light has spread to the next gap on each side. Motes run along it and stop at the gap.
+- It is only light. It closes no gap and brings nothing nearer. When the stretch goes, it goes under the finger, too. The light there stays a second longer, alone.
+
+**A light sent outward** (T10)
+- A tap leaves a soft light under the finger and sends one small light from our galaxy toward the touched place, one a second at most. Toward a neighbor still in reach one can follow it for about four seconds, redder and fainter, each time a little longer. It is gone before it arrives, and nothing glimmers back. Toward a lost place, or into empty black, it is gone before half the way.
+- Of what one sees, nine can be reached at first, four giants and five small galaxies in a row, after each loss one fewer. After the last thread nothing sets out. A tap on our own galaxy still lets a star shine.
+
+With less movement set, no mote travels and no light sets out, and the mist grows thinner without moving. *Proposal:* a group does not run then. It comes up close to its knot, stands there as long as it would run, and goes out as the knot glimmers; touched, it does so at once.
+
+**Not decided** is whether a touch may also hold the end back for a moment: [plan](t7-to-t11-plan.md) §9.
 
 ---
 
@@ -356,13 +391,13 @@ A small word says what the tap does. It appears at the finger, drifts up a littl
 |---|---|
 | 1–3 | *Pull* |
 | 4–5 | *Bind* |
-| 6–7 | *Gather* |
-| 8–9 | *Hold* |
+| 6–7, and 8 while there is mist | *Gather* |
+| 8 after that, and 9 | *Hold* |
 | 10 | *Reach* |
 
 **When it shows:** three times at the start of a visit, three times in a new tier, and once more after a minute without a tap. Otherwise light alone answers. A visit begins when the page opens or comes back after more than ten minutes, as for the narrator. There are never two words at once. A tap on one of the narrator's lines says no word; the next tap beside it does. Nor does a tap while the view is under way by itself (§6). A word seen thousands of times is no longer read; a rare one is noticed when it changes.
 
-Nothing points out the change from one word to the next. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
+Nothing points out the change from one word to the next. *Hold* begins within T8, once there is nothing left to gather. The first time *Hold* appears under the finger, the player may pause. That pause is the descent introducing itself.
 
 The word is small, serif and white, with the same dark glow as the narrator's lines (§7). On a touch screen it starts just above the fingertip, which would hide it. Where it would cross the Consolidate button or the long number, it starts just above them. With less movement set it fades without drifting.
 
@@ -655,7 +690,8 @@ The line does not know that it also describes the end. It never comments and nev
 
 1. **How long the end takes.** The times in the plan are a first guess. The real ones come from playing it: long enough to feel deliberate, short enough that nobody thinks it is broken.
 2. **The progress line on the way inward** (§11).
-3. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
+3. **Whether a touch may hold the end back** for a moment. Recommendation, dangers and how it is tried: [plan for T7 to T10](t7-to-t11-plan.md) §9.
+4. **The long number before its name.** Is it the same white as everything else, or slightly dimmer? Does it *look* different after its name has appeared?
 
 What else is still open is at the end of [open-points-t6-to-t11.md](open-points-t6-to-t11.md).
 

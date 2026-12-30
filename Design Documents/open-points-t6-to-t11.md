@@ -19,9 +19,9 @@
 
 | Point | Answer | Where |
 |---|---|---|
-| What a tap is worth after T6 | The same in T7, half in T8, a quarter in T9, an eighth in T10 | P §10 |
-| What one sees of it | In a void of T8 nothing comes, in T9 the motes stop at the gap, in T10 there is a light under the finger | P §3, §10 |
-| What the player does after T6 | About two purchases a visit, and every card is needed | P §2, §10 |
+| What a tap is worth after T6 | The same in T7 and T8, a quarter in T9, an eighth in T10 | P §10 |
+| What one sees of it | It thins the mist in T7 and T8, until there is none; it holds our thread in T9, where the motes stop at the gap; it sends out a light in T10 | P §2, §3 |
+| What the player does after T6 | Many small purchases, about 11 a visit in T7 and 3 in T10, all of them needed; and what the hand does in between | P §2, §10 |
 
 ## Loss
 
@@ -29,11 +29,11 @@
 |---|---|---|
 | What can be lost | Far places, the farthest first; at the end the near giants and five small galaxies. What is bound to us stays until its stars burn out | P §3, §5 |
 | How a loss looks | A warning, then the knot goes out at once, and the dark comes along the thread toward us | P §4 |
-| The first great loss | The bow of light, in T7, after six of eight purchases. The name *Eridanus Reach* stays | P §4 |
+| The first great loss | The bow of light, in T7, after 24 of 32 purchases. The name *Eridanus Reach* stays | P §4 |
 | How the number falls | By one, then with the age of the universe, to zero. It counts places held together by their own pull that can still be reached. Today's value is true to about a factor of two | P §4, §12 |
 | The mass after T6 | It falls twice, when the view goes inward. From T9 on each named loss takes a fifth of mass per second, and prices allow for it | P §9, §10 |
 | While nobody is there | Nameless losses go on. Those with a name, tier-ups and the end wait | P §11 |
-| No way to slow it | Nothing that slows the loss is sold | P §11 |
+| No way to slow it | Nothing that slows the loss is sold. Whether a touch may hold it back for a moment is not decided | P §9, §11 |
 
 ## Pace and paths
 
@@ -42,7 +42,7 @@
 | How long the second half is | About five days, after ten days up | P §7 |
 | Buying everything or only what is needed | One ending for all. Whoever bought everything leads from T7 on and is through about a day earlier | P §7, §10 |
 | The mass a player brings into T6 | T6's own cards give everybody the same. The mass stands above that of the group for a while | T6 §6, §13 |
-| Upgrades after T6 | 17 cards, no new kind, no extras, nothing new that pulls by itself | P §3, §11 |
+| Upgrades after T6 | 17 cards with 106 levels, no new kind, no extras, nothing new that pulls by itself | P §3, §11 |
 | Built in seven steps, undone in seven | At the end the middle of our galaxy goes out in seven steps | P §5 |
 
 ## The narrator, the end and after
@@ -86,4 +86,5 @@
 
 ## Changelog
 
+- **2026-12-30:** what the hand does on the way down, and the number of purchases, follow the plan again.
 - **2026-12-29:** all points answered; shortened to where each answer stands.

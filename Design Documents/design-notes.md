@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for about two weeks.
 
-**Version 0.20 · Last updated 2026-12-29**
+**Version 0.21 · Last updated 2026-12-30**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What T7 to T10 and the end will be is in the [plan for T7 to T10](t7-to-t11-plan.md).
 
 ## Changelog
 
-- **0.20 (current)** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, the voids and the threads that snap, one ending for all, what the long number counts, home to the first sun at the end (§1.5, §4 to §9, §12, §15, §16.5).
+- **0.21 (current)** — 2026-12-30: more for the hand to do on the way down (§7), *Hold* begins within T8 (§10), about 26 days with one visit a day.
+- **0.20** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, the voids and the threads that snap, one ending for all, what the long number counts, home to the first sun at the end (§1.5, §4 to §9, §12, §15, §16.5).
 - **0.19** — 2026-12-29: the sound of T1 to T6 is built: two pieces of music with silence in between, glass for the taps and for the two moves of T6 (§12, §13, §15).
 - **0.18** — 2026-12-27: mass per second is all that comes by itself and rises while somebody taps, so that one sees what one's own hand does (§9).
 - **0.17** — 2026-12-24: T5 is built; its quiet shadow is in Bar Structure (§15, §18).
@@ -44,7 +45,7 @@ The title's meaning surfaces at the same time. *Dark Filaments* sounds, on the s
 
 Dark Filaments is a long-burn idle clicker that occupies cosmological deep-time. Not an evening's entertainment — an artifact the player keeps with them for about two weeks. (Until 2026-12-29 it was to take five to eight weeks. The owner found that far too long for a game that is played once.) The universe runs whether watched or not; the player checks in, makes a decision or two, watches a structure that did not exist this morning appear in the scene. Days later, watches one disappear. The arc of play is the arc of a relationship with something dying slowly enough that the dying becomes the relationship.
 
-**How long.** With three visits a day of 15 minutes the way up takes about ten days and the way down about five: falling is faster than climbing. One visit a day makes it about 25 days. The length of each tier, and what a visit holds: [gameplay-design.md](gameplay-design.md) §1. There, too, is the mechanic underneath: what one buys before one leaves works while one is away.
+**How long.** With three visits a day of 15 minutes the way up takes about ten days and the way down about five: falling is faster than climbing. One visit a day makes it about 26 days. The length of each tier, and what a visit holds: [gameplay-design.md](gameplay-design.md) §1. There, too, is the mechanic underneath: what one buys before one leaves works while one is away.
 
 ### Two ways to play
 
@@ -204,7 +205,7 @@ The act of playing this section well is what *causes* Act 2. Every extra bought 
 Nothing announces the shift. Its arc is the owner's (2026-12-29): all the gathering has made vast voids, and matter is left only along the threads between them. The threads snap, one, a few, then many, until we are alone and there is nothing left that we can ever see or reach. What changes:
 
 - The narrator's voice quiets. Same "we." Different mood.
-- A little less arrives after a tap each time
+- The hand loses what it can do, one thing after another: it thins the mist until there is none, holds a thread that goes all the same, sends out a light that nobody answers ([plan](t7-to-t11-plan.md) §2)
 - The first **named connection breaks.** *"The Eridanus Reach has fallen below causal threshold..."* The hidden number drops by one, and the player suddenly knows what the number is.
 - In T8 one's own purchases empty the voids. Only when the picture has shown it does one line say what the voids are
 - From there the threads snap, the farthest first. A warning comes before, then the far cluster goes out and the dark runs along the thread toward us
@@ -296,11 +297,11 @@ There is no button for tapping. A word appears at the finger and fades: at the f
 |---|---|
 | 1–3 | **Pull** |
 | 4–5 | **Bind** |
-| 6–7 | **Gather** |
-| 8–9 | **Hold** |
+| 6–7, and 8 while there is mist | **Gather** |
+| 8 after that, and 9 | **Hold** |
 | 10 | **Reach** |
 
-The word changes at a tier transition, unannounced. The drift from acquisitive to preservational happens while the player isn't watching.
+The word changes at a tier transition, unannounced. Only *Hold* begins within a tier, once there is nothing left to gather. The drift from acquisitive to preservational happens while the player isn't watching.
 
 The player's last verb is *Reach.* The first great loss is *the Eridanus Reach.* Same word, two meanings — one act of contact, one act of severance.
 
@@ -498,7 +499,7 @@ Sagittarius Stream's line carries T3's shadow: *"A galaxy like us is being taken
 
 ### Players with one visit a day
 
-Simulated players who look in once a day need about 25 days instead of about two weeks, see fewer purchases and fewer lines per week, and longer stretches of nothing. When T7 gets its numbers, look at whether that reads as *the contemplative way to play* or as *the impoverished one*, and spread the losses and unprompted lines accordingly.
+Simulated players who look in once a day need about 26 days instead of about two weeks, see fewer purchases and fewer lines per week, and longer stretches of nothing. When T7 gets its numbers, look at whether that reads as *the contemplative way to play* or as *the impoverished one*, and spread the losses and unprompted lines accordingly.
 
 ### Draco, and how old it is
 
