@@ -46,7 +46,7 @@ export interface Adjust {
   /** A touch holds the dark back for so many seconds at most. */
   hold: number;
 }
-export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 6, shapley: 5, away: 0.5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 };
+export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 8, shapley: 6, away: 0.6, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 };
 
 /** A handful of galaxies that falls into a knot together. Which way it goes the picture knows (picture/groups.ts). */
 export interface Group {

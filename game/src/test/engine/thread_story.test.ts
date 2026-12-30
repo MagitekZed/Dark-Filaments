@@ -232,17 +232,17 @@ describe('the warning', () => {
 });
 
 describe('the snap', () => {
-  it('has the pace and the light the owner has found, and beside them what is recommended for the hand', () => {
-    expect(RECOMMENDED).toEqual({ warning: 20, waits: 6, shapley: 5, away: 0.5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 });
-    expect(settingsOf(RECOMMENDED)).toBe('Thread: warning 20, wait 6, shapley 5, away 50, dark 12, mist 75, light 120, tap 20, group 45, hold 0');
+  it('has the numbers the owner has found', () => {
+    expect(RECOMMENDED).toEqual({ warning: 20, waits: 8, shapley: 6, away: 0.6, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 });
+    expect(settingsOf(RECOMMENDED)).toBe('Thread: warning 20, wait 8, shapley 6, away 60, dark 12, mist 75, light 120, tap 20, group 45, hold 0');
   });
   it('goes second by second as in the plan', () => {
     const snap = (t: number) => momentOf('snap', t, RECOMMENDED)!;
     expect(musicOf(snap(0), RECOMMENDED)).toBe(0);
-    expect([0.9, 3.5, 6.1].map((t) => Math.round(100 * shapleyOf(snap(t), RECOMMENDED)))).toEqual([100, 50, 0]);
-    expect([6.9, 13, 19.1].map((t) => Math.round(100 * darkOf(snap(t), RECOMMENDED)))).toEqual([0, 50, 100]);
-    expect(lineOf(snap(20.9), RECOMMENDED)).toBeNull();
-    expect(lineOf(snap(21.1), RECOMMENDED)?.name).toBe('reach');
+    expect([0.9, 4, 7.1].map((t) => Math.round(100 * shapleyOf(snap(t), RECOMMENDED)))).toEqual([100, 50, 0]);
+    expect([8.9, 15, 21.1].map((t) => Math.round(100 * darkOf(snap(t), RECOMMENDED)))).toEqual([0, 50, 100]);
+    expect(lineOf(snap(22.9), RECOMMENDED)).toBeNull();
+    expect(lineOf(snap(23.1), RECOMMENDED)?.name).toBe('reach');
   });
   it('follows the panel', () => {
     const how = { ...RECOMMENDED, waits: 7, takes: 20 };
@@ -311,7 +311,7 @@ describe('what is farther than Shapley', () => {
   });
   it('and all the rest of the loss is told to the picture; with less movement Shapley stays where it is', () => {
     const s = momentOf('snap', 3, RECOMMENDED)!;
-    expect(lossOf(s, RECOMMENDED, false)).toEqual({ warning: 1, snap: s.snap, shapley: shapleyOf(s, RECOMMENDED), dark: 0, far: 1, away: 0.5 * s.away });
+    expect(lossOf(s, RECOMMENDED, false)).toEqual({ warning: 1, snap: s.snap, shapley: shapleyOf(s, RECOMMENDED), dark: 0, far: 1, away: 0.6 * s.away });
     expect(lossOf(s, RECOMMENDED, true)).toEqual({ ...lossOf(s, RECOMMENDED, false), away: 0 });
     expect(lossOf(momentOf('warning', 8, RECOMMENDED)!, RECOMMENDED, false).far).toBeCloseTo(8 / 17, 2);
   });
@@ -338,7 +338,7 @@ describe('what is farther than Shapley', () => {
     for (const t of [1.5, 3, 5]) expect(run(momentOf('snap', t, { ...RECOMMENDED, shapley: 1 })!, 20, { how: { ...RECOMMENDED, shapley: 12 } }).away).toBeLessThan(1.05);
     expect(momentOf('warning', 19.9, RECOMMENDED)!.away).toBeCloseTo(0.15, 2);
     // What has gone does not go on.
-    expect(momentOf('after', 5, RECOMMENDED)!.away).toBeCloseTo(momentOf('snap', 6, RECOMMENDED)!.away, 2);
+    expect(momentOf('after', 5, RECOMMENDED)!.away).toBeCloseTo(momentOf('snap', 7, RECOMMENDED)!.away, 2);
   });
   it('and the snap that is played again begin with Shapley where the warning has left it', () => {
     const s = run(on(momentOf('after', 1, RECOMMENDED)!, 'snap again'), 3);
