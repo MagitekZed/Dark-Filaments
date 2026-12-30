@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The ground of Dark Filaments</title>
+<meta name="claude:search" content="A page to listen with: slow, quiet space music in C minor that composes itself in the browser and never repeats, with switches for the kind of sound, the place in the game, events and a few sliders. It is dark and plain, with soft points of light that swell and fade with the tones.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@350;400;500&display=swap">
+<link rel="stylesheet" href="page.css">
+</head>
+<body class="waiting">
+
+<div id="scene" role="button" tabindex="-1" aria-label="The free area. A tap sounds like glass.">
+  <canvas id="sky" aria-hidden="true"></canvas>
+</div>
+<p id="says" role="status"></p>
+
+<main id="controls" inert>
+  <section>
+    <h2 id="h-ground">Which sound</h2>
+    <div class="choices" role="radiogroup" aria-labelledby="h-ground">
+      <label><input type="radio" name="ground" value="a"><span>Made by the browser</span></label>
+      <label><input type="radio" name="ground" value="b"><span>From your pieces</span></label>
+      <label><input type="radio" name="ground" value="both" checked><span>Both together</span></label>
+      <label><input type="radio" name="ground" value="now"><span>As it is now</span></label>
+    </div>
+    <p id="about-ground"></p>
+  </section>
+
+  <section>
+    <h2 id="h-place">Where in the game</h2>
+    <div id="way">
+      <input id="place" type="range" min="0" max="6" step="0.01" value="2" aria-labelledby="h-place">
+      <div id="places"></div>
+    </div>
+    <p id="about-place"></p>
+  </section>
+
+  <section>
+    <h2>What happens</h2>
+    <div class="buttons">
+      <button id="piece" type="button">A new place opens</button>
+      <button id="lose" type="button">Something is lost</button>
+      <button id="buy" type="button">Buy something named</button>
+    </div>
+    <p id="about-lost" hidden><span></span> <button id="restore" type="button" class="plain">Bring it all back</button></p>
+    <p id="about-early" hidden>Nothing is lost before the high point.</p>
+    <p id="about-now" hidden>In the game today the music does not answer to these.</p>
+  </section>
+
+  <section class="slider">
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="100" step="1" value="60">
+  </section>
+
+  <details id="adjust">
+    <summary>Adjust</summary>
+    <div id="tastes"></div>
+    <div class="buttons"><button id="middle" type="button">All to the middle</button></div>
+    <textarea id="line" readonly rows="3" aria-label="All of it in one line, to copy"></textarea>
+    <div class="buttons"><button id="copy" type="button">Copy this line</button><p id="copied" role="status"></p></div>
+  </details>
+  <section class="keep">
+    <label><input id="keep" type="checkbox"><span>Keep playing when the page is out of view</span></label>
+    <p id="about-keep" class="small"></p>
+  </section>
+</main>
+
+<div id="door">
+  <div>
+    <h1>The ground</h1>
+    <p>Quiet music that composes itself and never repeats. Your pieces grow out of it when something happens, and sink back into it.</p>
+    <button id="begin" type="button" disabled>One moment</button>
+    <p class="small">Nothing sounds before that. It is best with headphones.</p>
+  </div>
+</div>
+
+<script src="check.js"></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>

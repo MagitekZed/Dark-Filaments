@@ -1,0 +1,105 @@
+/* The quiet look of the game's Settings: no boxes, thin lines, names in the serif, everything else in the sans. */
+:root { --serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif; --sans: 'Inter', system-ui, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: #02040a; color: rgba(255, 255, 255, 0.92); font: 350 15px/1.45 var(--sans);
+  display: grid; grid-template: minmax(190px, 40dvh) minmax(0, 1fr) / minmax(0, 1fr); -webkit-tap-highlight-color: transparent;
+}
+p { margin: 0; text-wrap: pretty; }
+[hidden] { display: none !important; }
+
+/* ─── The free area ─── */
+#scene { grid-area: 1 / 1; position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
+#scene:focus-visible { box-shadow: inset 0 0 0 1px rgba(110, 192, 217, 0.6); }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+#says { grid-area: 1 / 1; z-index: 1; align-self: end; margin: 0 20px 12px; min-height: 2.9em; display: grid; align-content: end; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.72); text-shadow: 0 0 0.4em #02040a, 0 0 1em #02040a; pointer-events: none; }
+
+/* ─── What can be chosen ─── */
+#controls { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px max(24px, env(safe-area-inset-bottom)); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; background: #02040a; }
+#controls > * { max-width: 460px; margin-inline: auto; }
+section, details { border-top: 1px solid rgba(255, 255, 255, 0.12); padding: 12px 0 15px; }
+h2, summary { margin: 0 0 8px; font: italic 400 24px/1.15 var(--serif); }
+section > p, .small { font-size: 14px; line-height: 1.42; color: rgba(255, 255, 255, 0.68); }
+section > p { margin-top: 10px; }
+#about-ground, #about-place { min-height: 2.84em; } /* two rows, so that nothing moves when the text is another one */
+.small { font-size: 13px; color: rgba(255, 255, 255, 0.55); }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 23px; padding: 2px; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.choices span { display: grid; place-items: center; min-height: 44px; padding: 4px 10px; border-radius: 20px; text-align: center; font-weight: 400; font-size: 14px; line-height: 1.2; color: rgba(255, 255, 255, 0.66); transition: background 220ms ease-out, color 220ms ease-out; }
+.choices input:checked + span { background: rgba(255, 255, 255, 0.14); color: #fff; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+button { min-height: 44px; padding: 0 17px; background: rgba(10, 14, 26, 0.3); border: 1px solid rgba(255, 255, 255, 0.26); border-radius: 999px; font: 400 14px/1.2 var(--sans); letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.88); cursor: pointer; touch-action: manipulation; transition: border-color 220ms ease-out, color 220ms ease-out, opacity 400ms ease-out; }
+@media (hover: hover) { button:not([aria-disabled='true']):hover { border-color: rgba(255, 255, 255, 0.6); color: #fff; } }
+button:not([aria-disabled='true'], .plain):active { background: rgba(255, 255, 255, 0.2); color: #fff; transition-duration: 0s; }
+button:disabled { opacity: 0.5; cursor: default; }
+button[aria-disabled='true'] { opacity: 0.38; cursor: default; }
+button.plain { display: block; padding: 0 2px; border: 0; background: none; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 4px; }
+
+/* A thin line with a small round handle, as in the game. The browser's own handle is as large as a fingertip and not to be seen. */
+input[type='range'] {
+  --handle: 44px; --dot: 7px; --beside: calc(var(--handle) / 2 - var(--dot)); --at: calc(var(--handle) / 2 + (100% - var(--handle)) * var(--v, 0.5)); --ring: transparent;
+  display: block; width: calc(100% + 2 * var(--beside)); height: var(--handle); margin: 0 calc(var(--beside) * -1); padding: 0; appearance: none; outline: none; cursor: pointer; touch-action: pan-y;
+  background:
+    radial-gradient(circle at var(--at) 50%, #e6e9ef calc(var(--dot) - 0.5px), transparent calc(var(--dot) + 0.5px) calc(var(--dot) + 3.5px), var(--ring) calc(var(--dot) + 4px) calc(var(--dot) + 5px), transparent calc(var(--dot) + 5.5px)),
+    linear-gradient(to right, transparent var(--beside), rgba(255, 255, 255, 0.72) var(--beside) var(--at), rgba(255, 255, 255, 0.26) var(--at) calc(100% - var(--beside)), transparent calc(100% - var(--beside))) 0 50% / 100% 1px no-repeat;
+}
+input[type='range']::-webkit-slider-runnable-track { height: var(--handle); background: none; }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: var(--handle); height: var(--handle); border: 0; background: none; }
+input[type='range']::-moz-range-track { background: none; }
+input[type='range']::-moz-range-thumb { width: var(--handle); height: var(--handle); border: 0; background: none; }
+input[type='range']:focus-visible { --ring: rgba(110, 192, 217, 0.9); }
+input[type='range']:disabled { opacity: 0.38; cursor: default; }
+
+#places { position: relative; height: 42px; margin: -6px 7px 0; }
+#places button { position: absolute; top: 0; left: calc((100% - 0px) * var(--i) / 6); width: 48px; min-height: 42px; margin-left: -24px; padding: 2px 0 0; display: grid; align-content: start; justify-content: center; border: 0; border-radius: 6px; background: none; font-size: 13px; line-height: 1.15; letter-spacing: 0; color: rgba(255, 255, 255, 0.58); }
+#places button[aria-current='true'] { color: #fff; }
+
+.slider { display: flex; align-items: center; gap: 22px; padding-block: 5px; }
+.slider label { flex: none; width: 62px; font-weight: 400; }
+.slider input { flex: 1; width: auto; }
+
+.keep label { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; font-weight: 400; cursor: pointer; }
+.keep input { flex: none; appearance: none; width: 38px; height: 22px; margin: 0; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 11px; background: radial-gradient(circle at 11px 50%, rgba(255, 255, 255, 0.66) 6px, transparent 6.6px); cursor: pointer; }
+.keep input:checked { border-color: rgba(255, 255, 255, 0.8); background: radial-gradient(circle at 25px 50%, #fff 6px, transparent 6.6px), rgba(255, 255, 255, 0.2); }
+.keep .small { margin-top: 0; min-height: 2.84em; }
+
+summary { margin: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; width: 8px; height: 8px; border: solid rgba(255, 255, 255, 0.55); border-width: 0 1.25px 1.25px 0; transform: translateY(-2px) rotate(45deg); transition: transform 220ms ease-out; }
+details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+details { padding-block: 4px 12px; }
+#tastes label { display: grid; grid-template-columns: 1fr auto; font-size: 14px; font-weight: 400; color: rgba(255, 255, 255, 0.86); }
+#tastes output { color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
+#tastes input { grid-column: 1 / -1; margin-top: -8px; }
+#tastes output { justify-self: end; }
+#tastes .end { margin: -9px 0 15px; font-size: 13px; font-weight: 350; color: rgba(255, 255, 255, 0.5); }
+textarea { display: block; width: 100%; margin: 14px 0 10px; padding: 8px 10px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px; color: rgba(255, 255, 255, 0.8); font: 16px/1.35 var(--sans); resize: none; }
+textarea::selection { background: rgba(110, 192, 217, 0.3); }
+#copied { font-size: 14px; color: rgba(255, 255, 255, 0.68); }
+
+:is(button, summary, textarea, .keep input):focus-visible, .choices input:focus-visible + span { outline: 1px solid rgba(110, 192, 217, 0.8); outline-offset: 2px; }
+
+/* ─── Before it begins ─── */
+#door { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 62%, rgba(255, 190, 120, 0.09), transparent 60%), #02040a; transition: opacity 1.4s ease-out, visibility 0s 1.4s; }
+#door > div { max-width: 340px; display: grid; justify-items: center; gap: 20px; }
+h1 { margin: 0; font: 400 46px/1.05 var(--serif); }
+#door p { color: rgba(255, 255, 255, 0.74); }
+#door .small { color: rgba(255, 255, 255, 0.55); }
+#begin { min-width: 150px; min-height: 50px; font-size: 16px; border-color: rgba(255, 200, 144, 0.55); color: rgba(255, 232, 200, 0.95); }
+body:not(.waiting) #door { opacity: 0; visibility: hidden; }
+
+/* A wide window: the picture on the left, what can be chosen beside it. */
+@media (min-width: 820px) {
+  body { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 440px; }
+  #controls { padding: 14px 32px 28px; border-left: 1px solid rgba(255, 255, 255, 0.08); }
+  #controls > :first-child { border-top: 0; }
+  #says { margin-bottom: 26px; font-size: 15px; }
+  #controls { grid-area: 1 / 2; }
+}
+/* A phone on its side. */
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 819px) { body { grid-template: minmax(0, 1fr) / 42% minmax(0, 1fr); } #controls { grid-area: 1 / 2; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { transition-duration: 0.01s !important; } }

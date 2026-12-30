@@ -1,0 +1,3 @@
+// strange.mjs: how much of what sounds lies on notes that C minor does not have? Strongest peaks, by note, dB against all.
+import { decode, spectra, dB, NAMES } from '../lib/audio.mjs';
+for (const f of process.argv.slice(2)) { const { left, right, rate } = decode(f, 24000), x = left.map((v, i) => (v + right[i]) / 2), c = new Float64Array(12); let all = 0; for (const { pow } of spectra(x, 16384, 12000)) for (let i = 20; i < 3000; i++) { all += pow[i]; if (pow[i] > pow[i - 1] && pow[i] >= pow[i + 1] && pow[i] > 1e-8) c[((Math.round(69 + 12 * Math.log2((i * rate) / 16384 / 440)) % 12) + 12) % 12] += pow[i - 1] + pow[i] + pow[i + 1]; } console.log(f.split(/[\\/]/).at(-1).padEnd(22), [...c].map((v, i) => `${NAMES[i]} ${dB(v / all).toFixed(0)}`).join('  ')); }

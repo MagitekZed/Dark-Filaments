@@ -1,0 +1,410 @@
+{
+ "rate": 24000,
+ "tones": [
+  {
+   "name": "C3-space",
+   "file": "C3-space.mp3",
+   "midi": 48,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    159.6,
+    162.6
+   ],
+   "stretch": 5.2,
+   "bytes": 88077
+  },
+  {
+   "name": "G3-space",
+   "file": "G3-space.mp3",
+   "midi": 55,
+   "breath": false,
+   "loop": 16,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    79.8,
+    82.4
+   ],
+   "stretch": 6.5,
+   "bytes": 83037
+  },
+  {
+   "name": "C4-minor",
+   "file": "C4-minor.mp3",
+   "midi": 60,
+   "breath": false,
+   "loop": 19,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    132.8,
+    135.8
+   ],
+   "stretch": 5.8,
+   "bytes": 98037
+  },
+  {
+   "name": "Eb4-space",
+   "file": "Eb4-space.mp3",
+   "midi": 63,
+   "breath": false,
+   "loop": 14,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    100.2,
+    102.6
+   ],
+   "stretch": 6.8,
+   "bytes": 73077
+  },
+  {
+   "name": "G4-space",
+   "file": "G4-space.mp3",
+   "midi": 67,
+   "breath": false,
+   "loop": 15,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    20.8,
+    23.2
+   ],
+   "stretch": 7.2,
+   "bytes": 77997
+  },
+  {
+   "name": "C5-minor",
+   "file": "C5-minor.mp3",
+   "midi": 72,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    63.6,
+    66.6
+   ],
+   "stretch": 5.2,
+   "bytes": 88077
+  },
+  {
+   "name": "Ab1",
+   "file": "Ab1.mp3",
+   "midi": 32,
+   "breath": false,
+   "loop": 19,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    250.8,
+    254.7
+   ],
+   "stretch": 8.1,
+   "bytes": 98037
+  },
+  {
+   "name": "C2",
+   "file": "C2.mp3",
+   "midi": 36,
+   "breath": false,
+   "loop": 23,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    208,
+    212.2
+   ],
+   "stretch": 7.8,
+   "bytes": 118077
+  },
+  {
+   "name": "Eb2",
+   "file": "Eb2.mp3",
+   "midi": 39,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    10,
+    13.8
+   ],
+   "stretch": 7.9,
+   "bytes": 88077
+  },
+  {
+   "name": "G2",
+   "file": "G2.mp3",
+   "midi": 43,
+   "breath": false,
+   "loop": 21,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    80.5,
+    84.6
+   ],
+   "stretch": 7.7,
+   "bytes": 107997
+  },
+  {
+   "name": "Bb2",
+   "file": "Bb2.mp3",
+   "midi": 46,
+   "breath": false,
+   "loop": 16,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    30.2,
+    33.6
+   ],
+   "stretch": 12,
+   "bytes": 83037
+  },
+  {
+   "name": "C3",
+   "file": "C3.mp3",
+   "midi": 48,
+   "breath": false,
+   "loop": 20,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    67,
+    70
+   ],
+   "stretch": 6.1,
+   "bytes": 103077
+  },
+  {
+   "name": "Eb3",
+   "file": "Eb3.mp3",
+   "midi": 51,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    21.2,
+    23.8
+   ],
+   "stretch": 6.9,
+   "bytes": 88077
+  },
+  {
+   "name": "G3",
+   "file": "G3.mp3",
+   "midi": 55,
+   "breath": false,
+   "loop": 19,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    192,
+    195
+   ],
+   "stretch": 5.8,
+   "bytes": 98037
+  },
+  {
+   "name": "Bb3",
+   "file": "Bb3.mp3",
+   "midi": 58,
+   "breath": false,
+   "loop": 14,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    31,
+    33.2
+   ],
+   "stretch": 8.4,
+   "bytes": 73077
+  },
+  {
+   "name": "C4",
+   "file": "C4.mp3",
+   "midi": 60,
+   "breath": false,
+   "loop": 16,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    199.6,
+    202.2
+   ],
+   "stretch": 6.5,
+   "bytes": 83037
+  },
+  {
+   "name": "Eb4",
+   "file": "Eb4.mp3",
+   "midi": 63,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    43.2,
+    46.2
+   ],
+   "stretch": 5.2,
+   "bytes": 88077
+  },
+  {
+   "name": "G4",
+   "file": "G4.mp3",
+   "midi": 67,
+   "breath": false,
+   "loop": 19,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    63.6,
+    66.8
+   ],
+   "stretch": 5.2,
+   "bytes": 98037
+  },
+  {
+   "name": "Bb4",
+   "file": "Bb4.mp3",
+   "midi": 70,
+   "breath": false,
+   "loop": 14,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    39.8,
+    42.4
+   ],
+   "stretch": 5.7,
+   "bytes": 73077
+  },
+  {
+   "name": "C5",
+   "file": "C5.mp3",
+   "midi": 72,
+   "breath": false,
+   "loop": 15,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    19.8,
+    22.4
+   ],
+   "stretch": 6.1,
+   "bytes": 77997
+  },
+  {
+   "name": "D5",
+   "file": "D5.mp3",
+   "midi": 74,
+   "breath": false,
+   "loop": 13,
+   "pre": 0.25,
+   "piece": "space",
+   "from": [
+    29.4,
+    31.7
+   ],
+   "stretch": 7,
+   "bytes": 68037
+  },
+  {
+   "name": "F5",
+   "file": "F5.mp3",
+   "midi": 77,
+   "breath": false,
+   "loop": 16,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    33.2,
+    35.8
+   ],
+   "stretch": 6.5,
+   "bytes": 83037
+  },
+  {
+   "name": "Bb5",
+   "file": "Bb5.mp3",
+   "midi": 82,
+   "breath": false,
+   "loop": 13,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    41.6,
+    44
+   ],
+   "stretch": 6.3,
+   "bytes": 68037
+  },
+  {
+   "name": "Eb6",
+   "file": "Eb6.mp3",
+   "midi": 87,
+   "breath": false,
+   "loop": 14,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    8,
+    11.2
+   ],
+   "stretch": 3.8,
+   "bytes": 73077
+  },
+  {
+   "name": "C6",
+   "file": "C6.mp3",
+   "midi": 84,
+   "breath": false,
+   "loop": 17,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    80,
+    83.4
+   ],
+   "stretch": 4.2,
+   "bytes": 88077
+  },
+  {
+   "name": "breath-C5",
+   "file": "breath-C5.mp3",
+   "midi": 72,
+   "breath": true,
+   "loop": 19,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    155,
+    200
+   ],
+   "stretch": 0.2,
+   "bytes": 98037
+  },
+  {
+   "name": "breath-F5",
+   "file": "breath-F5.mp3",
+   "midi": 77,
+   "breath": true,
+   "loop": 14,
+   "pre": 0.25,
+   "piece": "minor",
+   "from": [
+    103,
+    109
+   ],
+   "stretch": 1.3,
+   "bytes": 73077
+  }
+ ]
+}
