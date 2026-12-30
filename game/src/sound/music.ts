@@ -29,6 +29,8 @@ const FADES = 6, OF_NEW_TIER = 12;
 const AFTER: Record<MoveName, number> = { arrival: 1.5, crossing: 16 };
 /** Nothing clicks if it stops in this time. */
 export const AT_ONCE = 0.1;
+/** A piece comes in within this time: a file need not begin at zero, and Weightless Space does not. */
+const COMES_IN = 0.03;
 
 /** What the music hangs on. */
 export interface Around {
@@ -71,12 +73,16 @@ export function alarm(ctx: BaseAudioContext, at: number, ring: () => void): () =
   return off;
 }
 
+/** A line begins so much from now: the sound goes on while the page thinks, and one that begins in the past is a step. */
+const SOON = 0.02;
 /** A gain that goes evenly to where it should be. It works out by itself how far it has come, because not every
- *  browser says so. */
+ *  browser says so. Told to go elsewhere on its way, it draws its old line up to the place where the new one begins: if
+ *  that is only taken away and a value set instead, rounding can leave a single sample as loud as it once was. */
 export class Slope {
   readonly node: GainNode;
   private readonly ctx: BaseAudioContext;
   private way: { from: number; to: number; start: number; end: number };
+  private moved = false;
 
   constructor(ctx: BaseAudioContext, value: number, into: AudioNode) {
     this.ctx = ctx;
@@ -86,17 +92,25 @@ export class Slope {
     this.way = { from: value, to: value, start: 0, end: 0 };
   }
 
-  get value(): number {
-    const { from, to, start, end } = this.way, at = this.ctx.currentTime;
-    return at >= end ? to : from + ((to - from) * (at - start)) / (end - start);
+  private at(time: number): number {
+    const { from, to, start, end } = this.way;
+    return time >= end ? to : time <= start ? from : from + ((to - from) * (time - start)) / (end - start);
   }
 
-  to(value: number, seconds: number, from = this.value): void {
-    const start = this.ctx.currentTime, end = start + seconds, { gain } = this.node;
-    gain.cancelScheduledValues(start);
-    gain.setValueAtTime(from, start);
+  /** It is there in so many seconds. from: it jumps there first, wherever it is. when: it does not set out before. */
+  to(value: number, seconds: number, from?: number, when = 0): void {
+    const now = this.ctx.currentTime, start = Math.max(now + SOON, when), end = Math.max(start + SOON, Math.max(now, when) + seconds), here = from ?? this.at(start), { gain } = this.node;
+    if (from !== undefined) {
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(from, now);
+      gain.setValueAtTime(from, start);
+    } else if (this.moved) {
+      gain.cancelScheduledValues(start);
+      gain.linearRampToValueAtTime(here, start);
+    } else gain.setValueAtTime(here, start);
     gain.linearRampToValueAtTime(value, end);
-    this.way = { from, to: value, start, end };
+    this.way = { from: here, to: value, start, end };
+    this.moved = true;
   }
 }
 
@@ -216,7 +230,7 @@ export class Music {
 
   private play(): void {
     if (!this.held || this.at === null) return;
-    const { ctx } = this, source = ctx.createBufferSource(), level = new Slope(ctx, 1, this.out), from = Math.max(this.at, this.goneAt, ctx.currentTime);
+    const { ctx } = this, source = ctx.createBufferSource(), level = new Slope(ctx, 0, this.out), from = Math.max(this.at, this.goneAt, ctx.currentTime);
     source.buffer = this.held;
     source.connect(level.node);
     // Only at its own end: whoever stops it earlier replaces this.
@@ -226,6 +240,7 @@ export class Music {
       this.at = ctx.currentTime + restOf(this.chance());
       this.play();
     };
+    level.to(1, COMES_IN, 0, from);
     source.start(from);
     this.on = { source, level, from };
   }

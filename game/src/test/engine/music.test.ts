@@ -94,7 +94,7 @@ describe('the music', () => {
     await clock.run(100);
     music.begin('minor', 12);
     await clock.run(3);
-    expect(clock.heard()).toEqual({ piece: 'space', loud: 0.5, second: 103 });
+    expect(clock.heard()).toEqual({ piece: 'space', loud: expect.closeTo(0.5, 2), second: 103 });
     await clock.run(8.9);
     expect(clock.heard()).toBeNull();
     await clock.run(1.1);
@@ -274,17 +274,40 @@ describe('the music', () => {
 describe('time on the audio clock', () => {
   it('a slope turns around where it is', async () => {
     const slope = new Slope(clock as unknown as BaseAudioContext, 0, clock.destination as unknown as AudioNode), node = slope.node as unknown as Gain;
+    const loud = () => node.gain.value;
     slope.to(1, 2);
-    await clock.run(0.5);
-    expect([slope.value, node.gain.value]).toEqual([0.25, 0.25]);
-    slope.to(0, 0.5);
-    await clock.run(0.25);
-    expect([slope.value, node.gain.value]).toEqual([0.125, 0.125]);
-    slope.to(1, 1, 0);
-    await clock.run(0.5);
-    expect([slope.value, node.gain.value]).toEqual([0.5, 0.5]);
+    await clock.run(1.01);
+    expect(loud()).toBeCloseTo(0.5, 6);
+    // Told again and again, as by a slider: the old line goes on until the new one begins, and nothing jumps.
+    let before = loud();
+    for (const [value, seconds] of [[0, 0.5], [1, 0.1], [0.3, 0.1], [0, 0.1], [1, 1]]) {
+      slope.to(value, seconds);
+      expect(loud()).toBeCloseTo(before, 9);
+      for (let i = 0; i < 16; i++) {
+        await clock.run(0.001);
+        expect(Math.abs(loud() - before)).toBeLessThan(0.02);
+        before = loud();
+      }
+    }
     await clock.run(5);
-    expect([slope.value, node.gain.value]).toEqual([1, 1]);
+    expect(loud()).toBe(1);
+    // Where it is told to begin, it is at once.
+    slope.to(1, 1, 0);
+    expect(loud()).toBe(0);
+    await clock.run(0.51);
+    expect(loud()).toBeCloseTo(0.5, 6);
+    await clock.run(5);
+    expect(loud()).toBe(1);
+  });
+  it('a slope that is to set out later stays where it is until then', async () => {
+    const slope = new Slope(clock as unknown as BaseAudioContext, 0, clock.destination as unknown as AudioNode), node = slope.node as unknown as Gain;
+    slope.to(1, 0.03, 0, 12);
+    await clock.run(12);
+    expect(node.gain.value).toBe(0);
+    await clock.run(0.015);
+    expect(node.gain.value).toBeCloseTo(0.5, 6);
+    await clock.run(1);
+    expect(node.gain.value).toBe(1);
   });
   it('an alarm rings once, and not if it is called off', async () => {
     let rang = 0;
