@@ -4,7 +4,8 @@
 //   calm     the streams come to rest
 //   rest     until a third tap into a void, or a quiet quarter of a minute, or 25 seconds however it is tapped
 //   line     what the voids are
-//   warning  the thread pales and parts near its ends, until "Another day" or for as long as the panel says
+//   warning  the thread pales and parts near its ends, until "Another day" or for as long as the panel says. Meanwhile all that is farther
+//            from us than Shapley goes dark, the farthest first. If the day comes early, Shapley waits for the rest of it
 //   snap     Shapley goes out light by light, a moment of stillness, the dark comes along the thread, and the line
 //   after    it stays so. The snap again, all of it from the start, or the last light: each goes through black
 //   ember    the last light, alone
@@ -12,12 +13,13 @@
 // Every one of them ends by itself, except the first and the last two, which have their buttons. So nothing can get stuck.
 //
 // Beside it, while matter streams, a group falls into a knot now and then (Group). The last one comes to rest with all the rest, for
-// everybody at the same place, however they have bought and tapped. And while the dark comes along the
-// thread, a touch can hold it back for some seconds: then all of the story goes slower (pace).
+// everybody at the same place, however they have bought and tapped. From the warning on Shapley draws away from us, faster and faster until
+// it has gone, and never back. And while the dark comes along the thread, a touch can hold it back for some seconds: then all of the story
+// goes slower (pace).
 //
 // Unit-tested in src/test/engine/thread_story.test.ts.
 
-import { flows } from './scene';
+import { flows, type Show } from './scene';
 import { CARDS, secondsOf, type LineName } from './words';
 
 export type Stage = 'gather' | 'calm' | 'rest' | 'line' | 'warning' | 'snap' | 'after' | 'ember';
@@ -30,6 +32,8 @@ export interface Adjust {
    *  sets out before it has gone. */
   waits: number;
   shapley: number;
+  /** How far Shapley draws away: 1 is clearly too much, 0 not at all. */
+  away: number;
   /** Seconds in which the dark comes. */
   takes: number;
   /** How much mist there is at the beginning, and how bright the thread is. */
@@ -42,7 +46,7 @@ export interface Adjust {
   /** A touch holds the dark back for so many seconds at most. */
   hold: number;
 }
-export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 6, shapley: 5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 };
+export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 6, shapley: 5, away: 0.5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 };
 
 /** A handful of galaxies that falls into a knot together. Which way it goes the picture knows (picture/groups.ts). */
 export interface Group {
@@ -76,6 +80,12 @@ export interface Story {
   speed: number;
   streams: number;
   warning: number;
+  /** 0 to 1: how much of what is farther than Shapley has gone; and whether "Another day" was pressed. */
+  far: number;
+  day: boolean;
+  /** 0 to 1: how much of its way Shapley has drawn away, and of that in a second. */
+  away: number;
+  drifts: number;
   /** Taps into a void that have left their small light, since the streams have become that weak; and seconds since the last touch. */
   voids: number;
   quiet: number;
@@ -117,6 +127,13 @@ const ARRIVED = 0.5;
 const CALMS = 7;
 const VOIDS = 3, VOIDS_LIGHT = 1.5, QUIET = 15, REST_AT_MOST = 25;
 const PALES = 6;
+/** What is farther than Shapley goes within so much of the warning, so that there is a quiet moment left; but never within fewer seconds than
+ *  this. Once "Another day" is pressed what is left of it goes faster, and ever faster: at first as if all of it took so many seconds, at its
+ *  end as if it took so few. Most of the light goes in the middle of the way, and hardly any at its end. */
+const FAR = { part: 0.85, least: 3.5, hurried: [18, 3] } as const;
+/** So much of its way Shapley draws away already during the warning, and never within fewer seconds; and no farther than this, whatever the
+ *  panel does meanwhile. */
+const DRAWS = { hint: 0.15, least: 15, most: 1.04 } as const;
 /** Before the snap that is played again. */
 const LEAD = 4;
 /** So many seconds into the snap Shapley begins to go out; and so many after the dark the line comes. */
@@ -143,7 +160,7 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 
 export const begin = (): Story => ({
-  stage: 'gather', t: 0, time: 0, bought: 0, pull: 0, speed: 0, streams: 1, warning: 0, voids: 0, quiet: 0, snap: -1, short: false,
+  stage: 'gather', t: 0, time: 0, bought: 0, pull: 0, speed: 0, streams: 1, warning: 0, far: 0, day: false, away: 0, drifts: 0, voids: 0, quiet: 0, snap: -1, short: false,
   group: null, groups: 0, landed: null, since: 0, idle: 0, grip: 0, held: 0, pace: 1, ember: 1, back: null, up: LIGHTENS,
 });
 const atRest = (): Story => ({ ...begin(), bought: ALL, pull: ALL, streams: 0 });
@@ -151,7 +168,7 @@ const setsOut = (n: number, bought: number): Group => ({ n, bought, age: 0, way:
 /** Where each way back leads. The last group still stands there before the snap. */
 const LEADS: Record<NonNullable<Story['back']>['to'], (how: Adjust) => Story> = {
   start: begin,
-  snap: (how) => ({ ...atRest(), stage: 'warning', warning: 1, short: true, group: everyOf(how) ? { ...setsOut(LAST, ALL), age: CALMS, way: 1 } : null }),
+  snap: (how) => ({ ...atRest(), stage: 'warning', warning: 1, far: 1, away: DRAWS.hint, short: true, group: everyOf(how) ? { ...setsOut(LAST, ALL), age: CALMS, way: 1 } : null }),
   ember: () => ({ ...atRest(), stage: 'ember' }),
 };
 const BACK: Partial<Record<Event, keyof typeof LEADS>> = { 'start again': 'start', 'snap again': 'snap', 'last light': 'ember' };
@@ -177,7 +194,7 @@ export function on(s: Story, event: Event): Story {
     // Whatever is still under way gets there before all comes to rest.
     return { ...s, bought, since: s.bought ? s.since : 0, group: g && bought === ALL ? { ...g, hurries: hurry(FALLS.atLast) } : g };
   }
-  if (event === 'day') return s.stage === 'warning' ? { ...goTo(s, 'snap'), snap: 0 } : s;
+  if (event === 'day') return s.stage === 'warning' ? { ...s, day: true } : s;
   const voids = s.voids + (event === 'void' && (s.stage === 'rest' || (s.stage === 'calm' && !flows(s.streams))) ? 1 : 0);
   // The last one shines for a moment and stays where it is.
   const group = event !== 'catch' || !g || g.caught ? g : { ...g, lit: 0, ...(g.n !== LAST && { caught: true, hurries: hurry(FALLS.caught) }) };
@@ -218,13 +235,22 @@ export function step(s: Story, seconds: number, how: Adjust, { touched = false, 
     if (t >= secondsOf('voids').gone + PAUSE) next = goTo(next, 'warning');
   } else if (stage === 'warning') {
     if (!next.short) next.warning = smooth(t / pales(how));
-    if (t >= (next.short ? LEAD : how.warning)) next = { ...goTo(next, 'snap'), snap: 0 };
+    const [slow, fast] = FAR.hurried;
+    next.far = clamp(s.far + dt / Math.min(s.day ? slow + (fast - slow) * s.far : Infinity, Math.max(FAR.least, FAR.part * how.warning)));
+    if (next.far === 1 && (s.day || t >= (next.short ? LEAD : how.warning))) next = { ...goTo(next, 'snap'), snap: 0 };
   } else if (stage === 'snap') {
     // "Another day" may have come before it had paled.
     next.warning = Math.min(1, next.warning + dt / GOES_OUT);
     if (next.snap >= lineAt(how) + secondsOf('reach').gone) next = goTo(next, 'after');
   } else if (stage === 'ember' && !touched) next.ember = Math.max(EMBER.least, next.ember * 0.5 ** (dt / EMBER.half));
-  return falling(next, dt, how, calm);
+  return falling(drawsAway(next, dt, how), dt, how, calm);
+}
+/** Faster and faster, so that it is as far as it gets when Shapley has gone. */
+function drawsAway(s: Story, dt: number, how: Adjust): Story {
+  const { stage, t, snap, short } = s, lasts = GOES_OUT + how.shapley, warns = stage === 'warning' && !short;
+  if (!warns && !(stage === 'snap' && snap < lasts)) return { ...s, drifts: 0 };
+  const drifts = Math.max(s.drifts, warns ? (DRAWS.hint * 2 * t) / Math.max(DRAWS.least, how.warning) ** 2 : ((1 - DRAWS.hint) * 2 * snap) / lasts ** 2);
+  return { ...s, drifts, away: Math.min(DRAWS.most, s.away + drifts * dt) };
 }
 /** The group goes on, or the next one sets out. */
 function falling(s: Story, dt: number, how: Adjust, less: boolean): Story {
@@ -256,6 +282,15 @@ export const seen = ({ back, up }: Story): number => (back ? 1 - smooth(back.t /
 const part = (snap: number, from: number, takes: number) => (snap < 0 ? 0 : clamp((snap - from) / Math.max(0.1, takes)));
 export const shapleyOf = ({ snap }: Story, how: Adjust): number => 1 - part(snap, GOES_OUT, how.shapley);
 export const darkOf = ({ snap }: Story, how: Adjust): number => part(snap, darkFrom(how), how.takes);
+/** What the picture is told of the loss. With less movement Shapley stays where it is. */
+export const lossOf = (s: Story, how: Adjust, less: boolean): Pick<Show, 'warning' | 'snap' | 'shapley' | 'dark' | 'far' | 'away'> => ({
+  warning: s.warning, snap: s.snap, shapley: shapleyOf(s, how), dark: darkOf(s, how), far: s.far, away: less ? 0 : how.away * s.away,
+});
+/** The line in which the owner sends back what they have found. */
+export function settingsOf(how: Adjust): string {
+  const { warning, waits, shapley, away, takes, mist, thread, tap, hold } = how, share = (n: number) => Math.round(100 * n);
+  return `Thread: warning ${warning}, wait ${waits}, shapley ${shapley}, away ${share(away)}, dark ${takes}, mist ${share(mist)}, light ${share(thread)}, tap ${share(tap)}, group ${everyOf(how)}, hold ${hold}`;
+}
 
 /** The line on the screen, for how long, and in how many seconds it fades. 0: it stands. */
 export function lineOf({ stage, t, snap, back }: Story, how: Adjust): { name: LineName; since: number; fades: number } | null {
@@ -271,7 +306,7 @@ export function musicOf(s: Story, how: Adjust): number {
 }
 
 /** Which buttons there are. */
-export const asksForDay = ({ stage, warning, short, back }: Story): boolean => stage === 'warning' && warning >= 1 && !short && !back;
+export const asksForDay = ({ stage, warning, short, day, back }: Story): boolean => stage === 'warning' && warning >= 1 && !short && !day && !back;
 export const asksForAgain = ({ stage, back }: Story): boolean => stage === 'after' && !back;
 export const asksForStart = ({ stage, back }: Story): boolean => (stage === 'after' || stage === 'ember') && !back;
 

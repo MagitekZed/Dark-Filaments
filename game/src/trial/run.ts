@@ -6,7 +6,7 @@
 //   taps=0.3,0.4,20  in a still picture: so many taps into the mist there (shares of the window). More places after a ;
 //   go=1             with `at`: it goes on from there        list=1    with the open list of cards
 //   less=1           less movement        sound=0   without sound        share=0.7   how sharp it is drawn, 1 for all of it
-//   warning, waits, shapley, takes, mist, thread, tap, group, hold    as in the panel (mist, thread and tap: 1 is 100 percent)
+//   warning, waits, shapley, away, takes, mist, thread, tap, group, hold    as in the panel (away, mist, thread and tap: 1 is 100 percent)
 
 import { create } from 'zustand';
 import { asksForAgain, asksForDay, asksForStart, begin, lineOf, momentOf, offers, on, RECOMMENDED, step, type Adjust, type Event, type Meanwhile, type Stage, type Story } from './story';

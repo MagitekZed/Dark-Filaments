@@ -8,13 +8,14 @@ import { useStore } from '../store';
 import { tellStylesheets } from '../ui/lessMovement';
 import { adjust, asksForLess, isStill, tell, useTrial } from './run';
 import { setSound } from './sound';
-import { darkFrom, everyOf, GOES_OUT, RECOMMENDED, type Adjust, type Event } from './story';
+import { darkFrom, everyOf, GOES_OUT, RECOMMENDED, settingsOf, type Adjust, type Event } from './story';
 
 const SECONDS = (n: number) => `${n} s`, SHARE = (n: number) => `${Math.round(100 * n)} %`;
 /** The wait is shown as long as it truly is: the dark never sets out before Shapley has gone. */
 const SLIDERS: ReadonlyArray<{ of: keyof Adjust; name: string; from: number; to: number; step: number; shown: (n: number, now: Adjust) => string }> = [
   { of: 'warning', name: 'The warning lasts', from: 4, to: 60, step: 1, shown: SECONDS },
   { of: 'shapley', name: 'Shapley takes', from: 0.5, to: 12, step: 0.5, shown: SECONDS },
+  { of: 'away', name: 'Shapley draws away', from: 0, to: 1, step: 0.05, shown: SHARE },
   { of: 'waits', name: 'Shapley begins to go, the dark follows after', from: 0, to: 10, step: 0.5, shown: (_, now) => SECONDS(darkFrom(now) - GOES_OUT) },
   { of: 'takes', name: 'The dark takes', from: 1, to: 30, step: 0.5, shown: SECONDS },
   { of: 'mist', name: 'Mist at the start', from: 0, to: 2, step: 0.05, shown: SHARE },
@@ -23,10 +24,6 @@ const SLIDERS: ReadonlyArray<{ of: keyof Adjust; name: string; from: number; to:
   { of: 'group', name: 'A group comes every', from: 0, to: 240, step: 5, shown: (_, now) => (everyOf(now) ? SECONDS(everyOf(now)) : 'never') },
   { of: 'hold', name: 'A finger holds the dark back, at most (try 10)', from: 0, to: 30, step: 1, shown: SECONDS },
 ];
-const lineFor = (now: Adjust) => {
-  const { warning, waits, shapley, takes, mist, thread, tap, hold } = now;
-  return `Thread: warning ${warning}, wait ${waits}, shapley ${shapley}, dark ${takes}, mist ${Math.round(100 * mist)}, light ${Math.round(100 * thread)}, tap ${Math.round(100 * tap)}, group ${everyOf(now)}, hold ${hold}`;
-};
 
 /** Where the page may not use the clipboard the older way sometimes works, and the line can be selected by hand. */
 async function copied(line: string, shown: HTMLElement): Promise<boolean> {
@@ -114,8 +111,8 @@ function Panel({ close }: { close: () => void }) {
         ))}
       </div>
       <div>
-        <p ref={line} className="thread-numbers">{lineFor(now)}</p>
-        <Button onClick={async () => setCopy((await copied(lineFor(now), line.current!)) ? 'Copied' : 'Select the line above')}>{copy}</Button>
+        <p ref={line} className="thread-numbers">{settingsOf(now)}</p>
+        <Button onClick={async () => setCopy((await copied(settingsOf(now), line.current!)) ? 'Copied' : 'Select the line above')}>{copy}</Button>
         <Button onClick={() => adjust(RECOMMENDED)}>Recommended</Button>
         <Button onClick={() => play('snap again')}>Play the snap</Button>
         <Button onClick={() => play('start again')}>From the start</Button>

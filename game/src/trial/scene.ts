@@ -84,6 +84,10 @@ export interface Show {
   /** 0 to 1: how far the dark has come along the thread, from Shapley to the next knot before us. It goes evenly; that it
    *  comes light by light and unevenly is the picture's. */
   dark: number;
+  /** 0 to 1: how much of what is farther from us than Shapley has gone, the farthest first. All of it has before Shapley begins to go. */
+  far: number;
+  /** 0 to 1: how far Shapley has drawn away from us, and with it what hangs on it. Always 0 with less movement. */
+  away: number;
   /** From the panel, 1 is 100 percent: how much mist there is at the beginning, how bright the thread is. */
   mist: number;
   thread: number;

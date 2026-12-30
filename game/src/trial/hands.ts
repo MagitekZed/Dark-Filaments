@@ -80,15 +80,17 @@ export class Hands {
   readonly drawn = createHandfulMesh(this.motes, { uHalfH: this.half, uDensity: this.density });
 
   /** @param mist how much of the mist there was still to take, 0 to 1, if the tap has taken some */
-  touch(touched: Touched, under: UnderFinger<never>, finger: boolean, { eye, width, height, less, streams }: Show, mist?: number): void {
+  touch(touched: Touched, under: UnderFinger<never>, finger: boolean, { eye, width, height, less, streams, shapley }: Show, mist?: number): void {
     const { what, at, way, dark, lost } = touched, hand = handOf(finger, width, height), window = { width, height };
-    (what === 'void' || dark ? this.cold : this.warm).tap(under.ray.at(GLOW.away, new THREE.Vector3()));
+    const glows = what === 'void' || dark ? this.cold : this.warm, slot = glows.tap(under.ray.at(GLOW.away, new THREE.Vector3())), goes = what !== 'void' && lost && !dark && at.distanceTo(way.at(-1) ?? at) < HANGS;
+    // No more light than there is left of what was touched, or a golden ball would stand where Shapley was.
+    if (goes) glows.strength[slot] *= shapley;
     const axes = [0, 1, 2].map((i) => new THREE.Vector3().setFromMatrixColumn(eye.matrixWorld, i)) as unknown as Axes;
     const t: Hand = { from: under.ray.closestPointToPoint(at, new THREE.Vector3()), see: (p) => under.see(p), disc: axes, eye: axes, hand, window, wishes: RECOMMENDED, ...LOOK, size: [...LOOK.size] };
     const send = (motes: readonly Sent[]) => { for (const m of motes) this.motes.send(less && m.trail ? standing(m, between(...STANDS)) : m); };
     if (what === 'group' || (mist !== undefined && less)) return;
     if (what === 'void' ? !flows(streams) : dark && what === 'knot') return send([left(t)]);
-    if (lost && !dark && at.distanceTo(way.at(-1) ?? at) < HANGS) return;
+    if (goes) return;
     if (mist !== undefined) return send(toAllSides(t, this.bucket.take(Math.max(1, Math.round(HANDFUL * mist))), touched.goals ?? []));
     const n = this.bucket.take(what === 'thread' && dark ? HANDFUL / 2 : HANDFUL);
     if (what === 'knot') return send(fromAround(t, n, { ring: [0.7, 1.3], seconds: [0.8, 1.6] }, () => beside(at, 0.12 * hands(t)), { tint: OLD_STAR, flash: 0.5, star: 0 }));

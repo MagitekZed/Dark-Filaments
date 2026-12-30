@@ -39,14 +39,16 @@ void main() {
     vec3 t = normalize(wayOf(aRun.x, u) + vec3(1e-5)), a = normalize(cross(t, abs(t.z) < 0.8 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
     at = goal.xyz + a * aRun.z + cross(t, a) * aRun.w;
     float fell = fallen(at, uPull), large = step(1.1, aLook.z);
-    light = smoothstep(0.0, 0.07, gone) * (1.0 - smoothstep(0.93, 1.0, gone)) * smoothstep(0.35, 0.85, fell) * depthOf(at) * touched(at);
+    light = smoothstep(0.0, 0.07, gone) * (1.0 - smoothstep(0.93, 1.0, gone)) * smoothstep(0.35, 0.85, fell) * depthOf(at);
+    float own = fract(aLook.z * 7.0), hangs = hangsOn(at, goal.w, float(isOurs), own), leaves = leaving(at, hangs, own, large), far = isOurs ? 0.0 : beyond(at, own, 0.0) * (1.0 - hangs);
     if (isOurs) tint = older(tint, goal.w, 1.0 - large);
     if (isOurs) light *= uThread * ours(goal.w, mix(0.5, 0.9, large)) * passed(goal.w, large > 0.5 ? 0.06 + 0.05 * (aLook.z - 1.2) : 0.1 * (aLook.z - 0.5) + 0.02) * mix(1.0, 0.6, smoothstep(0.9, 1.0, goal.w));
-    else light *= others(at, fell, aLook.z) * (goal.w < 0.0 ? smoothstep(-2.0, -1.0, goal.w) : passed(goal.w, 0.0));
-    float leaves = leaving(at, goal.w, float(isOurs), fract(aLook.z * 7.0), large);
-    light *= leftOf(leaves);
-    tint = redder(tint, leaves);
-  } else light = touched(at);
+    else light *= others(at, fell, aLook.z) * leftOf(far) * (goal.w < 0.0 ? smoothstep(-2.0, -1.0, goal.w) : passed(goal.w, 0.0));
+    light *= leftOf(leaves) * weaker(hangs);
+    tint = redder(tint, max(leaves, far));
+    at = drawnAway(at, hangs);
+  }
+  light *= touched(at);
   vec4 mv = modelViewMatrix * vec4(at, 1.0);
   float px = aLook.x * projectionMatrix[1][1] * uHalfH / max(-mv.z, 10.0), k = min(1.0, px / 1.7);
   vC = tint * aLook.y * light * k * k;

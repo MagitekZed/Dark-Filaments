@@ -24,7 +24,7 @@ import { bloom, create, framing } from './picture';
 import { asksForShare, asksForTaps, goOn, isStill, setOut, story, tell, useTrial } from './run';
 import { flows, TAPS, type Picture, type Show, type Tap, type Where } from './scene';
 import { sounds, tapsAreHeard, TIER } from './sound';
-import { darkFrom, darkOf, seen, shapleyOf, type Story } from './story';
+import { darkFrom, darkOf, lossOf, seen, type Story } from './story';
 import { glassOf, OF_GROUPS } from './tones';
 
 const ONLY = 1;
@@ -138,16 +138,16 @@ function Frame({ picture, hands, camera, veil }: { picture: Picture; hands: Hand
   /** The finger that holds the dark back, what it rests on, and the seconds since the dark went by there. */
   const holds = useRef({ who: NaN, warm: false, passed: 0 });
   const show = useMemo<Show>(() => ({
-    dt: 0, time: 0, pull: 0, streams: 1, warning: 0, snap: -1, shapley: 1, dark: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps, eye: camera, width: 1, height: 1,
+    dt: 0, time: 0, pull: 0, streams: 1, warning: 0, snap: -1, shapley: 1, dark: 0, far: 0, away: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps, eye: camera, width: 1, height: 1,
   }), [camera, taps]);
 
   const under = (x = 0, y = 0, finger = false) => new UnderFinger<never>(camera, size.width, size.height, x, y, finger);
   const tellPicture = (now: Story, dt: number) => {
-    const { adjust } = useTrial.getState(), { time, pull, streams, warning, snap, group } = now;
+    const { adjust } = useTrial.getState(), { time, pull, streams, group } = now, less = prefersReducedMotion();
     Object.assign(show, {
-      dt, time, pull, streams, warning, snap, shapley: shapleyOf(now, adjust), dark: darkOf(now, adjust), mist: adjust.mist, thread: adjust.thread, tap: adjust.tap, group,
+      dt, time, pull, streams, ...lossOf(now, adjust, less), mist: adjust.mist, thread: adjust.thread, tap: adjust.tap, group,
       ember: now.stage === 'ember' ? now.ember : 0,
-      less: prefersReducedMotion(), width: size.width, height: size.height,
+      less, width: size.width, height: size.height,
     });
     picture.update(show);
   };

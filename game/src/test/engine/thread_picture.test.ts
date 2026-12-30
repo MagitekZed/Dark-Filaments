@@ -1,5 +1,6 @@
 // The picture of the trial (src/trial/picture): what gravity has made of it still fits what is told about it, the dark comes from the
-// one gap to the other and no farther, a hand takes only what it may of the mist, and the groups run where they should.
+// one gap to the other and no farther, what is farther than Shapley goes before it, Shapley draws away, a hand takes only what it may of
+// the mist, and the groups run where they should.
 
 import { MathUtils, PerspectiveCamera, Vector3, type Mesh, type ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
@@ -11,16 +12,16 @@ import { Lens, upFor } from '../../trial/lens';
 import { create, framing, shinesFor } from '../../trial/picture';
 import { createGroups, lastWay, wayOf, ways } from '../../trial/picture/groups';
 import { Mist, MOST, MOST_AT_FIRST, mostOf, softly, taken } from '../../trial/picture/mist';
-import { fallen, FATE, front, hanging, isOut, leaving, PATH, shared, tellPath } from '../../trial/picture/path';
+import { beyond, drawnAway, edge, fallen, FATE, front, hanging, isOut, leaving, outOfReach, PATH, shared, tellPath } from '../../trial/picture/path';
 import { PLACES, strands } from '../../trial/picture/strands';
-import { ALL, CLUMPS, GAPS, knot, KNOTS, lights, SHAPLEY, TOUCHABLE, US } from '../../trial/picture/web';
+import { ALL, CLUMPS, GAPS, knot, KNOTS, lights, OURS, SHAPLEY, TOUCHABLE, US, WOUND } from '../../trial/picture/web';
 import { SHAPLEY as WANTED, WE, type Show } from '../../trial/scene';
-import { LAST, type Group } from '../../trial/story';
+import { LAST, momentOf, RECOMMENDED, shapleyOf, type Group } from '../../trial/story';
 import { glassOf, OF_GROUPS, OF_SHAPLEY } from '../../trial/tones';
 import { CARDS } from '../../trial/words';
 
 const last = ALL.path.length - 1;
-const SHOW: Show = { dt: 0, time: 9, pull: 6, streams: 0, warning: 1, snap: 1, shapley: 1, dark: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps: [], eye: new PerspectiveCamera(), width: 412, height: 915 };
+const SHOW: Show = { dt: 0, time: 9, pull: 6, streams: 0, warning: 1, snap: 1, shapley: 1, dark: 0, far: 0, away: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps: [], eye: new PerspectiveCamera(), width: 412, height: 915 };
 
 describe('the web', () => {
   it('has fallen to where the camera looks for it', () => {
@@ -93,7 +94,7 @@ describe('a finger', () => {
     return new UnderFinger<never>(eye, 412, 915, sx, sy, true);
   };
   const picture = create(), touch = async (place: Vector3, show: Partial<Show> = {}) => (await picture).touch(at(place), { ...SHOW, ...show });
-  const SNAPPED = { shapley: 0, dark: 1 };
+  const SNAPPED = { shapley: 0, dark: 1, far: 1 };
   it('finds the great knot, and it has a tone of its own', async () => {
     const touched = await touch(SHAPLEY.at);
     expect(touched).toMatchObject({ what: 'knot', name: SHAPLEY.name });
@@ -117,6 +118,28 @@ describe('a finger', () => {
     expect(await touch(beside)).toMatchObject({ what: 'knot', dark: false });
     expect(await touch(beside, { shapley: 0.32 })).toMatchObject({ what: 'thread', dark: false });
     expect((await touch(beside, { shapley: 0 })).dark).toBe(true);
+  });
+  it('finds Shapley where it has drawn away to, and its motes go there', async () => {
+    const there = drawnAway(SHAPLEY.at, 0.5), touched = await touch(there, { far: 1, away: 0.5 });
+    expect(touched).toMatchObject({ what: 'knot', name: SHAPLEY.name, dark: false, lost: false });
+    expect(touched.at).toEqual(there);
+    expect(there.distanceTo(SHAPLEY.at)).toBeGreaterThan(5);
+    const along = await touch(ALL.path[Math.round(0.35 * last)], { far: 1, away: 0.5 });
+    expect(along.way.at(-1)!.distanceTo(there)).toBeLessThan(0.5);
+  });
+  it('sends nothing any more that would arrive at what is just going out of reach, or finds only the void there', async () => {
+    let some = 0;
+    for (const far of [0.4, 0.5, 0.6, 0.65, 0.7, 0.8]) for (const { path } of TOUCHABLE.threads.slice(2)) for (const p of path) if (Math.abs(p.x) < 7 && Math.abs(p.y) < 14) {
+      const touched = await touch(p, { far });
+      if (touched.what !== 'void' && !OURS.includes(touched.name)) expect(outOfReach(touched.at, edge(far))).toBeLessThan(0.51);
+      const goal = touched.way.at(-1);
+      if (touched.what !== 'thread' || outOfReach(goal!, edge(far)) === 0) continue;
+      expect(touched.lost).toBe(true);
+      some++;
+    }
+    expect(some).toBeGreaterThan(5);
+    // Not our own thread: Shapley is still there.
+    expect((await touch(ALL.path[Math.round(0.35 * last)], { far: 1 })).lost).toBe(false);
   });
   it('sends nothing any more that would arrive at Shapley once it has begun to go', async () => {
     /** How near to Shapley each mote of a tap there comes down. */
@@ -205,7 +228,7 @@ describe('a hand in the mist', () => {
     expect(quick).toBeGreaterThan(0.6 * slow);
   });
   it('lets no knot come before its purchase, however often its place is tapped', async () => {
-    for (const [i, name] of ['Shapley Supercluster', 'Coma Cluster', 'Perseus Cluster', 'Centaurus Cluster'].entries()) expect(shinesFor({ pull: i, shapley: 1, dark: 0 })(name, knot(name).at)).toBe(false);
+    for (const [i, name] of ['Shapley Supercluster', 'Coma Cluster', 'Perseus Cluster', 'Centaurus Cluster'].entries()) expect(shinesFor({ pull: i, shapley: 1, dark: 0, far: 0 })(name, knot(name).at)).toBe(false);
     // On the screen what belongs to a knot stays where it is under a hand, and a crowd draws together, shines and gets dense only by what
     // was bought.
     for (const by of ['* (1.0 - aMore.w) * hand', 'inKnot = smoothstep(0.45, 1.0, t0)', 'dense = denseAt(t0)', 'of = aWhat.y * smoothstep(0.35, 0.8, t0)']) expect(PATH).toContain(by);
@@ -409,12 +432,12 @@ it('a very wide window sees no more to its sides than one of 16 to 9', () => {
   expect(across(1280, 800)).toBeLessThan(across(1920, 1080));
 });
 
-/** leaving() and leftOf() as the graphics card has them: their own text, read as numbers. `gas`: as the gas has it. */
-function onTheCard(shapley: number, gas = false) {
-  tellPath({ ...SHOW, shapley });
+/** What the graphics card does with a light far away: its own text, read as numbers. `gas`: as the gas has it. */
+function onTheCard(show: Partial<Show>, gas = false) {
+  tellPath({ ...SHOW, ...show });
   const { clamp, smoothstep, lerp } = MathUtils, text = FATE.replace(/\/\/.*/g, '').replace(/#ifdef GAS([^#]*)#endif/g, gas ? '$1' : '').replace('(at - uKnots[0].xyz) * vec3(', 'offBy(at - uKnots[0].xyz, '.replace('at - ', 'at, '));
   const knows = {
-    clamp, exp: Math.exp, pow: Math.pow, mix: lerp, UPPER: GAPS.upper.at, uShapley: shared.uShapley.value, uKnots: shared.uKnots.value.map(({ x, y, z }) => ({ xyz: new Vector3(x, y, z) })),
+    clamp, exp: Math.exp, pow: Math.pow, mix: lerp, UPPER: GAPS.upper.at, uShapley: shared.uShapley.value, uEdge: shared.uEdge.value, uAway: shared.uAway.value, max: Math.max, distance: (a: Vector3, b: Vector3) => a.distanceTo(b), vec2: (x: number, y: number) => new Vector3(x, y, 0), uKnots: shared.uKnots.value.map(({ x, y, z }) => ({ x, y, z, xyz: new Vector3(x, y, z) })),
     smoothstep: (from: number, to: number, x: number) => smoothstep(x, from, to), step: (from: number, x: number) => +(x >= from), fract: (x: number) => x - Math.floor(x),
     vec3: (x: number, y: number, z: number) => new Vector3(x, y, z), dot: (a: Vector3, b: Vector3) => a.dot(b), length: (a: Vector3) => a.length(),
     offBy: (a: Vector3, b: Vector3, ...by: [number, number, number]) => a.clone().sub(b).multiply(new Vector3(...by)),
@@ -423,8 +446,12 @@ function onTheCard(shapley: number, gas = false) {
     const [, takes, does] = new RegExp(`(?:float|vec3) ${name}\\((.*?)\\) {([^}]*)}`).exec(text)!;
     return `const ${name} = (${takes.replace(/\w+ (\w+)/g, '$1')}) => {${does.replace(/(?:float|vec3) (?=\w+ = )/g, 'let ')}};`;
   };
-  return new Function(...Object.keys(knows), `${['soft', 'besideShapley', 'leaving', 'leftOf'].map(read).join('\n')} return { leaving, leftOf };`)(...Object.values(knows)) as {
-    leaving(at: Vector3, s: number, of: number, chance: number, large: number): number; leftOf(leaves: number): number;
+  // Of three numbers at once: one after the other.
+  const each = (['x', 'y', 'z'] as const).map((of) => read('drawnAway').replace('drawnAway', `away_${of}`).replace(/{.*/, (does) => does.replace(/\.xyz/g, `.${of}`).replace(/\bat\b/g, `at.${of}`)));
+  return new Function(...Object.keys(knows), `${[...['soft', 'besideShapley', 'hangsOn', 'leaving', 'leftOf', 'fromUs', 'beyond', 'beyondAll', 'weaker'].map(read), ...each].join('\n')}
+    return { hangsOn, leaving, leftOf, beyond, beyondAll, weaker, drawnAway: (at, hangs) => vec3(away_x(at, hangs), away_y(at, hangs), away_z(at, hangs)) };`)(...Object.values(knows)) as {
+    hangsOn(at: Vector3, s: number, of: number, chance: number): number; leaving(at: Vector3, hangs: number, chance: number, large: number): number; leftOf(leaves: number): number;
+    beyond(at: Vector3, chance: number, thin: number): number; beyondAll(at: Vector3): number; weaker(hangs: number): number; drawnAway(at: Vector3, hangs: number): Vector3;
   };
 }
 
@@ -454,33 +481,159 @@ describe('Shapley', () => {
   });
   it('goes on the screen as it does for a finger', () => {
     for (const left of [1, 0.9, 0.7, 0.5, 0.3, 0.1, 0]) {
-      const card = onTheCard(left);
-      crowd.forEach((at, i) => chances.forEach((chance) => expect(card.leaving(at, Math.max(0, i - 2) / last, 1, chance, 0)).toBeCloseTo(leaving(at, left, chance), 2)));
+      const card = onTheCard({ shapley: left });
+      crowd.forEach((at, i) => chances.forEach((chance) => expect(card.leaving(at, card.hangsOn(at, Math.max(0, i - 2) / last, 1, chance), chance, 0)).toBeCloseTo(leaving(at, left, chance), 2)));
     }
   });
   it('leaves nothing on the screen in the end, and never gets brighter on the way', () => {
-    const { leftOf } = onTheCard(0), light = Array.from({ length: 21 }, (_, i) => leftOf(i / 20));
+    const { leftOf } = onTheCard({ shapley: 0 }), light = Array.from({ length: 21 }, (_, i) => leftOf(i / 20));
     expect([light[0], light[20]]).toEqual([1, 0]);
     light.slice(1).forEach((now, i) => expect(now).toBeLessThan(light[i]));
     for (const gas of [false, true]) for (const large of [0, 1]) for (const chance of chances) {
-      const { leaving } = onTheCard(0, gas);
-      crowd.forEach((at, i) => expect(leaving(at, Math.max(0, i - 2) / last, 1, chance, large)).toBe(1));
+      const { hangsOn, leaving } = onTheCard({ shapley: 0 }, gas), left = (at: Vector3, s: number) => leaving(at, hangsOn(at, s, 1, chance), chance, large);
+      crowd.forEach((at, i) => expect(left(at, Math.max(0, i - 2) / last)).toBe(1));
       // The thread behind the gap waits for the dark.
-      ALL.path.forEach((at, i) => { if (i / last > GAPS.upper.at) expect(leaving(at, i / last, 1, chance, large)).toBe(0); });
+      ALL.path.forEach((at, i) => { if (i / last > GAPS.upper.at) expect(left(at, i / last)).toBe(0); });
     }
   });
-  it('takes with it all that is drawn there', async () => {
+  it('takes with it all that is drawn there, and what is farther goes as well, each of them redder first', async () => {
     const { root } = await create(), drawn: string[] = [PATH];
     root.traverse((it) => { if (((it as Mesh).material as ShaderMaterial | undefined)?.vertexShader.replace(FATE, '').includes('ours(')) drawn.push(((it as Mesh).material as ShaderMaterial).vertexShader); });
     // Galaxies, lines and runners; the gas has its points elsewhere, but is made from the same PATH. No group is ever on our thread then.
     expect(drawn).toHaveLength(4);
-    for (const shader of drawn) expect(shader).toContain('light *= leftOf(leaves);');
+    const all: ReadonlyArray<string | RegExp> = ['light *= leftOf(leaves) * weaker(hangs);', /others\(.*\* leftOf\(far\)/, /= drawnAway\(at(\.xyz)?, hangs\);/];
+    for (const shader of drawn) for (const by of all) expect(shader.replace(FATE, '')).toMatch(by);
+    // Nothing of ours goes with the far ones.
+    for (const by of ['leaves = max(leaves, far * (1.0 - of));', 'far = beyondAll(at.xyz) * (1.0 - hangs) * (1.0 - aLine.y)', 'far = isOurs ? 0.0 : beyond(']) expect(drawn.join()).toContain(by);
+    // The lines and the runners; the gas and the galaxies have it from the first of those.
+    expect(drawn.filter((shader) => /redder\(.*max\(leaves, far\)\)/.test(shader))).toHaveLength(2);
   });
   it('is found by a finger as long as it shines', () => {
-    const still = { pull: 6, shapley: 0.9, dark: 0 }, near = SHAPLEY.at.clone().add(new Vector3(1.5, 0, 0));
+    const still = { pull: 6, shapley: 0.9, dark: 0, far: 1 }, near = SHAPLEY.at.clone().add(new Vector3(1.5, 0, 0));
     expect(shinesFor(still)('thread 1', near)).toBe(true);
     expect(shinesFor({ ...still, shapley: 0 })('thread 1', near)).toBe(false);
-    expect(hanging(near, 0.9, front(0))).toBe(1);
+    expect(hanging(near, 0.9, front(0), edge(1))).toBe(1);
+  });
+});
+
+describe('what is farther than Shapley', () => {
+  const chances = [0, 0.25, 0.5, 0.75, 1], places = [...WOUND.slice(1).flatMap(({ path }) => path), ...KNOTS.filter((k) => k !== SHAPLEY).map(({ at }) => at)], far = SHAPLEY.at.distanceTo(US.at);
+  /** How far from Shapley, as the eye takes it: what lies within 2.8 hangs on it. */
+  const aside = (p: Vector3) => Math.hypot(p.x - SHAPLEY.at.x, p.y - SHAPLEY.at.y, 0.4 * (p.z - SHAPLEY.at.z));
+  const WINDOWS = [[412, 915], [360, 740], [1280, 800], [1920, 1080], [960, 1040]] as const;
+  it('is all there until the warning, in every window', async () => {
+    const { many, places: all } = await lights(seeded(5), () => Promise.resolve()), some = Array.from({ length: Math.floor(many / 9) }, (_, i) => new Vector3().fromArray(all, 144 * i + 12).multiplyScalar(92 / 65535).addScalar(-46));
+    for (const [width, height] of WINDOWS) {
+      const under = new UnderFinger<never>(eyeFor(width, height).eye, width, height, 0, 0, false);
+      for (const p of some) {
+        const { sx, sy } = under.see(p);
+        if (p.z > -32 && p.z < 10 && sx > -20 && sy > -20 && sx < width + 20 && sy < height + 20) expect(beyond(p, edge(0), 0)).toBe(0);
+      }
+    }
+  });
+  it('is gone, all of it, when Shapley begins to go', () => {
+    const gone = places.filter((p) => p.distanceTo(US.at) >= far);
+    expect(gone.length).toBeGreaterThan(1000);
+    const { beyondAll } = onTheCard({ far: 1 });
+    for (const p of gone) for (const gone of [beyondAll(p), ...chances.map((chance) => beyond(p, edge(1), chance))]) expect(gone).toBe(1);
+    // A finger finds nothing there, except what still hangs on Shapley.
+    const shines = shinesFor({ ...SHOW, far: 1 });
+    for (const { name, path } of TOUCHABLE.threads.slice(2)) for (const p of path) if (p.distanceTo(US.at) >= far && aside(p) > 2.9) expect(shines(name, p)).toBe(false);
+  });
+  it('is gone also if it only seems to be there, wherever the view sways', () => {
+    for (const [width, height] of WINDOWS) for (const [x, y] of [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      const { eye } = eyeFor(width, height), { azimuth, elevation, tall } = framing;
+      // Around about the middle of the picture, as far as it ever goes.
+      eye.position.applyAxisAngle(new Vector3(0, 1, 0), x * azimuth.degrees * MathUtils.DEG2RAD).applyAxisAngle(new Vector3(1, 0, 0), y * elevation.degrees * MathUtils.DEG2RAD);
+      eye.lookAt(new Vector3(...tall.target));
+      eye.updateMatrixWorld();
+      const under = new UnderFinger<never>(eye, width, height, 0, 0, false), we = under.see(US.at), shapley = under.see(SHAPLEY.at), out = [shapley.sx - we.sx, shapley.sy - we.sy], long = Math.hypot(out[0], out[1]);
+      for (const p of places) {
+        const { sx, sy } = under.see(p), along = ((sx - we.sx) * out[0] + (sy - we.sy) * out[1]) / long ** 2;
+        // What is left of it is not above Shapley.
+        if (p.z < 10 && outOfReach(p, edge(1)) < 1 && aside(p) > 2.9) expect(along).toBeLessThan(1.06);
+      }
+    }
+  });
+  it('is not what is nearer: that keeps its light', () => {
+    for (const name of ['Coma Cluster', 'Perseus Cluster', 'Centaurus Cluster', 'us']) for (const chance of chances) expect(beyond(knot(name).at, edge(1), chance)).toBe(0);
+    const near = places.filter((p) => p.distanceTo(US.at) < 17 && p.distanceTo(SHAPLEY.at) > 8 && p.z < 3);
+    expect(near.length).toBeGreaterThan(40);
+    for (const p of near) expect(outOfReach(p, edge(1))).toBeLessThan(0.05);
+    // Nor what goes with Shapley.
+    for (const p of [SHAPLEY.at, ...ALL.path.slice(0, 10)]) expect(outOfReach(p, edge(1))).toBe(0);
+  });
+  const after = (p: Vector3, chance: number) => Array.from({ length: 401 }, (_, i) => i / 400).find((part) => beyond(p, edge(part), chance) > 0.5) ?? 2;
+  it('leaves nothing alone in the dark beside Shapley: what is a little nearer has gone some time before', () => {
+    // A small clump right beside the upper gap.
+    for (const chance of chances) expect(after(new Vector3(7, 7.8, -5.5), chance)).toBeLessThan(0.95);
+  });
+  it('gets thinner along all of a thread, which does not burn down to its end like a fuse', () => {
+    // Before the last lights far out have gone, the first ones next to Shapley have.
+    const arms = WOUND.slice(1).filter(({ path }) => Math.min(...path.map(aside)) < 3).map(({ path }) => path.filter((p) => aside(p) > 3 && aside(p) < 10 && p.distanceTo(US.at) > far));
+    expect(arms.filter((path) => path.length > 5).length).toBeGreaterThan(1);
+    for (const path of arms) for (const p of path) for (const q of path) expect(after(p, 0)).toBeLessThan(after(q, 1));
+  });
+  it('goes light by light, the farthest first, and none comes back', () => {
+    const outward = SHAPLEY.at.clone().sub(US.at).normalize(), at = (units: number) => US.at.clone().addScaledVector(outward, units);
+    for (const chance of chances) for (let units = 26; units < 60; units += 2) expect(after(at(units), chance)).toBeLessThanOrEqual(after(at(units - 2), chance));
+    // At one and the same place the last one goes well after the first.
+    for (const units of [26, 35, 45]) expect(after(at(units), 1) - after(at(units), 0)).toBeGreaterThan(0.08);
+    for (const p of places.slice(0, 400)) for (const chance of chances) for (let i = 0; i < 20; i++) expect(beyond(p, edge((i + 1) / 20), chance)).toBeGreaterThanOrEqual(beyond(p, edge(i / 20), chance));
+  });
+  it('goes on the screen as it does for a finger', () => {
+    for (const part of [0, 0.3, 0.6, 0.8, 1]) {
+      const card = onTheCard({ far: part });
+      for (const p of places.filter((_, i) => i % 7 === 0)) for (const chance of chances) {
+        expect(card.beyond(p, chance, 0)).toBeCloseTo(beyond(p, edge(part), chance), 2);
+        // Thin gas goes sooner, never later.
+        expect(card.beyond(p, chance, 7)).toBeGreaterThanOrEqual(card.beyond(p, chance, 0));
+      }
+      // A line is as weak as the lights beside it are few.
+      for (const p of places.filter((_, i) => i % 7 === 0)) expect(Math.abs(card.beyondAll(p) - chances.reduce((sum, chance) => sum + card.beyond(p, chance, 0) / chances.length, 0))).toBeLessThan(0.25);
+    }
+  });
+});
+
+describe('Shapley, as it draws away', () => {
+  const stump = ALL.path.slice(0, Math.floor(GAPS.upper.at * last)), body = [SHAPLEY.at, ...stump];
+  it('stays where it is at 0', () => {
+    const { drawnAway: moved, weaker } = onTheCard({ away: 0 });
+    for (const p of body) {
+      expect(drawnAway(p, 0)).toBe(p);
+      expect(moved(p, 1)).toEqual(p);
+    }
+    expect(weaker(1)).toBe(1);
+  });
+  it('goes straight away from us, with all that hangs on it, and gets smaller', () => {
+    const out = SHAPLEY.at.clone().sub(US.at).normalize();
+    for (let away = 0; away < 1; away += 0.1) {
+      const [now, then] = [drawnAway(SHAPLEY.at, away), drawnAway(SHAPLEY.at, away + 0.1)];
+      expect(then.clone().sub(now).normalize().dot(out)).toBeCloseTo(1, 6);
+      const long = (part: number) => drawnAway(stump.at(-1)!, part).distanceTo(drawnAway(SHAPLEY.at, part));
+      expect(long(away + 0.1)).toBeLessThan(long(away));
+    }
+    for (const p of [US.at, knot('Coma Cluster').at, ALL.path[Math.ceil(GAPS.upper.at * last) + 1]]) expect(drawnAway(p, 1).distanceTo(p)).toBeLessThan(1e-9);
+  });
+  it('is on the screen where a finger finds it', () => {
+    for (const away of [0.2, 0.6, 1]) {
+      const card = onTheCard({ away });
+      for (const p of body) expect(card.drawnAway(p, 1).distanceTo(drawnAway(p, away))).toBeLessThan(0.01);
+      expect(card.drawnAway(US.at, 0)).toEqual(US.at);
+    }
+  });
+  it('never runs out of the window or under the buttons before it has gone, however far the panel lets it', () => {
+    for (const [width, height] of [[412, 915], [360, 740], [1280, 800], [1920, 1080]]) {
+      const under = new UnderFinger<never>(eyeFor(width, height).eye, width, height, 0, 0, false);
+      for (let t = 0; t < 6; t += 0.25) {
+        const how = { ...RECOMMENDED, away: 1 }, s = momentOf('snap', t, how)!;
+        for (const p of body) {
+          if (leaving(p, shapleyOf(s, how), 0.8) > 0.8) continue;
+          const { sx, sy } = under.see(drawnAway(p, s.away));
+          expect(Math.min(sx, width - sx, sy - 52, height - sy)).toBeGreaterThan(10);
+        }
+      }
+    }
   });
 });
 

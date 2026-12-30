@@ -28,6 +28,8 @@ export interface Web {
 export type Dark = (name: string, place?: number) => boolean;
 /** Whether something is seen there at all. Where there is not, a finger finds only the void. */
 export type Shines = (name: string, at: Vector3) => boolean;
+/** Where a place is just now, if it moves. */
+export type Moves = (at: Vector3) => Vector3;
 
 /** In points: this far beside a thread still counts as the thread. */
 const BESIDE = 10;
@@ -49,23 +51,24 @@ function allAround({ knots, threads }: Web, under: UnderFinger<never>, shines: S
   return best.flatMap((goal) => goal ?? []);
 }
 
-/** @param mist while a tap into nothing takes some of the mist: the window, and all the threads and knots it can go to
+/** @param moves only while no tap takes any of the mist
+ *  @param mist while a tap into nothing takes some of the mist: the window, and all the threads and knots it can go to
  *  @param middle about where a tap into nothing lies: as deep in the scene as this */
-export function find(web: Web, under: UnderFinger<never>, dark: Dark, shines: Shines, mist: { width: number; height: number; web: Web } | null = null, middle = new Vector3()): Touched {
+export function find(web: Web, under: UnderFinger<never>, dark: Dark, shines: Shines, moves: Moves, mist: { width: number; height: number; web: Web } | null = null, middle = new Vector3()): Touched {
   const { knots, threads } = web;
-  const seen = knots.filter(({ name, at }) => shines(name, at)).map((knot) => ({ knot, ...under.see(knot.at) }));
+  const seen = knots.filter(({ name, at }) => shines(name, at)).map((knot) => ({ knot, ...under.see(moves(knot.at)) }));
   const on = seen.filter(({ knot, away, unit }) => away - Math.max(12, knot.reach * unit) <= under.slack);
-  const places = threads.flatMap((thread) => thread.path.map((at, i) => ({ thread, at, i, ...under.see(at) }))).filter(({ thread, at }) => shines(thread.name, at));
+  const places = threads.flatMap((thread) => thread.path.map((at, i) => ({ thread, at, i, ...under.see(moves(at)) }))).filter(({ thread, at }) => shines(thread.name, at));
   const nearest = (some: typeof places) => (some.length ? least(some, ({ away }) => away) : null), near = nearest(places);
   const beside = near && near.away <= under.slack + BESIDE + near.thread.wide * near.unit ? { ...near, isDark: dark(near.thread.name, near.i) } : null;
   if (on.length) {
     const { knot } = least(on, ({ away }) => away), isDark = dark(knot.name);
     // One that has gone out leaves the finger to a thread that still shines there.
-    if (!isDark || !beside || beside.isDark) return { what: 'knot', name: knot.name, at: knot.at.clone(), way: [], dark: isDark };
+    if (!isDark || !beside || beside.isDark) return { what: 'knot', name: knot.name, at: moves(knot.at).clone(), way: [], dark: isDark };
   }
   if (beside) {
     const { thread: { path, name }, at, i, isDark } = beside, back = isDark || i < path.length / 2;
-    return { what: 'thread', name, at: at.clone(), way: back ? path.slice(0, i + 1).reverse() : path.slice(i), dark: isDark };
+    return { what: 'thread', name, at: moves(at).clone(), way: (back ? path.slice(0, i + 1).reverse() : path.slice(i)).map(moves), dark: isDark };
   }
   const goal = nearest(places.filter(({ thread, i }) => !dark(thread.name, i)));
   return { what: 'void', name: 'void', at: under.ray.closestPointToPoint(middle, new Vector3()), way: goal && goal.away < DRAWN ? [goal.at] : [], ...(mist && { goals: allAround(mist.web, under, shines, mist) }) };

@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { disposeOf, put, val } from '../../scene/components/localGroup/paint';
 import { seeded } from '../../scene/components/seeded';
-import { circle, find, whereOf, type Dark, type Shines } from '../find';
+import { circle, find, whereOf, type Dark, type Moves, type Shines } from '../find';
 import { flows, FRAMING, type Framing, type Picture, type Show } from '../scene';
 import { createEmber } from './ember';
 import { createGalaxies } from './galaxies';
@@ -18,7 +18,7 @@ import { createGas } from './gas';
 import { createGroups, wayOf } from './groups';
 import { createLines } from './lines';
 import { Mist } from './mist';
-import { balance, fallen, front, hanging, hasGone, isOut, shared, tellPath } from './path';
+import { balance, drawnAway, edge, fallen, front, hanging, hasGone, isOut, outOfReach, shared, tellPath } from './path';
 import { createRunners } from './runners';
 import { besideOurs, strands, strandTexture } from './strands';
 import { ALL, AROUND, KNOTS, lights, OURS, SHAPLEY, TOUCHABLE, US, WOUND } from './web';
@@ -33,14 +33,16 @@ const CATCHES = 48;
 
 /** So far matter has to have fallen for a finger to find a knot or a thread there. Before that it is mist. */
 const FORMED = 0.6;
-/** Whether something is seen at a place: it has come there, and has not gone out with Shapley or our thread. What was ours itself
- *  is found also in the dark. */
-export const shinesFor = ({ pull, shapley, dark }: Pick<Show, 'pull' | 'shapley' | 'dark'>): Shines => (name, at) => {
+/** A mote is under way for so long that the edge of what is left (edge()) comes in by so much of its way meanwhile. */
+const MEANWHILE = 0.12;
+/** Whether something is seen at a place: it has come there, and has not gone out with what is far away, with Shapley or with our thread.
+ *  What was ours itself is found also in the dark. */
+export const shinesFor = ({ pull, shapley, dark, far }: Pick<Show, 'pull' | 'shapley' | 'dark' | 'far'>): Shines => (name, at) => {
   if (name === US.name) return true;
   if (fallen(at, pull) < FORMED) return false;
   if (OURS.includes(name)) return true;
   const to = front(dark), s = besideOurs(at);
-  return s !== -2 && hanging(at, shapley, to) > 0.5 && !(s >= 0 && isOut(Math.round(s * (ALL.path.length - 1)), shapley, to));
+  return s !== -2 && hanging(at, shapley, to, edge(far)) > 0.5 && !(s >= 0 && isOut(Math.round(s * (ALL.path.length - 1)), shapley, to));
 };
 
 const breathe = () => new Promise<void>((go) => setTimeout(go));
@@ -70,6 +72,7 @@ export async function create(): Promise<Picture> {
     const to = front(show.dark);
     return (name, i = 0) => (name === SHAPLEY.name ? hasGone(SHAPLEY.at, show.shapley) : name === ALL.name && isOut(i, show.shapley, to));
   };
+  const movesFor = ({ away }: Show): Moves => (at) => drawnAway(at, away);
   return {
     root,
     update(show) {
@@ -86,8 +89,9 @@ export async function create(): Promise<Picture> {
     touch(under, show) {
       const group = show.group && groups.middle(show.group, show.less);
       if (group && under.see(group).away <= CATCHES) return { what: 'group', name: 'group', at: group, way: [] };
-      const touched = find(TOUCHABLE, under, dark(show), shinesFor(show), show.tap && flows(show.streams) ? { width: show.width, height: show.height, web: { knots: KNOTS, threads: WOUND } } : null), goal = touched.way.at(-1) ?? touched.at;
-      return { ...touched, lost: show.shapley < 1 && goal.distanceTo(SHAPLEY.at) < SHAPLEY.reach };
+      const touched = find(TOUCHABLE, under, dark(show), shinesFor(show), movesFor(show), show.tap && flows(show.streams) ? { width: show.width, height: show.height, web: { knots: KNOTS, threads: WOUND } } : null), goal = touched.way.at(-1) ?? touched.at;
+      const toShapley = goal.distanceTo(drawnAway(SHAPLEY.at, show.away)) < SHAPLEY.reach;
+      return { ...touched, lost: toShapley ? show.shapley < 1 : outOfReach(goal, edge(Math.min(1, show.far + MEANWHILE))) > 0 };
     },
     thin(under, reach, show) {
       const left = mist.tap(under, reach, show);
@@ -101,7 +105,7 @@ export async function create(): Promise<Picture> {
       return { what: 'knot', name, at: at.clone(), way: [] };
     },
     restsOn(under, show) {
-      const { what, dark: isDark } = find(TOUCHABLE, under, dark(show), shinesFor(show));
+      const { what, dark: isDark } = find(TOUCHABLE, under, dark(show), shinesFor(show), movesFor(show));
       return { thing: what !== 'void' && (what === 'thread' || !isDark), dark: what === 'thread' && !!isDark };
     },
     where(under, show) {

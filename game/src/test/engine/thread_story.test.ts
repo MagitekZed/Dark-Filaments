@@ -1,10 +1,11 @@
 // The trial of one thread between two voids (src/trial/story.ts): it comes to its end whatever is tapped when, nothing in
-// it jumps, the dark sets out only when Shapley has gone, and each moment can be had as a still picture. Groups fall in one after
-// the other, and a touch holds the dark back for as long as the panel says and no longer.
+// it jumps, all that is farther than Shapley has gone before Shapley begins to, the dark sets out only when Shapley has gone, and each
+// moment can be had as a still picture. Groups fall in one after the other, and a touch holds the dark back for as long as the panel says
+// and no longer.
 
 import { describe, expect, it } from 'vitest';
 import {
-  ALL, asksForAgain, asksForDay, asksForStart, begin, darkFrom, darkOf, EMBER, everyOf, FALLS, GOES_OUT, LAST, lineAt, lineOf, momentOf, musicOf, offers, on, RECOMMENDED, seen, shapleyOf, step,
+  ALL, asksForAgain, asksForDay, asksForStart, begin, darkFrom, darkOf, EMBER, everyOf, FALLS, GOES_OUT, LAST, lineAt, lineOf, lossOf, momentOf, musicOf, offers, on, RECOMMENDED, seen, settingsOf, shapleyOf, step,
   type Adjust, type Event, type Meanwhile, type Stage, type Story,
 } from '../../trial/story';
 import { CARDS, LINES, secondsOf, type LineName } from '../../trial/words';
@@ -220,15 +221,20 @@ describe('the warning', () => {
   });
   it('ends with the button, which is there once the thread has paled', () => {
     expect(asksForDay(momentOf('warning', 1, RECOMMENDED)!)).toBe(false);
-    const s = momentOf('warning', 7, RECOMMENDED)!;
+    const s = momentOf('warning', 7, RECOMMENDED)!, pressed = on(s, 'day');
     expect(asksForDay(s)).toBe(true);
-    expect(on(s, 'day')).toMatchObject({ stage: 'snap', snap: 0 });
+    expect(asksForDay(pressed)).toBe(false);
+    // Shapley waits until all that is farther has gone, and no longer.
+    expect(pressed).toMatchObject({ stage: 'warning', day: true });
+    expect(run(pressed, 4.5, { until: at('snap') }).stage).toBe('snap');
+    expect(run(on(momentOf('warning', 19, RECOMMENDED)!, 'day'), 0.1).stage).toBe('snap');
   });
 });
 
 describe('the snap', () => {
   it('has the pace and the light the owner has found, and beside them what is recommended for the hand', () => {
-    expect(RECOMMENDED).toEqual({ warning: 20, waits: 6, shapley: 5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 });
+    expect(RECOMMENDED).toEqual({ warning: 20, waits: 6, shapley: 5, away: 0.5, takes: 12, mist: 0.75, thread: 1.2, tap: 0.2, group: 45, hold: 0 });
+    expect(settingsOf(RECOMMENDED)).toBe('Thread: warning 20, wait 6, shapley 5, away 50, dark 12, mist 75, light 120, tap 20, group 45, hold 0');
   });
   it('goes second by second as in the plan', () => {
     const snap = (t: number) => momentOf('snap', t, RECOMMENDED)!;
@@ -267,6 +273,77 @@ describe('the snap', () => {
     expect(musicOf(after, RECOMMENDED)).toBeLessThan(0.8);
     expect(after.stage).toBe('after');
     expect(asksForAgain(after)).toBe(true);
+  });
+});
+
+describe('what is farther than Shapley', () => {
+  const WARNINGS = [0, 4, 13, 20, 60], DAYS = [0, 0.5, 3, 7.8, 15, Infinity];
+  /** All of the warning and the snap, with "Another day" pressed after so many seconds. */
+  const snaps = (how: Adjust, day: number, each: (now: Story, before: Story) => void) => {
+    let s = run(momentOf('warning', 0, how)!, Math.min(day, how.warning + 5), { how, until: at('snap'), each });
+    if (s.stage === 'warning') s = on(s, 'day');
+    return run(s, 12 + GOES_OUT + how.shapley, { how, until: (now) => shapleyOf(now, how) === 0, each });
+  };
+  it('has gone, all of it, before Shapley begins to go, whatever the panel says and however early the day is pressed', () => {
+    for (const warning of WARNINGS) for (const day of DAYS) for (const shapley of [0.5, 5, 12]) {
+      const how = { ...RECOMMENDED, warning, shapley };
+      const end = snaps(how, day, (now, before) => {
+        if (shapleyOf(now, how) < 1 || now.stage === 'snap') expect(now.far).toBe(1);
+        // Never back, and not in one jump: at the very least in three seconds.
+        expect(now.far).toBeGreaterThanOrEqual(before.far);
+        expect(now.far - before.far).toBeLessThan(FRAME / 3);
+      });
+      expect(shapleyOf(end, how)).toBe(0);
+    }
+  });
+  it('is all there until the warning, and goes over most of it', () => {
+    expect(momentOf('line', 10, RECOMMENDED)!.far).toBe(0);
+    expect(momentOf('warning', 8.5, RECOMMENDED)!.far).toBeCloseTo(0.5, 2);
+    expect(momentOf('warning', 16, RECOMMENDED)!.far).toBeLessThan(1);
+    expect(momentOf('warning', 17.1, RECOMMENDED)!.far).toBe(1);
+  });
+  it('goes faster once the day is pressed, but not like a lamp: at first hardly twice as fast, and Shapley waits some seconds for it', () => {
+    const s = on(momentOf('warning', 8, RECOMMENDED)!, 'day'), before = momentOf('warning', 7.5, RECOMMENDED)!;
+    expect(run(s, 0.5).far - s.far).toBeLessThan(2 * (s.far - before.far));
+    expect(run(s, 3, { until: at('snap') }).stage).toBe('warning');
+    // The later it is pressed, the less is left to wait for.
+    expect(run(on(momentOf('warning', 14, RECOMMENDED)!, 'day'), 1, { until: at('snap') }).stage).toBe('snap');
+  });
+  it('and all the rest of the loss is told to the picture; with less movement Shapley stays where it is', () => {
+    const s = momentOf('snap', 3, RECOMMENDED)!;
+    expect(lossOf(s, RECOMMENDED, false)).toEqual({ warning: 1, snap: s.snap, shapley: shapleyOf(s, RECOMMENDED), dark: 0, far: 1, away: 0.5 * s.away });
+    expect(lossOf(s, RECOMMENDED, true)).toEqual({ ...lossOf(s, RECOMMENDED, false), away: 0 });
+    expect(lossOf(momentOf('warning', 8, RECOMMENDED)!, RECOMMENDED, false).far).toBeCloseTo(8 / 17, 2);
+  });
+  it('has gone already when the snap is played again, and is there again from the start', () => {
+    const over = momentOf('after', 1, RECOMMENDED)!;
+    expect(run(on(over, 'snap again'), 1).far).toBe(1);
+    expect(run(on(over, 'start again'), 1)).toMatchObject({ far: 0, away: 0, day: false });
+  });
+  it('is followed by Shapley, which draws away ever faster and never back', () => {
+    for (const warning of WARNINGS) for (const day of DAYS) for (const shapley of [0.5, 5, 12]) {
+      const how = { ...RECOMMENDED, warning, shapley };
+      let was = 0;
+      const end = snaps(how, day, (now, before) => {
+        const step = now.away - before.away;
+        if (shapleyOf(now, how) > 0) expect(step).toBeGreaterThanOrEqual(was - 1e-9);
+        // No jolt: it never gets much faster from one frame to the next.
+        expect(step - was).toBeLessThan((4 * FRAME ** 2) / (GOES_OUT + shapley) ** 2 + 1e-9);
+        was = Math.max(step, 0);
+      });
+      expect(end.away).toBeGreaterThan(0.8);
+      expect(end.away).toBeLessThan(1.05);
+    }
+    // Nor does it go farther if somebody gives it more time while it goes.
+    for (const t of [1.5, 3, 5]) expect(run(momentOf('snap', t, { ...RECOMMENDED, shapley: 1 })!, 20, { how: { ...RECOMMENDED, shapley: 12 } }).away).toBeLessThan(1.05);
+    expect(momentOf('warning', 19.9, RECOMMENDED)!.away).toBeCloseTo(0.15, 2);
+    // What has gone does not go on.
+    expect(momentOf('after', 5, RECOMMENDED)!.away).toBeCloseTo(momentOf('snap', 6, RECOMMENDED)!.away, 2);
+  });
+  it('and the snap that is played again begin with Shapley where the warning has left it', () => {
+    const s = run(on(momentOf('after', 1, RECOMMENDED)!, 'snap again'), 3);
+    expect(s.stage).toBe('warning');
+    expect(s.away).toBeCloseTo(0.15, 5);
   });
 });
 
@@ -365,7 +442,7 @@ it('goes back through black, to the start, to shortly before the snap, or to the
 
 it('never jumps', () => {
   const s = run(buyAll(), 200, { each: (now, before) => {
-    for (const of of ['pull', 'streams', 'warning'] as const) expect(Math.abs(now[of] - before[of])).toBeLessThan(0.06);
+    for (const of of ['pull', 'streams', 'warning', 'far', 'away'] as const) expect(Math.abs(now[of] - before[of])).toBeLessThan(0.06);
     for (const of of [shapleyOf, darkOf]) expect(Math.abs(of(now, RECOMMENDED) - of(before, RECOMMENDED))).toBeLessThan(0.01);
   } });
   expect(s.stage).toBe('after');
