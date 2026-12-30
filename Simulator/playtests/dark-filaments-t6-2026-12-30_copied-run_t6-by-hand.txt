@@ -1,0 +1,88 @@
+DARK FILAMENTS, HOW THIS UNIVERSE WAS PLAYED
+Copied 2026-12-30T20:48Z · begun 2026-12-30T20:33Z · build 225f743
+Window 2048 x 1017, 1.25 px to a point, mouse. Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+Settings now: as recommended
+Followed from the start.
+
+NOW
+T6 Local Group · 3d 13h in it · 7d 1h of game time (169.14 h) · 13m 28s in front of it
+progress 97.656 of 97.656 · mass 7.523e12 · per second 4.246e8 · per tap 573670 · once a second 1.147e9 more · automatic taps 457.43
+Lines not said yet: none
+
+THE TIERS, in hours of game time
+T1: lasted 0.183 · left with 0.044275 · 37 levels
+    played 0.017 (1x 0.017) · real 1m 1s · away 0.002 · jumped 0.164 · visits 1 · auto-click 0 · taps 26 by hand, 0 by auto-click · taps brought 100 % · something within reach 0.006 · a frame 9.8 ms
+T2: lasted 0.919 · left with 18.415 · 111 levels
+    played 0 · real 0s · away 0 · jumped 0.919 · visits 0 · auto-click 0 · taps 0 by hand, 0 by auto-click · taps brought - · something within reach 0
+T3: lasted 13.606 · left with 5260.9 · 52 levels
+    played 0 · real 0s · away 0 · jumped 13.606 · visits 0 · auto-click 0 · taps 0 by hand, 0 by auto-click · taps brought - · something within reach 0
+T4: lasted 12.88 · left with 1.699e7 · 167 levels
+    played 0 · real 0s · away 0 · jumped 12.88 · visits 0 · auto-click 0 · taps 0 by hand, 0 by auto-click · taps brought - · something within reach 0
+T5: lasted 55.735 · line full after 53.88j · left with 5.009e11 · 125 levels
+    played 0.874 (1x 0.03, 60x 0.844) · real 2m 40s · away 0 · jumped 54.862 · visits 1 · auto-click 0.781 · taps 26 by hand, 469 by auto-click · taps brought 18 % · something within reach 0.292 · a frame 9.9 ms
+T6: so far 85.818 · line full after 67.066 · 55 levels
+    played 9.777 (60x 9.777) · real 9m 46s · away 0 · jumped 76.041 · visits 1 · auto-click 9.777 · taps 281 by hand, 5893 by auto-click · taps brought 22 % · something within reach 7.508 · a frame 9.9 ms
+
+THE CARDS: how many levels, and after how many hours in the tier each of them was bought
+(*3 three at once, a by auto-buy, j in a jump of the panel, by then at the latest, u not seen)
+T1
+  Solar Wind 11: 0.183j*11
+  Asteroid Belt 11: 0.183j*11
+  Stellar Coupling 7: 0.183j*7
+  Magnetosphere 5: 0.183j*5
+  Orbital Resonance 1: 0.183j
+  Heliopause 1: 0.183j
+  First Photons 1: 0.183j
+T2
+  Stellar Kinematics 58: 0.919j*58
+  Local Bubble 21: 0.919j*21
+  Microlensing 14: 0.919j*14
+  Roche Lobe Overflow 6: 0.919j*6
+  Brown Dwarf 5: 0.919j*5
+  Binary Partner 1: 0.919j
+  Peculiar Velocity 1: 0.919j
+  Open Cluster 1: 0.919j
+  Moving Group 1: 0.919j
+  Wolf-Rayet Star 3: 0.919j*3
+T3
+  Population II 20: 13.61j*20
+  Subhalo 10: 13.61j*10
+  RR Lyrae 13: 13.61j*13
+  Velocity Dispersion 5: 13.61j*5
+  Orphan Stream 1: 13.61j
+  Sculptor Dwarf 1: 13.61j
+  Draco Dwarf 1: 13.61j
+  Sagittarius Stream 1: 13.61j
+T4
+  Dust Lane Density 30: 12.88j*30
+  HII Region 75: 12.88j*75
+  Proper Motion 26: 12.88j*26
+  Spiral Density Wave 21: 12.88j*21
+  High-Velocity Cloud 5: 12.88j*5
+  Galactic Bulge 7: 12.88j*7
+  Sagittarius B2 1: 12.88j
+  Globular Cluster 1: 12.88j
+  Active Nucleus 1: 12.88j
+T5
+  Galactic Rotation 35: 53.88j*35
+  Stellar Halo 35: 53.88j*35
+  Galactic Coupling 25: 53.88j*24 55.44
+  Galactic Fountain 20: 53.88j*18 55.47 55.48
+  Satellite Galaxies 5: 53.88j*5
+  Bar Structure 1: 53.88j
+  Fermi Bubbles 1: 53.88j
+  Sagittarius A* 1: 53.88j
+  Hot Coronal Halo 1: 53.88j
+  Dark Matter Halo 1: 53.88j
+T6
+  Local Group Coupling 9: 0.914 8.939 15.51 15.87 18.10 28.69 42.32 43.39 44.46
+  Circumgalactic Medium 12: 1.078 1.191 1.601 2.736 17.01 18.12 20.25 20.27 22.54 22.56 45.52 45.53
+  Classical Novae 6: 1.148 2.716 8.921 17.03 19.19 21.39
+  Magellanic Clouds 1: 15.29
+  Dwarf Galaxies 8: 15.20 15.46 15.47 28.66 35.37 35.40 35.41 35.43
+  Magellanic Stream 3: 8.877 28.64 42.28
+  Andromeda 1: 41.54
+  Triangulum 1: 51.65
+  NGC 604 1: 57.99
+  Tidal Streams 9: 51.60 58.29 60.82 67.02 73.20 73.25 76.38 79.52 85.68
+  Council of Giants 4: 51.74 60.85 67.05 67.07
