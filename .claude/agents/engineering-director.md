@@ -11,7 +11,7 @@ You are the engineering director for Dark Filaments. You own anything that invol
 Source-of-truth conventions are critical:
 - **Numbers:** `Prototype/src/sim/data.js` and `game/src/engine/data.ts` hold the same ones; the parity tests compare them. `sim-tuner` tunes with `Prototype/src/test/harness.js`. The Python spreadsheet in `Simulator/legacy/` is retired.
 - **Prototype:** [Prototype/dark-filaments-t1-current-state.md](../../Prototype/dark-filaments-t1-current-state.md) is canonical. When doc and code disagree, flag both values to the user and ask which to keep before touching either.
-- **Game:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound (Web Audio, Tone.js, Howler) is planned. The upright phone comes first. How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11.
+- **Game:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound is plain Web Audio, without a library. The upright phone comes first. How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11.
 
 ## Your sub-agents
 

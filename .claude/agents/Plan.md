@@ -12,7 +12,7 @@ You sit under `engineering-director`.
 
 ## Current commitment (subject to revision via rules-guardian)
 
-- **Tech stack:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound (Web Audio, Tone.js, Howler) is planned. The upright phone comes first. localStorage for the save.
+- **Tech stack:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound is plain Web Audio, without a library. The upright phone comes first. localStorage for the save.
 - **Three workstreams:**
   - Game (`game/`; T1 to T5 built, T6 to T11 to be planned. How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11)
   - Prototype (`Prototype/`, HTML; `Prototype/dark-filaments-t1-current-state.md` is canonical)

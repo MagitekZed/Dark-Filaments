@@ -22,7 +22,7 @@ You sit under `engineering-director`.
 - Doc/code disagreement: flag both values to the user, ask which to keep, *then* edit.
 
 **Game** ([game/](../../game/)):
-- React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound (Web Audio, Tone.js, Howler) is planned. The upright phone comes first.
+- React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound is plain Web Audio, without a library. The upright phone comes first.
 - What is where, the contracts, and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11.
 - The checks before a commit are in CLAUDE.md.
 
