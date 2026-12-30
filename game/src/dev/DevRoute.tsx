@@ -89,7 +89,8 @@ export function DevRoute() {
   const besideMenu = useStore((s) => s.menuCover.right);
   const underWay = useUnderWay();
   const [confirmReset, setConfirmReset] = useState(false);
-  // Changes with every Restart, for the tools that keep something of their own.
+  // Changes with every Restart, for the tools that keep something of their own. Each needs a key of its own
+  // name: two that are the same, and React leaves the first one on the screen for good.
   const [restarts, setRestarts] = useState(0);
 
   // These run whether or not the panel is open.
@@ -210,7 +211,7 @@ export function DevRoute() {
         )}
       </div>
       <ElapsedClock clock={clock} />
-      <RecordTool key={restarts} />
+      <RecordTool key={`record-${restarts}`} />
       <OwnedUpgrades />
 
       {/* ── Game flow ─────────────────────────────────────────────────── */}
@@ -248,7 +249,7 @@ export function DevRoute() {
       <LiveSpeed />
       <FastForward />
       <TierSkip />
-      <ParamOverrides key={restarts} />
+      <ParamOverrides key={`params-${restarts}`} />
 
       {/* ── Scene & inspection ────────────────────────────────────────── */}
       <p style={groupTitle}>Scene &amp; inspection</p>
