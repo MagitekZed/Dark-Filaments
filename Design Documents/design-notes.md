@@ -444,7 +444,7 @@ Each tier is finished completely (numbers, scene, transition, text) and played b
 3. T6, the high point — built, still to be tried on a real phone
 4. T7 to T10 planned on paper — [done](t7-to-t11-plan.md), with the owner's yes
 5. One thread between two voids, as a trial — done (2026-12-30). The owner found the concept solid; the transitions need more work when T8 is built ([plan](t7-to-t11-plan.md) §8)
-6. T6 is opened for normal play
+6. T6 is opened for normal play — done (2026-12-30)
 7. T7 with the first great loss, then T8, then T9
 8. T10 with the ending, the way back and the list of what was lost
 

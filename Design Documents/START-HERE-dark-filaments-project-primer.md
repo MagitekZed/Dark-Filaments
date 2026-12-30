@@ -21,7 +21,7 @@ A whole game takes about two weeks, with three short visits a day: about ten day
 | T3 | Dwarf Spheroidal | finished |
 | T4 | Galactic Arm | finished |
 | T5 | Galaxy | built |
-| **T6** | **Local Group, the high point** | planned in full, with the owner's yes; being built |
+| **T6** | **Local Group, the high point** | in the game; not yet on a real phone |
 | T7 | Local Supercluster; the first great loss, a bow of light in the Eridanus Reach | rough plan, with the owner's yes |
 | T8 | Cosmic Web; threads around vast voids, and the first ones snap | rough plan; one thread was tried, and the concept stands |
 | T9 | Filament, our own thread; the title of the game explains itself | rough plan |

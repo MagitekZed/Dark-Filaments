@@ -123,29 +123,30 @@ describe('dev jumps', () => {
     expect(playToTier(freshEngineState(0), 0)).toBeNull();
   });
 
-  describe('a tier that is not finished', () => {
+  // T7 is to come. Once it has cards and is not finished, the panel's switch makes the difference here again.
+  describe('the last finished tier', () => {
     const PANEL = { ...DEFAULT_PARAMS, unfinishedToo: true };
     const atItsGate = (tier: number) => ({ ...freshEngineState(0), currentTier: tier, consolidation: 40, consolidationThreshold: 40 });
 
-    it('is offered only while the dev panel allows it, and nowhere is one offered that does not exist', () => {
+    it('is the end: none is offered that does not exist, not by the dev panel either', () => {
       const offered = (params: Params) => [1, 2, 3, 4, 5, 6].map((tier) =>
         deriveSnapshot(atItsGate(tier), activeUpgradesFor(tier), params, 1, false, null, null, null, 0).consolidationReady);
-      expect(LAST_FINISHED_TIER).toBe(5);
-      expect(offered(DEFAULT_PARAMS)).toEqual([true, true, true, true, false, false]);
+      expect(LAST_FINISHED_TIER).toBe(6);
+      expect(offered(DEFAULT_PARAMS)).toEqual([true, true, true, true, true, false]);
       expect(offered(PANEL)).toEqual([true, true, true, true, true, false]);
     });
 
-    it('is not entered by auto-buy or a skip either, but one who is in it plays on', () => {
+    it('is entered by auto-buy and by a skip as well, and played on in', () => {
       const done = { ...inT5(LITTLE), mass: 1e14 };
       for (const u of activeUpgradesFor(5)) done.levels[u.name] = u.maxLevels;
       done.consolidation = done.consolidationThreshold;
       const autoBuy = (params: Params) => applyAutoStep(structuredClone(done), activeUpgradesFor(5), { ...params, autoBuyOn: true }).toTier;
-      expect([autoBuy(DEFAULT_PARAMS), autoBuy(PANEL)]).toEqual([undefined, 6]);
+      expect([autoBuy(DEFAULT_PARAMS), autoBuy(PANEL)]).toEqual([6, 6]);
 
       const skipped = (from: EngineState, params: Params) => applyTimeSkip(from, 600, PLAYER, lastOpenTier(params)).state;
-      expect([skipped(done, DEFAULT_PARAMS).currentTier, skipped(done, PANEL).currentTier]).toEqual([5, 6]);
+      expect([skipped(done, DEFAULT_PARAMS).currentTier, skipped(done, PANEL).currentTier]).toEqual([6, 6]);
       expect(skipped(done, DEFAULT_PARAMS).tickCount).toBe(done.tickCount + 600);
-      const inside = skipped(skipped(done, PANEL), DEFAULT_PARAMS);
+      const inside = skipped(skipped(done, DEFAULT_PARAMS), DEFAULT_PARAMS);
       expect(inside.currentTier).toBe(6);
       expect(inside.levels['Magellanic Clouds']).toBe(1);
     });

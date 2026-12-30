@@ -140,20 +140,24 @@ describe('what only the hand gives', () => {
   });
 });
 
-it('T5 ends without a tier-up, until the dev panel allows it', () => {
+it('T5 goes on to T6, and T6 ends without a tier-up, whatever the dev panel says, until there is a T7', () => {
   const state = inT6(MUCH6, 5);
   state.consolidation = state.consolidationThreshold;
   send({ type: 'INIT', state, params: DEFAULT_PARAMS, offlineSec: 0 });
-  send({ type: 'TIER_UP' });
-  vi.advanceTimersByTime(250);
-  expect([last().consolidationReady, last().currentTier]).toEqual([false, 5]);
-  send({ type: 'SET_PARAMS', patch: { unfinishedToo: true } });
   expect(last().consolidationReady).toBe(true);
   send({ type: 'TIER_UP' });
   expect([last().currentTier, last().recentTierUp]).toEqual([6, { fromTier: 5, toTier: 6 }]);
-  send({ type: 'SET_PARAMS', patch: { unfinishedToo: false } });
   send({ type: 'BUY', upgrade: 'Local Group Coupling' });
   expect([last().currentTier, last().levels['Local Group Coupling']]).toEqual([6, 1]);
+
+  const full = inT6(MUCH6, 6);
+  full.consolidation = full.consolidationThreshold;
+  for (const unfinishedToo of [false, true]) {
+    send({ type: 'INIT', state: structuredClone(full), params: { ...DEFAULT_PARAMS, unfinishedToo }, offlineSec: 0 });
+    send({ type: 'TIER_UP' });
+    vi.advanceTimersByTime(250);
+    expect([last().consolidationReady, last().currentTier]).toEqual([false, 6]);
+  }
 });
 
 it('every dev jump is answered, paused or not, also one that changes nothing', () => {

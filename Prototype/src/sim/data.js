@@ -260,8 +260,11 @@
       synergies: [],
       completionist: false,
       desc: "Every star has a velocity. Most of ours is the galaxy's, more than two hundred kilometers a second. Eighteen are our own." },
+    // It gives a little mass itself (2026-12-30). Whoever came back after a first night with much mass, bought only
+    // what fills the line and went on at once arrived in T3 with next to nothing coming in, and waited four days
+    // for the first card there. Now it is ten hours. For whoever buys everything T3 is two or three hours shorter.
     { name: "Open Cluster",       tier: 2, initCost: 950, costGrowth: 1.00, maxLevels: 1, consolidation: 1.0,
-      baseMps: 0,   addMps: 0.000, selfMps: 1.0,
+      baseMps: 0.5, addMps: 0.000, selfMps: 1.0,
       baseMpc: 0,   addMpc: 0.000, selfMpc: 1.0,
       baseAps: 0,   addAps: 0.000, selfAps: 1.0,
       allMps: 1.0,  allMpc: 1.0,   allAps: 1.0,

@@ -51,7 +51,7 @@ Values shown to 3 decimals to match the simulation spreadsheet. AC/sec fields (a
 | 5 | Brown Dwarf         | **37**    | 2.28  |  5 | 0.00 |  0.000     | **0.0741** | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | **Yes** |
 | 6 | Binary Partner      | **16**    | 1.00  |  1 | 0.60 |  0.000     |  0.000   | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
 | 7 | Peculiar Velocity   | **28**    | 1.00  |  1 | 0.90 |  0.000     |  0.000   | 1.000 | 0.000 |  0.000   | 0.000     | **1.400** | 1.000 | No |
-| 8 | **Open Cluster**    | **950**   | 1.00  |  1 | 1.00 |  0.000     |  0.000   | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
+| 8 | **Open Cluster**    | **950**   | 1.00  |  1 | 1.00 |  **0.500** |  0.000   | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
 | 9 | Moving Group        | **1000**  | 1.00  |  1 | 0.00 | **0.358**  |  0.000   | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | **1.300** | **Yes** |
 | 10 | **Wolf-Rayet Star** | **1750**  | **1.00**  | **3** | 0.00 |  0.000     |  0.000   | 1.000 | 0.000 | **0.025** | 0.000     | 1.000 | 1.000 | **Yes** |
 
@@ -62,6 +62,8 @@ Roche Lobe Overflow's `addAps` is `0.000667` (T2's only autoclicker — output v
 **Moving Group's 1000 M☉ cost is the Comp-vs-Thr gap lever (iter #14, 2026-05-13).** Pre-iter-14 MG=333 was bought as a ride-along during the OC-save mass climb, contributing minimally to Completion-vs-Threshold time delta. Post-iter-14 MG=1000 forces a discrete post-consolidation save block of ~69 seconds at bot-100cpm, raising the gap from +4.8% → +5.8%. MG's `baseMps` was lifted proportionally (0.119 → 0.358) to preserve the mass:income ratio — the larger cost is matched by a larger late-T2 passive income boost when MG is purchased. See structural-tension note below for why the gap can't grow further without redesign.
 
 **Open Cluster's 950 M☉ cost is load-bearing.** Pre-retune OC was 46 (rough 1% of T2 total throughput). Post-retune OC=950 is now the dominant gate save — the player must accumulate ~950 M☉ before they can transition out of T2. This save is too long for a single 60-min hyper-onboard session at engagement 0.25 + 60 cpm to clear, mechanically enforcing the "the universe is patient" load-bearing rule at T2's structural footprint.
+
+**Open Cluster gives 0.5 mass a second (2026-12-30).** Before, it gave nothing, and neither do the two other cards that fill T2's line. Whoever bought only these three after a first night away arrived in T3 with about 0.1 a second and waited 95 hours for its first card; now 10. Calendar of the four engaged buyers in T3, median of 100: 28.3, 34.2, 31.7 and 29.8 hours (before: 30.8, 36.5, 32.6 and 30.7).
 
 **Consolidation math:** Binary Partner (+0.6) + Peculiar Velocity (+0.9) + Open Cluster (+1.0) = 2.5 — matches engine `consolidationThreshold × consolidationGrowth^1`.
 

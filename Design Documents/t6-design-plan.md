@@ -371,7 +371,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 ## 11. Build order
 
 1. **The two moves first, as a trial** the owner can start from the dev panel, like the flight to the black hole. They are the hardest part and decide the tier.
-2. **The cards and numbers in both engines,** with their checks and T5's three numbers, because the scene reads their levels. *Consolidate* in T5 stays closed until step 7 is done, or the game would let players into an unfinished tier.
+2. **The cards and numbers in both engines,** with their checks and T5's three numbers, because the scene reads their levels. *Consolidate* in T5 stayed closed until the owner opened T6 on 2026-12-30.
 3. **The scene** with every card and every level, wide and phone, measured against T4.
 4. **A test on a real phone,** an iPhone too, before anything is built on top.
 5. The tap.

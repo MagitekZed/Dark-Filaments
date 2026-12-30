@@ -7,8 +7,8 @@
 // Going on from here keeps this universe. Going back starts a new one, so those
 // buttons ask first.
 //
-// Normal play ends with the last finished tier. The switch lets that tier's own Consolidate
-// appear, to watch the tier-up into the one being built. The jumps go there without it.
+// Normal play ends with the last finished tier. While a tier after it is being built, a switch lets
+// that tier's own Consolidate appear, to watch the tier-up into it. The jumps go there without it.
 //
 // Not in the normal build, as all of dev/ (App.tsx).
 
@@ -22,6 +22,7 @@ import { section, sectionTitle, row, note } from './devStyles';
 
 // Tiers that can be played: the ones with upgrades.
 const PLAYABLE = [...new Set(UPGRADES.map((u) => u.tier))].sort((a, b) => a - b);
+const IS_ONE_BEING_BUILT = PLAYABLE[PLAYABLE.length - 1] > LAST_FINISHED_TIER;
 
 export function TierSkip() {
   const currentTier = useStore(selectTier);
@@ -70,7 +71,7 @@ export function TierSkip() {
         </Button>
         {jumping === 'jump' && <span style={note}>playing…</span>}
       </div>
-      <div style={{ ...row, marginTop: 6 }}>
+      {IS_ONE_BEING_BUILT && <div style={{ ...row, marginTop: 6 }}>
         <Button
           active={letOn}
           title="off, as in normal play: a full line, and no button"
@@ -81,12 +82,12 @@ export function TierSkip() {
         >
           Consolidate at the end of T{LAST_FINISHED_TIER}: {letOn ? 'on' : 'off'}
         </Button>
-      </div>
+      </div>}
       <p style={note}>
         Plays the real game through in one go (60 taps a minute, buying everything),
         so you arrive with what a player would have. Finish this tier stops at the
-        Consolidate button, for watching the tier-up. T{LAST_FINISHED_TIER} has one only with the
-        switch on. T5 takes about 17 seconds, T6 up to a minute or more. Going back starts a new
+        Consolidate button, for watching the tier-up. T{LAST_FINISHED_TIER} has {IS_ONE_BEING_BUILT ? 'one only with the switch on' : 'none yet'}.
+        T5 takes about 17 seconds, T6 up to a minute or more. Going back starts a new
         universe.
       </p>
     </div>

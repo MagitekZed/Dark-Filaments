@@ -60,6 +60,34 @@ describe('a player who buys whatever is lit', () => {
   });
 });
 
+// Whoever comes back with much mass can buy just the cards that fill the line and go on at once. What pulls by itself
+// is then what the tiers before have left, and until 2026-12-30 that was so little after T2 that the first card of T3
+// was four days away.
+describe('a player who buys what fills the line first, and goes on as soon as it is full', () => {
+  it.each([[10], [20], [60]])('always has something to buy within a day, after a first visit of %i minutes', (minutes) => {
+    const s = freshEngineState(0);
+    let t = 0, entered = 0, bought = true, longest = 0;
+    for (let day = 0; day < 40 * 4 && s.currentTier < 6; day++) {
+      for (let i = 0; i < (day ? HOUR / 4 : minutes * 60); i++, t++) {
+        const cards = activeUpgradesFor(s.currentTier);
+        applyTick(s, cards, P);
+        applyClick(s, cards, P, s.currentTier < 3 ? 1 : 0);
+        const names = deriveSnapshot(s, cards, P, 0, false, null, null, null, 0).affordable, lit = cards.filter((u) => names.includes(u.name));
+        if (lit.length) {
+          applyBuy(s, cards, (lit.filter((u) => u.consolidation > 0)[0] ?? PLAYERS['the cheapest'](lit, s)).name);
+          if (!bought) longest = Math.max(longest, t - entered);
+          bought = true;
+        }
+        if (s.currentTier < 6 && applyTierUp(s).ok) { entered = t; bought = false; }
+      }
+      applyTick(s, activeUpgradesFor(s.currentTier), P, 6 * HOUR);
+      t += 6 * HOUR;
+    }
+    expect(s.currentTier).toBe(6);
+    expect(longest / HOUR).toBeLessThan(24);
+  });
+});
+
 // T5 from the moment of arrival: a quarter of an hour every six, on until the progress line
 // is full and `stay` more hours are over. Nobody waits longer than a month.
 function playT5(arrival: Arrival, pick: Pick, { taps = 1, stay = 0 } = {}) {

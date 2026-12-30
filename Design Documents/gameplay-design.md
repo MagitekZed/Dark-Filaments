@@ -1,10 +1,10 @@
 # Dark Filaments — Gameplay Design
 
-> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game; T6 is not finished and closed for normal play. **T7 to T10** are planned in [a document of their own](t7-to-t11-plan.md); their numbers here (§3) are a draft.
+> The upgrades of all tiers, what they do and cost, and how long each tier should take. **T1 to T6** are as in the game. **T7 to T10** are planned in [a document of their own](t7-to-t11-plan.md); their numbers here (§3) are a draft.
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.19 · Last updated 2026-12-30**
+**Version 0.20 · Last updated 2026-12-30**
 
 ## Mass-unit lock (M☉)
 
@@ -35,7 +35,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on com
 
 ## Changelog
 
-- **0.19 (current)** — 2026-12-30: the mist and the groups as the owner played them in the trial: a first tap takes 20 percent and each later one less; nothing holds the end back (§5). How much mist a day of tapping leaves has to be worked out again (§8). Which near galaxies T10 does not show yet (§3).
+- **0.20 (current)** — 2026-12-30: T6 is open in normal play (§3, Tier 6). Open Cluster gives 0.5 mass a second, so that nobody arrives in T3 with nothing to buy for days (§3, Tier 2).
+- **0.19** — 2026-12-30: the mist and the groups as the owner played them in the trial: a first tap takes 20 percent and each later one less; nothing holds the end back (§5). How much mist a day of tapping leaves has to be worked out again (§8). Which near galaxies T10 does not show yet (§3).
 - **0.18** — 2026-12-30: the seventeen cards of T7 to T10 get 106 levels and draft prices (§3), and the hand gets more to do on the way down: mist, groups, a thread to hold (§5). No numbers of T1 to T6 changed.
 - **0.17** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
 - **0.16** — 2026-12-27: tapping is worth it in the later tiers. From T3 on the tap card of each tier also gives the hand a share of what comes by itself, and patient tapping makes the game a little shorter (§5). Whoever never taps feels nothing of it. The screen no longer names automatic taps (§2). §3, Tier 6: Triangulum and Tidal Streams come also if the crossing is not played any more, and when a line before Andromeda is not said. Andromeda waits for the line of the arrival, too.
@@ -269,7 +270,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 |---|---|---|---|---|---|---|---|
 | 6 | Binary Partner | One-shot | 0.6 | 16 | 1.00 | synergy: × Microlensing 1.5 flat | (kept from prior calibration) |
 | 7 | Peculiar Velocity | One-shot | 0.9 | 28 | 1.00 | `allMps: 1.40` | (kept from prior calibration) |
-| 8 | **Open Cluster** | **One-shot, T2→T3 transition gate** | 1.0 | **950** | 1.00 | none | **Massive bump from ÷135 baseline 46 → 950 to enforce the patient-universe rule.** OC is now the dominant gate save; saving for OC takes long enough that hyper-onboard 60-min single sessions cannot complete T2. The player must close the tab in T2 with progress made and return later. Reads structurally as: "an open cluster's gravitational consolidation is a multi-day act." |
+| 8 | **Open Cluster** | **One-shot, T2→T3 transition gate** | 1.0 | **950** | 1.00 | `baseMps: 0.5` (since 2026-12-30, before: none) | *Why it gives mass:* whoever came back after a first night with much mass, bought only the three cards that fill the line and went on at once arrived in T3 with about 0.1 a second, and its first card costs 25,000: 95 hours with nothing to buy (now 10, at worst 18). In every later tier the longest wait was half a day. For whoever buys everything T3 is two or three hours shorter; nobody else notices. The owner said yes to it. `free_spender.test.ts` watches over it. **Massive bump from ÷135 baseline 46 → 950 to enforce the patient-universe rule.** OC is now the dominant gate save; saving for OC takes long enough that hyper-onboard 60-min single sessions cannot complete T2. The player must close the tab in T2 with progress made and return later. Reads structurally as: "an open cluster's gravitational consolidation is a multi-day act." |
 | 9 | Moving Group | One-shot, **completionist** | 0.0 | **1000** | 1.00 | `baseMps: 0.358, allMpc: 1.30` | **Iter #14 (2026-05-13 pass #2): cost lifted 333 → 1000 (3×) with proportional baseMps lift 0.119 → 0.358** to make MG a discrete post-Consolidation save block (was a ride-along absorbed during the OC save). Lifts Comp-vs-Thr gap from +4.8% → +5.8%. Peak still anchored at BD-L5 (~1033 M☉). |
 | 10 | **Wolf-Rayet Star** | **Stackable, max-3, completionist** | 0.0 | **1750** | **1.00** | `addMpc: 0.025` | **Added 2026-05-13 (T2 retune pass #3 / iter #23 → iter #24 tune-down).** Third T2 completionist; buy-order slot: 10th, after Moving Group. Standalone — no synergies. Channel: addMpc (click-lift; chosen over passive to avoid redundancy with MG's allMps+allMpc compound). Cost growth flat (1.00) — most peak-efficient shape per Comp-peak. **Iter #24 (PM 2026-05-13)**: initCost reduced 4500 → 1750 under the CD-2/NEW-1 reframe (pre-peak Comp-vs-Threshold gap is informational, not load-bearing). Reduction lands Comp peak at ~1750 M☉ (~1.84× the Pleiades-class named scale), within reasonable distance of the named scale while keeping Comp visibly distinct from Threshold's ~950 peak. |
 
@@ -628,7 +629,7 @@ Three visits a day of 15 minutes, 60 runs of each kind, median, hoarder / rusher
 
 `game/src/test/engine/t6.test.ts` holds this, `cards.test.ts` the list.
 
-**T5 is the end of normal play until T6 is finished:** a full line, silence and no button. `LAST_FINISHED_TIER` in `game/src/engine/data.ts` says so. The dev panel can jump to T6, and a switch beside the jumps lets T5's own Consolidate appear.
+**T6 is the end of normal play until T7 is finished** (open since 2026-12-30): a full line, silence and no button. `LAST_FINISHED_TIER` in `game/src/engine/data.ts` says so. While a tier after it is being built, the dev panel has a switch that lets T6's own Consolidate appear.
 
 ---
 

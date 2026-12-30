@@ -387,7 +387,7 @@
       }
     }
 
-    // Consolidation-only one-shots (e.g. T2's Open Cluster) carry no income effect
+    // Consolidation-only one-shots (as T2's Open Cluster was until 2026-12-30) carry no income effect
     // but do carry consolidation contribution that the transition gate requires.
     // Without a positive VPC the strategy will never rank them — they would
     // strand. The legacy v1.2.1 spreadsheet handled this with a tiny epsilon
