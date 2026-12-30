@@ -46,7 +46,7 @@ interface Row {
   /** Which breath it comes with, from 0. */
   breath: number;
 }
-interface Block {
+export interface Block {
   rows: Row[];
   /** The width it was given. */
   given: number;
@@ -63,7 +63,7 @@ const widestOf = (rows: readonly Row[]) => Math.max(...rows.map((r) => r.width))
 
 /** The rows a line breaks into, as the browser sets it in at most this width. A new breath begins
  *  a row, and if asked for every sentence. */
-function setIn(ruler: HTMLElement, text: string, widest: number, sentences = false): Block {
+export function setIn(ruler: HTMLElement, text: string, widest: number, sentences = false): Block {
   ruler.style.maxWidth = `${widest}px`;
   const rows: Row[] = [];
   let next = 0;
@@ -92,7 +92,7 @@ function setIn(ruler: HTMLElement, text: string, widest: number, sentences = fal
 
 /** Browsers even out the rows only of short texts. A long one is set narrower for as long as it needs
  *  no more rows, so that no word is left alone on the last. */
-function setEvenly(ruler: HTMLElement, text: string, widest: number): Block {
+export function setEvenly(ruler: HTMLElement, text: string, widest: number): Block {
   let best = setIn(ruler, text, widest);
   for (let width = widest - 6; width > 0.62 * widest && best.rows[best.rows.length - 1].width < 0.45 * best.width; width -= 6) {
     const next = setIn(ruler, text, width);

@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:trial": "tsc -b && vite build --mode trial",
+    "build:thread": "vite build --config vite.thread.config.ts --configLoader runner",
+    "serve:thread": "vite preview --config vite.thread.config.ts --configLoader runner",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",

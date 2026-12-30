@@ -1,0 +1,260 @@
+// picture/path.ts — how a light goes from the mist into the web, and what becomes of it when the thread snaps, for all that
+// is drawn (gas.ts, galaxies.ts, lines.ts, runners.ts).
+//
+// Between its four places a light goes along a smooth curve. How far it has come is not the same everywhere: every purchase
+// draws hardest on what lies around its own knot. While matter streams, each light goes the last bit of its way again and
+// again, coming up out of the dark and leaving into it, each at its own time.
+
+import * as THREE from 'three';
+import { TAPS, type Show } from '../scene';
+import web from './web.json';
+import { BOX, DIMS, FIRST_LEFT, GAPS, knot, KNOTS, SHAPLEY } from './web';
+
+/** All that is drawn shares them. */
+export const shared = {
+  uTime: { value: 0 }, uPull: { value: 0 }, uStreams: { value: 1 }, uWarning: { value: 0 }, uShapley: { value: 1 }, uFront: { value: -1 },
+  uMist: { value: 1 }, uThread: { value: 1 }, uSwarm: { value: 1 }, uStill: { value: 0 },
+  uKnots: { value: KNOTS.map(({ at, reach }) => new THREE.Vector4(at.x, at.y, at.z, reach)) },
+  /** So much of its light has each that falls into a knot: gravity brings more together there than the eye bears. */
+  uEach: { value: KNOTS.map(() => 1) },
+  /** What was touched: where, and how much it shines of it. */
+  uTouched: { value: Array.from({ length: TAPS.most }, () => new THREE.Vector4()) }, uAround: { value: Array.from({ length: TAPS.most }, () => 1) }, uTaps: { value: 0 },
+};
+/** @param inKnots how many lights fall into each */
+export function balance(inKnots: readonly number[]): void {
+  shared.uEach.value = inKnots.map((many, i) => Math.min(i > 2 && i < 5 ? 2 : 1, ([1500, 900, 600, 1000, 1000][i] ?? 160) / Math.max(1, many)));
+}
+
+// ── how far it has fallen ───────────────────────────────────────────────────
+
+/** Where each purchase draws, how hard and how far around. A knot draws what is to become itself nearly all of the way at its own
+ *  purchase, and what lies farther off a little. The fifth is all the gas between them, the last one empties the void beside us. */
+const DRAWS: ReadonlyArray<{ at: THREE.Vector3; pulls: ReadonlyArray<readonly [hard: number, far: readonly [number, number, number]]>; all: number }> = [
+  { at: SHAPLEY.at, pulls: [[1.4, [9, 9, 9]], [18, [6, 6, 6]]], all: 0.45 },
+  { at: knot('Coma Cluster').at, pulls: [[1.4, [8, 8, 8]], [18, [4.6, 4.6, 4.6]]], all: 0.45 },
+  { at: knot('Perseus Cluster').at, pulls: [[1.4, [8, 8, 8]], [18, [4.6, 4.6, 4.6]]], all: 0.45 },
+  { at: knot('Centaurus Cluster').at, pulls: [[1.4, [7, 7, 7]], [18, [4, 4, 4]]], all: 0.45 },
+  { at: new THREE.Vector3(1.5, 2, -3), pulls: [[1.4, [14, 14, 14]]], all: 0.45 },
+  { at: new THREE.Vector3(-2.6, 5.5, 0), pulls: [[12, [5.2, 7.2, 16]]], all: 0.3 },
+];
+/** 0 to 1: how far matter that began here has fallen once so much has been bought. The shaders have the same below. */
+export function fallen(q: THREE.Vector3, pull: number): number {
+  let had = 0, all = 0;
+  DRAWS.forEach((draw, i) => {
+    const w = draw.pulls.reduce((sum, [hard, [x, y, z]]) => sum + hard * Math.exp(-(((q.x - draw.at.x) / x) ** 2 + ((q.y - draw.at.y) / y) ** 2 + ((q.z - draw.at.z) / z) ** 2)), draw.all);
+    all += w;
+    had += w * Math.min(1, Math.max(0, pull - i));
+  });
+  return had / all;
+}
+const f = (x: number) => x.toFixed(4), v3 = (all: readonly number[]) => `vec3(${all.map(f).join(', ')})`;
+const FALLEN = /* glsl */ `
+float fallen(vec3 q, float pull) {
+  float had = 0.0, all = 0.0, w;
+  vec3 d;
+${DRAWS.map(({ at, pulls, all }, i) => `  d = q - ${v3(at.toArray())}; d *= d; w = ${f(all)}${pulls.map(([hard, far]) => ` + ${f(hard)} * exp(-dot(d, ${v3(far.map((r) => 1 / r ** 2))}))`).join('')}; all += w; had += w * clamp(pull - ${f(i)}, 0.0, 1.0);`).join('\n')}
+  return had / all;
+}`;
+
+// ── the dark ────────────────────────────────────────────────────────────────
+
+/** Between the two gaps, 0 to 1: the first lights that are left of the thread. They go out as the dark sets out, and with them all
+ *  that hangs beside the gap before them. */
+const BEGINS = (FIRST_LEFT - GAPS.upper.at) / (GAPS.lower.at - GAPS.upper.at);
+/** What goes before its place's turn (gas) goes so much sooner; and so far the dark has to come for the very last light. */
+const SOONER = 0.09, ENDS = 1.05;
+/** How far the dark has come between the two gaps. It does not come evenly: it waits, and then it runs. */
+export function front(dark: number): number {
+  const { sin, cos, PI } = Math, d = dark + (0.55 * sin(6 * PI * dark)) / (6 * PI) + (0.38 * (cos(1) - cos(14 * PI * dark + 1))) / (14 * PI);
+  return dark <= 0 ? -1 : BEGINS - SOONER + (ENDS - BEGINS + SOONER) * d;
+}
+
+/** What hangs on Shapley and is not of our thread: the ends of its other threads. The nearest go out with it, the others draw back
+ *  as the dark goes by. All around it for the eye, which looks along z. */
+const HANGS = { flat: 0.4, atOnce: [1.6, 2.8], draws: [4.6, 7], late: 0.11, uneven: 0.25 } as const;
+const smooth = (from: number, to: number, x: number) => THREE.MathUtils.smoothstep(x, from, to);
+/** How much is left there of it, as in others() below. */
+export function hanging(at: THREE.Vector3, shapley: number, front: number): number {
+  const far = Math.hypot(at.x - SHAPLEY.at.x, at.y - SHAPLEY.at.y, HANGS.flat * (at.z - SHAPLEY.at.z));
+  return (shapley || smooth(...HANGS.atOnce, far)) * (1 - (1 - smooth(...HANGS.draws, far)) * smooth(0, 0.05, front - BEGINS - HANGS.late * (far - 2) - HANGS.uneven / 2));
+}
+
+export function tellPath(show: Show): void {
+  const { uTime, uPull, uStreams, uWarning, uShapley, uFront, uMist, uThread, uSwarm, uStill, uTouched, uAround, uTaps } = shared;
+  uTime.value = show.less ? 0 : show.time;
+  uPull.value = show.pull;
+  uStreams.value = show.less ? 0 : show.streams;
+  uWarning.value = show.warning;
+  uShapley.value = show.shapley;
+  uFront.value = front(show.dark);
+  uMist.value = show.mist;
+  uThread.value = show.thread;
+  uSwarm.value = show.less ? 0 : 1;
+  uStill.value = show.less ? 1 : 0;
+  const touched = show.taps.filter(({ what, dark }) => what !== 'void' && !dark);
+  uTaps.value = touched.length;
+  uTouched.value.forEach((place, i) => {
+    const tap = touched[i];
+    if (!tap) return;
+    place.set(tap.at.x, tap.at.y, tap.at.z, Math.min(1, tap.age / 0.12) * Math.exp(-Math.max(0, tap.age - 0.12) / 0.9));
+    uAround.value[i] = tap.what === 'knot' ? KNOTS.find((k) => k.name === tap.name)!.reach * 0.9 : 1.1;
+  });
+}
+
+const dims = (which: keyof typeof DIMS, x: string, much = '1.0'): string => {
+  const { from, to, by } = DIMS[which];
+  return `(1.0 - ${f(by)} * ${much} * soft((${x} - ${f(from)}) / ${f(to - from)}))`;
+};
+
+/** What has become of the light at a place. */
+export const FATE = /* glsl */ `
+uniform float uTime, uPull, uStreams, uWarning, uShapley, uFront, uMist, uThread, uSwarm, uStill;
+uniform vec4 uKnots[${KNOTS.length}];
+uniform float uEach[${KNOTS.length}], uAround[${TAPS.most}];
+uniform vec4 uTouched[${TAPS.most}];
+uniform int uTaps;
+
+const float UPPER = ${f(GAPS.upper.at)}, LOWER = ${f(GAPS.lower.at)}, BEGINS = ${f(BEGINS)};
+${FALLEN}
+
+/** The dark goes by: of what lies at s along our thread. later: so much after the others it goes. */
+float passed(float s, float later) { return 1.0 - smoothstep(0.0, 0.03, uFront - max(BEGINS, (s - UPPER) / (LOWER - UPPER)) - later); }
+
+/** Of our thread: two gaps open in it, and what lies between them pales. What hangs on Shapley goes with it. */
+float ours(float s, float pale) {
+  float gap = min(abs(s - UPPER) - ${GAPS.upper.half.toFixed(3)}, abs(s - LOWER) - ${GAPS.lower.half.toFixed(3)});
+  float light = mix(1.0, smoothstep(0.0, 0.03, gap), uWarning);
+  light *= mix(1.0, pale, uWarning * smoothstep(UPPER - 0.06, UPPER, s) * (1.0 - smoothstep(LOWER, LOWER + 0.03, s)));
+  return light * (s < UPPER ? uShapley : 1.0);
+}
+float pales(float s, float of) { return of * uWarning * smoothstep(UPPER - 0.06, UPPER, s) * (1.0 - smoothstep(LOWER, LOWER + 0.03, s)); }
+/** As it pales its gas loses its gold. */
+vec3 paler(vec3 color, float s, float of) { return mix(color, vec3(dot(color, vec3(0.4, 0.5, 0.1))) * vec3(0.95, 0.98, 1.06), 0.4 * pales(s, of)); }
+/** Its galaxies do not: old stars only ever get redder. */
+vec3 older(vec3 color, float s, float of) { return mix(color, dot(color, vec3(0.4, 0.5, 0.1)) * vec3(1.5, 0.78, 0.34), 0.5 * pales(s, of)); }
+
+float soft(float t) { t = clamp(t, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+
+/** Of all that is not ours. chance: some of it goes sooner than the rest. */
+float others(vec3 at, float fell, float chance) {
+  // As hanging() has it.
+  float far = length((at - uKnots[0].xyz) * vec3(1.0, 1.0, ${f(HANGS.flat)})), light = mix(smoothstep(${HANGS.atOnce.map(f).join(', ')}, far), 1.0, uShapley);
+  light *= 1.0 - (1.0 - smoothstep(${HANGS.draws.map(f).join(', ')}, far)) * smoothstep(0.0, 0.05, uFront - BEGINS - ${f(HANGS.late)} * (far - 2.0) - ${f(HANGS.uneven)} * chance);
+  // What is bright right behind Shapley or right before it would seem to be left of it.
+  vec3 sight = normalize(uKnots[0].xyz - cameraPosition), off = at - cameraPosition;
+  float deep = dot(off, sight), beside = 46.0 * length(off - deep * sight) / max(1.0, deep);
+  if (at.z < -9.0 || at.z > 1.0) light *= mix(1.0, smoothstep(2.0, 5.0, beside), 0.92 * smoothstep(0.3, 0.9, fell));
+  // We are one point, with little around us. And the web goes on, but the eye is to stay on our thread.
+  return light * ${dims('us', 'distance(at, uKnots[2].xyz)', 'fell')} * ${dims('below', 'at.y', 'fell')} * ${dims('left', 'at.x', 'fell')} * ${dims('right', 'at.x', 'fell')};
+}
+
+/** Far away it is fainter, and nothing hangs right before the eye. */
+float depthOf(vec3 at) { return ${dims('behind', 'at.z')} * smoothstep(-40.0, -30.0, at.z) * ${dims('before', 'at.z')}; }
+
+/** What a tap has touched shines a little. Quick taps do not add up: they only keep it so. */
+float touched(vec3 at) {
+  float more = 0.0;
+  for (int i = 0; i < uTaps; i++) {
+    vec3 off = (at - uTouched[i].xyz) / uAround[i];
+    more = max(more, uTouched[i].w * exp(-dot(off, off)));
+  }
+  return 1.0 + 1.3 * more;
+}`;
+
+/** The small swarms around the great one of Shapley: it is a crowd and not a ball. Where, how large, and which part of all. */
+const CROWD = [[-1.05, 1.15, 0.5, 0.36, 0.09], [1.45, 0.45, -0.6, 0.48, 0.16], [0.95, -1.5, 0.3, 0.24, 0.05], [-1.8, -0.35, -0.5, 0.2, 0.035], [0.55, 2.3, -0.4, 0.18, 0.03]] as const;
+
+export const PATH = /* glsl */ `
+attribute vec4 aA, aB, aC, aD, aWhat, aMore;
+${FATE}
+const float FIRST = 0.06, B = ${web.times[0].toFixed(4)}, C = ${web.times[1].toFixed(4)};
+
+vec3 inBox(vec3 p) { return p * ${BOX.span.toFixed(1)} + ${BOX.from.toFixed(1)}; }
+
+/** of: how much it belongs to our thread, once it has come there. */
+struct Light { vec3 at; float dense, light, fell, inKnot, moves, around, of; };
+
+/** Where a light is right now, how dense (as a power of ten) it is there, and how much of its light there is. */
+Light now() {
+  vec3 a = inBox(aA.xyz), b = inBox(aB.xyz), c = inBox(aC.xyz), d = inBox(aD.xyz);
+  // With less movement nothing flies: each goes out here and comes up there, at a time of its own.
+  float pull = uPull, seen = 1.0;
+  if (uStill > 0.5) {
+    float off = fract(uPull) - 0.1 - 0.8 * fract(aMore.z * 13.0 + aWhat.z);
+    pull = floor(uPull) + step(0.0, off);
+    seen = smoothstep(0.0, 0.1, abs(off));
+  }
+  float fell = fallen(a, pull), t = mix(FIRST, 1.0, pow(fell, 0.8));
+  // The last bit of the way, again and again.
+  float turn = fract(uTime / mix(13.0, 21.0, aMore.x) + aMore.y), back = 0.16 * uStreams * (1.0 - turn);
+  float shown = mix(1.0, 1.35 * smoothstep(0.0, 0.3, turn) * (1.0 - smoothstep(0.72, 1.0, turn)), min(1.0, uStreams * 1.5));
+  t *= 1.0 - back;
+
+  vec3 ab = (b - a) / B, bc = (c - b) / (C - B), cd = (d - c) / (1.0 - C), mb = 0.5 * (ab + bc), mc = 0.5 * (bc + cd);
+  vec3 p0, p1, m0, m1;
+  float len, u, d0, d1;
+  float db = aB.w * 5.5 - 1.5, dc = aC.w * 5.5 - 1.5, dd = aD.w * 5.5 - 1.5;
+  if (t < B) { p0 = a; p1 = b; m0 = 1.5 * ab - 0.5 * mb; m1 = mb; len = B; u = t / B; d0 = 0.0; d1 = db * u * u * u; }
+  else if (t < C) { p0 = b; p1 = c; m0 = mb; m1 = mc; len = C - B; u = (t - B) / len; d0 = db; d1 = dc; }
+  else { p0 = c; p1 = d; m0 = mc; m1 = 1.5 * cd - 0.5 * mc; len = 1.0 - C; u = (t - C) / len; d0 = dc; d1 = dd; }
+  float u2 = u * u, u3 = u2 * u;
+  vec3 at = (2.0 * u3 - 3.0 * u2 + 1.0) * p0 + (u3 - 2.0 * u2 + u) * len * m0 + (3.0 * u2 - 2.0 * u3) * p1 + (u3 - u2) * len * m1;
+
+  // In a knot they swarm: each goes round its middle, on a way of its own, some far out and most close by.
+  int k = int(aWhat.w * 255.0 + 0.5);
+  bool goes = k > 127;
+  k = (goes ? k - 128 : k) - 1;
+  float inKnot = 0.0, each = 1.0, around = 1.0;
+  if (k >= 0) {
+    vec4 knot = uKnots[k];
+    float size = 1.0;
+    vec3 axis = normalize(aMore.xyz - 0.5 + 1e-3), side = normalize(cross(axis, vec3(aWhat.z - 0.5, 0.31, aMore.y - 0.4))), middle = vec3(0.0);
+    float far = 0.03 + 1.25 * pow(fract(aWhat.z * 7.0 + aMore.x * 3.0), 2.1), r = knot.w * far * 1.15;
+    inKnot = smoothstep(0.45, 1.0, t) * aMore.w;
+    #ifdef GAS
+    r *= k == 0 ? 0.26 : 0.4;
+    #endif
+    if (k == 2) r *= 0.4;
+    if (k == 0) {
+      float which = fract(aWhat.z * 37.0 + aMore.y * 11.0);
+      ${CROWD.map(([x, y, z, size, share], i) => `${i ? 'else ' : ''}if ((which -= ${share.toFixed(2)}) < 0.0) { middle = vec3(${[x, y, z].map((n) => n.toFixed(2)).join(', ')}); size = ${size.toFixed(2)}; }`).join('\n      ')}
+      r *= size;
+    }
+    float turned = 6.28 * fract(aMore.z * 5.0 + aWhat.z) + uSwarm * uTime * 0.13 / (0.3 + r);
+    vec3 off = r * (side * cos(turned) + cross(axis, side) * sin(turned)), along = normalize(vec3(0.35, 0.8, -0.5) + 0.8 * sin(float(k) * vec3(1.0, 2.3, 3.1)));
+    if (k == 2) at = mix(at, knot.xyz, 0.7 * inKnot);
+    if (k == 3 || k == 4) at = mix(at, knot.xyz, 0.85 * inKnot);
+    at += (off * 0.85 + along * dot(off, along) * 0.45 + middle) * inKnot;
+    around = knot.w * size;
+    each = mix(1.0, uEach[k], inKnot);
+    #ifdef GAS
+    // There is little gas in the small ones, or they would be balls of it.
+    if (size < 1.0) each *= 0.35 * size;
+    #endif
+  }
+
+  // Not all of it falls: what is left in the voids grows thinner with them, until nothing is seen of it.
+  float dense = mix(d0, d1, u), left = smoothstep(0.15, 0.9, dense);
+  float light = seen * each * aA.w * shown * mix(uMist, 1.0, smoothstep(0.0, 1.2, dense)) * mix(1.0, left, fell);
+
+  float s = aWhat.x, of = aWhat.y * smoothstep(0.35, 0.8, t), chance = 0.5 * aWhat.z + 0.5 * fract(sin(floor(s * 90.0) * 12.9898) * 43758.5453);
+  bool ofShapley = k == 0 && aMore.w > 0.02;
+  if (ofShapley) light *= mix(1.0, uShapley, smoothstep(0.0, 0.3, fell));
+  else {
+    light *= mix(others(at, fell, chance), uThread * ours(s, 0.45), of);
+    #ifdef GAS
+    if (goes) light *= passed(s, 0.1 * chance - ${f(SOONER)});
+    #else
+    if (goes) light *= passed(s, 0.12 * chance - 0.03);
+    #endif
+  }
+  light *= touched(at) * depthOf(at) * mix(mix(0.6, 0.42, fell), mix(1.15, 0.6, smoothstep(0.88, 0.97, s)), of);
+  if (k == 2) light *= mix(1.0, 2.2, inKnot);
+  #ifndef GAS
+  // Coma and Perseus are to be crowds of galaxies more than glows.
+  if (k == 3 || k == 4) light *= mix(1.0, 2.5, inKnot);
+  #endif
+  // On its way during a purchase.
+  float part = fract(pull), moves = 4.0 * part * (1.0 - part) * (1.0 - smoothstep(1.4, 2.4, dense));
+  return Light(at, dense, light, fell, inKnot, moves, around, of);
+}`;

@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Dark by itself: the stylesheet comes later, and the page would be white until then. -->
+<html lang="en" style="background: #000">
+  <head>
+    <meta charset="UTF-8" />
+    <title>One thread between two voids</title>
+    <meta name="claude:search" content="A trial scene for the idle game Dark Filaments: one long thread of galaxies between two great voids of space. One buys six upgrades that draw pale mist out of the voids, taps about, reads two lines, and sees the thread go dark. A black, slow, quiet 3D picture with music." />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@350;400;500&display=swap"
+    />
+    <style>
+      /* Only for whoever waits: most see it never. */
+      #loading { position: fixed; inset: 46% 24px auto; margin: 0; text-align: center; font: 400 11pt/1.4 Inter, system-ui, sans-serif; color: rgba(255, 255, 255, 0.6); animation: thread-waits 900ms ease-out 1200ms backwards; }
+      @keyframes thread-waits { from { opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <p id="loading">Loading</p>
+    <script type="module" src="../src/trial/main.tsx"></script>
+  </body>
+</html>

@@ -22,7 +22,7 @@ const engineForbiddenPatterns = [
 ]
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-trial', 'playwright-report', 'test-results', '.vite']),
+  globalIgnores(['dist', 'dist-trial', 'dist-thread', 'playwright-report', 'test-results', '.vite']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -61,7 +61,7 @@ export default defineConfig([
   // component lookup, so react-refresh/only-export-components and
   // static-components are relaxed for this layer too.
   {
-    files: ['src/scene/**/*.{ts,tsx}'],
+    files: ['src/scene/**/*.{ts,tsx}', 'src/trial/**/*.{ts,tsx}'],
     rules: {
       'react-hooks/purity': 'off',
       'react-hooks/immutability': 'off',
