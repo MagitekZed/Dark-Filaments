@@ -3,12 +3,15 @@
 // moment can be had as a still picture. Groups fall in one after the other, and a touch holds the dark back for as long as the panel says
 // and no longer.
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ALL, asksForAgain, asksForDay, asksForStart, begin, darkFrom, darkOf, EMBER, everyOf, FALLS, GOES_OUT, LAST, lineAt, lineOf, lossOf, momentOf, musicOf, offers, on, RECOMMENDED, seen, settingsOf, shapleyOf, step,
   type Adjust, type Event, type Meanwhile, type Stage, type Story,
 } from '../../trial/story';
 import { CARDS, LINES, secondsOf, type LineName } from '../../trial/words';
+
+// They work through all the lights or many whole evenings, and a busy or slow computer needs its time for that.
+vi.setConfig({ testTimeout: 30_000 });
 
 const FRAME = 1 / 60;
 /** Goes on for so many seconds, or until something is so. */

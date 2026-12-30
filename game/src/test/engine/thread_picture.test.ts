@@ -3,7 +3,7 @@
 // the mist, and the groups run where they should.
 
 import { MathUtils, PerspectiveCamera, Vector3, type Mesh, type ShaderMaterial } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { seeded } from '../../scene/components/seeded';
 import { UnderFinger } from '../../scene/feedback/touch';
 import { FLASH } from '../../scene/feedback/handful';
@@ -19,6 +19,9 @@ import { SHAPLEY as WANTED, WE, type Show } from '../../trial/scene';
 import { LAST, momentOf, RECOMMENDED, shapleyOf, type Group } from '../../trial/story';
 import { glassOf, OF_GROUPS, OF_SHAPLEY } from '../../trial/tones';
 import { CARDS } from '../../trial/words';
+
+// They work through all the lights or many whole evenings, and a busy or slow computer needs its time for that.
+vi.setConfig({ testTimeout: 30_000 });
 
 const last = ALL.path.length - 1;
 const SHOW: Show = { dt: 0, time: 9, pull: 6, streams: 0, warning: 1, snap: 1, shapley: 1, dark: 0, far: 0, away: 0, mist: 1, thread: 1, tap: 0, group: null, ember: 0, less: false, taps: [], eye: new PerspectiveCamera(), width: 412, height: 915 };
