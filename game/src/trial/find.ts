@@ -38,15 +38,17 @@ const DRAWN = 260;
 export function find({ knots, threads }: Web, under: UnderFinger<never>, dark: Dark, shines: Shines, middle = new Vector3()): Touched {
   const seen = knots.filter(({ name, at }) => shines(name, at)).map((knot) => ({ knot, ...under.see(knot.at) }));
   const on = seen.filter(({ knot, away, unit }) => away - Math.max(12, knot.reach * unit) <= under.slack);
-  if (on.length) {
-    const { knot } = least(on, ({ away }) => away);
-    return { what: 'knot', name: knot.name, at: knot.at.clone(), way: [], dark: dark(knot.name) };
-  }
   const places = threads.flatMap((thread) => thread.path.map((at, i) => ({ thread, at, i, ...under.see(at) }))).filter(({ thread, at }) => shines(thread.name, at));
   const nearest = (some: typeof places) => (some.length ? least(some, ({ away }) => away) : null), near = nearest(places);
-  if (near && near.away <= under.slack + BESIDE + near.thread.wide * near.unit) {
-    const { path, name } = near.thread, isDark = dark(name, near.i), back = isDark || near.i < path.length / 2;
-    return { what: 'thread', name, at: near.at.clone(), way: back ? path.slice(0, near.i + 1).reverse() : path.slice(near.i), dark: isDark };
+  const beside = near && near.away <= under.slack + BESIDE + near.thread.wide * near.unit ? { ...near, isDark: dark(near.thread.name, near.i) } : null;
+  if (on.length) {
+    const { knot } = least(on, ({ away }) => away), isDark = dark(knot.name);
+    // One that has gone out leaves the finger to a thread that still shines there.
+    if (!isDark || !beside || beside.isDark) return { what: 'knot', name: knot.name, at: knot.at.clone(), way: [], dark: isDark };
+  }
+  if (beside) {
+    const { thread: { path, name }, at, i, isDark } = beside, back = isDark || i < path.length / 2;
+    return { what: 'thread', name, at: at.clone(), way: back ? path.slice(0, i + 1).reverse() : path.slice(i), dark: isDark };
   }
   const goal = nearest(places.filter(({ thread, i }) => !dark(thread.name, i)));
   return { what: 'void', name: 'void', at: under.ray.closestPointToPoint(middle, new Vector3()), way: goal && goal.away < DRAWN ? [goal.at] : [] };

@@ -8,17 +8,19 @@ import { useStore } from '../store';
 import { tellStylesheets } from '../ui/lessMovement';
 import { adjust, asksForLess, isStill, tell, useTrial } from './run';
 import { setSound } from './sound';
-import { RECOMMENDED, type Adjust, type Event } from './story';
+import { darkFrom, GOES_OUT, RECOMMENDED, type Adjust, type Event } from './story';
 
 const SECONDS = (n: number) => `${n} s`, SHARE = (n: number) => `${Math.round(100 * n)} %`;
-const SLIDERS: ReadonlyArray<{ of: keyof Adjust; name: string; from: number; to: number; step: number; shown: (n: number) => string }> = [
+/** The wait is shown as long as it truly is: the dark never sets out before Shapley has gone. */
+const SLIDERS: ReadonlyArray<{ of: keyof Adjust; name: string; from: number; to: number; step: number; shown: (n: number, now: Adjust) => string }> = [
   { of: 'warning', name: 'The warning lasts', from: 4, to: 60, step: 1, shown: SECONDS },
-  { of: 'waits', name: 'From Shapley going out to the dark', from: 0, to: 10, step: 0.5, shown: SECONDS },
+  { of: 'shapley', name: 'Shapley takes', from: 0.5, to: 12, step: 0.5, shown: SECONDS },
+  { of: 'waits', name: 'Shapley begins to go, the dark follows after', from: 0, to: 10, step: 0.5, shown: (_, now) => SECONDS(darkFrom(now) - GOES_OUT) },
   { of: 'takes', name: 'The dark takes', from: 1, to: 30, step: 0.5, shown: SECONDS },
   { of: 'mist', name: 'Mist at the start', from: 0, to: 2, step: 0.05, shown: SHARE },
   { of: 'thread', name: 'Light of the thread', from: 0.3, to: 2, step: 0.05, shown: SHARE },
 ];
-const lineFor = ({ warning, waits, takes, mist, thread }: Adjust) => `Thread: warning ${warning}, wait ${waits}, dark ${takes}, mist ${Math.round(100 * mist)}, light ${Math.round(100 * thread)}`;
+const lineFor = ({ warning, waits, shapley, takes, mist, thread }: Adjust) => `Thread: warning ${warning}, wait ${waits}, shapley ${shapley}, dark ${takes}, mist ${Math.round(100 * mist)}, light ${Math.round(100 * thread)}`;
 
 /** Where the page may not use the clipboard the older way sometimes works, and the line can be selected by hand. */
 async function copied(line: string, shown: HTMLElement): Promise<boolean> {
@@ -98,7 +100,7 @@ function Panel({ close }: { close: () => void }) {
         {SLIDERS.map(({ of, name, from, to, step, shown }) => (
           <div key={of} className={held === of ? 'thread-this' : ''} onPointerDown={() => setHeld(of)}>
             <Slider
-              name={name} shown={shown(now[of])} value={now[of]} from={from} to={to} step={step} disabled={false}
+              name={name} shown={shown(now[of], now)} value={now[of]} from={from} to={to} step={step} disabled={false}
               usual={now[of] === RECOMMENDED[of]} onChange={(value) => { adjust({ [of]: value }); setCopy('Copy'); }}
             />
           </div>

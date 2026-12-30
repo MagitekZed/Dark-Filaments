@@ -2,9 +2,12 @@
 // said. The motes fly as those of T5 and T6 do (scene/feedback/handful.ts, throws.ts).
 //
 //   knot     they fall into it from around the finger
-//   thread   they run along it to the next knot. If it is dark they go out on the way
+//   thread   they run along it to the next knot. If it is dark, or leads to Shapley and that goes, they go out on the way
 //   void     while matter still streams, some of the mist goes to the nearest thread. After that a small light stands there
 //            for a while, and nothing comes
+//
+// While Shapley goes, a tap on it or on what hangs there of a thread leaves only the light: a mote is larger and brighter than
+// the last embers.
 
 import * as THREE from 'three';
 import { Bucket, Handful, handOf, standing, type Sent } from '../scene/feedback/handful';
@@ -20,8 +23,10 @@ import { flows, type Show, type Touched } from './scene';
 const HANDFUL = 8, REFILL = 14;
 const SLOTS = 120, FULLY_LIT = { flying: 26, stars: 8 };
 const LOOK = { size: [0.045, 0.085], trail: 0.14, most: 6 } as const;
-/** Where on their way along a thread they have reached it; and how far they come if it is dark. */
+/** Where on their way along a thread they have reached it; and how far they come if they do not arrive. */
 const JOINS = 0.12, GOES_OUT = [0.2, 0.42] as const;
+/** What hangs on Shapley and goes with it is no farther from it than this, in units. */
+const HANGS = 5.2;
 /** The light a tap leaves in an empty void, and its seconds. */
 const LEFT = { size: 0.075, seconds: 3.4, tint: [0.62, 0.78, 1.1] } as const;
 /** With less movement: after how many seconds a star comes up. */
@@ -41,15 +46,16 @@ export class Hands {
   readonly drawn = createHandfulMesh(this.motes, { uHalfH: this.half, uDensity: this.density });
 
   touch(touched: Touched, under: UnderFinger<never>, finger: boolean, { eye, width, height, less, streams }: Show): void {
-    const { what, at, way, dark } = touched, hand = handOf(finger, width, height), window = { width, height };
+    const { what, at, way, dark, lost } = touched, hand = handOf(finger, width, height), window = { width, height };
     (what === 'void' || dark ? this.cold : this.warm).tap(under.ray.at(GLOW.away, new THREE.Vector3()));
     const axes = [0, 1, 2].map((i) => new THREE.Vector3().setFromMatrixColumn(eye.matrixWorld, i)) as unknown as Axes;
     const t: Hand = { from: under.ray.closestPointToPoint(at, new THREE.Vector3()), see: (p) => under.see(p), disc: axes, eye: axes, hand, window, wishes: RECOMMENDED, ...LOOK, size: [...LOOK.size] };
     const send = (motes: readonly Sent[]) => { for (const m of motes) this.motes.send(less && m.trail ? standing(m, between(...STANDS)) : m); };
     if (what === 'void' ? !flows(streams) : dark && what === 'knot') return send([left(t)]);
+    if (lost && !dark && at.distanceTo(way.at(-1) ?? at) < HANGS) return;
     const n = this.bucket.take(what === 'thread' && dark ? HANDFUL / 2 : HANDFUL);
     if (what === 'knot') return send(fromAround(t, n, { ring: [0.7, 1.3], seconds: [0.8, 1.6] }, () => beside(at, 0.12 * hands(t)), { tint: OLD_STAR, flash: 0.5, star: 0 }));
-    if (what === 'thread') return send(along(t, n, way, !!dark));
+    if (what === 'thread') return send(along(t, n, way, !!lost));
     send(intoTheThread(t, n, way[0] ?? t.from));
   }
 
@@ -72,13 +78,13 @@ const left = (t: Hand): Sent => ({
 });
 
 /** They are thrown a little to all sides, come down on the thread, and it carries them off, faster and faster. */
-function along(t: Hand, n: number, way: readonly THREE.Vector3[], dark: boolean): Sent[] {
+function along(t: Hand, n: number, way: readonly THREE.Vector3[], lost: boolean): Sent[] {
   const at = (k: number) => way[Math.round(k * (way.length - 1))] ?? t.from, off = 0.1 * hands(t), here = t.see(t.from);
   return many(n, (part) => {
-    const land = beside(at(dark ? between(...GOES_OUT) : 1), off), there = t.see(land), far = Math.hypot(there.sx - here.sx, there.sy - here.sy);
+    const land = beside(at(lost ? between(...GOES_OUT) : 1), off), there = t.see(land), far = Math.hypot(there.sx - here.sx, there.sy - here.sy);
     return mote(t, {
       ...FALLS_FAR, pow: 1.5, thrown: flung(t, part, [0.3, 0.7], [-0.3, 0.3], t.eye), land, slide: land.clone().sub(beside(at(JOINS), off)),
-      seconds: between(0.8, 1.3) + far / 170, near: here.unit / there.unit, tint: OLD_STAR, flash: dark ? 0 : 0.5, star: 0,
+      seconds: between(0.8, 1.3) + far / 170, near: here.unit / there.unit, tint: OLD_STAR, flash: lost ? 0 : 0.5, star: 0,
     }, acrossThePicture(t));
   });
 }

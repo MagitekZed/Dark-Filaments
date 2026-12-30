@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { TAPS, type Show } from '../scene';
 import web from './web.json';
-import { BOX, DIMS, FIRST_LEFT, GAPS, knot, KNOTS, SHAPLEY } from './web';
+import { ALL, BOX, DIMS, FIRST_LEFT, GAPS, knot, KNOTS, SHAPLEY, US } from './web';
 
 /** All that is drawn shares them. */
 export const shared = {
@@ -69,14 +69,36 @@ export function front(dark: number): number {
   return dark <= 0 ? -1 : BEGINS - SOONER + (ENDS - BEGINS + SOONER) * d;
 }
 
-/** What hangs on Shapley and is not of our thread: the ends of its other threads. The nearest go out with it, the others draw back
+/** What hangs on Shapley and is not of our thread: the ends of its other threads. The nearest go with it, the others draw back
  *  as the dark goes by. All around it for the eye, which looks along z. */
-const HANGS = { flat: 0.4, atOnce: [1.6, 2.8], draws: [4.6, 7], late: 0.11, uneven: 0.25 } as const;
+const HANGS = { flat: 0.4, withIt: [1.6, 2.8], draws: [4.6, 7], late: 0.11, uneven: 0.25 } as const;
 const smooth = (from: number, to: number, x: number) => THREE.MathUtils.smoothstep(x, from, to);
-/** How much is left there of it, as in others() below. */
+const besideShapley = (at: THREE.Vector3) => at.clone().sub(SHAPLEY.at).multiply(new THREE.Vector3(1, 1, HANGS.flat));
+
+/** Shapley goes light by light. The dark comes to it from beyond: it sets out so `far` behind its middle, crosses the crowd, and goes on
+ *  `to` the end of what the upper gap has left hanging there of our thread. How much of a light's turn is its `place` on this way, and
+ *  how much `chance`. The `last` ones, large or in the bright heart (it is the narrower the higher the number), go so much later, gas goes
+ *  `sooner`, and `each` takes so long, if there is 1 between the first turn and the last. */
+const GOES = { far: 1.7, to: 3, place: 0.7, chance: 0.42, last: 0.12, heart: 3.3, sooner: 0.1, each: 0.25 } as const;
+const TO_US = besideShapley(US.at).normalize();
+/** How far a small galaxy at this place is with it: 0 as ever, 1 gone. chance: 0 one of the first there, 1 one of the last. The shaders
+ *  have the same below. */
+export function leaving(at: THREE.Vector3, shapley: number, chance = 1): number {
+  const { clamp } = THREE.MathUtils, off = besideShapley(at), place = clamp((off.dot(TO_US) + GOES.far) / (GOES.far + GOES.to), 0, 1);
+  const turn = GOES.place * place + GOES.chance * chance ** 1.5 + GOES.last * (Math.exp(-GOES.heart * off.lengthSq()) * chance - 1);
+  return clamp(((1 + GOES.each) * (1 - shapley) - clamp(turn, 0, 1)) / GOES.each, 0, 1);
+}
+/** A finger finds a place dark once the last ones there are half gone. */
+export const hasGone = (at: THREE.Vector3, shapley: number): boolean => leaving(at, shapley) > 0.5;
+/** Which places of our thread have gone out: before the gap with Shapley, behind it as the dark comes. */
+export const isOut = (place: number, shapley: number, front: number): boolean => {
+  const s = place / (ALL.path.length - 1);
+  return s < GAPS.upper.at ? hasGone(ALL.path[place], shapley) : s < GAPS.lower.at && (s - GAPS.upper.at) / (GAPS.lower.at - GAPS.upper.at) < front;
+};
+/** How much is left of the others there, as in leaving() and others() below. */
 export function hanging(at: THREE.Vector3, shapley: number, front: number): number {
-  const far = Math.hypot(at.x - SHAPLEY.at.x, at.y - SHAPLEY.at.y, HANGS.flat * (at.z - SHAPLEY.at.z));
-  return (shapley || smooth(...HANGS.atOnce, far)) * (1 - (1 - smooth(...HANGS.draws, far)) * smooth(0, 0.05, front - BEGINS - HANGS.late * (far - 2) - HANGS.uneven / 2));
+  const far = besideShapley(at).length();
+  return (hasGone(at, shapley) ? smooth(...HANGS.withIt, far) : 1) * (1 - (1 - smooth(...HANGS.draws, far)) * smooth(0, 0.05, front - BEGINS - HANGS.late * (far - 2) - HANGS.uneven / 2));
 }
 
 export function tellPath(show: Show): void {
@@ -120,12 +142,12 @@ ${FALLEN}
 /** The dark goes by: of what lies at s along our thread. later: so much after the others it goes. */
 float passed(float s, float later) { return 1.0 - smoothstep(0.0, 0.03, uFront - max(BEGINS, (s - UPPER) / (LOWER - UPPER)) - later); }
 
-/** Of our thread: two gaps open in it, and what lies between them pales. What hangs on Shapley goes with it. */
+/** Of our thread: two gaps open in it, and what lies between them pales. */
 float ours(float s, float pale) {
   float gap = min(abs(s - UPPER) - ${GAPS.upper.half.toFixed(3)}, abs(s - LOWER) - ${GAPS.lower.half.toFixed(3)});
   float light = mix(1.0, smoothstep(0.0, 0.03, gap), uWarning);
   light *= mix(1.0, pale, uWarning * smoothstep(UPPER - 0.06, UPPER, s) * (1.0 - smoothstep(LOWER, LOWER + 0.03, s)));
-  return light * (s < UPPER ? uShapley : 1.0);
+  return light;
 }
 float pales(float s, float of) { return of * uWarning * smoothstep(UPPER - 0.06, UPPER, s) * (1.0 - smoothstep(LOWER, LOWER + 0.03, s)); }
 /** As it pales its gas loses its gold. */
@@ -135,11 +157,28 @@ vec3 older(vec3 color, float s, float of) { return mix(color, dot(color, vec3(0.
 
 float soft(float t) { t = clamp(t, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 
+vec3 besideShapley(vec3 at) { return (at - uKnots[0].xyz) * vec3(1.0, 1.0, ${f(HANGS.flat)}); }
+/** Shapley goes light by light, and with it what hangs on it: our thread before the gap, and the near ends of the others, which fray.
+ *  s, of: where along our thread a light is, and how much it is a part of it. How far this one is with it: 0 as ever, 1 gone. */
+float leaving(vec3 at, float s, float of, float chance, float large) {
+  if (uShapley == 1.0) return 0.0;
+  vec3 off = besideShapley(at);
+  float frays = 0.85 * fract(31.0 * chance), hangs = smoothstep(frays, frays + 0.15, mix(1.0 - smoothstep(${HANGS.withIt.map(f).join(', ')}, length(off)), step(s, UPPER), of));
+  float place = clamp((dot(off, ${v3(TO_US.toArray())}) + ${f(GOES.far)}) / ${f(GOES.far + GOES.to)}, 0.0, 1.0), heart = exp(-${f(GOES.heart)} * dot(off, off));
+  float turn = ${f(GOES.place)} * place + ${f(GOES.chance)} * pow(chance, 1.5) + ${f(GOES.last)} * (large + heart * chance - 1.0);
+  #ifdef GAS
+  turn -= ${f(GOES.sooner)};
+  #endif
+  return hangs * clamp((${f(1 + GOES.each)} * (1.0 - uShapley) - clamp(turn, 0.0, 1.0)) / ${f(GOES.each)}, 0.0, 1.0);
+}
+/** Light from there is stretched and thinned out: it gets redder, and then there is none. */
+float leftOf(float leaves) { return 1.0 - soft(leaves); }
+vec3 redder(vec3 color, float leaves) { return mix(color, dot(color, vec3(0.4, 0.5, 0.1)) * vec3(1.35, 0.42, 0.12), soft(1.4 * leaves)); }
+
 /** Of all that is not ours. chance: some of it goes sooner than the rest. */
 float others(vec3 at, float fell, float chance) {
   // As hanging() has it.
-  float far = length((at - uKnots[0].xyz) * vec3(1.0, 1.0, ${f(HANGS.flat)})), light = mix(smoothstep(${HANGS.atOnce.map(f).join(', ')}, far), 1.0, uShapley);
-  light *= 1.0 - (1.0 - smoothstep(${HANGS.draws.map(f).join(', ')}, far)) * smoothstep(0.0, 0.05, uFront - BEGINS - ${f(HANGS.late)} * (far - 2.0) - ${f(HANGS.uneven)} * chance);
+  float far = length(besideShapley(at)), light = 1.0 - (1.0 - smoothstep(${HANGS.draws.map(f).join(', ')}, far)) * smoothstep(0.0, 0.05, uFront - BEGINS - ${f(HANGS.late)} * (far - 2.0) - ${f(HANGS.uneven)} * chance);
   // What is bright right behind Shapley or right before it would seem to be left of it.
   vec3 sight = normalize(uKnots[0].xyz - cameraPosition), off = at - cameraPosition;
   float deep = dot(off, sight), beside = 46.0 * length(off - deep * sight) / max(1.0, deep);
@@ -171,8 +210,8 @@ const float FIRST = 0.06, B = ${web.times[0].toFixed(4)}, C = ${web.times[1].toF
 
 vec3 inBox(vec3 p) { return p * ${BOX.span.toFixed(1)} + ${BOX.from.toFixed(1)}; }
 
-/** of: how much it belongs to our thread, once it has come there. */
-struct Light { vec3 at; float dense, light, fell, inKnot, moves, around, of; };
+/** of: how much it belongs to our thread, once it has come there. leaves: how far it is with going out, if it goes with Shapley. */
+struct Light { vec3 at; float dense, light, fell, inKnot, moves, around, of, leaves; };
 
 /** Where a light is right now, how dense (as a power of ten) it is there, and how much of its light there is. */
 Light now() {
@@ -239,8 +278,9 @@ Light now() {
 
   float s = aWhat.x, of = aWhat.y * smoothstep(0.35, 0.8, t), chance = 0.5 * aWhat.z + 0.5 * fract(sin(floor(s * 90.0) * 12.9898) * 43758.5453);
   bool ofShapley = k == 0 && aMore.w > 0.02;
-  if (ofShapley) light *= mix(1.0, uShapley, smoothstep(0.0, 0.3, fell));
-  else {
+  float leaves = leaving(at, ofShapley ? 0.0 : s, ofShapley ? 1.0 : of, fract(17.0 * aMore.y + 3.0 * aWhat.z), smoothstep(0.57, 0.84, aMore.z));
+  light *= leftOf(leaves);
+  if (!ofShapley) {
     light *= mix(others(at, fell, chance), uThread * ours(s, 0.45), of);
     #ifdef GAS
     if (goes) light *= passed(s, 0.1 * chance - ${f(SOONER)});
@@ -256,5 +296,5 @@ Light now() {
   #endif
   // On its way during a purchase.
   float part = fract(pull), moves = 4.0 * part * (1.0 - part) * (1.0 - smoothstep(1.4, 2.4, dense));
-  return Light(at, dense, light, fell, inKnot, moves, around, of);
+  return Light(at, dense, light, fell, inKnot, moves, around, of, leaves);
 }`;

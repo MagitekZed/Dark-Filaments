@@ -22,14 +22,17 @@ Nothing is painted on. Matter spread evenly in a box falls together by its own g
 ## `path.ts`: the one place that decides what a light does
 - `DRAWS` and `fallen(place, pull)`: how far matter that began there has come. Each purchase has a place, and draws weakly from far around (1.4) and very hard close by (18), so that a knot is there at its own purchase and not before. The sixth draws hard (12) and only from the void on the left. That is why this void still has mist after the fifth. The shader and the finger (`fallen()` in the code) are made from the same numbers.
 - Coma and Perseus are small in this web. `web.ts` (`RICH`) gives them what has fallen within 2 units around them, and `path.ts` draws it together into a crowd.
-- `ours(s)`: the gaps, the paling, and the stump that goes out with Shapley. `passed(s, later)`: the dark. Gas goes first, small galaxies by chance, the large ones last and singly.
-- `front(dark)`: the dark waits and then runs. It sets out at the first light one sees (`FIRST_LEFT` in `web.ts`, measured on the screen, belongs to this one web), so the seconds in the panel are the seconds on the screen: first light 4.2, last 11.8. The same function decides what a finger finds dark (`isOut`).
-- `hanging(place, …)`: the ends of Shapley's other threads, for the finger; `others()` has the same numbers (`HANGS`).
+- `leaving(place, s, …)`: Shapley goes light by light, and with it the stump of our thread before the upper gap and the near ends of its other threads. It is the same dark that then comes along the thread, and it arrives here first: it crosses the crowd from beyond it toward our thread, so the far side goes first, the bright heart later, the stump last. A light's turn is its place on this way (`GOES.place`) and chance (`GOES.chance`), and chance has to be large for the gas as well: with little of it all the glow of the heart got red and went out together, like a lamp. Each light takes a fifth of the time, gets red and then is gone. `leftOf` and `redder` only ever take light away. The rule stands there twice, for the shaders and for the finger: `thread_picture.test.ts` reads the shader's text and compares them.
+- The other order was tried, too: from outside in, the heart last as a red ember. It looks well, but it is a ball that shrinks, and there the dark goes away from us before it comes.
+- `ours(s)`: the gaps and the paling. `passed(s, later)`: the dark. Gas goes first, small galaxies by chance, the large ones last and singly.
+- `front(dark)`: the dark waits and then runs. It sets out at the first light one sees (`FIRST_LEFT` in `web.ts`, measured on the screen, belongs to this one web), so the seconds in the panel are the seconds on the screen: the first light goes after 2 percent of them, the last after 98. The same function decides what a finger finds dark (`isOut`); for Shapley and the stump `leaving` does, once the last ones there are half gone (`hasGone`).
+- `hanging(place, …)`: the ends of Shapley's other threads, for the finger; `leaving()` and `others()` have the same numbers (`HANGS`).
 - `others(place)`: everything that is not our thread. Fainter below, at both ends of a wide window, around us, and right behind or before Shapley.
 
 ## What cost the most time
 - **The eye looks along z.** What lies far before or behind our thread, but in one line with it, is part of it for the eye and stays lit after the snap. So "beside our thread" is measured with z at about a third (`web.ts`, `strands.ts`, `find.mjs`), and Shapley's place is kept free in front and behind. Look at it with the sway, too, not only in stills.
 - Narrower gas turns threads into strings of beads. Sharpness has to come from the galaxies and the fine lines.
+- One sees the large galaxies. When all of them had their turn late, Shapley seemed whole for two seconds and then went all at once. So they go only a little later than the small ones beside them (`GOES.last`), and the gas a little sooner, or it is a ball that glows by itself.
 - A small swarm with much gas is a ball. Shapley became a crowd only when its small swarms had hardly any.
 - When the thread pales, its gas loses its gold (`paler`), but its galaxies only get redder (`older`): silver ones would be young stars. With the two gaps it still reads as a warning.
 - `DIMS` in `web.ts` has all that dims a light by its place, for the shaders and for what a finger can touch.
@@ -41,10 +44,13 @@ Nothing flies during a purchase: each light goes out here and comes up there, at
 ## Taps
 Only threads at least 0.4 as bright as they could be can be touched (`TOUCHABLE`), or there would hardly be a void between them. By calculation 76 percent of a phone and 87 of a wide window are void. And only what is seen just now (`shinesFor` in `index.ts`): before its purchase a knot is mist, and round Shapley's place all is void after the snap. A tapped thing shines as its strongest tap, quick ones do not add up.
 
+Once Shapley has begun to go nothing arrives there any more (`lost` in `scene.ts`). A tap on it, or on the stump that goes with it, leaves only its light, because a mote is larger and brighter than the last embers; and motes that the rest of the thread carries toward it go out on the way. When the heart has gone and the stump still shines, a finger finds the stump.
+
 ## Window shapes
 The web is laid out as far as an upright phone and a window of 16 to 9 see it. `lens.ts` crops wider ones above and below, and comes closer in nearly square ones (`zoomFor`). There two dark corners are still seen while the list is open.
 
 ## For T8
+- **The farthest first** is true inside the crowd and along our thread, but not for the whole picture: other threads lead on beyond Shapley, up to one and a half times as far from us, and they stay lit after it.
 - **Weight:** the script is 3.3 MB, 2.0 zipped, nearly all of it `web.bin` (1.6 MB, does not shrink further). It must load by itself.
 - **Frame time:** more than half of it is the stage itself (layers, bloom), not the points. On the small chip, phone at full sharpness, of 9.65 ms: without the gas points 6.9, without the galaxies 8.1, without the runners 9.6, without any points 5.1; half of gas and galaxies 7.65; everything at half the sharpness 7.2. So half the points save no more than half the sharpness. A phone's chip may weigh points more, so only a real phone decides.
 - **Packing:** the range coder in `unpack.ts` saves only 55 kB against columns packed by ordinary deflate (1.631 to 1.685 MB), and takes 0.3 s to read here, 1.9 s on a processor six times slower, against 9 ms. For T8: columns, read with `DecompressionStream('deflate-raw')` or zipped by the host. `lights()` (which knot, how far along) can be worked out once in `make/`.

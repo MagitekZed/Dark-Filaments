@@ -5,7 +5,7 @@
 //   rest     until a third tap into a void, or a quiet quarter of a minute, or 25 seconds however it is tapped
 //   line     what the voids are
 //   warning  the thread pales and parts near its ends, until "Another day" or for as long as the panel says
-//   snap     Shapley goes out, the dark comes along the thread, and the line
+//   snap     Shapley goes out light by light, a moment of stillness, the dark comes along the thread, and the line
 //   after    it stays so. The snap again, or all of it from the start: each goes through black
 //
 // Every one of them ends by itself, except the first and the last, which have their buttons. So nothing can get stuck.
@@ -21,14 +21,17 @@ export type Stage = 'gather' | 'calm' | 'rest' | 'line' | 'warning' | 'snap' | '
 export interface Adjust {
   /** Seconds the warning lasts. */
   warning: number;
-  /** Seconds from Shapley's going out until the dark sets out, and in which it comes. */
+  /** Seconds from the moment Shapley begins to go until the dark sets out along the thread, and in which Shapley goes. The dark never
+   *  sets out before it has gone. */
   waits: number;
+  shapley: number;
+  /** Seconds in which the dark comes. */
   takes: number;
   /** How much mist there is at the beginning, and how bright the thread is. */
   mist: number;
   thread: number;
 }
-export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 3, takes: 8, mist: 1, thread: 1 };
+export const RECOMMENDED: Readonly<Adjust> = { warning: 20, waits: 6, shapley: 5, takes: 12, mist: 0.75, thread: 1.2 };
 
 export interface Story {
   stage: Stage;
@@ -66,7 +69,7 @@ const VOIDS = 3, VOIDS_LIGHT = 1.5, QUIET = 15, REST_AT_MOST = 25;
 const PALES = 6;
 /** Before the snap that is played again. */
 const LEAD = 4;
-/** Seconds of the snap. */
+/** So many seconds into the snap Shapley begins to go out; and so many after the dark the line comes. */
 export const GOES_OUT = 1;
 const LINE_AFTER = 2;
 /** In black and out of it. */
@@ -82,8 +85,8 @@ const beforeTheSnap = (): Story => ({ ...begin(), stage: 'warning', bought: ALL,
 
 const goTo = (s: Story, stage: Stage): Story => ({ ...s, stage, t: 0 });
 
-/** When the dark has come, and when the line about it begins. */
-export const darkFrom = ({ waits }: Adjust): number => GOES_OUT + waits;
+/** When the dark sets out, and when the line about it begins. */
+export const darkFrom = ({ waits, shapley }: Adjust): number => GOES_OUT + Math.max(waits, shapley);
 export const lineAt = (how: Adjust): number => darkFrom(how) + how.takes + LINE_AFTER;
 
 /** Something was pressed or tapped. What does not fit just now changes nothing. */
@@ -140,8 +143,10 @@ const pales = (how: Adjust): number => Math.max(0.1, Math.min(PALES, 0.6 * how.w
 /** How much of the picture is seen: all of it, except on the way back. */
 export const seen = ({ back, up }: Story): number => (back ? 1 - smooth(back.t / DARKENS) : smooth(up / LIGHTENS));
 
-export const shapleyOf = ({ snap }: Story): number => (snap >= GOES_OUT ? 0 : 1);
-export const darkOf = ({ snap }: Story, how: Adjust): number => (snap < 0 ? 0 : clamp((snap - darkFrom(how)) / Math.max(0.1, how.takes)));
+/** How much of `takes` seconds has gone since `from`. 0.1: the address may say 0. */
+const part = (snap: number, from: number, takes: number) => (snap < 0 ? 0 : clamp((snap - from) / Math.max(0.1, takes)));
+export const shapleyOf = ({ snap }: Story, how: Adjust): number => 1 - part(snap, GOES_OUT, how.shapley);
+export const darkOf = ({ snap }: Story, how: Adjust): number => part(snap, darkFrom(how), how.takes);
 
 /** The line on the screen, for how long, and in how many seconds it fades. 0: it stands. */
 export function lineOf({ stage, t, snap, back }: Story, how: Adjust): { name: LineName; since: number; fades: number } | null {

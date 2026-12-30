@@ -48,7 +48,7 @@ void main() {
   vec3 tint = mix(mix(cold, mix(pale, vec3(1.10, 0.66, 0.33), l.of), smoothstep(0.4, 1.5, d)), gold, max(smoothstep(1.5, 2.8, d), l.inKnot));
   // The fine lines (lines.ts) have taken over a part of it.
   float rest = mix(1.0, mix(0.7, 0.45, l.of), smoothstep(0.7, 1.4, d) * (1.0 - l.inKnot));
-  vC = paler(tint, aWhat.x, l.of) * warm * rest * mix(1.0, mix(0.22, 0.55, smoothstep(1.0, 1.8, l.around)), l.inKnot) * l.light / (spread * spread);
+  vC = redder(paler(tint, aWhat.x, l.of), l.leaves) * warm * rest * mix(1.0, mix(0.22, 0.55, smoothstep(1.0, 1.8, l.around)), l.inKnot) * l.light / (spread * spread);
 }`;
 const DOT = /* glsl */ `
 varying vec3 vC;

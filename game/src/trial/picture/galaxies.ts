@@ -25,7 +25,7 @@ void main() {
   float here = max(max(lit, l.inKnot), 0.2 * l.moves), light = mix(0.55, 0.24, l.of) * l.light / max(aA.w, 1e-4) * mix(min(1.0, aA.w * 20.0) * 0.05, 1.0, here) * (0.3 + 5.0 * big);
   float unit = 0.5 * uTall * projectionMatrix[1][1] / -mv.z, wide = (0.02 + 0.05 * big) * unit, least = uPx, px = max(wide, least);
   light *= min(1.0, wide * wide / (least * least) * 2.0);
-  vC = older(tint, aWhat.x, l.of) * light;
+  vC = redder(older(tint, aWhat.x, l.of), l.leaves) * light;
   gl_PointSize = 2.0 * px;
   gl_Position = projectionMatrix * mv;
 }`;

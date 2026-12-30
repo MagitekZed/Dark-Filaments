@@ -41,8 +41,10 @@ export interface Touched {
   /** Where its motes go from there. In a thread along it to the next knot, which is the last place, or if it is dark toward
    *  Shapley, where they do not arrive; in a void only one place, the nearest on a thread, or none if that is far; for a knot nothing. */
   way: readonly Vector3[];
-  /** It has gone out: after the snap, Shapley and the thread as far as the dark has come. */
+  /** It has gone out: Shapley once most of it has, and the thread as far as the dark has come. */
   dark?: boolean;
+  /** What its motes would go to is going out, or has gone: they do not arrive there. */
+  lost?: boolean;
 }
 /** A tap of the last seconds, for a picture that lets the touched thing shine. */
 export interface Tap extends Touched {
@@ -64,12 +66,12 @@ export interface Show {
   warning: number;
   /** Seconds since the snap began, or -1. */
   snap: number;
-  /** 1, and 0 from one frame to the next when Shapley goes out. */
+  /** 1, and evenly down to 0 while Shapley goes out. That it goes light by light, and in which order, is the picture's. */
   shapley: number;
   /** 0 to 1: how far the dark has come along the thread, from Shapley to the next knot before us. It goes evenly; that it
    *  comes light by light and unevenly is the picture's. */
   dark: number;
-  /** From the panel, 1 each: how much mist there is at the beginning, how bright the thread is. */
+  /** From the panel, 1 is 100 percent: how much mist there is at the beginning, how bright the thread is. */
   mist: number;
   thread: number;
   /** Less movement: nothing streams or swarms. All the rest is as it is. */

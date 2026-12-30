@@ -5,7 +5,7 @@
 //   at=snap&t=6      a still picture of any moment: bought0 to bought6, calm, rest, line, warning, snap, after, and seconds
 //   go=1             with `at`: it goes on from there        list=1    with the open list of cards
 //   less=1           less movement        sound=0   without sound        share=0.7   how sharp it is drawn, 1 for all of it
-//   warning, waits, takes, mist, thread    as in the panel (mist and thread: 1 is the usual)
+//   warning, waits, shapley, takes, mist, thread    as in the panel (mist and thread: 1 is 100 percent)
 
 import { create } from 'zustand';
 import { asksForAgain, asksForDay, begin, lineOf, momentOf, offers, on, RECOMMENDED, step, type Adjust, type Event, type Stage, type Story } from './story';

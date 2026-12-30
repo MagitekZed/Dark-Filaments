@@ -67,11 +67,6 @@ export const GAPS = { upper: { at: 0.195, half: 0.055 }, lower: { at: 0.64, half
 export const FIRST_LEFT = 0.335;
 /** Where its strands meet: in the little knot below Shapley, and in Centaurus. */
 export const CLUMPS: readonly number[] = [0.19, joint / last];
-/** Which places of it have gone out. */
-export const isOut = (place: number, shapley: number, front: number): boolean => {
-  const s = place / last;
-  return s < GAPS.upper.at ? !shapley : s < GAPS.lower.at && (s - GAPS.upper.at) / (GAPS.lower.at - GAPS.upper.at) < front;
-};
 
 /** From how far around a knot what has fallen there belongs to it. */
 const TAKES = KNOTS.map(({ name, reach }) => (RICH.includes(name) ? 2 : 0.8 * reach));

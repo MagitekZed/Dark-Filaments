@@ -43,6 +43,9 @@ void main() {
     if (isOurs) tint = older(tint, goal.w, 1.0 - large);
     if (isOurs) light *= uThread * ours(goal.w, mix(0.5, 0.9, large)) * passed(goal.w, large > 0.5 ? 0.06 + 0.05 * (aLook.z - 1.2) : 0.1 * (aLook.z - 0.5) + 0.02) * mix(1.0, 0.6, smoothstep(0.9, 1.0, goal.w));
     else light *= others(at, fell, aLook.z) * (goal.w < 0.0 ? smoothstep(-2.0, -1.0, goal.w) : passed(goal.w, 0.0));
+    float leaves = leaving(at, goal.w, float(isOurs), fract(aLook.z * 7.0), large);
+    light *= leftOf(leaves);
+    tint = redder(tint, leaves);
   } else light = touched(at);
   vec4 mv = modelViewMatrix * vec4(at, 1.0);
   float px = aLook.x * projectionMatrix[1][1] * uHalfH / max(-mv.z, 10.0), k = min(1.0, px / 1.7);

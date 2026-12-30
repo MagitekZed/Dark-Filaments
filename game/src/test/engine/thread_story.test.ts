@@ -1,9 +1,9 @@
 // The trial of one thread between two voids (src/trial/story.ts): it comes to its end whatever is tapped when, nothing in
-// it jumps but Shapley, and each moment can be had as a still picture.
+// it jumps, the dark sets out only when Shapley has gone, and each moment can be had as a still picture.
 
 import { describe, expect, it } from 'vitest';
 import {
-  ALL, asksForAgain, asksForDay, begin, darkOf, GOES_OUT, lineAt, lineOf, momentOf, musicOf, offers, on, RECOMMENDED, seen, shapleyOf, step,
+  ALL, asksForAgain, asksForDay, begin, darkFrom, darkOf, GOES_OUT, lineAt, lineOf, momentOf, musicOf, offers, on, RECOMMENDED, seen, shapleyOf, step,
   type Adjust, type Event, type Stage, type Story,
 } from '../../trial/story';
 import { CARDS, LINES, secondsOf, type LineName } from '../../trial/words';
@@ -110,18 +110,37 @@ describe('the warning', () => {
 });
 
 describe('the snap', () => {
+  it('has the pace and the light the owner has found', () => {
+    expect(RECOMMENDED).toEqual({ warning: 20, waits: 6, shapley: 5, takes: 12, mist: 0.75, thread: 1.2 });
+  });
   it('goes second by second as in the plan', () => {
     const snap = (t: number) => momentOf('snap', t, RECOMMENDED)!;
     expect(musicOf(snap(0), RECOMMENDED)).toBe(0);
-    expect([0.9, 1.02].map((t) => shapleyOf(snap(t)))).toEqual([1, 0]);
-    expect([3.9, 8, 12.1].map((t) => Math.round(100 * darkOf(snap(t), RECOMMENDED)))).toEqual([0, 50, 100]);
-    expect(lineOf(snap(13.9), RECOMMENDED)).toBeNull();
-    expect(lineOf(snap(14.1), RECOMMENDED)?.name).toBe('reach');
+    expect([0.9, 3.5, 6.1].map((t) => Math.round(100 * shapleyOf(snap(t), RECOMMENDED)))).toEqual([100, 50, 0]);
+    expect([6.9, 13, 19.1].map((t) => Math.round(100 * darkOf(snap(t), RECOMMENDED)))).toEqual([0, 50, 100]);
+    expect(lineOf(snap(20.9), RECOMMENDED)).toBeNull();
+    expect(lineOf(snap(21.1), RECOMMENDED)?.name).toBe('reach');
   });
   it('follows the panel', () => {
-    const how = { ...RECOMMENDED, waits: 0, takes: 20 };
-    expect(darkOf(momentOf('snap', GOES_OUT + 10, how)!, how)).toBeCloseTo(0.5, 1);
-    expect(lineAt(how)).toBe(23);
+    const how = { ...RECOMMENDED, waits: 7, takes: 20 };
+    expect(darkOf(momentOf('snap', GOES_OUT + 17, how)!, how)).toBeCloseTo(0.5, 1);
+    expect(lineAt(how)).toBe(30);
+  });
+  it('lets nothing be left of Shapley when the dark sets out, whatever the panel says', () => {
+    for (const shapley of [0.5, 5, 12]) for (const waits of [0, 6, 10]) {
+      const how = { ...RECOMMENDED, shapley, waits };
+      let went = 0;
+      run(momentOf('snap', 0, how)!, lineAt(how), { how, each: (now, before) => {
+        const left = shapleyOf(now, how), was = shapleyOf(before, how);
+        if (darkOf(now, how) > 0) expect(left).toBe(0);
+        expect(left).toBeLessThanOrEqual(was);
+        // No frame takes more of it than its share: at the shortest there are still thirty of them.
+        expect(was - left).toBeLessThan(1.1 * (FRAME / shapley));
+        if (left < was) went += FRAME;
+      } });
+      expect(went).toBeCloseTo(shapley, 1);
+      expect(darkFrom(how)).toBe(GOES_OUT + Math.max(shapley, waits));
+    }
   });
   it('lets the music come back only as the line goes, and with less of it', () => {
     const lineGoes = lineAt(RECOMMENDED) + secondsOf('reach').leaves;
@@ -139,7 +158,7 @@ it('goes back through black, to the start or to shortly before the snap', () => 
   for (const [event, stage] of [['start again', 'gather'], ['snap again', 'warning']] as const) {
     let darkest = 1;
     const s = run(on(over, event), 3, { each: (now, before) => {
-      if (now.pull !== before.pull || shapleyOf(now) !== shapleyOf(before)) darkest = Math.min(darkest, seen(now));
+      if (now.pull !== before.pull || shapleyOf(now, RECOMMENDED) !== shapleyOf(before, RECOMMENDED)) darkest = Math.min(darkest, seen(now));
     } });
     expect(darkest).toBeLessThan(0.01);
     expect(s).toMatchObject({ stage, snap: -1, back: null });
@@ -150,10 +169,10 @@ it('goes back through black, to the start or to shortly before the snap', () => 
   expect(s).toMatchObject({ stage: 'snap', pull: ALL, warning: 1 });
 });
 
-it('never jumps, except that Shapley goes out at once', () => {
+it('never jumps', () => {
   const s = run(buyAll(), 200, { each: (now, before) => {
     for (const of of ['pull', 'streams', 'warning'] as const) expect(Math.abs(now[of] - before[of])).toBeLessThan(0.06);
-    expect(Math.abs(darkOf(now, RECOMMENDED) - darkOf(before, RECOMMENDED))).toBeLessThan(0.01);
+    for (const of of [shapleyOf, darkOf]) expect(Math.abs(of(now, RECOMMENDED) - of(before, RECOMMENDED))).toBeLessThan(0.01);
   } });
   expect(s.stage).toBe('after');
 });

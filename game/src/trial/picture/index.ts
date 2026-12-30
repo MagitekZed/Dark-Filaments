@@ -13,10 +13,10 @@ import { FRAMING, type Framing, type Picture, type Show } from '../scene';
 import { createGalaxies } from './galaxies';
 import { createGas } from './gas';
 import { createLines } from './lines';
-import { balance, fallen, front, hanging, tellPath } from './path';
+import { balance, fallen, front, hanging, hasGone, isOut, tellPath } from './path';
 import { createRunners } from './runners';
 import { besideOurs, strands, strandTexture } from './strands';
-import { ALL, AROUND, isOut, lights, OURS, SHAPLEY, TOUCHABLE, US } from './web';
+import { ALL, AROUND, lights, OURS, SHAPLEY, TOUCHABLE, US } from './web';
 
 /** Perseus lies below us and has to be seen over the open list and its label. */
 export const framing: Framing = { ...FRAMING, down: [0.12, 0.93] };
@@ -56,7 +56,7 @@ export async function create(): Promise<Picture> {
 
   const dark = (show: Show): Dark => {
     const to = front(show.dark);
-    return (name, i = 0) => (name === SHAPLEY.name ? !show.shapley : name === ALL.name && isOut(i, show.shapley, to));
+    return (name, i = 0) => (name === SHAPLEY.name ? hasGone(SHAPLEY.at, show.shapley) : name === ALL.name && isOut(i, show.shapley, to));
   };
   return {
     root,
@@ -66,7 +66,10 @@ export async function create(): Promise<Picture> {
       galaxies.update();
       runners.update(show);
     },
-    touch: (under, show) => find(TOUCHABLE, under, dark(show), shinesFor(show)),
+    touch(under, show) {
+      const touched = find(TOUCHABLE, under, dark(show), shinesFor(show)), goal = touched.way.at(-1) ?? touched.at;
+      return { ...touched, lost: show.shapley < 1 && goal.distanceTo(SHAPLEY.at) < SHAPLEY.reach };
+    },
     where(under, show) {
       const shines = shinesFor(show);
       return whereOf(under, SHAPLEY, US, ALL, dark(show), AROUND.flatMap(({ name, path }) => path.filter((at) => shines(name, at)).map((at) => circle(under, at, 0.15))));

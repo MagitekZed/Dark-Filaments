@@ -132,7 +132,7 @@ function Frame({ picture, hands, camera, veil }: { picture: Picture; hands: Hand
   const tellPicture = (now: Story, dt: number) => {
     const { adjust } = useTrial.getState(), { time, pull, streams, warning, snap } = now;
     Object.assign(show, {
-      dt, time, pull, streams, warning, snap, shapley: shapleyOf(now), dark: darkOf(now, adjust), mist: adjust.mist, thread: adjust.thread,
+      dt, time, pull, streams, warning, snap, shapley: shapleyOf(now, adjust), dark: darkOf(now, adjust), mist: adjust.mist, thread: adjust.thread,
       less: prefersReducedMotion(), width: size.width, height: size.height,
     });
     picture.update(show);
