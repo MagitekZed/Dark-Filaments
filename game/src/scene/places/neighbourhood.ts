@@ -21,4 +21,6 @@ export const places: Places = {
     ball(OUR_SUN, 1.6), ball(PARTNER.position, 1.1), ball(BROWN_DWARFS[0], 0.35), ...(owned('Open Cluster') ? cluster(t) : []),
     ...FIELD_STARS.map((s) => ball(s.position, 0.2 + 2 * s.radius)),
   ],
+  // Our sun and its partner: the dark behind the letters would put them out.
+  kept: () => [ball(OUR_SUN, 1.1), ...(owned('Binary Partner') ? [ball(PARTNER.position, 0.5)] : [])],
 };

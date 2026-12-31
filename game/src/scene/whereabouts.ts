@@ -100,7 +100,8 @@ export function whereabouts(of: string, width: number, height: number, arriving 
       return { x: (x * 0.5 + 0.5) * width * room.scale + room.x, y: (0.5 - y * 0.5) * height * room.scale + room.y, r: reach * unit * room.scale };
     });
   });
+  const inT6 = tier === 6 && owned('Andromeda') && of !== 'NGC 604', overTheList = tier === 2 && of === 'Open Cluster' && height - bottom <= LOW;
   const things = places?.things[of], heart = seen(places && ((t) => places.heart(t, of)), [0, ...LATER]);
   if (arriving) heart.push({ x: (width / 2) * room.scale + room.x, y: (height / 2) * room.scale + room.y, r: LEFT_BEHIND * height * room.scale });
-  return { thing: seen(things, [0]), later: seen(things, of === 'NGC 604' ? LATER_604 : LATER), heart, kept: seen(places?.kept && (() => places.kept!(of)), [0]), narrow: tier === 6 && owned('Andromeda') && of !== 'NGC 604', ...(tier === 6 && of === ARRIVAL && wide && !low && { level: BESIDE_A_HIGH_ONE }) };
+  return { thing: seen(things, [0]), later: seen(things, of === 'NGC 604' ? LATER_604 : LATER), heart, kept: seen(places?.kept && (() => places.kept!(of)), [0]), narrow: inT6 || overTheList, ...(tier === 6 && of === ARRIVAL && wide && !low && { level: BESIDE_A_HIGH_ONE }) };
 }

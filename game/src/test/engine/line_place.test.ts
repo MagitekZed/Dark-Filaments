@@ -5,7 +5,9 @@ import { lookFrom, restEye } from '../../scene/components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
 import { ANDROMEDA, arrive, cross, rest, type V3, type View } from '../../scene/moves/ways';
 import { places } from '../../scene/places/localGroup';
-import { lookThrough, whereabouts } from '../../scene/whereabouts';
+import { places as neighbourhood } from '../../scene/places/neighbourhood';
+import { neighbourhoodFraming, orbitPlace, SUN_IN_NEIGHBOURHOOD } from '../../scene/sceneParams';
+import { ball, lookThrough, whereabouts, type Ball } from '../../scene/whereabouts';
 import { storeApi } from '../../store';
 import { ARRIVAL } from '../../ui/narratorQueue';
 import { atSpot, placeLine, spotFor, staysAt, type Around, type Box } from '../../ui/linePlace';
@@ -244,6 +246,48 @@ describe("the line of T6's arrival, when the view rests already", () => {
     for (const of of ['Circumgalactic Medium', 'quiet']) {
       expect(whereabouts(of, 1280, 720).level).toBeUndefined();
       expect(whereabouts(of, 1280, 720).kept!.length).toBe(whereabouts(ARRIVAL, 1280, 720).kept!.length - 2);
+    }
+  });
+});
+
+describe('the line of the open cluster in T2', () => {
+  afterEach(() => {
+    lookThrough(null);
+    storeApi.setState({ snapshot: null });
+    storeApi.getState().setMenuCover({ right: 0, bottom: 0 });
+  });
+
+  /** From how many of 32 directions it lies over the sun as it begins, or later while it stands, or over the cluster. */
+  const covers = (width: number, height: number, bottom: number) => {
+    storeApi.setState({ snapshot: { levels: { 'Binary Partner': 1, 'Open Cluster': 1 } } as never });
+    storeApi.getState().setMenuCover({ right: 0, bottom });
+    const camera = new PerspectiveCamera(52, width / height), framing = neighbourhoodFraming(width / height), [x, z] = framing.center!;
+    const sun = (): Ball[] => [ball(SUN_IN_NEIGHBOURHOOD.position, SUN_IN_NEIGHBOURHOOD.sunRadius)];
+    lookThrough({ tier: 2, camera, clock: new Clock(false), places: { ...neighbourhood, things: { ...neighbourhood.things, sun } } });
+    const free = { x: 24, y: 24, width: width - 48, height: height - bottom - 48 }, under = bottom ? 106 : Math.min(120, 0.18 * height) + 52;
+    const taken = [{ x: -22, y: 8, width: 211, height: 55 }, { x: -22, y: 48, width: 163, height: 65 }, { x: width / 2 - 150, y: height - bottom - under, width: 300, height: under }];
+    const found = { sun: 0, later: 0, cluster: 0 };
+    for (let i = 0; i < 32; i++) {
+      camera.position.set(...orbitPlace(framing, (i / 16) * Math.PI));
+      camera.lookAt(x, framing.lookAtY, z);
+      const around = whereabouts('Open Cluster', width, height), { thing, later } = whereabouts('sun', width, height);
+      const { shape, ...at } = placeLine([{ width: 277, height: 115 }, { width: 239, height: 144 }, ...(around.narrow ? [{ width: 183, height: 173 }] : [])], { free, seen: free, taken, ...around });
+      if (gap({ ...at, ...shape }, thing[0]) < 0) found.sun++;
+      if (later.some((c) => gap({ ...at, ...shape }, c) < 0)) found.later++;
+      if (gap({ ...at, ...shape }, around.thing[0]) < -4) found.cluster++;
+    }
+    return found;
+  };
+
+  it.each([[390, 844, 253], [430, 932, 280], [390, 844, 0], [360, 780, 0], [390, 664, 0], [360, 640, 0]])('is off our sun and off the cluster from wherever the view looks, %i x %i with a list of %i', (width, height, bottom) => {
+    expect(covers(width, height, bottom)).toEqual({ sun: 0, later: 0, cluster: 0 });
+  });
+
+  it('begins beside the sun from many sides, if the open list leaves no room above it', () => {
+    for (const [width, height] of [[390, 664], [375, 667]]) {
+      const { sun, cluster } = covers(width, height, 212);
+      expect(sun).toBeLessThan(22);
+      expect(cluster).toBe(0);
     }
   });
 });
