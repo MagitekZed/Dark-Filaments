@@ -147,6 +147,7 @@ export interface EngineSnapshot {
   // compare directly against the per-tier calendar targets.
   tickCount: number;
   tierStartSec: number;
+  sessionStart: number; // when the universe was born (ms): another one has another. Its music hangs on it
   // Welcome-back, on one snapshot after time away (closed, hidden or frozen page):
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }

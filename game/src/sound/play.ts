@@ -1,27 +1,32 @@
 // sound/play.ts — the sound of the game: when it may sound, how loud, and what the music and the taps hear of
-// the game. start.ts loads it and passes on every tap. The music: music.ts. The tones of taps and moves: glass.ts.
+// the game. start.ts loads it and passes on every tap. The music: ground/ground.ts, or the finished pieces of music.ts.
+// The tones of taps and moves: glass.ts.
 //
-//   piece ─ its fade ─┐
-//   tones of a move ──┴─ music volume ─┐
-//   tones of the taps ── tap volume ───┴─ all ─ loudspeaker
+//   ground, or piece ──┐
+//   tones of a move ───┴─ music volume ─┐
+//   tones of the taps ─── tap volume ───┴─ all ─ ceiling ─ loudspeaker
 //
+//   Which    The ground, which composes itself. The finished pieces come instead, by the rules they always had, if its tones
+//            do not come or its Worker dies, for the rest of the visit and without a word; or if the dev panel says so.
 //   Nothing sounds before the first tap: until then the AudioContext is there and does not run, and no music is
 //            fetched. The glasses are made ahead, for that takes a phone longer than a frame.
 //   Hidden   `all` goes in 0.3 seconds, then the context is suspended and all of it stands still. Back in view it
 //            goes on where it was, and comes up from silence. Two tabs: the hidden one is silent.
-//   Zero     A volume at zero makes no work: no music is kept or fetched, no tones are made. With both at zero the
-//            context is suspended, or not even made.
+//   Zero     A volume at zero makes no work: no music is kept, fetched or calculated, no tones are made. With both at zero
+//            the context is suspended, or not even made.
 //   iPhone   The silent switch counts, and other music goes on. The context can say 'running' and stand still
 //            after a call; then it is suspended and resumed once by itself, and again at every tap.
-//   Moves    In the two moves of T6 the tones stand in for the music. They hang on the time of the move itself,
-//            which stands still in Settings and runs as fast as the dev panel says.
+//   Moves    In the two moves of T6 the tones stand in for the music, whichever it is. They hang on the time of the move
+//            itself, which stands still in Settings and runs as fast as the dev panel says.
 //
 // No fault in here reaches the game: whoever calls in is answered in any case, and hears nothing at worst.
 
 import { listen, type Answer, type Heard } from '../scene/feedback/heard';
 import { onTheWay, overAt, useMove, type MoveName } from '../scene/moves/moveState';
 import { storeApi } from '../store';
+import type { MusicKind } from '../store/audioSlice';
 import { createGlass, type Glass } from './glass';
+import { Ground, type Universe } from './ground/ground';
 import { alarm, AT_ONCE, gainOf, Music, pieceOf, Slope, turnOf, type Around, type Files, type Piece } from './music';
 import minor from './music/weightless-minor.mp3?url';
 import space from './music/weightless-space.mp3?url';
@@ -39,6 +44,9 @@ const SAMPLE_RATE = 24000;
 /** Numbers a second that the tones are calculated at, at most. Some loudspeakers are run at 192,000: nobody hears it, and
  *  the glass takes ten times the work there. */
 const FASTEST = 48000;
+/** Seconds in which one kind of music goes when it gives way to the other. Of a ground that has died more than that lies ready.
+ *  And seconds after which the other begins, if the dev panel has chosen it. */
+const GOES = 5, BEGINS = 1.5;
 
 const URLS: Record<Piece, string> = { space, minor };
 const files: Files = {
@@ -57,6 +65,8 @@ interface Live {
   musicVolume: Slope;
   tapVolume: Slope;
   music: Music;
+  /** Only while it is the music, and that can be heard. */
+  ground: Ground | null;
   glass: Glass;
 }
 let live: Live | null = null;
@@ -88,6 +98,20 @@ function newContext(): AudioContext {
   return new AudioContext({ sampleRate: FASTEST });
 }
 
+/** Below three quarters of what a loudspeaker can do it changes nothing. What would go above it is rounded off, and never cut
+ *  off, which would crackle. */
+function ceiling(ctx: AudioContext): AudioNode {
+  const half = ctx.createGain(), shaper = ctx.createWaveShaper(), curve = new Float32Array(4097), FREE = 0.75, ROUND = 0.2;
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i - 2048) / 1024, over = Math.abs(x) - FREE;
+    curve[i] = over <= 0 ? x : Math.sign(x) * (FREE + ROUND * Math.tanh(over / ROUND));
+  }
+  half.gain.value = 0.5; // The curve reaches from -2 to 2, but it is asked from -1 to 1.
+  shaper.curve = curve;
+  half.connect(shaper).connect(ctx.destination);
+  return half;
+}
+
 /** It did not work once. Tried at every tap, it would leave a context behind each time. */
 let hopeless = false;
 function open(): Live | null {
@@ -97,11 +121,11 @@ function open(): Live | null {
   const { audioSession } = navigator as { audioSession?: { type: string } };
   if (audioSession) audioSession.type = 'ambient';
   const ctx = newContext(), { musicVolume, tapVolume } = storeApi.getState();
-  const all = new Slope(ctx, 0, ctx.destination), forMusic = new Slope(ctx, gainOf(musicVolume), all.node), forTaps = new Slope(ctx, gainOf(tapVolume), all.node);
+  const all = new Slope(ctx, 0, ceiling(ctx)), forMusic = new Slope(ctx, gainOf(musicVolume), all.node), forTaps = new Slope(ctx, gainOf(tapVolume), all.node);
   ctx.onstatechange = () => safely(noticed);
   const glass = createGlass(ctx, forTaps.node, forMusic.node), music = new Music(ctx, forMusic.node, files);
   hopeless = false;
-  return { ctx, all, musicVolume: forMusic, tapVolume: forTaps, music, glass };
+  return { ctx, all, musicVolume: forMusic, tapVolume: forTaps, music, ground: null, glass };
 }
 
 /** Fades in from silence the next time it runs: it was hidden, or a call came in between. */
@@ -221,25 +245,91 @@ export function soundAgain(seconds: number): void {
 
 let around: Around = { piece: null, move: null, loud: false };
 let cut = false;
-/** The tier, the move or the volume may have changed: the music is told what follows from it. */
+/** There will be no ground any more in this visit. */
+let without = false;
+/** Seconds after which the one kind of music begins when the other gives way to it. */
+let changes = 0;
+/** The tier, the move, the volume or the kind of music may have changed: the music is told what follows from it. */
 function conduct(): void {
   if (!live || !awake) return;
-  const { snapshot, forcedTier, musicVolume } = storeApi.getState(), before = around;
-  around = { piece: snapshot && pieceOf(forcedTier ?? snapshot.currentTier), move: useMove.getState().move, cut, loud: musicVolume > 0 };
+  const { snapshot, forcedTier, musicVolume, musicKind } = storeApi.getState(), before = around;
+  const piece = snapshot && (musicKind === 'ground' && !without ? 'ground' : pieceOf(forcedTier ?? snapshot.currentTier));
+  around = { piece, move: useMove.getState().move, cut, loud: musicVolume > 0 };
   const turn = turnOf(before, around);
-  if (turn === 'off') live.music.off();
-  else if (turn) live.music.begin(around.piece!, turn.begin);
+  // The dev panel can show a tier that this universe is not in: then it is at its beginning.
+  const universe: Universe | null = snapshot && forcedTier ? { ...snapshot, currentTier: forcedTier, consolidation: 0, levels: {} } : snapshot;
+  if (turn === 'off') {
+    live.music.off();
+    endGround(AT_ONCE);
+    return;
+  }
+  if (!turn) {
+    if (piece === 'ground') live.ground?.follow(universe!);
+    return;
+  }
+  const other = before.loud && !!before.piece && (before.piece === 'ground') !== (piece === 'ground'), after = other && turn.begin !== null ? changes : turn.begin;
+  if (piece === 'ground') {
+    if (other) {
+      live.music.fadeOut(GOES);
+      live.music.off();
+    }
+    live.ground ??= new Ground(live.ctx, live.musicVolume.node, lost);
+    live.ground.begin(universe!, after);
+  } else {
+    endGround(GOES);
+    live.music.begin(piece!, after);
+  }
 }
+function endGround(seconds: number): void {
+  brokenBefore += live!.ground?.says().breaks ?? 0;
+  live!.ground?.end(seconds);
+  live!.ground = null;
+}
+/** Its tones have not come, or its Worker has died. Then it has sounded, and the rest of it goes before a piece comes. */
+const lost = (sounded: boolean) => safely(() => {
+  without = true;
+  changes = sounded ? GOES + BEGINS : 0;
+  conduct();
+});
 
-/** The player has let go of the slider of the music. Nobody can judge how loud silence is, so a piece that rests
- *  begins. In a move the silence is meant. */
+/** The player has let go of the slider of the music. Nobody can judge how loud silence is, so in a rest it goes on, or a
+ *  piece begins. In a move the silence is meant. */
 export function letMusicBeHeard(): void {
   safely(() => {
-    if (live && around.loud && around.piece && !around.move && live.music.silent) live.music.begin(around.piece, 0);
+    if (!live || !around.loud || !around.piece || around.move) return;
+    if (around.piece === 'ground') live.ground!.beHeard();
+    else if (live.music.silent) live.music.begin(around.piece, 0);
   });
 }
 
+/** For the dev panel: what the music is and does just now, and how often the sound has broken off since the page opened, as far
+ *  as the ground and the browser have noticed. `course`: ground/course.ts. */
+export interface Says {
+  kind: MusicKind;
+  /** The ground was wanted, and could not be had. */
+  without: boolean;
+  doing: 'off' | ReturnType<Ground['says']>['doing'];
+  course: number | null;
+  breaks: number;
+}
+let brokenBefore = 0;
+export function says(): Says {
+  const { musicKind } = storeApi.getState(), ground = live?.ground?.says(), sounds = !!live && attended && around.loud;
+  // Chrome counts how often the loudspeaker had to wait. The others do not say.
+  const { playbackStats } = (live?.ctx ?? {}) as { playbackStats?: { underrunEvents?: number } };
+  return {
+    kind: musicKind === 'ground' && !without ? 'ground' : 'pieces', without: without && musicKind === 'ground',
+    doing: !sounds ? 'off' : ground ? ground.doing : around.move ? 'waits' : live!.music.silent ? 'silent' : 'sounds',
+    course: ground?.course ?? null,
+    breaks: brokenBefore + (ground?.breaks ?? 0) + (playbackStats?.underrunEvents ?? 0),
+  };
+}
+
 storeApi.subscribe((now, was) => safely(() => {
+  if (now.musicKind !== was.musicKind) {
+    changes = BEGINS;
+    without = false; // Whoever asks for the ground by hand has it tried once more.
+  }
   if (now.musicVolume !== was.musicVolume || now.tapVolume !== was.tapVolume) {
     if (!live) return tapped(); // All was off, and the player has just moved one of them.
     live.musicVolume.to(gainOf(now.musicVolume), AT_ONCE);

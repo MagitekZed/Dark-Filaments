@@ -1,5 +1,5 @@
 // The audio clock of a browser, turned by hand: whatever is planned on it begins and ends in its turn, and a gain says what
-// it is at any time, as the browser's own would. For music.test.ts and play.test.ts.
+// it is at any time, as the browser's own would. For music.test.ts, and by way of soundPage.ts for whoever tests play.ts.
 
 import { expect } from 'vitest';
 import type { Piece } from '../../sound/music';
@@ -22,8 +22,10 @@ class Param {
   setValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: false }); }
   linearRampToValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: true }); }
 }
-class Node {
+/** What has to be there to be plugged in, and does nothing. `into`: where it was plugged in last. */
+export class Node {
   into: Node | null = null;
+  readonly frequency = { value: 0 };
   connect(into: Node) { return (this.into = into); }
   disconnect() { this.into = null; }
 }
@@ -51,6 +53,10 @@ export class Clock {
   readonly destination = new Node();
   sources: Source[] = [];
   createGain() { return new Gain(this); }
+  createBiquadFilter() { return Object.assign(new Node(), { gain: { value: 0 } }); }
+  createChannelSplitter() { return new Node(); }
+  createChannelMerger() { return new Node(); }
+  createWaveShaper() { return new Node(); }
   createBufferSource() { return this.add(); }
   createConstantSource() { return this.add(); }
   private add() { const source = new Source(this); this.sources.push(source); return source; }

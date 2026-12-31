@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for about two weeks.
 
-**Version 0.23 · Last updated 2026-12-30**
+**Version 0.24 · Last updated 2026-12-30**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What T7 to T10 and the end will be is in the [plan for T7 to T10](t7-to-t11-plan.md).
 
 ## Changelog
 
-- **0.23 (current)** — 2026-12-30: a sound that composes itself comes into the game, on the base of the owner's own pieces; the plan for it is a document of its own (§12).
+- **0.24 (current)** — 2026-12-30: the music that composes itself plays in T1 to T6. The two finished pieces wait for their great moments (§12).
+- **0.23** — 2026-12-30: a sound that composes itself comes into the game, on the base of the owner's own pieces; the plan for it is a document of its own (§12).
 - **0.22** — 2026-12-30: the trial of one thread has been played, and the concept stands (§15). How the threads snap: the farthest first, leaving and not burning out (§7). A sound that composes itself is being tried (§12).
 - **0.21** — 2026-12-30: more for the hand to do on the way down (§7), *Hold* begins within T8 (§10), about 26 days with one visit a day.
 - **0.20** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, the voids and the threads that snap, one ending for all, what the long number counts, home to the first sun at the end (§1.5, §4 to §9, §12, §15, §16.5).
@@ -361,16 +362,18 @@ Details: visual-design.md §2.
 
 Low, quiet music that comes and goes, and soft glass under the finger. Nothing sounds all the time. It is in minor: not sad, but contemplative.
 
-- **Music.** *Weightless Space* in T1 to T5, *Weightless Minor* in T6, both made with Suno, five minutes long. A piece plays once, then there are one to two minutes of silence, then it plays again. It is on from the start, but nothing sounds before the first tap, because browsers forbid it.
+- **Music** composes itself (since 2026-12-30) and never repeats. We call it the *ground*. Its tones are won from the owner's two pieces, *Weightless Space* and *Weightless Minor*, both made with Suno. One to five minutes of slow chords, then a real silence of about a quarter of a minute, and on again. In T1 two or three warm, near tones sound together, at the high point up to twelve, bright and wide. It is on from the start, but nothing sounds before the first tap, because browsers forbid it. Then it is there within about three seconds.
+- **It goes with the game.** Every purchase that fills the progress line moves it a little toward the next tier, in about half a minute, and at a tier-up it takes on the color of the new one during the move. Every universe has a music of its own, and every visit begins at another place of it. How it is built and how full it is in each tier: [sound plan](sound-plan.md) §2.
+- **The two finished pieces** do not play in ordinary minutes any more. They are to come at eleven great moments, which is the next step (sound plan §3). Until then one hears them only if the tones of the ground cannot be fetched, by the rules of before: *Space* in T1 to T5, *Minor* in T6, five minutes, then one to two minutes of silence. The dev panel (*Sound*) can switch between the two kinds, so that the owner can compare.
 - **Taps.** Everything one can touch has its tone, always the same one, like a glass touched with felt. The large and near is deep, the small is high. All tones are in the key of the music (C minor), so that none sounds wrong. In T6 the other galaxies answer in turn. Fast tapping gets no louder.
-- **The two moves of T6.** The music fades, and a few rubbed glasses carry the moment. The arrival has one deep C in the black, and an F joins it as Andromeda comes in. The crossing narrows to one thin high tone while the disc is a line, and opens with the E flat that was missing until then. The music comes back after the arrival, and after the crossing once its line has gone.
+- **The two moves of T6.** The music sinks away, and a few rubbed glasses carry the moment. The arrival has one deep C in the black, and an F joins it as Andromeda comes in. The crossing narrows to one thin high tone while the disc is a line, and opens with the E flat that was missing until then. The music comes back after the arrival, and after the crossing once its line has gone.
 - **How loud** is chosen in Settings (visual-design §6).
 
-How it is made: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. In the trial of the thread, which has the same music and the same glass, it played fine on the owner's desktop (2026-12-30).
+How it is made: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. The glass and the finished pieces played fine on the owner's desktop, in the trial of the thread (2026-12-30). The ground in the game nobody has heard yet.
 
-**Decided: a sound that composes itself** (the owner, 2026-12-30, after a listening page). A version of it comes into the game: a soft ground in C minor that never repeats and has real silences, made of tones from the owner's two pieces. "Both together", with tones the browser makes, came a close second. A place that is lost takes its tone with it for good. All of it from T1 to the end is in the [sound plan](sound-plan.md), as a proposal. Still open: whether the two pieces then come only at great moments, two exceptions for the lost tones at the very end, whether there will be new pieces, and how it sounds with its new echo, which nobody has heard yet. Until it is built the game sounds as described above.
+**How it came to this.** The owner decided for a sound that composes itself on 2026-12-30, after a listening page: made of tones from their pieces, with the silences as they were, with now and then the beginning of a melody, with the new echo, and with their own sliders for how full, how warm, how silent, how wide and how changing it is, the same for every tier. "Both together", with tones the browser makes, came a close second. All of it from T1 to the end is in the [sound plan](sound-plan.md): a place that is lost takes its tone with it for good, but for two exceptions at the very end.
 
-The page was very choppy at first on the owner's desktop, above all while tapping. The likely cause, not proved: one of their loudspeaker outputs runs at 192,000 Hz, where the same sound needs more than ten times the work. The echo has been made far cheaper since (sound plan §11).
+The page was very choppy at first on the owner's desktop, above all while tapping. The likely cause, not proved: one of their loudspeaker outputs runs at 192,000 Hz, where the same sound needs more than ten times the work. The echo has been made far cheaper since (sound plan §11). In the game the dev panel counts how often the sound breaks off.
 
 ### Older ideas for the sound
 

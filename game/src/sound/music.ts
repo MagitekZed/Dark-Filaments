@@ -34,8 +34,9 @@ const COMES_IN = 0.03;
 
 /** What the music hangs on. */
 export interface Around {
-  /** The one that belongs to the tier. null: the engine has not said which tier it is. */
-  piece: Piece | null;
+  /** The one that belongs to the tier, or the ground (ground/ground.ts), which belongs to all of them. null: the engine has not
+   *  said which tier it is. */
+  piece: Piece | 'ground' | null;
   move: MoveName | null;
   /** The last move did not come to its end. The game may begin it again in a moment, so the music does not hurry. */
   cut?: boolean;

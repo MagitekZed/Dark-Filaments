@@ -34,6 +34,12 @@ it('holds nothing of a scene that is not needed there', () => {
   expect([...found].filter((file) => SCENES.test(file)).sort()).toEqual(KNOWN.map((file) => `scene/${file}`).sort());
 });
 
+it('holds nothing of the sound but the few lines that fetch it', () => {
+  const found = new Set(['main.tsx']);
+  for (const file of found) for (const next of importsOf(file)) found.add(next);
+  expect([...found].filter((file) => file.startsWith('sound/'))).toEqual(['sound/start.ts']);
+});
+
 it('asks for the scene a visit begins with before anything else', () => {
   expect(importsOf('main.tsx')[0]).toBe('scene/tiers/first.ts');
 });

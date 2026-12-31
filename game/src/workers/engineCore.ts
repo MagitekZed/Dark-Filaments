@@ -523,6 +523,7 @@ export function deriveSnapshot(
     paused,
     tickCount: s.tickCount,
     tierStartSec,
+    sessionStart: s.sessionStart,
     offlineReturn,
   };
 }

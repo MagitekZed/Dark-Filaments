@@ -20,12 +20,12 @@ const onePage = (): Plugin => ({
   },
 })
 
-/** What it never asks for: the music of the earlier tiers. */
+/** What it never asks for: the music of the earlier tiers, and the ground with its tones and its Worker (src/trial/sound.ts). */
 const without = (): Plugin => ({
   name: 'thread-without',
   enforce: 'pre',
-  resolveId: (id) => (id.includes('weightless-space.mp3') ? '\0thread-nothing' : undefined),
-  load: (id) => (id === '\0thread-nothing' ? 'export default ""' : undefined),
+  resolveId: (id) => (/weightless-space\.mp3|\/ground\/ground$/.test(id) ? '\0thread-nothing' : undefined),
+  load: (id) => (id === '\0thread-nothing' ? 'export default ""; export const Ground = null' : undefined),
 })
 
 // https://vite.dev/config/

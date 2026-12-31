@@ -2,39 +2,41 @@
 
 > **Decided by the owner (2026-12-30):** a version of the music that composes itself comes into the game, rather "from your pieces" than "both together". The same day they listened to the page with the three comparisons and answered the two questions (§10): **their sliders are the ones the game takes,** and both answers are yes, "for now". The rest stays a proposal that their ear may change. [CLAUDE.md](../CLAUDE.md) outranks it. The **ground** is the music that composes itself, a **piece** one of the owner's two, a **passage** one to three and a half minutes out of a piece.
 
-- **Then the everyday music changes.** Today one of your pieces plays, rests one to two minutes and plays again. Then the ground plays instead, with real silences, and never repeats.
-- **Your pieces come only at eleven great moments,** about 18 minutes in the whole game. Today you hear about 12 minutes of them in one visit.
+- **The everyday music has changed** (step 2 of §9, built for T1 to T6, waits for your ear). One of your pieces used to play, rest one to two minutes and play again. Now the ground plays instead, with real silences, and never repeats.
+- **Your pieces will come only at eleven great moments,** about 18 minutes in the whole game. Before, you heard about 12 minutes of them in one visit. This is the next step; until it is built they do not play at all, unless you switch back in the dev panel.
 - **Taps sound as today.** On the way down each lost place takes its tone with it for good. At the end one note is left, the one the sun has had since the first tap.
 - **Why the page was choppy is very likely found:** one of your loudspeaker outputs runs at four times the usual rate, and there the page needed more than half of what one core of your computer can do. The new one asks for the usual rate and needs about one percent. Not proved. The game's taps had the same weak spot; since 2026-12-30 they ask for the usual rate, too (§11).
 - **No new piece is needed.** Two are possible, each only with your yes (§8).
 
 ## 1. What one hears in a quarter of an hour
-Calculated with the score, one visit each. Another visit is different.
+Calculated with the score and the owner's sliders. Another visit is different.
 
 | | |
 |---|---|
-| **T1, the very first** | The first touch: *Weightless Space* begins, and the sun answers with its deep tone. At 1:17 the piece ends in a chord, and the ground goes on, two or three warm, near tones. From then on about one minute of music, then 10 to 30 seconds of nothing. Each purchase answers softly. At about 11 minutes *Consolidate*: the ground sinks away, and the second passage of Space begins with the move, at its full strength |
-| **T4** | Within five seconds two tones, then four minutes of wide, slow chords. Then stretches of one to two minutes, some low and dark, some higher and lighter, with silences of about 20 seconds. Once the beginning of a melody |
-| **T6, after Andromeda** | The fullest. Up to eleven tones at once, single high ones over them, five or six short silences. Now and then a tone of the five small galaxies at the edge |
-| **T8, Shapley pales** | Colder, two or three tones at once. Once the thread pales, Shapley's deep tone comes about once a minute, always from its side, each time a little fainter |
-| **T10, Messier 83 is lost** | One or two far tones, 45 seconds of nothing, then now and then something low, or something thin and high. Its tone sounds a few times. When its time has come it sounds once more, and then nothing until its line has gone. About ten of the fifteen minutes are silent |
+| **T1, the very first** | The first touch: *Weightless Space* begins, and the sun answers with its deep tone. At 1:17 the piece ends in a chord, and the ground goes on, two or three warm, near tones. From then on one to two minutes of music, then 10 to 30 seconds of nothing. Each purchase answers softly. At about 11 minutes *Consolidate*: the ground sinks away, and the second passage of Space begins with the move, at its full strength |
+| **T4** | Within five seconds two tones, then nearly three minutes of wide, slow chords. Then stretches of one and a half to three minutes, some low and dark, some higher and lighter, with silences of about 15 seconds. Once or twice the beginning of a melody |
+| **T6, after Andromeda** | The fullest. Up to twelve tones at once, single high ones over them, four or five short silences. About once a minute a tone of the five small galaxies at the edge |
+| **T8, Shapley pales** | Colder, three or four tones at once. Once the thread pales, Shapley's deep tone comes about once a minute, always from its side, each time a little fainter |
+| **T10, Messier 83 is lost** | One or two far tones, 45 seconds of nothing, then now and then something low, or something thin and high. Its tone sounds a few times. When its time has come it sounds once more, and then nothing until its line has gone. About seven of the fifteen minutes are silent, and more with every place that is lost |
 
 ## 2. The ground in each tier
-| | Tones at once | Color | Silences in 15 minutes | Usual length |
-|---|---|---|---|---|
-| T1 | 2 | Warm and near | 9 | 20 s |
-| T2, T3 | 2 | Warm, wider | 9 | 17 s |
-| T4 | 2 to 3 | Brighter | 8 | 16 s |
-| T5 | 3 | Brighter, more single high tones | 7 | 15 s |
-| T6, and T7 until the bow is lost | 4, at most 11 | Brightest, very wide | 5 to 6 | 13 s |
-| T7 after that | 3 to 4 | First coolness | 6 to 7 | 17 s |
-| T8 | 2 to 3 | Cold | 7 to 9 | 22 s |
-| T9 | 1 to 2 | Colder, thin | 9 to 12 | 25 s |
-| T10 | 1 or none | Bare: low or high, the middle empty | 12 | 35 to 45 s, at most 2 minutes |
+| | Tones at once | Color | Silences in 15 minutes | Usual length | The longest |
+|---|---|---|---|---|---|
+| T1 | 2 to 3, at most 7 | Warm and near | 7 to 8 | 17 s | 72 s |
+| T2, T3 | 3, at most 9 | Warm, wider | 6 to 7 | 15 s | 64 s |
+| T4 | 3 to 4, at most 10 | Brighter | 5 to 6 | 14 s | 48 s |
+| T5 | 4, at most 11 | Brighter, more single high tones | 5 | 14 s | 50 s |
+| T6, and T7 until the bow is lost | 4 to 5, at most 12 | Brightest, very wide | 4 | 13 s | 46 s |
+| T7 after that | 4 | First coolness | 5 | 16 to 19 s | 50 s |
+| T8 | 2 to 4 | Cold | 5 to 7 | 20 to 26 s | 82 s |
+| T9 | 1 to 2 | Colder, thin | 8 to 11 | 28 s | 2½ minutes |
+| T10 | 1 or none | Bare: low or high, the middle empty | 11 | 30 to 35 s | 5 minutes; 2 once there is a limit (§11) |
+
+Counted with the owner's sliders, over 150 visits of a quarter of an hour at the beginning and at the end of each tier. Tones: the average, silences included. A silence: five seconds and more with nothing but perhaps a breath. From T8 on the great places that are lost by then are gone, but only the eleven the score knows so far (§11).
 
 - **Step by step.** Up to T6 every purchase that fills the progress line moves the ground a little toward the next tier, in about half a minute. In T6 the last step is Andromeda.
 - **In T7 nothing cools before the bow is lost.** Otherwise one would hear that something is coming, and the turn stays secret. After it the ground thins with purchases and losses.
-- **Never a drone.** The ground holds no tone much longer than a minute, and nothing runs on underneath. The echo dies away into each silence, and in about one of six a faint breath is heard.
+- **Never a drone.** The ground holds no tone much longer than a minute, and nothing runs on underneath. The echo dies away into each silence, and a faint breath is heard in about one of seven at the beginning and one of thirteen at the high point.
 
 ## 3. When a finished piece comes
 | | Moment | What sounds |
@@ -54,7 +56,7 @@ Calculated with the score, one visit each. Another visit is different.
 
 ## 4. Purchases and taps
 - **A purchase** gives one soft tone that fits the chord, a thing bought only once gives two. A place gives its own tone, from where it stands. Bought in a row, ordinary ones answer about every three seconds; the tone of a place is never left out, it waits its turn. During a passage the answers are softer.
-- **Taps stay as they are:** the first tap on a thing always has its own tone. Of the 18 tones four sometimes rub against the ground, the worst about an eighth of the time. Then the ground gives way within a second.
+- **Taps stay as they are:** the first tap on a thing always has its own tone. Of the 18 tones four sometimes rub against the ground, the worst about a seventh of the time. Then the ground gives way within a second.
 - **On the way down the hand loses its sound** as it loses its work:
 
 | | A tap sounds like |
@@ -107,7 +109,7 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 
 ## 9. In which steps
 1. **The page** (done, 2026-12-30). The owner keeps the silences as they were, the beginnings of a melody and the new, far cheaper echo. They have not tried the other choice of any of the three. At the high point they like it fuller, a little cooler, with less silence and a wider room: **full 75, warm 40, silence 40, room 70, change 55** (50 is the middle). The game takes these for every tier.
-2. **The ground in the game, T1 to T6** (large), with a switch in the dev panel between today's music and the new. *You play as usual.* The panel counts breaks in the sound. If it breaks off again, write down the minute.
+2. **The ground in the game, T1 to T6** (built, 2026-12-30; waits for the owner's ear). *You play as usual.* In the dev panel, under *Sound*, is a switch between today's music and the new. It also says what the music is doing, and how often the sound has broken off and when. Worth listening for: whether it is loud enough in the first tiers, where it is much softer than your piece was (§11); whether a visit that begins faint and thin is pleasant; whether one hears that it goes along with the purchases; how it sinks for the two moves of T6 and comes back.
 3. **The passages** and the sinking at the black hole (medium). *You jump to each with the dev panel.*
 4. **Purchases and taps** that fit (medium). *You buy and tap.*
 5. **A real phone, an iPhone, Safari and Firefox** (small to build). *You need the phones.* Only then does today's music go.
@@ -122,31 +124,42 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 ## 11. For whoever builds it
 **Found while checking**
 - **The output rate.** `new AudioContext()` takes the rate of the current loudspeaker output. One of the owner's runs at 192,000 Hz. There the old page needed 51 to 67 percent of a core, and the game's glass at four taps a second needs 27 instead of 2.5. So both ask for 48,000 when the output is faster (`play.ts`, `page.js`).
-- **The echo** was a little more than half of the page's work, not nine tenths: that test had cut off the tones as well. Rebuilt in plain JavaScript, calculated ahead at 12,000 numbers a second and played as ready buffers, the ground costs about 1 percent of a core of this desktop instead of 4.2. It is in `experiments/ground` (`room.js`, `voice.js`, `stage.js`). Compared by measuring only; nobody has heard it yet.
+- **The echo** was a little more than half of the page's work, not nine tenths: that test had cut off the tones as well. Rebuilt in plain JavaScript, calculated ahead at 12,000 numbers a second and played as ready buffers, the ground costs about 1 percent of a core of this desktop instead of 4.2. The owner has heard it on the page and keeps it.
+- **How loud.** The ground is as loud as on the page, where the owner chose their sliders at the high point. Against their pieces, both at the same place of the slider, it is 3 dB softer in T6, 6 in T4 and 9 to 10 in T1 (LUFS, 5 minutes each in four universes): the score begins softly and grows, and *Space* is as loud in T1 as in T5. A single visit can lie 4 dB higher or lower, by its weather. If that is too little at the beginning, it is one number (`LOUD` in `ground.ts`), or a line through three points.
 
-**Changes to the score** (`experiments/ground/page/sound/score.js`; "tried" means in a copy, by calculation)
+**What is in the game** (step 2). How it is built: engineering plan §3. `ground.ts` is the conductor; what it makes of the same tones is the same as the page's `engine.js`, to 100 dB below the sound. For the steps to come:
+- **Step 3.** `score.piece()` is there, and nobody calls it. The conductor needs a place for a piece beside its tones, before `duck`, and `conduct()` in `play.ts` has to say when. The score knows of a passage only from 8 seconds ahead on, for so much has been handed out: ask for it with at least that much lead, or write the score anew as `start()` does.
+- **Step 4.** `strike()` in `ground.ts` is a first answer, one tone at once in the harmony of the moment. It is used when the slider of the music is let go in a silence.
+- **Step 5.** Not tried on any phone, nor in Safari or Firefox. Today's two files and `music.ts` go only then; until then they are also what plays if the ground cannot be had.
+- **Step 6.** `course.ts` ends at 6, and stays there in later tiers. `score.lose()`, `pale()` and `hush()` are there, and nobody calls them. The line on sound in open-points speaks of the older plan and changes then.
+
+**The score** (`score.ts`, its tables `harmony.ts` and `ways.ts`, `course.ts`) plays tone for tone what the owner heard on the page; `ground_parity.test.ts` compares the two. One thing differs: on the page every visit began in the same fair weather, the slow swells of the score, so that places could be compared. In the game each visit has its own, so on the average it has slightly more and longer silences than the page (T1 7 to 8 instead of 6 to 7, at the high point 13 seconds instead of 11).
+
+**Changes to the score** still to come ("tried" means in a copy, by calculation)
 - **The list of §5,** sixteen places instead of eleven (tried): no lost tone heard, no half tones held together. The two open chords come once Eb4 is gone; each great loss makes the voices 4 percent rarer instead of 6. "Centaurus" gets its full name. `mirror` goes, `pan` comes from the scene.
 - **Whether a place sounds** is told by the game, not read from the course, and the one that goes next is heard more often (tried). Before, Messier 83 was missing from two of three visits before its loss.
 - **`pale()`** needs a slow form (tried): one tone a minute, 1 to 1.5 dB fainter each time, not below about -34 LUFS, going on in the next visit until the loss.
 - **`piece()`** ends one that plays (now it returns null). On arrivals it begins after about 1 second without the slow rise: the doors of Space lie in silences, and there it is heard fully only after 35 seconds now. The way out takes 10 to 15 seconds instead of 27. Minor has no silence at 2:33 and is loud there: a new door, a rise of its own, and about 8 dB less.
-- **New: `yield(pitch, now)`** lets a tone that rubs go within a second, a half tone and the half tone an octave apart (G3, Eb4, Eb5, Eb6). A limit on silence: 2 minutes in T10, 5 when alone. Alone: nothing below C4. `jump()` sets the slow swells back to the same point, which is wrong for visits.
-- **Course.** T1 0 to 0.8, T2 1 to 1.8, T3 2 to 2.8, T4 3 to 3.8, T5 4 to 4.9, T6 5.5 to 5.9 and 6 from Andromeda on, T7 6 to 6.1 until the bow and 6.6 to 7.3 after it, T8 7.5 to 8.5, T9 8.7 to 9.4, T10 9.5 to 10. All of it from the progress line and the losses, so it can be read from the save.
+- **New: `yield(pitch, now)`** lets a tone that rubs go within a second, a half tone and the half tone an octave apart (G3, Eb4, Eb5, Eb6). A limit on silence: 2 minutes in T10, 5 when alone. Alone: nothing below C4.
+- **Course.** T1 0 to 0.8, T2 1 to 1.8, T3 2 to 2.8, T4 3 to 3.8, T5 4 to 4.9, T6 5.5 to 5.9 and 6 from Andromeda on, T7 6 to 6.1 until the bow and 6.6 to 7.3 after it, T8 7.5 to 8.5, T9 8.7 to 9.4, T10 9.5 to 10. All of it from the progress line and the losses, so it can be read from the save. Built up to T6 (`course.ts`). A tier begins at its first number, although its line is drawn a third full, and has reached its last one when the line is full. In T6 it is there when Andromeda can be bought.
+- **Which music.** The universe is known by the moment it was born (`sessionStart` in the save), the visit by how old the universe is when it begins (`tickCount`, which counts the time away, too). So a universe keeps its melody, also through a save code, and no two visits are alike.
 
 **Taps** (`tones.ts`). Messier 83 to Eb5, Centaurus A to G3, NGC 4945 to F3, Sextans B to C6, Leo P new at F6 (it is not drawn in T6 either, though the plan for T7 to T10 says all five are there since T6): change them as long as only the owner plays T6. `trial/tones.ts` borrows NGC 4945 for Perseus and needs another. Of the 18 tones only the three C belong to no place, so what has no name gets a C, and from T7 on nothing may fall through to `find()`'s small ones. The later steps of a hand skip what is lost.
 
-| What it weighs | Today | Then |
-|---|---|---|
-| Code, a file of its own, never in the main file | 7 kB zipped | about 30 |
-| Download, first visit; later | 4.1 MB; 4.6 for T6 | 3.4; about 1 for a passage, 3 for Andromeda |
-| Sound in memory (calculated) | 58 MB | about 25, 40 during a passage, 65 once at Andromeda |
-| Work, percent of a core at 48,000 Hz | 2.5 at four taps a second | about 1 more |
+| What it weighs | Before | Now, with the ground | With the passages (reckoned) |
+|---|---|---|---|
+| Code, a file of its own, never in the main file | 7 kB zipped | 29, of which 6 for the Worker | a little more |
+| Download, first visit; later | 4.1 MB; 4.6 for T6 | 2.3; nothing more | 3.4; about 1 for a passage, 3 for Andromeda |
+| Sound in memory | 58 MB | about 18 | 40 during a passage, 65 once at Andromeda |
+| Work, percent of a core at 48,000 Hz | 2.5 at four taps a second | 1.5 more at the high point | the same |
 
-- **Loading.** The code when the page is idle. The 27 tones at the first touch, one after the other, so that taps are not disturbed; the ground begins with the first eight. A passage as soon as *Consolidate* or its card is within reach. Nothing at volume zero. Calculate in a Worker: loading a tier can hold the page for seconds.
+- **Loading.** The code when the page is idle. The 27 tones at the first touch, one after the other, so that taps are not disturbed; the ground begins with the first eight. On this desktop it is faintly heard 1.5 seconds after the first touch, and clearly after 2.5 to 3. A passage as soon as *Consolidate* or its card is within reach. Nothing at volume zero. Calculate in a Worker: loading a tier can hold the page for seconds.
 - **If it fails:** no tones, today's rule with today's two files, which stay and stay tested; no passage, the ground goes on; no code, a silent visit. Nothing in the game waits for sound.
 - **Tests.** Without sound: first tone within 6 seconds; silences within the limits of §2; a lost tone in no layer, answer, passage or tap; each tone at least three times in the last two visits before its loss; T7 as warm as T6 until the bow; every place and card has its tone; the same seed, visit and calls give the same music. With a clock turned by hand: hidden, back, a move cut off, a loss during a passage, two passages in a row, a file that fails. In the browser: no growth over an hour.
-- **To change when it is built:** design-notes §12, visual-design §6 (Consolidate: "The music goes on"), engineering plan §3, the table in open-points, the README in `experiments/ground`.
 
 ## Changelog
+- **2026-12-30:** the ground plays in T1 to T6, with a switch in the dev panel (§9, step 2). How loud it is against the pieces, what it weighs, and what the next steps find ready: §11.
+- **2026-12-30:** the score is in the game, still without a sound. §1 and §2 are counted again with the owner's sliders: fuller than in the middle, with fewer and shorter silences.
 - **2026-12-30:** the owner has listened to the page, sent their sliders and answered both questions with yes, for now (§9, §10).
 - **2026-12-30:** the page with the three things to compare is ready (§9, step 1; what was measured: README in `experiments/ground`).
 - **2026-12-30:** first version, after the owner's decision for the ground, a sceptic's review of the draft and the rebuilt echo.

@@ -1,6 +1,7 @@
-// src/test/ui/sound.spec.ts — the sound, against the built game: nothing before the first tap, then the piece of the
-// tier, the tones of a move, the two sliders in Settings, and silence while the page is hidden. What the music does
-// over minutes: engine/music.test.ts.
+// src/test/ui/sound.spec.ts — the sound, against the built game: nothing before the first tap, then the ground, the music
+// that composes itself; the finished pieces if that cannot be had, or if the dev panel has said so; the tones of a move, the
+// two sliders in Settings, and silence while the page is hidden. What the music does over minutes: engine/play_ground.test.ts
+// and engine/music.test.ts.
 //
 // The game says nothing about its sound. So the test looks at what is fetched, and stands in front of AudioContext: it
 // keeps every context the game makes and does not close, and measures what reaches the loudspeaker.
@@ -18,14 +19,16 @@ interface Heard {
 }
 const heard = 'heard' as unknown as keyof typeof globalThis;
 
-/** The game in this tier, and the names of the music files it fetches. `due`: lines nobody has read yet. */
-async function open(page: Page, tier: number, due: DueLine[] = []): Promise<string[]> {
+/** The game in this tier, and the names of the sound files it fetches: weightless-... is a piece, all others are tones of the
+ *  ground. `due`: lines nobody has read yet. `pieces`: the dev panel has chosen the finished pieces, on another day. */
+async function open(page: Page, tier: number, { due = [], pieces = false }: { due?: DueLine[]; pieces?: boolean } = {}): Promise<string[]> {
   const fetched: string[] = [], save = { ...serializeState(inT6(MUCH6, tier)), savedAt: Date.now(), narrator: { due } };
   page.on('request', (r) => {
-    if (r.url().includes('.mp3')) fetched.push(/weightless-[a-z]+/.exec(r.url())![0]);
+    if (r.url().includes('.mp3')) fetched.push(/([^/]+?)-[\w-]{8}\.mp3/.exec(r.url())![1]);
   });
-  await page.addInitScript(([key, value]) => {
+  await page.addInitScript(([key, value, kind]) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+    if (kind && !localStorage.getItem('dark-filaments:sound')) localStorage.setItem('dark-filaments:sound', kind);
     const contexts: Heard['contexts'] = [], Real = window.AudioContext, connect = AudioNode.prototype.connect;
     Object.assign(window, { heard: { contexts } });
     window.AudioContext = class extends Real {
@@ -44,7 +47,7 @@ async function open(page: Page, tier: number, due: DueLine[] = []): Promise<stri
       if (own) connect.call(this, own.ear);
       return connect.call(this, to, ...rest);
     } as typeof connect;
-  }, ['dark-filaments:save:v1', JSON.stringify(save)] as const);
+  }, ['dark-filaments:save:v1', JSON.stringify(save), pieces ? JSON.stringify({ musicKind: 'pieces' }) : ''] as const);
   await page.goto('/');
   await expect(page.locator('.dfui-mass-text')).toBeVisible({ timeout: 15_000 });
   return fetched;
@@ -73,9 +76,61 @@ const show = (page: Page, state: 'hidden' | 'visible') =>
     document.dispatchEvent(new Event('visibilitychange'));
   }, state);
 
-test('nothing before the first tap; then the music of T1 to T5, and a tone for the tap', async ({ page }) => {
-  const played = page.waitForRequest(/play-.*\.js/); // the sound itself, while the page is idle
+/** The Worker that calculates the ground. The engine has another. */
+const composers = (page: Page) => page.workers().filter((worker) => /\/worker-/.test(worker.url())).length;
+const isPiece = (name: string) => name.startsWith('weightless-');
+
+test('nothing before the first tap; then the ground, which stands still while the page is hidden', async ({ page }) => {
+  const played = page.waitForRequest(/play-.*\.js/);
+  const fetched = await open(page, 3);
+  await played;
+  await page.waitForTimeout(500);
+  expect(fetched).toEqual([]);
+  expect(composers(page)).toBe(0);
+
+  await page.mouse.click(180, 300);
+  await expect.poll(() => contexts(page), { timeout: 20_000 }).toEqual(['running']);
+  // Without the taps, what is left is the music.
+  await settings(page).click();
+  await slider(page, 'Taps').press('Home');
+  await expect.poll(() => fetched.length, { timeout: 20_000 }).toBe(27);
+  expect(composers(page)).toBe(1);
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.002);
+
+  await show(page, 'hidden');
+  await expect.poll(() => contexts(page)).toEqual(['suspended']);
+  const stood = await clock(page);
+  await page.waitForTimeout(500);
+  expect(await clock(page)).toBe(stood);
+  await show(page, 'visible');
+  await expect.poll(() => contexts(page)).toEqual(['running']);
+  await slider(page, 'Music').press('ArrowRight'); // it may have come to one of its silences, and this ends it
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.002);
+  expect(fetched).toHaveLength(27);
+  expect(fetched.filter(isPiece)).toEqual([]);
+
+  // At zero nothing is calculated any more, and from there it begins again.
+  await slider(page, 'Music').press('Home');
+  await expect.poll(() => composers(page)).toBe(0);
+  await slider(page, 'Music').press('End');
+  await expect.poll(() => composers(page)).toBe(1);
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
+});
+
+test('if the tones of the ground do not come, a piece plays', async ({ page }) => {
+  await page.route(/\.mp3/, (route) => (route.request().url().includes('weightless-') ? route.continue() : route.abort()));
   const fetched = await open(page, 1);
+  await page.mouse.click(180, 300);
+  await settings(page).click();
+  await slider(page, 'Taps').press('Home');
+  await expect.poll(() => fetched.filter(isPiece), { timeout: 30_000 }).toEqual(['weightless-space']);
+  expect(composers(page)).toBe(0);
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
+});
+
+test('the pieces, if they were chosen: nothing before the first tap, then that of T1 to T5, and a tone for the tap', async ({ page }) => {
+  const played = page.waitForRequest(/play-.*\.js/); // the sound itself, while the page is idle
+  const fetched = await open(page, 1, { pieces: true });
   await played;
   await page.waitForTimeout(500);
   await expect.poll(() => contexts(page), { timeout: 20_000 }).toEqual(['suspended']); // before the tap, so that it finds it ready. On a busy machine it takes a while
@@ -96,7 +151,7 @@ test('nothing before the first tap; then the music of T1 to T5, and a tone for t
 });
 
 test('T6 has a piece of its own; hidden, all of it stands still', async ({ page }) => {
-  const fetched = await open(page, 6);
+  const fetched = await open(page, 6, { pieces: true });
   await page.mouse.click(180, 300); // perhaps before the sound itself is there: then it begins when it comes
   await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
   expect(fetched).toEqual(['weightless-minor']);
@@ -113,7 +168,7 @@ test('T6 has a piece of its own; hidden, all of it stands still', async ({ page 
 });
 
 test('the arrival in T6 has tones of its own, also if the first tap comes in the middle of it', async ({ page }) => {
-  await open(page, 6, [{ of: 'arrival', level: 6 }]);
+  await open(page, 6, { due: [{ of: 'arrival', level: 6 }] });
   const underWay = page.locator('.dfui-under-way');
   await expect(underWay).toBeAttached({ timeout: 20_000 });
   await page.mouse.click(180, 300); // nothing answers it during a move
@@ -123,7 +178,7 @@ test('the arrival in T6 has tones of its own, also if the first tap comes in the
 });
 
 test('both sliders by keyboard; kept on the device; at zero nothing is fetched or made', async ({ page }) => {
-  const fetched = await open(page, 1);
+  const fetched = await open(page, 1, { pieces: true });
   await settings(page).click();
   const music = slider(page, 'Music'), taps = slider(page, 'Taps');
   await expect(music).toHaveAttribute('aria-valuetext', '60 percent');

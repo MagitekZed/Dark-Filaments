@@ -17,7 +17,7 @@
 //                      speed, fast-forward, jump to tier, tap value. No mass/level
 //                      cheats — all testing is realistic, just accelerated.
 //   Scene & inspect  — author/view scenes: camera (gameplay ↔ free-look +
-//                      orientation capture), view-any-tier, snapshot inspector.
+//                      orientation capture), which music, view-any-tier, snapshot inspector.
 //
 // This is a developer instrument — exempt from the two-voice / prose-first
 // chrome rules under the dev-tooling carve-out. It is deliberately utilitarian.
@@ -53,6 +53,8 @@ import { restoreMoveSeconds } from './moveSeconds';
 import { SceneSwitcher } from './SceneSwitcher';
 import { SharpnessTool } from './SharpnessTool';
 import { SnapshotInspector } from './SnapshotInspector';
+import { watchSound } from './soundBreaks';
+import { SoundTool } from './SoundTool';
 import { Button } from './Button';
 import { FINGER, section, sectionTitle, label, row } from './devStyles';
 
@@ -95,6 +97,7 @@ export function DevRoute() {
     restoreMoveSeconds();
   }, []);
   useEffect(startRecording, []);
+  useEffect(watchSound, []);
   useAutoClicker();
   const clock = usePlayClock();
 
@@ -248,6 +251,7 @@ export function DevRoute() {
       {/* ── Scene & inspection ────────────────────────────────────────── */}
       <p style={groupTitle}>Scene &amp; inspection</p>
       <CameraTools />
+      <SoundTool />
       <TapLook />
       <FlightTool />
       <MoveTool />

@@ -1,102 +1,28 @@
 // What the sound makes of a browser and a player that are not as one would like (sound/play.ts): a context that says it runs
 // and stands still, a net that fails, a finger that only scrolls, and a move whose time goes back. The page and its context
 // are made up here; the tones are only noted.
+// This is today's music, the finished pieces: they come if the ground cannot be had. The ground: play_ground.test.ts.
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EngineSnapshot } from '../../engine';
-import { Clock, Gain, LONG } from './audioClock';
-
-/** What the page calls. The file itself is built for a browser, and the types here have none. */
-interface Play {
-  getReady(): void;
-  tapped(): void;
-  letMusicBeHeard(): void;
-  goSilent(seconds: number): void;
-  soundAgain(seconds: number): void;
-}
-const PLAY = '../../sound/play';
+import { Gain, LONG } from './audioClock';
+import { closePage, Context, openPage, page, pass, show } from './soundPage';
 
 const glass = vi.hoisted(() => ({ tap: vi.fn(), answers: vi.fn(), goOn: vi.fn(), hush: vi.fn() }));
 vi.mock('../../sound/glass', () => ({ createGlass: () => glass }));
 
-class Context extends Clock {
-  state = 'suspended';
-  readonly sampleRate: number;
-  constructor(sampleRate = loudspeaker) {
-    super();
-    this.sampleRate = sampleRate;
-  }
-  /** It says that it runs and stands still, until it has been suspended. */
-  lies = false;
-  onstatechange: (() => void) | null = null;
-  resume() { return this.turn('running'); }
-  suspend() {
-    this.lies = false;
-    return this.turn('suspended');
-  }
-  close() { return this.turn('closed'); }
-  private async turn(state: string) {
-    if (state === this.state) return;
-    this.state = state;
-    this.onstatechange?.();
-  }
-}
+let ctx: Context, play: typeof page.play, game: typeof page.game, moves: typeof page.moves;
 
-let ctx: Context, play: Play, game: typeof import('../../store'), moves: typeof import('../../scene/moves/moveState');
-let page: { visibilityState: string; changed: () => void };
-let online: boolean, fetched: number;
-/** How many numbers a second the loudspeaker takes, and every context the game has made. */
-let loudspeaker = 48000, made: Context[];
-
-/** So many seconds pass, for the page and for its context. */
-async function pass(seconds: number) {
-  for (let left = seconds; left > 1e-6; left -= 0.05) {
-    if (ctx.state === 'running' && !ctx.lies) await ctx.run(0.05);
-    await vi.advanceTimersByTimeAsync(50);
-  }
-}
-const show = (visibilityState: 'hidden' | 'visible') => {
-  page.visibilityState = visibilityState;
-  page.changed();
-};
-
+// Each test opens the page anew.
 beforeEach(async () => {
-  vi.useFakeTimers();
-  online = true;
-  fetched = 0;
-  made = [];
-  page = { visibilityState: 'visible', changed: () => {} };
-  vi.stubGlobal('document', Object.assign(page, { addEventListener: (_: string, changed: () => void) => (page.changed = changed) }));
-  vi.stubGlobal('window', globalThis);
-  vi.stubGlobal('requestAnimationFrame', (frame: () => void) => setTimeout(frame, 16));
-  vi.stubGlobal('AudioContext', function (options?: { sampleRate: number }) {
-    made.push((ctx = new Context(options?.sampleRate)));
-    return ctx;
-  });
-  vi.stubGlobal('OfflineAudioContext', class { decodeAudioData = async (piece: string) => ({ piece }); });
-  vi.stubGlobal('fetch', async (url: string) => {
-    fetched++;
-    if (!online) throw new Error('offline');
-    return { ok: true, arrayBuffer: async () => (url.includes('minor') ? 'minor' : 'space') };
-  });
-  // Each test opens the page anew.
-  vi.resetModules();
-  vi.clearAllMocks();
-  game = await import('../../store');
-  moves = await import('../../scene/moves/moveState');
-  play = (await import(/* @vite-ignore */ PLAY)) as Play;
-  game.storeApi.setState({ snapshot: { currentTier: 6 } as EngineSnapshot });
-  play.getReady();
+  await openPage('pieces', { currentTier: 6 });
+  ({ ctx, play, game, moves } = page);
 });
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
+afterEach(closePage);
 
 describe.each([[44100, 44100], [48000, 48000], [96000, 48000], [192000, 48000]])('a loudspeaker at %i', (its, ours) => {
   // Before the page opens.
-  beforeAll(() => void (loudspeaker = its));
-  afterAll(() => void (loudspeaker = 48000));
+  beforeAll(() => void (page.loudspeaker = its));
+  afterAll(() => void (page.loudspeaker = 48000));
 
   it(`has its tones calculated at ${ours}`, async () => {
     play.tapped();
@@ -104,7 +30,7 @@ describe.each([[44100, 44100], [48000, 48000], [96000, 48000], [192000, 48000]])
     expect(ctx.sampleRate).toBe(ours);
     expect(ctx.state).toBe('running');
     // Nothing is left behind that still runs.
-    expect(made.filter(({ state }) => state !== 'closed')).toEqual([ctx]);
+    expect(page.made.filter(({ state }) => state !== 'closed')).toEqual([ctx]);
   });
 });
 
@@ -149,11 +75,11 @@ describe('a context that says it runs and stands still', () => {
 
 describe('music that could not be fetched', () => {
   beforeEach(async () => {
-    online = false;
+    page.online = false;
     play.tapped();
     await pass(130);
-    expect(fetched).toBe(2);
-    online = true;
+    expect(page.fetched).toBe(2);
+    page.online = true;
     await pass(130);
     expect(ctx.heard()).toBeNull();
   });
@@ -164,7 +90,7 @@ describe('music that could not be fetched', () => {
     show('visible');
     await pass(1);
     expect(ctx.heard()?.piece).toBe('minor');
-    expect(fetched).toBe(3);
+    expect(page.fetched).toBe(3);
   });
 
   it('comes when the slider is let go', async () => {

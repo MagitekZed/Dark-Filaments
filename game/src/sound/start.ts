@@ -40,6 +40,8 @@ export function startSound(): void {
 
 /** The slider of the music in Settings was let go. */
 export const letMusicBeHeard = (): void => sound?.letMusicBeHeard();
+/** What the music does just now. For the dev panel. null: the sound is not here yet. */
+export const soundSays = () => sound?.says() ?? null;
 /** The page is about to open again: all that sounds goes with the picture. */
 export const goSilent = (seconds: number): void => sound?.goSilent(seconds);
 /** It stays after all. */
