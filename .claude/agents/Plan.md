@@ -14,7 +14,7 @@ You sit under `engineering-director`.
 
 - **Tech stack:** React 19 + TypeScript, Three.js (WebGL2) via React Three Fiber, Zustand, plain CSS, Vite. No logarithmic depth buffer, no second renderer. Sound is plain Web Audio, without a library. The upright phone comes first. localStorage for the save.
 - **Three workstreams:**
-  - Game (`game/`; T1 to T6 built, T6 still closed to normal play; T7 to T10 and the end planned in [t7-to-t11-plan.md](../../Design%20Documents/t7-to-t11-plan.md). How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11)
+  - Game (`game/`; T1 to T6 built and open in normal play; T7 to T10 and the end planned in [t7-to-t11-plan.md](../../Design%20Documents/t7-to-t11-plan.md). How it is built and what a new tier has to supply: [engineering-plan-scaffold-v0.1.md](../../Design%20Documents/engineering-plan-scaffold-v0.1.md) §3, §4, §11)
   - Prototype (`Prototype/`, HTML; `Prototype/dark-filaments-t1-current-state.md` is canonical)
   - Numbers (`sim-tuner`, with the simulator in the prototype; the Python one in `Simulator/legacy/` is retired)
 
