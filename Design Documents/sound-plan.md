@@ -107,7 +107,7 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 - **B, for the arrivals in T4 and T5,** because Space otherwise serves five moments in a row. Simple mode, v6.1, instrumental, no reference, for a reference keeps the slow line of notes. It may come in another key, and then it does not fit: *Calm, spacious ambient music in C minor with warm low strings and soft glassy tones, full of wonder, always changing and never becoming a tune.*
 
 ## 9. In which steps
-1. **The page** (small). Three things to compare: silences as now, or half as many and twice as long; with or without the beginnings of a melody; the old echo against the new, far cheaper one. *You listen.* If you do not like it, we stop here, and nothing in the game has changed.
+1. **The page** (ready since 2026-12-30). Three things to compare: silences as before, or half as many and twice as long; with or without the beginnings of a melody; the old echo against the new, far cheaper one. *You listen.* If you do not like it, we stop here, and nothing in the game has changed.
 2. **The ground in the game, T1 to T6** (large), with a switch in the dev panel between today's music and the new. *You play as usual.* The panel counts breaks in the sound. If it breaks off again, write down the minute.
 3. **The passages** and the sinking at the black hole (medium). *You jump to each with the dev panel.*
 4. **Purchases and taps** that fit (medium). *You buy and tap.*
@@ -122,8 +122,8 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 
 ## 11. For whoever builds it
 **Found while checking**
-- **The output rate.** `new AudioContext()` takes the rate of the current loudspeaker output. One of the owner's runs at 192,000 Hz. There the old page needed 51 to 67 percent of a core, and the game's glass at four taps a second needs 27 instead of 2.5. Ask for `{ sampleRate: 48000 }` when the output is faster, in `play.ts` too (`open()`). This does not have to wait for the ground.
-- **The echo** was a little more than half of the page's work, not nine tenths: that test had cut off the tones as well (the README in `experiments/ground` still says so). Rebuilt in plain JavaScript, calculated ahead at 12,000 numbers a second and played as ready buffers, the ground costs about 1 percent of a core of this desktop instead of 4.2. Compared by measuring only; nobody has heard it yet, and it is not in the repository yet.
+- **The output rate.** `new AudioContext()` takes the rate of the current loudspeaker output. One of the owner's runs at 192,000 Hz. There the old page needed 51 to 67 percent of a core, and the game's glass at four taps a second needs 27 instead of 2.5. So both ask for 48,000 when the output is faster (`play.ts`, `page.js`).
+- **The echo** was a little more than half of the page's work, not nine tenths: that test had cut off the tones as well. Rebuilt in plain JavaScript, calculated ahead at 12,000 numbers a second and played as ready buffers, the ground costs about 1 percent of a core of this desktop instead of 4.2. It is in `experiments/ground` (`room.js`, `voice.js`, `stage.js`). Compared by measuring only; nobody has heard it yet.
 
 **Changes to the score** (`experiments/ground/page/sound/score.js`; "tried" means in a copy, by calculation)
 - **The list of §5,** sixteen places instead of eleven (tried): no lost tone heard, no half tones held together. The two open chords come once Eb4 is gone; each great loss makes the voices 4 percent rarer instead of 6. "Centaurus" gets its full name. `mirror` goes, `pan` comes from the scene.
@@ -148,4 +148,5 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 - **To change when it is built:** design-notes §12, visual-design §6 (Consolidate: "The music goes on"), engineering plan §3, the table in open-points, the README in `experiments/ground`.
 
 ## Changelog
+- **2026-12-30:** the page with the three things to compare is ready (§9, step 1; what was measured: README in `experiments/ground`).
 - **2026-12-30:** first version, after the owner's decision for the ground, a sceptic's review of the draft and the rebuilt echo.

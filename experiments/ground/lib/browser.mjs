@@ -8,18 +8,18 @@ import { spectra, dB, nameOf, hzOf } from './audio.mjs';
 
 export const GROUND = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/').replace(/\/$/, '');
 const GAME = `${GROUND}/../../game/`;
-const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.html': 'text/html', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
+const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.html': 'text/html', '.css': 'text/css', '.m4a': 'audio/mp4', '.wav': 'audio/wav' };
 
-/** Serves the folder ground/ under /, and the owner's two pieces under /pieces/. */
-export async function serve() {
+/** Serves the folder ground/ (or `root`) under /, and the owner's two pieces from the game wherever somebody asks for them. */
+export async function serve(root = GROUND) {
   const received = [];
   const server = http.createServer((q, r) => {
     const url = decodeURIComponent(q.url.split('?')[0]);
     if (q.method === 'POST') { const parts = []; q.on('data', (d) => parts.push(d)); q.on('end', () => { received.push(Buffer.concat(parts)); r.writeHead(200); r.end(); }); return; }
     if (url === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><title>ground</title>'); }
-    const file = /^\/pieces\/weightless-(space|minor)\.mp3$/.test(url) ? `${GAME}src/sound/music/${path.basename(url)}` : path.join(GROUND, path.normalize(url));
+    const file = /\/pieces\/weightless-(space|minor)\.mp3$/.test(url) ? `${GAME}src/sound/music/${path.basename(url)}` : path.join(root, path.normalize(url));
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }); r.end(fs.readFileSync(file));
+    r.writeHead(200, { 'cache-control': 'no-store', 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }); r.end(fs.readFileSync(file));
   });
   for (let port = 4331; port <= 4336; port++) {
     const ok = await new Promise((done) => { server.once('error', () => done(false)); server.listen(port, '127.0.0.1', () => done(true)); });

@@ -1,9 +1,9 @@
 // engine.js: what sounds on the page, and when. It knows no window and no document, so it also runs in an OfflineAudioContext.
 //
-//   tones ─ room (a.js, b.js) ─ warmth ─ width ─ duck ─┐
-//   the owner's piece as a guest ────────────── ear ───┤
-//   the owner's piece as in the game today ──── ear ───┼─ volume ─ safety ─ out
-//   glass of the taps, glass of a loss (game/glass.js) ┘
+//   tones ─ room (stage.js, or old/) warmth ─ width ─ duck ─┐
+//   the owner's piece as a guest ─────────────────── ear ───┤
+//   the owner's piece as in the game today ───────── ear ───┼─ volume ─ safety ─ out
+//   glass of the taps, glass of a loss (game/glass.js) ─────┘
 //
 //   The score (score.js) goes on whatever plays it: changing the ground changes only the instruments, in the middle of the music.
 //   Everything hangs on the clock of the context. If that stands still, all of it stands still, and goes on where it was.
@@ -20,11 +20,16 @@ import { Slope } from './slope.js';
 const AHEAD = 2.5;
 /** Seconds in which one ground melts into the other, and one place of the game into another. */
 const MELTS = 5, MOVES = 8;
+/** Seconds in which the tones go over from one echo into the other. And so long after one such change the next one has to wait: whoever presses quickly
+ *  back and forth would otherwise pile up many times the same tones. */
+const OVER = 1.2, APART = 1;
 /** What sounds is changed so many seconds from now at the earliest. The sound goes on while the page thinks, and a fade that began in the past would be a step. */
 const SOON = 0.03;
 /** dB. The ground, against what the score asks, and a piece as a guest, against its file. So a piece is as loud as in the game today, and the
  *  ground two to three dB below it. */
 const GROUND = 2, GUEST = 0;
+/** The sets in old/ against the new ones, dB, so that both are equally loud, and how wide they stand. */
+const OLD = { a: 0, b: 0, both: 0.45 }, WIDE = { a: 1, b: 1, both: 0.75 };
 /** The stretches of the pieces for "A new place opens", one after the other. The score takes the good door next to each second. */
 const STRETCHES = { space: [[77, 158], [158, 238], [0, 77]], minor: [[90, 178], [240, 300], [0, 88]] };
 /** In this order they are lost, as in the plan. */
@@ -38,8 +43,6 @@ const SILENCE = [[8, 24], [9, 44], [10, 60]];
 const WARNING = [27, 38];
 /** LUFS of the glass of a great loss by itself, at `loud` 0.85. */
 const RINGS = { Shapley: -18.5, Coma: -19.1, Perseus: -21.8, Centaurus: -24, Fornax: -25.5, Virgo: -22.4 };
-/** The room of a.js is wider than the pieces are. Both together stand a little closer. */
-const WIDE = { a: 1, b: 1, both: 0.75 };
 /** Things of the game (its tones.ts) by their tone, for whoever taps. */
 const GLASSES = { C3: 'nucleus', F3: 'bar', G3: 'NGC 4945', Bb3: 'body5', C4: 'arm', Eb4: 'ngc-6822', F4: 'ic-10', G4: 'dwarf', Bb4: 'NGC 185', C5: 'large-cloud', Eb5: 'globular', F5: 'small-cloud', G5: 'NGC 3109', Bb5: 'Sextans A', C6: 'Leo I', Eb6: 'Cetus Dwarf', F6: 'Leo II' };
 
@@ -52,7 +55,7 @@ const scatter = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; retu
 
 export const LOSSES = ORDER;
 
-export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, place = 6, taste = {}, volume = 0.6, pieces = new URL('../pieces/', import.meta.url).href } = {}) {
+export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, place = 6, taste = {}, volume = 0.6, old = false, seldom = false, melody = true, pieces = new URL('../pieces/', import.meta.url).href } = {}) {
   const gain = (v, ...to) => { const g = ctx.createGain(); g.gain.value = v; to.forEach((x) => g.connect(x)); return g; };
 
   // ─── The way out ───
@@ -74,22 +77,39 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
 
   // ─── The instruments, each made ready once ───
 
-  const kits = {}, rooms = {};
-  const kitOf = (name) => (kits[name] ??= (name === 'both' ? Promise.all([kitOf('a'), kitOf('b')]).then(([x, y]) => join(x, y)) : { a, b }[name].ready(ctx, HERE)).catch((e) => { delete kits[name]; throw e; }));
+  const kits = {}, rooms = {}, keyOf = (name, old) => (old ? `${name} old` : name);
+  /** The ones with the old echo are only fetched when somebody wants to hear them. A browser remembers for good that a module did not come, and never asks for it again. A file
+   *  that is asked for by itself it does ask for again. So first each file has to come, and only then they are loaded as modules. If that fails all the same, only
+   *  loading the page again helps: `stuck`. */
+  const FILES = { a: ['a.js', 'a-tables.js', 'tools.js', 'late.js'], b: ['b.js', 'tools.js', 'late.js'], both: ['both.js'] };
+  let stuck = false;
+  const come = (name) => Promise.all(FILES[name].map((file) => fetch(`${HERE}old/${file}`).then((r) => { if (!r.ok) throw new Error(`${r.status} ${file}`); return r.arrayBuffer(); })));
+  const asModule = (load) => load.catch((e) => { stuck = true; throw e; });
+  const setOf = (name, old) => (!old ? { a, b, both: { join } }[name] : come(name).then(() => asModule(name === 'a' ? import('./old/a.js') : name === 'b' ? import('./old/b.js') : import('./old/both.js'))));
+  async function make(name, old) {
+    if (name !== 'both') {
+      const kit = await (await setOf(name, old)).ready(ctx, HERE); if (!old) return kit;
+      const { playLate } = await asModule(import('./old/late.js')); return { ...kit, play: (ctx, room, e) => (e.joins ? playLate(kit, ctx, room, e) : kit.play(ctx, room, e)) };
+    }
+    const [x, y, both] = await Promise.all([kitOf('a', old), kitOf('b', old), setOf('both', old)]); return both.join(x, y);
+  }
+  const kitOf = (name, old) => (kits[keyOf(name, old)] ??= make(name, old).catch((e) => { delete kits[keyOf(name, old)]; throw e; }));
   /** A room is only calculated with while it is connected. a.js and both share one. */
-  function roomOf(name, kit) {
-    const key = name === 'b' ? 'b' : 'a';
+  function roomOf(name, kit, old) {
+    const key = keyOf(name === 'b' ? 'b' : 'a', old);
     if (!rooms[key]) { const hold = gain(1), wet = gain(wetness(), hold), room = kit.makeRoom(ctx, hold); room.echo.disconnect(); room.echo.connect(wet); rooms[key] = { key, room, hold, wet, on: false, used: 0 }; }
-    const r = rooms[key]; if (!r.on) { r.hold.connect(ground); r.on = true; }
+    const r = rooms[key], loud = old ? power(OLD[name]) : 1, { gain: g } = r.hold; g.cancelScheduledValues(ctx.currentTime); if (r.on) g.setTargetAtTime(loud, ctx.currentTime, 0.5); else g.value = loud;
+    if (!r.on) { r.hold.connect(ground); r.on = true; }
     r.used = Infinity;
     return r;
   }
-  function leaveRoom(r, until) { if (r) r.used = until; }
+  /** What is left of its echo goes in the last seconds before it is taken away (tick): cut off, it would be a faint click where nothing else sounds. */
+  function leaveRoom(r, until) { if (r) { r.used = until; r.hold.gain.setTargetAtTime(0, until + 5, 0.8); } }
 
   // ─── What is ───
 
   /** 'a', 'b', 'both', or 'now': as in the game today. null: nothing has begun. */
-  let mode = null, wanted = null, kit = null, room = null, score = null, zero = 0, run = 0, visits = visit;
+  let mode = null, wanted = null, wantsOld = old, goneOver = -99, kit = null, room = null, score = null, zero = 0, run = 0, visits = visit;
   let course = place, tastes = { full: 0.5, warm: 0.5, silence: 0.5, room: 0.5, pace: 0.5, ...taste }, composedWith = { ...tastes };
   const lost = [], notes = new Map();
   let guest = null, coming = null, over = false, endsAt = 0, backAt = null, failed = null, bought = 0, lastBuy = -99, dropped = null, paling = null, newAt = -99;
@@ -99,8 +119,8 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
   // ─── The ground ───
 
   /** A tone of the score, its times already those of ctx. */
-  function sound(key, tone) { notes.set(key, { tone, voice: kit.play(ctx, room.room, tone), gone: null }); }
-  function fade(note, when, seconds) { const at = Math.max(when, ctx.currentTime + SOON); note.voice.fade(at, seconds); if (!note.gone || at + seconds < note.gone.at + note.gone.seconds) note.gone = { at, seconds, from: shareOf(note, at) }; }
+  function sound(key, tone) { notes.set(key, { tone, voice: kit.play(ctx, room.room, tone), gone: null, behind: tone.joins?.behind ?? room.room.lag ?? 0 }); }
+  function fade(note, when, seconds) { const at = Math.max(when, ctx.currentTime + SOON); note.voice.fade(at, seconds); if (!note.gone || at + seconds < note.gone.at + note.gone.seconds) note.gone = { at, seconds, from: shareOf(note, at) / (entered(note, at) || 1) }; }
   const fadeAll = (seconds) => { const t = ctx.currentTime; for (const note of notes.values()) fade(note, t, seconds); };
   /** About how loud the ground is, by its plan, without the last of the echo. LUFS at full volume. */
   function loudAt(t) {
@@ -112,7 +132,9 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
   const loudest = (seconds) => { const t = ctx.currentTime; let most = -90; for (let k = 0; k <= 8; k++) most = Math.max(most, loudAt(t - (seconds * k) / 8)); return most; };
   /** Nothing is to be heard: the last tone is some seconds away. */
   const quiet = () => !guest && loudest(4) < -48;
-  const shareOf = ({ gone }, t) => (!gone || t <= gone.at ? 1 : gone.from * Math.max(0, 1 - (t - gone.at) / gone.seconds) ** 2);
+  /** How far one that has gone over has come in. */
+  const entered = ({ gone, tone: { joins } }, t) => (joins ? 1 - (1 - Math.min(1, Math.max(0, (Math.min(t, gone?.at ?? t) - joins.at) / joins.over))) ** 2 : 1);
+  const shareOf = (note, t) => entered(note, t) * (!note.gone || t <= note.gone.at ? 1 : note.gone.from * Math.max(0, 1 - (t - note.gone.at) / note.gone.seconds) ** 2);
 
   function plan() {
     const t = ctx.currentTime, { tones, releases } = score.until(t - zero + AHEAD);
@@ -123,15 +145,32 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
       sound(`${run} ${e.id}`, { ...e, at: at + late, stand, ends: at + late + e.swell + stand + e.fade });
     }
     for (const r of releases) { const note = notes.get(`${run} ${r.id}`); if (note) fade(note, Math.max(t, r.at + zero), r.seconds); }
+    ahead();
   }
+  /** All that begins within AHEAD is known now: it can be calculated. */
+  function ahead() { const t = ctx.currentTime + AHEAD; for (const r of Object.values(rooms)) if (r.on) r.room.tick?.(t); }
   /** Another beginning: what sounds goes, and the same universe goes on at another place of its music. */
   function fresh(after = 0.1) {
     fadeAll(MELTS); run++;
     const at = Math.min(10, course);
-    score = compose(seed, at, { visit: visits++, lost, taste: tastes }); composedWith = { ...tastes }; score.jump(at, 0, 1); zero = ctx.currentTime + after; newAt = ctx.currentTime;
+    score = compose(seed, at, { visit: visits++, lost, taste: tastes, seldom, melody }); composedWith = { ...tastes }; score.jump(at, 0, 1); zero = ctx.currentTime + after; newAt = ctx.currentTime;
     rise(1.5);
     over = course >= 11; if (over) endsAt = score.course(11, 0) + zero;
     plan();
+  }
+  let aside = 0;
+  /** A tone that goes on by itself and is no longer the one the score means. */
+  const setAside = (key, note, gone) => { notes.delete(key); notes.set(`old ${aside++} ${key}`, { ...note, gone }); };
+  /** The same tones in the other echo, each just where it is. What one hears of it directly does not change, but for the half dB and the
+   *  width by which the old "both together" differs (OLD, WIDE). */
+  function goOver() {
+    for (const [key, note] of [...notes]) {
+      const { tone } = note, at = ctx.currentTime + SOON;
+      if (note.gone || tone.ends < at + OVER) { setAside(key, note, note.gone); continue; } // It is going, or nearly over: it stays where it is.
+      if (tone.at > at) { note.voice.fade(ctx.currentTime, 0.02); sound(key, { ...tone, joins: undefined }); continue; }
+      note.voice.fade(at, OVER); setAside(key, note, { at, seconds: OVER, from: 1 });
+      sound(key, { ...tone, joins: { at, over: OVER, behind: note.behind } });
+    }
   }
   /** The same tones, from where they are, by other instruments. */
   function remake() {
@@ -141,9 +180,9 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
       if (at > t) { note.voice.fade(t, 0.02); if (!note.gone) sound(key, tone); else notes.delete(key); continue; }
       const is = levelAt(tone, t), left = ends - t;
       note.voice.fade(ctx.currentTime + SOON, MELTS + 1);
-      if (note.gone || tone.rings || left < 7 || t > at + swell + stand + 0.4 * tone.fade) { notes.set(`old ${key}`, { ...note, gone: note.gone ?? { at: t, seconds: MELTS + 1, from: 1 } }); notes.delete(key); continue; }
+      if (note.gone || tone.rings || left < 7 || t > at + swell + stand + 0.4 * tone.fade) { setAside(key, note, note.gone ?? { at: t, seconds: MELTS + 1, from: 1 }); continue; }
       const comes = 3.5, goes = Math.min(tone.fade, left - comes);
-      sound(key, { ...tone, at: t + 0.03, swell: comes, stand: Math.max(0, left - comes - goes), fade: goes, ends, db: tone.db + (t < at + swell ? 0 : 20 * Math.log10(Math.max(0.3, is))), lit: is });
+      sound(key, { ...tone, joins: undefined, at: t + 0.03, swell: comes, stand: Math.max(0, left - comes - goes), fade: goes, ends, db: tone.db + (t < at + swell ? 0 : 20 * Math.log10(Math.max(0.3, is))), lit: is });
     }
   }
   function sink(seconds) { backAt = null; duck.to(0, seconds); }
@@ -215,9 +254,34 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
     to(deepEnd.gain, (tastes.warm - 0.5) * 6); to(highEnd.gain, (0.5 - tastes.warm) * 14);
     // As loud as before, for whatever is louder seems better.
     to(ground.gain, power(GROUND + (0.5 - tastes.warm) * 4.6 - Math.max(0, tastes.room - 0.5) * 7 + Math.max(0, 0.5 - tastes.room) * 1.2));
-    const side = (WIDE[mode] ?? 1) * bend(tastes.room, 0.25, 1.3);
+    const side = (old ? WIDE[mode] ?? 1 : 1) * bend(tastes.room, 0.25, 1.3);
     straight.forEach((g) => to(g.gain, (1 + side) / 2)); across.forEach((g) => to(g.gain, (1 - side) / 2));
     for (const r of Object.values(rooms)) to(r.wet.gain, wetness());
+  }
+
+  async function play(name, is) {
+    wanted = name; wantsOld = is; failed = null;
+    const late = () => wanted !== name || wantsOld !== is || (name === mode && is === old);
+    if (late()) return;
+    let next = null;
+    if (name !== 'now') try { next = await kitOf(name, is); } catch (e) { if (wanted === name && wantsOld === is) { failed = is && stuck ? 'page' : name === mode ? 'echo' : 'ground'; wanted = mode; wantsOld = old; } throw e; }
+    if (late()) return;
+    if (name === mode && ctx.currentTime < goneOver + APART) { await new Promise((go) => alarm(ctx, goneOver + APART, go)); if (late()) return; }
+    const was = mode, before = room; mode = name; old = is;
+    if (name === 'now') {
+      cut(MELTS); fadeAll(MELTS); ahead(); leaveRoom(before, ctx.currentTime + MELTS); kit = room = null; backAt = null;
+      playing = belongs(); music.begin(playing, was ? 2 : 0);
+      return;
+    }
+    if (was === 'now') { music.fadeOut(MELTS); music.off(); playing = null; }
+    kit = next; room = roomOf(name, next, is);
+    if (before && before !== room) leaveRoom(before, ctx.currentTime + (name === was ? OVER : MELTS + 2));
+    furnish(was ? 2 : 0.01);
+    if (!was || was === 'now') return fresh(was ? 1 : 0.1);
+    // In a rest there would be nothing to compare: it ends.
+    if (name === was) { goneOver = ctx.currentTime; goOver(); if (!paling && backAt === null) score.goOn(); plan(); return; }
+    const silent = quiet() || (!guest && score.look(now()).resting); remake(); ahead();
+    if (silent && !over && !paling && backAt === null) { score.jump(course, now(), 4); newAt = ctx.currentTime; plan(); }
   }
 
   const engine = {
@@ -230,31 +294,25 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
       if (score && mode && mode !== 'now') plan();
       if (backAt !== null && t >= backAt) rise(0.5);
       if (paling && (t > paling.at + WARNING[1] || (t > paling.at + WARNING[0] && loudAt(t) > -32))) goes(paling.name);
+      ahead();
       for (const [key, note] of notes) if (note.voice.ends < t) notes.delete(key);
       for (const r of Object.values(rooms)) if (r.on && r.used + 9 < t) { r.hold.disconnect(); r.on = false; }
     },
 
     /** Which ground: 'a', 'b', 'both' or 'now'. Resolves when it is there. The last wish counts. */
-    async ground(name) {
-      wanted = name; failed = null;
-      if (name === mode) return;
-      let next = null;
-      if (name !== 'now') try { next = await kitOf(name); } catch (e) { if (wanted === name) { failed = 'ground'; wanted = mode; } throw e; }
-      if (wanted !== name || name === mode) return;
-      const was = mode, before = room; mode = name;
-      if (name === 'now') {
-        cut(MELTS); fadeAll(MELTS); leaveRoom(before, ctx.currentTime + MELTS); kit = room = null; backAt = null;
-        playing = belongs(); music.begin(playing, was ? 2 : 0);
-        return;
-      }
-      if (was === 'now') { music.fadeOut(MELTS); music.off(); playing = null; }
-      kit = next; room = roomOf(name, next);
-      if (before && before !== room) leaveRoom(before, ctx.currentTime + MELTS + 2);
-      furnish(was ? 2 : 0.01);
-      if (!was || was === 'now') return fresh(was ? 1 : 0.1);
-      const silent = quiet() || (!guest && score.look(now()).resting); remake();
-      // In a rest there would be nothing to compare: it ends.
-      if (silent && !over && !paling && backAt === null) { score.jump(course, now(), 4); newAt = ctx.currentTime; plan(); }
+    ground: (name) => play(name, wantsOld),
+    /** The new echo, or the one of old/. The music goes on where it is. */
+    echo: async (is) => { if (wanted && wanted !== 'now') await play(wanted, is); else old = wantsOld = is; },
+
+    /** Half as many silences, each twice as long, or as ever. */
+    silences(is) { seldom = is; if (score && !over) { score.silences(is); if (mode && mode !== 'now') plan(); } },
+    /** With the beginnings of a melody or without. With: one comes soon. Without: what sounds of one goes. */
+    melody(is) {
+      melody = is; if (!score || over) return;
+      score.melody(is); if (!mode || mode === 'now') return;
+      if (!is) for (const note of notes.values()) if (note.tone.layer === 'song') fade(note, ctx.currentTime, 1.5);
+      if (is && !paling && backAt === null) score.goOn();
+      plan();
     },
 
     /** Where in the game, 0 to 11 (score.js). 11 is the end. */
@@ -307,6 +365,7 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
       const mine = [...notes.entries()].filter(([key, x]) => key.startsWith('buy') && !x.gone);
       if (mine.length > 5) mine.slice(0, mine.length - 5).forEach(([, x]) => fade(x, t, 1.5));
       both.forEach((midi, i) => { const at = t + 0.05 + 0.75 * i, swell = 0.5 + 0.2 * i, stand = 0.3, goes = 7; sound(`buy ${n} ${i}`, { id: -1, layer: 'far', pitch: pitchOf(midi), midi, hz: hzOf(midi), at, swell, stand, fade: goes, ends: at + swell + stand + goes, rings: true, db: -27 - 1.5 * i - 0.4 * Math.abs(6 - c), bright: 0.55, cold: Math.max(0, (c - 6) / 5), pan: i ? 0.3 : -0.2, far: 0.55, chord: l.chord, notes: l.notes, place: null, grain: scatter(n * 2 + i + 3) }); });
+      ahead();
       return both;
     },
 
@@ -339,9 +398,10 @@ export function createEngine(ctx, out, { seed = 'Dark Filaments', visit = 0, pla
 
     /** What is, in a few words for the page. Times in seconds from now. */
     says() {
-      const t = ctx.currentTime, l = score && mode && mode !== 'now' ? score.look(now()) : null, on = music.on;
+      const t = ctx.currentTime, l = score && mode && mode !== 'now' ? score.look(now()) : null, on = music.on, song = l && melody ? [...notes.values()].filter((n) => n.tone.layer === 'song' && !n.gone) : [];
       return {
-        mode, wanted, course, over, ended: over && t > endsAt, failed, lost: [...lost], left: ORDER.length - lost.length,
+        mode, wanted, old, wantsOld, seldom, melody, course, over,
+        tune: song.some((n) => n.tone.at <= t) && song.some((n) => n.tone.at > t || levelAt(n.tone, t) > 0.05) ? 'sounds' : (l?.tuneSoon && !over) || song.some((n) => n.tone.at > t) ? 'soon' : null, ended: over && t > endsAt, failed, lost: [...lost], left: ORDER.length - lost.length,
         coming: coming?.name ?? null, guest: guest && { name: guest.name, phase: guest.going ? 'goes' : t < guest.from ? 'comes' : t > guest.to - 20 ? 'goes' : 'plays', left: guest.to - t },
         dropped: dropped && { ...dropped, ago: t - dropped.at, back: dropped.back === null ? null : dropped.back - t },
         rest: l && l.resting && !over ? Math.max(0, l.back - now()) : null,
