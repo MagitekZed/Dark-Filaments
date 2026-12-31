@@ -1,66 +1,66 @@
-// scene/tiers/registry.ts — tier number → scene component map (scaffold §3).
+// scene/tiers/registry.ts — the scenes of the tiers. In the built game each is a file of its own, with all that only
+// it needs; what several of them need, the bundler puts into files they share. So the game opens with nothing but the
+// tier one is in, and a tier far ahead costs nothing yet.
 //
-// This is the attach point for T7–T11: as each tier's scene is
-// authored, add its component here and the CosmicCanvas mounts it automatically
-// when selectTier returns that number. Tiers without an authored scene fall
-// back to DefaultTierScene (a quiet deep field) so the canvas always renders
-// something rather than a black void.
+//   first.ts          asks for the tier of the save, before anything else is begun.
+//   CosmicCanvas.tsx  asks for the next one soon after the present one has come to rest. In real play that is hours
+//                     before it is needed.
+//   bring.ts          asks again for one that does not come.
+//   Consolidate       is there only once the next one has come (selectConsolidation in store/selectors.ts). Until then
+//                     the line is full and there is no button, as at the end of the last finished tier.
 //
-// Pure mapping — no <Canvas>, no engine import. CosmicCanvas reads selectTier
-// (store) and looks the component up here.
+// Nothing but this file may import a scene, or it is in the main file again. What the rest of the game has to know of a
+// tier stands in small files beside it: sceneParams.ts, flight/flightState.ts, moves/moveState.ts.
+//
+// A new tier exports `tier` and gets its line in FILES. (engineering plan §3 and §11)
 
 import type { ComponentType } from 'react';
-import { T1SolarSystem } from './T1SolarSystem';
-import { T2StellarNeighborhood } from './T2StellarNeighborhood';
-import { T3DwarfSpheroidal } from './T3DwarfSpheroidal';
-import { T4GalacticArm } from './T4GalacticArm';
-import { T5Galaxy } from './T5Galaxy';
-import { T6LocalGroup } from './T6LocalGroup';
-import { DefaultTierScene } from './DefaultTierScene';
-import { armPrewarm } from '../components/arm/armBuffers';
-import { galaxyPrewarm } from '../components/galaxy/galaxyBuffers';
-import { groupPrewarm } from '../components/localGroup/createGroup';
+import { storeApi } from '../../store';
+import type { Places } from '../whereabouts';
+import { bring } from './bring';
 
-// A tier scene is a component that returns INNER Canvas content (no Canvas of
-// its own). It takes no props: it reads engine state via the scene hooks
-// (useSceneLevels, useNamedOneShots).
-export type TierScene = ComponentType;
+export interface Tier {
+  /** INNER canvas content (no canvas of its own). It takes no props: it reads the engine's state from the store. */
+  Scene: ComponentType;
+  /** What takes long to build of it, in small steps, that of any tier whose things it shows included: a visit may
+   *  begin with it. What is there already costs nothing. */
+  prewarm?(): Iterator<unknown>;
+  /** Where what the narrator speaks of is. */
+  places?: Places;
+}
 
-export const TIER_SCENES: Record<number, TierScene> = {
-  1: T1SolarSystem,
-  2: T2StellarNeighborhood,
-  3: T3DwarfSpheroidal,
-  4: T4GalacticArm,
-  5: T5Galaxy,
-  6: T6LocalGroup,
-  // 7–11 attach here as authored.
+const FILES: Record<number, () => Promise<{ tier: Tier }>> = {
+  1: () => import('./T1SolarSystem'),
+  2: () => import('./T2StellarNeighborhood'),
+  3: () => import('./T3DwarfSpheroidal'),
+  4: () => import('./T4GalacticArm'),
+  5: () => import('./T5Galaxy'),
+  6: () => import('./T6LocalGroup'),
+  // T7 to T10 attach here as authored.
 };
+/** For a tier without a scene yet: a quiet deep field, never a black void. */
+const NOT_YET = () => import('./DefaultTierScene');
 
-// Slow one-time setup for a tier's scene, in small steps. CosmicCanvas runs a
-// tier's steps in idle moments while the player is still in the tier before, so
-// the tier-up itself has nothing left to build. A visit runs those of its first
-// scene before it opens. What is there already costs nothing.
-function* oneByOne(steps: ReadonlyArray<() => unknown>): Generator<void> {
-  for (const step of steps) {
-    step();
-    yield;
-  }
-}
-const PREWARM: Record<number, () => Generator<void>> = {
-  4: () => oneByOne(armPrewarm),
-  5: () => oneByOne(galaxyPrewarm),
-  // Our galaxy is in it, as T5 left it.
-  6: function* () {
-    yield* oneByOne(galaxyPrewarm);
-    yield* groupPrewarm();
-  },
-};
+export const hasScene = (tier: number): boolean => tier in FILES;
 
-/** Each next() does one step. */
-export function prewarmForTier(tier: number): Generator<void> {
-  return (PREWARM[tier] ?? (() => oneByOne([])))();
+const here = new Map<number, Tier>();
+const asked = new Map<number, Promise<Tier>>();
+
+/** Asks for the scene of a tier. Never fails: one that cannot be had now comes as soon as it can. */
+export function loadTier(tier: number): Promise<Tier> {
+  const already = asked.get(tier);
+  if (already) return already;
+  const list = (which: 'tiersHere' | 'tiersLost', add: boolean) => storeApi.setState((s) => ({ [which]: [...s[which].filter((t) => t !== tier), ...(add ? [tier] : [])] }));
+  // The first one of a visit is asked for a moment after the page itself has come.
+  const coming = bring(FILES[tier] ?? NOT_YET, !asked.size, () => list('tiersLost', true)).then((file) => {
+    here.set(tier, file.tier);
+    list('tiersLost', false);
+    list('tiersHere', true);
+    return file.tier;
+  });
+  asked.set(tier, coming);
+  return coming;
 }
 
-export function sceneForTier(tier: number): TierScene {
-  return TIER_SCENES[tier] ?? DefaultTierScene;
-}
+/** One that has come. */
+export const tierHere = (tier: number): Tier => here.get(tier)!;

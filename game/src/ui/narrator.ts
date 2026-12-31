@@ -19,7 +19,7 @@
 
 import { storeApi, type GameStore } from '../store';
 import type { DueLine, NarratorMemory } from '../engine';
-import { shellAwaited } from '../scene/components/solar/solarNow';
+import { shellAwaited } from '../scene/components/solar/shellAwaited';
 import { firstToCome } from '../scene/flight/first';
 import { atTheHole, CENTER, useFlight, wanted, type FlightState } from '../scene/flight/flightState';
 import { askFor, COMES_WITHIN_MS, onTheWay, paceOf, useMove, type MoveName, type MoveState } from '../scene/moves/moveState';

@@ -35,6 +35,7 @@ import { CosmicCanvas } from './scene/CosmicCanvas';
 import { boot } from './store/persistence';
 import { firstView } from './store/bootDecision';
 import { useStore } from './store';
+import { openAgainIfLost } from './store/openAgain';
 import { DevRoute } from './dev/DevRoute';
 import { TitleScreen } from './ui/TitleScreen';
 import { GameChrome } from './ui/GameChrome';
@@ -63,6 +64,7 @@ export default function App() {
   useLayoutEffect(() => tellStylesheets(lessMovement), [lessMovement]);
 
   useEffect(startSound, []);
+  useEffect(openAgainIfLost, []);
 
   return (
     <>

@@ -2,6 +2,8 @@
 
 > **Status (2026-12-24): carried out in May 2026.** Read §3 (what is where), §4 (the contracts), §11 (what a new tier has to supply) and §12 (traps): they say what is true now. The rest is the plan of May and explains why things are as they are. Where it describes something on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
 
+> **2026-12-30:** the scene of each tier is a file of its own and loads by itself. How: §3, *How a tier is loaded*. What a new tier has to do for it: §11.
+
 > **2026-12-29:** the game gets ten tiers, not eleven, and takes about two weeks. What that changes in the code and is not done yet: §4.7 and the end of §11. Elsewhere "T5–T11" is the plan of May.
 
 > **Status in May 2026:** locked plan for the next several sessions of engineering work. Stands up the real React + TypeScript + Three.js game build, ports the tuned engine in headless, absorbs the WebGL2 scene experiment, and structures everything so unbuilt tiers and surfaces attach incrementally on top. Authored 2026-05-21. Built on the 8 ratified architecture decisions (locked — not re-litigated here).
@@ -79,7 +81,7 @@ This is the load-bearing boundary of v0.1. Get the snapshot shape and the action
 game/
   index.html              dark from the first moment
   eslint.config.js        also guards the borders between the folders
-  scripts/bundle-budget.mjs
+  scripts/bundle-budget.mjs   how large the main file, each tier and a first visit may be
   vite.shaders.ts         the build leaves out the comments inside the shaders
   src/
     main.tsx  App.tsx     title or game; the dev panel only on the dev server and in the trial build (§10)
@@ -97,14 +99,16 @@ game/
       persistence.ts      when the game saves; the only file that touches localStorage
       bootDecision.ts     what to do with a stored save
       saveCode.ts         a universe as a short text
+      openAgain.ts        the page opens again if there is no other way to a tier's scene; when: openAgainWhen.ts (pure)
     scene/
       CosmicCanvas.tsx    the one canvas, and the taps
       sceneParams.ts  cameraRig.tsx  layerState.ts
-      whereabouts.ts      where on the screen the things are that the narrator speaks of
+      whereabouts.ts      where on the screen the things are that the narrator speaks of; places/ has them for each tier
       stage/              Stage.tsx (the canvas, with the three.js classes in elements.ts only), layers, the one
                           bloom chain, getting a scene ready (warmUp.ts), how sharp it is drawn (sharpness.ts,
                           drawing.ts), the sky, nested tiers, room for the menu, less movement
-      tiers/              T1 to T6, and registry.ts
+      tiers/              T1 to T6, each a file of its own; registry.ts (loads them), bring.ts (asks again for one that
+                          does not come), first.ts (asks for the one a visit begins with)
       transitions/        nestedMove.ts (the camera move), nestings.ts (where each tier sits in the next)
       moves/              the two moves of T6: moves.ts (draws them), ways.ts (the way of the eye, pure),
                           moveTimes.ts, moveState.ts, owed.ts (which is still to come), underWay.ts
@@ -124,7 +128,7 @@ game/
     ui/
       GameChrome.tsx      everything that stands over the scene
       UpgradeMenu.tsx  UpgradeCard.tsx  Consolidate.tsx  ConsolidationBar.tsx  MassReadout.tsx
-      CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  format.ts
+      CausalConnections.tsx  ClickVerb.tsx  useAtRest.ts  touches.ts  format.ts
       handPace.ts         how fast the hand has tapped lately, by which mass per second rises (its clock: useHandPace.ts)
       visit.ts            when a new visit begins
       heldKeys.ts         a key held down counts once
@@ -187,7 +191,7 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 - **Gas** (`IN_TURN` there): two sets of the same threads. Each moves a short way about its place, and while one goes out the other comes up. Simply pushing the noise along ruined the look: the Bridge then had between 0.78 and 1.62 of its light. The half in `inTurn` is for graphics cards on which `mod(88, 88)` is 88 and not 0.
 - **Small stars that move twinkle:** one of two pixels gives up to three times as much light on the middle of a pixel as between four. `steady()` (`components/steady.ts`), called last in a vertex shader, takes that out. It needs `HALF` from `stage/drawing.ts`, half the size of the picture in whole pixels. The points of T6 and of T5's small galaxies have it; the halo and our own disc do not.
 - **What is outside the window** is not drawn: `leaveOut()` in `createGroup.ts` hides a whole disc, or its dozen layers would take the page as long as if one saw them. At rest these are nearly always IC 10 and NGC 6822.
-- **What it costs,** measured on the fast computer it was made on, never on a phone: T5 no difference one could measure. In T6 none for the graphics card, and 5 to 12 percent more time of the page, 0.02 to 0.06 ms a frame. The main file grew from 436.7 to 442.4 kB zipped, of 450.
+- **What it costs,** measured on the fast computer it was made on, never on a phone: T5 no difference one could measure. In T6 none for the graphics card, and 5 to 12 percent more time of the page, 0.02 to 0.06 ms a frame. It came to 5.7 kB zipped.
 - **For as long as the owner looks for the pace** `pace` in `flow.ts` holds two numbers, for T5 and for T6, which the dev panel changes (`dev/MotionTool.tsx`, kept in the browser by `dev/keptMotion.ts`). Our own galaxy follows that of T5 in T6, too. Once the owner has sent back the line, all of that goes: both files, their lines in `DevRoute.tsx`, and `pace` itself. If a number other than 100 was chosen it goes in as a fixed one where `pace` is read: `parts.ts`, `createGroup.ts` and `turnedIn()`. `t6_tap.test.ts` holds the discs still by setting `pace.t6` to 0 and needs another way then.
 
 **The motes of a tap in T5 and T6** (`feedback/`). T1 to T4 have motes of their own (`PullParticles.tsx`, `arm/armMotes.ts`), which all fall into one body or one arm.
@@ -213,7 +217,18 @@ CI is `.github/workflows/ci.yml` in the root of the repository.
 
 **What is only light has one sample to a pixel.** The four samples of `LayerPass.ts` smooth edges. T4 to T6 have none, only stars, gas and dust (`onlyLight` in `sceneParams.ts`), and are drawn with one: the same picture for two thirds of the time. It also takes far less of the graphics card's memory: with T5 and T6 both on stage on a phone about 70 MB instead of 160.
 
-**How a visit opens.** Nothing is on stage until the engine has said which tier it is. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. The title is there meanwhile, and the numbers as soon as the engine has said what they are: until then nothing stands at the edges, or the long number would jump from 0 to its value. The same holds for another universe and for the dev panel's *View tier*. Until the picture is up the narrator says nothing and gives up nothing it waits for (`comingUp` in `stage/drawing.ts`), or on a slow phone its line would stand over black and a move of T6 still to come would be lost.
+**How a tier is loaded** (`tiers/registry.ts`, since 2026-12-30). The scene of each tier, with all that only it needs (shaders, points, its own taps, the flight of T5, the two moves of T6, the places the narrator's lines stand beside), is a file of its own. What several tiers share, the bundler puts into files of its own choosing. Zipped, the main file went from 444 kB to 283, and all that a first visit loads until its picture is there from 472 to 344.
+
+- **The first one** is asked for before React begins (`first.ts`): the save says which tier it is. So it comes side by side with the engine's file.
+- **The next one** is asked for three seconds after the present one has come to rest, or at once if the line is already full, and then its slow parts are built between the frames. In real play that is hours before it is needed.
+- ***Consolidate* waits for it.** `selectConsolidation` says ready only when the next scene is there. Until then the line is full and there is no button, as at the end of the last finished tier. So the engine never goes on to where the picture cannot follow. Where it does so all the same (auto-buy in the dev panel), the old scene stays until the new one has come. If the universe is suddenly in another tier (a second tab has played on, the dev panel has jumped), the picture is dark until then.
+- **If a file does not come** (`bring.ts`) it is asked for again, after pauses that grow from two seconds to a minute, and at once when the device is online again. Nothing is said about it. Chrome asks for such a file only once, and after a failure takes it for lost until the page opens again. So the site is asked first, by fetching the page itself, whether it answers at all; if it has not after ten seconds, that counts as no.
+- **If the site answers and the file does not come,** a newer version of the game has been put online and the files of this one are gone, or the line broke in that very moment. Then only opening the page again helps (`store/openAgain.ts`). That happens when nobody looks. If the line is full and only the button is missing, half a minute without a touch is enough, too, but not while the list is open; and it happens at once if the present scene itself is missing. Everything is saved before, and the main file of the page that would come has to be there. If somebody is looking, the picture goes dark first, and comes back if they touch it or the line breaks meanwhile.
+- **Never in a loop.** The tab remembers on which main file it has opened again for which tier, and does so once for each. If the scene has come, that is struck out. If it has not, the site is asked once a minute whether it has another main file by now: for some minutes after a new version was put online, the old page may still be given out.
+- **Without any scene** the picture is black, and the numbers and the menu work.
+- **What the rest of the game knows of a tier** stands in small files that import nothing of its scene: `sceneParams.ts`, `flight/flightState.ts`, `moves/moveState.ts`, `solar/shellAwaited.ts`. If anything else imports a part of a scene, that part is in the main file again. `main_file.test.ts` has the list of what may be there, and fails if something else comes in.
+
+**How a visit opens.** Nothing is on stage until the engine has said which tier it is, and the file of its scene has come. Then that tier's slow parts are built a few milliseconds at a time, its shaders compile without blocking the page (`warmUp.ts`), it is drawn unseen twice, and comes up out of the black in 0.8 seconds. The title is there meanwhile, and the numbers as soon as the engine has said what they are: until then nothing stands at the edges, or the long number would jump from 0 to its value. The same holds for another universe and for the dev panel's *View tier*. Until the picture is up the narrator says nothing and gives up nothing it waits for (`comingUp` in `stage/drawing.ts`), or on a slow phone its line would stand over black and a move of T6 still to come would be lost.
 
 **A tier-up while the visit is still opening** loses nothing (`onStage` in `layerState.ts`). *Consolidate* may be waiting, and is pressed before the first picture is there. The old tier's scene comes up first, then that of the new one is built, a little at a time, and the move begins.
 
@@ -424,6 +439,7 @@ interface UiSlice {
   activeModal: 'settings' | 'return' | null;
   lessMovement: 'off' | 'on' | 'device';            // kept on the device, not in the save
   appView: 'title' | 'game';
+  tiersHere: number[]; tiersLost: number[];         // scenes that have come, and those that cannot be had any more (§3)
 }
 // narratorSlice — what the narrator still owes, and which quiet lines it has said.
 // Saved with the universe. Who speaks when: ui/narrator.ts
@@ -448,7 +464,7 @@ export const selectRates        = (s) => ({ mps: s.snapshot?.mps ?? 0, mpc: s.sn
 export const byItself           = ({ mps, mpc, aps }) => mps + aps * mpc;   // mass per second on the screen, while nobody taps
 export const selectTier         = (s) => s.snapshot?.currentTier ?? 1;
 export const selectLevels       = (s) => s.snapshot?.levels ?? {};
-export const selectConsolidation= (s) => ({ value: s.snapshot?.consolidation ?? 0, threshold: s.snapshot?.consolidationThreshold ?? 0, ready: s.snapshot?.consolidationReady ?? false });
+export const selectConsolidation= (s) => ({ value: s.snapshot?.consolidation ?? 0, threshold: s.snapshot?.consolidationThreshold ?? 0, ready: !!s.snapshot?.consolidationReady && (s.forcedTier !== null || s.tiersHere.includes(s.snapshot.currentTier + 1)) });
 export const selectAffordable   = (s) => s.snapshot?.affordable ?? [];
 ```
 
@@ -713,7 +729,7 @@ Notes: `paths: ['game/**']` keeps CI from firing on prototype/design-doc edits. 
 
 ## 10. Dev tooling (env-gated)
 
-All dev tooling lives under `game/src/dev/` and mounts only on the dev server and in the trial build. The condition is written out in `App.tsx` and `TierLayer.tsx` with values Vite puts in, so the whole panel drops out of the normal build. `scripts/bundle-budget.mjs` searches `dist/` for words that only the dev tools have, and fails if it finds one.
+All dev tooling lives under `game/src/dev/` and mounts only on the dev server and in the trial build. The condition is written out in `App.tsx` and `TierLayer.tsx` with values Vite puts in, so the whole panel drops out of the normal build. `scripts/bundle-budget.mjs` searches every file in `dist/` for words that only the dev tools have, and fails if it finds one.
 
 **The trial build** is the game as players get it, with the dev panel, for trying it away from the computer it is made on:
 
@@ -751,13 +767,13 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### The scene
 
-3. **A scene** in `tiers/registry.ts`. Its sky goes into a `SkyBackdrop` that is a direct child of the scene. Slow setup goes into `PREWARM` there, in small steps, with that of any tier whose things it shows: a visit may begin with it.
+3. **A scene** in a file of its own in `tiers/`, and its line in `FILES` (`registry.ts`). The file exports `tier`: the scene, its slow setup (`prewarm`, in small steps, with that of any tier whose things it shows: a visit may begin with it), and its places (9). Its sky goes into a `SkyBackdrop` that is a direct child of the scene. Nothing else may import the scene or a part of it (§3, *How a tier is loaded*). Large data, such as the 2 MB of points of T8, belongs into that file or one that it imports. If something has to be waited for, such as unpacking them, the file waits for it itself, with an `await` outside of any function: then the scene has come only once that is done, and `prewarm` need not wait, which it cannot. (No tier does this yet.) Then a limit for the tier in `scripts/bundle-budget.mjs`, which also counts data that is no code.
 4. **Camera and bloom** in `sceneParams.ts`, and `onlyLight` if nothing in it has an edge. With less movement the camera stands where its circle begins, or at `stillFrom` in its framing if that is the better place.
 5. **The place of the tier before inside it** in `transitions/nestings.ts`: spot, size, angle. The new scene holds a copy of what that tier built, at that same place, in a group named `NESTED_NAME` (`stage/nested.ts`), which takes over as the old scene goes. Build both from the same seeded data, so that they are the same objects (`dwarfStars.ts`, `openClusterStars.ts`, `galaxyArmPoint`). Where one component can draw both, it is exact (`SolarSystem.tsx`, with `sameThing` in its nesting).
 6. **Its named one-shots** in `ONE_SHOT_NAMES` (`hooks/oneShotReconcile.ts`).
 7. **Arrivals.** `useShownLevels` says what was there when the scene opened; only the rest makes an entrance. `Swell` grows a thing, `useGlide` moves a value. A glide keeps its speed when its target moves on, so levels bought in a hurry each carry it further.
 8. **A row in `SUBJECT`** (`stage/room.ts`): which part of the picture has to stay in view above the open list of a phone. The column of a wide window moves nothing.
-9. **Its things in `whereabouts.ts`:** `THINGS` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `HEART` is the bright part of the picture that lines should keep off, `KEPT` what they must not cover.
+9. **Its things in `places/`:** `things` says where each upgrade's thing is and how far it reaches, so that its line can stand beside it. `heart` is the bright part of the picture that lines should keep off, `kept` what they must not cover.
 10. **Taps** that answer to what they touch: what is found under the finger, on top of `feedback/touch.ts`, and a `tapSends.ts` of its own, a table of what each thing throws, on top of `feedback/throws.ts`. Then raise `LAST_TIER_WITH_LIGHT` in `ui/clickVerbs.ts`, or the word goes on showing at every tap.
 
 ### Rules for whatever is drawn
@@ -773,7 +789,7 @@ This honors the dev-tooling carve-out in the load-bearing rules: tier-skip / fas
 
 ### Tests that know the tiers
 
-`free_spender.test.ts` (no way of buying runs away), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`, `t5_motion.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`, `t6_tap.test.ts`, `t6_turning.test.ts` (each disc in its measured sense) and `t6_flowing.test.ts`. The motes of both: `handful.test.ts`.
+`free_spender.test.ts` (no way of buying runs away), `bring.test.ts` (every tier that can be played has a scene, and *Consolidate* waits for it), `main_file.test.ts` (nothing of a scene is in the main file), `one_shot_reconcile.test.ts` (names match the engine's), `menu_room.test.ts`, `narrator_queue.test.ts`, `parity.test.ts` and its sisters for each tier. T5's scene has its own: `t5_look.test.ts`, `t5_around.test.ts`, `t5_tap.test.ts`, `t5_motion.test.ts`; T6's are `t6_look.test.ts`, `t6_places.test.ts`, `t6_ways.test.ts`, `t6_group.test.ts`, `t6_tap.test.ts`, `t6_turning.test.ts` (each disc in its measured sense) and `t6_flowing.test.ts`. The motes of both: `handful.test.ts`.
 
 ### How a tier-up works
 
@@ -787,7 +803,7 @@ Each tier renders in its own `THREE.Scene` (`stage/TierLayer.tsx`), put together
 
 ### Still to come
 
-- For T7 to T10 ([plan](t7-to-t11-plan.md) §8). The trial of one thread between two voids is done: `game/src/trial`, with everything T8 needs to know in `HOW.md` there. Next: tiers that load by themselves, since the main file is nearly full (442 of 450 kB); a tier-up that goes inward, for `nestedMove.ts` and `nestings.ts` only know the way out; one list of real places for all four; and a save that holds the clock, the losses, the mist and the end. What the hand does there ([plan](t7-to-t11-plan.md) §2, [visual-design](visual-design.md) §4) needs this:
+- For T7 to T10 ([plan](t7-to-t11-plan.md) §8). The trial of one thread between two voids is done: `game/src/trial`, with everything T8 needs to know in `HOW.md` there. Next: a tier-up that goes inward, for `nestedMove.ts` and `nestings.ts` only know the way out; one list of real places for all four; and a save that holds the clock, the losses, the mist and the end. What the hand does there ([plan](t7-to-t11-plan.md) §2, [visual-design](visual-design.md) §4) needs this:
   - **The mist taken by hand** has to be saved in T7 and in T8: a small map, 15 by 30 squares in 16 steps, about 300 characters. (Worked out when each tap took 5 percent. Now the first takes 20, and from the fourth or fifth on each takes less than one step, so the size has to be worked out again.) It belongs to the places in the picture, not to the window, so that a turned phone shows the same. It is dropped at the end of T7, and in T8 when the last mist goes. As a new field in the save it is in the save code without extra work
   - **The mist is never rubbed out.** In the trial every light already has its own way into the web; a tap counts only for the part of it that the purchases have left. It dims a light fully and moves it half as far as a purchase would. So nothing has to be put right for the last purchase. But no knot may appear under a finger before it is bought: what belongs to one pales and stays where it is
   - **The groups:** the engine gives their mass, once for each that has come, and only while somebody is there. To be saved: how many have come, so that they are the same ones for everybody. Small galaxies on their way home in T9 have simply arrived after a restart

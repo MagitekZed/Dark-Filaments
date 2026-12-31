@@ -21,6 +21,7 @@ import { goSilent, letMusicBeHeard } from '../sound/start';
 import { storeApi, useStore } from '../store';
 import type { Volumes } from '../store/audioSlice';
 import { untouched } from '../store/bootDecision';
+import { LEAVES_MS } from '../store/openAgain';
 import { chooseLessMovement, chooseVolume, newUniverse, presentSave, replaceUniverse, saveRefused, universeAside } from '../store/persistence';
 import { readSaveCode, writeSaveCode, type CodeProblem } from '../store/saveCode';
 import type { LessMovement, UiSlice } from '../store/uiSlice';
@@ -31,8 +32,6 @@ import './settings.css';
 /** For so long after the question, and after any tap anywhere in the panel, the button that
  *  replaces a universe takes no taps, and is dim (settings.css). */
 const WAKES_MS = 1500;
-/** The panel turns black in less (settings.css), then the page opens again. */
-const LEAVES_MS = 650;
 /** A tap this soon after another was meant for what stood there before. */
 const DOUBLE_TAP_MS = 400;
 
@@ -96,6 +95,7 @@ export function SettingsPanel({ kind }: { kind: NonNullable<UiSlice['activeModal
       setProblem(NOT_REPLACED[outcome]);
       return;
     }
+    // The panel turns black in less than that (settings.css).
     setLeaving(true);
     goSilent(LEAVES_MS / 1000);
     window.setTimeout(() => window.location.reload(), LEAVES_MS);

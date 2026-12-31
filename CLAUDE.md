@@ -136,7 +136,7 @@ Full reference: [voice-samples.md](Design%20Documents/voice-samples.md).
 
 ### Game — `game/`
 
-- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. The main file may have 450 kB zipped and has about 442, so T7 to T10 need tiers that load by themselves, or a higher limit.
+- Before a commit: `npm run lint`, `npx vitest run`, `npm run build`, `node scripts/bundle-budget.mjs`, `npx playwright test`. CI runs all of them but the first. Each tier's scene is a file of its own that loads by itself, and only `scene/tiers/registry.ts` may import one. The main file may have 310 kB zipped and has about 283.
 - The parity tests compare the engine with the prototype's. A changed number goes into both `game/src/engine/data.ts` and `Prototype/src/sim/data.js`.
 - React Three Fiber copies a `uniforms` prop into the material. To animate one, write to the live material's uniforms through a ref; writing to the prop object changes nothing on screen.
 - A scene that writes a new kind of three.js element (`<torusGeometry>`) adds its class to `game/src/scene/stage/elements.ts`. A test says so if it is forgotten.

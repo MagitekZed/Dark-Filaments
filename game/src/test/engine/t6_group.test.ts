@@ -15,6 +15,7 @@ import { RECOMMENDED, tapWishes } from '../../scene/feedback/tapWishes';
 import type { Place } from '../../scene/moves/moveState';
 import { ARRIVE, arrive, cross, CROSS, rest, type View } from '../../scene/moves/ways';
 import { GALAXY_VIEW_TILT } from '../../scene/sceneParams';
+import { places } from '../../scene/places/localGroup';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { storeApi } from '../../store';
 
@@ -299,7 +300,7 @@ describe("the narrator's lines in T6", () => {
       if (card === 'Andromeda') continue; // it has a place of its own
       const place = ORDER.indexOf(card) > ORDER.indexOf('Andromeda') ? 'P2' : 'P1';
       restEye(place);
-      lookThrough({ tier: 6, camera: lensAt(place, width, height).camera, clock });
+      lookThrough({ tier: 6, camera: lensAt(place, width, height).camera, clock, places });
       const { thing, later, heart } = whereabouts(card, width, height);
       expect(heart.length).toBeGreaterThan(20);
       // A phone has no room beside Andromeda.
@@ -312,7 +313,7 @@ describe("the narrator's lines in T6", () => {
 
   it('keep off Triangulum once it is open, but for that about the cloud in it', () => {
     restEye('P2');
-    lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock });
+    lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock, places });
     const { snapshot } = storeApi.getState(), many = (of: string) => whereabouts(of, 412, 915).heart.length;
     const closed = many('Tidal Streams');
     storeApi.setState({ snapshot: { levels: { Triangulum: 1 } } as never });
@@ -324,7 +325,7 @@ describe("the narrator's lines in T6", () => {
   it.each([['P1', 1280, 720], ['P1', 412, 915], ['P1', 915, 412], ['P2', 1280, 720], ['P2', 412, 915], ['P2', 667, 375]] as const)('never stand on ours, nor on the bright middle of Andromeda, %s %i x %i', (place, width, height) => {
     const lens = lensAt(place, width, height);
     restEye(place);
-    lookThrough({ tier: 6, camera: lens.camera, clock });
+    lookThrough({ tier: 6, camera: lens.camera, clock, places });
     for (const of of ['quiet', ...ORDER]) {
       const kept = whereabouts(of, width, height).kept!, covers = (p: THREE.Vector3) => {
         const [x, y] = onScreen(p, lens);
@@ -341,7 +342,7 @@ describe("the narrator's lines in T6", () => {
 
   it('have a narrow place beside ours on a phone, but for that about NGC 604', () => {
     restEye('P2');
-    lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock });
+    lookThrough({ tier: 6, camera: lensAt('P2', 412, 915).camera, clock, places });
     const { snapshot } = storeApi.getState(), narrow = (of: string) => whereabouts(of, 412, 915).narrow;
     expect(narrow('Tidal Streams')).toBe(false);
     storeApi.setState({ snapshot: { levels: { Andromeda: 1 } } as never });
@@ -351,21 +352,21 @@ describe("the narrator's lines in T6", () => {
   });
 
   it('hang where they can on a phone held sideways, if they speak of the whole of Andromeda', () => {
-    lookThrough({ tier: 6, camera: lensAt('P1', 915, 412).camera, clock });
+    lookThrough({ tier: 6, camera: lensAt('P1', 915, 412).camera, clock, places });
     for (const of of ORDER.slice(0, 3)) expect(whereabouts(of, 915, 412).thing, of).toEqual([]);
     expect(whereabouts('Magellanic Clouds', 915, 412).thing).toHaveLength(2);
   });
 
   it('find their things at once where a turned phone shows them, though the camera has not been told yet', () => {
     const asked = (cameraOf: [number, number]) => {
-      lookThrough({ tier: 6, camera: lensAt('P1', ...cameraOf).camera, clock });
+      lookThrough({ tier: 6, camera: lensAt('P1', ...cameraOf).camera, clock, places });
       return whereabouts('Magellanic Clouds', 915, 412).thing;
     };
     asked([412, 915]).forEach((c, i) => expect(Math.hypot(c.x - asked([915, 412])[i].x, c.y - asked([915, 412])[i].y)).toBeLessThan(0.01));
   });
 
   it('keep off the small galaxies that were bought', () => {
-    lookThrough({ tier: 6, camera: lensAt('P1').camera, clock });
+    lookThrough({ tier: 6, camera: lensAt('P1').camera, clock, places });
     const { snapshot } = storeApi.getState(), many = (level: number) => {
       storeApi.setState({ snapshot: { levels: { 'Dwarf Galaxies': level } } as never });
       return whereabouts('Magellanic Stream', W, H).heart.length;

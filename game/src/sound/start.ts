@@ -42,3 +42,5 @@ export function startSound(): void {
 export const letMusicBeHeard = (): void => sound?.letMusicBeHeard();
 /** The page is about to open again: all that sounds goes with the picture. */
 export const goSilent = (seconds: number): void => sound?.goSilent(seconds);
+/** It stays after all. */
+export const soundAgain = (seconds: number): void => sound?.soundAgain(seconds);

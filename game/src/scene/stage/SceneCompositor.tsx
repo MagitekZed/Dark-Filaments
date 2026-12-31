@@ -24,9 +24,8 @@ import { nestingFor } from '../transitions/nestings';
 import { prefersReducedMotion } from './reducedMotion';
 import { LENS, RoomForMenu } from './room';
 import { WarmUp } from './warmUp';
-import { centerFlight } from '../flight';
-import { Moves } from '../moves/moves';
-import { TIER_OF_MOVES } from '../moves/moveState';
+import { centerFlight } from '../flight/flightState';
+import { movesOfT6, TIER_OF_MOVES } from '../moves/moveState';
 import { isUnderWay } from '../moves/underWay';
 
 const { lerp } = THREE.MathUtils;
@@ -153,8 +152,6 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
   const moveRef = useRef<Move | null>(null);
   /** During a tier-up, how much of the picture is the new tier's, 0 to 1. */
   const overRef = useRef(0);
-  const moves = useMemo(() => new Moves(), []);
-  useEffect(() => () => moves.leave(), [moves]);
   const room = useMemo(() => new RoomForMenu(), []);
   /** The scene that was put on stage without a tier-up, first of all the one a visit begins with. It is
    *  black until all of it is there. `seconds`: since then. */
@@ -172,7 +169,11 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
 
   useFrame((_state, delta) => {
     const current = currentId !== null && handles.get(currentId);
-    if (!current) return;
+    if (!current) {
+      // The scene that was here has gone, and the next is not here yet.
+      gl.domElement.style.opacity = '0';
+      return;
+    }
     const opening = openingRef.current, opens = opening.id !== currentId && cameRef.current !== currentId;
     const next = incomingId != null ? handles.get(incomingId) : undefined;
     opening.id = currentId;
@@ -216,23 +217,23 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       bloom.threshold = lerp(thresholdAt(from, drawing.share), thresholdAt(to, drawing.share), share);
     };
     const longWay = current.tier === TIER_OF_MOVES - 1 && incoming?.tier === TIER_OF_MOVES;
-    if (!longWay && (incoming || current.tier !== TIER_OF_MOVES)) moves.leave();
+    if (!longWay && (incoming || current.tier !== TIER_OF_MOVES)) movesOfT6.now?.leave();
 
     if (!incoming || incomingId == null) {
       moveRef.current = null;
       current.scene.userData.starSwell = current.scene.userData.leavingBy = undefined;
-      if (current.tier === TIER_OF_MOVES) shown = moves.inT6(current, delta);
+      if (current.tier === TIER_OF_MOVES) shown = movesOfT6.now!.inT6(current, delta);
       restSky(current.scene, current.camera);
       layers.draws.length = 0;
       layers.draws.push({ scene: current.scene, camera: current.camera, part: 'all', weight: 1 });
       current.taps.owned = true;
       current.taps.view = null;
       glow(0);
-      centerFlight?.frame(current, layers.draws, bloom, gl, layers.target, delta);
+      centerFlight.now?.frame(current, layers.draws, bloom, gl, layers.target, delta);
     } else if (longWay) {
-      centerFlight?.interrupt();
+      centerFlight.now?.interrupt();
       moveRef.current = null;
-      const { t6, unseen, light, over, rests } = moves.fromT5(current, incoming, gl, layers.target, delta);
+      const { t6, unseen, light, over, rests } = movesOfT6.now!.fromT5(current, incoming, gl, layers.target, delta);
       shown = light;
       ready = t6;
       restSky(current.scene, current.camera);
@@ -247,7 +248,7 @@ export function SceneCompositor({ handles, currentId, incomingId, onArrived }: S
       if (t6) cameRef.current = incomingId;
       if (rests) onArrived();
     } else {
-      centerFlight?.interrupt();
+      centerFlight.now?.interrupt();
       let move = moveRef.current;
       if (move?.incomingId !== incomingId) {
         const nesting = nestingFor(current.tier, incoming.tier);

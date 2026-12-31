@@ -18,10 +18,12 @@ import { FAR_NEBULA, Nebula } from '../components/Nebula';
 import { sunTurned } from '../components/solar/Sun';
 import { solarNow } from '../components/solar/solarNow';
 import { feedSun, nameOf, touched, whatIsTouched } from '../components/solar/touches';
+import { places } from '../places/solarSystem';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
 import { blend, BLUE_WHITE, GOLD, type Rgb, type Tint } from '../feedback/mote';
 import { useStore } from '../../store';
+import type { Tier } from './registry';
 
 /** Seconds of path behind a mote: before any Stellar Coupling, and what all its levels
  *  can add. */
@@ -61,7 +63,7 @@ function useTaps() {
   }, [plain, clock, scene]);
 }
 
-export function T1SolarSystem() {
+function T1SolarSystem() {
   return (
     <>
       <SkyBackdrop>
@@ -84,3 +86,5 @@ export function T1SolarSystem() {
     </>
   );
 }
+
+export const tier: Tier = { Scene: T1SolarSystem, places };

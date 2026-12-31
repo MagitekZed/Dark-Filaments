@@ -12,6 +12,7 @@ import type { Lens } from '../../scene/components/localGroup/tapFind';
 import { lieAt, oldWay, rateOf, turned, turnedIn, type Turns } from '../../scene/components/localGroup/turning';
 import { rest } from '../../scene/moves/ways';
 import { HALF } from '../../scene/stage/drawing';
+import { places } from '../../scene/places/localGroup';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 
 const DT = 1 / 60, W = 1280, H = 720, everything: Levels = { ...CARDS };
@@ -170,7 +171,7 @@ describe('what lies in a disc', () => {
 it('the line about NGC 604 knows where that will be', () => {
   restEye('P2');
   turned.triangulum = 1.2;
-  lookThrough({ tier: 6, camera, clock: new THREE.Clock(false) });
+  lookThrough({ tier: 6, camera, clock: new THREE.Clock(false), places });
   const { thing, later } = whereabouts('NGC 604', W, H), seen = (seconds: number) => {
     const eye = new THREE.PerspectiveCamera(50, W / H, 0.1, 6000);
     lookFrom(eye, rest('P2', W / H, seconds));

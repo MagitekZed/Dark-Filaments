@@ -60,11 +60,12 @@ describe('layer state', () => {
     }
   });
 
-  it('puts another universe or the dev view on stage at once, but nothing before the first scene is built', () => {
+  it('puts no scene on stage before it has come and is built, nor leaves one there that the universe is not in', () => {
     expect(onStage(null, [])).toEqual({ layers: [], missing: undefined });
-    expect(onStage(play(initialLayers(4), at(2)), [])).toEqual({ layers: [], missing: 2 });
+    // Another universe, or the dev view.
     const cut = play(initialLayers(4), at(2));
-    expect(onStage(cut, [4])).toEqual({ layers: [cut.current], missing: undefined });
+    for (const built of [[], [4]]) expect(onStage(cut, built)).toEqual({ layers: [], missing: 2 });
+    expect(onStage(cut, [4, 2])).toEqual({ layers: [cut.current], missing: undefined });
   });
 
   it('never reuses a layer id', () => {

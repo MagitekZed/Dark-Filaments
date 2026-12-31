@@ -24,6 +24,10 @@ export interface UiSlice {
   // underneath, but the player has not begun); 'game' = the running game. In the
   // store so that saving, taps and the dev clock know which it is.
   appView: 'title' | 'game';
+  // The tiers whose scene has come, and those whose scene cannot be had any more while this page stays open
+  // (scene/tiers/registry.ts).
+  tiersHere: readonly number[];
+  tiersLost: readonly number[];
 
   setMenuOpen(open: boolean): void;
   setMenuCover(cover: MenuCover): void;
@@ -37,6 +41,8 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
   activeModal: null,
   lessMovement: 'device',
   appView: 'title',
+  tiersHere: [],
+  tiersLost: [],
 
   setMenuOpen(open) {
     set({ menuOpen: open });

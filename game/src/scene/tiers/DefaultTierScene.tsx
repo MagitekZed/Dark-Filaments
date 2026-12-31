@@ -11,8 +11,9 @@ import { MidStarfield } from '../components/MidStarfield';
 import { MilkyWayBand } from '../components/MilkyWayBand';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { PullParticles } from '../feedback/PullParticles';
+import type { Tier } from './registry';
 
-export function DefaultTierScene() {
+function DefaultTierScene() {
   return (
     <>
       <SkyBackdrop>
@@ -24,3 +25,5 @@ export function DefaultTierScene() {
     </>
   );
 }
+
+export const tier: Tier = { Scene: DefaultTierScene };

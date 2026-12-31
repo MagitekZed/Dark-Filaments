@@ -6,19 +6,16 @@
 import { useEffect } from 'react';
 import { awaitFirst } from './first';
 import { CenterFlight } from './flight';
-
-/** The one of the scene on stage. The compositor and the taps ask for it. */
-export let centerFlight: CenterFlight | null = null;
+import { centerFlight } from './flightState';
 
 export function FlightToTheCenter() {
   useEffect(() => {
-    const flight = new CenterFlight();
-    centerFlight = flight;
+    const flight = (centerFlight.now = new CenterFlight());
     const stop = awaitFirst();
     return () => {
       stop();
       flight.dispose();
-      if (centerFlight === flight) centerFlight = null;
+      if (centerFlight.now === flight) centerFlight.now = null;
     };
   }, []);
   return null;

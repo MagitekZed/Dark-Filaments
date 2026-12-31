@@ -1,113 +1,91 @@
-// scripts/bundle-budget.mjs — bundle-size budget gate (scaffold plan §7 G7 / §9).
+// scripts/bundle-budget.mjs — how large the built game may get (scaffold plan §7 G7 / §9).
 //
-// Reads the built dist/assets/*.js chunks and fails (exit 1) if the MAIN entry
-// chunk exceeds a gzipped ceiling. Three.js + R3F are heavy; this guards against
-// real bloat creeping in without tripping on normal growth.
-//
-// Run AFTER `npm run build` (the CI step order in .github/workflows/ci.yml):
+// Run AFTER `npm run build`, as CI does (.github/workflows/ci.yml):
 //   npm run build && node scripts/bundle-budget.mjs
 //
-// Measurement: gzipped (zlib.gzipSync), which is what the network actually pays.
-// Budgets are picked with headroom over the v0.1 baseline:
-//   main entry chunk  ~349 kB gzipped  → budget 450 kB gzipped
-//   engine worker     ~14  kB gzipped  → budget 120 kB gzipped (separate)
+// It reads dist/ and fails (exit 1) if one of these is larger than it may be, zipped, as the network brings it:
+//   main         the file every visit begins with: three.js, React, the engine's data, the screen.
+//   worker       the engine.
+//   T1, T2, ...  the scene of a tier with all the files it needs beside the main one (scene/tiers/registry.ts).
+//                Several tiers share some of these, so the numbers do not add up.
+//   first visit  all that comes until the first picture is there and can be heard, but for the music and the letters.
 //
-// It also searches the built files for the dev panel, which only the dev server and the trial
-// build have (`npm run build:trial`, dist-trial/, which has no budget).
+// Every limit is what was there when it was set and a little room. If one is too tight, first look at what has come
+// in: a scene, or something only a scene needs, that is imported by the rest of the game ends up in the main file
+// (test/engine/main_file.test.ts says so before). A new tier gets a limit of its own here.
 //
-// The worker chunk is budgeted on its own, NOT folded into the main-chunk check,
-// because it is a distinct entry the browser loads off the render thread.
+// It also searches all the built files for the dev panel, which only the dev server and the trial build have
+// (`npm run build:trial`, dist-trial/, which has no limits).
 
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const ASSETS_DIR = join(__dirname, '..', 'dist', 'assets');
+const GAME = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(GAME, 'dist'), ASSETS = join(DIST, 'assets');
 
-// --- Budgets (gzipped bytes) -------------------------------------------------
+// --- Limits (kB, zipped) -----------------------------------------------------
+const MAIN = 310, WORKER = 25, FIRST_VISIT = 375;
+const TIERS = { 1: 40, 2: 60, 3: 35, 4: 35, 5: 75, 6: 110 };
+
 const KB = 1024;
-const MAIN_BUDGET_GZIP = 450 * KB; // main entry: baseline ~349 kB, headroom to 450 kB
-const WORKER_BUDGET_GZIP = 120 * KB; // engine worker: baseline ~14 kB, generous headroom
-
-function fmt(bytes) {
-  return `${(bytes / KB).toFixed(1)} kB`;
-}
-
-function gzipSize(filePath) {
-  return gzipSync(readFileSync(filePath)).length;
-}
-
-let assets;
-try {
-  assets = readdirSync(ASSETS_DIR);
-} catch (err) {
-  console.error(`[bundle-budget] cannot read ${ASSETS_DIR} — run \`npm run build\` first.`);
-  console.error(`[bundle-budget] ${err && err.message}`);
-  process.exit(1);
-}
-
-const jsFiles = assets.filter((f) => f.endsWith('.js'));
-if (jsFiles.length === 0) {
-  console.error('[bundle-budget] no .js chunks found in dist/assets — build looks empty.');
-  process.exit(1);
-}
-
-// Classify chunks. The Worker chunk is emitted with `engine.worker` in its name
-// (Vite worker output); everything else that is an entry/main chunk is treated
-// as the main bundle. We take the LARGEST non-worker chunk as the main entry —
-// in this single-entry app there is exactly one, but taking the max is robust if
-// code-splitting later introduces vendor chunks (the largest is the one to watch).
-const workerFiles = jsFiles.filter((f) => f.includes('engine.worker'));
-const mainFiles = jsFiles.filter((f) => !f.includes('engine.worker'));
-
-if (mainFiles.length === 0) {
-  console.error('[bundle-budget] could not identify a main (non-worker) chunk.');
-  process.exit(1);
-}
-
 let failed = false;
-
-// Main chunk: the largest non-worker chunk.
-let mainFile = mainFiles[0];
-let mainRaw = statSync(join(ASSETS_DIR, mainFile)).size;
-for (const f of mainFiles) {
-  const raw = statSync(join(ASSETS_DIR, f)).size;
-  if (raw > mainRaw) {
-    mainFile = f;
-    mainRaw = raw;
-  }
-}
-const mainGzip = gzipSize(join(ASSETS_DIR, mainFile));
-
-console.log('[bundle-budget] chunk sizes (gzipped):');
-console.log(
-  `  main   ${mainFile}: ${fmt(mainGzip)} gzip (${fmt(mainRaw)} raw)` +
-    `  budget ${fmt(MAIN_BUDGET_GZIP)} gzip`,
-);
-if (mainGzip > MAIN_BUDGET_GZIP) {
-  console.error(
-    `[bundle-budget] FAIL: main chunk ${fmt(mainGzip)} gzip exceeds budget ${fmt(MAIN_BUDGET_GZIP)} gzip.`,
-  );
+function fail(why) {
+  console.error(`[bundle-budget] FAIL: ${why}`);
   failed = true;
 }
 
-// Worker chunk(s): budgeted separately.
-for (const f of workerFiles) {
-  const raw = statSync(join(ASSETS_DIR, f)).size;
-  const gz = gzipSize(join(ASSETS_DIR, f));
-  console.log(
-    `  worker ${f}: ${fmt(gz)} gzip (${fmt(raw)} raw)` +
-      `  budget ${fmt(WORKER_BUDGET_GZIP)} gzip`,
-  );
-  if (gz > WORKER_BUDGET_GZIP) {
-    console.error(
-      `[bundle-budget] FAIL: worker chunk ${f} ${fmt(gz)} gzip exceeds budget ${fmt(WORKER_BUDGET_GZIP)} gzip.`,
-    );
-    failed = true;
-  }
+let page, files;
+try {
+  page = readFileSync(join(DIST, 'index.html'), 'utf8');
+  files = readdirSync(ASSETS);
+} catch (err) {
+  console.error(`[bundle-budget] cannot read ${DIST}: run \`npm run build\` first. ${err && err.message}`);
+  process.exit(1);
 }
+
+const text = (file) => readFileSync(join(ASSETS, file), 'utf8');
+const zipped = (list) => [...list].reduce((sum, file) => sum + gzipSync(readFileSync(join(ASSETS, file))).length, 0) / KB;
+const all = (code, pattern) => [...code.matchAll(pattern)].map(([, file]) => file);
+/** What a scene fetches that is no code, such as packed points. */
+const data = files.filter((file) => !/\.(js|css|mp3)$/.test(file));
+/** The file and all it cannot begin without, as it says in its own first lines, and the data it names. */
+function withImports(file, found = new Set()) {
+  if (found.has(file)) return found;
+  const code = text(file);
+  found.add(file);
+  for (const next of all(code, /\b(?:from|import)\s*["'`]\.\/([\w.-]+\.js)["'`]/g)) withImports(next, found);
+  for (const one of data) if (code.includes(one)) found.add(one);
+  return found;
+}
+function check(what, list, limit) {
+  const size = zipped(list), names = [...list];
+  console.log(`  ${what.padEnd(12)}${size.toFixed(1).padStart(6)} kB of ${limit}  ${names.length > 1 ? `${names.length} files` : names[0]}`);
+  if (size > limit) fail(`${what} has ${size.toFixed(1)} kB zipped, and may have ${limit}.`);
+}
+
+const main = page.match(/<script type="module"[^>]* src="[^"]*\/([\w.-]+\.js)"/)?.[1];
+const worker = files.find((file) => file.startsWith('engine.worker')), styles = files.filter((file) => file.endsWith('.css'));
+if (!main || !worker) {
+  fail('there is no main file, or no engine, in the build.');
+  process.exit(1);
+}
+
+console.log('[bundle-budget] zipped:');
+const everyVisit = withImports(main), later = all(text(main), /\bimport\(\s*["'`]\.\/([\w.-]+\.js)["'`]\s*\)/g);
+check('main', everyVisit, MAIN);
+check('worker', [worker], WORKER);
+const scenes = new Map(later.flatMap((file) => (/^T\d/.test(file) ? [[Number(file.match(/^T(\d+)/)[1]), file]] : [])));
+for (const tier of new Set([...Object.keys(TIERS).map(Number), ...scenes.keys()])) {
+  const file = scenes.get(tier);
+  if (!file) fail(`the scene of T${tier} is not a file of its own any more. Something beside scene/tiers/registry.ts imports it.`);
+  else if (!TIERS[tier]) fail(`T${tier} has no limit yet.`);
+  else check(`T${tier}`, [...withImports(file)].filter((one) => !everyVisit.has(one)), TIERS[tier]);
+}
+const sound = later.find((file) => file.startsWith('play-'));
+if (!sound) fail('the sound is not a file of its own any more.');
+if (scenes.has(1) && sound) check('first visit', new Set([...styles, worker, ...everyVisit, ...withImports(scenes.get(1)), ...withImports(sound)]), FIRST_VISIT);
 
 // The dev panel must not be in there. These words are written only in src/dev and in the camera a dev
 // turns by hand; if one is renamed there, this says so instead of finding nothing for ever.
@@ -120,21 +98,11 @@ const ONLY_IN_DEV = {
   'Sharpness: ': 'src/dev/SharpnessTool.tsx',
   'enableDamping': 'src/scene/cameraRig.tsx',
 };
-const GAME = join(__dirname, '..');
-const built = [join(GAME, 'dist', 'index.html'), ...assets.map((f) => join(ASSETS_DIR, f))].map((f) => readFileSync(f, 'utf8'));
+const built = readdirSync(DIST, { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => [one.name, readFileSync(join(one.parentPath, one.name), 'utf8')]);
 for (const [word, source] of Object.entries(ONLY_IN_DEV)) {
-  if (!readFileSync(join(GAME, source), 'utf8').includes(word)) {
-    console.error(`[bundle-budget] FAIL: "${word}" is no longer in ${source}; put another word of the dev tools on the list.`);
-    failed = true;
-  } else if (built.some((text) => text.includes(word))) {
-    console.error(`[bundle-budget] FAIL: the dev tools are in the build: "${word}" (${source}).`);
-    failed = true;
-  }
+  if (!readFileSync(join(GAME, source), 'utf8').includes(word)) fail(`"${word}" is no longer in ${source}; put another word of the dev tools on the list.`);
+  for (const [name, code] of built) if (code.includes(word)) fail(`the dev tools are in the build: "${word}" (${source}) in ${name}.`);
 }
 
-if (failed) {
-  process.exit(1);
-}
-
-console.log('[bundle-budget] PASS: all chunks within budget, and no dev tools in them.');
-process.exit(0);
+if (failed) process.exit(1);
+console.log(`[bundle-budget] PASS: all within their limits, and no dev tools in any of the ${built.length} files.`);
