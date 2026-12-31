@@ -1,10 +1,9 @@
 # The sound of the whole game: the plan
 
-> **Decided by the owner (2026-12-30):** a version of the music that composes itself comes into the game, rather "from your pieces" than "both together". **Everything else here is a proposal** until they have answered the two questions in §10. [CLAUDE.md](../CLAUDE.md) outranks it. The **ground** is the music that composes itself, a **piece** one of the owner's two, a **passage** one to three and a half minutes out of a piece.
+> **Decided by the owner (2026-12-30):** a version of the music that composes itself comes into the game, rather "from your pieces" than "both together". The same day they listened to the page with the three comparisons and answered the two questions (§10): **their sliders are the ones the game takes,** and both answers are yes, "for now". The rest stays a proposal that their ear may change. [CLAUDE.md](../CLAUDE.md) outranks it. The **ground** is the music that composes itself, a **piece** one of the owner's two, a **passage** one to three and a half minutes out of a piece.
 
-- **At first nothing changes in the game.** You get the listening page again, with three things to compare by ear (§9).
 - **Then the everyday music changes.** Today one of your pieces plays, rests one to two minutes and plays again. Then the ground plays instead, with real silences, and never repeats.
-- **Your pieces come only at eleven great moments,** about 18 minutes in the whole game. Today you hear about 12 minutes of them in one visit. That is question 1.
+- **Your pieces come only at eleven great moments,** about 18 minutes in the whole game. Today you hear about 12 minutes of them in one visit.
 - **Taps sound as today.** On the way down each lost place takes its tone with it for good. At the end one note is left, the one the sun has had since the first tap.
 - **Why the page was choppy is very likely found:** one of your loudspeaker outputs runs at four times the usual rate, and there the page needed more than half of what one core of your computer can do. The new one asks for the usual rate and needs about one percent. Not proved. The game's taps had the same weak spot; since 2026-12-30 they ask for the usual rate, too (§11).
 - **No new piece is needed.** Two are possible, each only with your yes (§8).
@@ -87,7 +86,7 @@ One hears a place's tone when it is bought or touched, and several times in the 
 - **Shapley.** The music breaks off in the middle, its tone sounds once, then nothing until its line has gone, about 50 seconds. In T9 the same, but shorter.
 - **The dozens without a name** get no tones, or it becomes a xylophone. The ground loses one voice after another. When Coma goes, its tone sounds once, alone.
 - **A loss never waits for the music.** In T10 it comes when its time has come. If it is silent then, the tone stands alone, and the silence around it may be longer than two minutes.
-- **Afterwards the tone never comes again:** not in the ground, not in the answer to a purchase, not in a passage, and not under the finger, even with the music turned off. Question 2 is about two exceptions at the very end.
+- **Afterwards the tone never comes again:** not in the ground, not in the answer to a purchase, not in a passage, and not under the finger, even with the music turned off. There are two exceptions at the very end (§10).
 - **The long number has no sound,** not even when it falls for the first time.
 
 ## 6. The end
@@ -107,7 +106,7 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 - **B, for the arrivals in T4 and T5,** because Space otherwise serves five moments in a row. Simple mode, v6.1, instrumental, no reference, for a reference keeps the slow line of notes. It may come in another key, and then it does not fit: *Calm, spacious ambient music in C minor with warm low strings and soft glassy tones, full of wonder, always changing and never becoming a tune.*
 
 ## 9. In which steps
-1. **The page** (ready since 2026-12-30). Three things to compare: silences as before, or half as many and twice as long; with or without the beginnings of a melody; the old echo against the new, far cheaper one. *You listen.* If you do not like it, we stop here, and nothing in the game has changed.
+1. **The page** (done, 2026-12-30). The owner keeps the silences as they were, the beginnings of a melody and the new, far cheaper echo. They have not tried the other choice of any of the three. At the high point they like it fuller, a little cooler, with less silence and a wider room: **full 75, warm 40, silence 40, room 70, change 55** (50 is the middle). The game takes these for every tier.
 2. **The ground in the game, T1 to T6** (large), with a switch in the dev panel between today's music and the new. *You play as usual.* The panel counts breaks in the sound. If it breaks off again, write down the minute.
 3. **The passages** and the sinking at the black hole (medium). *You jump to each with the dev panel.*
 4. **Purchases and taps** that fit (medium). *You buy and tap.*
@@ -116,9 +115,9 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 
 **What only an ear can tell:** whether it is beautiful and breathes, whether a passage grows out of the ground, whether the single tones please or tinkle, whether the deep C at the arrival in T10 sounds like a drone (then the ground alone does it), whether the lost tones are missed. On a phone: breaks, heat, and what is left of the deep tones.
 
-## 10. Two questions for the owner
-1. **Shall your two pieces come only at the eleven moments?** *Recommended: yes.* They stay special, and on the way down no lost tone comes back with them. It changes two sentences of the plan for T7 to T10 (§6 there): Minor does not go on through T8 and T9, and Space comes back at home, not in T10. *Otherwise* they come at most of the other things bought only once in T1 to T6 as well, about 30 times in all, and one knows every passage before T6.
-2. **A lost tone never sounds again. May Space bring them all back once, at the very end, and may each place give its tone once more when it is touched on the way back?** *Recommended: yes to both,* the same mercy as the list. *Otherwise* home stays silent but for the sun's tone, and on the way back the places only shine.
+## 10. Two answers of the owner (2026-12-30)
+1. **Shall your two pieces come only at the eleven moments?** *"I think yes for now."* They stay special, and on the way down no lost tone comes back with them. It changes two sentences of the plan for T7 to T10 (§6 there): Minor does not go on through T8 and T9, and Space comes back at home, not in T10. *The other way, if this feels too rare:* they come at most of the other things bought only once in T1 to T6 as well, about 30 times in all, and one knows every passage before T6.
+2. **A lost tone never sounds again. May Space bring them all back once, at the very end, and may each place give its tone once more when it is touched on the way back?** *"I think that sounds okay?"* So yes to both, the same mercy as the list, to be heard again when the end is built. *The other way:* home stays silent but for the sun's tone, and on the way back the places only shine.
 
 ## 11. For whoever builds it
 **Found while checking**
@@ -148,5 +147,6 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 - **To change when it is built:** design-notes §12, visual-design §6 (Consolidate: "The music goes on"), engineering plan §3, the table in open-points, the README in `experiments/ground`.
 
 ## Changelog
+- **2026-12-30:** the owner has listened to the page, sent their sliders and answered both questions with yes, for now (§9, §10).
 - **2026-12-30:** the page with the three things to compare is ready (§9, step 1; what was measured: README in `experiments/ground`).
 - **2026-12-30:** first version, after the owner's decision for the ground, a sceptic's review of the draft and the rebuilt echo.

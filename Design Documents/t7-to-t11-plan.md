@@ -137,7 +137,7 @@ In T9 it takes half as long, for nameless ones a second or two. No visit begins 
 
 A sound that composes itself comes into the game (the owner, 2026-12-30). When a named place is lost, its tone never sounds again (§4), and the sun's deep tone sounds once, under *I remain*. How the sound thins on the way down is a proposal in the [sound plan](sound-plan.md) (§2 to §6): not before the bow is lost, then with longer silences, until only our own tone is left.
 
-**Waits for the owner's answer** (sound plan §10): on 2026-12-29 they said yes to *Weightless Minor* going on with fewer instruments, and to *Weightless Space* returning in T10, thinner. The sound plan has both pieces only at the arrivals in T7, T8 and T10, and Space at home, at the very end.
+**The two pieces** come only at the arrivals in T7, T8 and T10, and Space at home, at the very end (the owner, 2026-12-30, "for now"; sound plan §10). That replaces what was agreed on 2026-12-29: *Weightless Minor* going on with fewer instruments, and *Weightless Space* returning in T10, thinner. At home Space brings all lost tones back once, and on the way back each place gives its tone once more when it is touched.
 
 ## 7. Length and pace
 
