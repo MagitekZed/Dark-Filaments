@@ -1,6 +1,6 @@
 # The score: how the ground composes itself, and how to play it
 
-`score.js` only decides which tone comes when. It makes no sound, knows no clock and takes all chance from the seed: the same seed, visit and calls give the same music, however often it is asked.
+`page/sound/score.js` only decides which tone comes when. It makes no sound, knows no clock and takes all chance from the seed: the same seed, visit and calls give the same music, however often it is asked.
 
 ## How it composes
 
@@ -15,12 +15,17 @@
 
 ```js
 import { compose } from './score.js';
-const score = compose(seed, course, { visit: 0, lost: [] }); // visit: another number each time the player comes back
+const score = compose(seed, course, { visit: 0, lost: [], taste: {}, seldom: false, melody: true }); // visit: another number each time the player comes back
 score.until(t)              // { tones, releases }: all that begins before second t, each once. t only grows.
 score.course(value, now)    // any time. Over about half a minute it becomes the new kind. 11: the end; returns when all is over
 score.lose(place, now, { breaks, silence: 24 }) // { pitch, hz, pan, at, back, cut } or null. The great ones break the music off, the small ones not
-score.pale(place)           // from now on its tone is faint and cold
+score.pale(place, now, is = true) // it is going to be lost: its tone comes every 10 to 14 s, fainter each time. false: it is not, after all
 score.piece('space'|'minor', now, { from, to, lead: 9 }) // { piece, offset, start, stop, levels } or null (one is playing)
+score.jump(value, now, seconds)  // another place at once: a new section begins there
+score.taste(values)         // the five sliders
+score.silences(seldom)      // true: half as many silences, twice as long. From now on; what sounds goes on
+score.melody(is)            // false: its tones are planned as ever, but not handed out. true, also when it is true already: one comes soon
+score.goOn()                // if it is silent just now, it goes on. A silence after a loss stays
 score.hush(now, seconds, silence) // for the two moves of T6. Returns when it is back
 score.fits(now)             // [{ note: 'G', fit: 0 to 1, inChord }], best first.   score.fit('Eb4', now)
 score.look(now)             // chord, section, resting, over, sounding: for a page that shows it
@@ -45,25 +50,31 @@ A **release** `{ id, at, seconds }`: this tone, already fetched, goes sooner.
 
 Heights: deep Ab1 to C3, chord G2 to C6 (mostly C3 to C5), air Bb4 to Eb6, far Bb2 to F6, song C4 to C6. Lengths: deep and chord 11 to 70 s (mostly 30), air 36, far 15, song 11. Notes only C D Eb F G Ab Bb; D only from D4 up, A flat only to Ab3.
 
+## Half as many silences, twice as long
+
+Silences come from the rest after each section (four to six in a quarter of an hour) and from gaps inside a section, where all voices sink together (two to five). With `seldom` sections and rests have lengths of their own (`SELDOM`), chosen by calculation so that the sum stays the same, and where a gap would come inside a section one voice is asked to sing (`watch`). No silence is longer than two minutes. The table: README.md. Without `seldom` the score is the same as before, tone for tone.
+
+**With and without a melody.** Without `seldom` everything else stays the same, tone for tone. With `seldom` it does not: `watch` listens for the melody too, and where its tones are left out another voice may be asked to sing. A beginning that was asked for (`melody(true)`) may stand beside two tones more than are usual at that place, otherwise one would wait for minutes at the end of the course.
+
 ## The instruments (the interface for both sets)
 
 A module with `name` and:
 
 ```js
 export async function ready(ctx, base) → kit   // once for each context: waves, or files fetched from `base` (the module's folder) and decoded
-kit.makeRoom(ctx, out) → room                  // the one shared room: { near: AudioNode, far: AudioNode }, what goes in comes out at `out`
+kit.makeRoom(ctx, out) → stage                 // stage.js: tick(t) calculates all that is known up to second t; echo: the node its echo comes out of; lag: how far it lies behind
 kit.play(ctx, room, tone) → voice              // tone.at and tone.ends are already times of ctx
 voice.ends                                      // time of ctx at which nothing of it is left
 voice.fade(at, seconds)                         // goes sooner, from any point, without a click. Before its beginning: never sounds. Never makes it longer
 ```
 
-A voice stops its sources and disconnects its nodes by itself at the end. No timers, no Math.random, no node that runs on without a tone except the room. At most about 4 sources and 12 nodes for a tone (up to 12 tones at once). Standing loudness within 1.5 dB of `db`: `node render.mjs <set> --levels`.
+`tone.joins` { at, over, behind }: the tone comes in at second `at`, in its middle, read as far as it would be by then. So the echo can be changed under a held tone: what is heard directly does not change, except in "both together", by about half a dB. What is left of the echo that was left fades after five seconds and is taken away after nine.
 
-**tools.js** does most of it, for both: `frame(ctx, room, tone, peak)` gives `{ input, use(source, offset), voice }` with the envelope, place, fade and letting go done; `calculatedRoom(ctx, out, options)`; `dice(tone.grain)`. **plain.js** is a complete set in 40 lines to copy from. `calculatedRoom` is evened out for the tones of the score: an echo made of chance answers some held tones up to 8 dB louder than others, and this one all within about 1.5 dB. Another room should be checked for that.
+**How it is calculated.** `voice.js` reads the loops of a tone number by number, `room.js` is the echo (sixteen delays that hand on to one another), both at 12,000 numbers a second. `stage.js` calculates half a second at a time, about two seconds ahead, and gives the browser finished sound. If something changes, all from there on is calculated again and takes its place at one moment. Each tone is sent into the echo so that it comes back equally loud at every height (`room.send`). `engine.js` calls `tick` for it and wants the context at 48,000 at most.
 
-**player.js** joins score, set and context: `createPlayer(ctx, out, kit, score)`, then `tick()` twice a second (it plans 6 s ahead), and `player.course / lose / pale / piece / hush / stop`. A piece plays 3 dB below its file.
+**The old sets** (`page/sound/old/`) use the browser's own nodes and one long echo that every sound is folded with; `tools.js` there has `frame()` and `calculatedRoom()`. Their room has no `tick`. Standing loudness within 1.5 dB of `db` for nearly all heights: `node render.mjs b --levels`, with `--old` for the old ones. "Both together" with the old echo gets 0.45 dB more, so that it is as loud as with the new one.
 
-## What is proved (prove.mjs, prove2.mjs, prove3.mjs)
+## What was proved (by scripts that are not kept here)
 
 Five seeds, 3 hours at each whole step of the course, and 40 hours of random jumps, losses and pieces:
 
@@ -85,12 +96,12 @@ Five seeds, 3 hours at each whole step of the course, and 40 hours of random jum
 
 ## After the reviews (2026-12-30)
 
-`page/sound/score.js` is the newest score. This file and `ground/score.js` describe the one before. What is different:
+The numbers above are from before the reviews. What is different since:
 
 - **Waves.** In two of three some tones stand on for 12 to 20 s into the next chord. The third sinks as before. Fewest waves at the high point.
 - **Weather.** Two slow swells (about 15 and 40 minutes) move loudness, height, brightness, fullness and the rests. `jump()` always begins at the same point of it.
 - **A place's own tone** asks only whether it rubs, not whether it stands in the chord.
-- **`pale(place, now, is = true)`**: the tone comes every 10 to 14 s, fainter each time; what would hide it goes, and there is no rest for 45 s. `is` false takes it back.
+- **`pale()`**: what would hide the tone goes, and there is no rest for 45 s.
 - **Each great loss** makes the chord voices 6 percent rarer. When only C, G and D are left there are three chords instead of one (*C open*, *G open*, *C five*).
 - **A piece** gets two leading tones on its way in and two on its way out, and the ground is 4 dB fainter just after it.
 - **Course.** Quieter and thinner below 5, fuller at 6, darker and colder from 7 on.

@@ -139,6 +139,9 @@ const TIME = {
   /** All cycles are longer or shorter by this. */
   slower: [[0, 1.15], [6, 0.92], [8, 1.1], [10, 1.6]],
 };
+/** The other way to share out the same silence: about half as many, twice as long. A section and its rest, chosen by calculation so that at each place a quarter of an
+ *  hour is silent for about as long as before. Two minutes is the most. */
+const SELDOM = { section: [[0, 181], [2, 213], [4, 265], [6, 346], [7, 262], [8, 207], [9, 128], [10, 76]], rest: [[0, 54], [2, 47], [4, 43], [6, 37.5], [7, 46.5], [8, 56.5], [9, 79], [9.5, 99], [10, 143]], most: 100 };
 /** Tones that may be there at once, all layers together. */
 const MOST = [[0, 5], [3, 8], [6, 11], [7, 10], [8, 9], [9, 6], [10, 3]];
 const LOUD = [[0, -3.5], [3, -2.5], [5, -1.4], [6, -0.2], [7, -1.4], [8, -2.4], [9, -3.2], [10, -3.5]];
@@ -200,8 +203,10 @@ function flavorOf({ full = 0.5, warm = 0.5, silence = 0.5, room = 0.5, pace = 0.
 
 /** The ground of one universe. `seed`: a text or number that belongs to it. `course`: 0 the sun, 6 the high point, 10 the
  *  last tier, 11 the end. `visit`: a number that is another one each time the player comes back: the same universe with the same
- *  ways, at another place of its music. `lost`: the places that are gone already. `taste`: see flavorOf. */
-export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } = {}) {
+ *  ways, at another place of its music. `lost`: the places that are gone already. `taste`: see flavorOf. `seldom`: half as many silences, twice as long.
+ *  `melody` false: the tones of the melody are planned as ever, so that all else stays as it is, but they are not handed out. Only with `seldom` another voice may
+ *  then sing where they would have been, so that no gap comes. */
+export function compose(seed, course = 0, { visit = 0, lost = [], taste = {}, seldom = false, melody = true } = {}) {
   let flavor = flavorOf(taste);
   const ways = chance(`${seed}`), rolls = {};
   /** Each part has its own chance, so that none disturbs another. */
@@ -258,9 +263,14 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
       const kind = dice.weighted(Object.entries(SECTIONS).map(([name, { often }]) => [name, along(often, c) * (kinds.at(-1) === name ? 0 : kinds.at(-2) === name ? 0.35 : 1) * ((!last || opens) && ['lights', 'breath'].includes(name) ? 0 : 1)]));
       opens = false;
       kinds = [...kinds.slice(-3), kind];
-      const waves = dice() < SECTIONS[kind].waves * along(WAVES, c), to = at + along(TIME.section, c) * dice.between(0.6, 1.4) * (waves ? 1 : 0.65) * flavor.section;
-      sections.push({ at, to, next: to + along(TIME.rest, c) * dice.between(0.55, 1.6) * flavor.rest * (1 - 0.35 * weather(to)), kind, waves });
+      const waves = dice() < SECTIONS[kind].waves * along(WAVES, c), s = { at, kind, waves, c, size: dice.between(0.6, 1.4), breath: dice() };
+      s.to = at + lengthOf(s); s.next = s.to + restOf(s); sections.push(s);
     }
+  }
+  const lengthOf = (s) => along((seldom ? SELDOM : TIME).section, s.c) * s.size * (s.waves ? 1 : 0.65) * flavor.section;
+  function restOf(s) {
+    const swell = 1 - 0.35 * weather(s.to);
+    return seldom ? Math.min(SELDOM.most, along(SELDOM.rest, s.c) * (0.7 + 0.6 * s.breath) * flavor.rest * swell) : along(TIME.rest, s.c) * (0.55 + (1.6 - 0.55) * s.breath) * flavor.rest * swell;
   }
   const isRest = (t) => { const s = sectionAt(t); return t >= s.to; };
 
@@ -395,7 +405,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
         if (isRest(t)) { state.next = afterRest(t, part, 26); return; }
         const s = sectionAt(t), inGuest = guest && t > guest.at && t < guest.stop - 12;
         const sings = inGuest ? (guest.voices.includes(v) ? 0.6 : 0) : flavor.sure(now(voice.there, t) * flavor.share(SECTIONS[s.kind].voices[v]) * (s.waves ? 1 : 0.8 + 0.35 * tide(2, t)) * (1 + 0.25 * weather(t)) * (1 - 0.06 * greatLost()));
-        const wave = s.waves && !inGuest ? waveAt(t) : null, onward = () => wave.to + (wayOf(wave).over ? dice.between(-1, 3.5) + 0.4 * v : dice.between(-3, 6) + 0.5 * v);
+        const called = seldom && state.must && !inGuest, wave = s.waves && !inGuest && !called ? waveAt(t) : null, onward = () => wave.to + (wayOf(wave).over ? dice.between(-1, 3.5) + 0.4 * v : dice.between(-3, 6) + 0.5 * v);
         if (wave && (t - wave.at) / (wave.to - wave.at) > 0.4) { state.next = onward(); return; } // Too late for this one.
         // One of them leads each wave, so that none is empty.
         const able = wave ? VOICES.map((_, i) => i).filter((i) => SECTIONS[s.kind].voices[i] >= 0.35 && now(VOICES[i].there, t) > 0.45) : [], leads = able[Math.floor(wave?.at * 7.3) % able.length] === v;
@@ -410,7 +420,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
           if (note === 'Ab' && midi > 63) continue; // And the A flat below the glass, which has a G there.
           const shape = held(midi, t, swell, long, fade);
           if (!shape || clashes({ midi, ...shape }) || isFull(shape)) continue;
-          const cost = (near === null ? 0.5 * Math.abs(midi - home) : 0.55 * Math.abs(midi - near) + 0.2 * Math.abs(midi - home)) + (there.has(midi % 12) ? 2.5 : 0) + (near === midi ? 1.3 * state.same : 0) - (i === 1 || i === 3 ? 1 : 0) - (over && lives(note, chordAt(wave.to + 1)) ? 2.2 : 0) + 1.6 * dice();
+          const cost = (near === null ? 0.5 * Math.abs(midi - home) : 0.55 * Math.abs(midi - near) + 0.2 * Math.abs(midi - home)) + (there.has(midi % 12) ? 2.5 : 0) + (near === midi ? 1.3 * state.same : 0) - (i === 1 || i === 3 ? 1 : 0) - (over && lives(note, chordAt(wave.to + 1)) ? 2.2 : 0) - (called && lives(note, chordAt(chord.to + 1)) ? 2.2 : 0) + 1.6 * dice();
           if (!best || cost < best.cost) best = { cost, midi, shape };
         }
         if (!best) { state.next = t + dice.between(3, 7); return; }
@@ -496,6 +506,9 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
     });
   }
 
+  /** `wish`: until this second a beginning comes as soon as there is room for it, wherever we are. Two tones more than usual may be there for it: where hardly any
+   *  are allowed, one would otherwise wait for minutes. Under a piece it waits until the piece is over. */
+  const song = { next: 0, wish: -Infinity };
   const LAYER_OF = {};
   for (const [name, place] of Object.entries(PLACES)) {
     LAYER_OF[name] = layers.length;
@@ -521,25 +534,47 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
       },
     });
   }
+  /** With seldom silences there are none between them: where the voices would leave a gap inside a section, one of them is asked to sing. It listens a little ahead. */
+  const soundsAt = (t) => tones.reduce((p, e) => p + (e.layer === 'air' || (e.layer === 'song' && !melody) ? 0 : 10 ** (e.db / 10) * levelAt(e, t) ** 2), 0);
+  const watch = {
+    state: { next: 0 },
+    turn(t) {
+      const s = sectionAt(t);
+      if (t >= s.to) {
+        // The last tone may have gone before its section was over.
+        let end = s.to + 6; while (end > s.to - 25 && soundsAt(end) < 10 ** -4.6) end -= 0.5;
+        if (!s.kept && s.next > end + SELDOM.most) moveRest(s, Math.max(t + 0.5, end + SELDOM.most));
+        this.state.next = s.next + 0.5; return;
+      }
+      this.state.next = t + 1.5;
+      if (guest && t > guest.at - 1 && t < guest.stop + 4) return;
+      if (s.to - t < 7 || Math.max(soundsAt(t + 3.5), soundsAt(t + 5)) > 10 ** -4.3) return;
+      const able = VOICES.map((voice, v) => [layers[v].state, now(voice.there, t) * (SECTIONS[s.kind].voices[v] + 0.05)]).filter(([state, x]) => x > 0 && !state.must).sort((a, b) => b[1] - a[1]);
+      if (able.length) { able[0][0].must = true; able[0][0].next = t; }
+    },
+  };
   const greatLost = () => { let n = 0; for (const name of missing) if (!PLACES[name].small) n++; return n; };
   const allButSmall = () => Object.entries(PLACES).every(([name, { small }]) => small || missing.has(name));
 
   {
     const SCALE = []; for (let m = 60; m <= 89; m++) if (FIVE.includes(NAMES[m % 12])) SCALE.push(m);
-    const state = { next: roll('song').between(20, 60) };
+    const state = song;
+    state.next = roll('song').between(20, 60);
     layers.push({
       state,
       turn(t) {
         const dice = roll('song');
-        if (isRest(t)) { state.next = afterRest(t, 'song', 45) + 12; return; }
-        state.next = t + dice.between(9, 17);
-        if (dice() > SECTIONS[sectionAt(t).kind].song || t - lastSong < now(APART, t) || (guest && t > guest.at - 5 && t < guest.stop + 20) || t > silentFrom - 40 || allLost()) return;
+        const wished = t < state.wish;
+        if (wished && guest && t < guest.stop + 20) state.wish = Math.max(state.wish, guest.stop + 60);
+        if (isRest(t)) { state.next = wished ? sectionAt(t).next + 5 : afterRest(t, 'song', 45) + 12; if (wished) state.wish = state.next + 60; return; }
+        state.next = t + (wished ? 1 : dice.between(9, 17));
+        if ((!wished && (dice() > SECTIONS[sectionAt(t).kind].song || t - lastSong < now(APART, t))) || (guest && t > guest.at - 5 && t < guest.stop + 20) || t > silentFrom - 40 || allLost()) return;
         const c = courseAt(t), size = Math.max(1, Math.round(along(SONG, c) + dice.between(-0.9, 0.9)));
-        for (let attempt = 0; attempt < 14; attempt++) {
-          let steps = germ.steps.slice(0, size - 1);
+        for (let attempt = 0; attempt < (wished ? 160 : 14); attempt++) {
+          const fewer = Math.max(0, Math.min(size - 2, Math.floor(attempt / 50))); let steps = germ.steps.slice(0, size - 1 - fewer);
           if (dice() < 0.35 && size > 2) steps = germ.steps.slice(1, size); // begins with its second tone
           if (dice() < 0.45 && steps.length) steps = [...steps.slice(0, -1), dice.of([1, -1, 2, -2])]; // ends elsewhere
-          let place = germ.from + dice.of([-3, -2, -1, 0, 0, 1, 2]) - (c < 2 ? 2 : 0), at = t;
+          let place = germ.from + dice.of(attempt < 30 ? [-3, -2, -1, 0, 0, 1, 2] : [-4, -3, -2, -1, 0, 1, 2, 3, 4]) - (c < 2 ? 2 : 0), at = t;
           const tune = []; let good = true;
           for (let i = 0; i <= steps.length && good; i++) {
             const midi = SCALE[place], last = i === steps.length;
@@ -550,13 +585,13 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
             if ((i === 0 || last) && !chord.notes.includes(note)) good = false;
             if (last && steps.length && CHORDS[chord.name]?.root === note) good = false;
             const e = { midi, rings: true, ...shape };
-            if (good && (sectionAt(at).to < at + 5 || clashes(e) || isFull(e) || tune.some((o) => !friends(o.midi, midi) && together(o, e) > 0.9))) good = false;
+            if (good && (sectionAt(at).to < at + 5 || clashes(e) || isFull(e, wished ? -2 : 0) || tune.some((o) => !friends(o.midi, midi) && together(o, e) > 0.9))) good = false;
             tune.push(e);
             at += dice.between(3.4, 7.8); place += steps[i] ?? 0;
           }
           const name = tune.map((e) => e.midi).join(' ');
           if (!good || name === lastTune) continue;
-          lastTune = name; lastSong = t;
+          lastTune = name; lastSong = t; state.wish = -Infinity;
           const pan = dice.between(-0.25, 0.25);
           tune.forEach((e, i) => add('song', e.midi, e.at, { ...e, db: dice.between(-1.5, 0.5) + (i ? -0.5 * i : 0), pan, far: 0.45 }));
           return;
@@ -570,7 +605,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
   function until(t) {
     if (t > done) {
       for (;;) {
-        const layer = layers.reduce((a, b) => (b.state.next < a.state.next ? b : a));
+        const layer = [...layers, ...(seldom && silentFrom === Infinity ? [watch] : [])].reduce((a, b) => (b.state.next < a.state.next ? b : a));
         if (layer.state.next >= Math.min(t, silentFrom)) break;
         layer.turn(layer.state.next);
       }
@@ -582,7 +617,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
       if (guest && guest.stop < t - 60) guest = null;
       most = Math.max(most, tones.length + waiting.length + chords.length + sections.length + history.length);
     }
-    const out = { tones: waiting.filter((e) => e.at < t).sort((a, b) => a.at - b.at || a.id - b.id), releases };
+    const out = { tones: waiting.filter((e) => e.at < t && (melody || e.layer !== 'song')).sort((a, b) => a.at - b.at || a.id - b.id), releases };
     waiting = waiting.filter((e) => e.at >= t); releases = [];
     return out;
   }
@@ -617,15 +652,48 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
     replan(at + s); guest = null;
     const back = Math.max(done, at + silence);
     sectionAt(0); // There is always one.
-    const last = sections.at(-1); if (last) last.next = back;
+    const last = sections.at(-1); if (last) Object.assign(last, { next: back, kept: true });
     chords.push({ name: 'C open', at: at + s, to: back, notes: ['C', 'G', 'D'], bass: ['C'] });
     lastSong = back;
     wake(back, 30);
     return back;
   }
 
+  /** The rest that is just now ends at another time. All that waited for its end is moved with it. */
+  function moveRest(s, next) {
+    const by = next - s.next; if (!by) return;
+    for (const { state } of layers) if (state.next !== Infinity && state.next >= s.next) state.next = Math.max(done, state.next + by);
+    s.next = next; watch.state.next = done;
+  }
+
   return {
     until,
+
+    /** Half as many silences, twice as long, or as ever: from now on. What sounds goes on, and only the end of this section or of this silence is another one. */
+    silences(is) {
+      if (is === seldom) return;
+      seldom = is; watch.state.next = done;
+      if (silentFrom < Infinity) return;
+      sections = sections.filter((s) => s.at <= done); const s = sections.at(-1);
+      if (!s || s.kept || s.size === undefined || s.next <= done || pale.size) return;
+      if (done < s.to) { s.to = Math.max(done + 12, s.at + lengthOf(s)); s.next = s.to + restOf(s); } else moveRest(s, Math.max(done + 0.5, s.to + restOf(s)));
+    },
+    /** With the beginnings of a melody or without. With: one comes soon, so that one hears what it is. */
+    melody(is) {
+      melody = is; song.wish = -Infinity;
+      if (!is || silentFrom < Infinity || allLost()) return;
+      const s = sectionAt(done); song.wish = done + 60; song.next = isRest(done) ? s.next + 5 : done + 0.5;
+      if (s.kept || guest || done >= s.to || s.to > done + 40) return;
+      sections = sections.filter((o) => o.at <= s.at); s.next += done + 40 - s.to; s.to = done + 40; // It needs some room before the next silence.
+    },
+    /** If it is silent just now, it goes on. A silence after a loss stays. Says whether there was one. */
+    goOn() {
+      const s = sectionAt(done);
+      if (silentFrom < Infinity || s.kept || done < s.to || guest) return false;
+      moveRest(s, done + 0.3); layers.slice(0, 7).forEach(({ state }, i) => { state.next = Math.min(state.next, done + 0.3 + 2 * i); if (i < 2) state.must = true; });
+      if (song.wish > -Infinity) song.next = done + 5;
+      return true;
+    },
 
     /** The game has gone on. What sounds stays, what comes is different, and within about half a minute (or `over` seconds) it is
      *  all of the new kind. 11 is the end: see end(). */
@@ -645,7 +713,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
       if (silentFrom < Infinity) return null;
       way = { from: value, to: value, at: t, over: 1 };
       for (const e of [...tones]) release(e, t, s);
-      guest = null; replan(t); opens = true;
+      guest = null; replan(t); opens = true; watch.state.next = next + 6;
       for (const w of weathers) w.from = 0.02 - next / w.every; // All places begin at the same point of the weather, so that they can be compared.
       const last = sections.at(-1); if (last) last.next = next;
       if (here.strange) { // Out of a piece: the ground begins with what lies nearest to the chord that stands there.
@@ -660,7 +728,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
 
     /** This place is going to be lost: from now on its tone comes often, and fainter each time. `is` false: it is not, after all. */
     pale(place, at, is = true) {
-      if (!PLACES[place] || missing.has(place) || pale.has(place) === is) return;
+      if (!PLACES[place] || missing.has(place) || pale.has(place) === is || silentFrom < Infinity) return;
       const { state } = layers[LAYER_OF[place]], t = Math.max(from(at), done);
       if (is) {
         pale.set(place, 0); state.next = t + 0.5;
@@ -714,7 +782,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
       const home = theirs.at(-1).notes, after = ['Cm9', 'Cm7/G', 'Abmaj7', 'Fm9', 'C open'].filter(possible).sort((a, b) => score(b) - score(a))[0] ?? 'C';
       function score(n) { return CHORDS[n].notes.filter((x) => home.includes(x)).length / CHORDS[n].notes.length + (CHORDS[n].root === home[0] ? 1 : 0); }
       chords.at(-1).to = stop - 6; addChord(after, stop - 6, stop + 40);
-      sections.push({ at: t, to: stop + roll('form').between(60, 110), next: 0, kind: 'glow' }); { const s = sections.at(-1); s.next = s.to + now(TIME.rest, s.to); kinds = [...kinds.slice(-3), 'wide']; s.kind = 'wide'; }
+      sections.push({ at: t, to: stop + roll('form').between(60, 110), next: 0, kind: 'glow' }); { const s = sections.at(-1); s.next = s.to + now((seldom ? SELDOM : TIME).rest, s.to); kinds = [...kinds.slice(-3), 'wide']; s.kind = 'wide'; }
       // What cannot live with the beginning goes while it comes, and so does the depth: the pieces have their own.
       for (const e of [...tones]) if (e.ends > start - 2 || waiting.includes(e)) { if (e.layer === 'deep' || e.layer === 'song' || !opening.includes(NAMES[e.midi % 12]) || e.midi < 60 || waiting.includes(e)) release(e, t, lead + 3); else release(e, t, lead + 7); }
       // Two tones lead across, from before it to well into it: so it grows out of something. And two lead out of it again.
@@ -774,7 +842,7 @@ export function compose(seed, course = 0, { visit = 0, lost = [], taste = {} } =
     /** What stands at this time, for a page that shows it. */
     look(t) {
       const chord = chordAt(t), section = sectionAt(t);
-      return { course: courseAt(t), chord: chord.name, notes: chord.notes, chordEnds: chord.to, section: guest && t < guest.stop && t > guest.at ? `under ${guest.name}` : section.kind, resting: t >= section.to || t >= silentFrom, back: section.next, mirror, over: t >= silentFrom, sounding: tones.filter((e) => levelAt(e, t) > 0) };
+      return { course: courseAt(t), chord: chord.name, notes: chord.notes, chordEnds: chord.to, section: guest && t < guest.stop && t > guest.at ? `under ${guest.name}` : section.kind, resting: t >= section.to || t >= silentFrom, back: section.next, tuneSoon: melody && done < song.wish, mirror, over: t >= silentFrom, sounding: tones.filter((e) => levelAt(e, t) > 0) };
     },
     /** For tests: how much it remembers at most, and the germ of its melody. */
     inside: () => ({ most, germ, chords: [...chords], sections: [...sections] }),

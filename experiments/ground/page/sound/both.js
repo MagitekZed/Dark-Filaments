@@ -4,7 +4,7 @@
 
 export const name = 'both together';
 const MADE = new Set(['far', 'song', 'deep']);
-/** dB. So much louder the tones of b.js have to be in the room of a.js, measured tone by tone. */
+/** dB. So much louder than one another's measure the tones of b.js stand among those of a.js. */
 const IN_ROOM_A = 2;
 
 /** Two sets that are ready become one. All of it stands in the room of a.js. */

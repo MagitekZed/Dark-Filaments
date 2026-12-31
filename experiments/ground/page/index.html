@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The ground of Dark Filaments</title>
-<meta name="claude:search" content="A page to listen with: slow, quiet space music in C minor that composes itself in the browser and never repeats, with switches for the kind of sound, the place in the game, events and a few sliders. It is dark and plain, with soft points of light that swell and fade with the tones.">
+<meta name="claude:search" content="A page to listen with: slow, quiet space music in C minor that composes itself in the browser and never repeats, with three choices to compare, and switches for the kind of sound, the place in the game, events and a few sliders. It is dark and plain, with soft points of light that swell and fade with the tones.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,12 +18,42 @@
 <p id="says" role="status"></p>
 
 <main id="controls" inert>
+  <section id="compare">
+    <h2>Which do you like better?</h2>
+    <p id="about-compare"></p>
+    <div class="pair">
+      <h3 id="h-silences">The silences</h3>
+      <div class="choices" role="radiogroup" aria-labelledby="h-silences" aria-describedby="about-silences">
+        <label><input type="radio" name="silences" value="before" checked><span>As before</span></label>
+        <label><input type="radio" name="silences" value="seldom"><span>Half as many, twice&nbsp;as&nbsp;long</span></label>
+      </div>
+      <p id="about-silences"></p>
+    </div>
+    <div class="pair">
+      <h3 id="h-melody">The melody</h3>
+      <div class="choices" role="radiogroup" aria-labelledby="h-melody" aria-describedby="about-melody">
+        <label><input type="radio" name="melody" value="with" checked><span>With the beginnings of&nbsp;a&nbsp;melody</span></label>
+        <label><input type="radio" name="melody" value="without"><span>Without</span></label>
+      </div>
+      <p id="about-melody"></p>
+    </div>
+    <div class="pair">
+      <h3 id="h-echo">The echo</h3>
+      <div class="choices" role="radiogroup" aria-labelledby="h-echo" aria-describedby="about-echo">
+        <label><input type="radio" name="echo" value="new" checked><span>New</span></label>
+        <label><input type="radio" name="echo" value="old"><span>Old</span></label>
+      </div>
+      <p id="about-echo"></p>
+    </div>
+    <div class="buttons"><button id="copy-choices" type="button">Copy for the chat</button><p id="copied-choices" class="copied" role="status"></p></div>
+  </section>
+
   <section>
     <h2 id="h-ground">Which sound</h2>
     <div class="choices" role="radiogroup" aria-labelledby="h-ground">
       <label><input type="radio" name="ground" value="a"><span>Made by the browser</span></label>
-      <label><input type="radio" name="ground" value="b"><span>From your pieces</span></label>
-      <label><input type="radio" name="ground" value="both" checked><span>Both together</span></label>
+      <label><input type="radio" name="ground" value="b" checked><span>From your pieces</span></label>
+      <label><input type="radio" name="ground" value="both"><span>Both together</span></label>
       <label><input type="radio" name="ground" value="now"><span>As it is now</span></label>
     </div>
     <p id="about-ground"></p>
@@ -58,9 +88,9 @@
   <details id="adjust">
     <summary>Adjust</summary>
     <div id="tastes"></div>
-    <div class="buttons"><button id="middle" type="button">All to the middle</button></div>
-    <textarea id="line" readonly rows="3" aria-label="All of it in one line, to copy"></textarea>
-    <div class="buttons"><button id="copy" type="button">Copy this line</button><p id="copied" role="status"></p></div>
+    <div class="buttons"><button id="middle" type="button">These five to the middle</button></div>
+    <textarea id="line" readonly rows="7" aria-label="All of it in one line, to copy"></textarea>
+    <div class="buttons"><button id="copy" type="button">Copy this line</button><p id="copied" class="copied" role="status"></p></div>
   </details>
   <section class="keep">
     <label><input id="keep" type="checkbox"><span>Keep playing when the page is out of view</span></label>

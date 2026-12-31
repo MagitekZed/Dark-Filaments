@@ -1,25 +1,19 @@
-// node slow.mjs <page folder> <ground|thread> <port> <burn 0..1,...> : part of the sound's own time is taken away, as on a slower device; how often does the sound break off? Muted.
-import { chromium } from '../../lib.mjs'; import { serve } from '../../thread/shell/serve.mjs';
-const [folder, which, port, burns, taps = '1'] = process.argv.slice(2), site = await serve(folder, +port), guard = setTimeout(() => process.exit(3), 110000);
-const one = async (burn) => {
-  const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+// node measure/slow.mjs [new|old] [taken away: 0,0.5,0.8,...] [rate] : a part of the sound's own time is taken away, as on a slower device. How often does it break off, at rest and while somebody taps? Muted.
+import { begin, breaks, open, recorder, serve, tapper } from './kit.mjs';
+const [echo = 'new', shares = '0,0.5,0.8,0.9', rate = '0'] = process.argv.slice(2), site = await serve();
+for (const share of shares.split(',').map(Number)) {
+  const browser = await open();
   try {
-    const page = await (await browser.newContext({ viewport: { width: 1000, height: 800 } })).newPage(); page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
-    await page.addInitScript((burn) => {
-      // so many rounds take one millisecond
-      const work = (n) => { let x = 1.1; for (let i = 0; i < n; i++) x = Math.sqrt(x * 1.0001 + i % 3); return x; }; work(3e6); const a = performance.now(); work(2e7); const perMs = 2e7 / (performance.now() - a);
-      const code = `registerProcessor('burn', class extends AudioWorkletProcessor { constructor(o){super();this.n=o.processorOptions.n;this.x=0;} process(i,o){ let x=1.1; for(let i=0;i<this.n;i++) x=Math.sqrt(x*1.0001+i%3); this.x=x; o[0][0][0]=x*1e-30; return true; } })`;
-      const Old = window.AudioContext; window.AudioContext = class extends Old { constructor(...a) { super(...a); const ctx = this; (window.__all ??= []).push(ctx);
-        window.__burn = () => ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).then(() => { new AudioWorkletNode(ctx, 'burn', { numberOfInputs: 0, processorOptions: { n: Math.round(perMs * burn * 128000 / ctx.sampleRate) } }).connect(ctx.destination); }); } };
-    }, burn);
-    await page.goto(site.url);
-    if (which === 'ground') { await page.waitForSelector('#begin:not([disabled])', { timeout: 30000 }); await page.click('#begin'); } else { await page.waitForFunction(() => document.documentElement.dataset.thread === 'ready', null, { timeout: 30000 }); await page.mouse.click(300, 300); }
-    await page.waitForTimeout(5000); if (burn) await page.evaluate(() => window.__burn()); await page.waitForTimeout(1500);
-    const stats = () => page.evaluate(() => window.__all.reduce((s, c) => { const x = c.playbackStats ?? c.playoutStats; return { events: s.events + x.underrunEvents, lost: s.lost + x.underrunDuration, all: x.totalDuration }; }, { events: 0, lost: 0, all: 0 }));
-    const box = which === 'ground' ? await page.locator('#scene').boundingBox() : { x: 150, y: 100, width: 600, height: 500 }, said = [];
-    for (const tapping of [false, true]) { const a = await stats(); for (let n = 0; n < 24; n++) { if (tapping && taps === '1') await page.mouse.click(box.x + box.width * (0.1 + 0.8 * ((n * 0.618) % 1)), box.y + box.height * (0.1 + 0.7 * ((n * 0.382) % 1))); await page.waitForTimeout(250); } const b = await stats(); said.push(`${tapping ? 'tapping' : 'quiet'}: ${b.events - a.events} dropouts, ${(100 * (b.lost - a.lost) / (b.all - a.all)).toFixed(1)} % of the time silent`); }
-    console.log(`${which} with ${Math.round(100 * burn)} % taken away: ${said.join('; ')}`);
-  } catch (e) { console.log('FAILED', e.message.slice(0, 300)); } finally { await browser.close(); }
-};
-for (const b of burns.split(',').map(Number)) await one(b);
-clearTimeout(guard); site.close();
+    const page = await (await browser.newContext({ viewport: { width: 1000, height: 800 } })).newPage(); await page.addInitScript(recorder, +rate); await begin(page, site.url, { echo });
+    // So many rounds take one millisecond. The worklet then works that long in each of its turns.
+    if (share) await page.evaluate(async (share) => {
+      const work = (n) => { let x = 1.1; for (let i = 0; i < n; i++) x = Math.sqrt(x * 1.0001 + (i % 3)); return x; }; work(3e6); let each = 0; for (let k = 0; k < 12; k++) { const a = performance.now(); work(3e6); each = Math.max(each, 3e6 / (performance.now() - a)); }
+      const ctx = window.theCtx, code = `registerProcessor('burn', class extends AudioWorkletProcessor { constructor(o) { super(); this.n = o.processorOptions.n; } process(i, o) { let x = 1.1; for (let i = 0; i < this.n; i++) x = Math.sqrt(x * 1.0001 + (i % 3)); o[0][0][0] = x * 1e-30; return true; } })`;
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); new AudioWorkletNode(ctx, 'burn', { numberOfInputs: 0, processorOptions: { n: Math.round((each * share * 128000) / ctx.sampleRate) } }).connect(ctx.destination);
+    }, share);
+    await page.waitForTimeout(1500); const tap = await tapper(page), said = [];
+    for (const tapping of [false, true]) { const a = await breaks(page); for (let n = 0; n < 24; n++) { if (tapping) await tap(); await page.waitForTimeout(250); } const b = await breaks(page); said.push(`${tapping ? 'tapping' : 'at rest'}: ${b.breaks - a.breaks} breaks, ${((100 * (b.silent - a.silent)) / (b.all - a.all || 1)).toFixed(1)} % of the time silent`); }
+    console.log(`${echo} echo at ${(await breaks(page)).rate}, ${Math.round(100 * share)} % taken away: ${said.join('; ')}`);
+  } finally { await browser.close(); }
+}
+site.close();

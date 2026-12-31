@@ -105,33 +105,3 @@ export const LIST = Object.entries(KINDS).flatMap(([kind, { bases, size, rate = 
 }));
 /** [left, right], or [one]. */
 export const makeRing = (ring) => weave(ring).slice(0, ring.one ? 1 : 2);
-
-// ─── The room ───
-
-/** The wave that a slow to and fro of the phase leaves standing on the average (Bessel's J0). */
-const j0 = (x) => { let s = 0; for (let i = 0; i < 64; i++) s += Math.cos(x * Math.sin((Math.PI * (i + 0.5)) / 64)); return s / 64; };
-
-/** An echo without walls: it blooms within a quarter of a second, is dense from the start, and loses its light first. Four bands of chance with an
- *  age and a width of their own: the deep is in the middle. Such an echo answers every single height by chance, so `seed` is the most even one of
- *  some hundreds (a-work/room.mjs), and `answers` says how strongly it answers each half tone, so that the instruments can allow for it. `meets`: how much of that is in step with the
- *  tone itself, if the echo comes `late` seconds and sways by `sways` (seconds): a deep tone and its echo add up or take from one another. */
-export function makeEcho({ seconds = 8, seed = 0.716598, rise = 0.22, late = 0, sways = [] } = {}) {
-  const n = RATE * seconds, next = dice(seed), BANDS = [[240, 0.85, 1, 0.16], [700, 0.78, 1, 0.36], [1700, 1.15, 0.95, 0.52], [4200, 2.4, 0.6, 0.75]]; // up to Hz, how fast it dies (nepers in a second), how loud, how wide
-  const low = 1 - Math.exp((-2 * Math.PI * 110) / RATE), k = BANDS.map(([hz]) => 1 - Math.exp((-2 * Math.PI * hz) / RATE)), falls = BANDS.map((x) => Math.exp(-x[1] / RATE)), level = BANDS.map((x) => x[2]);
-  const l = new Float32Array(n), r = new Float32Array(n), a = new Float64Array(8), b = new Float64Array(8); let deepL = 0, deepR = 0;
-  for (let i = 0; i < n; i++) {
-    const m = 2 * next() - 1, s = 2 * next() - 1, t = i / RATE; let L = 0, R = 0, underM = 0, underS = 0;
-    for (let j = 0; j < 4; j++) {
-      a[j] += (m - a[j]) * k[j]; b[j] += (a[j] - b[j]) * k[j]; a[j + 4] += (s - a[j + 4]) * k[j]; b[j + 4] += (a[j + 4] - b[j + 4]) * k[j];
-      const x = (b[j] - underM) * level[j], y = (b[j + 4] - underS) * level[j] * BANDS[j][3]; L += x + y; R += x - y; underM = b[j]; underS = b[j + 4]; level[j] *= falls[j];
-    }
-    deepL += (L - deepL) * low; deepR += (R - deepR) * low;
-    const x = t < rise ? t / rise : t > seconds - 2.5 ? (seconds - t) / 2.5 : 1, edge = x * x * (3 - 2 * x); l[i] = (L - deepL) * edge; r[i] = (R - deepR) * edge;
-  }
-  const size = 2 ** Math.ceil(Math.log2(n)), re = new Float32Array(size), im = new Float32Array(size); re.set(l); im.set(r); toTime(re, im);
-  const step = RATE / size, mean = (from, to) => { let sum = 0, weight = 0; for (let i = Math.floor(from / step); i <= Math.ceil(to / step); i++) { sum += (re[i] ** 2 + im[i] ** 2 + re[size - i] ** 2 + im[size - i] ** 2) / 4 / i; weight += 1 / i; } return sum / weight; };
-  // As loud as what goes in, on the average from C3 to C6, where each octave counts alike.
-  const all = mean(130, 1050), g = 1 / Math.sqrt(all);
-  const step2 = (m) => { let sum = 0, n = 0; for (let i = Math.floor(hzOf(m - 0.03) / step); i <= Math.ceil(hzOf(m + 0.03) / step); i++) { const w = 2 * Math.PI * i * step, a = (re[i] + re[size - i] + im[i] + im[size - i]) / 4, b = -(im[i] - im[size - i] - re[i] + re[size - i]) / 4; sum += (a * Math.cos(w * late) + b * Math.sin(w * late)) * sways.reduce((p, s) => p * j0(w * s), 1); n++; } return sum / n; };
-  return { sides: [l.map((v) => v * g), r.map((v) => v * g)], meets: Array.from({ length: 110 }, (_, m) => (m < 24 ? 0 : step2(m) * g)), answers: Array.from({ length: 110 }, (_, m) => (m < 24 ? 1 : mean(hzOf(m - 0.05), hzOf(m + 0.05)) / all)) };
-}

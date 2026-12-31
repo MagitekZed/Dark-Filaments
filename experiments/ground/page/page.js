@@ -22,13 +22,21 @@ const GROUNDS = {
   now: ['as it is now', 'As in the game today: the piece, one to two minutes of silence, the piece again.'],
 };
 const TASTES = [['full', 'How full', 'less', 'more'], ['warm', 'How warm', 'cooler', 'warmer'], ['silence', 'How much silence', 'less', 'more'], ['room', 'How wide the room', 'near', 'wide'], ['pace', 'How fast it changes', 'slower', 'faster']];
+/** Counted in the score (150 visits at each place), for "As before" and "Half as many, twice as long": how many silences in a quarter of an hour, and how many seconds each. */
+const SILENCES = { before: [[9, 21], [6.7, 16], [5.3, 15], [7.8, 22], [10.7, 30], [11.4, 49]], seldom: [[4.5, 42], [3.4, 33], [2.7, 29], [3.9, 44], [5.4, 60], [5.9, 91]] };
 const TITLES = { space: 'Weightless Space', minor: 'Weightless Minor' };
 
 const courseAt = (step) => { const i = Math.min(5, Math.floor(step)), [a, b] = [PLACES[i][1], PLACES[i + 1][1]]; return step >= 6 ? 11 : a + (Math.min(b, 10) - a) * (step - i); };
 
 // ─── When it may sound ───
 
-const ctx = new (window.AudioContext ?? window.webkitAudioContext)();
+/** The sound is calculated at the rate of the loudspeaker, and some run at 192000 numbers a second: everything would cost four times as much there, and a long echo ten
+ *  times. 48000 are more than an ear can hear, and the browser makes the rest of them. */
+function openSound() {
+  const Context = window.AudioContext ?? window.webkitAudioContext, ctx = new Context(); if (ctx.sampleRate <= 48000) return ctx;
+  void ctx.close(); return new Context({ sampleRate: 48000 });
+}
+const ctx = openSound();
 const all = new Slope(ctx, 0, ctx.destination);
 const engine = createEngine(ctx, all.node, { place: courseAt(2), volume: 0.6, visit: Math.floor(Date.now() / 1000) % 1e6 });
 // Otherwise the silent switch of an iPhone would silence it.
@@ -76,7 +84,7 @@ $('keep').addEventListener('change', () => { attend(); show(); });
 document.addEventListener('touchstart', () => undefined, { passive: true }); // Only then an iPhone shows that a button is pressed.
 for (const kind of ['pointerup', 'keydown']) addEventListener(kind, () => { shakes = 0; wake(); }, true);
 
-engine.prepare('both').catch(() => undefined); // It is asked for again when it is wanted.
+engine.prepare('b').then(() => engine.prepare('both')).catch(() => undefined); // First the one that is chosen. What does not come is asked for again when it is wanted.
 
 $('begin').addEventListener('click', () => {
   if (begun) return;
@@ -89,19 +97,32 @@ $('begin').addEventListener('click', () => {
 
 // ─── What can be chosen ───
 
-let ground = 'both', step = 2, waits = 0;
+let ground = 'b', step = 2, waits = 0;
 const tastes = Object.fromEntries(TASTES.map(([k]) => [k, 50]));
 
 function choose(name) {
   ground = name;
   engine.ground(name).catch(() => { // The one that sounds stays chosen. If there is none, none is.
     if (ground !== name) return;
-    ground = engine.says().mode ?? 'both';
+    ground = engine.says().mode ?? 'b';
     document.querySelectorAll('[name=ground]').forEach((r) => (r.checked = r.value === engine.says().mode));
   }).finally(show);
   show();
 }
 document.querySelectorAll('[name=ground]').forEach((r) => r.addEventListener('change', () => choose(r.value)));
+
+/** The three that are to be compared, and of which of them the other one has sounded by now. The copied line says it, for whoever has heard only one of the two has not chosen. */
+const tried = new Set();
+const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
+const pick = (name, what) => document.querySelectorAll(`[name=${name}]`).forEach((r) => r.addEventListener('change', () => { what(r.value); show(); }));
+pick('silences', (value) => engine.silences(value === 'seldom'));
+pick('melody', (value) => engine.melody(value === 'with'));
+/** A press on With brings one soon also when it is chosen already. By key a browser does not count that as a press. */
+function another() { const s = engine.says(); if (s.melody && !s.tune) { engine.melody(true); show(); } }
+{ const r = document.querySelector('[name=melody][value=with]'); r.addEventListener('click', another); r.addEventListener('keyup', (e) => { if (e.key === ' ') another(); }); }
+pick('echo', (value) => engine.echo(value === 'old').catch(() => { // The one that sounds stays chosen.
+  if (picked('echo') === value) document.querySelector(`[name=echo][value=${engine.says().old ? 'old' : 'new'}]`).checked = true;
+}).finally(show));
 
 const slide = (input) => input.style.setProperty('--v', (input.value - input.min) / (input.max - input.min));
 const go = () => { clearTimeout(waits); engine.go(courseAt(step)); show(); };
@@ -138,14 +159,19 @@ for (const [key, name, low, high] of TASTES) {
 }
 press('middle', () => { for (const [key] of TASTES) { tastes[key] = $(key).value = 50; slide($(key)); } engine.taste(Object.fromEntries(TASTES.map(([k]) => [k, 0.5])), true); });
 
-press('copy', async () => {
-  const text = $('line').value; let done = false;
+/** Both buttons copy the same line. */
+async function copy(told) {
+  const line = $('line'), text = line.value; let done = false;
   try { await navigator.clipboard.writeText(text); done = true; } catch { /* the frame or the browser does not allow it */ }
-  if (!done) { $('line').focus(); $('line').select(); try { done = document.execCommand('copy'); } catch { /* neither */ } }
-  $('copied').textContent = done ? 'Copied.' : 'The line is marked: copy it by hand.';
-  clearTimeout(copied); copied = setTimeout(() => ($('copied').textContent = ''), 6000);
-});
+  const inTheLine = () => { line.focus({ preventScroll: true }); line.select(); try { return document.execCommand('copy'); } catch { return false; } };
+  if (!done && $('adjust').open) done = inTheLine();
+  else if (!done) { $('adjust').open = true; done = inTheLine(); if (done) { $('adjust').open = false; document.activeElement?.blur(); } else line.scrollIntoView({ block: 'center' }); } // What is folded away cannot be marked.
+  for (const id of ['copied', 'copied-choices']) $(id).textContent = '';
+  $(done ? told : 'copied').textContent = done ? 'Copied.' : 'The line is marked: copy it by hand.';
+  clearTimeout(copied); copied = setTimeout(() => ($(done ? told : 'copied').textContent = ''), 6000);
+}
 let copied = 0;
+press('copy', () => copy('copied')); press('copy-choices', () => copy('copied-choices'));
 
 // ─── What stands there ───
 
@@ -154,9 +180,11 @@ const about = (s) => (s < 12 ? 'in a few seconds' : s < 25 ? 'in about 20 second
 
 function status(s) {
   if (s.failed === 'ground') return 'This sound could not be loaded. Choose it again.';
+  if (s.failed === 'page') return 'The old echo could not be loaded. It comes only when the page is loaded again.';
+  if (s.failed === 'echo') return 'The old echo could not be loaded. Choose it again.';
   if (s.failed === 'piece') return 'The piece could not be loaded. Press again.';
   if (ctx.state !== 'running' && attended) return 'One moment. If nothing comes, tap once.';
-  if (s.wanted !== s.mode) return 'One moment.';
+  if (s.wanted !== s.mode || s.wantsOld !== s.old) return 'One moment.';
   if (s.today) return s.today.failed ? 'The piece could not be loaded. Tap here to try again.' : s.today.sounds ? `${TITLES[s.today.name]}, as in the game today.` : s.today.in !== null && s.today.in < 20 ? 'The piece begins in a moment.' : s.today.in === null ? 'One moment.' : 'Silence, as in the game today. The piece comes again after one to two minutes.';
   if (s.over) return s.ended ? 'Nothing sounds any more. Move the slider back, and it begins again.' : 'The last tones. After them nothing comes.';
   if (s.bought < 5) return 'Two soft tones, out of the chord of the moment.';
@@ -167,12 +195,24 @@ function status(s) {
   if (d?.all && d.ago < 55) return `${d.name} is lost, the last one. After a silence only one tone is left.`;
   if (d && d.back !== null && d.back > 0) return `${d.name} is lost. The ground comes back ${about(d.back + 4)}, without its tone.`;
   if (d && d.ago < 10) return `${d.name} is lost. Its tone does not come again.`;
+  if (s.tune === 'sounds') return 'This is the beginning of a melody.';
+  if (s.tune === 'soon') return 'The beginning of a melody comes in a moment.';
   // The first tone comes some seconds after the rest is over.
   if (s.rest !== null && s.rest > 3) return `A rest. It goes on ${about(s.rest + 6)}.`;
   if (s.quiet) return s.course > 8.5 && !s.soon ? 'Nothing sounds just now. It goes on by itself, within a minute.' : 'Nothing sounds just now. It goes on in a moment.';
   return taps < 3 ? 'Tap here: glass answers.' : '';
 }
 
+/** What to listen for in each of the three, and where one of them would change nothing. */
+function compared(s) {
+  const today = ground === 'now', end = step >= 5.99 && s.over, nothing = 'At the end it changes nothing.', [i, x] = [Math.min(4, Math.floor(step)), Math.min(1, step - Math.min(4, Math.floor(step)))];
+  for (const [name, is] of [['silences', today || end], ['melody', today || end], ['echo', today || s.ended]]) for (const r of document.querySelectorAll(`[name=${name}]`)) r.disabled = is;
+  say($('about-compare'), today ? 'This is for the music that composes itself.' : 'The music goes on while you switch.');
+  const [many, long] = [0, 1].map((k) => { const list = SILENCES[picked('silences')]; return list[i][k] + (list[i + 1][k] - list[i][k]) * x; });
+  say($('about-silences'), end ? nothing : s.lost.length || ['full', 'silence', 'pace'].some((k) => tastes[k] !== 50) ? 'This compares best with nothing lost, and with the sliders under Adjust in the middle.' : `Here about ${Math.round(many)} in a quarter of an hour, about ${Math.round(long / 5) * 5} seconds each.`);
+  say($('about-melody'), end ? nothing : `${step > 4.5 ? 'One or two single tones, once or twice an hour.' : 'A few single tones, a few times an hour.'} A press on With brings them soon.`);
+  say($('about-echo'), s.ended ? nothing : 'Listen to what is left of a tone when it ends. Both are equally loud.');
+}
 const off = (id, is) => { if ($(id).getAttribute('aria-disabled') !== String(is)) $(id).setAttribute('aria-disabled', is); };
 function show() {
   const s = engine.says(), today = ground === 'now', nearest = PLACES[Math.round(step)];
@@ -186,10 +226,13 @@ function show() {
   say($('lose'), s.pales ? 'Let it go now' : 'Something is lost');
   $('about-now').hidden = !today; $('about-early').hidden = today || s.course >= LOSES_FROM;
   say($('about-keep'), $('keep').checked ? 'It goes on in another tab or with the screen off, as far as the browser allows it.' : `It falls silent when the page is out of view, as in the game, and goes on where it was.${lock ? ' The screen stays on while the page is open.' : ''}`);
+  compared(s);
   $('about-lost').hidden = !s.lost.length || today;
   say($('about-lost').firstElementChild, `Lost: ${s.lost.join(', ')}.`);
   for (const [key] of TASTES) { say(document.querySelector(`output[for=${key}]`), String(tastes[key])); $(key).disabled = today; }
-  const line = `Sound: ${GROUNDS[ground][0]}, place ${Math.abs(step - Math.round(step)) < 0.02 ? nearest[0] : `${PLACES[Math.floor(step)][0]} to ${PLACES[Math.ceil(step)][0]} ${Math.round((step % 1) * 100)}`}, full ${tastes.full}, warm ${tastes.warm}, silence ${tastes.silence}, room ${tastes.room}, change ${tastes.pace}, volume ${$('volume').value}`;
+  if (s.mode && !today) for (const [name, is] of [['silences', s.seldom], ['melody', !s.melody], ['echo', s.old]]) if (is) tried.add(name);
+  const only = (name) => (tried.has(name) ? '' : ' (the other not tried)');
+  const line = `Silences: ${picked('silences') === 'before' ? 'as before' : 'half as many, twice as long'}${only('silences')}. Melody: ${picked('melody') === 'with' ? 'with the beginnings' : 'without'}${only('melody')}. Echo: ${picked('echo')}${only('echo')}. Sound: ${GROUNDS[ground][0]}. Place: ${Math.abs(step - Math.round(step)) < 0.02 ? nearest[0] : `${PLACES[Math.floor(step)][0]} to ${PLACES[Math.ceil(step)][0]} ${Math.round((step % 1) * 100)}`}. Sliders: full ${tastes.full}, warm ${tastes.warm}, silence ${tastes.silence}, room ${tastes.room}, change ${tastes.pace}, volume ${$('volume').value}`;
   if ($('line').value !== line) $('line').value = line;
 }
 
