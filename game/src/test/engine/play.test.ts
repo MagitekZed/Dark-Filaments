@@ -2,7 +2,7 @@
 // and stands still, a net that fails, a finger that only scrolls, and a move whose time goes back. The page and its context
 // are made up here; the tones are only noted.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
 import { Clock, LONG } from './audioClock';
 
@@ -19,6 +19,11 @@ vi.mock('../../sound/glass', () => ({ createGlass: () => glass }));
 
 class Context extends Clock {
   state = 'suspended';
+  readonly sampleRate: number;
+  constructor(sampleRate = loudspeaker) {
+    super();
+    this.sampleRate = sampleRate;
+  }
   /** It says that it runs and stands still, until it has been suspended. */
   lies = false;
   onstatechange: (() => void) | null = null;
@@ -27,6 +32,7 @@ class Context extends Clock {
     this.lies = false;
     return this.turn('suspended');
   }
+  close() { return this.turn('closed'); }
   private async turn(state: string) {
     if (state === this.state) return;
     this.state = state;
@@ -37,6 +43,8 @@ class Context extends Clock {
 let ctx: Context, play: Play, game: typeof import('../../store'), moves: typeof import('../../scene/moves/moveState');
 let page: { visibilityState: string; changed: () => void };
 let online: boolean, fetched: number;
+/** How many numbers a second the loudspeaker takes, and every context the game has made. */
+let loudspeaker = 48000, made: Context[];
 
 /** So many seconds pass, for the page and for its context. */
 async function pass(seconds: number) {
@@ -54,11 +62,15 @@ beforeEach(async () => {
   vi.useFakeTimers();
   online = true;
   fetched = 0;
+  made = [];
   page = { visibilityState: 'visible', changed: () => {} };
   vi.stubGlobal('document', Object.assign(page, { addEventListener: (_: string, changed: () => void) => (page.changed = changed) }));
   vi.stubGlobal('window', globalThis);
   vi.stubGlobal('requestAnimationFrame', (frame: () => void) => setTimeout(frame, 16));
-  vi.stubGlobal('AudioContext', function () { return (ctx = new Context()); });
+  vi.stubGlobal('AudioContext', function (options?: { sampleRate: number }) {
+    made.push((ctx = new Context(options?.sampleRate)));
+    return ctx;
+  });
   vi.stubGlobal('OfflineAudioContext', class { decodeAudioData = async (piece: string) => ({ piece }); });
   vi.stubGlobal('fetch', async (url: string) => {
     fetched++;
@@ -77,6 +89,21 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe.each([[44100, 44100], [48000, 48000], [96000, 48000], [192000, 48000]])('a loudspeaker at %i', (its, ours) => {
+  // Before the page opens.
+  beforeAll(() => void (loudspeaker = its));
+  afterAll(() => void (loudspeaker = 48000));
+
+  it(`has its tones calculated at ${ours}`, async () => {
+    play.tapped();
+    await pass(1);
+    expect(ctx.sampleRate).toBe(ours);
+    expect(ctx.state).toBe('running');
+    // Nothing is left behind that still runs.
+    expect(made.filter(({ state }) => state !== 'closed')).toEqual([ctx]);
+  });
 });
 
 describe('a context that says it runs and stands still', () => {

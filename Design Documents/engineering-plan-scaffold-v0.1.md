@@ -242,6 +242,7 @@ The last row but one was measured while the computer was in use, which alone tak
 - **Taps.** Each tier tells `feedback/heard.ts` by name what a tap has touched; T6 also says when the other galaxies answer. A new thing needs its line in `tones.ts`. All tones come from five notes of the key the music is in.
 - **The two moves of T6** have a timetable in `cues.ts`, in seconds of the move (`onTheWay.t`). Whoever changes a move changes it too.
 - **Two volumes** (`store/audioSlice.ts`), kept on the device under `dark-filaments:sound`, not in the save. At zero no music is kept or fetched and no tone is made.
+- **Never faster than 48,000 numbers a second** (`newContext()` in `play.ts`). A context takes the speed of the loudspeaker, and one of the owner's runs at 192,000. There four taps a second cost 27 percent of a core instead of 2.5.
 - **To measure it** without hearing it: `experiments/sound-t6/measure-glass.mjs`.
 
 ---

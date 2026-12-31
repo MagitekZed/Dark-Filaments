@@ -3,7 +3,7 @@
 // over minutes: engine/music.test.ts.
 //
 // The game says nothing about its sound. So the test looks at what is fetched, and stands in front of AudioContext: it
-// keeps every context the game makes, and measures what reaches the loudspeaker.
+// keeps every context the game makes and does not close, and measures what reaches the loudspeaker.
 
 import { test, expect, type Page } from '@playwright/test';
 import type { DueLine } from '../../engine';
@@ -29,12 +29,14 @@ async function open(page: Page, tier: number, due: DueLine[] = []): Promise<stri
     const contexts: Heard['contexts'] = [], Real = window.AudioContext, connect = AudioNode.prototype.connect;
     Object.assign(window, { heard: { contexts } });
     window.AudioContext = class extends Real {
-      constructor() {
-        super();
+      constructor(options?: AudioContextOptions) {
+        super(options);
         const one = { ctx: this as AudioContext, ear: this.createAnalyser(), tones: 0 };
         contexts.push(one);
         const oscillator = this.createOscillator.bind(this);
         this.createOscillator = () => (one.tones++, oscillator());
+        const close = this.close.bind(this);
+        this.close = () => (contexts.splice(contexts.indexOf(one), 1), close());
       }
     };
     AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode, ...rest: number[]) {

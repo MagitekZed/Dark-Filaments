@@ -36,6 +36,9 @@ const MOVES_WITHIN = 500, PAUSE = 250;
 const TAP_WAITS = 400;
 /** The files hold no more, and it halves the memory. */
 const SAMPLE_RATE = 24000;
+/** Numbers a second that the tones are calculated at, at most. Some loudspeakers are run at 192,000: nobody hears it, and
+ *  the glass takes ten times the work there. */
+const FASTEST = 48000;
 
 const URLS: Record<Piece, string> = { space, minor };
 const files: Files = {
@@ -77,6 +80,14 @@ function safely(what: () => void): void {
 const loud = (): boolean => storeApi.getState().musicVolume + storeApi.getState().tapVolume > 0;
 const wanted = (): boolean => awake && !leaving && document.visibilityState === 'visible' && loud();
 
+/** A context runs as fast as the loudspeaker it finds. Only then does one know how fast that is. */
+function newContext(): AudioContext {
+  const ctx = new AudioContext();
+  if (ctx.sampleRate <= FASTEST) return ctx;
+  ctx.close().catch(() => undefined);
+  return new AudioContext({ sampleRate: FASTEST });
+}
+
 /** It did not work once. Tried at every tap, it would leave a context behind each time. */
 let hopeless = false;
 function open(): Live | null {
@@ -85,7 +96,7 @@ function open(): Live | null {
   // Safari and Firefox know it, Chrome does not.
   const { audioSession } = navigator as { audioSession?: { type: string } };
   if (audioSession) audioSession.type = 'ambient';
-  const ctx = new AudioContext(), { musicVolume, tapVolume } = storeApi.getState();
+  const ctx = newContext(), { musicVolume, tapVolume } = storeApi.getState();
   const all = new Slope(ctx, 0, ctx.destination), forMusic = new Slope(ctx, gainOf(musicVolume), all.node), forTaps = new Slope(ctx, gainOf(tapVolume), all.node);
   ctx.onstatechange = () => safely(noticed);
   const glass = createGlass(ctx, forTaps.node, forMusic.node), music = new Music(ctx, forMusic.node, files);
