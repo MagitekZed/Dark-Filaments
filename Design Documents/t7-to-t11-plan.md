@@ -160,7 +160,7 @@ Ten days up, as built, then five and a half down (18 visits of 15 minutes), not 
   - *Dozens of snaps in a minute.* The trial has only one.
   - *The transitions* between the parts need more work (the owner's own point).
   - *A real phone.* Whether the trial's 184,000 points run quickly enough there, and whether one sees the mist and the groups, is not known yet.
-- **Next** (T6 is open since 2026-12-30) the game learns to load each tier by itself (the main file has 442 of its 450 kB), to move the view inward, and to save the clock, the losses, the mist the hand has taken, and the end. Then tier after tier.
+- **Next** (T6 is open, and each tier loads by itself, since 2026-12-30) the game learns to move the view inward, and to save the clock, the losses, the mist the hand has taken, and the end. Then tier after tier.
 - **Still open.** For a clicker that never stops no visit ends, so no named loss would come. And ten purchases in three minutes may be a chore (gameplay-design §3).
 - **Shared.** One list of real places for all four tiers. **Hardest:** T8.
 - **Still to be changed with the numbers of T7:** `engine/data.ts` names eleven tiers, and `engine/profiles.ts` and its twin in the prototype have targets for eleven, in weeks.

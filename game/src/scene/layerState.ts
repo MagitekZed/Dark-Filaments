@@ -51,10 +51,10 @@ function cutTo(s: LayerState, tier: number): LayerState {
 }
 
 /** Which layers have their scene on stage, and the tier that still has to be built for the next one to come.
- *  The first scene of a visit, and that of a tier-up, come once what takes long to build is there. A tier-up
- *  can arrive before the first one is: it loses nothing by that, because its layer waits, too. */
+ *  Every scene comes once its file is there (tiers/registry.ts) and what takes long to build of it. A tier-up can
+ *  arrive before the first scene of a visit has: it loses nothing by that, because its layer waits, too. */
 export function onStage(s: LayerState | null, built: readonly number[]): { layers: Layer[]; missing: number | undefined } {
-  if (!s || !built.length) return { layers: [], missing: s?.current.tier };
+  if (!s || !built.includes(s.current.tier)) return { layers: [], missing: s?.current.tier };
   if (!s.incoming) return { layers: [s.current], missing: undefined };
   if (!built.includes(s.incoming.tier)) return { layers: [s.current], missing: s.incoming.tier };
   return { layers: [s.current, s.incoming], missing: undefined };

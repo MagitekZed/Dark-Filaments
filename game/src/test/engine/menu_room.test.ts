@@ -8,6 +8,7 @@ import { acrossFreePart, roomFor, RoomForMenu } from '../../scene/stage/room';
 import { lookFrom } from '../../scene/components/localGroup/onStage';
 import { rest } from '../../scene/moves/ways';
 import { GALAXY_VIEW_TILT, orbitPlace, sceneParamsForTier } from '../../scene/sceneParams';
+import { places } from '../../scene/places/solarSystem';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { selectSomethingNew } from '../../store/selectors';
 import { storeApi, type GameStore } from '../../store';
@@ -105,7 +106,7 @@ describe('what the narrator knows of the picture', () => {
     const camera = new PerspectiveCamera(cameraDrift!.fov, width / height);
     camera.position.set(...orbitPlace(cameraDrift!, 2));
     camera.lookAt(0, cameraDrift!.lookAtY, 0);
-    lookThrough({ tier: 1, camera, clock: new Clock(false) });
+    lookThrough({ tier: 1, camera, clock: new Clock(false), places });
   };
 
   it('is where the camera and the list of a phone put it, now and while a line stands', () => {

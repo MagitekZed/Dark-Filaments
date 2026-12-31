@@ -4,13 +4,15 @@
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
-import { Clock, LONG } from './audioClock';
+import { Clock, Gain, LONG } from './audioClock';
 
 /** What the page calls. The file itself is built for a browser, and the types here have none. */
 interface Play {
   getReady(): void;
   tapped(): void;
   letMusicBeHeard(): void;
+  goSilent(seconds: number): void;
+  soundAgain(seconds: number): void;
 }
 const PLAY = '../../sound/play';
 
@@ -169,6 +171,33 @@ describe('music that could not be fetched', () => {
     play.letMusicBeHeard();
     await pass(1);
     expect(ctx.heard()?.piece).toBe('minor');
+  });
+});
+
+describe('a page that was about to open again, and stays', () => {
+  /** How loud the music is once it has gone through all that stands before the loudspeaker. */
+  const loud = () => {
+    let left = 1;
+    for (let node = ctx.sources.find(({ buffer }) => buffer)?.into; node instanceof Gain; node = node.into) left *= node.gain.value;
+    return ctx.state === 'running' ? left : 0;
+  };
+
+  it.each([false, true])('sounds as before (hidden in between: %s)', async (left) => {
+    play.tapped();
+    await pass(20);
+    const before = loud();
+    expect(before).toBeGreaterThan(0.05);
+    play.goSilent(0.65);
+    await pass(0.7);
+    expect(loud()).toBeLessThan(0.001);
+    if (left) {
+      show('hidden');
+      await pass(5);
+      show('visible');
+    }
+    play.soundAgain(0.65);
+    await pass(3);
+    expect(loud()).toBeCloseTo(before, 1);
   });
 });
 

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { lookFrom, restEye } from '../../scene/components/localGroup/onStage';
 import { ANDROMEDA_AT, TRIANGULUM_AT } from '../../scene/components/localGroup/places';
 import { ANDROMEDA, arrive, cross, rest, type V3, type View } from '../../scene/moves/ways';
+import { places } from '../../scene/places/localGroup';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 import { storeApi } from '../../store';
 import { ARRIVAL } from '../../ui/narratorQueue';
@@ -202,7 +203,7 @@ describe("the line of T6's arrival, when the view rests already", () => {
     const camera = new PerspectiveCamera(50, width / height, 0.1, 6000), upright = height > width, low = height <= 500;
     restEye('P1');
     lookFrom(camera, rest('P1', width / height));
-    lookThrough({ tier: 6, camera, clock: new Clock(false) });
+    lookThrough({ tier: 6, camera, clock: new Clock(false), places });
     // On a wide window the column has its room from the start.
     const free = { x: 24, y: 24, width: width - 48 - (upright || low ? 0 : Math.min(380, 0.32 * width)), height: height - 48 };
     const taken = [{ x: 0, y: 0, width: upright ? width : 420, height: upright ? 105 : low ? 74 : 118 }, { x: width - 230, y: height - (low ? 60 : 150), width: 230, height: 150 }];

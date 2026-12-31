@@ -211,6 +211,11 @@ export function goSilent(seconds: number): void {
   leaving = true;
   safely(() => live?.all.to(0, seconds));
 }
+/** It comes back in as many. */
+export function soundAgain(seconds: number): void {
+  leaving = false;
+  safely(() => (attended && wanted() ? live?.all.to(1, seconds) : attend()));
+}
 
 // ─── The music ───
 

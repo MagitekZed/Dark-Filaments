@@ -11,7 +11,7 @@ import { useLayoutEffect, useMemo } from 'react';
 import { createPortal, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CameraDrift, CameraSway, DevOrbitControls, RestingEye } from '../cameraRig';
-import { sceneForTier } from '../tiers/registry';
+import { tierHere } from '../tiers/registry';
 import { neighbourhoodFraming, sceneParamsForTier } from '../sceneParams';
 import { TapOwnershipProvider } from '../feedback/tapOwner';
 import { lookThrough } from '../whereabouts';
@@ -27,7 +27,7 @@ interface TierLayerProps {
 }
 
 export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
-  const params = sceneParamsForTier(tier);
+  const params = sceneParamsForTier(tier), { Scene, places } = tierHere(tier);
   const freeOrbit = useStore((s) => s.freeOrbit) && newest;
 
   const handle = useMemo<LayerHandle>(() => {
@@ -49,14 +49,12 @@ export function TierLayer({ id, tier, handles, newest }: TierLayerProps) {
 
   const clock = useThree((s) => s.clock);
   useLayoutEffect(() => {
-    if (newest) lookThrough({ tier, camera: handle.camera, clock });
-  }, [newest, tier, handle, clock]);
-
-  const SceneComponent = sceneForTier(tier);
+    if (newest) lookThrough({ tier, camera: handle.camera, clock, places });
+  }, [newest, tier, handle, clock, places]);
 
   return createPortal(
     <TapOwnershipProvider value={handle.taps}>
-      <SceneComponent />
+      <Scene />
       {/* Per-tier camera: two resting views (restingEye) > a bounded sway
           (cameraSway) > a captured inclined orbit (cameraDrift) > the generic
           viewport-aware drift. All stand down while dev free-orbit has the camera. */}

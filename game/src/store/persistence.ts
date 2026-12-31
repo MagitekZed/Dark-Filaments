@@ -104,6 +104,12 @@ export function boot(): BootDecision {
   return decision;
 }
 
+/** The tier boot() will start in. */
+export function tierOfSave(): number {
+  const stored = readLocalSave();
+  return decideBoot(stored && JSON.stringify(stored)).state?.currentTier ?? 1;
+}
+
 // startFrom — the universe goes on from this save, with the time it was alone.
 function startFrom(stored: SavePayloadV5 | null): BootDecision {
   const decision = decideBoot(stored && JSON.stringify(stored));
@@ -225,6 +231,13 @@ export function presentSave(): Promise<SavePayloadV5> {
     waiting.push(give);
     sendRequestSave();
   });
+}
+
+/** Saves, and says whether the page could open again now without a loss: all of this universe is in the browser, or
+ *  nothing has happened in it yet. */
+export async function isKept(): Promise<boolean> {
+  const { savedAt, game } = await presentSave();
+  return untouched(game) || (!refused && savedAt === ownSave);
 }
 
 /** Whether this universe goes on only until the page closes. As of the last save asked for. */

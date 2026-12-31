@@ -25,13 +25,16 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { DeepStarfield } from '../components/DeepStarfield';
+import { places } from '../places/arm';
 import { drawing } from '../stage/drawing';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
+import { armPrewarm } from '../components/arm/armBuffers';
 import { createArm, ARM_SAMPLES } from '../components/arm/createArm';
 import { consumePulls } from '../feedback/pullEvents';
 import { useTapOwnership } from '../feedback/tapOwner';
 import { useSceneLevels } from '../hooks/useEngineScene';
 import { useStore } from '../../store';
+import type { Tier } from './registry';
 
 // The disc the arm lies in, and how near to the camera and how far from it a tap can
 // glow: during a tier-up the camera is close, or looks past the disc.
@@ -44,7 +47,7 @@ const SKY_TURN = 0.0012;
 // A slow frame (tab switch, mount) should not fast-forward the scene.
 const MAX_DT = 0.1;
 
-export function T4GalacticArm() {
+function T4GalacticArm() {
   const levels = useSceneLevels();
   // Until the first engine snapshot nothing is known to be owned, which is not
   // the same as owning nothing: easing from there would replay every purchase.
@@ -106,3 +109,11 @@ export function T4GalacticArm() {
     </>
   );
 }
+
+export const tier: Tier = {
+  Scene: T4GalacticArm,
+  *prewarm() {
+    for (const step of armPrewarm) yield step();
+  },
+  places,
+};

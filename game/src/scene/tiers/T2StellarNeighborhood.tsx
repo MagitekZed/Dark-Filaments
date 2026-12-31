@@ -41,6 +41,7 @@ import { OPEN_CLUSTER_NAME } from '../components/openClusterStars';
 import { sunTurned } from '../components/solar/Sun';
 import { solarNow } from '../components/solar/solarNow';
 import { feedSun } from '../components/solar/touches';
+import { places } from '../places/neighbourhood';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { NESTED_NAME } from '../stage/nested';
 import { STAR_SWELL, SUN_IN_NEIGHBOURHOOD } from '../sceneParams';
@@ -49,6 +50,7 @@ import { blend, BLUE_WHITE, GOLD, type Mote, type Rgb, type TapPower } from '../
 import { useNamedOneShots } from '../hooks/useNamedOneShots';
 import { useShownLevels } from '../hooks/useShownLevels';
 import { useStore } from '../../store';
+import type { Tier } from './registry';
 
 // ─── Authoring constants ─────────────────────────────────────────────────
 
@@ -135,7 +137,7 @@ function useTaps(plain: boolean, owned: Owned, strength: ReturnType<typeof tapPo
   }, [plain, clock, scene]);
 }
 
-export function T2StellarNeighborhood() {
+function T2StellarNeighborhood() {
   const { levels, first } = useShownLevels();
 
   const lvl = (name: string): number => levels[name] ?? 0;
@@ -236,3 +238,5 @@ export function T2StellarNeighborhood() {
     </>
   );
 }
+
+export const tier: Tier = { Scene: T2StellarNeighborhood, places };

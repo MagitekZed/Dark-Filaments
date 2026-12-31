@@ -34,11 +34,11 @@ import type { LayerHandles } from './stage/layerHandle';
 import { TierLayer } from './stage/TierLayer';
 import { SceneCompositor } from './stage/SceneCompositor';
 import { Stage } from './stage/Stage';
-import { prewarmForTier } from './tiers/registry';
+import { hasScene, loadTier } from './tiers/registry';
 import { initialLayers, onStage, settle, syncLayers, type LayerState } from './layerState';
 import { sceneParamsForTier } from './sceneParams';
 import { firePull } from './feedback/pullEvents';
-import { centerFlight } from './flight';
+import { centerFlight } from './flight/flightState';
 import { useStore } from '../store';
 import { useShallow } from 'zustand/react/shallow';
 import { selectTier, selectRecentTierUp, selectForcedTier } from '../store/selectors';
@@ -49,18 +49,24 @@ const PREWARM_DELAY_MS = 3000;
 /** So long at a time a scene is built before the page has its turn again. */
 const BUILD_MS = 12;
 
-/** Builds what takes long of a tier's scene, a little at a time. Returns what stops it. */
+/** Fetches a tier's scene and builds what takes long of it, a little at a time. Returns what stops it. */
 function build(tier: number, then: () => void): () => void {
-  const work = prewarmForTier(tier);
-  let later: number | undefined;
-  const go = () => {
-    for (const until = performance.now() + BUILD_MS; performance.now() < until; ) {
-      if (work.next().done) return then();
-    }
-    later = window.setTimeout(go);
+  let later: number | undefined, stopped = false;
+  void loadTier(tier).then(({ prewarm }) => {
+    const work = prewarm?.();
+    const go = () => {
+      if (stopped) return;
+      for (const until = performance.now() + BUILD_MS; performance.now() < until; ) {
+        if (!work || work.next().done) return then();
+      }
+      later = window.setTimeout(go);
+    };
+    go();
+  });
+  return () => {
+    stopped = true;
+    window.clearTimeout(later);
   };
-  go();
-  return () => window.clearTimeout(later);
 }
 
 export function CosmicCanvas() {
@@ -78,11 +84,6 @@ export function CosmicCanvas() {
   const [stage, setStage] = useState<LayerState | null>(null);
   const handles = useRef<LayerHandles>(new Map()).current;
 
-  useLayoutEffect(() => {
-    comingUp.now = true;
-    return () => { comingUp.now = false; };
-  }, []);
-
   // Nothing is planned until the engine has said where the universe is.
   // The tier-up and the new tier arrive in the same snapshot, so one reducer
   // sees both; two effects would each act on half of it.
@@ -96,20 +97,30 @@ export function CosmicCanvas() {
     if (missing) return build(missing, () => setBuilt((tiers) => [...tiers, missing]));
   }, [missing]);
 
-  // Build the next tier's scene ahead of time, between frames, once this one has
-  // settled in.
+  // From the start until the first scene is there, and again when another one is put on stage that has to come first.
+  const dark = !layers.length;
+  useLayoutEffect(() => {
+    if (dark) comingUp.now = true;
+  }, [dark]);
+  useLayoutEffect(() => () => { comingUp.now = false; }, []);
+
+  // Fetch the next tier's scene ahead of time, and build it between frames, once this one has settled in.
   const resting = stage && !stage.incoming ? layers[0]?.tier : undefined;
   useEffect(() => {
-    if (!resting) return;
-    const work = prewarmForTier(resting + 1);
+    if (!resting || !hasScene(resting + 1)) return;
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 60));
     let stopped = false;
-    const next = () => {
-      if (stopped) return;
-      building.now = !work.next().done;
-      if (building.now) idle(next);
-    };
-    const start = window.setTimeout(() => idle(next), PREWARM_DELAY_MS);
+    const start = window.setTimeout(() => void loadTier(resting + 1).then(({ prewarm }) => {
+      const work = prewarm?.();
+      const next = () => {
+        if (stopped) return;
+        building.now = !!work && !work.next().done;
+        if (building.now) idle(next);
+      };
+      idle(next);
+    }), PREWARM_DELAY_MS);
+    // Consolidate waits for it. Whoever comes back to a full line may go on at once.
+    if (useStore.getState().snapshot?.consolidationReady) void loadTier(resting + 1);
     return () => {
       stopped = true;
       building.now = false;
@@ -130,7 +141,7 @@ export function CosmicCanvas() {
     if (freeOrbit || appView === 'title') return;
     firePull(e.clientX, e.clientY, e.pointerType === 'touch');
     sendClick(1);
-    centerFlight?.tapped(e.clientX, e.clientY);
+    centerFlight.now?.tapped(e.clientX, e.clientY);
   }, []);
 
   const params = sceneParamsForTier(stage?.current.tier ?? tier);

@@ -6,6 +6,7 @@ import { createParts } from '../../scene/components/galaxy/parts';
 import { satelliteAt, SATELLITES } from '../../scene/components/galaxy/satellites';
 import { comesWith, fullness, t5Look, T5Shown, TOP, type T5Part } from '../../scene/components/galaxy/t5Look';
 import { sceneParamsForTier } from '../../scene/sceneParams';
+import { places } from '../../scene/places/galaxy';
 import { lookThrough, whereabouts } from '../../scene/whereabouts';
 
 const T5 = UPGRADES.filter((u) => u.tier === 5);
@@ -127,7 +128,7 @@ describe('the parts of T5', () => {
   });
 
   it('a line about each finds its thing, but for the one that is everywhere', () => {
-    lookThrough({ tier: 5, camera: eyeOf(16 / 9), clock: new THREE.Clock() });
+    lookThrough({ tier: 5, camera: eyeOf(16 / 9), clock: new THREE.Clock(), places });
     for (const { name } of T5) expect(whereabouts(name, 1280, 720).thing.length > 0, name).toBe(name !== 'Dark Matter Halo');
     lookThrough(null);
   });

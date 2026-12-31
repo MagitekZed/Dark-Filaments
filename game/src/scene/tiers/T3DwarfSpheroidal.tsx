@@ -31,6 +31,7 @@ import { CompanionDwarf } from '../components/CompanionDwarf'
 import { lightCurve } from '../components/dwarf/pulsators'
 import { ANSWERS, FALL, feedWell, nameOf, roomForMotes, stepAnswers, TOO_MANY, touched, whatIsTouched } from '../components/dwarf/touches'
 import { COMPANIONS, DSPH_RADIUS } from '../components/dwarfStars'
+import { places } from '../places/dwarfSpheroidal'
 import { SkyBackdrop } from '../stage/SkyBackdrop'
 import { prefersReducedMotion } from '../stage/reducedMotion'
 import { PullParticles } from '../feedback/PullParticles'
@@ -38,6 +39,7 @@ import type { Rgb, TapPower } from '../feedback/mote'
 import { useStore } from '../../store'
 import { useNamedOneShots } from '../hooks/useNamedOneShots'
 import { useShownLevels } from '../hooks/useShownLevels'
+import type { Tier } from './registry'
 
 // The dwarf spheroidal sits at the origin; clicks pull toward its center.
 export const DSPH_CENTER: [number, number, number] = [0, 0, 0]
@@ -126,7 +128,7 @@ const T3_ONE_SHOTS: Record<string, (freshStart: boolean) => ReactNode> = {
   ),
 }
 
-export function T3DwarfSpheroidal() {
+function T3DwarfSpheroidal() {
   const { levels, first } = useShownLevels()
   const lvl = (name: string): number => levels[name] ?? 0
   const had = (name: string): number => first[name] ?? 0
@@ -185,3 +187,5 @@ export function T3DwarfSpheroidal() {
     </>
   )
 }
+
+export const tier: Tier = { Scene: T3DwarfSpheroidal, places }

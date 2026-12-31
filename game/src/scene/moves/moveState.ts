@@ -12,6 +12,7 @@ import { create } from 'zustand';
 import { heardMs, wordsOf } from '../../ui/narratorQueue';
 import { prefersReducedMotion } from '../stage/reducedMotion';
 import { countsAt, timesOf } from './moveTimes';
+import type { Moves } from './moves';
 import { ARRIVE, CROSS } from './ways';
 
 export type MoveName = 'arrival' | 'crossing';
@@ -19,6 +20,9 @@ export type MoveName = 'arrival' | 'crossing';
 export type Place = 'P1' | 'P2';
 export const TIER_OF_MOVES = 6;
 export const ANDROMEDA_CARD = 'Andromeda';
+
+/** What draws them, while T6 is on stage. It is in T6's own file (scene/tiers), and this one is not. */
+export const movesOfT6: { now: Moves | null } = { now: null };
 
 export interface MoveState {
   /** null: the view rests, and the screen is there. While it is set everything on the screen

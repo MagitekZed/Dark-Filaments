@@ -12,10 +12,13 @@
 import { Galaxy } from '../components/Galaxy';
 import { DeepStarfield } from '../components/DeepStarfield';
 import { Neighbors } from '../components/Neighbors';
+import { galaxyPrewarm } from '../components/galaxy/galaxyBuffers';
+import { places } from '../places/galaxy';
 import { SkyBackdrop } from '../stage/SkyBackdrop';
 import { FlightToTheCenter } from '../flight';
+import type { Tier } from './registry';
 
-export function T5Galaxy() {
+function T5Galaxy() {
   return (
     <>
       <SkyBackdrop>
@@ -27,3 +30,11 @@ export function T5Galaxy() {
     </>
   );
 }
+
+export const tier: Tier = {
+  Scene: T5Galaxy,
+  *prewarm() {
+    for (const step of galaxyPrewarm) yield step();
+  },
+  places,
+};

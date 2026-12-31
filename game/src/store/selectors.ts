@@ -41,10 +41,13 @@ export const selectTier = (s: GameStore): number => s.snapshot?.currentTier ?? 1
 
 export const selectLevels = (s: GameStore): Record<string, number> => s.snapshot?.levels ?? {};
 
+// Ready is the gate only once the next tier's scene has come (scene/tiers/registry.ts), or the engine would go on
+// and the picture could not follow. Until then the line is full and there is no button, as at the end of the last
+// finished tier. (While the dev panel shows another tier, the picture does not follow the engine anyway.)
 export const selectConsolidation = (s: GameStore): { value: number; threshold: number; ready: boolean } => ({
   value: s.snapshot?.consolidation ?? 0,
   threshold: s.snapshot?.consolidationThreshold ?? 0,
-  ready: s.snapshot?.consolidationReady ?? false,
+  ready: !!s.snapshot?.consolidationReady && (s.forcedTier !== null || s.tiersHere.includes(s.snapshot.currentTier + 1)),
 });
 
 export const selectAffordable = (s: GameStore): string[] => s.snapshot?.affordable ?? [];

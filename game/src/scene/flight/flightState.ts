@@ -7,9 +7,14 @@
 import type { PerspectiveCamera } from 'three';
 import { create } from 'zustand';
 import type { Galaxy } from '../components/galaxy/createGalaxy';
+import type { CenterFlight } from './flight';
 import type { Seconds } from './flightPath';
 
 export const CENTER = 'Sagittarius A*';
+
+/** The flight of the scene on stage, if that is T5's. The compositor and the taps ask for it. It is in T5's own
+ *  file (scene/tiers), and this one is not. */
+export const centerFlight: { now: CenterFlight | null } = { now: null };
 
 export interface FlightState {
   /** null: nobody is flying. Also null for its last moments, when the view is all but back

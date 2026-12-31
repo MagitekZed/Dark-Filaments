@@ -9,6 +9,7 @@ import { prefersReducedMotion } from '../../stage/reducedMotion';
 import { smootherstep } from '../../transitions/nestedMove';
 import { startProgress, stepProgress, type SolarProgress } from './progress';
 import { orbitAngle } from './planets';
+import { latest } from './shellAwaited';
 import { SHELLS } from './shells';
 import { stepAnswers } from './touches';
 
@@ -52,22 +53,18 @@ const LEAVES_AT = 2.2 / 9, LIGHT_SPEED = 4.2;
  *  picture and about to stay there, and the angle that lies straight behind the sun. */
 export const view = { earth: true, behindSun: 0 };
 
-let progress: SolarProgress | null = null;
 let time = -Infinity;
-
-/** True while the shell around the Earth is owned but has yet to begin, because the Earth
- *  is out of the picture. The narrator's line about it waits as well. */
-export const shellAwaited = () => progress?.magnetosphere === 0 && !!useStore.getState().snapshot?.levels.Magnetosphere;
 
 /** null until the engine has said what is owned. */
 export function solarNow(clock: THREE.Clock): SolarProgress | null {
   const now = clock.elapsedTime;
-  if (now === time) return progress;
+  if (now === time) return latest.progress;
   const { snapshot } = useStore.getState();
   if (!snapshot) return null;
   const since = now - time, dt = THREE.MathUtils.clamp(since, 0, MAX_DT);
   time = now;
-  if (!progress || since < 0 || since >= UNSEEN_SECONDS) progress = startProgress(snapshot.levels);
+  if (!latest.progress || since < 0 || since >= UNSEEN_SECONDS) latest.progress = startProgress(snapshot.levels);
+  const { progress } = latest;
   const sweeping = progress.sweep < 1;
   stepProgress(progress, snapshot.levels, view.earth, dt);
   stepAnswers(dt);
