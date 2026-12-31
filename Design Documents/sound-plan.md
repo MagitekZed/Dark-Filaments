@@ -6,7 +6,7 @@
 - **Then the everyday music changes.** Today one of your pieces plays, rests one to two minutes and plays again. Then the ground plays instead, with real silences, and never repeats.
 - **Your pieces come only at eleven great moments,** about 18 minutes in the whole game. Today you hear about 12 minutes of them in one visit. That is question 1.
 - **Taps sound as today.** On the way down each lost place takes its tone with it for good. At the end one note is left, the one the sun has had since the first tap.
-- **Why the page was choppy is very likely found:** one of your loudspeaker outputs runs at four times the usual rate, and there the page needed more than half of what one core of your computer can do. The new one asks for the usual rate and needs about one percent. Not proved. The game's taps have the same weak spot (§11).
+- **Why the page was choppy is very likely found:** one of your loudspeaker outputs runs at four times the usual rate, and there the page needed more than half of what one core of your computer can do. The new one asks for the usual rate and needs about one percent. Not proved. The game's taps had the same weak spot; since 2026-12-30 they ask for the usual rate, too (§11).
 - **No new piece is needed.** Two are possible, each only with your yes (§8).
 
 ## 1. What one hears in a quarter of an hour

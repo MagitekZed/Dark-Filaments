@@ -289,15 +289,19 @@ describe('a hand in the mist', () => {
       // Nothing glimmers where nothing shines yet.
       if (!pull) expect(sent.every(({ flash }) => flash === 0)).toBe(true);
     }
-    // Where nothing is seen yet they have a way to go, or they would go out where they were thrown to.
-    for (const x of [100, 200, 300]) for (const y of [250, 400, 550]) for (const { land } of (await motes({ pull: 0 }, 1, [x, y])).sent) expect(land.away).toBeGreaterThan(105);
+    // Where nothing is seen yet they have a way to go, or they would go out where they were thrown to: 125 points, but by chance
+    // each comes down up to 24 beside its place.
+    for (const x of [100, 200, 300]) for (const y of [250, 400, 550]) for (const { land } of (await motes({ pull: 0 }, 1, [x, y])).sent) expect(land.away).toBeGreaterThan(100);
     expect((await motes({ pull: 4 }, 1)).sent.some(({ flash }) => flash > 0)).toBe(true);
   });
   it('throws each of them as far as it likes, so that they do not stand around the finger in a ring', async () => {
+    // In one tap of about 1,600 all of them happen to go nearly as far.
+    let rings = 0;
     for (let i = 0; i < 8; i++) {
       const far = (await motes({ pull: 0 }, 1)).sent.map((one) => one.far);
-      expect(Math.max(...far) / Math.min(...far)).toBeGreaterThan(1.3);
+      if (Math.max(...far) / Math.min(...far) <= 1.3) rings++;
     }
+    expect(rings).toBeLessThan(3);
   });
   it('sends fewer the less there is, but always one, and none with less movement', async () => {
     expect((await motes({}, 0.4)).sent.length).toBeLessThan((await motes({}, 1)).sent.length);

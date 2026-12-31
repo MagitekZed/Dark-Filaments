@@ -1,6 +1,6 @@
 # Tier 6: Local Group, the high point
 
-> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, and what moves in the picture since 2026-12-27, but the tier stays closed to normal play. A test on a real phone and the sound are still to come. All players in it are simulated, and nothing was measured on a real phone.
+> The complete design plan for T6: what one sees, what one buys, the two camera moves, the tap, the numbers, the words, the sound, and how to build it. **The owner said yes to all of it on 2026-12-26** (§13). The same plan to look at, with films and eight questions: [page](https://claude.ai/artifact/PY2tAwYqeRSWgiUHBAWKtC). To touch: [trial](https://claude.ai/artifact/JNTHCAJc3JXxaekSK7dURy). Both are private to the owner. Numbers, scene, taps, words and both moves are in the game's code since 2026-12-26, what moves in the picture since 2026-12-27, the sound since 2026-12-29, and since 2026-12-30 the tier is open in normal play. A test on a real phone is still to come. All players in it are simulated, and nothing was measured on a real phone.
 
 The rules in [CLAUDE.md](../CLAUDE.md) outrank this plan. Where it asks for an exception, §13 says so.
 
@@ -356,7 +356,7 @@ The trial already draws everything. Its code is on the branch `work/t6-study` (`
 
 **Scene**
 
-- `sceneParams.ts`, `SUBJECT` in `stage/room.ts` and `HEART` in `whereabouts.ts` know one resting view per tier. T6 needs two, chosen by whether Andromeda is owned, and the game has to remember whether the crossing's line was heard.
+- `sceneParams.ts`, `SUBJECT` in `stage/room.ts` and `heart` in `places/localGroup.ts` know one resting view per tier. T6 needs two, chosen by whether Andromeda is owned, and the game has to remember whether the crossing's line was heard.
 - The arrival is a new kind of move. `nestedMove.ts` makes one even move of nine seconds between two scenes; this one goes out, waits, goes on, and draws T5 and T6 in one space. It needs an entry `5->6` in `nestings.ts` and the move from `ways.ts`, which the progress line follows between seconds 32 and 46.
 - Our galaxy as each player left it in T5, with its bent light and its hot halo, small. The trial always shows it complete and lets those two fade.
 - Building the scene in small steps before the move begins: about 240,000 points and 150 layers. How long that takes was not measured.

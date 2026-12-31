@@ -575,7 +575,7 @@ The targets are 72 to 96 hours for buying everything and 48 to 72 for only what 
 
 ### Tier 6 — Local Group *(the high point)*
 
-*Upgrades, numbers, lines, the picture, both camera moves and the tap are in the game since 2026-12-26. Still missing: a test on a real phone. Until then normal play ends with T5, and the dev panel opens T6. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
+*Upgrades, numbers, lines, the picture, both camera moves and the tap are in the game since 2026-12-26. Open in normal play since 2026-12-30. Still missing: a test on a real phone. The whole plan with its reasons: [t6-design-plan.md](t6-design-plan.md). Reports, price list and the runs behind the numbers: `Simulator/reports/t6-plan/`. The owner may still swap single lines; the options not used are in [voice-samples.md](voice-samples.md#t6--the-options-not-used), with the card texts.*
 
 There is another like us. Our galaxy hangs small and whole across from Andromeda, and the player lives beside Andromeda for days. When it is bought, the view goes past it once and stays on the other side. Until then "we" is our galaxy, from then on all of them. After T6 there are no new kinds of upgrades and no extras.
 

@@ -31,9 +31,6 @@ import type { Place } from '../../scene/moves/moveState';
 import { rest, restOfT5 } from '../../scene/moves/ways';
 import { TIER_SCENE_PARAMS } from '../../scene/sceneParams';
 
-// As in t6_tap.test.ts: the discs of T6 stand still, or a place would have moved on until it is tapped.
-vi.mock('../../scene/components/flow', async (flow) => ({ ...(await flow<typeof import('../../scene/components/flow')>()), FASTER_IN_T6: 0 }));
-
 const DT = 1 / 60;
 const upTo = (n: number, name: string) => Array.from({ length: n }, (_, i) => `${name}${i}`);
 /** Of a tier, one touch or more of every kind there is. The type checker says so if one is missing here. */

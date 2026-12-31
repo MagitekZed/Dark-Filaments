@@ -290,7 +290,7 @@ What strengthens a tap shows in it. More levels of Galactic Coupling bring more 
 The faster the taps, the fewer motes each one gets: with everything bought 18 at one tap a second, 9 at two, 3 or 4 at five, and never fewer than 3 from real fingers. Nothing is thrown farther by it, and none is cut off. Flying motes, flashes and stars each share one amount of light. T5 stays calm: a single tap changed at most about six percent of the picture, even faintly, when the motes were larger, and now about half as much. With less movement set no mote flies: the place lights up, the handful comes up softly around the finger, stands there for half a second and goes out, and then the stars come up where the motes would have landed.
 
 ### Tier 6 — Local Group *(the high point; gets the most work)*
-*Built, and still closed to normal play. Why it is as it is, how bright and how colorful it was measured to be, and what every level brings: [the plan for T6](t6-design-plan.md), §2 to §5.*
+*Built, and open in normal play since 2026-12-30. Why it is as it is, how bright and how colorful it was measured to be, and what every level brings: [the plan for T6](t6-design-plan.md), §2 to §5.*
 
 **Scene:** two places for the eye, days in each. *Beside Andromeda:* it fills about half the window, a cream-white heart in dusty gold, dark lanes, and one ring of blue-white star clouds with pink in it. Ours is small and whole across from it, just as the player left it in T5, and Triangulum stands pale in the corner. *Between the others,* once Andromeda is bought: Andromeda on one side, Triangulum on the other, ours between them, and four galaxies that are not ours far behind. At rest the view swings a little about Andromeda, so slowly that one hardly notices.
 
