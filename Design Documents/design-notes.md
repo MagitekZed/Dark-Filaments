@@ -2,13 +2,14 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for about two weeks.
 
-**Version 0.22 · Last updated 2026-12-30**
+**Version 0.23 · Last updated 2026-12-30**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What T7 to T10 and the end will be is in the [plan for T7 to T10](t7-to-t11-plan.md).
 
 ## Changelog
 
-- **0.22 (current)** — 2026-12-30: the trial of one thread has been played, and the concept stands (§15). How the threads snap: the farthest first, leaving and not burning out (§7). A sound that composes itself is being tried (§12).
+- **0.23 (current)** — 2026-12-30: a sound that composes itself comes into the game, on the base of the owner's own pieces; the plan for it is a document of its own (§12).
+- **0.22** — 2026-12-30: the trial of one thread has been played, and the concept stands (§15). How the threads snap: the farthest first, leaving and not burning out (§7). A sound that composes itself is being tried (§12).
 - **0.21** — 2026-12-30: more for the hand to do on the way down (§7), *Hold* begins within T8 (§10), about 26 days with one visit a day.
 - **0.20** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, the voids and the threads that snap, one ending for all, what the long number counts, home to the first sun at the end (§1.5, §4 to §9, §12, §15, §16.5).
 - **0.19** — 2026-12-29: the sound of T1 to T6 is built: two pieces of music with silence in between, glass for the taps and for the two moves of T6 (§12, §13, §15).
@@ -367,11 +368,13 @@ Low, quiet music that comes and goes, and soft glass under the finger. Nothing s
 
 How it is made: [engineering plan](engineering-plan-scaffold-v0.1.md) §3. In the trial of the thread, which has the same music and the same glass, it played fine on the owner's desktop (2026-12-30).
 
-**A trial: a sound that composes itself** (the owner's idea, 2026-12-29). Under the pieces, or instead of them, lies a soft ground in C minor that never repeats: made by the browser, from tones of the owner's two pieces, or both together. The pieces come in at great moments. A place that is lost takes its tone with it for good. The owner has a private page with it; whether it comes into the game is not decided. At first it was very choppy on their desktop, above all while tapping, and later it ran well without having been changed. The cause was not found: the same page ran without a break in every test on that computer. But nearly all of its work goes into one long echo, it needs far more than the music of today, and it is the first to break off when the computer has little time left. So before it goes into the game, the echo has to become much cheaper.
+**Decided: a sound that composes itself** (the owner, 2026-12-30, after a listening page). A version of it comes into the game: a soft ground in C minor that never repeats and has real silences, made of tones from the owner's two pieces. "Both together", with tones the browser makes, came a close second. A place that is lost takes its tone with it for good. All of it from T1 to the end is in the [sound plan](sound-plan.md), as a proposal. Still open: whether the two pieces then come only at great moments, two exceptions for the lost tones at the very end, whether there will be new pieces, and how it sounds with its new echo, which nobody has heard yet. Until it is built the game sounds as described above.
+
+The page was very choppy at first on the owner's desktop, above all while tapping. The likely cause, not proved: one of their loudspeaker outputs runs at 192,000 Hz, where the same sound needs more than ten times the work. The echo has been made far cheaper since (sound plan §11).
 
 ### Older ideas for the sound
 
-*What follows was written before the owner chose the sound of T1 to T6, and is raw material. For T7 to T10 the [plan](t7-to-t11-plan.md) (§4 to §6) has* Weightless Minor *go on with fewer instruments and longer silences; in T10* Weightless Space *returns, thinner. When a named place is lost, its glass tone never sounds again. The owner wants no constant drone.*
+*What follows was written before the owner chose the sound of T1 to T6, and is raw material. What holds for T7 to T10 is in the [plan](t7-to-t11-plan.md) (§4 to §6) and the [sound plan](sound-plan.md): when a named place is lost, its tone never sounds again. The owner wants no constant drone.*
 
 A chain of about 30 to 100 ambient tracks from Suno along the course of the game: warm, fuller, grandest, first thinning, cold, silent, with slow blends of about two minutes between them.
 
@@ -516,3 +519,4 @@ Dwarf galaxies like Draco are what is left of mergers billions of years ago. The
 - [visual-design.md](visual-design.md) — what one sees, how taps answer, the screen
 - [gameplay-design.md](gameplay-design.md) — the upgrades and their numbers
 - [t7-to-t11-plan.md](t7-to-t11-plan.md) — T7 to T10 and the end
+- [sound-plan.md](sound-plan.md) — the sound of the whole game

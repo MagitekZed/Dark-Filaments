@@ -135,7 +135,9 @@ In T9 it takes half as long, for nameless ones a second or two. No visit begins 
 
 ## 6. Sound
 
-*Weightless Minor* goes on with fewer instruments and longer silences; in T10 *Weightless Space* from T1 returns, thinner. The sun's deep tone sounds once, under *I remain*.
+A sound that composes itself comes into the game (the owner, 2026-12-30). When a named place is lost, its tone never sounds again (§4), and the sun's deep tone sounds once, under *I remain*. How the sound thins on the way down is a proposal in the [sound plan](sound-plan.md) (§2 to §6): not before the bow is lost, then with longer silences, until only our own tone is left.
+
+**Waits for the owner's answer** (sound plan §10): on 2026-12-29 they said yes to *Weightless Minor* going on with fewer instruments, and to *Weightless Space* returning in T10, thinner. The sound plan has both pieces only at the arrivals in T7, T8 and T10, and Space at home, at the very end.
 
 ## 7. Length and pace
 
@@ -236,6 +238,7 @@ The others are answered in §1 to §5 and §10.
 
 ## Changelog
 
+- **2026-12-30:** the sound that composes itself is decided, and its details have moved to the [sound plan](sound-plan.md) (§6).
 - **2026-12-30:** the trial has been played, and the concept stands (§8). How a thread snaps: the farthest first, drawing away, light by light, in the owner's seconds (§3, §4). The mist and the groups as tried (§2). Nothing holds the end back; only the last light is still open (§9). What does not fit yet in T8 is in §8, and the order of the losses in T9 and T10 is written out (§3). The options that were not taken are in git.
 - **2026-12-30:** what the hand does (§2, §3, §10), 106 purchases instead of 31 (§7), and the open question whether a touch may hold the end back (§9). What each of the six answers costs, and the options not taken, are now in git.
 - **2026-12-29:** the owner's answers (§9), and what the code still has to change (§8).
