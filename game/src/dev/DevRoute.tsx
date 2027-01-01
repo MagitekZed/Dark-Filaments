@@ -17,7 +17,8 @@
 //                      speed, fast-forward, jump to tier, tap value. No mass/level
 //                      cheats — all testing is realistic, just accelerated.
 //   Scene & inspect  — author/view scenes: camera (gameplay ↔ free-look +
-//                      orientation capture), which music, view-any-tier, snapshot inspector.
+//                      orientation capture), which music and how loud, to just before each great
+//                      moment, view-any-tier, snapshot inspector.
 //
 // This is a developer instrument — exempt from the two-voice / prose-first
 // chrome rules under the dev-tooling carve-out. It is deliberately utilitarian.
@@ -46,6 +47,7 @@ import { ParamOverrides } from './ParamOverrides';
 import { CameraTools } from './CameraTools';
 import { FlightTool } from './FlightTool';
 import { restoreFlightSeconds } from './flightSeconds';
+import { restoreLoudness } from './groundLoudness';
 import { MoveTool } from './MoveTool';
 import { RecordTool } from './RecordTool';
 import { endRecord, startRecording } from './recorder';
@@ -95,6 +97,7 @@ export function DevRoute() {
   useEffect(() => {
     restoreFlightSeconds();
     restoreMoveSeconds();
+    restoreLoudness();
   }, []);
   useEffect(startRecording, []);
   useEffect(watchSound, []);

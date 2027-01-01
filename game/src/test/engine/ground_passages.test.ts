@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { PIECES } from '../../sound/ground/harmony';
+import { dBAt } from '../../sound/ground/loudness';
 import { PASSAGES, type Moment } from '../../sound/ground/moments';
 import { NOTES, noteOf } from '../../sound/ground/pitches';
 import { compose, friends, levelAt, type Passage, type Release, type Tone } from '../../sound/ground/score';
@@ -22,8 +23,8 @@ const MOMENTS: Array<{ moment: Moment; before: number | null; course: number; do
 const VISITS = 40;
 /** So far ahead the score is asked (stage.ts), and how often. */
 const AHEAD = 8, EVERY = 0.4;
-/** LUFS. Below this nothing is to be heard. What ground.ts adds to what the score asks. Clearly there: a fifth of its strength. */
-const HEARD = -46, LOUD = 2, CLEAR = 0.2;
+/** LUFS. Below this nothing is to be heard. Clearly there: a fifth of its strength. */
+const HEARD = -46, CLEAR = 0.2;
 
 interface Sung { tone: Tone; let: Release | null }
 /** A score that is asked as the game asks it. */
@@ -47,7 +48,8 @@ function asked(seed: string, course: number, visit: number) {
 }
 /** How much of it is there. One that goes sooner goes as voice.ts lets it. */
 const shareOf = ({ tone, let: gone }: Sung, t: number) => levelAt(tone, t) * (gone && t > gone.at ? Math.max(0, 1 - (t - gone.at) / gone.seconds) ** 2 : 1);
-const loudness = (all: readonly Sung[], t: number) => LOUD + 10 * Math.log10(all.reduce((sum, one) => sum + (one.tone.layer === 'air' ? 0 : 10 ** (one.tone.db / 10) * shareOf(one, t) ** 2), 1e-12));
+/** LUFS at a place on the course. */
+const loudness = (all: readonly Sung[], t: number, course = 6) => dBAt(course) + 10 * Math.log10(all.reduce((sum, one) => sum + (one.tone.layer === 'air' ? 0 : 10 ** (one.tone.db / 10) * shareOf(one, t) ** 2), 1e-12));
 function levelOf({ levels, stop }: Passage, t: number): number {
   const i = levels.findIndex(([at]) => at > t);
   if (t >= stop || i === 0) return 0;
@@ -138,7 +140,7 @@ describe.each(MOMENTS)('$moment', (one) => {
   it('stays thin under it: three tones at once at most, and fainter than the passage', () => {
     for (const { sung, passage: { start, stop } } of visits) for (let t = start + 7; t < stop - 15; t += 1) {
       expect(sung.filter((it) => it.tone.layer !== 'air' && shareOf(it, t) > CLEAR).length).toBeLessThanOrEqual(3);
-      expect(loudness(sung, t)).toBeLessThan(-26);
+      expect(loudness(sung, t, course)).toBeLessThan(-26);
     }
   });
 
@@ -148,12 +150,27 @@ describe.each(MOMENTS)('$moment', (one) => {
       let empty = 0;
       for (let t = stop - 20; t < stop + 20; t += 0.25) {
         const its = t < stop ? ends[Math.floor(t - stop + 20 + 1e-9)] + 20 * Math.log10(levelOf(passage, t) + 1e-6) : -Infinity;
-        empty = Math.max(its, loudness(sung, t)) < HEARD ? empty + 0.25 : 0;
+        empty = Math.max(its, loudness(sung, t, course)) < HEARD ? empty + 0.25 : 0;
         expect(empty, `at ${t - stop} from its end`).toBeLessThanOrEqual(3);
       }
       // It is there before the passage has gone.
-      expect(loudness(sung, stop - 1)).toBeGreaterThan(-37);
+      expect(loudness(sung, stop - 1, course)).toBeGreaterThan(-37);
     }
+  });
+
+  it('where the passage has both D and E flat, the ground brings neither, for it would only put the one beside the other', () => {
+    const both = ({ notes }: { notes: readonly string[] }) => notes.includes('D') && notes.includes('Eb');
+    for (const { sung, passage: { start, stop, offset, piece } } of visits) for (const { tone } of sung) {
+      // Where a tone begins to be heard. The last chord before the end is the ground's own again.
+      const at = tone.at + 0.3 * tone.swell;
+      if (tone.at <= start || at >= stop - 6 || !both(PIECES[piece].chords.findLast((c) => c.at <= offset + at - start)!)) continue;
+      expect(['D', 'Eb'], `${tone.layer} at ${offset + at - start}`).not.toContain(noteOf(tone.midi));
+    }
+  });
+
+  it('has as few single high tones under it as any thin place of the ground', () => {
+    const lights = visits.map(({ sung, passage: { start, stop } }) => sung.filter(({ tone }) => tone.layer === 'far' && tone.at > start && tone.at < stop).length / ((stop - start) / 60));
+    expect(sum(lights) / lights.length).toBeLessThan(1.6);
   });
 
   it('is itself again: as loud as ever from the end of the passage on, and after two minutes as if nothing had been', () => {

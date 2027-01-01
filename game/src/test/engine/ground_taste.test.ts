@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Ground, type Universe } from '../../sound/ground/ground';
+import { BUILT_IN, dBAt, LOUDNESS } from '../../sound/ground/loudness';
 import { OWNERS_TASTE } from '../../sound/ground/score';
 import { numbersOf } from './groundAudio';
 
@@ -94,8 +95,8 @@ vi.mock('../../sound/ground/stage', () => ({
     end() {},
   }),
 }));
-async function ours() {
-  const ctx = new Context(), universe: Universe = { currentTier: 6, consolidation: 0, consolidationThreshold: 1, levels: {}, sessionStart: 1, tickCount: 1 };
+async function ours(more: Partial<Universe> = {}) {
+  const ctx = new Context(), universe: Universe = { currentTier: 6, consolidation: 0, consolidationThreshold: 1, levels: { Andromeda: 1 }, sessionStart: 1, tickCount: 1, ...more };
   const ground = new Ground(ctx as unknown as BaseAudioContext, ctx.destination as unknown as AudioNode, () => {});
   ground.begin(universe, 0);
   await vi.waitUntil(() => ground.isHere);
@@ -127,13 +128,32 @@ async function theirs() {
   for (const { gain } of [room.dry, room.echo]) gain.value = 1; // They had got to where the sound that is ready ends, and it sinks.
   return { dry: room.dry, echo: room.echo, end: engine.nodes.duck.node };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.assign(LOUDNESS, BUILT_IN);
+});
 
 it('a tone is as loud, as warm and as wide as on the page, and so is its echo', async () => {
+  LOUDNESS.t6 = 2; // As loud as it was there.
   const a = await ours(), b = await theirs();
   for (const way of ['dry', 'echo'] as const) for (const hz of [60, 260, 650, 3000]) for (const sides of [[1, 0], [0, 1], [1, 1]] as const) {
     const is = through(a[way], a.end, hz, sides), should = through(b[way], b.end, hz, sides);
     expect(Math.abs(should[0]) + Math.abs(should[1]), 'it gets there').toBeGreaterThan(0.5);
     for (const ear of [0, 1]) expect(is[ear], `${way}, ${hz} Hz, ${sides}, ear ${ear}`).toBeCloseTo(should[ear], 9);
   }
+});
+
+it('in each tier it is as much louder as loudness.ts says: 5 dB with the sun, 3.5 in the middle and 1 at the high point', async () => {
+  expect([0, 3, 6, 7].map((course) => dBAt(course))).toEqual([5, 3.5, 1, 1]);
+  const dB = async (more: Partial<Universe>) => {
+    const { dry, end } = await ours(more);
+    return 20 * Math.log10(through(dry, end, 260, [1, 1])[0]);
+  };
+  const high = await dB({});
+  expect((await dB({ currentTier: 1, levels: {} })) - high).toBeCloseTo(4, 9);
+  expect((await dB({ currentTier: 4, levels: {} })) - high).toBeCloseTo(2.5, 9);
+  // The owner's sliders in the dev panel.
+  Object.assign(LOUDNESS, { t1: 8, t6: -2 });
+  expect((await dB({ currentTier: 1, levels: {} })) - high).toBeCloseTo(7, 9);
+  expect((await dB({})) - high).toBeCloseTo(-3, 9);
 });

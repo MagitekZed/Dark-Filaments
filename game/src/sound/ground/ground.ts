@@ -1,8 +1,9 @@
 // sound/ground/ground.ts — plays the ground: asks the score which tones come, has their sound calculated, and lets all of it
 // begin, follow the game, sink and come back. When it is to do what: sound/play.ts.
 //
-//   the score ── tones ── stage.ts ─┬─ direct ────────┬─ warmth ─ width ─ sinks, comes back ─ the volume of the music
-//                                   └─ echo ─ room ───┘
+//   the score ── tones ── stage.ts ─┬─ direct ────────┬─ loudness ─ warmth ─ width ─┬─ sinks, comes back ─ the volume of the music
+//       │                           └─ echo ─ room ───┘                             │
+//       └─ makes room for a passage ── passage.ts ──────────────────────────────────┘
 //
 //   Beginning  Every time it begins, the score is written anew from there on: the same universe, at another place of its
 //              music. So it never has to wait for what has been planned already, 8 seconds ahead (stage.ts), and it begins
@@ -10,17 +11,26 @@
 //   The game   A purchase that fills the progress line changes what comes from then on, in about half a minute. A tier-up does
 //              so during its move. Whoever is somewhere else altogether (a jump in the dev panel, another universe) hears the
 //              one go and the other come.
-//   Sinking    For the two moves of T6. Nothing more is composed then, and the Worker finds nothing to calculate.
+//   Passages   At a great moment (moments.ts) a passage out of the owner's pieces comes beside the tones. With an arrival it comes into
+//              the music that is there. At the first touch, after a move of T6, and if there is no music yet, it is the first thing of a
+//              new one, and does not wait for the tones. If it cannot be had, all goes on as if there were none.
+//   Sinking    For the two moves of T6. Nothing more is composed then, and the Worker finds nothing to calculate. For the flight to a
+//              black hole only the volume sinks, and comes back with the view: the music goes on underneath, and so does a passage.
+//   Loudness   loudness.ts. Of the tones only: a passage is as loud as the owner's piece.
 //   Clock      Everything hangs on the audio clock. If that stands still (hidden), nothing is asked for, nothing is
 //              calculated, and it goes on where it was.
 //   Failing    Too few tones, no Worker, one that dies, a fault in here: givenUp is called, and whoever hears of it calls
-//              end(). What is ready is still heard.
+//              end(). What is ready is still heard. But a passage needs none of this. As long as one sounds or is about to, nobody is
+//              told, and the tones are tried again: another music would begin over it, or cut it off.
 //
 // It was tried out in experiments/ground (page/sound/engine.js). Tested in src/test/engine/play_ground.test.ts.
 
 import type { EngineState } from '../../engine';
-import { alarm, Slope } from '../music';
+import { alarm, AT_ONCE, Slope } from '../music';
 import { courseOf, musicOf, type Standing } from './course';
+import { dBAt, LOUDNESS } from './loudness';
+import { PASSAGES, type Moment } from './moments';
+import { Passages } from './passage';
 import { compose, friends, levelAt, OWNERS_TASTE, type Score, type Tone } from './score';
 import { AHEAD, ready, type Kit, type Stage, type Voice } from './stage';
 import { bend } from './ways';
@@ -40,12 +50,17 @@ const RUBS = 1.5;
 const TIER_UP = 8;
 /** Seconds after which its first tones are to be heard. */
 const SWELLS = 4;
+/** Seconds that a great moment waits for its passage: the view moves for nine at an arrival. The very first one waits longer, for then
+ *  nothing else is to be heard, and nothing is missing either. */
+const PATIENCE = 8, AT_FIRST = 30;
+/** Seconds after which the tones are tried again if they have failed while a passage needs none. */
+const TRIES_AGAIN = 10;
+/** The share of the way in to a black hole in which it sinks. */
+const ON_THE_WAY = 0.75;
+/** Seconds in which it gets louder or softer, with a purchase hardly, and if the dev panel says so. */
+const LOUDER = 1;
 /** LUFS by the plan. Below this there is nothing by which to judge how loud it is. */
 const QUIET = -42;
-/** dB against what the score asks: the same tone is as loud as on the page where the owner heard it. On the average of many visits it is
- *  about 2 dB below their pieces in T6, 4 in T4 and 7 in T1, for it grows with the course of the game. One visit of a quarter of an hour
- *  easily lies 2 dB higher or lower, by its weather. At the high point there is no room above it: the ceiling in play.ts would work often. */
-const LOUD = 2;
 
 /** One that sounds, or will. Its times are seconds of the audio clock. */
 interface Note {
@@ -73,7 +88,7 @@ function furnish(ctx: BaseAudioContext, out: AudioNode): { into: AudioNode; echo
     node.gain.value = dB;
     return node;
   };
-  const into = gain(power(LOUD + (0.5 - warm) * 4.6 - Math.max(0, room - 0.5) * 7 + Math.max(0, 0.5 - room) * 1.2));
+  const into = gain(power((0.5 - warm) * 4.6 - Math.max(0, room - 0.5) * 7 + Math.max(0, 0.5 - room) * 1.2));
   // Two sides even where nothing sounds, or all of it would come from the left.
   into.channelCount = 2;
   into.channelCountMode = 'explicit';
@@ -96,15 +111,26 @@ export class Ground {
   /** `sounded`: there may still be something to be heard of it. */
   private readonly givenUp: (sounded: boolean) => void;
   private readonly duck: Slope;
+  /** The finished pieces, at the great moments. */
+  readonly passages: Passages;
   private readonly calling = new AbortController();
   private kit: Kit | null = null;
   private stage: Stage | null = null;
+  /** What the tones go through, made once, and the dB it stands at. */
+  private way: { loud: Slope; echo: number } | null = null;
+  private loudness = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private over = false;
 
   private universe: Universe | null = null;
   /** When it is to begin. null: not until somebody says so, or it has begun. */
   private at: number | null = null;
+  /** The moment whose passage it waits for. If it is to begin, then with that. */
+  private with: Moment | null = null;
+  /** That passage was broken off, and its door was at this second of the clock. */
+  private since: number | null = null;
+  /** The view flies to a black hole, or is there. */
+  private under = false;
   /** null: nothing more is composed. Its second 0 is second `zero` of the clock, and it has been told of `course`. */
   private score: Score | null = null;
   private zero = 0;
@@ -124,22 +150,59 @@ export class Ground {
     this.ctx = ctx;
     this.givenUp = givenUp;
     this.duck = new Slope(ctx, 1, out);
+    this.passages = new Passages(ctx, this.duck.node);
   }
 
   /** It begins in so many seconds, or as soon as its first tones are here. If it is sinking, not before it has gone; anything
-   *  else that sounds gives way to it. null: it sinks, and is only got ready. */
-  begin(universe: Universe, after: number | null): void {
+   *  else that sounds gives way to it. null: it sinks, and is only got ready. `moment`: it begins with the passage of that, and `since`:
+   *  which is to go on where it would be if its door had been at this second of the clock. */
+  begin(universe: Universe, after: number | null, moment: Moment | null = null, since: number | null = null): void {
     this.universe = universe;
     if (after === null) this.sink();
     this.at = after === null ? null : this.ctx.currentTime + after;
-    if (this.kit) this.safely(() => this.start());
-    else if (!this.loading) void this.load();
+    this.since = since;
+    this.with = moment;
+    if (moment) this.send(moment, after ?? 0);
+    else this.safely(() => this.start());
+    // The file of the very first passage has the line for itself. For a minute nothing else is needed.
+    if (moment !== 'T1') void this.load();
   }
 
-  /** The game has gone on. */
-  follow(universe: Universe): void {
+  /** The game has gone on. `moment`: a new tier is there, and its passage comes. */
+  follow(universe: Universe, moment: Moment | null = null): void {
     this.safely(() => this.goOn(universe));
+    if (!moment) return;
+    this.with = moment;
+    this.send(moment, 0);
   }
+
+  /** The passage of this moment is sent for, which is not to come before `after` seconds have passed. */
+  private send(moment: Moment, after: number): void {
+    this.passages.ready(moment, after + (moment === 'T1' ? AT_FIRST : PATIENCE), (here) => this.safely(() => {
+      if (this.over || this.with !== moment) return; // A move has come in between, or another universe.
+      if (!here) this.with = null;
+      if (here && this.at === null) this.bring(moment);
+      else this.start();
+      void this.load();
+    }));
+  }
+  /** Into the music that is there. */
+  private bring(moment: Moment): void {
+    const { score, zero } = this, its = PASSAGES[moment], passage = score?.piece(its.piece, this.ctx.currentTime - zero, its);
+    this.with = null;
+    if (!passage) return;
+    this.passages.play(moment, passage, zero);
+    if (this.stage) this.ask(); // Of what the score has handed out already most has to go.
+  }
+
+  /** The view sets out to a black hole, and it sinks on the way in those seconds. Or the view goes back, and it comes back with it.
+   *  Meanwhile its music does not rest, so that there is something to come back. */
+  dip(under: boolean, seconds: number): void {
+    if (under === this.under) return;
+    this.under = under;
+    if (this.upFrom < Infinity) this.duck.to(under ? 0 : 1, under ? ON_THE_WAY * seconds : seconds); // Or else it has sunk for a move, and comes from there.
+  }
+
   private goOn(universe: Universe): void {
     const was = this.universe, tiers = universe.currentTier - (was?.currentTier ?? 0);
     this.universe = universe;
@@ -151,26 +214,31 @@ export class Ground {
     this.score.course(course, Math.max(0, this.ctx.currentTime - this.zero), tiers ? TIER_UP : undefined);
   }
 
-  /** Something is to be heard now. If nothing is, a tone is struck, and it begins under it. */
+  /** Something is to be heard now. If nothing is, a tone is struck, and it begins under it. A passage that was only to come in a while
+   *  comes now instead. */
   beHeard(): void {
-    if (this.kit && !this.silent) return;
+    if (this.passages.sounds || (this.kit && !this.silent)) return;
+    this.with = this.passages.takeBack() ?? this.with;
     this.at = this.ctx.currentTime;
-    if (this.kit) this.safely(() => this.start(true));
+    this.safely(() => this.start(true));
   }
 
-  /** For good: it goes in so many seconds, and nothing is kept or fetched any more. Sooner if less lies ready, which is about
-   *  three seconds if its Worker was missed only after a while. */
+  /** For good: it goes in so many seconds, and nothing is kept or fetched any more. Sooner if less lies ready of its tones, which is
+   *  about three seconds if its Worker was missed only after a while. Of a passage all lies ready. */
   end(seconds: number): void {
     if (this.over) return;
     this.over = true;
     this.calling.abort();
+    this.notAgain?.();
     clearInterval(this.timer);
-    const { ctx, kit, duck } = this, letGo = () => {
+    const { ctx, kit, duck, passages } = this, letGo = () => {
       kit?.end();
+      passages.off();
       duck.node.disconnect();
     };
-    if (!kit || ctx.state !== 'running') return letGo(); // A clock that stands still would never ring.
-    const goes = Math.min(seconds, this.stage?.ready ?? 0);
+    if (!passages.isHeard) passages.off(); // One that was only to come does not any more.
+    const goes = passages.isHeard ? seconds : Math.min(seconds, this.stage?.ready ?? 0);
+    if (!goes || ctx.state !== 'running') return letGo(); // A clock that stands still would never ring.
     duck.to(0, goes);
     alarm(ctx, ctx.currentTime + goes + 0.05, letGo);
   }
@@ -180,37 +248,47 @@ export class Ground {
     return !!this.kit;
   }
 
-  /** Nothing is to be heard of it, now and in the next second. */
+  /** Nothing is to be heard of its tones, now and in the next second. */
   get silent(): boolean {
     const t = this.ctx.currentTime;
     return !this.score || [0, 0.5, 1].every((later) => this.loudAt(t + later) < QUIET);
   }
 
   /** For the dev panel. `course`: where it stands (course.ts). `breaks`: how often its sound has come too late. */
-  says(): { doing: 'comes' | 'sounds' | 'silent' | 'sinks' | 'waits'; course: number; breaks: number } {
-    const { ctx: { currentTime: t }, score, universe, goneAt } = this;
+  says(): { doing: 'comes' | 'sounds' | 'silent' | 'sinks' | 'waits'; course: number; breaks: number; passage: ReturnType<Passages['says']> } {
+    const { ctx: { currentTime: t }, kit, score, universe, goneAt, passages } = this;
     return {
-      doing: !this.kit ? 'comes' : !score ? (t < goneAt ? 'sinks' : 'waits') : !this.silent ? 'sounds' : t < this.began + SWELLS ? 'comes' : 'silent',
+      doing: this.under ? 'waits' : !score ? (!kit ? 'comes' : t < goneAt ? 'sinks' : 'waits') : passages.isHeard || !this.silent ? 'sounds' : !kit || passages.now || t < this.began + SWELLS ? 'comes' : 'silent',
       course: score ? score.look(Math.max(0, t - this.zero)).course : universe ? courseOf(universe) : 0,
-      breaks: this.stage?.breaks ?? 0,
+      breaks: this.brokenBefore + (this.stage?.breaks ?? 0), passage: passages.says(),
     };
   }
 
   // ─── What it is made of ───
 
   private loading = false;
+  /** Calls off that its tones are tried again in a while. */
+  private notAgain: (() => void) | null = null;
+  private brokenBefore = 0;
+  /** Its tones are fetched, unless they are here or on their way. */
   private async load(): Promise<void> {
+    if (this.over || this.kit || this.loading) return;
     const { ctx, calling } = this;
+    this.notAgain?.();
     this.loading = true;
     try {
-      const kit = await ready(ctx, { signal: calling.signal, broken: () => this.fail() });
+      const kit: Kit = await ready(ctx, { signal: calling.signal, broken: () => { if (this.kit === kit) this.fail(); } });
       if (this.over) return kit.end();
-      const { into, echo } = furnish(ctx, this.duck.node);
+      if (!this.way) {
+        const { into, echo } = furnish(ctx, this.duck.node);
+        this.loudness = dBAt(courseOf(this.universe!));
+        this.way = { loud: new Slope(ctx, power(this.loudness), into), echo };
+      }
       this.kit = kit;
-      this.stage = kit.makeRoom(ctx, into);
-      this.stage.echo.gain.value = echo;
+      this.stage = kit.makeRoom(ctx, this.way.loud.node);
+      this.stage.echo.gain.value = this.way.echo;
       this.timer = setInterval(() => this.safely(() => this.look()), LOOKS_EVERY);
-      this.start();
+      this.start(); // If a passage has begun without them, look() hands the tones on.
     } catch (e) {
       this.fail(e);
     } finally {
@@ -220,7 +298,19 @@ export class Ground {
   private fail(why?: unknown): void {
     if (this.over) return;
     if (import.meta.env.DEV && why) console.error('[ground]', why);
-    this.givenUp(!!this.kit);
+    const { ctx, kit, stage, passages: { now } } = this;
+    if (!this.with && !now) return this.givenUp(!!kit);
+    if (kit) {
+      // What lies ready is still heard.
+      alarm(ctx, ctx.currentTime + stage!.ready + 0.05, () => kit.end());
+      this.brokenBefore += stage!.breaks;
+      clearInterval(this.timer);
+      this.notes.clear();
+      this.going.clear();
+      this.kit = this.stage = null;
+    }
+    this.notAgain?.();
+    this.notAgain = alarm(ctx, Math.min(ctx.currentTime + TRIES_AGAIN, (now?.ends ?? Infinity) + 0.1), () => void this.load());
   }
   private safely(what: () => void): void {
     try {
@@ -236,22 +326,27 @@ export class Ground {
   private loudAt(t: number): number {
     let sum = 1e-9;
     for (const note of [...this.notes.values(), ...this.going]) if (note.tone.layer !== 'air') sum += 10 ** (note.tone.db / 10) * shareOf(note, t) ** 2;
-    return LOUD + 10 * Math.log10(sum);
+    return this.loudness + 10 * Math.log10(sum);
   }
 
+  /** If it is to begin, and all is here that it begins with: its tones, or a passage, and then they may come later. */
   private start(struck = false): void {
-    const { ctx, stage, at, universe } = this;
-    if (at === null) return;
-    const now = ctx.currentTime, from = Math.max(at, this.goneAt, now + stage!.delay), { seed, visit } = musicOf(universe!);
-    const course = (this.course = courseOf(universe!)), score = compose(seed, course, { visit });
-    score.jump(course, 0, 1);
-    const { tones } = score.until(AHEAD), first = Math.min(...tones.map((e) => e.at));
+    const { ctx, stage, at, universe, passages, since, with: moment } = this;
+    if (at === null || (moment ? passages.here !== moment : !stage)) return;
+    const now = ctx.currentTime, from = Math.max(at, this.goneAt, now + (stage?.delay ?? AT_ONCE)), { seed, visit } = musicOf(universe!);
+    const course = (this.course = courseOf(universe!)), score = compose(seed, course, { visit, swells: LOUDNESS.swells });
+    const passage = moment && score.piece(PASSAGES[moment].piece, 0, { ...PASSAGES[moment], lead: 0 });
+    if (!passage) score.jump(course, 0, 1);
+    const tones = passage ? [] : score.until(AHEAD).tones, first = passage ? 0 : Math.min(...tones.map((e) => e.at));
     this.leave(now, (old) => (tones.some((e) => e.at < first + GIVES_WAY && e.midi !== old.midi && !friends(e.midi, old.midi)) ? RUBS : GIVES_WAY));
-    if (from < this.upFrom) this.duck.to(1, 0, undefined, (this.upFrom = from));
-    this.at = null;
+    if (from < this.upFrom) this.duck.to(this.under ? 0 : 1, 0, undefined, (this.upFrom = from));
+    this.at = this.with = this.since = null;
     this.score = score;
-    this.zero = from - first; // The first tone is there at once.
+    this.zero = (passage && since) ?? from - first; // The first tone is there at once.
     this.began = from;
+    if (passage) passages.play(moment, passage, this.zero);
+    else passages.fadeOut(GIVES_WAY);
+    if (!stage) return;
     this.play(tones);
     if (struck) this.strike(tones, from);
     this.ask();
@@ -270,6 +365,7 @@ export class Ground {
     for (const note of this.going) this.fade(note, at, inSeconds(note.tone));
   }
   private sink(): void {
+    this.passages.fadeOut(SINKS);
     if (!this.score) return;
     this.goneAt = this.ctx.currentTime + SINKS;
     this.upFrom = Infinity;
@@ -278,12 +374,16 @@ export class Ground {
   }
 
   private look(): void {
+    const loudness = dBAt(this.course);
+    if (loudness !== this.loudness) this.way!.loud.to(power((this.loudness = loudness)), LOUDER);
+    this.score?.swell(LOUDNESS.swells);
     if (this.ctx.currentTime !== this.asked) this.ask(); // Or else the clock stands still.
   }
   /** Twice a second or more. */
   private ask(): void {
     const { ctx, score, zero, notes, going } = this, t = (this.asked = ctx.currentTime);
     if (score) {
+      if (this.under) score.goOn();
       const { tones, releases } = score.until(t - zero + AHEAD);
       this.play(tones);
       for (const { id, at, seconds } of releases) {

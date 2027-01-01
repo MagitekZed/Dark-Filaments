@@ -9,8 +9,11 @@ import { defineConfig, devices } from '@playwright/test'
 // any dev tooling (TIME_SKIP / tier-skip), which do not exist in the prod build.
 //
 // Port: vite preview defaults to 4173; we pin it explicitly so the webServer URL
-// and the baseURL agree. reuseExistingServer locally (fast iteration); CI always
-// boots a fresh preview server.
+// and the baseURL agree. Windows sometimes reserves it for itself: then PLAYWRIGHT_PORT,
+// an environment variable, names another one. reuseExistingServer locally (fast
+// iteration); CI always boots a fresh preview server.
+const port = Number(process.env.PLAYWRIGHT_PORT) || 4173, site = `http://localhost:${port}`
+
 export default defineConfig({
   testDir: './src/test/ui',
   fullyParallel: true,
@@ -22,7 +25,7 @@ export default defineConfig({
   timeout: 90_000,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: site,
     trace: 'on-first-retry',
   },
   projects: [
@@ -35,10 +38,10 @@ export default defineConfig({
   webServer: {
     // Serve the built artifact (dist/) — the production bundle, not dev mode.
     // CI runs `npm run build` immediately before `playwright test`, so dist/ is
-    // fresh. `--port 4173` matches baseURL; `--strictPort` fails fast if the
+    // fresh. `--port` matches baseURL; `--strictPort` fails fast if the
     // port is taken rather than silently picking another.
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npm run preview -- --port ${port} --strictPort`,
+    url: site,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

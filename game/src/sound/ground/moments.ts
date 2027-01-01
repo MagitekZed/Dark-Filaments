@@ -2,12 +2,12 @@
 // how one tells that a moment has come, and which passage is wanted soon. PURE.
 //
 //   The first touch   Of a universe, not of a visit: nothing has been gathered yet. It is the first thing one hears.
-//   An arrival        The tier has gone up by one before our eyes. The passage begins with the camera move.
+//   An arrival        A tier-up before our eyes. The passage begins with the camera move. A jump of the dev panel over several tiers is none.
 //   Two moves of T6   Once one has come to its end. Until then there are only the rubbed glasses (sound/cues.ts).
 //
 // Nothing of it is kept. Whoever closes the game during a passage has missed it: the next visit finds a universe that has gathered
-// something, a tier that does not change, and no move, unless that begins again because its line could not be read (scene/moves/owed.ts).
-// Then its passage comes again, too.
+// something, no tier-up, and no move, unless that begins again because its line could not be read (scene/moves/owed.ts). Then its
+// passage comes again, too, and if that move was only watched, with the first touch after it (play.ts).
 //
 // How a passage is played: passage.ts. What the ground does meanwhile: piece() in score.ts. Unit-tested in
 // src/test/engine/ground_moments.test.ts.
@@ -34,7 +34,7 @@ const ARRIVALS: Readonly<Record<number, Moment>> = { 2: 'T2', 3: 'T3', 4: 'T4', 
 const AFTER: Readonly<Record<MoveName, Moment>> = { arrival: 'T6', crossing: 'Andromeda' };
 
 /** What is needed of a universe. */
-export type Seen = Pick<EngineSnapshot, 'sessionStart' | 'currentTier' | 'mass' | 'levels' | 'affordable' | 'consolidationReady'>;
+export type Seen = Pick<EngineSnapshot, 'sessionStart' | 'currentTier' | 'mass' | 'levels' | 'affordable' | 'consolidationReady' | 'recentTierUp'>;
 
 /** Nobody has touched it yet: it has just opened on the title, or its first tap is this one. */
 const isNew = ({ currentTier, mass, levels }: Seen): boolean => currentTier === 1 && mass === 0 && !Object.values(levels).some(Boolean);
@@ -43,15 +43,19 @@ const isNew = ({ currentTier, mass, levels }: Seen): boolean => currentTier === 
  *  the dev panel only shows. */
 export function momentOf(before: Seen | null, now: Seen): Moment | null {
   if (!before) return isNew(now) ? 'T1' : null;
-  return now.sessionStart === before.sessionStart && now.currentTier === before.currentTier + 1 ? (ARRIVALS[now.currentTier] ?? null) : null;
+  // The tier-up rides on one snapshot, the one the camera move hangs on, too (scene/layerState.ts).
+  return now.recentTierUp && now.sessionStart === before.sessionStart && now.currentTier === before.currentTier + 1 ? (ARRIVALS[now.currentTier] ?? null) : null;
 }
 /** The moment that comes with the end of a move. `cut`: it was broken off, and may begin again. */
 export const momentAfter = (move: MoveName, cut: boolean): Moment | null => (cut ? null : AFTER[move]);
 
 /** The passage that may be needed within seconds, so that it is fetched now: the button or the card of its moment is within reach, or its
- *  move is under way. Not that of the first touch: before that nothing is fetched, and with it the passage is asked for at once. */
-export function wantedSoon(now: Seen, move: MoveName | null): Moment | null {
+ *  move is under way. Not that of the first touch: before that nothing is fetched, and with it the passage is asked for at once. `ahead`: the
+ *  one that was wanted until now. The two of T6 are kept: the button has gone and Andromeda cannot be afforded any more a moment before
+ *  their moves begin. */
+export function wantedSoon(now: Seen, move: MoveName | null, ahead: Moment | null): Moment | null {
   if (move) return AFTER[move];
   if (now.consolidationReady) return now.currentTier === 5 ? 'T6' : (ARRIVALS[now.currentTier + 1] ?? null);
-  return !now.levels.Andromeda && now.affordable.includes('Andromeda') ? 'Andromeda' : null;
+  if (!now.levels.Andromeda && now.affordable.includes('Andromeda')) return 'Andromeda';
+  return now.currentTier === 6 && (ahead === 'T6' || ahead === 'Andromeda') ? ahead : null;
 }

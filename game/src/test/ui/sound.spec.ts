@@ -1,7 +1,7 @@
 // src/test/ui/sound.spec.ts — the sound, against the built game: nothing before the first tap, then the ground, the music
-// that composes itself; the finished pieces if that cannot be had, or if the dev panel has said so; the tones of a move, the
-// two sliders in Settings, and silence while the page is hidden. What the music does over minutes: engine/play_ground.test.ts
-// and engine/music.test.ts.
+// that composes itself; a passage out of the finished pieces at a great moment; the pieces if the ground cannot be had, or if the
+// dev panel has said so; the tones of a move, the two sliders in Settings, and silence while the page is hidden. What the music does
+// over minutes: engine/play_ground.test.ts, engine/play_moments.test.ts and engine/music.test.ts.
 //
 // The game says nothing about its sound. So the test looks at what is fetched, and stands in front of AudioContext: it
 // keeps every context the game makes and does not close, and measures what reaches the loudspeaker.
@@ -15,29 +15,40 @@ import { inT6, MUCH6 } from '../engine/t6Arrivals';
 test.use({ viewport: { width: 360, height: 560 }, launchOptions: { args: ['--mute-audio'] } });
 
 interface Heard {
-  contexts: Array<{ ctx: AudioContext; ear: AnalyserNode; tones: number }>;
+  /** `long`: of each long file that was started, a passage or a piece, how many seconds it has. The ground plays half a second at a time. */
+  contexts: Array<{ ctx: AudioContext; ear: AnalyserNode; tones: number; long: number[] }>;
 }
 const heard = 'heard' as unknown as keyof typeof globalThis;
 
-/** The game in this tier, and the names of the sound files it fetches: weightless-... is a piece, all others are tones of the
- *  ground. `due`: lines nobody has read yet. `pieces`: the dev panel has chosen the finished pieces, on another day. */
-async function open(page: Page, tier: number, { due = [], pieces = false }: { due?: DueLine[]; pieces?: boolean } = {}): Promise<string[]> {
-  const fetched: string[] = [], save = { ...serializeState(inT6(MUCH6, tier)), savedAt: Date.now(), narrator: { due } };
+/** The game in this tier, and the names of the sound files it fetches: weightless-... is a piece, T1 to T6 and Andromeda are passages, all
+ *  others are tones of the ground. Tier 0: a new universe, on the title. `due`: lines nobody has read yet. `pieces`: the dev panel has
+ *  chosen the finished pieces, on another day. `full`: its progress line is. */
+async function open(page: Page, tier: number, { due = [], pieces = false, full = false }: { due?: DueLine[]; pieces?: boolean; full?: boolean } = {}): Promise<string[]> {
+  const fetched: string[] = [], game = inT6(MUCH6, tier || 1), save = { ...serializeState({ ...game, consolidation: full ? game.consolidationThreshold : 0 }), savedAt: Date.now(), narrator: { due } };
   page.on('request', (r) => {
     if (r.url().includes('.mp3')) fetched.push(/([^/]+?)-[\w-]{8}\.mp3/.exec(r.url())![1]);
   });
   await page.addInitScript(([key, value, kind]) => {
-    if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+    if (value && !localStorage.getItem(key)) localStorage.setItem(key, value);
     if (kind && !localStorage.getItem('dark-filaments:sound')) localStorage.setItem('dark-filaments:sound', kind);
     const contexts: Heard['contexts'] = [], Real = window.AudioContext, connect = AudioNode.prototype.connect;
     Object.assign(window, { heard: { contexts } });
     window.AudioContext = class extends Real {
       constructor(options?: AudioContextOptions) {
         super(options);
-        const one = { ctx: this as AudioContext, ear: this.createAnalyser(), tones: 0 };
+        const one = { ctx: this as AudioContext, ear: this.createAnalyser(), tones: 0, long: [] as number[] };
         contexts.push(one);
         const oscillator = this.createOscillator.bind(this);
         this.createOscillator = () => (one.tones++, oscillator());
+        const source = this.createBufferSource.bind(this);
+        this.createBufferSource = () => {
+          const made = source(), start = made.start.bind(made);
+          made.start = (...when) => {
+            if (made.buffer!.duration > 30) one.long.push(Math.round(made.buffer!.duration));
+            start(...when);
+          };
+          return made;
+        };
         const close = this.close.bind(this);
         this.close = () => (contexts.splice(contexts.indexOf(one), 1), close());
       }
@@ -47,14 +58,15 @@ async function open(page: Page, tier: number, { due = [], pieces = false }: { du
       if (own) connect.call(this, own.ear);
       return connect.call(this, to, ...rest);
     } as typeof connect;
-  }, ['dark-filaments:save:v1', JSON.stringify(save), pieces ? JSON.stringify({ musicKind: 'pieces' }) : ''] as const);
+  }, ['dark-filaments:save:v1', tier ? JSON.stringify(save) : '', pieces ? JSON.stringify({ musicKind: 'pieces' }) : ''] as const);
   await page.goto('/');
-  await expect(page.locator('.dfui-mass-text')).toBeVisible({ timeout: 15_000 });
+  if (tier) await expect(page.locator('.dfui-mass-text')).toBeVisible({ timeout: 15_000 });
   return fetched;
 }
 
 const contexts = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts.map(({ ctx }) => ctx.state), heard);
 const tones = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts[0].tones, heard);
+const long = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts[0]?.long ?? [], heard);
 const clock = (page: Page) => page.evaluate((key) => (window[key] as unknown as Heard).contexts[0].ctx.currentTime, heard);
 /** How loud it is now, from 0 to 1. */
 const loud = (page: Page) =>
@@ -79,6 +91,7 @@ const show = (page: Page, state: 'hidden' | 'visible') =>
 /** The Worker that calculates the ground. The engine has another. */
 const composers = (page: Page) => page.workers().filter((worker) => /\/worker-/.test(worker.url())).length;
 const isPiece = (name: string) => name.startsWith('weightless-');
+const isPassage = (name: string) => /^(T\d|Andromeda)$/.test(name);
 
 test('nothing before the first tap; then the ground, which stands still while the page is hidden', async ({ page }) => {
   const played = page.waitForRequest(/play-.*\.js/);
@@ -115,6 +128,35 @@ test('nothing before the first tap; then the ground, which stands still while th
   await slider(page, 'Music').press('End');
   await expect.poll(() => composers(page)).toBe(1);
   await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.005);
+});
+
+test('the first touch of a universe begins with its passage, and the tones of the ground come after that file', async ({ page }) => {
+  const played = page.waitForRequest(/play-.*\.js/), fetched = await open(page, 0);
+  await played;
+  const begin = page.getByRole('button', { name: 'Begin', exact: true });
+  await expect(begin).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+  expect(fetched).toEqual([]);
+  await begin.click();
+  await expect.poll(() => fetched.length, { timeout: 20_000 }).toBeGreaterThan(8);
+  expect(fetched[0]).toBe('T1');
+  expect(fetched.filter(isPassage)).toHaveLength(1);
+  expect(await long(page)).toEqual([78]);
+  await expect.poll(() => loud(page), { timeout: 20_000 }).toBeGreaterThan(0.01);
+});
+
+test('the passage of an arrival is fetched when Consolidate is within reach, and comes with the move', async ({ page }) => {
+  const fetched = await open(page, 2, { full: true });
+  await page.mouse.click(180, 300);
+  await expect.poll(() => fetched.filter(isPassage), { timeout: 20_000 }).toEqual(['T3']);
+  const consolidate = page.getByRole('button', { name: 'Consolidate', exact: true });
+  await expect(consolidate).toBeVisible({ timeout: 20_000 });
+  expect(await long(page)).toEqual([]);
+  await consolidate.click();
+  await expect.poll(() => long(page), { timeout: 15_000 }).toEqual([80]);
+  await expect.poll(() => loud(page), { timeout: 15_000 }).toBeGreaterThan(0.05);
+  expect(fetched.filter(isPassage)).toEqual(['T3']);
+  expect(fetched.filter(isPiece)).toEqual([]);
 });
 
 test('if the tones of the ground do not come, a piece plays', async ({ page }) => {

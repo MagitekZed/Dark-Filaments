@@ -1,9 +1,10 @@
 // The ground in the game (sound/ground/score.ts) is tone for tone the one the owner heard and chose on the listening page
 // (experiments/ground/page/sound/score.js). Both get the same seed, course, visit, taste and calls, and are asked at the same times.
 //
-// Two things differ, and are wanted:
+// Three things differ, and are wanted:
 //   Weather   On the page every jump sets it back to the same point, so that places can be compared. In the game each visit has its own.
 //             `sameWeather` is the page's way.
+//   Swells    On the page that weather makes a tone up to 3.4 dB louder or softer, in the game 1.4 (loudness.ts). Here both have the page's.
 //   Passages  How one out of the owner's finished pieces comes and goes (piece()). On the page it grew out of the ground for half a minute,
 //             in the middle of the music. In the game it comes at the great moments: at once, with an arrival or as the first thing of
 //             all, one can give way to the next, and the ground rubs against none of its chords. So nothing here plays a piece, and of
@@ -52,7 +53,7 @@ function played(score: Both, { course, jumps = true, calls = [], seconds = 900 }
 }
 function same(it: Case): Tone[] {
   const { seed, course, visit, lost, taste = OWNERS_TASTE } = it;
-  const ours = played(compose(seed, course, { visit, lost, taste, sameWeather: true }), it), theirs = played(page.compose(seed, course, { visit, lost, taste }), it);
+  const ours = played(compose(seed, course, { visit, lost, taste, sameWeather: true, swells: 3.4 }), it), theirs = played(page.compose(seed, course, { visit, lost, taste }), it);
   expect(ours.heard).toEqual(theirs.heard);
   expect(ours.said).toEqual(theirs.said);
   return ours.heard.flatMap(({ tones }) => tones);

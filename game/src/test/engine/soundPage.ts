@@ -4,18 +4,21 @@
 
 import { vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
+import type { Moment } from '../../sound/ground/moments';
+import { BEGINS } from '../../sound/ground/passage';
 import { levelAt, type Tone } from '../../sound/ground/score';
+import type { Piece } from '../../sound/music';
 import type { MusicKind } from '../../store/audioSlice';
 import { Clock, Gain, type Node } from './audioClock';
 
 /** What the page calls. The file itself is built for a browser, and the types here have none. */
 interface Play {
   getReady(): void;
-  tapped(): void;
+  tapped(then?: EngineSnapshot | null): void;
   letMusicBeHeard(): void;
   goSilent(seconds: number): void;
   soundAgain(seconds: number): void;
-  says(): { kind: MusicKind; without: boolean; doing: string; course: number | null; breaks: number; counted: boolean };
+  says(): { kind: MusicKind; without: boolean; doing: string; course: number | null; passage: { moment: Moment; doing: string } | null; breaks: number; counted: boolean };
 }
 const PLAY = '../../sound/play';
 
@@ -51,9 +54,16 @@ export const page = {
   play: null as unknown as Play,
   game: null as unknown as typeof import('../../store'),
   moves: null as unknown as typeof import('../../scene/moves/moveState'),
+  flight: null as unknown as typeof import('../../scene/flight/flightState'),
   online: true,
   /** The pieces that were fetched. */
   fetched: 0,
+  /** What the net did for the passages, in turn: 'T3' when one was asked for, 'not T3' when it was called off. */
+  passages: [] as string[],
+  /** And decoded. */
+  decoded: [] as string[],
+  /** Whether the next one comes: when this is done, or not at all. */
+  passageComes: async (_moment: Moment): Promise<void> => {},
 };
 
 let shown: { visibilityState: string; changed: () => void };
@@ -61,6 +71,12 @@ export function show(visibilityState: 'hidden' | 'visible'): void {
   shown.visibilityState = visibilityState;
   shown.changed();
 }
+/** A universe that has gathered something, at the beginning of this tier. */
+export const universe = (currentTier: number, more: Partial<EngineSnapshot> = {}): Partial<EngineSnapshot> =>
+  ({ currentTier, consolidation: 0, consolidationThreshold: 1, consolidationReady: false, levels: {}, affordable: [], mass: 5, recentTierUp: null, sessionStart: 1_790_000_000_000, tickCount: 7200, ...more });
+/** The engine speaks. */
+export const now = (snapshot: Partial<EngineSnapshot>) => page.game.storeApi.setState({ snapshot: snapshot as EngineSnapshot });
+
 /** So many seconds pass, for the page and for its context. */
 export async function pass(seconds: number): Promise<void> {
   for (let left = seconds; left > 1e-6; left -= 0.05) {
@@ -72,7 +88,7 @@ export async function pass(seconds: number): Promise<void> {
 /** The page opens anew, in this universe. Nobody has tapped yet. */
 export async function openPage(musicKind: MusicKind, snapshot: Partial<EngineSnapshot>): Promise<void> {
   vi.useFakeTimers();
-  Object.assign(page, { made: [], ctx: null, online: true, fetched: 0 });
+  Object.assign(page, { made: [], ctx: null, online: true, fetched: 0, passages: [], decoded: [], passageComes: async () => {} });
   Object.assign(ground, { kits: [], wanted: 0, comes: async () => {} });
   shown = { visibilityState: 'visible', changed: () => {} };
   vi.stubGlobal('document', Object.assign(shown, { addEventListener: (_: string, changed: () => void) => (shown.changed = changed) }));
@@ -82,8 +98,24 @@ export async function openPage(musicKind: MusicKind, snapshot: Partial<EngineSna
     page.made.push((page.ctx = new Context(options?.sampleRate)));
     return page.ctx;
   });
-  vi.stubGlobal('OfflineAudioContext', class { decodeAudioData = async (piece: string) => ({ piece }); });
-  vi.stubGlobal('fetch', async (url: string) => {
+  vi.stubGlobal('OfflineAudioContext', class {
+    decodeAudioData = async (piece: string) => {
+      if (piece in BEGINS) page.decoded.push(piece);
+      return { piece };
+    };
+  });
+  vi.stubGlobal('fetch', async (url: string, { signal }: { signal?: AbortSignal } = {}) => {
+    const moment = /passages\/(\w+)\.mp3/.exec(url)?.[1] as Moment | undefined;
+    if (moment) {
+      page.passages.push(moment);
+      const calledOff = new Promise((_, no) => signal?.addEventListener('abort', () => {
+        page.passages.push(`not ${moment}`);
+        no(new Error('called off'));
+      }));
+      await Promise.race([page.passageComes(moment), calledOff]);
+      if (!page.online) throw new Error('offline');
+      return { ok: true, arrayBuffer: async () => moment };
+    }
     page.fetched++;
     if (!page.online) throw new Error('offline');
     return { ok: true, arrayBuffer: async () => (url.includes('minor') ? 'minor' : 'space') };
@@ -92,6 +124,7 @@ export async function openPage(musicKind: MusicKind, snapshot: Partial<EngineSna
   vi.clearAllMocks();
   page.game = await import('../../store');
   page.moves = await import('../../scene/moves/moveState');
+  page.flight = await import('../../scene/flight/flightState');
   page.play = (await import(/* @vite-ignore */ PLAY)) as Play;
   page.game.storeApi.setState({ musicKind, snapshot: snapshot as EngineSnapshot });
   page.play.getReady();
@@ -107,6 +140,13 @@ export function throughTo(node: Node | null): number {
   for (; node && node !== page.ctx.destination; node = node.into) if (node instanceof Gain) left *= node.gain.value;
   return node && page.ctx.state === 'running' ? left : 0;
 }
+
+/** The passages and the pieces that one hears now: how loud at the loudspeaker, and at which second of the piece. */
+export function files(): Array<{ piece: Piece | Moment; loud: number; second: number }> {
+  return page.ctx.files().map(({ source, piece, second }) => ({ piece, loud: throughTo(source.into), second: second + (piece in BEGINS ? BEGINS[piece as Moment] : 0) })).filter(({ loud }) => loud > 1e-3);
+}
+/** So many passages and pieces are kept in memory as sound, by those who play. */
+export const kept = (): number => page.ctx.sources.filter((source) => source.buffer).length;
 
 // ─── The calculation of the ground ───
 

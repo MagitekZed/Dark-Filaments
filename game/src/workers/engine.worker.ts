@@ -43,6 +43,7 @@ import {
   lastOpenTier,
   playToTier,
   finishTier,
+  playUpTo,
   deriveSnapshot,
   prepareReInit,
   mergeParams,
@@ -275,6 +276,13 @@ function handleAction(action: Action): void {
     }
     case 'FINISH_TIER': {
       const state = finishTier(rt.state);
+      if (state) adopt(state);
+      postSnapshot();
+      post({ type: 'JUMPED', skip: null });
+      break;
+    }
+    case 'PLAY_UP_TO': {
+      const state = playUpTo(rt.state, action.tier, action.card);
       if (state) adopt(state);
       postSnapshot();
       post({ type: 'JUMPED', skip: null });

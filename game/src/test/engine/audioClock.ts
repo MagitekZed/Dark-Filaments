@@ -2,6 +2,7 @@
 // it is at any time, as the browser's own would. For music.test.ts, and by way of soundPage.ts for whoever tests play.ts.
 
 import { expect } from 'vitest';
+import type { Moment } from '../../sound/ground/moments';
 import type { Piece } from '../../sound/music';
 
 /** Seconds of a piece. */
@@ -35,12 +36,15 @@ export class Gain extends Node {
 }
 class Source extends Node {
   readonly offset: Param;
-  buffer: { piece: Piece } | null = null;
+  /** `piece`: a whole one, or a passage by the name of its moment. */
+  buffer: { piece: Piece | Moment } | null = null;
   onended: (() => void) | null = null;
   begins = Infinity;
   ends = Infinity;
+  /** Of the file, when it begins. */
+  second = 0;
   constructor(ctx: Clock) { super(); this.offset = new Param(ctx); }
-  start(at = 0) { this.begins = at; if (this.buffer) this.ends = Math.min(this.ends, at + LONG); }
+  start(at = 0, second = 0) { this.begins = at; this.second = second; if (this.buffer) this.ends = Math.min(this.ends, at + LONG); }
   stop(at = 0) { this.ends = Math.min(this.ends, at); }
 }
 
@@ -75,10 +79,15 @@ export class Clock {
     }
     this.currentTime = until;
   }
+  /** The pieces and passages that sound now, and at which second of its file each is. */
+  files(): Array<{ source: Source; piece: Piece | Moment; second: number }> {
+    return this.sources.filter((s) => s.buffer && s.into?.into && s.begins <= this.currentTime && this.currentTime < s.ends)
+      .map((source) => ({ source, piece: source.buffer!.piece, second: source.second + this.currentTime - source.begins }));
+  }
   /** What is heard now: which piece, how loud, and at which second of it. */
-  heard(): { piece: Piece; loud: number; second: number } | null {
-    const all = this.sources.filter((s) => s.buffer && s.into?.into && s.begins <= this.currentTime && this.currentTime < s.ends);
+  heard(): { piece: Piece | Moment; loud: number; second: number } | null {
+    const all = this.files();
     expect(all.length).toBeLessThan(2);
-    return all[0] ? { piece: all[0].buffer!.piece, loud: (all[0].into as Gain).gain.value, second: this.currentTime - all[0].begins } : null;
+    return all[0] ? { piece: all[0].piece, loud: (all[0].source.into as Gain).gain.value, second: all[0].second } : null;
   }
 }

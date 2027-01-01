@@ -174,6 +174,7 @@ export type Action =
   | { type: 'TIER_UP' }
   | { type: 'SKIP_TO_TIER'; tier: number }
   | { type: 'FINISH_TIER' }
+  | { type: 'PLAY_UP_TO'; tier: number; card?: string }
   | { type: 'TIME_SKIP'; seconds: number; profileParams: ProfileParams }
   | { type: 'PAUSE'; paused: boolean }
   | { type: 'REQUEST_SAVE' }

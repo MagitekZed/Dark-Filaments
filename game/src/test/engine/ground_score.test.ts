@@ -126,6 +126,22 @@ describe('a visit', () => {
     // For comparing places by ear all begin alike.
     expect(new Set([1, 2, 3].map((n) => at(n, true).toFixed(9))).size).toBe(1);
   });
+  it('swells by 1.4 dB up and down, or by as much as is asked for from then on, and is the same music', () => {
+    const tones = (swells: number | undefined, then?: number) => {
+      const score = compose('a universe', 4, { visit: 2, swells });
+      score.jump(4, 0, 1);
+      const first = score.until(600).tones;
+      if (then !== undefined) score.swell(then);
+      return { weather: score.inside().weather, all: [...first, ...score.until(3000).tones] };
+    };
+    const without = tones(0).all, { all, weather } = tones(undefined), turned = tones(undefined, 3).all;
+    expect(Math.max(...all.map((e) => Math.abs(weather(e.at))))).toBeGreaterThan(0.8);
+    all.forEach((e, i) => {
+      expect({ ...e, db: 0 }).toEqual({ ...without[i], db: 0 });
+      expect(e.db - without[i].db).toBeCloseTo(1.4 * weather(e.at), 9);
+      expect(turned[i].db - without[i].db).toBeCloseTo((e.at < 600 ? 1.4 : 3) * weather(e.at), 9);
+    });
+  });
   it('has the taste of the owner if nothing else is said', () => {
     const music = (options: Parameters<typeof compose>[2]) => compose('a universe', 6, options).until(300).tones;
     expect(music({})).toEqual(music({ taste: OWNERS_TASTE }));

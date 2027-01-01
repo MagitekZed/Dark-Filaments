@@ -1,4 +1,4 @@
-// sound/cues.ts — what sounds at which second of the two moves of T6. PURE: a list, and what of it is due.
+// sound/cues.ts — what sounds at which second of the two moves of T6, and before the black hole in T5. PURE: a list, and what of it is due.
 //
 // The music has faded out by second 6 of a move and comes back after it. In between there are only rubbed glasses: each
 // swells slowly and dies away long, there are few of them, and there is air between them. What is seen when:
@@ -75,6 +75,9 @@ const CROSSING_STILL: readonly Cue[] = [
   cue(1, 'C4', 1.2, 1.8, 2.8, 0.1),
   cue(2.2, 'Eb5', 1.1, 2.2, 2.8, -0.2),
 ];
+/** Once in each flight to the black hole in T5, when the view is all but there (scene/flight): the tone its place has under the finger,
+ *  too. It is there as the view comes to rest, and has nearly gone when it leaves. */
+export const AT_THE_HOLE: Cue = cue(0, 'C3', 0.85, 2.6, 3.4, 0);
 export const cuesOf = (move: MoveName, still: boolean): readonly Cue[] =>
   move === 'arrival' ? (still ? ARRIVAL_STILL : ARRIVAL) : still ? CROSSING_STILL : CROSSING;
 

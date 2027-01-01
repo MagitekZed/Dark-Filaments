@@ -486,7 +486,7 @@ Because the step cannot be undone, a hurried tap does not trigger it. The button
 
 In T1, where the button is met for the first time, one plain line stands under it as long as something there can still be bought: "What is not bought here stays behind." No later tier mentions it.
 
-A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11). The music goes on and takes on the color of the new tier meanwhile; only for the arrival in T6 it sinks away, glass stands in for it, and it comes back afterwards ([design notes](design-notes.md) §12).
+A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11). With it a passage out of one of the owner's pieces begins, and the music takes on the color of the new tier underneath; only for the arrival in T6 it sinks away, glass stands in for it, and the passage comes afterwards ([design notes](design-notes.md) §12).
 
 ### Beginning and coming back
 - **A new universe** begins at the title screen. It appears only then, as long as nothing has happened yet. *Begin* starts, *Return* takes a save code, and the wheel opens the settings.

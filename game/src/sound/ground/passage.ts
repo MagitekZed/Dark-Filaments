@@ -5,12 +5,12 @@
 //   play('T3', passage, zero)      from here on it goes by the audio clock, with the levels that the score gives (piece() in score.ts).
 //
 //   Files    Cut out of the two pieces without encoding them anew (experiments/ground/make/passages.mjs), each half a second longer at both
-//            ends. BEGINS says which second of its piece a file begins with. Chrome and Firefox agree on that to the very number. One
-//            that leaves out more or less of an mp3's beginning is off by less than a twentieth of a second. At the doors of Space it is
-//            quiet for longer than that, and where Minor is not, it swells.
+//            ends. BEGINS says which second of its piece a file begins with. Chrome and Firefox agree on that to the very number. Safari
+//            may leave out up to an eighth of a second more (sound-plan §9, step 5). At the doors of Space the strike comes about so long
+//            after the door, and where Minor is loud already, it swells.
 //   Memory   A passage takes 11 to 16 MB decoded, 30 in T5 and 39 after Andromeda. It is decoded only when its moment has come, and let go
 //            of as soon as it is over. There are never two, but for the seconds in which one gives way to the next, and never are
-//            two decoded at once.
+//            two decoded at once. What was fetched ahead, 1 to 3 MB, is kept until its moment comes or another is wanted.
 //   Hidden   Everything hangs on the audio clock. If that stands still, a passage waits, and so does the patience of ready().
 //   Failing  What could not be fetched ahead is tried once more at its moment. If that fails, too, or takes too long, ready() says so,
 //            once, and nothing is kept. Then the ground simply goes on.
@@ -58,8 +58,8 @@ interface Coming {
   /** Its moment has come and somebody waits for it: calls off the end of that patience. */
   patience: (() => void) | null;
 }
-/** One that sounds, or will at second `from` of the clock. */
-interface Sounding { moment: Moment; from: number; level: Slope; stop(at: number): void; letGo(): void }
+/** One that sounds, or will. At second `from` of the clock its door is, and at second `ends` it is over. */
+interface Sounding { moment: Moment; from: number; ends: number; sound: AudioBuffer; level: Slope; stop(at: number): void; letGo(): void }
 
 export class Passages {
   private readonly ctx: BaseAudioContext;
@@ -69,8 +69,8 @@ export class Passages {
   private on: Sounding | null = null;
   /** Those that are fading. */
   private going = new Set<Sounding>();
-  /** The last one that began to be decoded has been. Nothing can stop that once it has begun. */
-  private decoded: Promise<unknown> = Promise.resolve();
+  /** The last one that began to be decoded has been. Nothing can stop that once it has begun. It does not hold on to what came of it. */
+  private decoded: Promise<void> = Promise.resolve();
 
   constructor(ctx: BaseAudioContext, out: AudioNode, files: Files = OURS) {
     this.ctx = ctx;
@@ -121,7 +121,7 @@ export class Passages {
     shape.gain.setValueAtTime(0, at);
     for (const [t, value] of levels) if (t > start) shape.gain.linearRampToValueAtTime(value, Math.max(t + zero, at + SOON));
     const one: Sounding = {
-      moment, from: at, level,
+      moment, from: start + zero, ends, sound: coming.sound, level,
       stop: (second) => source.stop(second),
       letGo: () => {
         source.onended = null;
@@ -136,6 +136,25 @@ export class Passages {
     source.start(at, offset + late - BEGINS[moment]);
     source.stop(Math.max(ends, at + SOON));
     this.on = one;
+  }
+
+  /** The one that want() or ready() was told of last, and that has not been played. */
+  get ahead(): Moment | null {
+    return this.coming?.moment ?? null;
+  }
+  /** The one that is decoded, so that play() can be told of it. */
+  get here(): Moment | null {
+    return this.coming?.sound ? this.coming.moment : null;
+  }
+
+  /** One that is planned and has not begun lies ready again, to be played sooner. Says which. */
+  takeBack(): Moment | null {
+    const { on } = this;
+    if (!on || this.sounds) return null;
+    this.forget();
+    this.fadeOut(0);
+    this.coming = { moment: on.moment, calling: new AbortController(), bytes: Promise.resolve(null), sound: on.sound, here: Promise.resolve(true), patience: null };
+    return on.moment;
   }
 
   /** What sounds goes in so many seconds, from any place. What is on its way still comes. */
@@ -167,15 +186,21 @@ export class Passages {
   get sounds(): boolean {
     return !!this.on && this.ctx.currentTime >= this.on.from;
   }
-  /** The moment of one that play() was told of and that has not begun yet. */
-  get planned(): Moment | null {
-    return this.on && !this.sounds ? this.on.moment : null;
+  /** Something of one is to be heard, be it that it is fading. */
+  get isHeard(): boolean {
+    return this.sounds || this.going.size > 0;
+  }
+  /** The one that sounds or is planned: at which second of the clock its door is, and when it is over. */
+  get now(): { moment: Moment; from: number; ends: number } | null {
+    return this.on && { moment: this.on.moment, from: this.on.from, ends: this.on.ends };
   }
 
-  /** For the dev panel. `comes`: it is being fetched, lies ready, or is planned. null: there is none. */
-  says(): { moment: Moment; doing: 'comes' | 'sounds' | 'goes' } | null {
+  /** For the dev panel. `ahead`: it is being fetched or lies ready, and its moment has not come yet. `comes`: it has. null: there is none. */
+  says(): { moment: Moment; doing: 'ahead' | 'comes' | 'sounds' | 'goes' } | null {
     const { on, coming, going } = this, [last] = [...going].slice(-1);
-    return on ? { moment: on.moment, doing: this.sounds ? 'sounds' : 'comes' } : last ? { moment: last.moment, doing: 'goes' } : coming ? { moment: coming.moment, doing: 'comes' } : null;
+    if (on) return { moment: on.moment, doing: this.sounds ? 'sounds' : 'comes' };
+    if (coming?.patience) return { moment: coming.moment, doing: 'comes' };
+    return last ? { moment: last.moment, doing: 'goes' } : coming && { moment: coming.moment, doing: 'ahead' };
   }
 
   private forget(): void {
@@ -196,7 +221,7 @@ export class Passages {
       await this.decoded;
       if (late()) return false;
       const decoding = this.files.decode(bytes);
-      this.decoded = decoding.catch(() => null);
+      this.decoded = decoding.then(() => undefined, () => undefined);
       mine.sound = await decoding;
       return true;
     } catch {

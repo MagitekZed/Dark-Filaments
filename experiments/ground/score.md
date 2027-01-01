@@ -89,6 +89,8 @@ Five seeds, 3 hours at each whole step of the course, and 40 hours of random jum
 
 **Only an ear can say:** whether the waves breathe or pump, whether the far tones please or tinkle at T6, whether the beginnings of a melody are wanted at all, whether the rests are too long, whether a piece grows out of the ground or merely follows it, and whether any of it is beautiful.
 
+**In the game** `piece()` is another (`game/src/sound/ground/score.ts`): `at` is now and not 8 seconds ahead, it comes a second later or at once, one that plays gives way to it, it may be the first thing of a score, and under it the ground keeps to its chords. `swell(dB)` is new there: how far the weather moves the loudness.
+
 ## For the game, later
 
 - Sextans B has G5 in tones.ts, the same as NGC 3109, and Leo P is not in it. For the last five to have a tone each, Sextans B goes to C6 and Leo P gets F6.

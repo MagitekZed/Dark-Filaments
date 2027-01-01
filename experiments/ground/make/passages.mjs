@@ -5,8 +5,9 @@
 // frame may borrow bytes from the frames before it. For the first one these are laid into a silent frame of our own, so nothing is missing
 // in the file. What stands before the door is not heard.
 //
-// It prints the second of the piece with which each file begins once a browser has decoded it. That goes into passages.ts beside them. One
-// that leaves out more or less of the beginning is off by at most 46 thousandths of a second, and before each door it is quiet for longer.
+// It prints the second of the piece with which each file begins once a browser has decoded it. That is BEGINS in passage.ts, beside their
+// folder. One that leaves out more or less of the beginning is off by so much. At the doors of Space it is quiet, and the chord is struck a
+// tenth of a second after the door or later. Minor is loud already at 1:30: there the passage swells instead.
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

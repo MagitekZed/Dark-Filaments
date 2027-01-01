@@ -18,11 +18,12 @@
 //   Course   Everything follows the course of the game, slowly.
 //
 // The owner chose this music on the listening page (experiments/ground, whose score.md tells more). Tone for tone it is the page's
-// score.js, but for the passages: src/test/engine/ground_parity.test.ts compares the two. What it promises: ground_score.test.ts, and
+// score.js, but for the passages and how far it swells: src/test/engine/ground_parity.test.ts compares the two. What it promises: ground_score.test.ts, and
 // around a passage ground_passages.test.ts.
 
 import { chance, type Dice } from './chance';
 import { CHORDS, CHORD_NAMES, ENDINGS, isChord, PIECES, PLACES, PLACE_NAMES, type ChordName, type PieceName, type PlaceName } from './harmony';
+import { BUILT_IN } from './loudness';
 import { FIVE, hzOf, midiOf, NOTES, noteOf, pitchOf, type Note } from './pitches';
 import {
   along, APART, BREATHS, BRIGHT, COLD, FAR, flavorOf, HEARD, LEVEL, LIGHTS, LIGHTS_FROM, LIGHTS_TO, LOUD, MOST, OWNERS_TASTE, SECTIONS, SECTION_KINDS,
@@ -151,12 +152,14 @@ export interface Options {
   taste?: Partial<Taste>;
   /** For tools that compare places on the course by ear: every jump begins at the same point of the weather. In the game it goes on. */
   sameWeather?: boolean;
+  /** So many dB up and down the weather moves the loudness. On the page it was 3.4, and every jump began in the same fair weather. */
+  swells?: number;
 }
 
 export type Score = ReturnType<typeof compose>;
 
 /** The ground of one universe. `seed` belongs to it for good. `course`: 0 the sun, 6 the high point, 10 the last tier, 11 the end. */
-export function compose(seed: string, course = 0, { visit = 0, lost = [], taste: tastes = OWNERS_TASTE, sameWeather = false }: Options = {}) {
+export function compose(seed: string, course = 0, { visit = 0, lost = [], taste: tastes = OWNERS_TASTE, sameWeather = false, swells = BUILT_IN.swells }: Options = {}) {
   let flavor = flavorOf(tastes);
   const ways = chance(seed), rolls: Record<string, Dice> = {};
   /** Each part has its own chance, so that none disturbs another. */
@@ -298,6 +301,8 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
   }
   /** Whether a note can live with a chord. With one of a piece also what does not stand a half tone beside its notes. */
   function lives(note: Note, chord: Pick<Standing, 'notes' | 'strange'>): boolean {
+    // Where a piece has both D and E flat, its own voices part them. The ground would only put the one beside the other.
+    if (chord.strange && ['D', 'Eb'].includes(note) && chord.notes.includes('D') && chord.notes.includes('Eb')) return false;
     if (chord.notes.includes(note)) return true;
     if (!chord.strange) return false;
     const n = NOTES.indexOf(note);
@@ -341,7 +346,7 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     const e: Planned = {
       id: count++, layer, pitch: pitchOf(midi), midi, hz: hzOf(midi), at, swell, stand, fade, ends: at + swell + stand + fade, rings,
       // The higher, the fainter: in the owner's pieces nearly all of the strength lies below the C above the middle.
-      db: LEVEL[layer] + along(LOUD, c) + under + after + 3.4 * weather(at) + db + flavor.db - 0.3 * Math.max(0, midi - 70),
+      db: LEVEL[layer] + along(LOUD, c) + under + after + swells * weather(at) + db + flavor.db - 0.3 * Math.max(0, midi - 70),
       bright: limit(along(BRIGHT, c) + bright + flavor.bright + 0.1 * tide(0, at) + 0.07 * tide(1, at) + 0.13 * weather(at), 0, 1),
       cold: limit(along(COLD, c) + flavor.cold, 0, 1),
       pan: limit(pan * mirror * flavor.pan, -1, 1), far: limit(far * along(FAR, c) + flavor.far, 0, 1),
@@ -878,6 +883,10 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     /** From now on it is composed by this taste. What is planned stays. */
     taste(values: Partial<Taste>): void {
       flavor = flavorOf(values);
+    },
+    /** From now on the weather moves the loudness by so many dB. What is planned stays as loud as it is. */
+    swell(dB: number): void {
+      swells = dB;
     },
     lost: (): PlaceName[] => [...missing],
     /** For a tap at this time: the five notes of the glass, the best first. */

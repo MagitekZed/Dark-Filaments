@@ -169,3 +169,9 @@ it('every dev jump is answered, paused or not, also one that changes nothing', (
   send({ type: 'TIME_SKIP', seconds: 3600, profileParams: { cpm: 0, allowPurchases: false } });
   expect(jumped[2].skip).toEqual({ seconds: 3600, massBefore: before.mass, massAfter: last().mass });
 });
+
+it('a jump to just before a tier-up goes through others without telling of one: that is no arrival, neither for the picture nor for the music', () => {
+  send({ type: 'PLAY_UP_TO', tier: 2 });
+  expect([jumped.length, last().currentTier, last().consolidationReady]).toEqual([1, 2, true]);
+  expect(snapshots.filter((s) => s.recentTierUp)).toEqual([]);
+}, 60_000);

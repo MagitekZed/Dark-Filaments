@@ -8,10 +8,12 @@
 //   worker       the engine.
 //   sound        all the code of the sound with the Worker that calculates the music (sound/ground/worker.ts).
 //   tones        what that music is made of, sound/ground/tones. Fetched one after the other from the first tap on, and not zipped.
+//   passages     out of the two finished pieces, sound/ground/passages, not zipped. Each comes by itself, shortly before its great moment,
+//                so the limit is for the largest one.
 //   T1, T2, ...  the scene of a tier with all the files it needs beside the main one (scene/tiers/registry.ts).
 //                Several tiers share some of these, so the numbers do not add up.
-//   first visit  all that comes until the first picture is there and can be heard, but for the tones, the pieces and the
-//                letters.
+//   first visit  all that comes until the first picture is there and can be heard, but for the tones, the passages, the pieces and
+//                the letters.
 //
 // Every limit is what was there when it was set and a little room. If one is too tight, first look at what has come
 // in: a scene, or something only a scene needs, that is imported by the rest of the game ends up in the main file
@@ -29,7 +31,7 @@ const GAME = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(GAME, 'dist'), ASSETS = join(DIST, 'assets');
 
 // --- Limits (kB, zipped) -----------------------------------------------------
-const MAIN = 310, WORKER = 25, SOUND = 33, TONES = 2500, FIRST_VISIT = 390;
+const MAIN = 310, WORKER = 25, SOUND = 33, TONES = 2500, PASSAGE = 3200, FIRST_VISIT = 390;
 const TIERS = { 1: 40, 2: 60, 3: 35, 4: 35, 5: 75, 6: 110 };
 
 const KB = 1024;
@@ -50,6 +52,8 @@ try {
 
 const text = (file) => readFileSync(join(ASSETS, file), 'utf8');
 const zipped = (list) => [...list].reduce((sum, file) => sum + gzipSync(readFileSync(join(ASSETS, file))).length, 0) / KB;
+/** Files as they are, in kB. */
+const sizes = (list) => list.map((file) => statSync(join(ASSETS, file)).size / KB);
 const all = (code, pattern) => [...code.matchAll(pattern)].map(([, file]) => file);
 /** What a scene fetches that is no code, such as packed points. */
 const data = files.filter((file) => !/\.(js|css|mp3)$/.test(file));
@@ -92,7 +96,12 @@ else if (!composer || !text(sound).includes(composer)) fail('the music has no Wo
 else {
   const soundFiles = [...withImports(sound), composer].filter((one) => !everyVisit.has(one));
   check('sound', soundFiles, SOUND);
-  const tones = files.filter((file) => /^(?!weightless-).*\.mp3$/.test(file) && text(sound).includes(file)), size = tones.reduce((sum, file) => sum + statSync(join(ASSETS, file)).size, 0) / KB;
+  const named = files.filter((file) => file.endsWith('.mp3') && text(sound).includes(file)), isPassage = (file) => /^(T\d|Andromeda)-/.test(file);
+  const passages = named.filter(isPassage), largest = Math.max(0, ...sizes(passages));
+  console.log(`  ${'passages'.padEnd(12)}${largest.toFixed(0).padStart(6)} kB of ${PASSAGE}  the largest of ${passages.length} files`);
+  if (passages.length !== 7) fail(`the sound names ${passages.length} passages, and there is one for each of seven great moments.`);
+  if (largest > PASSAGE) fail(`a passage has ${largest.toFixed(0)} kB, and may have ${PASSAGE}.`);
+  const tones = named.filter((file) => !isPassage(file) && !file.startsWith('weightless-')), size = sizes(tones).reduce((sum, one) => sum + one, 0);
   console.log(`  ${'tones'.padEnd(12)}${size.toFixed(0).padStart(6)} kB of ${TONES}  ${tones.length} files`);
   if (tones.length < 27) fail(`the sound names only ${tones.length} tones.`);
   if (size > TONES) fail(`the tones have ${size.toFixed(0)} kB, and may have ${TONES}.`);
@@ -105,6 +114,7 @@ const ONLY_IN_DEV = {
   'Dark Filaments — dev tools': 'src/dev/DevRoute.tsx',
   'Fast-forward (time-skip)': 'src/dev/FastForward.tsx',
   'dev-flight-times': 'src/dev/flightSeconds.ts',
+  'dev-ground-loudness': 'src/dev/groundLoudness.ts',
   'dev-play-record': 'src/dev/recorder.ts',
   'Sharpness: ': 'src/dev/SharpnessTool.tsx',
   'The new music': 'src/dev/SoundTool.tsx',

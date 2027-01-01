@@ -23,8 +23,11 @@ export interface FlightState {
   /** The last one was the first, and has come so far that it counts as a try (first.ts). */
   tried: boolean;
   seconds: Seconds;
+  /** So many seconds the way in, or the way back, takes this time. Less than in `seconds` with less movement, and back also if a tap has
+   *  turned the view round. The music sinks and comes back with it (sound/play.ts). */
+  lasts: number;
 }
-export const useFlight = create<FlightState>(() => ({ stage: null, tried: false, seconds: { in: 13, there: 5, out: 9 } }));
+export const useFlight = create<FlightState>(() => ({ stage: null, tried: false, seconds: { in: 13, there: 5, out: 9 }, lasts: 0 }));
 
 /** For Galaxy.tsx. The nearer one comes the slower everything there goes, or the stars would
  *  race past the hole. While the view is on its way what it flies to has to be there. And

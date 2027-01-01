@@ -6,19 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
 import { colorOf } from '../../sound/ground/course';
 import { friends } from '../../sound/ground/score';
-import { closePage, ground, loudness, madeUpStage, openPage, page, pass, show, throughTo } from './soundPage';
+import { closePage, ground, loudness, madeUpStage, now, openPage, page, pass, show, throughTo, universe } from './soundPage';
 
-const glass = vi.hoisted(() => ({ tap: vi.fn(), answers: vi.fn(), goOn: vi.fn(), hush: vi.fn() }));
+const glass = vi.hoisted(() => ({ tap: vi.fn(), answers: vi.fn(), goOn: vi.fn(), hush: vi.fn(), rub: vi.fn() }));
 vi.mock('../../sound/glass', () => ({ createGlass: () => glass }));
 vi.mock('../../sound/ground/stage', () => ({ AHEAD: 8, ready: (...all: Parameters<typeof madeUpStage.ready>) => madeUpStage.ready(...all) }));
 
 /** LUFS at the volume a player begins with, which takes 9 dB. Above the first one hears something, below the second nothing. */
 const HEARD = -52, NOTHING = -70;
 
-const universe = (currentTier: number, more: Partial<EngineSnapshot> = {}): Partial<EngineSnapshot> =>
-  ({ currentTier, consolidation: 0, consolidationThreshold: 1, levels: {}, sessionStart: 1_790_000_000_000, tickCount: 7200, ...more });
-/** The engine speaks. */
-const now = (snapshot: Partial<EngineSnapshot>) => page.game.storeApi.setState({ snapshot: snapshot as EngineSnapshot });
+
 /** Seconds until this is so, looked at every tenth of a second. */
 async function until(is: () => boolean, atMost: number): Promise<number> {
   const from = page.ctx.currentTime;
@@ -145,7 +142,9 @@ describe('a page that is hidden', () => {
   });
 });
 
-describe('the two moves of T6', () => {
+// What one hears after them if the passage of that moment can be had: play_moments.test.ts.
+describe('the two moves of T6, if there is no passage', () => {
+  beforeEach(() => { page.passageComes = async () => { throw new Error('offline'); }; });
   /** So many seconds of the move. */
   async function goOn(seconds: number) {
     for (let t = 0; t < seconds; t += 0.25) {
@@ -304,6 +303,7 @@ describe('the slider of the music, let go', () => {
   });
 
   it('is not left waiting after the crossing', async () => {
+    page.passageComes = async () => { throw new Error('offline'); };
     await begin(6);
     page.moves.begin('crossing');
     await pass(8);
@@ -513,7 +513,7 @@ describe('the game goes on', () => {
     expect(ground.wanted).toBe(1);
   });
 
-  it('at a tier-up it goes on, and has the color of the new tier within the move', async () => {
+  it('one tier further it goes on, and has the color of the new tier within the move', async () => {
     now(universe(3, { consolidation: 1 }));
     page.play.tapped();
     await pass(20);
