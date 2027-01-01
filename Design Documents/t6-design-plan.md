@@ -304,7 +304,7 @@ All versions with their facts and sources: `Simulator/reports/t6-plan/texts.fina
 
 ## 8. Sound
 
-*Built on 2026-12-29 and a little different: T6 has one piece of music, which pauses during the two moves. The missing note is in the glass tones of the crossing. What one hears: [design notes](design-notes.md) §12. Below is the plan of 2026-12-26.*
+*Built on 2026-12-29 and a little different: the two versions of one piece were dropped. Since 2026-12-30 the music of all tiers composes itself, and it sinks away for the two moves. After each of them a passage out of *Weightless Minor* begins. The missing note is in the glass tones of the crossing. What one hears: [design notes](design-notes.md) §12. Below is the plan of 2026-12-26.*
 
 T6 is the fullest track of the game and still calm: no drums, no melody, no swell that breaks open. Full means many layers, not more volume. Nothing in it may sound like a goodbye.
 

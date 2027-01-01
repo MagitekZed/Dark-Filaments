@@ -4,13 +4,14 @@
 
 This document covers what the player sees and how it moves. It is the companion to the [design notes](design-notes.md) and [voice samples](voice-samples.md) docs.
 
-**Version 0.23 · Last updated 2026-12-30**
+**Version 0.24 · Last updated 2026-12-30**
 
 The rules behind this document are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. How T7 to T10 and the end are to look is in the [plan for T7 to T10](t7-to-t11-plan.md); what is said here about them follows it.
 
 ## Changelog
 
-- **0.23 (current)** — 2026-12-30: no line of T2 lies over our sun or its partner any more where there is room beside them (§7; the owner, about the line of the open cluster).
+- **0.24 (current)** — 2026-12-30: the music that composes itself goes on through a tier-up, and answers when its slider is let go (§6).
+- **0.23** — 2026-12-30: no line of T2 lies over our sun or its partner any more where there is room beside them (§7; the owner, about the line of the open cluster).
 - **0.22** — 2026-12-30: the taps and the motion of T5 and T6 as the owner chose them: smaller motes that fly farther and longer, a faint wave of light in T6, and T6 moving 1.4 times as fast (§3, §4).
 - **0.21** — 2026-12-30: how something is lost, after the trial of one thread: the farthest first, drawing away, light by light (§3). The mist and the groups as tried, and nothing holds the end back (§4, §13).
 - **0.20** — 2026-12-30: what a tap does on the way down: it thins the mist, catches a group, holds a thread, sends out a light (§4). *Hold* begins within T8 (§5).
@@ -485,7 +486,7 @@ Because the step cannot be undone, a hurried tap does not trigger it. The button
 
 In T1, where the button is met for the first time, one plain line stands under it as long as something there can still be bought: "What is not bought here stays behind." No later tier mentions it.
 
-A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11). The music goes on; only from T5 to T6 it fades, and another piece follows ([design notes](design-notes.md) §12).
+A tier-up is not a separate screen. It is the camera move of §3, and the arrival line appears *during* it. The progress line moves with it (§11). With it a passage out of one of the owner's pieces begins, and the music takes on the color of the new tier underneath; only for the arrival in T6 it sinks away, glass stands in for it, and the passage comes afterwards ([design notes](design-notes.md) §12).
 
 ### Beginning and coming back
 - **A new universe** begins at the title screen. It appears only then, as long as nothing has happened yet. *Begin* starts, *Return* takes a save code, and the wheel opens the settings.
@@ -496,7 +497,7 @@ A gate at every return ("Continue / Start over") was considered and rejected: it
 ### Settings
 The wheel opens them, a panel over the darkened scene. They hold only what works:
 
-- **Sound:** a slider for the music and one for the taps, under one plain sentence: "The music comes and goes, with silence in between." Both begin at 60 percent, and all the way to the left is off. A change is heard at once. When the slider is let go one tap is heard, or the music begins if it was resting, so that nobody has to judge silence. Both are kept on the device, not in the save.
+- **Sound:** a slider for the music and one for the taps, under one plain sentence: "The music comes and goes, with silence in between." Both begin at 60 percent, and all the way to the left is off. A change is heard at once. When the slider is let go one tap is heard, or a tone of the music if it was silent, and it goes on from there, so that nobody has to judge silence. Not in the two moves of T6, where the silence is meant. Both are kept on the device, not in the save.
 - **Less movement:** off, on, or as the device says. It is kept on the device, not in the save.
 - **Save code:** copy one, or use one. It is a text of about 1,000 to 1,500 characters that holds the whole universe, the lines still waiting included. It protects a universe, because some browsers delete the saved game of a page that was not opened for a week, and it carries one to another device. The time since it was made counts as time away, up to 30 days. A code that is cut, changed, or from another version is refused with a plain sentence that says so.
 - **The universe put aside,** if there is one: bring it back.

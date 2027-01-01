@@ -362,6 +362,43 @@ describe('a visit', () => {
   });
 });
 
+describe('how long the way in and the way back take, for the music that sinks and comes back with the view', () => {
+  /** Seconds until the view is home again. */
+  const untilHome = () => {
+    let seconds = 0;
+    for (; atTheCenter.flying; seconds += FRAME) frame();
+    return seconds;
+  };
+  const lasts = () => useFlight.getState().lasts;
+
+  it('is said as soon as it sets out, and as soon as it turns', () => {
+    buy();
+    setsOut();
+    expect(lasts()).toBe(13);
+    while (stage() !== 'out') frame();
+    expect(lasts()).toBe(9);
+    expect(untilHome()).toBeCloseTo(9, 0);
+  });
+
+  it('is less if a tap turns the view round, and with less movement', () => {
+    levels[CENTER] = 1;
+    tell();
+    tapCenter();
+    flyTo(6);
+    flight!.tapped(1, 1);
+    expect(stage()).toBe('out');
+    expect(lasts()).toBeLessThan(5);
+    expect(untilHome()).toBeCloseTo(lasts(), 0);
+    play(5);
+    storeApi.setState({ lessMovement: 'on' });
+    showFlight();
+    setsOut();
+    expect(lasts()).toBe(1.8);
+    while (stage() !== 'out') frame();
+    expect(lasts()).toBe(1.8);
+  });
+});
+
 describe('Fly now in the dev panel', () => {
   it('flies at any time, owned or not, with its line each time, and counts nothing', () => {
     for (const owned of [0, 1]) {

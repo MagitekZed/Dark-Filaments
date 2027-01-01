@@ -1,5 +1,6 @@
 // trial/sound.ts — the sound of the trial is the game's own (sound/play.ts), which hears of the trial through the store: a
-// tier whose music is Weightless Minor, and how loud it is.
+// tier whose music is Weightless Minor, and how loud it is. The game has another music by now (sound/ground); the trial keeps
+// the one the owner heard in it, and is built without the other (vite.thread.config.ts).
 //
 // At the snap the music breaks off within a tenth of a second. It is not stopped but goes on unheard, so that it is there
 // again at once and in the middle of itself; and with it all its room. It comes back about 8 dB fainter.
@@ -16,7 +17,7 @@ import { OF_SHAPLEY } from './tones';
 
 /** The tier this is a part of. The sound asks for nothing else of the engine, which is not here. */
 export const TIER = 8;
-export const pretendTier = (): void => storeApi.setState({ snapshot: { currentTier: TIER } as EngineSnapshot, appView: 'game' });
+export const pretendTier = (): void => storeApi.setState({ snapshot: { currentTier: TIER } as EngineSnapshot, appView: 'game', musicKind: 'pieces' });
 
 /** The game is silent about a piece that does not come. Here the first second of the snap hangs on it, so the button says so. */
 export function watchMusic(): void {

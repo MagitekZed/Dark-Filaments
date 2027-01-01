@@ -1,6 +1,6 @@
 // sound/glass.ts — the voices: glasses that are touched with felt or rubbed with a wet finger, in one dark room. All of it is
-// made by the browser (Web Audio), without a sound file. Nothing sounds by itself: only taps, answers, and the glasses of the
-// two moves of T6.
+// made by the browser (Web Audio), without a sound file. Nothing sounds by itself: only taps, answers, the glasses of the
+// two moves of T6, and one before the black hole in T5.
 //
 // Which thing has which tone, and how quick taps share their loudness: tones.ts. What the moves sound like when: cues.ts.
 // Everything is planned on the clock of the AudioContext, and every glass gives its parts back once it is silent.
@@ -17,6 +17,8 @@ export interface Glass {
   answers(all: readonly Answer[], at?: number): void;
   /** A move has gone from second `from` to second `to` of its own time since the last call; lets sound what lies between. */
   goOn(move: MoveName, still: boolean, from: number, to: number): void;
+  /** This one is rubbed now. */
+  rub(cue: Cue): void;
   /** All that sounds dies away within so many seconds, and nothing planned comes any more. */
   hush(seconds: number): void;
 }
@@ -215,6 +217,11 @@ export function createGlass(ctx: BaseAudioContext, taps: AudioNode, moves: Audio
     }
   }
   const soon = (at?: number) => Math.max(at ?? 0, ctx.currentTime + 0.005);
+  function rub(cue: Cue): void {
+    const now = soon(), tone = rubbedTone(cue), others = [...rubbed].filter((v) => v.ends > now).length;
+    tone.loud *= Math.min(1, TOGETHER / (others + 1));
+    sound(rubbed, tone, cue.pan, onStage(), now);
+  }
 
   return {
     tap({ of, x }, at) {
@@ -231,12 +238,9 @@ export function createGlass(ctx: BaseAudioContext, taps: AudioNode, moves: Audio
       }
     },
     goOn(move, still, from, to) {
-      for (const cue of due(move, still, from, to)) {
-        const now = soon(), tone = rubbedTone(cue), others = [...rubbed].filter((v) => v.ends > now).length;
-        tone.loud *= Math.min(1, TOGETHER / (others + 1));
-        sound(rubbed, tone, cue.pan, onStage(), now);
-      }
+      due(move, still, from, to).forEach(rub);
     },
+    rub,
     hush(seconds) {
       const now = soon();
       for (const all of [touched, rubbed]) for (const voice of [...all]) {

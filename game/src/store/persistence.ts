@@ -56,7 +56,7 @@ import {
 // so it is Node-testable in isolation; persistence.ts (this file) owns the impure
 // lifecycle around it.
 import { decideBoot, firstView, untouched, NEWER_SAVE, type BootDecision } from './bootDecision';
-import { VOLUMES, type Volumes } from './audioSlice';
+import { SOUND, type AudioSlice, type MusicKind, type Volumes } from './audioSlice';
 import type { LessMovement } from './uiSlice';
 
 const AUTOSAVE_INTERVAL_MS = 10_000;
@@ -90,7 +90,7 @@ export function boot(): BootDecision {
   }
   booted = true;
 
-  storeApi.setState({ lessMovement: readLessMovement(), ...readVolumes() });
+  storeApi.setState({ lessMovement: readLessMovement(), ...readSound() });
   startEngine();
   onSave(handleSave);
 
@@ -253,16 +253,17 @@ export const newUniverse = (): SavePayloadV5 => serializeState(freshEngineState(
 
 // replaceUniverse — `next` takes the place of the universe last saved here, which is put
 // aside. A universe nobody has touched is not worth that: then what was aside stays there,
-// unless it is what comes back. After 'done' the page has to be opened again.
+// unless it is what comes back. The dev panel can say that this one is not worth it
+// either (`putAside`). After 'done' the page has to be opened again.
 //   'newer'   a newer version's save is here, and is not touched
 //   'blocked' this browser keeps nothing
-export function replaceUniverse(next: SavePayloadV5): 'done' | 'newer' | 'blocked' {
+export function replaceUniverse(next: SavePayloadV5, putAside = true): 'done' | 'newer' | 'blocked' {
   if (replaced) return 'done'; // once: what is here now is already the other one
   const present = readLocalSave();
   const { state, reason } = decideBoot(present && JSON.stringify(present));
   if (reason === NEWER_SAVE) return 'newer';
   if (!writeLocalSave(next)) return 'blocked';
-  if (present && state && !untouched(state)) {
+  if (putAside && present && state && !untouched(state)) {
     if (!writeLocalSave(present, ASIDE_KEY)) {
       writeLocalSave(present);
       return 'blocked';
@@ -293,27 +294,30 @@ export function chooseLessMovement(lessMovement: LessMovement): void {
   }
 }
 
-// The volumes belong to the device as well.
-function readVolumes(): Volumes {
-  const volumes = { ...VOLUMES };
+// The volumes belong to the device as well, and so does the kind of music.
+function readSound(): AudioSlice {
+  const sound = { ...SOUND };
   try {
-    const chosen = JSON.parse(localStorage.getItem(SOUND_KEY) ?? '{}') as Partial<Record<keyof Volumes, unknown>> | null;
+    const chosen = JSON.parse(localStorage.getItem(SOUND_KEY) ?? '{}') as Partial<Record<keyof AudioSlice, unknown>> | null;
     for (const key of ['musicVolume', 'tapVolume'] as const) {
       const volume = chosen?.[key];
-      if (typeof volume === 'number' && volume >= 0 && volume <= 1) volumes[key] = volume;
+      if (typeof volume === 'number' && volume >= 0 && volume <= 1) sound[key] = volume;
     }
+    if (chosen?.musicKind === 'pieces') sound.musicKind = 'pieces';
   } catch {
     // As at first.
   }
-  return volumes;
+  return sound;
 }
 
-export function chooseVolume(which: keyof Volumes, volume: number): void {
-  storeApi.setState({ [which]: volume });
-  const { musicVolume, tapVolume } = storeApi.getState();
+function chooseSound(choice: Partial<AudioSlice>): void {
+  storeApi.setState(choice);
+  const { musicVolume, tapVolume, musicKind } = storeApi.getState();
   try {
-    localStorage.setItem(SOUND_KEY, JSON.stringify({ musicVolume, tapVolume }));
+    localStorage.setItem(SOUND_KEY, JSON.stringify({ musicVolume, tapVolume, musicKind }));
   } catch {
     // Not kept, but it holds for this visit.
   }
 }
+export const chooseVolume = (which: keyof Volumes, volume: number): void => chooseSound({ [which]: volume });
+export const chooseMusicKind = (musicKind: MusicKind): void => chooseSound({ musicKind });

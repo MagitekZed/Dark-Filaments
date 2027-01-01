@@ -51,7 +51,7 @@
 |---|---|---|
 | The narrator on the way down | Sentences get shorter | P §11 |
 | The oldest light | A quiet line in every tier. It stops reaching us only at the end | P §5, §11 |
-| Sound | *Weightless Minor* with fewer instruments and longer silences; in T10 *Weightless Space* returns, thinner | P §6 |
+| Sound | The music composes itself and gets thinner, colder and more silent; each lost place takes its tone with it. The two finished pieces come only at the arrivals in T7, T8 and T10 and at home | P §6, [sound plan](sound-plan.md) |
 | The title | *Filament* stands above T9's list | P §11 |
 | The last picture | Our galaxy alone, and a visit later the first sun, an ember that never reaches black. The last thread goes by itself | P §5 |
 | The list of what was lost | The twelve named losses. Beside it the way back through every place | P §5 |

@@ -34,8 +34,9 @@ const COMES_IN = 0.03;
 
 /** What the music hangs on. */
 export interface Around {
-  /** The one that belongs to the tier. null: the engine has not said which tier it is. */
-  piece: Piece | null;
+  /** The one that belongs to the tier, or the ground (ground/ground.ts), which belongs to all of them. null: the engine has not
+   *  said which tier it is. */
+  piece: Piece | 'ground' | null;
   move: MoveName | null;
   /** The last move did not come to its end. The game may begin it again in a moment, so the music does not hurry. */
   cut?: boolean;
@@ -140,6 +141,8 @@ export class Music {
   /** When the last one to fade has gone. */
   private goneAt = 0;
   private failures = 0;
+  /** A piece has come to its end, and the next is not due yet. */
+  private rests = false;
   private callOff: (() => void) | null = null;
 
   constructor(ctx: BaseAudioContext, out: AudioNode, files: Files, chance: () => number = Math.random) {
@@ -154,6 +157,11 @@ export class Music {
     return !this.on || this.ctx.currentTime < this.on.from;
   }
 
+  /** For the dev panel. 'fails': it could not be fetched, or not decoded. */
+  get doing(): 'comes' | 'sounds' | 'silent' | 'fails' {
+    return !this.silent ? 'sounds' : this.rests ? 'silent' : this.failures ? 'fails' : 'comes';
+  }
+
   /** What sounds fades. This piece comes from its start in so many seconds, but not before that has gone.
    *  null: it is only got ready. */
   begin(piece: Piece, after: number | null): void {
@@ -163,6 +171,7 @@ export class Music {
       this.piece = piece;
     }
     this.failures = 0;
+    this.rests = false;
     this.at = after === null ? null : this.ctx.currentTime + after;
     if (this.held) this.play();
     else if (!this.getting) void this.get();
@@ -237,6 +246,7 @@ export class Music {
     source.onended = () => {
       level.node.disconnect();
       this.on = null;
+      this.rests = true;
       this.at = ctx.currentTime + restOf(this.chance());
       this.play();
     };

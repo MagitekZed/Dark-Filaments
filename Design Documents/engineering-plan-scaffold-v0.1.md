@@ -2,6 +2,8 @@
 
 > **Status (2026-12-24): carried out in May 2026.** Read §3 (what is where), §4 (the contracts), §11 (what a new tier has to supply) and §12 (traps): they say what is true now. The rest is the plan of May and explains why things are as they are. Where it describes something on the screen, [CLAUDE.md](../CLAUDE.md) and [visual-design.md](visual-design.md) are right.
 
+> **2026-12-31:** the passages out of the finished pieces are wired in. How: §3, *How the sound is built*. The browser tests take another port if `PLAYWRIGHT_PORT` names one.
+
 > **2026-12-30:** the scene of each tier is a file of its own and loads by itself. How: §3, *How a tier is loaded*. What a new tier has to do for it: §11.
 
 > **2026-12-29:** the game gets ten tiers, not eleven, and takes about two weeks. What that changes in the code and is not done yet: §4.7 and the end of §11. Elsewhere "T5–T11" is the plan of May.
@@ -121,8 +123,11 @@ game/
       hooks/              owned levels, named one-shots, gliding to a new value
     sound/                the music, and the tones of taps and moves, see below
       start.ts            in the main file: brings the rest when the page is idle, and passes on every tap
-      play.ts             when it may sound and how loud; the only one that knows the browser's AudioContext
-      music.ts            one piece at a time: comes, ends, rests, comes again. music/ holds the two files
+      play.ts             when it may sound, how loud, and which music; the only one that knows the browser's AudioContext
+      ground/             the music that composes itself, see below: ground.ts plays it, score.ts composes, stage.ts and
+                          its Worker calculate the sound, tones/ holds what it is made of
+      music.ts            the finished pieces, one at a time: comes, ends, rests, comes again. music/ holds the two files.
+                          They play only if the ground cannot be had, or if the dev panel says so
       glass.ts            the voices, made by the browser
       tones.ts  cues.ts   which thing has which tone; what sounds when in the two moves of T6 (pure)
     ui/
@@ -252,14 +257,39 @@ The last row but one was measured while the computer was in use, which alone tak
 
 **How the sound is built** (`sound/`, since 2026-12-29). What one hears: [design-notes](design-notes.md) §12.
 
-- **A file of its own.** Everything but `start.ts` is loaded once the page is idle, about 7 kB zipped. If it does not come, that visit is silent. No fault in it reaches the game.
-- **When it may sound.** No browser lets a page sound before the first tap. Until then the AudioContext is there and stands still, and no music is fetched. While the page is hidden it is suspended, and music and silence go on afterwards where they were: everything is planned on the audio clock, never with the page's timers.
+- **A file of its own.** Everything but `start.ts` is loaded once the page is idle, about 25 kB zipped, and 6 kB more for the Worker of the music. `bundle-budget.mjs` has a limit for both together, one for the tones, and one for the largest passage. If it does not come, that visit is silent. No fault in it reaches the game.
+- **When it may sound.** No browser lets a page sound before the first tap. Until then the AudioContext is there and stands still, and no music is fetched. While the page is hidden it is suspended, and music and silence go on afterwards where they were: everything is planned on the audio clock, never with the page's timers. Back in view it is silent for 0.6 seconds more: around a stop Chrome lets that clock run on for a moment without playing, and where the next half second of the ground begins one would hear a click (2026-12-31).
+- **Which music** (`conduct()` in `play.ts`). The ground. If three of its tones in a row do not come, each within half a minute, before there are enough to begin with, or if its Worker dies, the finished pieces play, by their own rules (`turnOf` in `music.ts`), and nothing is said about it. Whenever the player comes back to the page the ground is tried again, and the piece goes on until it is here (`tryAgain()`). The dev panel's switch is `musicKind` in `store/audioSlice.ts`, kept with the volumes.
+- **The ground** (`ground/`):
+
+| File | What it does |
+|---|---|
+| `ground.ts` | The conductor. Asks the score every 0.4 seconds for the tones of the next 8, hands them on, and makes the owner's warmth, width and room. It begins, follows the game, sinks for the two moves of T6 and for the flight in T5, comes back, and lets the passages in |
+| `loudness.ts` | How loud it is along the course, and how far it swells within a visit. Three numbers, which the dev panel can change |
+| `moments.ts` | The seven great moments of T1 to T6: how one tells that one has come, which passage it has, and which one may be needed soon (pure) |
+| `passage.ts`, `passages/` | The player of a passage, and the seven files, 0.7 to 3 MB each. They are cut out of the finished pieces without encoding them anew (`experiments/ground/make/passages.mjs`) |
+| `score.ts` with `harmony.ts`, `ways.ts`, `pitches.ts`, `chance.ts` | Composes. Knows no sound, no clock and no window. The same universe, visit and calls give the same music |
+| `course.ts` | Where the game stands, from 0 (the sun) to 6 (the high point), and which music belongs to this universe and this visit. All of it can be read from the save |
+| `stage.ts` | The page's side of the calculation: tells the Worker what is new and plays finished sound, half a second at a time, up to 8 seconds ahead. So long the page may stand still. `breaks` counts how often sound came too late |
+| `worker.ts`, `calculate.ts`, `made.ts`, `voice.ts`, `room.ts` | The Worker: tones from two loops each, one echo, all at 12,000 numbers a second |
+| `tones.ts`, `tones/` | The 27 loops, 2.3 MB, fetched one after the other from the first tap on. It begins with the first eight. After that one that does not come is asked for as long as the page is open, at last every five minutes |
+
+- **Passages** (sound plan §3). `momentNow()` in `play.ts` asks at every change of the store whether a great moment has come. Nothing of it is saved: a passage that was missed stays missed, unless the move it belongs to begins again.
+  - *When.* The one of the first touch is fetched with that touch, and the tones of the ground only after it. The others are fetched ahead, as soon as Consolidate or Andromeda's card is within reach and the first eight tones are here, and begin a second after the tier-up (T2 to T5), 1.5 seconds after the arrival in T6, 16 after the crossing. Each waits up to 30 seconds for its file. Then the ground goes on without it.
+  - *With the ground.* `piece()` in the score makes room, keeps to the passage's chords and leads out of it. With an arrival it comes into the music that is there. Everywhere else, and also if the tones are not here yet, it is the first thing of a new score.
+  - *If the tones fail while one plays,* or their Worker dies, nobody is told as long as it plays: otherwise a second music would begin over it. The tones are tried again every ten seconds, and once more when it is over. Only then does a finished piece come.
+  - *The slider.* Let go in the 16 seconds after the crossing, it brings the passage at once. Pulled to zero and up again in the middle of one, the passage goes on where it would be by now. One that was still on its way begins at its beginning.
+  - *Memory.* It is decoded when its moment has come and given back as soon as it is over: 11 to 16 MB, 30 in T5, 39 after Andromeda.
+- **The flight in T5.** `useFlight` says when the view sets out, is there and turns, and how long that takes this time (`lasts`). Only the volume of the ground sinks, and it comes back with the view; underneath its music goes on and does not rest. Before the hole one glass is rubbed (`AT_THE_HOLE` in `cues.ts`).
+- **Beginning anew.** What the score has handed out lies 8 seconds ahead. So whatever has to be heard at once (the slider let go in a silence, another universe, a jump in the dev panel, the end of a move) does not change the score but writes a new one from there on. A purchase and a tier-up only tell it where the game stands.
+- **What it costs** on a desktop at the high point, against a finished piece in the running game: 1.0 percent of a core more in the browser's audio thread, 0.6 in the Worker, next to nothing on the page. About 18 MB; a piece needs 58.
 - **iPhone.** The silent switch counts, and somebody's own music goes on (`audioSession`). After a call the context can say that it runs and stand still. Then it is suspended and resumed, half a second after the player is back and at every tap. None of this has been on an iPhone.
-- **Music** is decoded whole, about 58 MB, because an `<audio>` element would stop the player's own music on Android. So there is one piece at a time, and never are two decoded at once. A piece is 4 to 4.5 MB to fetch. If that fails it is tried once more after a rest, and then whenever the player comes back or lets go of the slider.
+- **A finished piece** is decoded whole, about 58 MB, because an `<audio>` element would stop the player's own music on Android. So there is one piece at a time, and never are two decoded at once. A piece is 4 to 4.5 MB to fetch. If that fails it is tried once more after a rest, and then whenever the player comes back or lets go of the slider.
 - **Taps.** Each tier tells `feedback/heard.ts` by name what a tap has touched; T6 also says when the other galaxies answer. A new thing needs its line in `tones.ts`. All tones come from five notes of the key the music is in.
 - **The two moves of T6** have a timetable in `cues.ts`, in seconds of the move (`onTheWay.t`). Whoever changes a move changes it too.
-- **Two volumes** (`store/audioSlice.ts`), kept on the device under `dark-filaments:sound`, not in the save. At zero no music is kept or fetched and no tone is made.
-- **Never faster than 48,000 numbers a second** (`newContext()` in `play.ts`). A context takes the speed of the loudspeaker, and one of the owner's runs at 192,000. There four taps a second cost 27 percent of a core instead of 2.5.
+- **Two volumes** (`store/audioSlice.ts`), kept on the device under `dark-filaments:sound`, not in the save. At zero no music is kept, fetched or calculated (the Worker ends) and no tone is made.
+- **Nothing is cut off.** Before the loudspeaker everything goes through a curve that changes nothing below three quarters of what it can do, and rounds off what would go above it (`ceiling()` in `play.ts`).
+- **Never faster than 48,000 numbers a second** (`newContext()` in `play.ts`). A context takes the speed of the loudspeaker, and one of the owner's runs at 192,000. There four taps a second cost 27 percent of a core instead of 2.5, rendered without a loudspeaker. In the running game they cost about 11 at 48,000.
 - **To measure it** without hearing it: `experiments/sound-t6/measure-glass.mjs`.
 
 ---
@@ -694,7 +724,7 @@ G2/G3 → G6 (parallel with G5)
 | Browser | Playwright (`boot.smoke.spec.ts`, `settings.spec.ts`) | Ten walks through the built game: begin, tap, buy, reload, tier-up, hurried taps, dimming, the menu, two tabs, a newer save, settings. |
 | Import purity | ESLint (`no-restricted-imports`) | `engine/**` accidentally importing React/Three/Zustand — the seam that keeps the engine portable. |
 | Bundle size, no dev tools | CI budget check | Three.js + R3F bloat creeping past a ceiling, and the dev panel in the normal build. |
-| Sound | Vitest (`play.test.ts`, `music.test.ts`, `tones.test.ts`, `cues.test.ts`, `heard.test.ts`), Playwright (`sound.spec.ts`) | Which piece comes when, a context that stands still, a net that fails, tones for everything one can tap, silence before the first tap and while hidden. Whether it is beautiful: **human only**. |
+| Sound | Vitest (`play_ground.test.ts`, `play_moments.test.ts`, `ground_*.test.ts`, `play.test.ts`, `music.test.ts`, `tones.test.ts`, `cues.test.ts`, `heard.test.ts`), Playwright (`sound.spec.ts`) | When the ground begins, sinks, follows and gives way, and that it is what the owner heard on the page; which piece comes when, each passage once and at its moment, the flight, a context that stands still, a net that fails, tones for everything one can tap, silence before the first tap and while hidden. Whether it is beautiful: **human only**. |
 | Sharpness, opening | Vitest (`sharpness.test.ts`, `warm_up.test.ts`) | A picture that swings between sharp and soft, or is seen half ready. |
 | Visual feel | **Human only** | Camera, click feedback, narrator timing, chrome legibility. The agent explicitly cannot verify feel — this is called out per phase. |
 

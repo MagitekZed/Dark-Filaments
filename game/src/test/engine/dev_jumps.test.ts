@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import {
   activeUpgradesFor, applyAutoStep, applyBuy, applyClick, applyTick, applyTimeSkip, computeLiveRates, deriveSnapshot,
-  finishTier, freshEngineState, lastOpenTier, playToTier,
+  finishTier, freshEngineState, lastOpenTier, playToTier, playUpTo,
 } from '../../workers/engineCore';
 import { DEFAULT_PARAMS, LAST_FINISHED_TIER } from '../../engine/data';
 import { cost } from '../../engine/core';
@@ -81,7 +81,7 @@ describe('dev jumps', () => {
     expect(jump.state.consolidation).toBe(0);
     expect(ownsAllOf(jump.state, 1) && ownsAllOf(jump.state, 2)).toBe(true);
     const later = applyTimeSkip(jump.state, 3600, PLAYER);
-    expect(later.bought).toBe(true);
+    expect(later.bought.length).toBeGreaterThan(0);
   });
 
   it('starts over for a tier already reached, and for a universe that is stuck', () => {
@@ -103,6 +103,22 @@ describe('dev jumps', () => {
     expect(ownsAllOf(done, 1)).toBe(true);
     expect(finishTier(done)).toEqual(done);
   }, 30_000);
+
+  it('stops just before a tier-up or a purchase, so that only that is left to do by hand', () => {
+    // Out of T1, from the beginning and from the middle of it. What lies behind begins a new universe.
+    const begun = applyTimeSkip(freshEngineState(0), 200, PLAYER).state;
+    for (const from of [freshEngineState(0), begun, jump.state]) {
+      const end = playUpTo(from, 1)!;
+      expect([end.currentTier, end.consolidation >= end.consolidationThreshold - 1e-9, ownsAllOf(end, 1)]).toEqual([1, true, true]);
+      expect(end.sessionStart === from.sessionStart).toBe(from !== jump.state);
+    }
+
+    const SGR = 'Sagittarius A*', before = playUpTo(inT5(LITTLE), 5, SGR)!;
+    expect([before.currentTier, before.levels[SGR]]).toEqual([5, 0]);
+    applyTick(before, activeUpgradesFor(5), DEFAULT_PARAMS);
+    expect(applyBuy(before, activeUpgradesFor(5), SGR).ok).toBe(true);
+    expect(playUpTo(freshEngineState(0), 7)).toBeNull();
+  }, 60_000);
 
   it('goes on in T5 also when the last thing takes longer to save for than one window', () => {
     const s = inT5(LITTLE);

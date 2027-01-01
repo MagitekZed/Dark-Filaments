@@ -312,8 +312,8 @@ export interface TimeSkipResult {
   state: EngineState;
   /** Tier-ups inside the window, counted in seconds from its start. */
   tierUps: Array<{ atSec: number; finished: number }>;
-  /** Whether anything was bought. */
-  bought: boolean;
+  /** What was bought, counted the same way. */
+  bought: Array<{ atSec: number; name: string }>;
 }
 
 // applyTimeSkip — PURE dev fast-forward. Every second asked for passes.
@@ -333,8 +333,8 @@ export function applyTimeSkip(
   const upgrades = UPGRADES.filter((u) => u.tier <= Math.max(maxTier, s.currentTier));
   const end = s.tickCount + Math.floor(seconds);
   const tierUps: TimeSkipResult['tierUps'] = [];
+  const bought: TimeSkipResult['bought'] = [];
   let state = s;
-  let bought = false;
   let buying = !!profileParams.allowPurchases;
   while (buying && state.tickCount < end) {
     const from = state;
@@ -352,9 +352,9 @@ export function applyTimeSkip(
       const finished = m.name === 'max-tier-reached' ? m.tier : m.tier - 1;
       tierUps.push({ atSec: from.tickCount - s.tickCount + m.tick, finished });
     }
-    const boughtNow = r.buyLog.some((e) => e.action === 'buy');
-    bought ||= boughtNow;
-    buying = boughtNow && r.endReason !== 'max-tier-reached';
+    const buys = r.buyLog.filter((e) => e.action === 'buy');
+    for (const { tick, upgrade } of buys) bought.push({ atSec: from.tickCount - s.tickCount + tick, name: upgrade });
+    buying = buys.length > 0 && r.endReason !== 'max-tier-reached';
   }
   if (state.tickCount < end) state = wait(state, end - state.tickCount, profileParams);
   return { state, tierUps, bought };
@@ -383,17 +383,18 @@ function buysWithinADay(s: EngineState): boolean {
 }
 
 // playThrough — PURE. Plays on from `s` until every upgrade of `tier` is bought and
-// its gate is open, then stops there, or steps through the gate if `leave`. null when
-// that universe cannot get there: nothing it can afford in a whole window and a day more.
-function playThrough(s: EngineState, tier: number, leave: boolean): EngineState | null {
+// its gate is open, then stops there, or steps through the gate if `leave`. With `card`
+// it stops in the second before that is bought. null when that universe cannot get
+// there: nothing it can afford in a whole window and a day more.
+function playThrough(s: EngineState, tier: number, leave: boolean, card?: string): EngineState | null {
   let at = s;
   for (;;) {
     const window = applyTimeSkip(at, JUMP_WINDOW_SEC, JUMP_PLAYER);
-    const done = window.tierUps.find((t) => t.finished === tier);
+    const done = card ? window.bought.find((b) => b.name === card) : window.tierUps.find((t) => t.finished === tier);
     // The same seconds always play the same way, so replaying just enough of the
     // window lands exactly on the moment.
     if (done) return applyTimeSkip(at, done.atSec - (leave ? 0 : 1), JUMP_PLAYER).state;
-    if (!window.bought && !buysWithinADay(window.state)) return null;
+    if (!window.bought.length && !buysWithinADay(window.state)) return null;
     at = window.state;
   }
 }
@@ -420,6 +421,17 @@ export function finishTier(s: EngineState): EngineState | null {
   if (onward) return onward;
   const again = playToTier(s, s.currentTier);
   return again && playThrough(again.state, s.currentTier, false);
+}
+
+// playUpTo — PURE dev jump to just before something the player then does by hand: the
+// tier-up out of `tier`, or buying `card` in it, which a second later can be afforded.
+// Goes on from `s` if that lies ahead of it, or else begins a new universe.
+export function playUpTo(s: EngineState, tier: number, card?: string): EngineState | null {
+  const ahead = s.currentTier === tier && !(card && s.levels[card] > 0), there = ahead ? s : playToTier(s, tier)?.state;
+  if (!there) return null;
+  if (!card) return finishTier(there);
+  const fresh = () => playToTier(there, tier); // That universe is stuck.
+  return playThrough(there, tier, false, card) ?? playThrough(fresh()!.state, tier, false, card);
 }
 
 export interface AutoStepResult {
@@ -523,6 +535,7 @@ export function deriveSnapshot(
     paused,
     tickCount: s.tickCount,
     tierStartSec,
+    sessionStart: s.sessionStart,
     offlineReturn,
   };
 }

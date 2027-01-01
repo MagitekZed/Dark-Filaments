@@ -182,7 +182,7 @@ export class CenterFlight {
     this.sight!.compose(camera.aspect);
     if (!still) this.placeStars(this.trip);
     atTheCenter.flying = true;
-    useFlight.setState({ stage: 'in', tried: false });
+    useFlight.setState({ stage: 'in', tried: false, lasts: this.trip.seconds.in });
   }
 
   /** If the circling stars are not lit yet, as when Sagittarius A* has just been bought, they
@@ -230,7 +230,7 @@ export class CenterFlight {
 
   private turnBack(trip: Trip, seconds: number): void {
     trip.back = { from: { ...trip.now }, speed: { ...trip.speed }, seconds, t: 0 };
-    useFlight.setState({ stage: 'out' });
+    useFlight.setState({ stage: 'out', lasts: seconds });
   }
 
   private end(): void {

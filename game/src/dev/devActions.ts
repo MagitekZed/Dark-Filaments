@@ -7,6 +7,7 @@
 //
 // The dev tools map onto Worker actions per the §10 dev-tooling table:
 //   TierSkip       → SKIP_TO_TIER, FINISH_TIER
+//   MomentsTool    → PLAY_UP_TO, or none (a new universe, as from Settings)
 //   FastForward    → TIME_SKIP
 //   ParamOverrides → SET_PARAMS
 //   SnapshotInspector → none (reads the store)
@@ -21,6 +22,7 @@
 import {
   sendSkipToTier,
   sendFinishTier,
+  sendPlayUpTo,
   sendTimeSkip,
   sendSetParams,
   sendPause,
@@ -28,7 +30,9 @@ import {
 } from '../workers/engineClient';
 import { DEFAULT_CORE_HZ, DEFAULT_SNAPSHOT_HZ } from '../workers/protocol';
 import { storeApi } from '../store';
-import { resetUniverse } from '../store/persistence';
+import { LEAVES_MS } from '../store/openAgain';
+import { newUniverse, presentSave, replaceUniverse, resetUniverse, universeAside } from '../store/persistence';
+import { goSilent } from '../sound/start';
 import { BUYER_PROFILES, type BuyerProfile } from '../engine/profiles';
 import type { Params } from '../engine';
 // ProfileParams is in engine/types but not in the public barrel (the barrel is
@@ -62,6 +66,27 @@ export function devFinishTier(): void {
   storeApi.getState().startJump('jump');
   putRight(); // what is bought in one go, T6 shows without the way there
   sendFinishTier();
+}
+
+/** To just before the tier-up out of this tier, or before this card in it can be bought (engineCore.playUpTo). */
+export function devPlayUpTo(tier: number, card?: string): void {
+  storeApi.getState().startJump('jump');
+  storeApi.getState().setNarrator(); // as above, and the view of T6 rests where the universe is
+  sendPlayUpTo(tier, card);
+}
+
+/** To just before the first touch of a universe: the page opens again on the title, as after Start over in Settings, where this
+ *  universe can be brought back. Restart leaves the page as it is, and the sound has heard a touch already. Whoever listens more than once
+ *  leaves a small universe behind each time: one that is still in T1 does not take the place of the one put aside before. What is not
+ *  'done' has changed nothing (persistence.ts). */
+export async function devToFirstTouch(): Promise<ReturnType<typeof replaceUniverse>> {
+  const { game } = await presentSave(); // As Settings do: or else up to ten seconds would be missing from it.
+  const outcome = replaceUniverse(newUniverse(), game.currentTier > 1 || !universeAside());
+  if (outcome === 'done') {
+    goSilent(LEAVES_MS / 1000);
+    window.setTimeout(() => window.location.reload(), LEAVES_MS);
+  }
+  return outcome;
 }
 
 /** Normal play ends with the last finished tier; with this one can go on from there. */

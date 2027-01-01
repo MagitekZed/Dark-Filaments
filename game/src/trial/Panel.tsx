@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../dev/Button';
+import { copied } from '../dev/copied';
 import { Slider } from '../dev/Slider';
 import { useStore } from '../store';
 import { tellStylesheets } from '../ui/lessMovement';
@@ -25,20 +26,6 @@ const SLIDERS: ReadonlyArray<{ of: keyof Adjust; name: string; from: number; to:
   { of: 'hold', name: 'A finger holds the dark back, at most (try 10)', from: 0, to: 30, step: 1, shown: SECONDS },
 ];
 
-/** Where the page may not use the clipboard the older way sometimes works, and the line can be selected by hand. */
-async function copied(line: string, shown: HTMLElement): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(line);
-    return true;
-  } catch {
-    window.getSelection()?.selectAllChildren(shown);
-    try {
-      return document.execCommand('copy');
-    } catch {
-      return false;
-    }
-  }
-}
 
 export function Buttons() {
   const { sound, music, day, again, start, ready, rate, stage } = useTrial();

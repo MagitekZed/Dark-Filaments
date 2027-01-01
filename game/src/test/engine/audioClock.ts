@@ -1,7 +1,8 @@
 // The audio clock of a browser, turned by hand: whatever is planned on it begins and ends in its turn, and a gain says what
-// it is at any time, as the browser's own would. For music.test.ts and play.test.ts.
+// it is at any time, as the browser's own would. For music.test.ts, and by way of soundPage.ts for whoever tests play.ts.
 
 import { expect } from 'vitest';
+import type { Moment } from '../../sound/ground/moments';
 import type { Piece } from '../../sound/music';
 
 /** Seconds of a piece. */
@@ -20,10 +21,16 @@ class Param {
   }
   cancelScheduledValues(from: number) { this.events = this.events.filter((e) => e.at < from); }
   setValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: false }); }
-  linearRampToValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: true }); }
+  linearRampToValueAtTime(value: number, at: number) {
+    // Chrome draws a line to the first of them, and then it jumps.
+    expect(this.events.some((e) => e.at >= at), 'lines that end in the same instant').toBe(false);
+    this.events.push({ at, value, ramp: true });
+  }
 }
-class Node {
+/** What has to be there to be plugged in, and does nothing. `into`: where it was plugged in last. */
+export class Node {
   into: Node | null = null;
+  readonly frequency = { value: 0 };
   connect(into: Node) { return (this.into = into); }
   disconnect() { this.into = null; }
 }
@@ -33,12 +40,15 @@ export class Gain extends Node {
 }
 class Source extends Node {
   readonly offset: Param;
-  buffer: { piece: Piece } | null = null;
+  /** `piece`: a whole one, or a passage by the name of its moment. */
+  buffer: { piece: Piece | Moment } | null = null;
   onended: (() => void) | null = null;
   begins = Infinity;
   ends = Infinity;
+  /** Of the file, when it begins. */
+  second = 0;
   constructor(ctx: Clock) { super(); this.offset = new Param(ctx); }
-  start(at = 0) { this.begins = at; if (this.buffer) this.ends = Math.min(this.ends, at + LONG); }
+  start(at = 0, second = 0) { this.begins = at; this.second = second; if (this.buffer) this.ends = Math.min(this.ends, at + LONG); }
   stop(at = 0) { this.ends = Math.min(this.ends, at); }
 }
 
@@ -51,6 +61,10 @@ export class Clock {
   readonly destination = new Node();
   sources: Source[] = [];
   createGain() { return new Gain(this); }
+  createBiquadFilter() { return Object.assign(new Node(), { gain: { value: 0 } }); }
+  createChannelSplitter() { return new Node(); }
+  createChannelMerger() { return new Node(); }
+  createWaveShaper() { return new Node(); }
   createBufferSource() { return this.add(); }
   createConstantSource() { return this.add(); }
   private add() { const source = new Source(this); this.sources.push(source); return source; }
@@ -69,10 +83,15 @@ export class Clock {
     }
     this.currentTime = until;
   }
+  /** The pieces and passages that sound now, and at which second of its file each is. */
+  files(): Array<{ source: Source; piece: Piece | Moment; second: number }> {
+    return this.sources.filter((s) => s.buffer && s.into?.into && s.begins <= this.currentTime && this.currentTime < s.ends)
+      .map((source) => ({ source, piece: source.buffer!.piece, second: source.second + this.currentTime - source.begins }));
+  }
   /** What is heard now: which piece, how loud, and at which second of it. */
-  heard(): { piece: Piece; loud: number; second: number } | null {
-    const all = this.sources.filter((s) => s.buffer && s.into?.into && s.begins <= this.currentTime && this.currentTime < s.ends);
+  heard(): { piece: Piece | Moment; loud: number; second: number } | null {
+    const all = this.files();
     expect(all.length).toBeLessThan(2);
-    return all[0] ? { piece: all[0].buffer!.piece, loud: (all[0].into as Gain).gain.value, second: this.currentTime - all[0].begins } : null;
+    return all[0] ? { piece: all[0].piece, loud: (all[0].source.into as Gain).gain.value, second: all[0].second } : null;
   }
 }

@@ -147,6 +147,7 @@ export interface EngineSnapshot {
   // compare directly against the per-tier calendar targets.
   tickCount: number;
   tierStartSec: number;
+  sessionStart: number; // when the universe was born (ms): another one has another. Its music hangs on it
   // Welcome-back, on one snapshot after time away (closed, hidden or frozen page):
   offlineReturn: { elapsedSec: number; massGained: number } | null;
 }
@@ -173,6 +174,7 @@ export type Action =
   | { type: 'TIER_UP' }
   | { type: 'SKIP_TO_TIER'; tier: number }
   | { type: 'FINISH_TIER' }
+  | { type: 'PLAY_UP_TO'; tier: number; card?: string }
   | { type: 'TIME_SKIP'; seconds: number; profileParams: ProfileParams }
   | { type: 'PAUSE'; paused: boolean }
   | { type: 'REQUEST_SAVE' }

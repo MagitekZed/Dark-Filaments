@@ -11,6 +11,7 @@ import { prefersReducedMotion } from '../scene/stage/reducedMotion';
 import { storeApi } from '../store';
 import { devHoldsClock, presentSave } from '../store/persistence';
 import { made } from './autoTap';
+import { isBuiltIn, loudnessLine } from './groundLoudness';
 import { begin, follow, goOn, weigh, writeOut, type PlayRecord, type Present } from './playRecord';
 
 const KEPT = 'dev-play-record', KEPT_BEFORE = 'dev-play-record:before';
@@ -87,6 +88,7 @@ function present(): Kept['present'] {
   const { seconds } = useFlight.getState(), usual = useFlight.getInitialState().seconds;
   if (seconds.in !== usual.in || seconds.there !== usual.there || seconds.out !== usual.out) settings.push(`Flight ${seconds.in} ${seconds.there} ${seconds.out}`);
   if (LASTS.arrival !== ARRIVE.seconds || LASTS.crossing !== CROSS.seconds) settings.push(`Moves ${LASTS.arrival} ${LASTS.crossing}`);
+  if (!isBuiltIn()) settings.push(loudnessLine());
   const finger = window.matchMedia('(pointer: coarse)').matches ? 'finger' : 'mouse';
   return {
     snapshot: { mass, mps, mpc, aps, hand, consolidation, consolidationThreshold }, settings, waiting: narrator.due.map(({ of, level }) => (level > 1 ? `${of} ${level}` : of)),

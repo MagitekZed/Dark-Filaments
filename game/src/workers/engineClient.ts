@@ -132,6 +132,10 @@ export function sendFinishTier(): void {
   send({ type: 'FINISH_TIER' });
 }
 
+export function sendPlayUpTo(tier: number, card?: string): void {
+  send({ type: 'PLAY_UP_TO', tier, card });
+}
+
 export function sendTimeSkip(seconds: number, profileParams: Extract<Action, { type: 'TIME_SKIP' }>['profileParams']): void {
   send({ type: 'TIME_SKIP', seconds, profileParams });
 }
