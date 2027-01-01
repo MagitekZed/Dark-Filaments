@@ -1,0 +1,20 @@
+| 3 minutes, three times, needed | 1.25 | most in a visit 15 | in the first visit 3.1 | bow 22.8 h | top 7.6e14 | leaving 4.0e14 | stuck 0 |
+| 3 minutes once a day, needed | 3.58 | most in a visit 18 | in the first visit 3.1 | bow 60.3 h | top 4.7e15 | leaving 4.7e15 | stuck 0 |
+| 50 seconds three times, needed | 2.93 | most in a visit 7 | in the first visit 3.1 | bow 61.6 h | top 3.0e15 | leaving 3.0e15 | stuck 0 |
+| two hours three times, needed | 1.01 | most in a visit 20 | in the first visit 3.1 | bow 13.8 h | top 7.7e14 | leaving 3.8e14 | stuck 0 |
+| one visit without an end, idle hands, needed | 0.57 | most in a visit 32 | in the first visit 32.0 | bow 6.1 h | top 1.8e14 | leaving 2.9e11 | stuck 0 |
+| one visit without an end, ten taps a second, needed | 0.25 | most in a visit 32 | in the first visit 32.0 | bow 3.0 h | top 2.9e14 | leaving 2.9e14 | stuck 0 |
+| waited 10 days at the top, needed | 0.61 | most in a visit 26 | in the first visit 25.6 | bow 6.5 h | top 7.4e14 | leaving 5.3e14 | stuck 0 |
+| waited 60 days at the top, needed | 0.61 | most in a visit 32 | in the first visit 32.0 | bow 6.5 h | top 1.8e15 | leaving 1.8e15 | stuck 0 |
+| 5 days away in the middle, needed | 6.08 | most in a visit 16 | in the first visit 3.1 | bow 132.6 h | top 7.7e15 | leaving 7.2e15 | stuck 0 |
+| nothing in hand, needed | 1.33 | most in a visit 14 | in the first visit 0.0 | bow 24.1 h | top 5.8e14 | leaving 1.4e14 | stuck 0 |
+| 3 minutes, three times, all | 1.07 | most in a visit 16 | in the first visit 6.8 | bow 16.9 h | top 1.3e15 | leaving 1.1e15 | stuck 0 |
+| 3 minutes once a day, all | 3.08 | most in a visit 18 | in the first visit 6.8 | bow 52.6 h | top 6.1e15 | leaving 6.1e15 | stuck 0 |
+| 50 seconds three times, all | 2.73 | most in a visit 13 | in the first visit 6.8 | bow 57.7 h | top 4.3e15 | leaving 4.3e15 | stuck 0 |
+| two hours three times, all | 0.86 | most in a visit 23 | in the first visit 6.8 | bow 15.9 h | top 8.9e14 | leaving 8.6e14 | stuck 0 |
+| one visit without an end, idle hands, all | 0.39 | most in a visit 32 | in the first visit 32.0 | bow 3.4 h | top 1.8e14 | leaving 3.9e11 | stuck 0 |
+| one visit without an end, ten taps a second, all | 0.25 | most in a visit 32 | in the first visit 32.0 | bow 3.0 h | top 1.0e15 | leaving 1.0e15 | stuck 0 |
+| waited 10 days at the top, all | 0.64 | most in a visit 30 | in the first visit 29.8 | bow 6.9 h | top 1.7e15 | leaving 1.7e15 | stuck 0 |
+| waited 60 days at the top, all | 0.64 | most in a visit 32 | in the first visit 32.0 | bow 6.9 h | top 4.2e15 | leaving 4.2e15 | stuck 0 |
+| 5 days away in the middle, all | 5.95 | most in a visit 16 | in the first visit 6.8 | bow 135.6 h | top 9.6e15 | leaving 9.6e15 | stuck 0 |
+| nothing in hand, all | 1.16 | most in a visit 16 | in the first visit 0.0 | bow 23.0 h | top 8.6e14 | leaving 7.9e14 | stuck 0 |

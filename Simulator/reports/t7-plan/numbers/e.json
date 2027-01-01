@@ -1,0 +1,1 @@
+[["            did = true; lastBuy = cal;\n", "            did = true; lastBuy = cal; if (tier === 6) out.log.push({ name: d.name, level: s.levels[d.name], cost, at: cal, visit: out.visits.length, income: 0, taps: 0 });\n"]]

@@ -1,0 +1,18 @@
+
+{"F":{"c":2.1,"g":1.08},"V":{"c":4.5,"g":1.17},"M":{"c":3.2}} costs 10+22+252+3 = 288
+  needed       days 1.15 flight 2.5 bow 3.5 h 22.9 | left at the bow 0.9 none 63% | full, no button 68% 7.5 min | a visit 3 11 13 4 0 - most 17 >20 0% leaves with 1.0e+15
+  all          days 1.01 flight 2.1 bow 3.1 h 16.2 | left at the bow 0.1 none 95% | full, no button 96% 11.0 min | a visit 7 16 9 0 0 - most 19 >20 0% leaves with 1.5e+15
+  one, needed  days 3.01 flight 2.0 bow 3.0 h 48.0 | left at the bow 0.0 none 100% | full, no button 100% 13.0 min | a visit 7 20 5 0 0 - most 22 >20 20% leaves with 4.3e+15
+  one, all     days 2.57 flight 1.6 bow 2.6 h 47.3 | left at the bow 0.0 none 100% | full, no button 100% 16.1 min | a visit 13 18 1 0 - - most 24 >20 7% leaves with 5.8e+15
+  2h, needed   days 0.99 flight 2.0 bow 3.0 h 13.9 | left at the bow 0.1 none 98% | full, no button 98% 1.7 min | a visit 9 19 4 0 - - most 23 >20 8% leaves with 1.6e+15
+  2h, all      days 0.82 flight 1.5 bow 2.5 h 11.8 | left at the bow 0.1 none 92% | full, no button 88% 1.9 min | a visit 14 17 1 0 - - most 27 >20 16% leaves with 1.7e+15
+  any          days 0.96 flight 1.9 bow 2.9 h 16.4 | left at the bow 2.1 none 55% | full, no button 57% 6.3 min | a visit 3 15 12 2 0 - most 23 >20 6% leaves with 9.2e+14
+
+{} costs 10+69+713+3 = 794
+  needed       days 1.19 flight 2.2 bow 3.3 h 17.1 | left at the bow 5.0 none 3% | full, no button 3% 0.3 min | a visit 3 10 11 7 1 - most 15 >20 0% leaves with 3.2e+14
+  all          days 0.97 flight 1.9 bow 2.9 h 16.1 | left at the bow 2.7 none 9% | full, no button 15% 1.3 min | a visit 7 13 10 2 0 - most 16 >20 0% leaves with 7.0e+14
+  one, needed  days 2.96 flight 2.0 bow 3.0 h 48.0 | left at the bow 0.2 none 93% | full, no button 93% 10.7 min | a visit 7 17 8 0 - - most 18 >20 0% leaves with 3.2e+15
+  one, all     days 2.29 flight 1.3 bow 2.3 h 24.7 | left at the bow 0.3 none 72% | full, no button 73% 7.7 min | a visit 12 18 2 0 - - most 20 >20 0% leaves with 3.5e+15
+  2h, needed   days 0.86 flight 1.6 bow 2.6 h 13.4 | left at the bow 4.3 none 2% | full, no button 8% 0.1 min | a visit 9 15 7 1 - - most 19 >20 0% leaves with 5.3e+14
+  2h, all      days 0.76 flight 1.3 bow 2.3 h 11.1 | left at the bow 2.6 none 23% | full, no button 32% 0.6 min | a visit 13 16 3 0 - - most 22 >20 6% leaves with 8.5e+14
+  any          days 1.08 flight 1.9 bow 3.1 h 17.3 | left at the bow 3.9 none 7% | full, no button 7% 0.8 min | a visit 4 13 11 4 1 - most 20 >20 0% leaves with 5.1e+14

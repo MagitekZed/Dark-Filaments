@@ -1,0 +1,7 @@
+numbers the same: true
+of 500 states different: 0
+three_needed threshold the same: true threshold_reached hours 11.8
+three_all completion the same: true transition hours 8.3
+T6 with T7 in the code, largest difference 0 | on the way into T7 4.440892098500626e-16
+no extra Local Sheet 0.2094, Fornax Cluster 0.4400, Virgo Cluster 1.4000, Messier 87 1.4000
+all fifteen Local Sheet 0.2818, Fornax Cluster 0.5922, Virgo Cluster 1.8842, Messier 87 1.8842
