@@ -15,7 +15,7 @@ interface Play {
   letMusicBeHeard(): void;
   goSilent(seconds: number): void;
   soundAgain(seconds: number): void;
-  says(): { kind: MusicKind; without: boolean; doing: string; course: number | null; breaks: number };
+  says(): { kind: MusicKind; without: boolean; doing: string; course: number | null; breaks: number; counted: boolean };
 }
 const PLAY = '../../sound/play';
 
@@ -112,7 +112,7 @@ export function throughTo(node: Node | null): number {
 
 const AHEAD = 8;
 interface Sung { tone: Tone; at: number; ends: number; gone: { at: number; seconds: number } | null }
-interface MadeUpKit { sung: Sung[]; out: Node; ended: boolean; /** How often its Worker was told something. */ asked: number; dies: () => void; breaks: number }
+interface MadeUpKit { sung: Sung[]; out: Node; ended: boolean; /** How often its Worker was told something. */ asked: number; dies: () => void; breaks: number; /** Seconds of sound that lie ready. */ ready: number }
 export const ground = {
   /** Those that came, in turn. */
   kits: [] as MadeUpKit[],
@@ -127,12 +127,12 @@ export const madeUpStage = {
   async ready(ctx: Clock, { signal, broken }: { signal: AbortSignal; broken: () => void }) {
     ground.wanted++;
     await Promise.race([ground.comes(), new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('called off'))))]);
-    const kit: MadeUpKit = { sung: [], out: null as unknown as Node, ended: false, asked: 0, dies: broken, breaks: 0 };
+    const kit: MadeUpKit = { sung: [], out: null as unknown as Node, ended: false, asked: 0, dies: broken, breaks: 0, ready: AHEAD - 0.5 };
     ground.kits.push(kit);
     return {
       makeRoom(_: Clock, out: Node) {
         kit.out = out;
-        return { echo: { gain: { value: 1 } }, delay: 0.1, get breaks() { return kit.breaks; }, tick: () => void kit.asked++ };
+        return { echo: { gain: { value: 1 } }, delay: 0.1, get breaks() { return kit.breaks; }, get ready() { return kit.ready; }, tick: () => void kit.asked++ };
       },
       play(_: Clock, __: unknown, tone: Tone) {
         const one: Sung = { tone, at: tone.at, ends: tone.ends, gone: null };

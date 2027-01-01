@@ -10,7 +10,7 @@
 //   The game   A purchase that fills the progress line changes what comes from then on, in about half a minute. A tier-up does
 //              so during its move. Whoever is somewhere else altogether (a jump in the dev panel, another universe) hears the
 //              one go and the other come.
-//   Sinking    For the two moves of T6. Nothing more is composed then, and nothing calculated.
+//   Sinking    For the two moves of T6. Nothing more is composed then, and the Worker finds nothing to calculate.
 //   Clock      Everything hangs on the audio clock. If that stands still (hidden), nothing is asked for, nothing is
 //              calculated, and it goes on where it was.
 //   Failing    Too few tones, no Worker, one that dies, a fault in here: givenUp is called, and whoever hears of it calls
@@ -32,18 +32,19 @@ export type Universe = Standing & Pick<EngineState, 'sessionStart' | 'tickCount'
 const LOOKS_EVERY = 400;
 /** Seconds in which it sinks for a move, and in which what sounds gives way to another beginning. */
 const SINKS = 6, GIVES_WAY = 5;
+/** Its tones end within the last seconds of the sinking, so many. If it comes back at once, neither they nor their echo are there any more. */
+const LAST = 1;
 /** Seconds in which a tone goes that would rub against the new beginning. */
 const RUBS = 1.5;
 /** Seconds in which it takes on the color of a new tier. */
 const TIER_UP = 8;
 /** Seconds after which its first tones are to be heard. */
 const SWELLS = 4;
-/** Seconds after which it is given up if the first tones are still not there: a line can hang without failing. */
-const AT_THE_LATEST = 90;
 /** LUFS by the plan. Below this there is nothing by which to judge how loud it is. */
 const QUIET = -42;
-/** dB against what the score asks, as on the page where the owner heard it. Measured, it is 3 dB below their pieces in T6, 6 in T4
- *  and 9 to 10 in T1, for it grows with the course of the game. */
+/** dB against what the score asks: the same tone is as loud as on the page where the owner heard it. On the average of many visits it is
+ *  about 2 dB below their pieces in T6, 4 in T4 and 7 in T1, for it grows with the course of the game. One visit of a quarter of an hour
+ *  easily lies 2 dB higher or lower, by its weather. At the high point there is no room above it: the ceiling in play.ts would work often. */
 const LOUD = 2;
 
 /** One that sounds, or will. Its times are seconds of the audio clock. */
@@ -157,7 +158,8 @@ export class Ground {
     if (this.kit) this.safely(() => this.start(true));
   }
 
-  /** For good: it goes in so many seconds, and nothing is kept or fetched any more. No longer than AHEAD, for so much is ready. */
+  /** For good: it goes in so many seconds, and nothing is kept or fetched any more. Sooner if less lies ready, which is about
+   *  three seconds if its Worker was missed only after a while. */
   end(seconds: number): void {
     if (this.over) return;
     this.over = true;
@@ -168,8 +170,14 @@ export class Ground {
       duck.node.disconnect();
     };
     if (!kit || ctx.state !== 'running') return letGo(); // A clock that stands still would never ring.
-    duck.to(0, seconds);
-    alarm(ctx, ctx.currentTime + seconds + 0.05, letGo);
+    const goes = Math.min(seconds, this.stage?.ready ?? 0);
+    duck.to(0, goes);
+    alarm(ctx, ctx.currentTime + goes + 0.05, letGo);
+  }
+
+  /** Its tones are here, so it can begin. */
+  get isHere(): boolean {
+    return !!this.kit;
   }
 
   /** Nothing is to be heard of it, now and in the next second. */
@@ -194,7 +202,6 @@ export class Ground {
   private async load(): Promise<void> {
     const { ctx, calling } = this;
     this.loading = true;
-    const callOff = alarm(ctx, ctx.currentTime + AT_THE_LATEST, () => calling.abort());
     try {
       const kit = await ready(ctx, { signal: calling.signal, broken: () => this.fail() });
       if (this.over) return kit.end();
@@ -207,7 +214,6 @@ export class Ground {
     } catch (e) {
       this.fail(e);
     } finally {
-      callOff();
       this.loading = false;
     }
   }
@@ -268,7 +274,7 @@ export class Ground {
     this.goneAt = this.ctx.currentTime + SINKS;
     this.upFrom = Infinity;
     this.duck.to(0, SINKS);
-    this.leave(this.goneAt, () => 0.1);
+    this.leave(this.goneAt - LAST, () => LAST);
   }
 
   private look(): void {

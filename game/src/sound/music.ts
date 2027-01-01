@@ -155,6 +155,11 @@ export class Music {
     return !this.on || this.ctx.currentTime < this.on.from;
   }
 
+  /** For the dev panel. 'fails': it could not be fetched, or not decoded. */
+  get doing(): 'comes' | 'sounds' | 'silent' | 'fails' {
+    return !this.silent ? 'sounds' : this.held ? 'silent' : this.failures ? 'fails' : 'comes';
+  }
+
   /** What sounds fades. This piece comes from its start in so many seconds, but not before that has gone.
    *  null: it is only got ready. */
   begin(piece: Piece, after: number | null): void {

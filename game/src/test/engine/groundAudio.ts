@@ -44,6 +44,7 @@ class Source extends Node {
   private readonly ctx: Ears;
   constructor(ctx: Ears) { super(); this.ctx = ctx; }
   start(at: number) {
+    this.ctx.ahead = Math.min(this.ctx.ahead, at - this.ctx.currentTime);
     this.begins = Math.round(at * this.ctx.sampleRate);
     this.ends = Math.min(this.ends, this.begins + this.buffer!.sides[0].length);
   }
@@ -52,6 +53,10 @@ class Source extends Node {
 export class Ears {
   readonly destination = new Node();
   readonly sampleRate: number;
+  /** Seconds that the loudspeaker is behind, as browsers tell it. */
+  baseLatency = 0;
+  /** How many seconds before its time something was planned, at least. */
+  ahead = Infinity;
   state = 'running';
   /** The number of the clock, and all that was heard on the left. */
   number = 0;

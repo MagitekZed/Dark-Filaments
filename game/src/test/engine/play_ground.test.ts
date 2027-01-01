@@ -5,7 +5,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineSnapshot } from '../../engine';
 import { colorOf } from '../../sound/ground/course';
-import { closePage, ground, loudness, madeUpStage, openPage, page, pass, show } from './soundPage';
+import { friends } from '../../sound/ground/score';
+import { closePage, ground, loudness, madeUpStage, openPage, page, pass, show, throughTo } from './soundPage';
 
 const glass = vi.hoisted(() => ({ tap: vi.fn(), answers: vi.fn(), goOn: vi.fn(), hush: vi.fn() }));
 vi.mock('../../sound/glass', () => ({ createGlass: () => glass }));
@@ -118,6 +119,21 @@ describe('a page that is hidden', () => {
     expect(all.some(({ tone, ends, gone }) => tone.at < stood && ends > stood + 3 && !gone)).toBe(true);
   });
 
+  it('is still silent for a moment when it is back, and only then comes up', async () => {
+    await begin();
+    show('hidden');
+    await pass(5);
+    show('visible');
+    for (let t = 0; t < 0.58; t += 0.05) {
+      await pass(0.05);
+      expect(throughTo(kit().out)).toBeLessThan(1e-6);
+    }
+    await pass(0.5);
+    expect(throughTo(kit().out)).toBeGreaterThan(0);
+    await pass(1.7);
+    expect(loudness()).toBeGreaterThan(HEARD);
+  });
+
   it('sounds as before if it was about to open again and stays', async () => {
     await begin();
     page.play.goSilent(0.65);
@@ -190,6 +206,8 @@ describe('the two moves of T6', () => {
     await goOn(2);
     await pass(12);
     expect(Math.min(...kit().sung.filter(({ at, gone }) => at > began + 3.4 && !gone).map(({ at }) => at)) - began).toBeGreaterThan(5.9);
+    // Nothing of what was there before is left by then, or one would hear it once more for a moment.
+    expect(Math.max(...kit().sung.filter(({ at }) => at < began + 5.9).map(({ ends }) => ends)) - began).toBeLessThanOrEqual(6.001);
     expect(loudness()).toBeGreaterThan(HEARD);
   });
 
@@ -239,6 +257,17 @@ describe('the volume', () => {
     expect(page.fetched).toBe(0);
     volume(0.5);
     await until(() => loudness() > HEARD, 10);
+  });
+
+  it('gone to zero in the moment in which the tones are here: nothing of it stays', async () => {
+    let here = () => {};
+    ground.comes = () => new Promise((go) => (here = go));
+    page.play.tapped();
+    await pass(1);
+    here();
+    volume(0);
+    await pass(1);
+    expect(ground.kits.map(({ ended }) => ended)).toEqual([true]);
   });
 
   it('both at zero, the clock stands still', async () => {
@@ -354,11 +383,12 @@ describe('if the ground cannot be had', () => {
     expect(ground.wanted).toBe(1);
   });
 
-  it('because the line hangs, it is not waited for for ever', async () => {
-    ground.comes = () => new Promise(() => {});
+  it('and neither can a piece, the dev panel says so', async () => {
+    ground.comes = () => Promise.reject(new Error('offline'));
+    page.online = false;
     page.play.tapped();
-    await pass(95);
-    expect(page.ctx.heard()?.piece).toBe('space');
+    await pass(3);
+    expect(page.play.says()).toMatchObject({ doing: 'fails', without: true });
   });
 
   it('because its Worker has died, what is ready goes, and then a piece comes', async () => {
@@ -374,6 +404,83 @@ describe('if the ground cannot be had', () => {
     kit().dies();
     await pass(1);
     expect(page.ctx.heard()?.piece).toBe('space');
+  });
+
+  it('because its Worker was missed only after a while, it goes as fast as what is ready ends', async () => {
+    await begin();
+    const before = throughTo(kit().out);
+    kit().ready = 3;
+    kit().dies();
+    await pass(1.5);
+    expect(throughTo(kit().out) / before).toBeCloseTo(0.5, 1);
+    await pass(1.45);
+    expect(throughTo(kit().out) / before).toBeLessThan(0.05);
+  });
+
+  it('because its Worker has died while the page was hidden, nothing of it waits for a clock that stands still', async () => {
+    await begin();
+    show('hidden');
+    await pass(1);
+    kit().dies();
+    await pass(0.1);
+    expect(kit().ended).toBe(true);
+    show('visible');
+    await pass(9);
+    expect(page.ctx.heard()?.piece).toBe('space');
+  });
+
+  describe('it is tried again when the player comes back', () => {
+    const comeBack = async () => {
+      show('hidden');
+      await pass(5);
+      show('visible');
+    };
+    beforeEach(async () => {
+      ground.comes = () => Promise.reject(new Error('offline'));
+      page.play.tapped();
+      await pass(20);
+      expect(ground.wanted).toBe(1);
+    });
+
+    it('in vain: the piece goes on where it was', async () => {
+      const { second } = page.ctx.heard()!;
+      await comeBack();
+      await pass(5);
+      expect(ground.wanted).toBe(2);
+      expect(page.ctx.heard()?.second).toBeCloseTo(second + 5.3, 0);
+      expect(page.ctx.heard()?.loud).toBe(1);
+      expect(page.fetched).toBe(1);
+      expect(page.play.says()).toMatchObject({ kind: 'pieces', doing: 'sounds', without: true });
+      await comeBack();
+      await pass(1);
+      expect(ground.wanted).toBe(3);
+    });
+
+    it('and with a line again: the piece goes on until the ground is here, and gives way to it', async () => {
+      ground.comes = () => new Promise((here) => setTimeout(here, 4000));
+      await comeBack();
+      await pass(3.5);
+      now(universe(3));
+      expect(page.ctx.heard()?.loud).toBe(1);
+      expect(page.play.says()).toMatchObject({ kind: 'pieces', doing: 'sounds', without: true });
+      await pass(1);
+      now(universe(3));
+      await until(() => loudness() > HEARD, 6);
+      await pass(5);
+      expect(page.ctx.heard()).toBeNull();
+      expect(page.play.says()).toMatchObject({ kind: 'ground', without: false });
+      expect(ground.wanted).toBe(2);
+    });
+
+    it('but not if the dev panel chooses the pieces meanwhile', async () => {
+      ground.comes = async () => {};
+      await comeBack();
+      await pass(1);
+      page.game.storeApi.setState({ musicKind: 'pieces' });
+      await pass(3);
+      expect(ground.kits.map(({ ended }) => ended)).toEqual([true]);
+      expect(page.ctx.heard()?.loud).toBe(1);
+    });
   });
 
   it('it is tried again if the dev panel asks for it by hand', async () => {
@@ -424,8 +531,9 @@ describe('the game goes on', () => {
     const t = page.ctx.currentTime, before = [...kit().sung];
     now(next);
     expect(color().tier).toBe(next.currentTier);
-    // What had not begun yet never does, and what sounds has gone within five seconds.
-    expect(before.every(({ tone, ends }) => (tone.at > t ? ends <= t + 0.2 : ends <= t + 5.2))).toBe(true);
+    // What had not begun yet never does, and what sounds has gone within five seconds: sooner if it would rub against the new beginning.
+    const first = sung(t).filter(({ at }) => at < t + 5), rubs = (midi: number) => first.some((e) => e.midi !== midi && !friends(e.midi, midi));
+    expect(before.every(({ tone, ends }) => ends <= t + (tone.at > t ? 0.2 : rubs(tone.midi) ? 1.7 : 5.2))).toBe(true);
     await pass(5);
     expect(loudness()).toBeGreaterThan(HEARD);
     expect(sung(t).length).toBeGreaterThan(1);
@@ -439,6 +547,21 @@ describe('the game goes on', () => {
     page.game.storeApi.setState({ forcedTier: null });
     expect(color()).toEqual({ tier: 3, share: 0 });
   });
+
+  it('it keeps no tone that is over', async () => {
+    page.play.tapped();
+    await pass(0.1);
+    const { Ground } = await import('../../sound/ground/ground'), one = new Ground(page.ctx as unknown as BaseAudioContext, page.ctx.destination as unknown as AudioNode, () => {});
+    let most = 0;
+    one.begin(universe(6) as EngineSnapshot, 0);
+    for (let t = 0; t < 600; t += 10) {
+      await pass(10);
+      if (t === 300) one.begin(universe(6) as EngineSnapshot, 0); // What was there has to go as well.
+      most = Math.max(most, one['notes'].size + one['going'].size);
+    }
+    expect(kit().sung.length).toBeGreaterThan(150);
+    expect(most).toBeLessThan(40);
+  }, 30_000);
 
   it('over an hour it is never silent for long, and keeps nothing', async () => {
     await begin(4);
@@ -454,4 +577,39 @@ describe('the game goes on', () => {
     expect(kit().sung.length).toBeGreaterThan(500);
     expect(page.ctx.sources.length).toBeLessThan(5);
   }, 60_000);
+});
+
+describe('how often it has broken off, for the dev panel', () => {
+  const breaks = () => page.play.says().breaks;
+
+  it('is what the ground and the browser have counted, also after a ground has ended', async () => {
+    await begin();
+    expect([breaks(), page.play.says().counted]).toEqual([0, false]);
+    Object.assign(page.ctx, { playbackStats: { underrunEvents: 3 } });
+    expect([breaks(), page.play.says().counted]).toEqual([3, true]);
+    kit().breaks = 2;
+    expect(breaks()).toBe(5);
+    page.game.storeApi.setState({ musicKind: 'pieces' });
+    await pass(8);
+    expect(breaks()).toBe(5);
+  });
+
+  it('counts a long one as one', async () => {
+    const { broke, watchSound } = await import('../../dev/soundBreaks'), { startSound } = await import('../../sound/start');
+    vi.stubGlobal('addEventListener', (_: string, on: (e: { isTrusted: boolean }) => void) => (touch = () => on({ isTrusted: true })));
+    let touch = () => {};
+    startSound();
+    touch();
+    await pass(12);
+    const stop = watchSound();
+    await pass(2);
+    expect(broke.times).toBe(0);
+    Object.assign(page.ctx, { playbackStats: { underrunEvents: 65 } });
+    await pass(5);
+    expect(broke.times).toBe(1);
+    Object.assign(page.ctx, { playbackStats: { underrunEvents: 68 } });
+    await pass(5);
+    expect(broke.times).toBe(2);
+    stop();
+  });
 });

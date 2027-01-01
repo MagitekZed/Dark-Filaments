@@ -26,13 +26,16 @@ export type Standing = Pick<EngineState, 'currentTier' | 'consolidation' | 'cons
 export function courseOf({ currentTier, consolidation, consolidationThreshold, levels }: Standing): number {
   if (currentTier > THE_HIGHEST || levels[ANDROMEDA] > 0) return HIGH_POINT;
   const [begins, full] = TIERS[currentTier - 1], whole = currentTier === THE_HIGHEST ? BEFORE_ANDROMEDA : consolidationThreshold;
-  return whole > 0 ? begins + (full - begins) * Math.min(1, consolidation / whole) : begins;
+  const share = whole > 0 ? consolidation / whole : 0;
+  // In a save that was changed by hand it may be no number, and the score would look for its first tone for ever.
+  return begins + (full - begins) * Math.min(1, share || 0);
 }
 
-/** The other way round, for the dev panel: which tier's color a place on the course has, and how far on it is to that tier's end, 0 to 1. */
+/** The other way round, for the dev panel: in which tier it sounds as it does at this place on the course, and how far on that is to the
+ *  tier's end, 0 to 1. T6 ends at the high point. */
 export function colorOf(course: number): { tier: number; share: number } {
-  const tier = Math.max(1, TIERS.filter(([begins]) => begins <= course).length), [begins, full] = TIERS[tier - 1];
-  return { tier, share: Math.min(1, (course - begins) / (full - begins)) };
+  const tier = Math.max(1, TIERS.filter(([begins]) => begins <= course).length), [begins, full] = TIERS[tier - 1], end = tier === THE_HIGHEST ? HIGH_POINT : full;
+  return { tier, share: Math.min(1, (course - begins) / (end - begins)) };
 }
 
 /** Which music. `seed`: the moment in which the universe was born. It is in every save and goes along in a save code, so a universe keeps its

@@ -6,8 +6,8 @@
 //   T1 to T6, lie within three half tones of a loop. A tone whose own two are not there yet takes the nearest that are.
 //   The others follow in the order in which they help most, a breath first, for nothing else can stand in for one.
 //
-//   A file that does not come goes to the end of the row, and after a rest the next one is asked for. If none comes for a
-//   while and there are not even eight, it is given up.
+//   A file that does not come goes to the end of the row, and after a rest the next one is asked for. If that happens three
+//   times in a row and there are not even eight, it is given up. With eight it never is: a line may be back after hours.
 
 import type { RawLoop } from './calculate';
 
@@ -29,9 +29,11 @@ const COME = [
 ];
 /** With so many of them the ground can begin. */
 const ENOUGH = 8;
-/** Seconds of rest after the first, second ... time in a row that a file did not come. Before there are enough of them it is
- *  given up sooner, so that the music of before can come instead. */
-const RESTS = [1, 3, 10, 30, 90], RESTS_BEFORE = 2;
+/** Seconds of rest after the first, second ... time in a row that a file did not come, the last one again and again. Before there
+ *  are enough of them it is given up sooner, so that the music of before can come instead. */
+const RESTS = [1, 3, 10, 30, 90, 300], RESTS_BEFORE = 2;
+/** Seconds after which a file counts as one that did not come, for a line can hang without failing. The largest needs 4 kB a second. */
+const PATIENCE = 30;
 /** In each file so many seconds stand before the loop, for no browser begins at quite the same number. */
 const BEFORE = 0.25;
 /** The files hold nothing above 5000 Hz, and the deep ones nothing above 2500: at these rates they need no more memory than
@@ -46,6 +48,16 @@ async function get(name: string, signal: AbortSignal): Promise<RawLoop> {
   const rate = rateOf(one), from = BEFORE * rate, { midi, breath, piece, loop } = one;
   const sound = await new OfflineAudioContext(1, 1, rate).decodeAudioData(await answer.arrayBuffer());
   return { place, midi, breath, piece, rate, numbers: sound.getChannelData(0).slice(from, from + loop * rate) };
+}
+async function inTime(name: string, signal: AbortSignal): Promise<RawLoop> {
+  const mine = new AbortController(), callOff = () => mine.abort(), timer = setTimeout(callOff, 1000 * PATIENCE);
+  signal.addEventListener('abort', callOff);
+  try {
+    return await get(name, mine.signal);
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', callOff);
+  }
 }
 const rest = (seconds: number, signal: AbortSignal) => new Promise<void>((over) => {
   const timer = setTimeout(over, 1000 * seconds);
@@ -62,15 +74,15 @@ export function fetchTones(hand: (loop: RawLoop) => void, signal: AbortSignal): 
       while (row.length && !signal.aborted) {
         const one = row.shift()!;
         try {
-          const loop = await get(one, signal);
+          const loop = await inTime(one, signal);
           if (signal.aborted) break;
           hand(loop);
           failures = 0;
           if (++there === ENOUGH) enough();
         } catch (e) {
           row.push(one);
-          if (failures === (there < ENOUGH ? RESTS_BEFORE : RESTS.length)) return tooFew(e);
-          await rest(RESTS[failures++], signal);
+          if (there < ENOUGH && failures === RESTS_BEFORE) return tooFew(e);
+          await rest(RESTS[Math.min(failures++, RESTS.length - 1)], signal);
         }
       }
       tooFew(new Error('called off')); // Says nothing if there were enough.

@@ -131,6 +131,25 @@ describe('the sound of the ground', () => {
     expect(strength(ours(16000, [toneAt(0.2, { layer: 'air', midi: 75 })], [], 4))).toBeGreaterThan(0);
   });
 
+  it('has no echo of before in it if the page has slept for long', () => {
+    const calculation = createCalculation(16000), all = () => {
+      const pieces = [];
+      while (calculation.busy) pieces.push(...calculation.work()!.pieces);
+      return pieces;
+    };
+    loops.forEach((loop) => calculation.learn(loop));
+    calculation.tell({ n: 1, now: 0, known: 4, tones: [{ id: 0, tone: toneAt(0.2, { stand: 1.5, fade: 1 }) }], fades: [] });
+    expect(all().at(-1)![1]).not.toBe(null);
+    calculation.tell({ n: 2, now: 60, known: 63, tones: [], fades: [] });
+    expect(all().flat().every((x) => x === null)).toBe(true);
+  });
+
+  it.each([16000, 22050, 32000, 44100, 48000])('comes in pieces that are shorter than the silence after a return (SETTLES in play.ts), at %i', (rate) => {
+    const calculation = createCalculation(rate);
+    calculation.tell({ n: 1, now: 0, known: 2, tones: [], fades: [] });
+    expect(calculation.work()!.size / rate).toBeLessThan(0.6);
+  });
+
   it('does not build up, and is over when the tones are: five minutes of one after the other', () => {
     const calculation = createCalculation(16000);
     loops.forEach((loop) => calculation.learn(loop));

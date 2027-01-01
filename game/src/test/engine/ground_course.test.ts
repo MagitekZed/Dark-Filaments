@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { UPGRADES } from '../../engine';
 import { deserializeState, serializeState } from '../../engine/save';
-import { courseOf, musicOf } from '../../sound/ground/course';
+import { colorOf, courseOf, musicOf } from '../../sound/ground/course';
 import { compose } from '../../sound/ground/score';
 import { applyTierUp, consolidationThresholdForTier, freshEngineState, prepareReInit } from '../../workers/engineCore';
 
@@ -55,6 +55,17 @@ describe('the course', () => {
     expect(kept && 'game' in kept && courseOf(kept.game)).toBe(courseOf(state));
     const bare = deserializeState({ version: 5, game: { currentTier: 3 } });
     expect(bare && 'game' in bare && courseOf(bare.game)).toBe(2);
+    // Changed by hand. With a course that is no number the score would look for its first tone for ever.
+    const wrong = deserializeState({ version: 5, game: { currentTier: 3, consolidation: 'much', consolidationThreshold: 5 } });
+    expect(wrong && 'game' in wrong && courseOf(wrong.game)).toBe(2);
+  });
+
+  it('is told in the dev panel by the tier it sounds like, and the high point is there only from Andromeda on', () => {
+    expect(colorOf(3.4)).toEqual({ tier: 4, share: expect.closeTo(0.5, 9) });
+    expect(colorOf(4.9)).toEqual({ tier: 5, share: 1 });
+    expect(colorOf(5.9).tier).toBe(6);
+    expect(colorOf(5.9).share).toBeLessThan(0.95);
+    expect(colorOf(6)).toEqual({ tier: 6, share: 1 });
   });
 });
 

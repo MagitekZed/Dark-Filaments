@@ -19,12 +19,13 @@ const DOES: Record<Says['doing'], string> = {
   silent: 'The music is silent for a while. That belongs to it.',
   sinks: 'The music sinks.',
   waits: 'The music waits until the move is over.',
+  fails: 'No music could be fetched. It is tried again after a while, and when you come back to this tab.',
 };
 
 function colorIn(course: number): string {
   const { tier, share } = colorOf(course);
-  if (tier === 6) return `It has the color of T6, ${share === 1 ? 'the high point' : 'before Andromeda'}.`;
-  return `It has the color of T${tier}, ${share < 0.05 ? 'at its beginning' : share > 0.95 ? 'at its end' : `${Math.round(share * 100)} percent through`}.`;
+  if (tier === 6) return `It sounds as it does in T6, ${share === 1 ? 'at the high point' : 'before Andromeda'}.`;
+  return `It sounds as it does in T${tier}, ${share < 0.05 ? 'at its beginning' : share > 0.95 ? 'at its end' : `${Math.round(share * 100)} percent through`}.`;
 }
 
 export function SoundTool() {
@@ -46,8 +47,9 @@ export function SoundTool() {
       </p>
       <p style={{ margin: 0 }}>
         {broke.times ? `The sound broke off ${broke.times === 1 ? 'once' : `${broke.times} times`} in this visit, last at ${broke.last}.` : 'The sound has not broken off in this visit.'}
+        {says && !says.counted && ' But this browser does not tell when the loudspeaker had to wait: only what the new music itself has noticed is counted.'}
       </p>
-      {says?.without && <p style={{ margin: 0 }}>The new music could not be had, so today's plays. Press "Today's music" and then "The new music" to try again.</p>}
+      {says?.without && <p style={{ margin: 0 }}>The new music could not be had, so today's comes instead. The new one is tried again when you come back to this tab, or if you press "Today's music" and then "The new music".</p>}
       <p style={note}>
         The new music composes itself, and a purchase that fills the progress line moves it on a little, in about half a minute.
         Today's music is your two finished pieces. The one goes and the other comes within a few seconds, and the choice stays

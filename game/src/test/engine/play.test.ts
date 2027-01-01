@@ -34,6 +34,29 @@ describe.each([[44100, 44100], [48000, 48000], [96000, 48000], [192000, 48000]])
   });
 });
 
+describe('the ceiling before the loudspeaker', () => {
+  it('changes nothing below three quarters, and rounds off what is above, up to twice as much as there is room for', async () => {
+    play.tapped();
+    await pass(1);
+    let node = ctx.sources.find(({ buffer }) => buffer)!.into!, before = node;
+    while (!('curve' in node)) [before, node] = [node, node.into!];
+    expect(node.into).toBe(ctx.destination);
+    // As a browser reads it: from -1 to 1, in straight lines between the points.
+    const curve = node.curve as Float32Array, half = (before as Gain).gain.value, out = (x: number) => {
+      const at = ((Math.max(-1, Math.min(1, half * x)) + 1) / 2) * (curve.length - 1), i = Math.min(curve.length - 2, Math.floor(at));
+      return curve[i] + (at - i) * (curve[i + 1] - curve[i]);
+    };
+    for (let x = -0.75; x <= 0.75; x += 0.01) expect(out(x)).toBeCloseTo(x, 6);
+    for (let x = 0.75; x < 2; x += 0.01) {
+      const step = (out(x + 0.01) - out(x)) / 0.01, last = (out(x) - out(x - 0.01)) / 0.01;
+      expect(step).toBeGreaterThanOrEqual(0);
+      expect(last - step).toBeLessThan(0.05); // No corner: that is what crackles.
+      expect(out(x + 0.01)).toBeLessThan(0.96);
+      expect(out(-x)).toBeCloseTo(-out(x), 6);
+    }
+  });
+});
+
 describe('a context that says it runs and stands still', () => {
   const comeBack = async () => {
     play.tapped();

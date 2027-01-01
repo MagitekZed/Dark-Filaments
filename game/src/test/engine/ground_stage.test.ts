@@ -142,6 +142,15 @@ describe('a change', () => {
     expect(off()).toBeLessThan(1e-6);
   });
 
+  it('is never planned for a time that a slow loudspeaker has already asked for', async () => {
+    ctx.baseLatency = 0.2;
+    await pass(3);
+    cut(score[0], 0.5);
+    await pass(1);
+    expect(ctx.ahead).toBeGreaterThan(0.2);
+    expect(stage.breaks).toBe(0);
+  });
+
   it('keeps a tone that has not begun from sounding at all', async () => {
     await pass(4);
     score[4].voice!.fade(ctx.currentTime, 1);
@@ -261,8 +270,11 @@ describe('the Worker', () => {
     worker.gone = true;
     await pass(4);
     expect(broken).toBe(0);
-    await pass(4);
+    for (let i = 0; i < 40 && !broken; i++) await pass(0.1);
     expect(broken).toBe(1);
+    // So long it can go, and no longer (ground.ts).
+    expect(stage.ready).toBeGreaterThan(1.5);
+    expect(stage.ready).toBeLessThan(4);
   });
 
   it('is not missed while the page is held, or while the clock stands still', async () => {
@@ -287,6 +299,23 @@ describe('the Worker', () => {
     await pass(1);
     expect(ctx.heard.slice(-RATE).every((v) => v === 0)).toBe(true);
     expect(broken).toBe(0);
+  });
+
+  it('ends, and the loops that are still to come are not fetched any more', async () => {
+    net.asked = [];
+    let here = () => {};
+    vi.stubGlobal('fetch', async (url: string) => {
+      const answer = net.fetch(url);
+      if (net.asked.length > 9) await new Promise<void>((go) => (here = go));
+      return answer;
+    });
+    const other = await ready(ctx as unknown as BaseAudioContext);
+    for (let i = 0; i < 30; i++) await settled();
+    expect(net.asked).toHaveLength(10);
+    other.end();
+    here();
+    for (let i = 0; i < 30; i++) await settled();
+    expect(net.asked).toHaveLength(10);
   });
 
   it('may not be there at all', async () => {

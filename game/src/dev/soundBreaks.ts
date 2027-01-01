@@ -3,16 +3,20 @@
 
 import { soundSays } from '../sound/start';
 
-/** Since the page opened. `last`: when it was, in words. */
+/** Since the page opened. `last`: when it was, in words. What one hears as one break is counted as one, however many the browser makes
+ *  of it: of a second without sound it makes sixty. */
 export const broke = { times: 0, last: '' };
+/** What it had counted at the last look. */
+let counted = 0;
 
 /** Runs whether or not the panel is open. */
 export function watchSound(): () => void {
   const timer = setInterval(() => {
-    const times = soundSays()?.breaks ?? 0;
-    if (times <= broke.times) return;
+    const breaks = soundSays()?.breaks ?? 0;
+    if (breaks <= counted) return;
+    counted = breaks;
     const clock = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    Object.assign(broke, { times, last: `${clock}, in minute ${Math.floor(performance.now() / 60_000) + 1} of this visit` });
+    Object.assign(broke, { times: broke.times + 1, last: `${clock}, in minute ${Math.floor(performance.now() / 60_000) + 1} of this visit` });
   }, 1000);
   return () => clearInterval(timer);
 }

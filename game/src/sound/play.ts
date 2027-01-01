@@ -6,12 +6,13 @@
 //   tones of a move ───┴─ music volume ─┐
 //   tones of the taps ─── tap volume ───┴─ all ─ ceiling ─ loudspeaker
 //
-//   Which    The ground, which composes itself. The finished pieces come instead, by the rules they always had, if its tones
-//            do not come or its Worker dies, for the rest of the visit and without a word; or if the dev panel says so.
+//   Which    The ground, which composes itself. The finished pieces come instead, by the rules they always had and without a
+//            word, if its tones do not come or its Worker dies; or if the dev panel says so. Whenever the player comes back to
+//            the page the ground is tried again, and what plays goes on until it is there.
 //   Nothing sounds before the first tap: until then the AudioContext is there and does not run, and no music is
 //            fetched. The glasses are made ahead, for that takes a phone longer than a frame.
 //   Hidden   `all` goes in 0.3 seconds, then the context is suspended and all of it stands still. Back in view it
-//            goes on where it was, and comes up from silence. Two tabs: the hidden one is silent.
+//            goes on where it was, and comes up from silence, a moment later (SETTLES). Two tabs: the hidden one is silent.
 //   Zero     A volume at zero makes no work: no music is kept, fetched or calculated, no tones are made. With both at zero
 //            the context is suspended, or not even made.
 //   iPhone   The silent switch counts, and other music goes on. The context can say 'running' and stand still
@@ -33,6 +34,9 @@ import space from './music/weightless-space.mp3?url';
 
 /** Seconds in which all of it goes when the page is hidden, and comes up when it is back. */
 const LEAVES = 0.3, RETURNS = 2;
+/** Seconds of silence before it comes up. Around a stop Chrome 159 lets its clock run on for a moment without playing anything. The bit of
+ *  the ground that is sounding then lags a little, and where the next one begins, within this time, the wave jumps. */
+const SETTLES = 0.6;
 /** Seconds in which the tones of a move go that was cut off. */
 const CUT_OFF = 1.5;
 /** ms after which the audio clock must have moved, and for how long a context that stood still is left suspended. */
@@ -44,8 +48,8 @@ const SAMPLE_RATE = 24000;
 /** Numbers a second that the tones are calculated at, at most. Some loudspeakers are run at 192,000: nobody hears it, and
  *  the glass takes ten times the work there. */
 const FASTEST = 48000;
-/** Seconds in which one kind of music goes when it gives way to the other. Of a ground that has died more than that lies ready.
- *  And seconds after which the other begins, if the dev panel has chosen it. */
+/** Seconds in which one kind of music goes when it gives way to the other, and after which the other begins. A piece that comes because
+ *  the ground has died waits until that has gone. */
 const GOES = 5, BEGINS = 1.5;
 
 const URLS: Record<Piece, string> = { space, minor };
@@ -156,7 +160,7 @@ function noticed(): void {
   runs = running;
   if (!running) return;
   if (!wanted()) return suspend();
-  all.to(1, away ? RETURNS : AT_ONCE, 0);
+  all.to(1, away ? RETURNS : AT_ONCE, 0, away ? ctx.currentTime + SETTLES : 0);
   away = false;
   checkSoon();
   if (late && performance.now() - late.at < TAP_WAITS) glass.tap(late.thing);
@@ -197,6 +201,7 @@ function attend(): void {
     checkSoon();
     resume();
     live.music.again();
+    tryAgain();
     return;
   }
   away = document.visibilityState === 'hidden';
@@ -245,13 +250,17 @@ export function soundAgain(seconds: number): void {
 
 let around: Around = { piece: null, move: null, loud: false };
 let cut = false;
-/** There will be no ground any more in this visit. */
+/** The ground could not be had, and the pieces play. If there is one all the same, it is being tried again. */
 let without = false;
 /** Seconds after which the one kind of music begins when the other gives way to it. */
 let changes = 0;
 /** The tier, the move, the volume or the kind of music may have changed: the music is told what follows from it. */
 function conduct(): void {
   if (!live || !awake) return;
+  if (without && live.ground?.isHere) {
+    without = false;
+    changes = BEGINS;
+  }
   const { snapshot, forcedTier, musicVolume, musicKind } = storeApi.getState(), before = around;
   const piece = snapshot && (musicKind === 'ground' && !without ? 'ground' : pieceOf(forcedTier ?? snapshot.currentTier));
   around = { piece, move: useMove.getState().move, cut, loud: musicVolume > 0 };
@@ -287,10 +296,19 @@ function endGround(seconds: number): void {
 }
 /** Its tones have not come, or its Worker has died. Then it has sounded, and the rest of it goes before a piece comes. */
 const lost = (sounded: boolean) => safely(() => {
-  without = true;
+  endGround(GOES);
+  without = true; // Or it was already, and the ground was only being tried again: then nothing else changes.
   changes = sounded ? GOES + BEGINS : 0;
   conduct();
 });
+/** The player is back, and perhaps the line is, too. As soon as the ground is here, conduct() lets it begin: the engine speaks four
+ *  times a second. */
+function tryAgain(): void {
+  const { snapshot } = storeApi.getState();
+  if (!without || live!.ground || !around.loud || !snapshot) return;
+  live!.ground = new Ground(live!.ctx, live!.musicVolume.node, lost);
+  live!.ground.begin(snapshot, null);
+}
 
 /** The player has let go of the slider of the music. Nobody can judge how loud silence is, so in a rest it goes on, or a
  *  piece begins. In a move the silence is meant. */
@@ -302,32 +320,35 @@ export function letMusicBeHeard(): void {
   });
 }
 
-/** For the dev panel: what the music is and does just now, and how often the sound has broken off since the page opened, as far
- *  as the ground and the browser have noticed. `course`: ground/course.ts. */
+/** For the dev panel: what the music is and does just now. `course`: ground/course.ts. */
 export interface Says {
   kind: MusicKind;
   /** The ground was wanted, and could not be had. */
   without: boolean;
-  doing: 'off' | ReturnType<Ground['says']>['doing'];
+  doing: 'off' | ReturnType<Ground['says']>['doing'] | Music['doing'];
   course: number | null;
+  /** How often sound came too late since the page opened, as far as the ground and the browser have noticed. Chrome counts every ten
+   *  milliseconds for which the loudspeaker had to wait, so it is not how often one hears it. */
   breaks: number;
+  /** The browser does count. Only Chrome does. */
+  counted: boolean;
 }
 let brokenBefore = 0;
 export function says(): Says {
-  const { musicKind } = storeApi.getState(), ground = live?.ground?.says(), sounds = !!live && attended && around.loud;
-  // Chrome counts how often the loudspeaker had to wait. The others do not say.
+  const { musicKind } = storeApi.getState(), ground = without ? null : live?.ground?.says(), sounds = !!live && attended && around.loud;
   const { playbackStats } = (live?.ctx ?? {}) as { playbackStats?: { underrunEvents?: number } };
   return {
     kind: musicKind === 'ground' && !without ? 'ground' : 'pieces', without: without && musicKind === 'ground',
-    doing: !sounds ? 'off' : ground ? ground.doing : around.move ? 'waits' : live!.music.silent ? 'silent' : 'sounds',
+    doing: !sounds ? 'off' : ground ? ground.doing : around.move ? 'waits' : live!.music.doing,
     course: ground?.course ?? null,
-    breaks: brokenBefore + (ground?.breaks ?? 0) + (playbackStats?.underrunEvents ?? 0),
+    breaks: brokenBefore + (ground?.breaks ?? 0) + (playbackStats?.underrunEvents ?? 0), counted: !live || !!playbackStats,
   };
 }
 
 storeApi.subscribe((now, was) => safely(() => {
   if (now.musicKind !== was.musicKind) {
     changes = BEGINS;
+    if (without) endGround(AT_ONCE);
     without = false; // Whoever asks for the ground by hand has it tried once more.
   }
   if (now.musicVolume !== was.musicVolume || now.tapVolume !== was.tapVolume) {
