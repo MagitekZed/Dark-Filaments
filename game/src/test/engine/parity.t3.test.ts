@@ -1,8 +1,6 @@
 // Engine parity, T3 full runs (see parity.test.ts for what this gate means).
 import { describe, it, expect } from 'vitest';
-import { itMatchesPrototype, runBoth, yieldBetweenTests, HEAVY_RUN_TIMEOUT_MS } from './parityHarness';
-
-yieldBetweenTests();
+import { itMatchesPrototype, runBoth, HEAVY_RUN_TIMEOUT_MS } from './parityHarness';
 
 describe('engine parity — T3', () => {
   itMatchesPrototype(3, 'completion');

@@ -112,12 +112,14 @@ describe('dev jumps', () => {
       expect([end.currentTier, end.consolidation >= end.consolidationThreshold - 1e-9, ownsAllOf(end, 1)]).toEqual([1, true, true]);
       expect(end.sessionStart === from.sessionStart).toBe(from !== jump.state);
     }
+    expect(playUpTo(freshEngineState(0), 7)).toBeNull();
+  }, 60_000);
 
+  it('and before the black hole, which a second later can be bought', () => {
     const SGR = 'Sagittarius A*', before = playUpTo(inT5(LITTLE), 5, SGR)!;
     expect([before.currentTier, before.levels[SGR]]).toEqual([5, 0]);
     applyTick(before, activeUpgradesFor(5), DEFAULT_PARAMS);
     expect(applyBuy(before, activeUpgradesFor(5), SGR).ok).toBe(true);
-    expect(playUpTo(freshEngineState(0), 7)).toBeNull();
   }, 60_000);
 
   it('goes on in T5 also when the last thing takes longer to save for than one window', () => {

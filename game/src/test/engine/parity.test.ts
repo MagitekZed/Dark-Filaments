@@ -25,7 +25,7 @@ import { reconstructFromOfflineWindow as tsOffline } from '../../engine/offline'
 import { UPGRADES as TS_UPGRADES } from '../../engine/data';
 import type { Upgrade } from '../../engine/types';
 
-import { itMatchesPrototype, proto, PARAMS, runBoth, yieldBetweenTests, type Any } from './parityHarness';
+import { itMatchesPrototype, proto, PARAMS, runBoth, type Any } from './parityHarness';
 
 // A fresh canonical saved-state for the offline window scenario.
 function freshT3SubhaloState(): Any {
@@ -52,8 +52,6 @@ function freshT3SubhaloState(): Any {
     }],
   };
 }
-
-yieldBetweenTests();
 
 describe('engine parity — TS port vs prototype JS, byte-for-byte', () => {
   // --- runSimulation for the quick tiers, both modes --------------------

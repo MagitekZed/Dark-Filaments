@@ -12,7 +12,7 @@
 // → runner → offline). Path from game/src/test/engine/ to Prototype/src/sim/ is
 // four levels up: engine → test → src → game → repo-root.
 
-import { it, expect, afterEach } from 'vitest';
+import { it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
@@ -52,17 +52,8 @@ export const PARAMS = { cpm: 100, engagement: 1.0, saveVpcThreshold: 1.5 };
 // are deterministic, not flaky — the timeout just needs headroom on slow CI.
 export const HEAVY_RUN_TIMEOUT_MS = 60000;
 
-// Hand the event loop back between simulations. Every scenario here is one long
-// synchronous loop, and consecutive tests are joined only by microtasks, so
-// without this the worker is blocked for the whole file. Vitest's worker RPC
-// gives up after 60 s of that and fails the run ("Timeout calling
-// onTaskUpdate") even though every test passed. That kept CI red from G7 on.
-export const yieldToEventLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
-
-/** Call once at the top of each parity file. */
-export function yieldBetweenTests() {
-  afterEach(yieldToEventLoop);
-}
+/** Between the two engines of one test, as test/yield.ts does between tests. */
+const yieldToEventLoop = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 export type Mode = 'completion' | 'threshold';
 const runCache = new Map<string, Promise<{ ts: Any; js: Any }>>();

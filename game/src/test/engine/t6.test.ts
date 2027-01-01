@@ -10,9 +10,7 @@ import {
   activeUpgradesFor, applyBuy, applyClick, applyTick, applyTierUp, computeLiveRates, deriveSnapshot, finishTier,
 } from '../../workers/engineCore';
 import { inT6, LITTLE6, MUCH6, type Arrival6 } from './t6Arrivals';
-import { HEAVY_RUN_TIMEOUT_MS, PARAMS, proto, yieldBetweenTests, type Any } from './parityHarness';
-
-yieldBetweenTests();
+import { HEAVY_RUN_TIMEOUT_MS, PARAMS, proto, type Any } from './parityHarness';
 
 const HOUR = 3600;
 const T6 = activeUpgradesFor(6);

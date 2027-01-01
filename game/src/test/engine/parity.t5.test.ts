@@ -4,10 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import * as tsRunner from '../../engine/runner';
 import { UPGRADES } from '../../engine';
-import { HEAVY_RUN_TIMEOUT_MS, PARAMS, proto, yieldBetweenTests } from './parityHarness';
+import { HEAVY_RUN_TIMEOUT_MS, PARAMS, proto } from './parityHarness';
 import { MUCH } from './t5Arrivals';
-
-yieldBetweenTests();
 
 describe('engine parity — T5', () => {
   it.each([['completion', 1e13], ['threshold', 1.2e12]] as const)('runSimulation T5 %s: headline + finalState identical', (mode, mass) => {
