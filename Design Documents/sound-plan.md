@@ -130,6 +130,14 @@ Prompt, settings and the price Suno shows come to the owner before each order, a
 1. **Shall your two pieces come only at the eleven moments?** *"I think yes for now."* They stay special, and on the way down no lost tone comes back with them. It changes two sentences of the plan for T7 to T10 (§6 there): Minor does not go on through T8 and T9, and Space comes back at home, not in T10. *The other way, if this feels too rare:* they come at most of the other things bought only once in T1 to T6 as well, about 30 times in all, and one knows every passage before T6.
 2. **A lost tone never sounds again. May Space bring them all back once, at the very end, and may each place give its tone once more when it is touched on the way back?** *"I think that sounds okay?"* So yes to both, the same mercy as the list, to be heard again when the end is built. *The other way:* home stays silent but for the sun's tone, and on the way back the places only shine.
 
+**After the first run with it in the game (2027-01-01, T1 to T6 in 47 minutes; more is to come).** The owner's first words:
+- The glass fits.
+- **Their two pieces should be used more than they are.** So the "for now" of the first answer has run out. How much more, and where, they have not said.
+- The sound as a whole is decent and could be better.
+- It is not annoying, "which is huge".
+
+*To know for that talk:* the seven passages of T1 to T6 last 12.7 minutes together. In this run that was up to 10 of 47 minutes, because the clock ran 20 times as fast and the great moments came close together. At real speed, with three visits of a quarter of an hour a day, it is about 3 minutes in every 100. So whoever plays normally hears far less of the pieces than the owner just did.
+
 ## 11. For whoever builds it
 **Found while checking**
 - **The output rate.** `new AudioContext()` takes the rate of the current loudspeaker output. One of the owner's runs at 192,000 Hz. There the old page needed 51 to 67 percent of a core, and the game's glass at four taps a second needs 27 instead of 2.5 (rendered without a loudspeaker; in the running game it is 11 at 48,000). So both ask for 48,000 when the output is faster (`play.ts`, `page.js`).
@@ -185,6 +193,7 @@ For the steps to come:
 - **Tests.** Without sound: first tone within 6 seconds; silences within the limits of §2; a lost tone in no layer, answer, passage or tap; each tone at least three times in the last two visits before its loss; T7 as warm as T6 until the bow; every place and card has its tone; the same seed, visit and calls give the same music. With a clock turned by hand: hidden, back, a move cut off, a loss during a passage, two passages in a row, a file that fails. In the browser: no growth over an hour.
 
 ## Changelog
+- **2027-01-01:** the owner has heard it in the game: first words, and that their pieces should be used more (§10).
 - **2026-12-31:** the passages of T1 to T6 and the sinking at the black hole are in the game, with a way to each in the dev panel (§9, step 3). The ground is louder in the first tiers and a little softer in T6, and three sliders change it (§11). Then measured, read and repaired: no click when Andromeda's passage comes back after the music was off, none is lost any more over a slow line or by a quick hand at the slider, and a move of T6 that is cut off brings none. Corrected: how far loud and soft minutes lie apart, the high point against the page, the wait after Andromeda (§9, §11).
 - **2026-12-31:** the ground has been measured in the running game. How loud it is, how soon it comes and what it costs are corrected (§7, §11), with a proposal for the loudness that waits for the owner's ear.
 - **2026-12-30:** the ground plays in T1 to T6, with a switch in the dev panel (§9, step 2). How loud it is against the pieces, what it weighs, and what the next steps find ready: §11.
