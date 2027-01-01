@@ -5,6 +5,7 @@
 //   score.jump(course, 0, 1);                       // a visit begins: two tones at once
 //   const { tones, releases } = score.until(8);     // all that begins before second 8, each once; ask again with a later time
 //   score.course(4.2, 7.5);                         // the game has gone on
+//   score.piece('space', 7.5, PASSAGES.T3);         // a great moment (moments.ts): a passage out of a finished piece, a second from now
 //
 // Times are seconds of the score. They begin at 0 and only go on. The same calls at the same times give the same music, however
 // often until() is asked. What the tones sound like is decided elsewhere; the score says how loud each is, so that the balance is here.
@@ -17,7 +18,8 @@
 //   Course   Everything follows the course of the game, slowly.
 //
 // The owner chose this music on the listening page (experiments/ground, whose score.md tells more). Tone for tone it is the page's
-// score.js: src/test/engine/ground_parity.test.ts compares the two. What it promises: ground_score.test.ts.
+// score.js, but for the passages: src/test/engine/ground_parity.test.ts compares the two. What it promises: ground_score.test.ts, and
+// around a passage ground_passages.test.ts.
 
 import { chance, type Dice } from './chance';
 import { CHORDS, CHORD_NAMES, ENDINGS, isChord, PIECES, PLACES, PLACE_NAMES, type ChordName, type PieceName, type PlaceName } from './harmony';
@@ -65,7 +67,7 @@ export interface Tone extends Shape {
 /** This tone, already handed out, goes sooner. It may even be one that has not begun: then it never sounds. */
 export interface Release { id: number; at: number; seconds: number }
 /** What to do with a finished piece: from `start` on it plays from its second `offset`, until `stop`. `levels`: [time, 0 to 1], in between in
- *  straight lines. So it comes as if from far away, and goes back there. */
+ *  straight lines (sound/ground/passage.ts plays it). */
 export interface Passage { piece: PieceName; offset: number; start: number; stop: number; levels: Array<[at: number, level: number]> }
 /** What to do when a place is lost: its tone sounds once by itself at `at`, and `back` is when the ground is there again. `cut`: a piece was playing
  *  and has to go, too. */
@@ -104,10 +106,11 @@ export function friends(a: number, b: number): boolean {
 }
 
 const limit = (x: number, from: number, to: number) => Math.min(to, Math.max(from, x));
-const dB = (x: number) => 10 ** (x / 20);
 
 /** The lowest tone there is, but for one or two under it at the high point. The end lasts for good, so an hour is as good as that. */
 const LOWEST = 34, HOUR = 3600;
+/** Seconds in which a piece goes when another one comes. */
+const GIVES_WAY = 5;
 /** The layers in their order: the voices of the chords, then the deep one. These begin first. */
 const FIRST = VOICES.length + 1;
 
@@ -115,8 +118,6 @@ const FIRST = VOICES.length + 1;
 interface Planned extends Tone {
   /** It was let go before it began. */
   dropped?: true;
-  /** It was let go: how much of it was there then. */
-  wasAt?: number;
 }
 interface Standing {
   /** One of harmony.ts, or a chord of a piece. */
@@ -353,9 +354,11 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
 
   // ─── The layers ───
 
-  /** A tone that is held, cut so that it goes with its chord or with its section. Null: there is no room for it. */
+  /** A tone that is held, cut so that it goes with its chord or with its section. Null: there is no room for it. The chords of the ground melt into
+   *  one another. Those of a piece are struck, so under one it fits as soon as one hears it, and is gone with its chord. */
   function held(midi: number, at: number, swell: number, long: number, fade: number): Shape | null {
-    const s = sectionAt(at), until = Math.min(fitsUntil(noteOf(midi), at + 0.6 * swell) + 3.5, s.to + 5, silentFrom + 4), ends = Math.min(at + long, until);
+    const s = sectionAt(at), fits = fitsUntil(noteOf(midi), underGuest(at) ? at : at + 0.6 * swell);
+    const until = Math.min(fits + (underGuest(fits) ? 1 : 3.5), s.to + 5, silentFrom + 4), ends = Math.min(at + long, until);
     if (ends - at < 11 / Math.max(1, flavor.fast)) return null;
     const room = ends - at, k = Math.min(1, room / (swell + fade + 1));
     return shape(swell * k, Math.max(0, room - (swell + fade) * k), fade * k, at);
@@ -494,7 +497,9 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     const swell = dice.between(1.6, 4) * (1.2 - 0.4 * high), stand = dice.between(0, 1.6), fade = dice.between(8, 15) * (1.25 - 0.45 * high);
     for (let wait = 0; wait <= 8; wait += 2) {
       const at = t + wait, is = shape(swell, stand, fade, at);
-      if ((isRest(at) && !pales) || at + swell + stand > silentFrom || (!more.place && fitsUntil(noteOf(midi), at + swell) < clearlyTo(is))) continue;
+      // The tone of a place comes whatever chord stands. But not against one of a piece, which does not make room for it.
+      const under = underGuest(at);
+      if ((isRest(at) && !pales) || at + swell + stand > silentFrom || ((!more.place || under) && fitsUntil(noteOf(midi), under ? at : at + swell) < clearlyTo(is))) continue;
       if (clashes({ midi, rings: true, pales, ...is }) || (isFull(is) && !pales)) continue;
       return add('far', midi, is, { rings: true, far: 0.8, ...more });
     }
@@ -650,7 +655,6 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     if (e.ends <= at + seconds) return;
     releases.push({ id: e.id, at, seconds });
     // The plan counts with a tone that goes evenly from where it is.
-    e.wasAt = Math.max(0.05, levelAt(e, at));
     if (at < e.at + e.swell) {
       e.swell = Math.max(0.01, at - e.at);
       e.stand = 0;
@@ -787,18 +791,21 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     return { pitch, hz: hzOf(midiOf(pitch)), pan: pan * mirror, at: t + (breaks ? 1 : 0), back, cut };
   }
 
-  /** One of the owner's pieces comes. The ground thins, goes to the harmony of its beginning, keeps one or two high tones that can live with its chords,
-   *  and takes over from its last chord. `from` and `to` are seconds of the piece; the best door near them is taken. Null: there is one already. */
-  function piece(name: PieceName, at?: number, { from: first = 0, to: until = Infinity, lead = 9 } = {}): Passage | null {
-    const t = Math.max(from(at), done), { length, chords: all, ins, outs, under } = PIECES[name];
-    if (silentFrom < Infinity || (guest && t < guest.stop)) return null;
-    const offset = ins.reduce((a, b) => (Math.abs(b - first) < Math.abs(a - first) ? b : a)), goal = Math.min(until, length);
-    const [end, fadeOut] = outs.filter(([s]) => s > offset + 30).reduce((a, b) => (Math.abs(b[0] - goal) < Math.abs(a[0] - goal) ? b : a));
-    const start = t + lead, stop = start + end - offset, theirs = all.filter((c, i) => (all[i + 1]?.at ?? length) > offset + 0.5 && c.at < end - 0.5);
+  /** A passage out of one of the owner's pieces comes, `lead` seconds from now. The ground thins for it, keeps to its harmony, and takes over from
+   *  its last chord. If one is playing, that one goes first, within GIVES_WAY. `from` and `to` are seconds of the piece; the best door near them is
+   *  taken. It may also be the first thing of a score, instead of jump(). What was fetched before is changed as well, so whoever calls this has to
+   *  ask until() again at once. Null: it is all over. */
+  function piece(name: PieceName, at?: number, { from: first = 0, to: until = Infinity, lead = 1 } = {}): Passage | null {
+    const t = from(at), { length, chords: all, ins, outs, under } = PIECES[name];
+    if (silentFrom < Infinity) return null;
+    const nearest = (doors: typeof ins, goal: number) => doors.reduce((a, b) => (Math.abs(b[0] - goal) < Math.abs(a[0] - goal) ? b : a));
+    const [offset, comes] = nearest(ins, first), [end, goes] = nearest(outs.filter(([s]) => s > offset + 30), Math.min(until, length));
+    const start = t + (guest && t > guest.start && t < guest.stop ? Math.max(lead, GIVES_WAY) : lead), stop = start + end - offset;
+    const theirs = all.filter((c, i) => (all[i + 1]?.at ?? length) > offset + 0.5 && c.at < end - 0.5);
     guest = { name, at: t, start, stop, under, voices: [3, 4].slice(0, under.voices) };
     replan(t);
-    const opening = theirs[0].notes, home = theirs.at(-1)!.notes;
-    chords.push({ name: 'C open', at: t, to: start, notes: ['C', 'G'], bass: [], strange: true });
+    const home = theirs.at(-1)!.notes, livesWith = (note: Note, notes: readonly Note[]) => lives(note, { notes, strange: true });
+    if (start > t) chords.push({ name: 'C open', at: t, to: start, notes: ['C', 'G'], bass: [], strange: true });
     theirs.forEach((c, i) => chords.push({ name: `${name} ${c.notes.join(' ')}`, at: Math.max(start, start + c.at - offset), to: Math.min(stop, start + (theirs[i + 1]?.at ?? end) - offset), notes: c.notes, bass: [], strange: true }));
     // Afterwards the ground stands where the piece has ended.
     const fits = (n: ChordName) => CHORDS[n].notes.filter((x) => home.includes(x)).length / CHORDS[n].notes.length + (CHORDS[n].root === home[0] ? 1 : 0);
@@ -808,37 +815,26 @@ export function compose(seed: string, course = 0, { visit = 0, lost = [], taste:
     const to = stop + roll('form').between(60, 110);
     sections.push({ at: t, to, next: to + now(TIME.rest, to), kind: 'wide', waves: false });
     kinds = [...kinds.slice(-3), 'wide'];
-    // What cannot live with the beginning goes while it comes, and so does the depth: the pieces have their own.
-    for (const e of [...tones]) {
-      const planned = waiting.includes(e);
-      if (e.ends > start - 2 || planned) release(e, t, e.layer === 'deep' || e.layer === 'song' || !opening.includes(noteOf(e.midi)) || e.midi < 60 || planned ? lead + 3 : lead + 7);
+    // What has not begun yet never does. What cannot live with its first chord goes as that is struck, the depth soon after, for the pieces have
+    // their own, and the rest before the second chord.
+    for (const e of [...tones]) release(e, t, start - t + (!livesWith(noteOf(e.midi), theirs[0].notes) ? 0.5 : e.midi < 60 ? 2 : 6));
+    // Two tones lead out of it again, from its last chord into what comes.
+    const is = shape(9, 18, 15, stop - 15), out: number[] = [];
+    for (const midi of [60, 67, 55, 63, 72, 65]) {
+      const note = noteOf(midi);
+      if (out.length === 2 || gone.has(midi) || !CHORDS[after].notes.includes(note) || !livesWith(note, home) || out.some((o) => !friends(o, midi))
+        || theirs.some((c, i) => (theirs[i + 1]?.at ?? end) > end - 13 && !livesWith(note, c.notes))) continue;
+      out.push(midi);
+      add('chord', midi, is, { db: out.length === 2 ? -2.3 : -0.8, pan: out.length === 1 ? 0.25 : -0.3, far: 0.5, voice: midi < 60 ? 1 : 3 }, true);
     }
-    // Two tones lead across, from before it to well into it: so it grows out of something. And two lead out of it again.
-    const cross = (list: readonly number[], is: Shape, ok: (note: Note) => boolean, db: number) => {
-      const found: number[] = [];
-      for (const midi of list) {
-        // The same tone may take over from one that has just been let go.
-        if (found.length === 2 || gone.has(midi) || !ok(noteOf(midi)) || found.some((o) => !friends(o, midi))
-          || tones.some((o) => o.layer !== 'air' && !o.dropped && !friends(o.midi, midi) && together(o, is) > (o.midi === midi && o.wasAt !== undefined ? 12 : 0.9))) continue;
-        found.push(midi);
-        add('chord', midi, is, { db: db - (found.length === 2 ? 1.5 : 0), pan: found.length === 1 ? 0.25 : -0.3, far: 0.5, voice: midi < 60 ? 1 : 3 }, true);
-      }
-    };
-    const livesWith = (note: Note, notes: readonly Note[]) => lives(note, { notes, strange: true });
-    cross([67, 60, 72, 63, 65, 55], shape(6, lead + (name === 'space' ? 9 : 5), 13, t + 0.3), (note) => theirs.every((c) => c.at - offset > 18 || livesWith(note, c.notes)), 0.5);
-    cross([60, 67, 55, 63, 72, 65], shape(9, 18, 15, stop - 15), (note) => CHORDS[after].notes.includes(note) && livesWith(note, home)
-      && theirs.every((c, i) => (theirs[i + 1]?.at ?? end) - offset < stop - start - 13 || livesWith(note, c.notes)), -0.8);
     wake(start + 2, 40);
     for (const { state } of layers.slice(0, FIRST)) if (state.next > stop) state.next = stop - 8;
 
-    // Space has chords that are struck, and in its file it comes softly only at the very beginning. Minor has one long breath.
-    type Levels = Passage['levels'];
-    const arc = (n: number, f: (u: number) => [number, number]): Levels => Array.from({ length: n }, (_, k) => f((k + 1) / n));
-    const comes: Levels = name === 'minor' ? [[start, 0], ...arc(8, (u) => [start + 14 * u, Math.sin((u * Math.PI) / 2) ** 1.5])]
-      : offset === 0 ? [[start, 0], [start + 0.3, 1]] : [[start, 0], [start + 0.2, dB(-15)], ...arc(8, (u) => [start + 26 * u, dB(-15 * (1 - u))])];
-    const goes: Levels = !fadeOut ? [] : name === 'minor' ? [[stop - fadeOut, 1], ...arc(8, (u) => [stop - fadeOut * (1 - u), Math.cos((u * Math.PI) / 2) ** 1.5])]
-      : [[stop - 27, 1], ...arc(6, (u) => [stop - 27 + 22 * u, dB(-9 * u)]), [stop, 0]];
-    return { piece: name, offset, start, stop, levels: [...comes, ...goes] };
+    // Evenly for the ear, not for the numbers.
+    const levels: Passage['levels'] = [[start, 0]], bow = (u: number) => Math.sin((u * Math.PI) / 2) ** 1.5, EIGHTHS = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => k / 8);
+    levels.push(...(comes < 1 ? [1] : EIGHTHS).map((u): [number, number] => [start + comes * u, bow(u)]));
+    if (goes) levels.push([stop - goes, 1], ...EIGHTHS.map((u): [number, number] => [stop - goes * (1 - u), bow(1 - u)]));
+    return { piece: name, offset, start, stop, levels };
   }
 
   /** The end. All fades to the open fifth, the fifth goes, one deep C stands alone, and then there is nothing for good. Returns when the last of it is gone. */
