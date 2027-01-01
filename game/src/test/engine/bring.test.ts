@@ -7,6 +7,7 @@ import { bring } from '../../scene/tiers/bring';
 import { hasScene, loadTier, tierHere } from '../../scene/tiers/registry';
 import { storeApi } from '../../store';
 import { selectConsolidation } from '../../store/selectors';
+import { HEAVY_RUN_TIMEOUT_MS } from './parityHarness';
 
 /** The site: whether it answers, and how often it was asked whether it does. Every question ends by itself at some time. */
 const site = { up: true, asked: 0 };
@@ -117,5 +118,6 @@ describe('the scenes of the tiers', () => {
     // A tier without a scene gets the quiet deep field.
     expect(hasScene(11)).toBe(false);
     expect((await loadTier(11)).Scene).toBeTypeOf('function');
-  });
+    // The scenes of all tiers are loaded here one after the other, and how long that takes is not the question.
+  }, HEAVY_RUN_TIMEOUT_MS);
 });

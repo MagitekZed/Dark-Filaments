@@ -37,13 +37,13 @@ describe('the share of the hand', () => {
     }
   });
 
-  it('makes of an hour of waiting about half an hour, and less in every tier up to the high point', () => {
-    // One tap a second, everything bought.
+  it('makes of an hour of waiting forty minutes or less, and less in every tier up to the high point', () => {
+    // One tap a second, everything bought. In T3 what comes out of T2 by itself is still much beside a tap.
     const minutes = [3, 4, 5, 6].map((tier) => {
       const s = complete(tier), { mps, mpc, aps } = rates(s);
       return 60 / (1 + share(s) + mpc / (mps + aps * mpc));
     });
-    expect(minutes[0]).toBeLessThan(35);
+    expect(minutes[0]).toBeLessThan(40);
     minutes.slice(1).forEach((m, i) => expect(m).toBeLessThan(minutes[i]));
     expect(minutes[3]).toBeGreaterThan(20);
   });

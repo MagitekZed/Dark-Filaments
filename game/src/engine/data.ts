@@ -202,7 +202,11 @@ export const UPGRADES: Upgrade[] = [
   //     forces a discrete post-consolidation save of ~69s at post-OC income rate.
   //
   // Stackables (5)
-  { name: "Stellar Kinematics", tier: 2, initCost:   0.67, costGrowth: 1.135, maxLevels: 99, consolidation: 0.0,
+  // Stellar Kinematics ends at 60 levels since 2027-01-01 (before: 99). Each level makes all of
+  // it 11.5 percent stronger and the next one only 13.5 percent dearer, so levels 61 to 99 alone
+  // gave about 45 times what all of T2 gives at level 60, and whoever stayed some hours for them
+  // was through T3 in minutes. The players the numbers are tuned with stop at 58 at the latest.
+  { name: "Stellar Kinematics", tier: 2, initCost:   0.67, costGrowth: 1.135, maxLevels: 60, consolidation: 0.0,
     baseMps: 0.0148, addMps: 0.000, selfMps: 1.115,
     baseMpc: 0,      addMpc: 0.000, selfMpc: 1.0,
     baseAps: 0,      addAps: 0.000, selfAps: 1.0,

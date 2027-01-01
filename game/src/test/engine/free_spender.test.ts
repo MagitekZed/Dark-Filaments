@@ -12,7 +12,7 @@ import { UPGRADES } from '../../engine';
 import type { EngineState, Upgrade } from '../../engine';
 import { inT5, LITTLE, MUCH, type Arrival } from './t5Arrivals';
 
-type Pick = (lit: Upgrade[], s: EngineState) => Upgrade;
+type Pick = (lit: Upgrade[], s: EngineState) => Upgrade | undefined;
 const HOUR = 3600;
 const named = (lit: Upgrade[], name: string) => lit.find((u) => u.name === name);
 
@@ -23,8 +23,8 @@ const PLAYERS: Record<string, Pick> = {
 };
 
 // An hour to begin with, then a quarter of an hour every six; one tap and one look at
-// the menu a second. Goes on to the next tier when it can, but not before `stay` hours in T3.
-function play(pick: Pick, stay = 0) {
+// the menu a second. Goes on to the next tier when it can, but not before so many hours (`stay`) in a tier.
+function play(pick: Pick, stay: Record<number, number> = {}) {
   const s = freshEngineState(0);
   const entered: Record<number, number> = { 1: 0 };
   let peakT3 = 0;
@@ -36,15 +36,16 @@ function play(pick: Pick, stay = 0) {
       applyClick(s, cards, P, 1);
       if (s.currentTier === 3) peakT3 = Math.max(peakT3, s.mass);
       const lit = deriveSnapshot(s, cards, P, 0, false, null, null, null, 0).affordable;
-      if (lit.length) applyBuy(s, cards, pick(cards.filter((u) => lit.includes(u.name)), s).name);
-      if (s.currentTier === 3 && t - entered[3] < stay * HOUR) continue;
+      const next = lit.length ? pick(cards.filter((u) => lit.includes(u.name)), s) : undefined;
+      if (next) applyBuy(s, cards, next.name);
+      if (t - entered[s.currentTier] < (stay[s.currentTier] ?? 0) * HOUR) continue;
       if (s.currentTier < 5 && applyTierUp(s).ok) entered[s.currentTier] = t;
     }
     if (s.currentTier === 5) break;
     applyTick(s, activeUpgradesFor(s.currentTier), P, 6 * HOUR);
     t += 6 * HOUR;
   }
-  return { peakT3, hoursT4: (entered[5] - entered[4]) / HOUR, arrival: { mass: s.mass, levels: s.levels } };
+  return { peakT3, hoursT3: (entered[4] - entered[3]) / HOUR, hoursT4: (entered[5] - entered[4]) / HOUR, hoursToT5: entered[5] / HOUR, arrival: { mass: s.mass, levels: s.levels } };
 }
 
 describe('a player who buys whatever is lit', () => {
@@ -56,7 +57,13 @@ describe('a player who buys whatever is lit', () => {
   });
 
   it('cannot make T3 run away by staying three days more', () => {
-    expect(play(PLAYERS['the first lit card'], 72).peakT3).toBeLessThan(1e10);
+    expect(play(PLAYERS['the first lit card'], { 3: 72 }).peakT3).toBeLessThan(1e10);
+  });
+
+  // No card says how many levels there are, so somebody will look for the last one. Until 2027-01-01 that made T3 a matter
+  // of minutes for whoever did it with Stellar Kinematics.
+  it.each(Object.entries(PLAYERS))('%s: does not skip T3 by staying a day in T2', (_, pick) => {
+    expect(play(pick, { 2: 24 }).hoursT3).toBeGreaterThan(6);
   });
 });
 
@@ -74,7 +81,7 @@ describe('a player who buys what fills the line first, and goes on as soon as it
         applyClick(s, cards, P, s.currentTier < 3 ? 1 : 0);
         const names = deriveSnapshot(s, cards, P, 0, false, null, null, null, 0).affordable, lit = cards.filter((u) => names.includes(u.name));
         if (lit.length) {
-          applyBuy(s, cards, (lit.filter((u) => u.consolidation > 0)[0] ?? PLAYERS['the cheapest'](lit, s)).name);
+          applyBuy(s, cards, (lit.filter((u) => u.consolidation > 0)[0] ?? PLAYERS['the cheapest'](lit, s)!).name);
           if (!bought) longest = Math.max(longest, t - entered);
           bought = true;
         }
@@ -101,7 +108,8 @@ function playT5(arrival: Arrival, pick: Pick, { taps = 1, stay = 0 } = {}) {
       applyClick(s, cards, P, taps);
       peak = Math.max(peak, s.mass);
       const lit = deriveSnapshot(s, cards, P, 0, false, null, null, null, 0).affordable;
-      if (lit.length) applyBuy(s, cards, pick(cards.filter((u) => lit.includes(u.name)), s).name);
+      const next = lit.length ? pick(cards.filter((u) => lit.includes(u.name)), s) : undefined;
+      if (next) applyBuy(s, cards, next.name);
       if (full === Infinity && s.consolidation + 1e-9 >= s.consolidationThreshold) full = t;
       if (t >= full + stay * HOUR) return { hours: full / HOUR, peak };
     }
@@ -162,12 +170,22 @@ describe('a player who stops a card at two thirds, not knowing that there is mor
   // Cards with 99 levels have no end one could reach.
   const all = (tier: number) => Object.fromEntries(
     UPGRADES.filter((u) => u.tier <= tier).map((u) => [u.name, u.maxLevels === 99 ? 25 : u.maxLevels]));
+  // Two cards weigh more in their own tier: of Stellar Kinematics 29 percent is left, of Subhalo 41.
+  const WEIGHS_MORE: Record<string, number> = { 'Stellar Kinematics': 3.6, Subhalo: 2.5 };
   const ending = UPGRADES.filter((u) => u.tier > 1 && u.maxLevels > 2 && u.maxLevels < 99 && !u.consolidation);
 
   it.each(ending.map((u) => [u.name, u] as const))('%s: keeps about half of the income or more', (_, u) => {
     const levels = all(u.tier);
     const early = { ...levels, [u.name]: Math.round((u.maxLevels * 2) / 3) };
-    expect(income(u.tier, levels) / income(u.tier, early)).toBeLessThan(2.2);
+    expect(income(u.tier, levels) / income(u.tier, early)).toBeLessThan(WEIGHS_MORE[u.name] ?? 2.2);
+  });
+
+  // In hours it is no more than stopping Local Bubble early costs: the next tiers soon give far more than these two. Here one
+  // visit more. With a single visit a day it can be two days.
+  it.each(Object.keys(WEIGHS_MORE))('%s: is hardly later in T5', (name) => {
+    const end = Math.round((UPGRADES.find((u) => u.name === name)!.maxLevels * 2) / 3), cheapest = PLAYERS['the cheapest'];
+    const stops: Pick = (lit, s) => { const rest = lit.filter((u) => u.name !== name || s.levels[name] < end); return rest.length ? cheapest(rest, s) : undefined; };
+    expect(play(stops).hoursToT5 - play(cheapest).hoursToT5).toBeLessThan(13);
   });
 });
 

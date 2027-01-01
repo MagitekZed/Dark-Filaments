@@ -44,7 +44,7 @@ Values shown to 3 decimals to match the simulation spreadsheet. AC/sec fields (a
 
 | # | Name | Init cost | Cost growth | Max lvl | Consolidation+ | M/sec Base | M/sec +/lvl | M/sec ×self | M/click Base | M/click +/lvl | AC/sec +/lvl | × all M/sec | × all M/click | Completionist |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Stellar Kinematics  | **0.67**  | 1.135 | 99 | 0.00 | **0.0148** |  0.000   | **1.115** | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
+| 1 | Stellar Kinematics  | **0.67**  | 1.135 | **60** | 0.00 | **0.0148** |  0.000   | **1.115** | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
 | 2 | Local Bubble        | **2.0**   | 1.135 | 99 | 0.00 |  0.000     | **0.0111** | 1.000 | 0.000 |  0.000   | 0.000     | 1.000 | 1.000 | No |
 | 3 | Microlensing        | **2.3**   | 1.34  | 99 | 0.00 |  0.000     |  0.000   | 1.000 | 0.000 | **0.060** | 0.000     | 1.000 | 1.000 | No |
 | 4 | Roche Lobe Overflow | **4.0**   | 1.42  | 99 | 0.00 |  0.000     |  0.000   | 1.000 | 0.000 |  0.000   | **0.000667** | 1.000 | 1.000 | No |
@@ -62,6 +62,8 @@ Roche Lobe Overflow's `addAps` is `0.000667` (T2's only autoclicker — output v
 **Moving Group's 1000 M☉ cost is the Comp-vs-Thr gap lever (iter #14, 2026-05-13).** Pre-iter-14 MG=333 was bought as a ride-along during the OC-save mass climb, contributing minimally to Completion-vs-Threshold time delta. Post-iter-14 MG=1000 forces a discrete post-consolidation save block of ~69 seconds at bot-100cpm, raising the gap from +4.8% → +5.8%. MG's `baseMps` was lifted proportionally (0.119 → 0.358) to preserve the mass:income ratio — the larger cost is matched by a larger late-T2 passive income boost when MG is purchased. See structural-tension note below for why the gap can't grow further without redesign.
 
 **Open Cluster's 950 M☉ cost is load-bearing.** Pre-retune OC was 46 (rough 1% of T2 total throughput). Post-retune OC=950 is now the dominant gate save — the player must accumulate ~950 M☉ before they can transition out of T2. This save is too long for a single 60-min hyper-onboard session at engagement 0.25 + 60 cpm to clear, mechanically enforcing the "the universe is patient" load-bearing rule at T2's structural footprint.
+
+**Stellar Kinematics ends at 60 levels (2027-01-01, the owner; before: 99).** Each level makes the whole card 11.5 percent stronger and the next one 13.5 percent dearer, so the last 39 levels gave about 45 times what all of T2 gives at level 60, and whoever stayed for them was through T3 in minutes. The four buyers the numbers are tuned with stop at 58 at the latest; for them nothing changes, to the second.
 
 **Open Cluster gives 0.5 mass a second (2026-12-30).** Before, it gave nothing, and neither do the two other cards that fill T2's line. Whoever bought only these three after a first night away arrived in T3 with about 0.1 a second and waited 95 hours for its first card; now 10. Calendar of the four engaged buyers in T3, median of 100: 28.3, 34.2, 31.7 and 29.8 hours (before: 30.8, 36.5, 32.6 and 30.7).
 

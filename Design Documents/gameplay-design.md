@@ -4,7 +4,7 @@
 
 This is the gameplay companion to the [design notes](design-notes.md), [voice samples](voice-samples.md), and [visual design](visual-design.md) docs. The rules behind it are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right.
 
-**Version 0.20 · Last updated 2026-12-30**
+**Version 0.21 · Last updated 2027-01-01**
 
 ## Mass-unit lock (M☉)
 
@@ -35,7 +35,8 @@ Solar mass targets per tier. T1 to T6 are tuned to them. The rows from T7 on com
 
 ## Changelog
 
-- **0.20 (current)** — 2026-12-30: T6 is open in normal play (§3, Tier 6). Open Cluster gives 0.5 mass a second, so that nobody arrives in T3 with nothing to buy for days (§3, Tier 2).
+- **0.21 (current)** — 2027-01-01: Stellar Kinematics ends at 60 levels instead of 99, so that nobody skips T3 by staying in T2 (§3, Tier 2).
+- **0.20** — 2026-12-30: T6 is open in normal play (§3, Tier 6). Open Cluster gives 0.5 mass a second, so that nobody arrives in T3 with nothing to buy for days (§3, Tier 2).
 - **0.19** — 2026-12-30: the mist and the groups as the owner played them in the trial: a first tap takes 20 percent and each later one less; nothing holds the end back (§5). How much mist a day of tapping leaves has to be worked out again (§8). Which near galaxies T10 does not show yet (§3).
 - **0.18** — 2026-12-30: the seventeen cards of T7 to T10 get 106 levels and draft prices (§3), and the hand gets more to do on the way down: mist, groups, a thread to hold (§5). No numbers of T1 to T6 changed.
 - **0.17** — 2026-12-29: the second half as the owner decided it: ten tiers, about two weeks, faster from T7 on for whoever bought everything, a mass that falls twice, what a tap is worth after T6. The old notes on T7 to T11 are cut down to raw material (§1 to §8). No numbers of T1 to T6 changed.
@@ -260,7 +261,7 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 
 | # | Name | Type | `initCost` | `costGrowth` | `maxLevels` | Per-level effect | Notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Stellar Kinematics | passive +Mass/sec | 0.67 | 1.135 | 99 | `baseMps: 0.0148, selfMps: 1.115` | Dominant T2 stackable. selfMps 1.115 preserved from 2026-05-11 feel-tuning pass. |
+| 1 | Stellar Kinematics | passive +Mass/sec | 0.67 | 1.135 | 60 | `baseMps: 0.0148, selfMps: 1.115` | Dominant T2 stackable. selfMps 1.115 preserved from 2026-05-11 feel-tuning pass. 60 levels since 2027-01-01 (before: 99), see "Stellar Kinematics ends at 60" below. |
 | 2 | Local Bubble | passive +Mass/sec | 2.0 | 1.135 | 99 | `addMps: 0.0111` | Synergy B receiver; cross-tier provider to T4 HII Region (additive +0.04/lvl). |
 | 3 | Microlensing | click +Mass/click | 2.3 | 1.34 | 99 | `addMpc: 0.060` | Synergy A receiver (×1.5 flat from Binary Partner). Boosted 2026-05-13 from ÷135 baseline 0.0178 → 0.060 to lift T2 click share from ~3% to ~14% bot-Comp. |
 | 4 | Roche Lobe Overflow | APS (autoclicker) | 4.0 | 1.42 | 99 | `addAps: 0.000667` | Synergy B provider (×1.05/lvl to Local Bubble) + Synergy C receiver. |
@@ -293,6 +294,22 @@ Consolidation math: 0.6 + 0.9 + 1.0 = 2.5 (T2 threshold).
 **Reading B interpretation — preserved under iter #24, more comfortably than at iter #23:**
 - **Structural-completion peak (Threshold path, OC purchase) ≈ 950 M☉** → Pleiades-class named scale.
 - **Post-structural-completion peak (Completion path, WR clean-up) ≈ 1748 M☉** → ~1.84× the named scale during the completionist clean-up phase. Close enough to the named scale, unlike iter #23's 4.5×. Honors Reading B(a) more comfortably.
+
+**Stellar Kinematics ends at 60** (the owner, 2027-01-01; before: 99 levels). Each level makes the whole card 11.5 percent stronger and the next one only 13.5 percent dearer, so it nearly paid for itself up to its end: levels 61 to 99 alone gave about 45 times what all of T2 gives at level 60. The owner stayed in T2 four hours longer, bought them all and was through T3 in 46 minutes. Hours in T3 before and now, one tap a second during visits, mean of 400 to 500 players each:
+
+| | Three visits of 15 minutes a day | The engaged schedule |
+|---|---|---|
+| The four buyers the numbers are tuned with | not played | the same to the second |
+| Always the cheapest, goes on the moment the line is full | 24 as before | 21 as before |
+| The cheapest, but after a pause first spends what has gathered | 21 to 22, now 24 | 14 to 15, now 21 |
+| Always the first card of the list that can be paid | 24, now 27 | 11 to 13, now 27 |
+| The cheapest, stays eight hours | 2, now 21 | 0.5, now 19 |
+
+- Who is slower now has lost a shortcut: they need about as long as everybody else.
+- Staying a few hours to buy what is still open goes on being worth it. It just does not skip a tier any more.
+- Whoever stops the card at 40, not knowing that there is more, comes to T6 about nine hours later. Stopping HII Region early costs the same.
+- **What is left:** mass is carried over, so whoever waits long enough at a full line can pay the next one at once. At the end of T2 that takes one and a half to two and a half days, at the end of T4 one to four. It saves no time in all and has nothing to do with this card.
+- The tables further below for players who buy freely, and those of §5, were measured before. Those for players who buy from the top of the list, take the extras first or buy at random can have moved, above all in T3. `free_spender.test.ts` and `hand_tap.test.ts` hold what is promised.
 
 *Feel-tuning history.* Pre-2026-05-13 (spreadsheet-era v5-M values + Stellar Kinematics selfMps lift 1.10 → 1.115 on 2026-05-11): T2 gap landed at +95.8/+89.0% within the +80-100% band; T2 played at the pre-M☉ scale (peak ~135,000 M☉). The 2026-05-13 morning long-burn retune (iter #1-#13) ÷135 rescale on all numerical fields plus the OC bump to 950 (for patient-universe) and ML bump to 0.060 (for click share) implements the M☉ denomination + Reading B peak anchor + patient-universe rule. The 2026-05-13 afternoon iter #14 pass lifted Moving Group cost 333 → 1000 (with proportional baseMps preservation 0.119 → 0.358) to grow the Comp-vs-Thr gap from +4.8% → +5.8%. The 2026-05-13 iter #23 pass added the **Wolf-Rayet Star** completionist stackable (max-3, addMpc, no synergies, buy-order slot 10) at initCost=4500 costGrowth=1.00 addMpc=0.025 to widen the gap to +42.5% — but at the cost of Comp peak climbing to 4494 M☉ (4.5× the named scale). The 2026-05-13 iter #24 tune-down (same day, post the CD-2/NEW-1 reframe that retired the per-tier gap target as load-bearing) lowered WR initCost 4500 → 1750 to land Comp peak at ~1748 M☉ (~1.84× named scale) with the gap falling out at +5.1% — informational only. Stellar Kinematics' 1.115 selfMps exponent and WR's flat costGrowth preserved. MG iter #14 lift to 1000 preserved.
 

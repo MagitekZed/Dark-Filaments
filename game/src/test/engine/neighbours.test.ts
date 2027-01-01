@@ -64,7 +64,7 @@ describe('the motions of its stars', () => {
     for (const i of stars) {
       expect(motionOf(i, 0, false)).toBeNull();
       for (const group of [false, true]) {
-        for (let level = 1; level < 99; level++) expect(motionOf(i, level + 1, group)!.length).toBeGreaterThan(motionOf(i, level, group)!.length);
+        for (let level = 1; level < 60; level++) expect(motionOf(i, level + 1, group)!.length).toBeGreaterThan(motionOf(i, level, group)!.length);
       }
     }
   });
@@ -76,7 +76,7 @@ describe('the motions of its stars', () => {
         if (MOVING_GROUP.includes(b)) expect(alike(a, b, 0, true)).toBeCloseTo(1);
         else expect(alike(a, b, 20, true)).toBeLessThan(0.8);
       }
-      for (const level of [1, 40, 99]) expect(motionOf(a, level, true)!.length).toBeGreaterThan(motionOf(a, level, false)!.length);
+      for (const level of [1, 30, 60]) expect(motionOf(a, level, true)!.length).toBeGreaterThan(motionOf(a, level, false)!.length);
     }
   });
 
