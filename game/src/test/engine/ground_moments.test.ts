@@ -31,6 +31,12 @@ describe('a great moment', () => {
     ['another universe, one tier further', at(2), upTo(3, { sessionStart: 2 }), null],
   ])('%s', (_, before, now, moment) => expect(momentOf(before, now)).toBe(moment));
 
+  it('the first touch counts as it was then, if the sound has come later: but only for the same universe, and if nothing has been bought since', () => {
+    expect(momentOf(null, at(1), NEW)).toBe('T1');
+    for (const now of [at(1, { sessionStart: 2 }), at(1, { levels: { Hydrogen: 1 } }), at(2)]) expect(momentOf(null, now, NEW)).toBeNull();
+    expect(momentOf(null, at(1), at(1, { mass: 0.1 }))).toBeNull();
+  });
+
   it('comes with the end of each move of T6, but not if that was cut off', () => {
     expect([momentAfter('arrival', false), momentAfter('crossing', false)]).toEqual(['T6', 'Andromeda']);
     expect([momentAfter('arrival', true), momentAfter('crossing', true)]).toEqual([null, null]);

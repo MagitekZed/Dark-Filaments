@@ -21,7 +21,7 @@ const DOES: Record<Says['doing'], string> = {
   sounds: 'The music sounds.',
   silent: 'The music is silent for a while. That belongs to it.',
   sinks: 'The music sinks.',
-  waits: 'The music waits until the view has arrived.',
+  waits: 'The music makes way for the view. It comes back after the move, and from a black hole on the way back.',
   fails: 'No music could be fetched. It is tried again after a while, and when you come back to this tab.',
 };
 

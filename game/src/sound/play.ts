@@ -262,22 +262,25 @@ export function soundAgain(seconds: number): void {
 // ─── The music ───
 
 let around: Around = { piece: null, move: null, loud: false };
-let cut = false;
 /** The universe as the music last saw it. null: it has not yet, or the dev panel only shows a tier. */
 let known: EngineSnapshot | null = null;
 /** A move of T6 came to its end and nobody had touched anything yet: it was only watched, and its passage comes with the first touch. */
 let watched: MoveName | null = null;
-/** The music was turned off in this passage. `door` and `ends`: when it began, and when it would be over, by performance.now(). */
-let brokenOff: { moment: Moment; door: number; ends: number; universe: EngineSnapshot } | null = null;
+/** The music was turned off in this passage, or while it was on its way. `door` and `ends`: when it began, and when it would be over, by
+ *  performance.now(). `door` null: nothing of it has been heard yet. */
+let brokenOff: { moment: Moment; door: number | null; ends: number; universe: EngineSnapshot } | null = null;
+
+/** This move has not come to its end: less movement was chosen on the way, or another universe is there. */
+const isCut = (move: MoveName): boolean => onTheWay.t < overAt(move);
 
 /** Whether a great moment has come, for whoever hears the ground. `now`: the universe, unless the dev panel shows another tier. `then`: at the
  *  first touch. */
 function momentNow(before: Around, now: EngineSnapshot | null, then: EngineSnapshot | null): Moment | null {
   const { piece, move } = around;
   if (piece !== 'ground' || !now || move) return null;
-  if (before.move) return momentAfter(before.move, cut);
+  if (before.move) return momentAfter(before.move, !!around.cut);
   if (before.loud && before.piece) return momentOf(known ?? now, now);
-  return watched ? momentAfter(watched, false) : momentOf(null, then ?? now);
+  return watched ? momentAfter(watched, false) : momentOf(null, now, then);
 }
 /** Which passage the music was turned off in, if it is still worth going on. */
 function brokenOffNow(now: EngineSnapshot | null): typeof brokenOff {
@@ -297,18 +300,17 @@ function conduct(then: EngineSnapshot | null = null): void {
   }
   const { snapshot, forcedTier, musicVolume, musicKind } = storeApi.getState(), before = around;
   const piece = snapshot && (musicKind === 'ground' && !without ? 'ground' : pieceOf(forcedTier ?? snapshot.currentTier));
-  around = { piece, move: useMove.getState().move, cut, loud: musicVolume > 0 };
+  const { move } = useMove.getState();
+  // Whether it was cut off is asked here: the narrator hears of its end sooner than this file, and changes the store.
+  around = { piece, move, cut: !!before.move && !move && isCut(before.move), loud: musicVolume > 0 };
   const turn = turnOf(before, around), real = forcedTier ? null : snapshot, moment = momentNow(before, real, then);
   known = real;
   if (piece) watched = null;
   // The dev panel can show a tier that this universe is not in: then it is at its beginning.
   const universe: Universe | null = snapshot && forcedTier ? { ...snapshot, currentTier: forcedTier, consolidation: 0, levels: {} } : snapshot;
-  const fetchAhead = ({ passages }: Ground) => {
-    if (real) passages.want(wantedSoon(real, around.move, passages.ahead));
-  };
   if (turn === 'off') {
-    const on = live.ground?.passages.now, msTo = (second: number) => performance.now() + 1000 * (second - live!.ctx.currentTime);
-    brokenOff = on && real ? { moment: on.moment, door: msTo(on.from), ends: msTo(on.ends), universe: real } : null;
+    const on = live.ground?.passage, msTo = (second: number) => performance.now() + 1000 * (second - live!.ctx.currentTime);
+    brokenOff = on && real ? { moment: on.moment, door: on.from === null ? null : msTo(on.from), ends: msTo(on.ends), universe: real } : null;
     live.music.off();
     endGround(AT_ONCE);
     return;
@@ -316,7 +318,9 @@ function conduct(then: EngineSnapshot | null = null): void {
   if (!turn) {
     if (piece !== 'ground' || !live.ground) return;
     live.ground.follow(universe!, moment);
-    fetchAhead(live.ground);
+    // Not before the first tones are here: over a slow line the ground would begin some seconds later for it.
+    const { passages, isHere } = live.ground;
+    if (real && isHere) passages.want(wantedSoon(real, move, passages.ahead));
     return;
   }
   const other = before.loud && !!before.piece && (before.piece === 'ground') !== (piece === 'ground'), after = other && turn.begin !== null ? changes : turn.begin;
@@ -328,9 +332,8 @@ function conduct(then: EngineSnapshot | null = null): void {
     live.ground ??= newGround();
     const goesOn = before.loud ? null : brokenOffNow(real);
     brokenOff = null;
-    if (goesOn) live.ground.begin(universe!, after, goesOn.moment, live.ctx.currentTime + (goesOn.door - performance.now()) / 1000);
+    if (goesOn) live.ground.begin(universe!, after, goesOn.moment, goesOn.door && live.ctx.currentTime + (goesOn.door - performance.now()) / 1000);
     else live.ground.begin(universe!, after, moment);
-    fetchAhead(live.ground);
   } else {
     endGround(GOES);
     live.music.begin(piece!, after);
@@ -443,10 +446,8 @@ useMove.subscribe((now, was) => safely(() => {
   if (now.move === was.move) return;
   if (was.move) {
     carry(was.move);
-    // Less movement was chosen on the way, or another universe is there.
-    cut = onTheWay.t < overAt(was.move);
-    if (cut) live?.glass.hush(CUT_OFF);
-    if (!awake) watched = cut ? null : was.move;
+    if (isCut(was.move)) live?.glass.hush(CUT_OFF);
+    if (!awake) watched = isCut(was.move) ? null : was.move;
   }
   if (now.move) setOut(onTheWay.t);
   conduct();

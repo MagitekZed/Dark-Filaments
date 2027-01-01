@@ -36,13 +36,15 @@ const AFTER: Readonly<Record<MoveName, Moment>> = { arrival: 'T6', crossing: 'An
 /** What is needed of a universe. */
 export type Seen = Pick<EngineSnapshot, 'sessionStart' | 'currentTier' | 'mass' | 'levels' | 'affordable' | 'consolidationReady' | 'recentTierUp'>;
 
-/** Nobody has touched it yet: it has just opened on the title, or its first tap is this one. */
-const isNew = ({ currentTier, mass, levels }: Seen): boolean => currentTier === 1 && mass === 0 && !Object.values(levels).some(Boolean);
+/** Nobody has touched it yet: it has just opened on the title, or its first tap is this one. `then`: as it was at that tap, if the sound has
+ *  come later. Some mass may have been gathered since, but if more has happened, or it is another one by now, the moment is over. */
+const isNew = ({ currentTier, mass, levels, sessionStart }: Seen, then: Seen | null): boolean =>
+  currentTier === 1 && !Object.values(levels).some(Boolean) && (mass === 0 || (then?.mass === 0 && then.sessionStart === sessionStart));
 
-/** The moment that has come between two looks at the game. `before` null: this is the first touch of the visit. Not for a tier that
- *  the dev panel only shows. */
-export function momentOf(before: Seen | null, now: Seen): Moment | null {
-  if (!before) return isNew(now) ? 'T1' : null;
+/** The moment that has come between two looks at the game. `before` null: this is the first touch of the visit, and `then` see isNew().
+ *  Not for a tier that the dev panel only shows. */
+export function momentOf(before: Seen | null, now: Seen, then: Seen | null = null): Moment | null {
+  if (!before) return isNew(now, then) ? 'T1' : null;
   // The tier-up rides on one snapshot, the one the camera move hangs on, too (scene/layerState.ts).
   return now.recentTierUp && now.sessionStart === before.sessionStart && now.currentTier === before.currentTier + 1 ? (ARRIVALS[now.currentTier] ?? null) : null;
 }

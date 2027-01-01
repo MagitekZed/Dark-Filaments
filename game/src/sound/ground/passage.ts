@@ -1,7 +1,7 @@
 // sound/ground/passage.ts — plays one passage out of the owner's two finished pieces at a great moment (moments.ts), beside the ground.
 //
 //   want('T3')                     it is fetched, so that it is there when its moment comes (about 1 MB, Andromeda 3).
-//   ready('T3', 8, (here) => ...)  its moment has come: it is decoded, and `here` says whether it can be had. Asked once, answered once.
+//   ready('T3', 30, (here) => ...) its moment has come: it is decoded, and `here` says whether it can be had. Asked once, answered once.
 //   play('T3', passage, zero)      from here on it goes by the audio clock, with the levels that the score gives (piece() in score.ts).
 //
 //   Files    Cut out of the two pieces without encoding them anew (experiments/ground/make/passages.mjs), each half a second longer at both
@@ -69,8 +69,9 @@ export class Passages {
   private on: Sounding | null = null;
   /** Those that are fading. */
   private going = new Set<Sounding>();
-  /** The last one that began to be decoded has been. Nothing can stop that once it has begun. It does not hold on to what came of it. */
-  private decoded: Promise<void> = Promise.resolve();
+  /** The last one that began to be decoded has been, for whichever ground: each has its own player. Nothing can stop that once it has begun.
+   *  It does not hold on to what came of it. */
+  private static decoded: Promise<void> = Promise.resolve();
 
   constructor(ctx: BaseAudioContext, out: AudioNode, files: Files = OURS) {
     this.ctx = ctx;
@@ -116,10 +117,12 @@ export class Passages {
     source.buffer = coming.sound;
     source.connect(shape).connect(level.node);
     this.coming = null;
-    // Whatever of its way lies behind it already is drawn together into one short line.
+    // One short line leads to where it is by then, and on from there. Several that ended in the same instant would be a step.
+    const then = at + SOON - zero, past = levels.filter(([t]) => t <= then), ahead = levels.slice(past.length), [t0, v0] = past.at(-1)!, [t1, v1] = ahead[0] ?? [Infinity, v0];
     shape.gain.value = 0;
     shape.gain.setValueAtTime(0, at);
-    for (const [t, value] of levels) if (t > start) shape.gain.linearRampToValueAtTime(value, Math.max(t + zero, at + SOON));
+    shape.gain.linearRampToValueAtTime(v0 + ((v1 - v0) * (then - t0)) / (t1 - t0), at + SOON);
+    for (const [t, value] of ahead) shape.gain.linearRampToValueAtTime(value, t + zero);
     const one: Sounding = {
       moment, from: start + zero, ends, sound: coming.sound, level,
       stop: (second) => source.stop(second),
@@ -218,10 +221,10 @@ export class Passages {
       let bytes = await mine.bytes;
       if (late()) return false;
       bytes ??= await this.files.fetch(mine.moment, mine.calling.signal);
-      await this.decoded;
+      await Passages.decoded;
       if (late()) return false;
       const decoding = this.files.decode(bytes);
-      this.decoded = decoding.then(() => undefined, () => undefined);
+      Passages.decoded = decoding.then(() => undefined, () => undefined);
       mine.sound = await decoding;
       return true;
     } catch {

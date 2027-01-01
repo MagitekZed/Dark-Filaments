@@ -124,6 +124,14 @@ describe('the first touch of a universe', () => {
     expect(names()).toEqual(['T1']);
   });
 
+  it.each<[string, Partial<EngineSnapshot>]>([
+    ['has bought something', universe(1, { levels: { 'Solar Wind': 1 } })], ['is in another tier', universe(4)], ['is another one', universe(1, { sessionStart: 9 })],
+  ])('is long over if the sound comes only when the universe %s', async (_, later) => {
+    now(later);
+    page.play.tapped(NEW as EngineSnapshot);
+    expect(await playsIn(20)).toEqual([]);
+  });
+
   it.each([1, 2, 3, 4, 5, 6])('none at the first touch of a visit in T%i that has gathered something', async (tier) => {
     now(universe(tier));
     page.play.tapped();
@@ -187,6 +195,10 @@ describe('an arrival', () => {
     ['at a jump to the end of the next tier', () => now(universe(4, { consolidation: 1, consolidationReady: true }))],
     ['in another universe', () => now(upTo(4, { sessionStart: 3 }))],
     ['in a tier that the dev panel only shows', () => page.game.storeApi.setState({ forcedTier: 4 })],
+    ['while the dev panel shows another tier', () => {
+      page.game.storeApi.setState({ forcedTier: 2 });
+      now(upTo(4));
+    }],
     ['while the music is off, nor when it is turned on again', () => {
       page.game.storeApi.setState({ musicVolume: 0 });
       now(upTo(4));
@@ -229,6 +241,52 @@ describe('an arrival', () => {
     await pass(3);
     expect(files()).toEqual([{ piece: 'T4', loud: expect.closeTo(FULL, 2), second: expect.closeTo(238, 0) }]);
     expect(kept()).toBe(1);
+  });
+
+  it.each<[string, Partial<EngineSnapshot>]>([['another universe', universe(3, { sessionStart: 9 })], ['a jump over several tiers', universe(6)], ['a jump back', universe(1)]])('its passage goes within five seconds with %s', async (_, other) => {
+    await visit(universe(2));
+    now(upTo(3));
+    await pass(20);
+    now(other);
+    await pass(1);
+    expect(page.play.says().passage).toEqual({ moment: 'T3', doing: 'goes' });
+    await pass(4.2);
+    expect([names(), kept()]).toEqual([[], 0]);
+    expect(loudness()).toBeGreaterThan(HEARD);
+  });
+
+  it('on a slow line, as the first thing one does: its passage is waited for, and the tones come meanwhile', async () => {
+    page.passageComes = () => new Promise((here) => setTimeout(here, 21_000));
+    ground.comes = () => new Promise((here) => setTimeout(here, 9000));
+    now(universe(4, { consolidation: 1, consolidationReady: true }));
+    page.play.tapped();
+    await pass(0.3);
+    now(upTo(5));
+    expect(await comes()).toBeCloseTo(21, 0);
+    expect(files()).toEqual([{ piece: 'T5', loud: expect.any(Number), second: expect.closeTo(77.3, 0) }]);
+    expect(page.passages).toEqual(['T5']);
+  });
+
+  it('is not waited for longer than half a minute', async () => {
+    page.passageComes = () => new Promise(() => {});
+    await visit(universe(2));
+    now(upTo(3));
+    await pass(29);
+    expect(page.passages).toEqual(['T3']);
+    await pass(2);
+    expect([page.passages, page.play.says().passage]).toEqual([['T3', 'not T3'], null]);
+  });
+
+  it('is fetched ahead only when the first tones are here, for they share the line', async () => {
+    ground.comes = () => new Promise((here) => setTimeout(here, 5000));
+    now(universe(2, { consolidation: 1, consolidationReady: true }));
+    page.play.tapped();
+    const word = setInterval(() => now(universe(2, { consolidation: 1, consolidationReady: true })), 250);
+    await pass(4.9);
+    expect(page.passages).toEqual([]);
+    await pass(0.5);
+    expect(page.passages).toEqual(['T3']);
+    clearInterval(word);
   });
 
   it('waits while the page is hidden, and goes on where it was', async () => {
@@ -385,6 +443,70 @@ describe('the music turned off in a passage, and on again', () => {
     expect(names()).toEqual([]);
   });
 
+  it('also if that happens again before it is back, and never are two decoded at once', async () => {
+    let decoding = 0;
+    const Real = OfflineAudioContext;
+    vi.stubGlobal('OfflineAudioContext', class {
+      async decodeAudioData(bytes: ArrayBuffer) {
+        expect(++decoding).toBe(1);
+        await new Promise((ready) => setTimeout(ready, 500));
+        decoding--;
+        return new Real(1, 1, 24000).decodeAudioData(bytes);
+      }
+    });
+    for (let i = 0; i < 4; i++) {
+      volume(0);
+      await pass(0.1);
+      volume(0.6);
+      await pass(0.1);
+    }
+    expect(await comes(3)).toBeLessThan(1);
+    await pass(1);
+    expect(files()).toEqual([{ piece: 'T1', loud: expect.closeTo(FULL, 1), second: expect.closeTo(page.ctx.currentTime, 0) }]);
+  });
+
+  it.each<[string, Partial<EngineSnapshot>, Partial<EngineSnapshot>, Moment, number]>([
+    ['the first touch', NEW, universe(1), 'T1', 0], ['an arrival', upTo(3), universe(3), 'T3', 158.5],
+  ])('or if it was still on its way at %s: then it comes all the same, and from its beginning', async (_, moment, after, name, door) => {
+    closePage();
+    await openPage('ground', universe(2));
+    if (name !== 'T1') await visit(universe(2));
+    page.passageComes = () => new Promise((here) => setTimeout(here, 5000));
+    now(moment);
+    page.play.tapped();
+    await pass(2);
+    now(after);
+    volume(0);
+    await pass(0.5);
+    volume(0.6);
+    await comes(8);
+    expect(files()).toEqual([{ piece: name, loud: expect.any(Number), second: expect.closeTo(door, 0) }]);
+  });
+
+  it('a newer one that was already on its way comes instead of it, from its beginning', async () => {
+    now(universe(1, { consolidation: 1 }));
+    page.passageComes = () => new Promise((here) => setTimeout(here, 3000));
+    now(upTo(2));
+    await pass(1);
+    now(universe(2));
+    volume(0);
+    await pass(0.5);
+    volume(0.6);
+    expect(await comes()).toBeCloseTo(3, 0);
+    expect(files()).toEqual([{ piece: 'T2', loud: expect.any(Number), second: expect.closeTo(77.3, 0) }]);
+  });
+
+  it('a new tier is reached before it is back: the passage of that comes, and from its beginning', async () => {
+    page.passageComes = () => new Promise((here) => setTimeout(here, 3000));
+    volume(0);
+    await pass(0.5);
+    volume(0.6);
+    await pass(1);
+    now(upTo(2));
+    expect(await comes()).toBeCloseTo(3, 0);
+    expect(files()).toEqual([{ piece: 'T2', loud: expect.any(Number), second: expect.closeTo(77.3, 0) }]);
+  });
+
   it('if it cannot be had any more, the ground begins as ever, and not in the middle', async () => {
     volume(0);
     await pass(20);
@@ -401,6 +523,7 @@ describe('the music turned off in a passage, and on again', () => {
     ['it would be over', () => pass(70)],
     ['it would be all but over', () => pass(55)],
     ['the game has gone on to another tier', async () => now(upTo(2))],
+    ['another universe is here', async () => now(universe(1, { sessionStart: 9 }))],
   ])('not if %s by then', async (_, what) => {
     volume(0);
     await what();
@@ -441,9 +564,10 @@ describe('if the tones fail while a passage plays', () => {
     await visit(universe(2));
     now(upTo(3));
     await pass(20);
+    ground.kits[0].breaks = 2;
     ground.kits[0].dies();
     await pass(1);
-    expect([names(), ground.kits[0].ended, ground.wanted]).toEqual([['T3'], false, 1]);
+    expect([names(), ground.kits[0].ended, ground.wanted, page.play.says().breaks]).toEqual([['T3'], false, 1, 2]);
     await pass(10);
     expect([names(), ground.kits[0].ended, ground.wanted]).toEqual([['T3'], true, 2]);
     await pass(48.5);
@@ -492,6 +616,7 @@ describe('the flight to the black hole', () => {
     fly('in', 13);
     await pass(5);
     expect(share()).toBeCloseTo(0.5, 1);
+    expect(page.play.says().doing).toBe('waits');
     await pass(5);
     expect(share()).toBeCloseTo(0, 5);
     expect(glass.rub).not.toHaveBeenCalled();
@@ -542,6 +667,41 @@ describe('the flight to the black hole', () => {
       await pass(2.1);
       expect(share()).toBeCloseTo(1, 5);
     }
+  });
+
+  it('that is over all at once because a move of T6 begins: the music stays away', async () => {
+    fly('in', 13);
+    await pass(3);
+    now(upTo(6));
+    page.moves.begin('arrival');
+    await pass(0.1);
+    fly(null);
+    await pass(2.5);
+    expect(share()).toBeLessThan(0.5);
+    await pass(4);
+    expect(loudness()).toBeLessThan(NOTHING);
+  });
+
+  it('there is no glass while the page is hidden, nor while the pieces play because the tones cannot be had', async () => {
+    fly('in', 13);
+    show('hidden');
+    await pass(1);
+    fly('there');
+    fly(null);
+    show('visible');
+    await pass(3);
+    ground.comes = offline;
+    ground.kits[0].dies();
+    await pass(20);
+    expect(page.play.says().without).toBe(true);
+    show('hidden');
+    await pass(1);
+    ground.comes = () => new Promise(() => {});
+    show('visible');
+    await pass(0.5); // And now they are tried again.
+    fly('in', 13);
+    fly('there');
+    expect(glass.rub).not.toHaveBeenCalled();
   });
 
   it('is music again after it, for meanwhile it does not rest', async () => {

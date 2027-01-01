@@ -31,7 +31,7 @@ import {
 import { DEFAULT_CORE_HZ, DEFAULT_SNAPSHOT_HZ } from '../workers/protocol';
 import { storeApi } from '../store';
 import { LEAVES_MS } from '../store/openAgain';
-import { newUniverse, replaceUniverse, resetUniverse } from '../store/persistence';
+import { newUniverse, presentSave, replaceUniverse, resetUniverse, universeAside } from '../store/persistence';
 import { goSilent } from '../sound/start';
 import { BUYER_PROFILES, type BuyerProfile } from '../engine/profiles';
 import type { Params } from '../engine';
@@ -76,13 +76,17 @@ export function devPlayUpTo(tier: number, card?: string): void {
 }
 
 /** To just before the first touch of a universe: the page opens again on the title, as after Start over in Settings, where this
- *  universe can be brought back. Restart leaves the page as it is, and the sound has heard a touch already. False: this browser does not
- *  let the game save, and nothing has changed. */
-export function devToFirstTouch(): boolean {
-  if (replaceUniverse(newUniverse()) !== 'done') return false;
-  goSilent(LEAVES_MS / 1000);
-  window.setTimeout(() => window.location.reload(), LEAVES_MS);
-  return true;
+ *  universe can be brought back. Restart leaves the page as it is, and the sound has heard a touch already. Whoever listens more than once
+ *  leaves a small universe behind each time: one that is still in T1 does not take the place of the one put aside before. What is not
+ *  'done' has changed nothing (persistence.ts). */
+export async function devToFirstTouch(): Promise<ReturnType<typeof replaceUniverse>> {
+  const { game } = await presentSave(); // As Settings do: or else up to ten seconds would be missing from it.
+  const outcome = replaceUniverse(newUniverse(), game.currentTier > 1 || !universeAside());
+  if (outcome === 'done') {
+    goSilent(LEAVES_MS / 1000);
+    window.setTimeout(() => window.location.reload(), LEAVES_MS);
+  }
+  return outcome;
 }
 
 /** Normal play ends with the last finished tier; with this one can go on from there. */

@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { selectTier } from '../store/selectors';
 import { CENTER } from '../scene/flight/flightState';
 import { ANDROMEDA_CARD } from '../scene/moves/moveState';
+import { universeAside } from '../store/persistence';
 import { Button } from './Button';
 import { devPlayUpTo, devToFirstTouch } from './devActions';
 import { label, note, row } from './devStyles';
@@ -16,13 +17,18 @@ const MOMENTS: ReadonlyArray<{ name: string; tier?: number; card?: string }> = [
   { name: 'Andromeda', tier: 6, card: ANDROMEDA_CARD }, { name: 'black hole', tier: 5, card: CENTER },
 ];
 
+const NOT_DONE = {
+  newer: 'this browser holds a universe from a newer version of the game. Opening the page again brings that version.',
+  blocked: 'this browser does not let the game save.',
+};
+
 export function MomentsTool() {
   const tier = useStore(selectTier);
   const levels = useStore((s) => s.snapshot?.levels);
   const jumping = useStore((s) => s.jumping);
   const setForcedTier = useStore((s) => s.setForcedTier);
   const [asks, setAsks] = useState<string | null>(null);
-  const [blocked, setBlocked] = useState(false);
+  const [outcome, setOutcome] = useState<'done' | keyof typeof NOT_DONE>('done');
 
   useEffect(() => {
     if (asks === null) return;
@@ -45,7 +51,7 @@ export function MomentsTool() {
               onClick={() => {
                 if (!ahead && asks !== name) return setAsks(name);
                 setAsks(null);
-                if (its === undefined) return setBlocked(!devToFirstTouch());
+                if (its === undefined) return void devToFirstTouch().then(setOutcome);
                 setForcedTier(null);
                 devPlayUpTo(its, card);
               }}
@@ -56,11 +62,14 @@ export function MomentsTool() {
         })}
         {jumping === 'jump' && <span style={note}>playing…</span>}
       </div>
-      {blocked && <p style={{ margin: 0 }}>Nothing was changed: this browser does not let the game save.</p>}
+      {asks === MOMENTS[0].name && tier > 1 && universeAside() && <p style={{ margin: 0 }}>The universe that was put aside before is then gone for good.</p>}
+      {outcome !== 'done' && <p style={{ margin: 0 }}>Nothing was changed: {NOT_DONE[outcome]}</p>}
       <p style={note}>
         Plays the real game up to there in one go, and leaves the last thing to you: press Consolidate, or buy Andromeda or Sagittarius A*. T6
-        can take half a minute, Andromeda more than one. What lies behind you begins a new universe, and asks first. First touch opens the page
-        again on the title, and your first tap there begins the passage. Settings can then bring back the universe from before.
+        can take half a minute, Andromeda more than one. What lies behind you begins a new universe in the place of this one, and asks first. First
+        touch opens the page again on the title, and your first tap there begins the passage. Settings can then bring back the universe you came
+        from. You can listen several times: what is still in T1 does not take its place. No passage comes while the music is turned off or
+        today's is chosen.
       </p>
     </>
   );

@@ -323,7 +323,9 @@ describe('the switch in the dev panel', () => {
   it('changes softly from the one to the other, there and back', async () => {
     await begin(6);
     choose('pieces');
-    await pass(2);
+    await pass(1);
+    expect(page.play.says().doing).toBe('comes');
+    await pass(1);
     // For a moment there are both: the one goes, the other comes.
     expect(page.ctx.heard()?.piece).toBe('minor');
     expect(loudness()).toBeGreaterThan(NOTHING);

@@ -13,7 +13,7 @@ import { Slider } from './Slider';
 const SLIDERS: ReadonlyArray<{ of: keyof Loudness; name: string; from: number; to: number; times: number }> = [
   { of: 't1', name: 'How loud in Tier 1', from: 0, to: 10, times: 1 },
   { of: 't6', name: 'How loud in Tier 6', from: -6, to: 3, times: 1 },
-  { of: 'swells', name: 'How strong the swells within a visit are', from: 0, to: 40, times: 10 },
+  { of: 'swells', name: 'How strong the slow swells are', from: 0, to: 40, times: 10 },
 ];
 
 export function LoudnessTool() {
@@ -42,8 +42,9 @@ export function LoudnessTool() {
       <p style={note}>
         For the new music only: the passages out of your pieces stay as loud as they are. How loud: three steps more are clearly louder, and you
         hear it within about a second. Tiers 2 to 5 lie in between, each a little nearer to Tier 6. Swells: over many minutes the music slowly gets
-        louder and softer by itself, at 0 not at all. You hear that only in the tones that come from now on, so give it about ten seconds. That it
-        has fuller and thinner minutes stays in any case, for that is how it is composed. What you choose stays when the page is opened again.
+        louder and softer by itself, at 0 not at all. Above all that makes one visit louder than another. Within one you will hardly hear 0 against
+        14, and it holds only for the tones that come from now on, so give it about ten seconds. That the music has fuller and thinner minutes
+        stays in any case, for that is how it is composed. What you choose stays when the page is opened again.
         Copy the line and send it to me.
       </p>
     </>

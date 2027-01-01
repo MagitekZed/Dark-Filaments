@@ -50,9 +50,9 @@ const RUBS = 1.5;
 const TIER_UP = 8;
 /** Seconds after which its first tones are to be heard. */
 const SWELLS = 4;
-/** Seconds that a great moment waits for its passage: the view moves for nine at an arrival. The very first one waits longer, for then
- *  nothing else is to be heard, and nothing is missing either. */
-const PATIENCE = 8, AT_FIRST = 30;
+/** Seconds that a great moment waits for its passage. Long, for one that is not waited for is lost for good: that of T5 takes 21 over a line
+ *  of 1.6 Mbit/s if Consolidate is the first thing one touches, for the tones come at the same time. */
+const PATIENCE = 30;
 /** Seconds after which the tones are tried again if they have failed while a passage needs none. */
 const TRIES_AGAIN = 10;
 /** The share of the way in to a black hole in which it sinks. */
@@ -173,12 +173,13 @@ export class Ground {
     this.safely(() => this.goOn(universe));
     if (!moment) return;
     this.with = moment;
+    this.since = null; // That was the door of one that it does not wait for any more.
     this.send(moment, 0);
   }
 
   /** The passage of this moment is sent for, which is not to come before `after` seconds have passed. */
   private send(moment: Moment, after: number): void {
-    this.passages.ready(moment, after + (moment === 'T1' ? AT_FIRST : PATIENCE), (here) => this.safely(() => {
+    this.passages.ready(moment, after + PATIENCE, (here) => this.safely(() => {
       if (this.over || this.with !== moment) return; // A move has come in between, or another universe.
       if (!here) this.with = null;
       if (here && this.at === null) this.bring(moment);
@@ -241,6 +242,14 @@ export class Ground {
     if (!goes || ctx.state !== 'running') return letGo(); // A clock that stands still would never ring.
     duck.to(0, goes);
     alarm(ctx, ctx.currentTime + goes + 0.05, letGo);
+  }
+
+  /** The passage it waits for, or else the one that sounds or is planned. `from`: the second of its door. null: nothing of it has been
+   *  heard yet. `ends`: when it would be over. */
+  get passage(): { moment: Moment; from: number | null; ends: number } | null {
+    const { passages, with: moment, since, ctx } = this;
+    if (!moment) return passages.now;
+    return { moment, from: since, ends: (since ?? ctx.currentTime) + PASSAGES[moment].to - PASSAGES[moment].from };
   }
 
   /** Its tones are here, so it can begin. */
@@ -339,7 +348,7 @@ export class Ground {
     if (!passage) score.jump(course, 0, 1);
     const tones = passage ? [] : score.until(AHEAD).tones, first = passage ? 0 : Math.min(...tones.map((e) => e.at));
     this.leave(now, (old) => (tones.some((e) => e.at < first + GIVES_WAY && e.midi !== old.midi && !friends(e.midi, old.midi)) ? RUBS : GIVES_WAY));
-    if (from < this.upFrom) this.duck.to(this.under ? 0 : 1, 0, undefined, (this.upFrom = from));
+    if (from < this.upFrom) this.duck.to(1, 0, undefined, (this.upFrom = from));
     this.at = this.with = this.since = null;
     this.score = score;
     this.zero = (passage && since) ?? from - first; // The first tone is there at once.

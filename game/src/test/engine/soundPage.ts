@@ -125,6 +125,8 @@ export async function openPage(musicKind: MusicKind, snapshot: Partial<EngineSna
   page.game = await import('../../store');
   page.moves = await import('../../scene/moves/moveState');
   page.flight = await import('../../scene/flight/flightState');
+  // As in the game: the narrator hears sooner than the sound that a move begins or ends, and what it says or leaves unsaid changes the store.
+  page.moves.useMove.subscribe(() => page.game.storeApi.setState({}));
   page.play = (await import(/* @vite-ignore */ PLAY)) as Play;
   page.game.storeApi.setState({ musicKind, snapshot: snapshot as EngineSnapshot });
   page.play.getReady();

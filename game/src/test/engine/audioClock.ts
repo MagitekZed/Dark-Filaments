@@ -21,7 +21,11 @@ class Param {
   }
   cancelScheduledValues(from: number) { this.events = this.events.filter((e) => e.at < from); }
   setValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: false }); }
-  linearRampToValueAtTime(value: number, at: number) { this.events.push({ at, value, ramp: true }); }
+  linearRampToValueAtTime(value: number, at: number) {
+    // Chrome draws a line to the first of them, and then it jumps.
+    expect(this.events.some((e) => e.at >= at), 'lines that end in the same instant').toBe(false);
+    this.events.push({ at, value, ramp: true });
+  }
 }
 /** What has to be there to be plugged in, and does nothing. `into`: where it was plugged in last. */
 export class Node {

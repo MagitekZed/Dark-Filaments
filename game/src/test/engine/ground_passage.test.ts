@@ -208,6 +208,28 @@ describe('a passage', () => {
     await clock.run(passage.stop + 3 - clock.currentTime + 0.001);
     expect(clock.sounds()).toEqual([]);
   });
+
+  it('comes in as loud as it would be by then, evenly and within a few hundredths of a second, also where it swells', async () => {
+    const passage = compose('u', 0).piece('minor', 0, { ...PASSAGES.Andromeda, lead: 0 })!, { levels } = passage;
+    for (const late of [0.01, 0.3, 1.9, 3.14, 4.99, 5.2, 60]) {
+      passages.ready('Andromeda', 8, () => {});
+      await clock.run(0.1);
+      // After its swell there is no level ahead any more: this passage ends with its file.
+      const zero = clock.currentTime - late, past = levels.filter(([at]) => at <= late + 0.04), [a, x] = past.at(-1)!, [b, y] = levels[past.length] ?? [a + 1, x];
+      passages.play('Andromeda', passage, zero);
+      await clock.run(0.02);
+      let last = 0;
+      for (let t = 0; t < 0.02; t += 0.001) {
+        await clock.run(0.001);
+        expect(Math.abs(clock.sounds()[0].loud - last), `${late} s late`).toBeLessThan(0.06);
+        last = clock.sounds()[0].loud;
+      }
+      await clock.run(0.001);
+      expect(clock.sounds()[0].loud, `${late} s late`).toBeCloseTo(x + ((y - x) * (clock.currentTime - zero - a)) / (b - a), 2);
+      passages.off();
+      await clock.run(1);
+    }
+  });
 });
 
 describe('a passage that cannot be had', () => {
@@ -254,6 +276,21 @@ describe('a passage that cannot be had', () => {
     await clock.run(2);
     expect(clock.sounds()[0].moment).toBe('T6');
     expect(clock.kept).toBe(1);
+  });
+
+  it('by one ground is not decoded while another still does it: each has its own player', async () => {
+    let ready = () => {};
+    decoder.push(new Promise((resolve) => (ready = resolve)));
+    comes('T2');
+    await clock.run(1);
+    passages.off();
+    passages = new Passages(clock as unknown as BaseAudioContext, clock.destination as unknown as AudioNode, passages['files']);
+    comes('T2');
+    await clock.run(1);
+    expect(done.filter((what) => what === 'decode T2')).toHaveLength(1);
+    ready();
+    await clock.run(2);
+    expect(clock.sounds().map(({ moment }) => moment)).toEqual(['T2']);
   });
 
   it('if its file is broken', async () => {
@@ -306,7 +343,7 @@ describe('what is not needed any more', () => {
     expect(sound()).toBe(true);
     await clock.run(200);
     expect(sound()).toBe(false);
-    expect(await passages['decoded']).toBeUndefined(); // A promise shows nothing of what it holds.
+    expect(await Passages['decoded']).toBeUndefined(); // A promise shows nothing of what it holds.
   });
 
   it('goes at once with off(), also if the clock stands still, and nobody is told', async () => {
