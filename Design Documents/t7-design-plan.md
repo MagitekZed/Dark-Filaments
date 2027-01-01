@@ -328,7 +328,7 @@ From the [sound plan](sound-plan.md), worked out further:
 
 ## 11. Build order
 
-Before the first step the new music goes onto `main`, because it changes the same files.
+The new music, which changes the same files, is on `main` since 2026-12-31.
 
 | # | Step | What the owner sees | Size |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 > A long-burn idle clicker that disguises a meditation on entropy, loss, and the cost of consolidation. The player thinks they're building a galactic empire. They're actually causing the heat death of the universe. Not an evening's entertainment — an artifact the player keeps with them for about two weeks.
 
-**Version 0.24 · Last updated 2026-12-30**
+**Version 0.25 · Last updated 2026-12-31**
 
 The rules that follow from this are in [CLAUDE.md](../CLAUDE.md); where the two disagree, CLAUDE.md is right. What T7 to T10 and the end will be is in the [plan for T7 to T10](t7-to-t11-plan.md).
 
