@@ -1,0 +1,4 @@
+| 25 min | taps alone | 7.5 / 6.3 | days 1.10 / 0.91 | idle 1.19 / 0.97 |
+| 25 min | with every group | 11.4 / 9.9 | days 1.06 / 0.88 | idle 1.19 / 0.97 |
+| 2 h | taps alone | 7.3 / 9.4 | days 1.00 / 0.85 | idle 1.08 / 0.94 |
+| 2 h | with every group | 7.5 / 10.6 | days 1.00 / 0.84 | idle 1.08 / 0.94 |

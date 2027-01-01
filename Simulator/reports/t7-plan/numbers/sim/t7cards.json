@@ -1,0 +1,6 @@
+[
+  { "name": "Local Sheet",    "initCost": 820000000000,  "costGrowth": 1.11, "maxLevels": 8,  "addMps": 143000000,  "baseMps": 0 },
+  { "name": "Fornax Cluster", "initCost": 2000000000000, "costGrowth": 1.40, "maxLevels": 8,  "addMps": 440000000,  "baseMps": 0 },
+  { "name": "Virgo Cluster",  "initCost": 3600000000000, "costGrowth": 1.32, "maxLevels": 15, "addMps": 1400000000, "baseMps": 0 },
+  { "name": "Messier 87",     "initCost": 3000000000000, "costGrowth": 1.00, "maxLevels": 1,  "addMps": 0, "baseMps": 1400000000 }
+]

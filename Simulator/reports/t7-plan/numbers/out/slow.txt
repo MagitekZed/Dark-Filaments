@@ -1,0 +1,4 @@
+three_needed 0 bought 32 of 32 in another order 0 | mass 9.81142e+14 and 9.81135e+14 | consolidation 244.140625 244.140625
+three_all 3 bought 32 of 32 in another order 0 | mass 1.26025e+15 and 1.26025e+15 | consolidation 244.140625 244.140625
+tap25_all 5 bought 32 of 32 in another order 0 | mass 1.14284e+15 and 1.14284e+15 | consolidation 244.140625 244.140625
+one_needed 2 bought 32 of 32 in another order 0 | mass 2.35971e+15 and 2.35970e+15 | consolidation 244.140625 244.140625

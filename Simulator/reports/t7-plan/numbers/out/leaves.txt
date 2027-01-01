@@ -1,0 +1,7 @@
+needed               mass 3.2e14 (4.7e13-9.2e14) most ever 7.6e14 (5.8e14-1.1e15) income 2.8e10 (2.8e10-2.8e10) in between the last two visits 10.1 h | can pay 85 trillion 84% | extras 0
+all                  mass 7.3e14 (2.2e14-1.2e15) most ever 9.2e14 (6.7e14-1.5e15) income 3.8e10 (3.8e10-3.8e10) in between the last two visits 7.1 h | can pay 85 trillion 93% | extras 15
+one a day, needed    mass 3.2e15 (2.5e15-3.6e15) most ever 3.2e15 (2.5e15-3.6e15) income 2.8e10 (2.8e10-2.8e10) in between the last two visits 23.6 h | can pay 85 trillion 100% | extras 0
+one a day, all       mass 3.5e15 (2.9e15-5.3e15) most ever 3.5e15 (3.1e15-5.3e15) income 3.8e10 (3.8e10-3.8e10) in between the last two visits 23.8 h | can pay 85 trillion 100% | extras 15
+two hours, needed    mass 5.3e14 (7.3e11-9.2e14) most ever 6.5e14 (4.5e14-1.1e15) income 2.8e10 (2.8e10-2.8e10) in between the last two visits 6.7 h | can pay 85 trillion 68% | extras 0
+two hours, all       mass 8.5e14 (3.4e14-1.3e15) most ever 9.2e14 (7.1e14-1.4e15) income 3.8e10 (3.8e10-3.8e10) in between the last two visits 5.7 h | can pay 85 trillion 100% | extras 15
+any card             mass 5.2e14 (1.6e14-9.0e14) most ever 7.9e14 (6.3e14-1.2e15) income 3.2e10 (3.1e10-3.3e10) in between the last two visits 7.0 h | can pay 85 trillion 96% | extras 9

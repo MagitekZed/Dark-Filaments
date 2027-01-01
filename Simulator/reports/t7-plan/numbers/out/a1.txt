@@ -1,0 +1,14 @@
+one/needed               60 of 60 day 14.8 14.9 14.8 13.9 14.9 15.8 6 s
+tap2h/needed             60 of 60 day 8.9 8.9 9.4 8.9 8.9 9.3 17 s
+always/needed            60 of 60 day 5.9 6.3 6.6 6.6 6.3 6.3 6 s
+one/needed, quick        60 of 60 day 14.8 15.8 14.8 14.8 16.9 15.8 6 s
+tap2h/needed, quick      60 of 60 day 9.3 9.4 9.9 9.4 9.3 9.6 18 s
+always/needed, quick     60 of 60 day 6.4 6.9 6.9 7.4 6.6 6.9 6 s
+one/all                  60 of 60 day 14.8 16.8 15.8 15.8 16.9 15.8 8 s
+tap2h/all                60 of 60 day 8.4 8.9 8.6 8.4 8.6 8.9 23 s
+always/all               60 of 60 day 6.4 5.9 6.4 6.3 5.9 6.3 10 s
+one/all, quick           60 of 60 day 15.8 15.8 15.8 13.9 15.9 15.8 10 s
+tap2h/all, quick         60 of 60 day 8.4 9.4 9.4 8.6 9.3 9.6 32 s
+always/all, quick        60 of 60 day 5.9 7.4 6.6 6.3 5.9 6.6 11 s
+free/first lit           60 of 60 day 10.9 12.9 12.4 11.9 11.9 11.9 2 s
+free/extras first        60 of 60 day 9.3 9.4 10.6 9.4 9.3 9.3 2 s

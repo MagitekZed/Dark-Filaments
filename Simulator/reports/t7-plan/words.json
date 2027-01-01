@@ -1,0 +1,92 @@
+{
+ "note": "The first of each list is the recommended one. The rest are the other versions.",
+ "lines": {
+  "On arrival": [
+   "Virgo holds thousands of galaxies. Its pull reaches us, too, across fifty-three million light-years. It has never held us.",
+   "All that we are is a few small lights from here. Virgo is more than a hundred times as heavy. We had thought that we were large.",
+   "We are two large galaxies and a hundred small ones. Virgo is thousands, and one pull holds them all. There has always been something larger than we are."
+  ],
+  "Local Sheet, as IC 342 opens": [
+   "Light from this spiral needs eleven million years to reach us, and then our own dust takes most of it. We have never seen it as bright as it is.",
+   "The nearest large galaxies lie in one flat sheet, and we with them. From inside, it is a second band across our sky. We had only seen the brighter one.",
+   "New stars are beginning in this spiral, as they are in us. So it is in most of the large galaxies near us. None of us is finished."
+  ],
+  "Fornax Cluster": [
+   "These galaxies are falling into Fornax for the first time, a whole group together. They need another billion years, or two. We have time.",
+   "These galaxies have not reached Fornax yet. Their gas has already met the gas of the cluster, across four million light-years of what we had taken for nothing.",
+   "Virgo stands on one side of us and Fornax on the other, more than a hundred million light-years apart. Both of them gathered as we did. We are the small thing in between."
+  ],
+  "Virgo Cluster, beside Messier 98": [
+   "Every second, this galaxy comes more than a hundred kilometers nearer. It will not arrive. It is on its way through Virgo, and we only happen to lie that way.",
+   "The galaxies in Virgo pass one another at a thousand kilometers a second, too fast for most of them to hold another. Virgo holds them all, and not us.",
+   "A spiral that falls into Virgo loses its gas on the way, and then no star begins in it. What is left turns gold. We are far enough out to have kept ours."
+  ],
+  "Messier 87, at the black hole": [
+   "In the dark are more than five billion suns. Everything we see here is still outside.",
+   "Light crosses the ring around our own black hole in less than four minutes. Here it needs four days.",
+   "Not all that falls this way goes in. Some leaves again, at almost the speed of light. We see it go."
+  ],
+  "What the bow is, a minute after the flight": [
+   "This blue bow is the light of a galaxy toward Eridanus, bent by a cluster in front. It is a bow only from where we are.",
+   "We see this galaxy toward Eridanus five times, by five ways around the cluster in front of it. None of the five shows it as it is.",
+   "Toward Eridanus, a cluster bends the light of a galaxy into this blue bow. That light set out about ten billion years ago. The star we began as was not there yet."
+  ],
+  "The visit after the loss, first": [
+   "We have begun to count. About a thousand go every year. It was so before, too.",
+   "Every day, about three more are out of reach. Many of them never had a star. We count them all the same.",
+   "Trillions are left, and about a thousand go every year. Most of them we have never seen."
+  ],
+  "The visit after the loss, when everything is bought": [
+   "We fall toward Virgo, and always have. The space between us grows faster than we fall.",
+   "Every two hundred and eighty years, there is one more light-year between Virgo and us. Neither of us is leaving.",
+   "Messier 106 is nearly as large as Andromeda, and half as far from us as Virgo is. It will probably fall into Virgo one day. We will not."
+  ],
+  "When nothing happens, first": [
+   "Three quarters of what stars are made of is in no galaxy. It is out here, a few atoms to a room. We are some of the rest.",
+   "Seen from Virgo, we are fifty-three million years younger than we are. What we are now has not been seen there yet."
+  ],
+  "When nothing happens, second": [
+   "Every day, the oldest light is a little colder than the day before. We have never felt a difference.",
+   "A stone between the galaxies would cool to less than three degrees above absolute zero, and no further. The oldest light reaches it there, as it reaches us."
+  ],
+  "When nothing happens, with Messier 87 bought": [
+   "A smaller galaxy fell into this one. We can still tell that some of these stars were its own.",
+   "More than ten thousand globular clusters go round this one galaxy. All of us together have fewer than a thousand. We had thought that was many."
+  ],
+  "Coming back, in every tier (question 7)": [
+   "The oldest light has gone on reaching us, from every side. It has not stopped once.",
+   "In all this time, a little more of us has turned into light. It is on its way now."
+  ],
+  "Coming back, the other one": [
+   "Light has been leaving us all this time. Most of it has met nothing yet.",
+   "All this time, half of every world beside our suns was in their light. Half of every one always is.",
+   "All this time, every part of us has pulled at every other. Nothing has ever made that stop."
+  ],
+  "The loss (question 1)": [
+   "The Eridanus Reach has fallen below causal threshold. The galaxy whose light was bent there can no longer reach us. We had not been counting.",
+   "The Eridanus Reach has fallen below causal threshold. The galaxy whose light was bent there will not reach us again. We had not been counting."
+  ]
+ },
+ "cards": {
+  "Local Sheet": [
+   "A thin, flat layer of galaxies that includes the Local Group, about one and a half million light-years thick.",
+   "The large galaxies nearest to the Local Group, lying close to one plane and drifting only slowly against one another.",
+   "A flat structure of nearby galaxies, among them the spiral Messier 81 and the starburst galaxy Messier 82."
+  ],
+  "Fornax Cluster": [
+   "A compact cluster of galaxies with about seventy trillion solar masses, centered on the elliptical galaxy NGC 1399.",
+   "A cluster of galaxies with about a tenth of the mass of the Virgo Cluster, most of its bright members elliptical or lenticular.",
+   "A cluster of galaxies filled with thin, hot gas, which a smaller group around NGC 1316 is entering."
+  ],
+  "Virgo Cluster": [
+   "The nearest large cluster of galaxies, with more than three thousand known members and more than six hundred trillion solar masses.",
+   "A large, irregular cluster of galaxies made of several parts, the two heaviest centered on Messier 87 and Messier 49.",
+   "The cluster at the middle of the Local Supercluster, filled with gas at tens of millions of degrees."
+  ],
+  "Messier 87": [
+   "The giant elliptical galaxy at the center of the Virgo Cluster, with a narrow jet of plasma at least five thousand light-years long.",
+   "A giant elliptical galaxy in the Virgo Cluster, surrounded by more than ten thousand globular clusters.",
+   "A giant elliptical galaxy whose faint halo of stars reaches nearly five hundred thousand light-years from its center."
+  ]
+ }
+}

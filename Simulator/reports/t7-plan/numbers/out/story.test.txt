@@ -1,0 +1,19 @@
+ok   59 minutes hidden, closed or untouched: the same visit
+ok   an hour: the next one
+ok   somebody who never pauses: three visits in six and a half hours
+ok   not in the visit of the flight
+ok   a clicker at one place all night: nobody is seen, nothing is lost
+ok   its owner looks in: a new visit, and the bow is due
+ok   not with 23 purchases
+ok   not when nobody has been seen for three minutes
+ok   only once
+ok   Consolidate not in the same visit
+ok   but in the next
+ok   two short visits: still a minute
+ok   after the third: ten seconds
+ok   a day in view, every group caught: 576, one every 150 seconds
+ok   opening the page again every 20 seconds brings no more: 576
+ok   and less, when the last ten seconds were not saved: 288
+ok   one that has arrived by itself brings nothing
+ok   a made-up number brings nothing
+all as meant
