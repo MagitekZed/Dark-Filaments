@@ -1,0 +1,303 @@
+// src/test/engine/ground_passage.test.ts — the player of one passage (sound/ground/passage.ts): when it is fetched and decoded, what is heard
+// at which second and how loud, that nothing jumps and that nothing is kept. The audio clock is turned by hand (audioClock.ts).
+
+// Only for the names of the browser's audio types; these tests run without a browser.
+/// <reference lib="dom" />
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { Clock, Gain, type Node } from './audioClock';
+import { PIECES } from '../../sound/ground/harmony';
+import { PASSAGES, type Moment } from '../../sound/ground/moments';
+import { BEGINS, Passages, type Files } from '../../sound/ground/passage';
+import { compose, type Passage } from '../../sound/ground/score';
+
+/** The clock, and it notes from which second of its file each one plays. */
+class Listening extends Clock {
+  state = 'running';
+  played: Array<{ buffer: { moment: Moment } | null; second: number; begins: number; ends: number; into: Node | null }> = [];
+  override createBufferSource() {
+    const source = super.createBufferSource(), start = source.start.bind(source), one = Object.assign(source, { second: 0 });
+    source.start = (at = 0, second = 0) => {
+      one.second = second;
+      start(at);
+    };
+    this.played.push(one as never);
+    return source;
+  }
+  /** What is heard now: which, how loud, and at which second of its piece. */
+  sounds() {
+    const t = this.currentTime;
+    return this.played.filter(({ buffer, begins, ends }) => buffer && begins <= t && t < ends).map(({ buffer, begins, second, into }) => {
+      let loud = 1, node = into;
+      for (; node && node !== this.destination; node = node.into) if (node instanceof Gain) loud *= node.gain.value;
+      return { moment: buffer!.moment, loud: node ? loud : 0, second: second + t - begins + BEGINS[buffer!.moment] };
+    });
+  }
+  /** So many of them are kept in memory. */
+  get kept() { return this.played.filter(({ buffer }) => buffer).length; }
+}
+
+let clock: Listening, passages: Passages;
+/** Everything that was fetched and decoded, in order, and how many are being decoded. */
+let done: string[], decoding: number;
+/** What the net, and the decoder, do with the next ones. Without this they bring them at once. */
+let net: Array<Promise<void>>, decoder: Array<Promise<void>>;
+/** What ready() has said. */
+let said: Array<[Moment, boolean]>;
+beforeEach(() => {
+  clock = new Listening();
+  done = [];
+  said = [];
+  net = [];
+  decoder = [];
+  decoding = 0;
+  const files: Files = {
+    async fetch(moment, signal) {
+      done.push(`fetch ${moment}`);
+      signal.addEventListener('abort', () => done.push(`forget ${moment}`));
+      await Promise.race([net.shift(), new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('aborted'))))]);
+      return moment as unknown as ArrayBuffer;
+    },
+    async decode(bytes) {
+      done.push(`decode ${bytes as unknown as Moment}`);
+      expect(++decoding).toBe(1);
+      await decoder.shift();
+      decoding--;
+      return { moment: bytes } as unknown as AudioBuffer;
+    },
+  };
+  passages = new Passages(clock as unknown as BaseAudioContext, clock.destination as unknown as AudioNode, files);
+});
+const offline = () => {
+  const no = Promise.reject(new Error('offline'));
+  no.catch(() => {});
+  return no;
+};
+const slow = () => {
+  let bring = () => {};
+  net.push(new Promise((resolve) => (bring = resolve)));
+  return () => bring();
+};
+/** As the ground asks for it: it begins `lead` seconds after it is here. */
+function comes(moment: Moment, lead = 1, within = 8): Passage {
+  const { piece, ...where } = PASSAGES[moment], passage = compose('u', 0).piece(piece, 0, { ...where, lead })!;
+  passages.ready(moment, within, (here) => {
+    said.push([moment, here]);
+    if (here) passages.play(moment, passage, clock.currentTime);
+  });
+  return passage;
+}
+
+describe('a passage', () => {
+  it('is fetched ahead, decoded only when its moment has come, played once from its door, and let go of', async () => {
+    passages.want('T3');
+    passages.want('T3');
+    await clock.run(500);
+    expect(done).toEqual(['fetch T3']);
+    expect(passages.says()).toEqual({ moment: 'T3', doing: 'comes' });
+    comes('T3');
+    await clock.run(0.9);
+    expect(done).toEqual(['fetch T3', 'decode T3']);
+    expect(clock.sounds()).toEqual([]);
+    expect([passages.sounds, passages.planned]).toEqual([false, 'T3']);
+    await clock.run(1.1);
+    expect([passages.sounds, passages.planned]).toEqual([true, null]);
+    expect(clock.sounds()).toEqual([{ moment: 'T3', loud: 1, second: expect.closeTo(159.5, 6) }]);
+    await clock.run(73);
+    expect(clock.sounds()[0].second).toBeCloseTo(232.5, 6);
+    // On its way out, as the score says.
+    expect(clock.sounds()[0].loud).toBeGreaterThan(0.4);
+    expect(clock.sounds()[0].loud).toBeLessThan(0.8);
+    await clock.run(5.05);
+    expect(clock.sounds()[0].loud).toBeLessThan(0.02);
+    await clock.run(0.1);
+    expect([clock.sounds(), clock.kept, passages.sounds, passages.says()]).toEqual([[], 0, false, null]);
+    expect(said).toEqual([['T3', true]]);
+    await clock.run(1000);
+    expect(done).toEqual(['fetch T3', 'decode T3']);
+  });
+
+  it('follows the levels of the score all the way', async () => {
+    const { levels, start, stop } = comes('Andromeda', 0);
+    await clock.run(0);
+    const from = clock.currentTime;
+    for (let t = 0.5; t < stop - start; t += 0.5) {
+      await clock.run(0.5);
+      const now = clock.currentTime - from, i = levels.findIndex(([at]) => at > now), [a, x] = levels[(i < 0 ? levels.length : i) - 1], [b, y] = levels[i] ?? [a + 1, x];
+      expect(clock.sounds()[0].loud).toBeCloseTo(x + ((y - x) * (now - a)) / (b - a), 2);
+    }
+  });
+
+  it('goes from any place in the time it is given, evenly, and is let go of', async () => {
+    for (const second of [0.3, 1.01, 3, 40, 74]) {
+      comes('Andromeda', 1);
+      await clock.run(second);
+      const [before] = clock.sounds();
+      passages.fadeOut(2);
+      let last = before?.loud ?? 0;
+      for (let t = 0; t < 2.1; t += 0.01) {
+        await clock.run(0.01);
+        const loud = clock.sounds()[0]?.loud ?? 0;
+        expect(Math.abs(loud - last)).toBeLessThan(0.012);
+        last = loud;
+      }
+      expect([last, clock.kept, passages.sounds]).toEqual([0, 0, false]);
+      await clock.run(300);
+      expect(clock.sounds()).toEqual([]);
+    }
+  });
+
+  it('gives way to another: the first has gone when the second begins, and never are two decoded at once', async () => {
+    comes('T2');
+    await clock.run(30);
+    comes('T3', 5);
+    await clock.run(2.5);
+    expect(clock.sounds()).toEqual([{ moment: 'T2', loud: expect.closeTo(0.5, 1), second: expect.closeTo(108.8, 6) }]);
+    expect(clock.kept).toBe(2);
+    await clock.run(2.6);
+    expect(clock.sounds().map(({ moment }) => moment)).toEqual(['T3']);
+    expect(clock.kept).toBe(1);
+    // Asked for in one breath: only the last one comes.
+    comes('T4');
+    comes('T5');
+    comes('T6', 5);
+    await clock.run(6);
+    expect(clock.sounds()).toEqual([{ moment: 'T6', loud: 1, second: expect.closeTo(1, 6) }]);
+    expect(said).toEqual([['T2', true], ['T3', true], ['T6', true]]);
+  });
+
+  it('waits while the clock stands still, and so does the patience for it', async () => {
+    const bring = slow();
+    comes('T2');
+    await clock.run(7);
+    // Hidden: nothing of this passes on the clock.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(said).toEqual([]);
+    bring();
+    await clock.run(2);
+    expect(clock.sounds()[0].second).toBeCloseTo(78.3, 6);
+    expect(said).toEqual([['T2', true]]);
+  });
+
+  it('comes in where it would be if the page was busy', async () => {
+    passages.want('T2');
+    const passage = compose('u', 0).piece('space', 0, PASSAGES.T2)!;
+    passages.ready('T2', 8, () => {});
+    await clock.run(10);
+    passages.play('T2', passage, 3);
+    await clock.run(0.1);
+    expect(clock.sounds()).toEqual([{ moment: 'T2', loud: 1, second: expect.closeTo(77.3 + 10.1 - 4, 6) }]);
+    await clock.run(passage.stop + 3 - clock.currentTime + 0.001);
+    expect(clock.sounds()).toEqual([]);
+  });
+});
+
+describe('a passage that cannot be had', () => {
+  it('is tried once more at its moment', async () => {
+    net.push(offline());
+    passages.want('T4');
+    await clock.run(100);
+    comes('T4');
+    await clock.run(2);
+    expect(clock.sounds()[0].moment).toBe('T4');
+    expect(done.filter((what) => what.startsWith('fetch'))).toHaveLength(2);
+  });
+
+  it('says so once, and nothing is kept', async () => {
+    net.push(offline(), offline());
+    comes('T4');
+    await clock.run(100);
+    expect(said).toEqual([['T4', false]]);
+    expect([passages.sounds, passages.says(), clock.sounds()]).toEqual([false, null, []]);
+    // The next one is not harmed by it.
+    comes('T5');
+    await clock.run(2);
+    expect(clock.sounds()[0].moment).toBe('T5');
+  });
+
+  it('is not waited for longer than it is worth, whether the net hangs or the decoder', async () => {
+    slow();
+    comes('T4', 1, 8);
+    await clock.run(7.9);
+    expect(said).toEqual([]);
+    await clock.run(0.2);
+    expect(said).toEqual([['T4', false]]);
+    expect(done.at(-1)).toBe('forget T4');
+    let ready = () => {};
+    decoder.push(new Promise((resolve) => (ready = resolve)));
+    comes('T5');
+    await clock.run(9);
+    expect(said).toEqual([['T4', false], ['T5', false]]);
+    // It is here after all, and nobody wants it any more. The next one waits until the decoder is free.
+    comes('T6');
+    await clock.run(1);
+    expect(done.at(-1)).toBe('fetch T6');
+    ready();
+    await clock.run(2);
+    expect(clock.sounds()[0].moment).toBe('T6');
+    expect(clock.kept).toBe(1);
+  });
+
+  it('if its file is broken', async () => {
+    decoder.push(offline());
+    comes('T2');
+    await clock.run(1);
+    expect(said).toEqual([['T2', false]]);
+  });
+});
+
+describe('what is not needed any more', () => {
+  it('is given up while it is being fetched, but not once its moment has come', async () => {
+    slow();
+    passages.want('T2');
+    passages.want('T3');
+    passages.want(null);
+    await clock.run(1);
+    expect(done).toEqual(['fetch T2', 'forget T2', 'fetch T3', 'forget T3']);
+    expect(passages.says()).toBeNull();
+    slow();
+    comes('T4', 1, 1000);
+    passages.want(null);
+    passages.want('T5');
+    expect(passages.says()).toEqual({ moment: 'T4', doing: 'comes' });
+  });
+
+  it('goes at once with off(), also if the clock stands still, and nobody is told', async () => {
+    comes('T2');
+    await clock.run(20);
+    slow();
+    comes('T3');
+    passages.off();
+    await clock.run(0.2);
+    expect([clock.sounds(), clock.kept, passages.says(), said]).toEqual([[], 0, null, [['T2', true]]]);
+    expect(done.at(-1)).toBe('forget T3');
+    comes('T4');
+    await clock.run(20);
+    clock.state = 'suspended';
+    passages.off();
+    expect(clock.kept).toBe(0);
+  });
+});
+
+describe('the files', () => {
+  const FOLDER = join(dirname(fileURLToPath(import.meta.url)), '../../sound/ground/passages');
+  it.each(Object.keys(PASSAGES) as Moment[])('%s holds all of its passage, and a little more at both ends', (moment) => {
+    const file = readFileSync(join(FOLDER, `${moment}.mp3`)), { piece, ...where } = PASSAGES[moment], { offset, start, stop } = compose('u', 0).piece(piece, 0, where)!;
+    // Layer III at 24000 Hz, two channels: 576 numbers in each frame. The first one is a table of contents.
+    const KBITS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+    let frames = 0;
+    for (let at = 0; at < file.length; frames++) {
+      expect([file[at], file[at + 1], (file[at + 2] >> 2) & 3]).toEqual([0xff, 0xf3, 1]);
+      at += Math.floor((72_000 * KBITS[file[at + 2] >> 4]) / 24000) + ((file[at + 2] >> 1) & 1);
+    }
+    const seconds = ((frames - 1) * 576 - 529) / 24000, ends = offset + stop - start, all = PIECES[piece].length;
+    // Some browsers leave out a little more of the beginning. It may be off by a twentieth of a second, where there is something before.
+    expect(BEGINS[moment]).toBeLessThanOrEqual(offset ? offset - 0.1 : 0);
+    expect(BEGINS[moment] + seconds).toBeGreaterThanOrEqual(Math.min(ends + 0.1, all - 0.05));
+    expect(BEGINS[moment] + seconds).toBeLessThan(ends + 0.7);
+    expect(file.length / seconds).toBeLessThan(17_000);
+  });
+});

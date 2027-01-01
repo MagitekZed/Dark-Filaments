@@ -1,8 +1,14 @@
 // The ground in the game (sound/ground/score.ts) is tone for tone the one the owner heard and chose on the listening page
 // (experiments/ground/page/sound/score.js). Both get the same seed, course, visit, taste and calls, and are asked at the same times.
 //
-// One thing differs, and is wanted: on the page every jump sets the weather back to the same point, so that places can be compared.
-// In the game each visit has its own. `sameWeather` is the page's way.
+// Two things differ, and are wanted:
+//   Weather   On the page every jump sets it back to the same point, so that places can be compared. In the game each visit has its own.
+//             `sameWeather` is the page's way.
+//   Passages  How one out of the owner's finished pieces comes and goes (piece()). On the page it grew out of the ground for half a minute,
+//             in the middle of the music. In the game it comes at the great moments: at once, with an arrival or as the first thing of
+//             all, one can give way to the next, and the ground rubs against none of its chords. So nothing here plays a piece, and of
+//             the table of the pieces only the doors may differ. All that is said of passages: ground_passages.test.ts. As long as none
+//             is there, everything is the page's, tone for tone.
 
 import { describe, expect, it } from 'vitest';
 import * as path from 'node:path';
@@ -12,7 +18,7 @@ import { PIECES, PLACE_NAMES, PLACES } from '../../sound/ground/harmony';
 import { compose, levelAt, OWNERS_TASTE, type PlaceName, type Release, type Score, type Taste, type Tone } from '../../sound/ground/score';
 
 /** What both can do. */
-type Both = Omit<Score, 'inside'>;
+type Both = Omit<Score, 'inside' | 'piece'>;
 interface Page {
   compose(seed: string, course: number, options: { visit?: number; lost?: readonly string[]; taste?: Partial<Taste> }): Both;
   levelAt: typeof levelAt;
@@ -59,7 +65,9 @@ describe('the ground of the game and the one of the listening page', () => {
   it('have the same tables', () => {
     expect(PLACE_NAMES).toEqual(Object.keys(page.PLACES));
     for (const name of PLACE_NAMES) expect(PLACES[name]).toEqual(page.PLACES[name]);
-    expect(PIECES).toEqual(page.PIECES);
+    // All but the doors of the pieces, and how long each takes to come and to go.
+    const measured = (pieces: typeof PIECES) => Object.entries(pieces).map(([name, { length, chords, under }]) => ({ name, length, chords, under }));
+    expect(measured(PIECES)).toEqual(measured(page.PIECES));
   });
 
   it.each([0, 0.32, 0.8, 1, 1.8, 2, 2.8, 3, 3.8, 4, 4.9, 5.5, 5.9, 6, 6.1, 6.6, 7.3, 8, 8.5, 9, 9.4, 10])('give the same tones at %s, for each universe and visit', (course) => {
@@ -95,19 +103,6 @@ describe('the ground of the game and the one of the listening page', () => {
     for (const seed of SEEDS) for (const course of [0, 3, 6, 8.5]) same({ seed, course, visit: 2, calls, seconds: 1300 });
   });
 
-  it('make room for a piece, and come back after it', () => {
-    const calls: Call[] = [
-      [60, 'space', (s, t) => s.piece('space', t, { from: 77, to: 158 })],
-      [70, 'a second one', (s, t) => s.piece('minor', t)],
-      [260, 'minor', (s, t) => s.piece('minor', t, { from: 0, to: 88, lead: 5 })],
-      [300, 'course', (s, t) => s.course(5.9, t)],
-      [500, 'space from its beginning', (s, t) => s.piece('space', t, { from: 0, to: 77 })],
-      [540, 'cut off', (s, t) => s.jump(6, t, 6)],
-      [640, 'to its end', (s, t) => s.piece('minor', t, { from: 240 })],
-    ];
-    for (const seed of SEEDS) for (const course of [1, 4.9, 6]) same({ seed, course, visit: 1, calls, seconds: 1000 });
-  });
-
   it('lose the places together, up to the end', () => {
     const calls: Call[] = PLACE_NAMES.flatMap((name, i): Call[] => [
       [60 + 150 * i, `pale ${name}`, (s, t) => s.pale(name, t)],
@@ -117,8 +112,8 @@ describe('the ground of the game and the one of the listening page', () => {
     ]);
     calls.push([1800, 'the end', (s, t) => s.course(11, t)], [1900, 'after it', (s, t) => s.jump(3, t)]);
     for (const seed of SEEDS) for (const course of [6, 8, 9.5]) same({ seed, course, visit: 4, calls, seconds: 2100 });
-    // A piece breaks off with a loss, and some are gone from the start.
-    same({ seed: 'u1', course: 9, visit: 5, lost: ['Shapley', 'Coma'], calls: [[50, 'piece', (s, t) => s.piece('minor', t)], [90, 'lose', (s, t) => s.lose('Virgo', t)]] });
+    // Some are gone from the start.
+    same({ seed: 'u1', course: 9, visit: 5, lost: ['Shapley', 'Coma'], calls: [[90, 'lose', (s, t) => s.lose('Virgo', t)]] });
   });
 
   it('know the same names, heights and shapes', () => {

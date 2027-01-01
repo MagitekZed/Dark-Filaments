@@ -80,9 +80,10 @@ export interface Piece {
   length: number;
   /** From which second which notes stand. */
   chords: ReadonlyArray<{ at: number; notes: readonly Note[] }>;
-  /** Good seconds to come in, each just before a chord. */
-  ins: readonly number[];
-  /** Good seconds to be gone, and how long the way out may take. */
+  /** Good seconds to come in, each just before a chord, and in how many seconds it is all there. Space lies almost in silence at
+   *  each, and its chord is struck a tenth of a second later. Minor has no silences: where it does not begin it has to swell. */
+  ins: ReadonlyArray<readonly [at: number, seconds: number]>;
+  /** Good seconds to be gone, and how long the way out takes. 0: it ends there by itself. */
   outs: ReadonlyArray<readonly [at: number, seconds: number]>;
   /** So much of the ground stays under it: voices of the chords, and dB. */
   under: { voices: number; db: number };
@@ -99,8 +100,8 @@ export const PIECES: Readonly<Record<PieceName, Piece>> = {
       + '77.4 C G D Eb | 87.3 G Eb C Bb D | 97.2 Ab C G Eb D | 106.7 Eb Bb C G D | 116 F C Ab | 126.7 G Eb C | 137.5 F Ab C | 148.1 G Eb C | '
       + '158.6 C G D Eb | 168.6 G Eb Bb D C | 178.4 Ab G Eb C D | 188.1 Eb Bb G D C | 197 F C Ab | 207.8 G Eb C | 217.9 F C Ab | 227.8 G Eb C | '
       + '237.8 C G D Eb | 247.3 G Bb Eb D C | 256.9 Ab G C Eb D | 266.6 Eb Bb G C D | 276.2 F Ab C | 285.8 G Eb C'),
-    ins: [0, 77.3, 158.5, 237.7],
-    outs: [[77.3, 5], [116, 5], [158.4, 5], [237.6, 5], [299.5, 0]],
+    ins: [[0, 0.03], [77.3, 0.03], [158.5, 0.03], [237.7, 0.03]],
+    outs: [[77.3, 10], [116, 10], [158.4, 10], [237.6, 10], [299.5, 0]],
     under: { voices: 1, db: -7 },
   },
   minor: {
@@ -108,8 +109,8 @@ export const PIECES: Readonly<Record<PieceName, Piece>> = {
     chords: measured('0 C G Eb D | 7.6 Eb Bb D G C | 16 Ab C Eb G | 24.9 Eb Bb D G C | 33 F C G Ab | 41.2 Ab Eb C D Bb | 51.2 F C Ab Eb | 60.6 C G D | '
       + '90 Eb Bb G C D | 100.1 Ab C Eb G D | 110.4 F C Ab | 120.2 Db Ab F C | 130.3 C G | 140.9 F C Ab | 151.5 C G D | '
       + '240.2 F C Ab | 250 Ab C Eb | 260.2 C G D'),
-    ins: [0, 89.7, 239.9],
-    outs: [[88, 16], [178, 18], [236, 18], [300, 0]],
+    ins: [[0, 0.03], [89.7, 5], [239.9, 5]],
+    outs: [[88, 14], [178, 14], [236, 14], [299.9, 0]],
     under: { voices: 2, db: -8 },
   },
 };
